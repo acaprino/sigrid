@@ -57,13 +57,13 @@ export const MOTION_TIMING = {
 
 /**
  * The three springs, for what changes place or size after a gesture. `calm` is critically damped (~0.3% overshoot) for
- * magnetic aerospace-like detents; `lively` adds a tight tactile snap (~2.8% overshoot) for rare completions and turns;
- * `bouncy` adds an unmistakable elastic settle (~9.4% overshoot, still within 340 ms) for opt-in bouncy controls.
+ * magnetic aerospace-like detents; `lively` adds a tight tactile snap (~4.9% overshoot) for rare completions and turns;
+ * `bouncy` adds a bounded elastic settle (~4.8% overshoot, strictly inside the 2px switch inset and within 340 ms) for opt-in bouncy controls.
  */
 export const MOTION_SPRINGS = {
   calm: { stiffness: 460, damping: 36, mass: 0.9 },
   lively: { stiffness: 520, damping: 30, mass: 0.9 },
-  bouncy: { stiffness: 600, damping: 26, mass: 0.78 },
+  bouncy: { stiffness: 580, damping: 30, mass: 0.8 },
 } as const
 
 /** The name of a spring. */

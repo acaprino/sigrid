@@ -123,7 +123,7 @@ function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scr
       {...swipe}
       {...tintAttrs(tint, { region: "toolbar" })}
       className={cn(
-        "flex min-h-12 w-full shrink-0 items-stretch border-t border-line bg-paper px-2 select-none short:min-h-11",
+        "isolate flex min-h-12 w-full shrink-0 items-stretch border-t border-line bg-paper px-2 select-none short:min-h-11",
         "[[data-slot=app-shell-bottom]_&]:border-t-0 [[data-slot=app-shell-bottom]_&]:bg-transparent [[data-slot=app-shell-bottom]_&]:px-0",
         className,
       )}

@@ -94,6 +94,16 @@ describe('multi-platform plugin release', () => {
     expect(Object.keys(readZipEntries(zipDirectory(scratch)))).toEqual(['plugin.json'])
   })
 
+  // A release bumps every file of release.json together and refuses when one lags: a stale crate fails here first.
+  test('keeps the native plugin crate at the version of the package', () => {
+    const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
+    const releaseConfig = JSON.parse(readFileSync(join(root, '.github', 'release.json'), 'utf8'))
+    const crate = 'crates/tauri-plugin-sigrid/Cargo.toml'
+    expect(releaseConfig.files).toContain(crate)
+    const manifest = readFileSync(join(root, crate), 'utf8')
+    expect(/^\[package\][^[]*?^version = "([^"]+)"/ms.exec(manifest)?.[1]).toBe(version)
+  })
+
   test('keeps plugin manifests aligned across Claude Code, Antigravity, Codex and OpenCode', async () => {
     const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
     const releaseConfig = JSON.parse(readFileSync(join(root, '.github', 'release.json'), 'utf8'))
@@ -116,7 +126,7 @@ describe('multi-platform plugin release', () => {
     const claudeManifest = JSON.parse(readFileSync(join(root, 'plugins', 'sigrid', '.claude-plugin', 'plugin.json'), 'utf8'))
     expect(existsSync(join(root, 'plugins', 'sigrid', claudeManifest.icon))).toBe(true)
 
-    // OpenCode v2 plugin registers all five skills and yields to any pre-existing skill id.
+    // OpenCode v2 plugin registers all six skills and yields to any pre-existing skill id.
     const registered = new Map<string, { id: string; description?: string; content: string; path: string }>()
     registered.set('sigrid-theme', { id: 'sigrid-theme', content: 'project override', path: '/override' })
     await opencodePlugin.setup({
@@ -131,7 +141,7 @@ describe('multi-platform plugin release', () => {
         },
       },
     })
-    expect([...registered.keys()].sort()).toEqual(['sigrid', 'sigrid-audit', 'sigrid-new-app', 'sigrid-review', 'sigrid-theme'])
+    expect([...registered.keys()].sort()).toEqual(['sigrid', 'sigrid-audit', 'sigrid-native', 'sigrid-new-app', 'sigrid-review', 'sigrid-theme'])
     expect(registered.get('sigrid-theme')?.content).toBe('project override')
     expect(registered.get('sigrid')?.description).toContain('@acaprino/sigrid')
     expect(registered.get('sigrid')?.content).not.toMatch(/^---/)

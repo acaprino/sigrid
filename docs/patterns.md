@@ -835,6 +835,97 @@ if (await dialogs.ask('The file changed on disk.', { confirmLabel: 'Reload the f
 
 Android's default root Back exit uses Tauri 2.12 and `core:app:allow-exit`. Supply `onUnhandled` if your app owns the root behavior or uses an older native version. Pass a native `command` with `mobile: true` to synchronize a mobile status bar with `useWindowTheme`.
 
+### What the host changes in every part
+
+Inside a native host (`useNativeHost`, which `TauriNative` calls, marks the root with `data-native-host` and
+`data-platform`) the parts behave as a program's without a line from the app. The theme does not change with the
+system: the look is the app's on every platform, and what follows the platform is behaviour.
+
+| What | In a browser tab | In a native host |
+|---|---|---|
+| Cursor | The hand on links and on parts that ask for it | The arrow on every control; the hand only on a link in read text (`Prose`, `MarkdownBlocks`, `Message`) |
+| Dragging | A picture or a link leaves under the pointer as a ghost | Held in place, apart from read text and what is `draggable` |
+| Zoom | Two fingers and a double tap magnify the page | The page pans and is not magnified; a field keeps its own gestures |
+| Hover | A fill follows the pointer | The same with a mouse; on a touch screen no fill stays lit after the finger leaves (`@media (hover: hover)`) |
+| A label | Waits for a double tap on some phones | Answers the first tap |
+
+A desktop window also marks its own state, through `useWindowState` (on by default in `TauriNative`):
+
+- `data-window-inactive`: the title bar, its title and the window's buttons take the muted ink while another window
+  has the focus, and take theirs back with it.
+- `data-window-maximized` and `data-window-fullscreen`: a window that fills the screen has square corners.
+- `data-window-buttons="overlay"` (`windowState={{ systemButtons: 'overlay' }}`, macOS only): the bar keeps 78px free
+  at its start for the system's own close, minimize and zoom buttons, and gives them back in full screen. On macOS
+  keep those buttons (`"titleBarStyle": "Overlay"`, `"hiddenTitle": true` in the window's configuration) and render
+  no `WindowControls`: the system's are where a person looks for them.
+
+```tsx
+const mac = readPlatform() === 'macos'
+<TauriNative ready nativeMenu windowState={{ systemButtons: 'overlay' }} />
+<TitleBar dragProps={DRAG_REGION} windowControls={mac ? undefined : <WindowControls {...controls} />} />
+```
+
+On macOS `nativeMenu` adds the menus every program has there around the app's own (`withStandardMenus`): the app
+menu with About, Hide and Quit, Edit with Undo, Cut, Copy, Paste and Select All (its Undo and Redo give way to the
+app's commands on the same keys), and Window with Minimize, Zoom and Full Screen. Without them the system's shortcuts
+do nothing in a window without a menu bar. On Windows a count for the taskbar is an overlay on the app's icon
+(`useAppBadge`, drawn in the theme's primary colour), since the taskbar has no badge of its own.
+
+### More of the host
+
+| Need | Part | Native side |
+|---|---|---|
+| Closing with unsaved work | `useCloseGuard(shouldBlock, onBlocked)`: the close waits, the app asks with `ConfirmDialog`, `close()` then closes | Tauri's window |
+| Files dropped from the system | `useNativeFileDrop(onDrop)`: paths, and `over` while a file is above the window, for a `FileDrop` | Tauri's webview |
+| A link that opens the app | `useDeepLinks(onOpen)`, also for the link that started it | `tauri-plugin-deep-link` |
+| A system notification | `createNativeNotifications()`: asks for the permission once, never sends before it is given | `tauri-plugin-notification` |
+| A link or a file in its own app | `createNativeOpener()`: `openUrl`, `openPath`, `reveal` | `tauri-plugin-opener` |
+| A fingerprint or a face | `createNativeBiometric()` | `tauri-plugin-biometric` |
+| Start at login | `createNativeAutostart()`, behind a `Switch` in the settings | `tauri-plugin-autostart` |
+| A new version | `createNativeUpdater()`: `check`, `install(onProgress)` for a `Progress`, `restart` | `tauri-plugin-updater`, `tauri-plugin-process` |
+
+Each takes `onError`, is inert in a browser where it can be (a notification and a link have a page's way), and has
+its permissions in `TAURI_PERMISSIONS`. An update is offered, never forced: show it as a `NoticeCard` with one action.
+
+### The toolkit's native plugin
+
+What only native code can do for the feel of an app is the crate `tauri-plugin-sigrid`
+([`crates/tauri-plugin-sigrid`](https://github.com/acaprino/sigrid/tree/main/crates/tauri-plugin-sigrid) in the
+toolkit's repository: Rust, Android Kotlin and iOS Swift), so that an app writes none of it:
+
+```toml
+# src-tauri/Cargo.toml, at the tag of the toolkit the app installs
+tauri-plugin-sigrid = { git = "https://github.com/acaprino/sigrid", tag = "v<version>" }
+```
+
+```rust
+tauri::Builder::default().plugin(tauri_plugin_sigrid::init())
+```
+
+```tsx
+<TauriNative plugin ready />
+const share = createNativeShare({ command: SIGRID_PLUGIN.share })
+const accent = useSystemAccent({ command: SIGRID_PLUGIN.accent, event: null })
+```
+
+with `sigrid:default` in the window's capability (`TAURI_PERMISSIONS.sigrid`).
+
+- **System bars**: on a phone the icons of the status and navigation bars take the scheme of the page, and the
+  ground behind them its colour, at every change of scheme.
+- **Safe areas and keyboard**, Android: the page is drawn edge to edge, the plugin writes `--safe-top|right|bottom|left`
+  on it, and the keyboard resizes the page, so a `BottomTabs` or a composer stays above it. iOS fills
+  `env(safe-area-inset-*)` itself; there the page no longer rubber-bands as a whole and a long press on a link opens
+  no web preview. Keep `viewport-fit=cover` in the viewport meta.
+- **First frame**: with `ready`, a desktop window created with `"visible": false` is shown once the page has
+  painted, with no white flash. With `"holdFirstFrame": true` under `plugins.sigrid`, a phone keeps its launch
+  background over the page until then (or for `holdTimeoutMs`, 3000 by default).
+- **System accent**: the accent of the wallpaper's colours on Android 12 and later, `null` elsewhere. Offer it as a
+  choice («Follow the system's colour»), never as the default: the brand colour is the app's.
+- **Share sheet**: text, a link and files of the app, on Android and iOS, answering once the sheet is on screen. On a
+  computer `createNativeShare` uses the webview's own share.
+
+The plugin's configuration, its table of what each system does and what has been checked are in the crate's README.
+
 The gallery shows the same app with and without these switches: view Examples, where a to-do list, a mail client and
 a notebook (the sheet with one top row, whose row is the window's bar) are drawn in a browser tab and in a Tauri
 window, on a computer and on a phone, with a table of what the host changes.
@@ -842,7 +933,8 @@ window, on a computer and on a phone, with a table of what the host changes.
 What the page cannot do is the host's: a transparent window with no white flash, the place and size of the window
 kept between runs, a minimum width (500px is Imago's), navigation limited to the app's origin, and recovery when the
 web view is lost. The native skeleton of an app (`src-tauri`) is made by the tauri-app-builder plugin of Claude Code;
-Imago's `imago-shell` crate does these for Tauri on Windows.
+Imago's `imago-shell` crate does these for Tauri on Windows. The toolkit's own plugin (above) covers only what the
+parts need to feel native.
 
 ## Familiar interaction defaults
 

@@ -311,7 +311,7 @@
   [data-chrome="tactile"] [data-slot="switch-thumb"][data-moving] {
     transition:
       translate var(--motion-t-press) var(--motion-ease-move),
-      scale var(--motion-t-press) var(--motion-ease-move),
+      width var(--motion-t-press) var(--motion-ease-move),
       background-color var(--motion-t-colour) var(--motion-ease-move);
   }
 
@@ -553,7 +553,7 @@
         color var(--motion-t-colour) var(--motion-ease-move),
         scale var(--motion-t-press) var(--motion-ease-move);
     }
-    & [data-slot="chip-strip-item"]:active {
+    & [data-slot="chip-strip-item"]:active:not(:disabled, [data-disabled], [data-no-press-scale]) {
       scale: var(--motion-scale-press);
     }
   }
@@ -698,11 +698,12 @@
     }
   /* The end of a path (the last step done, or any part an app marks `data-peak` the moment it is shown): the one moment
      that takes the longest time and, in the premium preset, grows a little past its size. Once, never repeated. */
-    & :is([data-peak], [data-slot="step-dot-mark"][data-peak]) {
+    & [data-peak] {
       animation: pop-on var(--motion-t-peak) var(--motion-ease-enter);
     }
-  /* A thing turned on or done (`data-pop`, marked by the app when the state changes): the same, a little quicker. */
-    & [data-pop] {
+  /* A thing turned on or done (`data-pop`, marked by the app when the state changes; never `<Button pop>`, which keeps
+     `data-pop` mounted at rest for `pop-burst`): the same, a little quicker. */
+    & [data-pop]:not([data-slot="button"]) {
       animation: pop-on var(--motion-t-pop) var(--motion-ease-enter);
     }
     & [data-slot="progress-range"] {
@@ -1164,35 +1165,39 @@
     animation: surface-leave min(var(--motion-faster), var(--motion-t-sheet-pile)) var(--motion-ease-leave) both;
   }
 
-  /* Tactile press feedback on stacked sheet heads and floating pill bar items. */
+  /* Tactile press feedback on stacked sheet heads and floating pill bar actions.
+     Controls that host a shared-layout `Highlight` (`pill-bar-item`, `toggle-group-item`, `tabs-trigger`, `toolbar-tab`,
+     `document-tab`, `choice-card`) answer press with their surface wash instead of `scale`, so FLIP measurement never
+     inflates the pill and CSS `scale` never creates a stacking context over sibling labels. */
   :where(:root[data-motion]) {
-    & :where([data-slot="sheet-pile-head"], [data-slot="pill-bar-item"], [data-slot="pill-bar-action"]) {
+    & [data-slot="sheet-pile-head"], & [data-slot="pill-bar-action"] {
       transition-property: background-color, border-color, color, scale;
       transition-duration: var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-press);
       transition-timing-function: var(--motion-ease-move);
     }
-    & [data-slot="sheet-pile-head"]:active {
+    & [data-slot="sheet-pile-head"]:active:not(:disabled, [data-disabled], [data-no-press-scale]) {
       scale: var(--motion-scale-press-wide);
     }
-    & :is([data-slot="pill-bar-item"], [data-slot="pill-bar-action"]):active {
+    & [data-slot="pill-bar-action"]:active:not(:disabled, [data-disabled], [data-no-press-scale]) {
       scale: var(--motion-scale-press);
     }
 
-  /* Every control that is pressed answers the press, as a button does by script: the item of a group, a tab, a card
-     that is a choice go down a little; the small ones (a check box, a radio button, a switch) a little more, since a
-     hair of 16px cannot be seen. A row answers with its colour, which is already there. */
-    & :where([data-slot="toggle-group-item"], [data-slot="tabs-trigger"], [data-slot="toolbar-tab"], [data-slot="document-tab"], [data-slot="hub-grid-item"], [data-slot="choice-card"], [data-slot="checkbox-control"], [data-slot="radio-group-item"], [data-slot="switch-control"]) {
+  /* Every standalone control without a shared-layout pill goes down slightly on press; small binary indicators
+     (a check box, a radio button, a non-bouncy switch) a little more, since a hair of 16px cannot be seen. */
+    & [data-slot="hub-grid-item"], & [data-slot="checkbox-control"], & [data-slot="radio-group-item"], & [data-slot="switch-control"]:not([data-bouncy]) {
       transition-property: background-color, border-color, color, scale;
       transition-duration: var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-press);
       transition-timing-function: var(--motion-ease-move);
     }
-    & :is([data-slot="toggle-group-item"], [data-slot="tabs-trigger"], [data-slot="toolbar-tab"], [data-slot="document-tab"], [data-slot="hub-grid-item"]):active:not(:disabled, [data-disabled]) {
+    & [data-slot="radio-group-item"][data-variant="swatch"] {
+      transition-timing-function: var(--motion-ease-move), var(--motion-ease-move), var(--motion-ease-move), var(--motion-surface-ease);
+    }
+    & [data-slot="hub-grid-item"]:active:not(:disabled, [data-disabled], [data-no-press-scale]) {
       scale: var(--motion-scale-press);
     }
-    & [data-slot="choice-card"]:active {
-      scale: var(--motion-scale-press-wide);
-    }
-    & :is([data-slot="checkbox-control"], [data-slot="radio-group-item"], [data-slot="switch-control"]):is(:active, [data-active]):not([data-disabled]) {
+    & [data-slot="checkbox-control"]:is(:active, [data-active]):not([data-disabled], [data-no-press-scale]),
+    & [data-slot="radio-group-item"]:is(:active, [data-active]):not([data-disabled], [data-no-press-scale]),
+    & [data-slot="switch-control"]:not([data-bouncy]):is(:active, [data-active]):not([data-disabled], [data-no-press-scale]) {
       scale: var(--motion-scale-press-small);
     }
   /* The grip moves independently of the pointer-controlled position. Keep the hit box and track fixed. */
@@ -1209,7 +1214,7 @@
     & [data-slot="rotary-dial"]:active:not([aria-disabled="true"]) [data-slot="rotary-dial-value"] {
       scale: var(--motion-scale-press-small);
     }
-    & :is([data-slot="day-strip-item"], [data-slot="wheel-picker"] [role="option"]):active:not(:disabled) {
+    & :is([data-slot="day-strip-item"], [data-slot="wheel-picker"] [role="option"]):active:not(:disabled, [data-no-press-scale]) {
       scale: var(--motion-scale-press);
     }
     & [data-slot="day-strip-item"], & [data-slot="wheel-picker"] [role="option"], & [data-slot="rotary-dial-value"] {
@@ -1218,16 +1223,9 @@
         background-color var(--motion-t-colour) var(--motion-ease-move),
         color var(--motion-t-colour) var(--motion-ease-move);
     }
-    & [data-slot="day-strip-item"][data-settle] {
-      --motion-scale-detent: var(--motion-scale-pop);
-      animation: swipe-detent-pop var(--motion-t-pop) var(--motion-ease-move);
-    }
   /* A radio button chosen by the person (the group marks itself at the first choice): its dot grows into place. */
     & [data-slot="radio-group"][data-touched] [data-slot="radio-group-indicator"] > span {
       animation: pop-on var(--motion-t-pop) var(--motion-ease-enter);
-    }
-    & [data-slot="radio-group"][data-touched]:not([data-motion-mode="off"] *) [data-slot="radio-group-item"][data-variant="swatch"][data-state="checked"] {
-      animation: swipe-detent-pop var(--motion-t-detent) var(--motion-surface-ease);
     }
   }
   :is([data-grip-motion], [data-slot="color-picker-content"][data-surface-motion]) [data-slot="color-picker-area-thumb"],
@@ -1363,26 +1361,20 @@
       opacity var(--motion-t-icon-morph) var(--motion-ease-move);
   }
 
-  /* A switch turned on: its thumb crosses on the lively spring, so it lands a hair past its place and settles; turned
-     off it only goes back, in the time of a press. The switch marks its thumb only where it may move (`data-moving`). */
+  /* A plain switch thumb glides smoothly in both directions without overshoot; spring bounce is strictly opt-in (`bouncy`). */
   [data-slot="switch-thumb"][data-moving] {
     transition:
-      translate var(--motion-t-press) var(--motion-ease-move),
+      transform var(--motion-fast) var(--motion-ease-move),
+      translate var(--motion-fast) var(--motion-ease-move),
       background-color var(--motion-t-colour) var(--motion-ease-move);
   }
-  [data-slot="switch-thumb"][data-moving][data-state="checked"] {
-    transition:
-      transform max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
-      translate max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
-      background-color var(--motion-t-colour) var(--motion-ease-move);
-  }
-  /* Opt-in bouncy Switch (`Switch bouncy`): elastic spring settle in both directions + GPU-composited press stretch. */
+  /* Opt-in bouncy Switch (`Switch bouncy`): bounded elastic spring settle inside the track + continuous inward press stretch. */
   [data-slot="switch-thumb"][data-bouncy],
   [data-chrome="tactile"] [data-slot="switch-thumb"][data-bouncy] {
     transition:
       transform var(--motion-t-switch-bounce) var(--motion-spring-bouncy),
       translate var(--motion-t-switch-bounce) var(--motion-spring-bouncy),
-      scale var(--motion-fast) var(--motion-ease-move),
+      width var(--motion-fast) var(--motion-ease-move),
       background-color var(--motion-t-colour) var(--motion-ease-move);
   }
 

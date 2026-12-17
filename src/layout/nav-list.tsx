@@ -58,7 +58,7 @@ function NavList({ tone = "page", animated, className, children, ...props }: Nav
   const rows = React.useMemo(() => ({ ...around, mark: motion ? { Highlight: motion.Highlight, id } : null, followed, Turn: motion?.Turn }), [around, motion, id, followed])
   return (
     <nav data-slot="nav-list" data-tone={tone} {...props}>
-      <ul ref={setList} role="list" className={cn("flex flex-col gap-0.5", className)}>
+      <ul ref={setList} role="list" className={cn("isolate relative flex flex-col gap-0.5", className)}>
         <NavContext.Provider value={rows}>
           <ToneContext.Provider value={tone}>{children}</ToneContext.Provider>
         </NavContext.Provider>
@@ -96,10 +96,10 @@ const SURFACE_TONES: Record<Tone, string> = {
   sidebar: "text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
 }
 const SURFACE_TONES_FOLLOWED: Record<Tone, string> = {
-  page: "text-ink-soft hover:text-ink data-[current]:bg-selected data-[current]:text-selected-ink data-[current]:before:bg-place-mark",
-  sidebar: "text-sidebar-ink hover:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
+  page: "text-ink-soft hover:text-ink not-data-[current]:active:bg-ink/8 not-data-[current]:active:text-ink data-[current]:bg-selected data-[current]:text-selected-ink data-[current]:before:bg-place-mark",
+  sidebar: "text-sidebar-ink hover:text-sidebar-selected-ink not-data-[current]:active:bg-sidebar-ink/10 not-data-[current]:active:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
 }
-const SURFACE_MARKED = "isolate data-[current]:bg-transparent data-[current]:before:content-none"
+const SURFACE_MARKED = "data-[current]:bg-transparent data-[current]:before:content-none"
 const IN_SURFACE = "bg-transparent! hover:bg-transparent! active:bg-transparent! aria-[current=page]:bg-transparent! aria-[current=page]:before:content-none!"
 const TONES: Record<Tone, string> = {
   page: "text-ink-soft hover:bg-selected/60 hover:text-ink active:bg-selected active:text-selected-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
@@ -114,9 +114,9 @@ const TONES_FOLLOWED: Record<Tone, string> = {
  * pointer and when pressed. The account's row (`SidebarAccount`) is drawn with it, so it is a row like the others.
  */
 export const NAV_ROW_ON_SIDEBAR = cn(ROW, TONES.sidebar)
-// With the mark that slides, the chosen row leaves its tint and its bar to it: the mark is a layer of the row, under
-// its icon and its words.
-const MARKED = "isolate aria-[current=page]:bg-transparent aria-[current=page]:active:bg-transparent aria-[current=page]:before:content-none"
+// With the mark that slides, the chosen row leaves its tint and its bar to it: the list container owns the stacking
+// context (`isolate`) so the `-z-10` mark glides under every row's icon and words.
+const MARKED = "aria-[current=page]:bg-transparent aria-[current=page]:active:bg-transparent aria-[current=page]:before:content-none"
 // The mark: the row's tint and corners, and the slim bar in the accent at its start, in the tone of the row.
 const MARK = "absolute inset-0 -z-10 rounded-[inherit] before:absolute before:top-1/2 before:start-0 before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:content-['']"
 // The depth of a place: one icon slot (16px) and its gap (8px) further in at each step.

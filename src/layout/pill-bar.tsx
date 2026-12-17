@@ -147,7 +147,7 @@ function PillBar({ "aria-label": label, items, value, onValueChange, onReselect,
 
   return (
     <nav ref={navRef} aria-label={label} data-slot="pill-bar" data-in-shell={inBottomBar || undefined} className={cn("pointer-events-none", inBottomBar ? "w-full" : "fixed inset-x-0 bottom-0 z-30", className)}>
-      <div ref={trackRef} data-slot="pill-bar-track" {...swipe} className="pointer-events-auto flex items-center gap-1 rounded-full bg-popover p-1 shadow-lg">
+      <div ref={trackRef} data-slot="pill-bar-track" {...swipe} className="pointer-events-auto isolate flex items-center gap-1 rounded-full bg-popover p-1 shadow-lg">
         {items.map((item) => {
           const active = item.value === value
           return (
@@ -166,7 +166,7 @@ function PillBar({ "aria-label": label, items, value, onValueChange, onReselect,
                 onValueChange(item.value)
               }}
               className={cn(
-                "relative isolate flex h-12 min-w-0 flex-auto items-center justify-center gap-1 rounded-full px-1.5 text-xs font-semibold whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0",
+                "relative flex h-12 min-w-0 flex-auto items-center justify-center gap-1 rounded-full px-1.5 text-xs font-semibold whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0",
                 FOCUS_RING,
                 active ? "text-primary-foreground" : "text-ink-soft hover:text-ink active:bg-ink/8 active:text-ink",
               )}

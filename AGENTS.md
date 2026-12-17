@@ -175,9 +175,17 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    progress & badges (`useTaskbarProgress`, `useAppBadge`), OS accent colour (`useSystemAccent`), native context menus
    (`popupNativeMenu`), native file/message dialogs (`createNativeDialogs`, keeping forms and irreversible questions in
    Sigrid `Dialog` and `ConfirmDialog`), and native share/clipboard (`createNativeShare`, `createNativeClipboard`) from
-   the same entry; it is page side only (inert in browsers), and the native skeleton (`desktop.rs`, Android
-   `InsetsOwner.kt` + `WindowInsetsAnimationCompat` + splash hold, iOS `SigridIosBridge.swift`, `tauri-plugin-haptics`,
-   `set_system_bars`, `app_ready`, `TAURI_PERMISSIONS`) is the tauri-app-builder plugin's.
+   the same entry, as well as the window's own state (`useWindowState`: a quiet bar in an inactive window, square
+   corners when it fills the screen, the room of macOS's own buttons), a close that waits for unsaved work
+   (`useCloseGuard`), files dropped from the system (`useNativeFileDrop`), deep links, notifications, the opener,
+   start at login and the updater. The entry is page side only (inert in browsers). Inside the host the parts behave
+   as a program's by themselves, from the marks `useNativeHost` writes: the arrow on controls, no ghost drag of
+   pictures and links, no page zoom, no fill left lit after a tap. An app writes no CSS for it, and a theme does not
+   change with the system. The native side of the system bars, the safe areas and keyboard, the first frame, the
+   system accent and the share sheet is the toolkit's own plugin, `crates/tauri-plugin-sigrid` (Rust, Android Kotlin,
+   iOS Swift; `<TauriNative plugin />`, `SIGRID_PLUGIN`, permission `sigrid:default`), which an app takes by git at
+   the tag of its toolkit. The rest of the native skeleton (`desktop.rs`, `tauri-plugin-haptics`, the capabilities
+   from `TAURI_PERMISSIONS`) is the tauri-app-builder plugin's.
 2. [Choose a part by its job](#choose-a-part-by-its-job). The usual entries are `@acaprino/sigrid/primitives`,
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
@@ -298,7 +306,7 @@ Sigrid copied, adapted, integrated or drew inspiration from it. Keep licences an
 [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 Keep task routing here, detailed screen guidance in `docs/screen-rules.md` and the CLI contract in
-`docs/checks.md`. Link those guides from `llms.txt`, the five plugin skills and the app instructions.
+`docs/checks.md`. Link those guides from `llms.txt`, the six plugin skills and the app instructions.
 Keep the showcase's copyable commands compatible with the release they install. The starter and editor export have
 different file layouts. Maintain their instructions in `agents/starter/AGENTS.md` and `showcase/editor/codegen.ts`
 respectively. The example sources live in `showcase/editor/` and `showcase/written/`. Regenerate the catalogue
@@ -339,8 +347,31 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
   5. Keep the [ADHD-first rules](docs/motion.md#adhd-first-motion): the budget and the causes are contracts in
      `test/motion-rules.test.ts`, and `test/browser/systems/motion-stillness.spec.ts` fails for a part that keeps a
      transition or animation time with motion off or reduced. Gate a third-party part's own transitions the same way.
-  6. Exercise the trigger in Rich, Calm, Minimal, off and system reduced motion. Check the individual switch,
-     speed and pace. Interrupt or repeat the action and confirm focus, text, hit targets and the latest state.
+  6. **Prevent motion, CSS, FLIP and stacking collisions (enforced by `test/motion-rules.test.ts`):**
+     - *Single driver per property and steady `transform-origin`:* never drive the same property (`scale`, `transform`,
+       `width`) from two engines at once — never combine CSS `:active { scale }` with JS `pressable()` (`Button`) or
+       with a `@keyframes` resetting `0% { scale: 1 }` on release/selection, keep every `:active { scale }` rule inside
+       `src/styles/theme/motion.css` under `@media (prefers-reduced-motion: no-preference)` and `:root[data-motion]`
+       with `:not(:disabled, [data-disabled], [data-no-press-scale])`, never set `transform-origin` only on a transient
+       pseudo-state (`:active`, `:hover`, `:focus`, `[data-active]`, `[data-dragging]`), never reuse a global one-shot
+       animation attribute (`[data-pop]`, `[data-peak]`) as a resting capability marker without excluding the host slot,
+       and keep pre-completed states still on first paint.
+     - *Shared-layout FLIP and stacking isolation:* items hosting a shared `layoutId` (`Highlight`, `AnimatedBackground`,
+       `MorphingDialogTrigger`, `MorphingPopoverTrigger`) must never scale on `:active` (respond with surface wash or
+       stamp `data-no-press-scale` so FLIP never measures a shrunken rect and applies an inverse `1/scale` rebound, and
+       CSS `scale` never forms an item stacking context). Put `isolate` on the shared group/list container (never on
+       individual items), use `-z-10` on filled background pills (`Highlight`, `HoverFollow`) so they glide behind all
+       sibling labels and icons, and use `z-10` (`pointer-events-none`) on transparent border rings or edge bars
+       (`ChoiceCards`, `ToolbarTabs`, `BottomTabs`) so later `position: relative` siblings never paint over backward
+       travel.
+     - *Bounded physics and pure React updaters:* keep unbounded-travel markers (`Highlight`, `HoverFollow`,
+       `AnimatedBackground`, `Turn`) critically damped (`calm`, ζ >= 1, zero overshoot), keep contained elastic thumbs
+       (`Switch bouncy`) strictly inside their track inset (`travel * overshoot < inset`), and never invoke parent
+       `on*` callbacks inside React `setState((prev) => ...)` render-phase updaters.
+  7. Exercise the trigger in Rich, Calm, Minimal, off and system reduced motion — using realistic held pointer presses
+     (~80 ms `mouse.down` → `mouse.up`, not 0 ms synthetic clicks alone) whenever press and release transitions meet.
+     Check the individual switch, speed and pace. Interrupt or repeat the action and confirm focus, text, hit targets
+     and the latest state.
 - **Every change keeps Sigrid fast and light (owner's rule of 2026-12-15).** Follow
   [the performance rules](maintainers/performance.md) in all code, always:
   1. Write on `<html>` or `<body>` (a custom property, an attribute, a class) only a value that changed, read every

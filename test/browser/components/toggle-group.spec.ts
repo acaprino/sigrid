@@ -222,7 +222,42 @@ test('ToggleGroup single-choice behavior, keyboard, disabled, sliding pill, fill
     await expect(viewGroup.locator('[data-slot="highlight"]')).toHaveCount(1)
     await expectHighlightMatchesItem(backlogItem)
 
-    await yearItem.click()
+    // Switch to `Day` first, then do a realistic held press onto `Year` across `Week`:
+    // the pill must glide monotonically without X reversal, height ballooning, or item stacking context covering `Week`.
+    await dayItem.click()
+    await expectHighlightMatchesItem(dayItem)
+    const yearBox = (await yearItem.boundingBox())!
+    await page.mouse.move(yearBox.x + yearBox.width / 2, yearBox.y + yearBox.height / 2)
+    await periodGroup.evaluate((el) => {
+      const frames: { x: number; h: number }[] = []
+      let active = true
+      ;(window as unknown as { __stopTgPill?: () => { x: number; h: number }[] }).__stopTgPill = () => ((active = false), frames)
+      const tick = () => {
+        const hl = el.querySelector('[data-slot="highlight"]')
+        if (hl) {
+          const r = hl.getBoundingClientRect()
+          frames.push({ x: r.x, h: r.height })
+        }
+        if (active) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    await page.mouse.down()
+    await page.waitForTimeout(80)
+    const heldStyle = await yearItem.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return { isolation: cs.isolation, scale: cs.scale, zIndex: cs.zIndex }
+    })
+    expect(heldStyle).toEqual({ isolation: 'auto', scale: 'none', zIndex: 'auto' })
+    await page.mouse.up()
+    await page.waitForTimeout(360)
+    const tgFrames = await page.evaluate(() => (window as unknown as { __stopTgPill: () => { x: number; h: number }[] }).__stopTgPill())
+    expect(tgFrames.length).toBeGreaterThan(4)
+    for (let i = 1; i < tgFrames.length; i += 1) {
+      expect(tgFrames[i]!.x, 'ToggleGroup pill must not jerk backward on release').toBeGreaterThanOrEqual(tgFrames[i - 1]!.x - 0.25)
+      expect(tgFrames[i]!.h, 'ToggleGroup pill must not balloon taller than item').toBeLessThanOrEqual(yearBox.height + 0.5)
+    }
+    expect(Math.max(...tgFrames.map((f) => f.x))).toBeLessThanOrEqual(yearBox.x + 0.75)
     await expect(yearItem).toHaveAttribute('aria-pressed', 'true')
     await expect(weekItem.locator('[data-slot="highlight"]')).toHaveCount(0)
     await expectHighlightMatchesItem(yearItem)

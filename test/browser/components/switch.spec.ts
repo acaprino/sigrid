@@ -247,9 +247,98 @@ test('Switch behavior, bouncy opt-in, audio cue, resizing and adaptivity', async
     expect(lgBox.width).toBeGreaterThan(defaultBox.width)
     expect(lgBox.height).toBeGreaterThan(defaultBox.height)
 
-    await bouncy.root.click()
-    await expect(bouncy.input).toBeChecked()
-    await expect(telemetry).toContainText('bouncy:true')
+    // Under Rich motion (`no-preference`), plain Switch glides without bounce while `Switch bouncy` settles
+    // with a single bounded overshoot strictly inside the track border and zero backward jump on release.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'premium' })
+    try {
+      await plain.control.scrollIntoViewIfNeeded()
+      const plainBox = (await plain.control.boundingBox())!
+      await page.mouse.move(plainBox.x + plainBox.width / 2, plainBox.y + plainBox.height / 2)
+      await plain.root.evaluate((el) => {
+        const xs: number[] = []
+        let active = true
+        ;(window as unknown as { __stopPlainSw?: () => number[] }).__stopPlainSw = () => ((active = false), xs)
+        const tick = () => {
+          const th = el.querySelector('[data-slot="switch-thumb"]')
+          const ct = el.querySelector('[data-slot="switch-control"]')
+          if (th && ct) xs.push(th.getBoundingClientRect().left - ct.getBoundingClientRect().left)
+          if (active) requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      })
+      await page.mouse.down()
+      await page.waitForTimeout(80)
+      await page.mouse.up()
+      await page.waitForTimeout(380)
+      const plainXs = await page.evaluate(() => (window as unknown as { __stopPlainSw: () => number[] }).__stopPlainSw())
+      const plainEnd = plainXs[plainXs.length - 1]!
+      expect(Math.max(...plainXs), 'Plain Switch must not overshoot when turned on').toBeLessThanOrEqual(plainEnd + 0.25)
+      await plain.root.click()
+      await expect(plain.input).not.toBeChecked()
+
+      await bouncy.control.scrollIntoViewIfNeeded()
+      const runBouncyToggle = async () => {
+        const bBox = (await bouncy.control.boundingBox())!
+        await page.mouse.move(bBox.x + bBox.width / 2, bBox.y + bBox.height / 2)
+        await bouncy.root.evaluate((el) => {
+          const samples: { relX: number; rightGap: number }[] = []
+          let active = true
+          ;(window as unknown as { __stopBouncySw?: () => { relX: number; rightGap: number }[] }).__stopBouncySw = () => ((active = false), samples)
+          const tick = () => {
+            const th = el.querySelector('[data-slot="switch-thumb"]')
+            const ct = el.querySelector('[data-slot="switch-control"]')
+            if (th && ct) {
+              const tr = th.getBoundingClientRect()
+              const cr = ct.getBoundingClientRect()
+              samples.push({ relX: tr.left - cr.left, rightGap: cr.right - tr.right })
+            }
+            if (active) requestAnimationFrame(tick)
+          }
+          requestAnimationFrame(tick)
+        })
+        await page.mouse.down()
+        await page.waitForTimeout(80)
+        await page.mouse.up()
+        await page.waitForTimeout(420)
+        return page.evaluate(() => (window as unknown as { __stopBouncySw: () => { relX: number; rightGap: number }[] }).__stopBouncySw())
+      }
+
+      // Turn bouncy ON: single bounded overshoot on right, never escaping right border, monotonic before peak.
+      const onSamples = await runBouncyToggle()
+      await expect(bouncy.input).toBeChecked()
+      await expect(telemetry).toContainText('bouncy:true')
+      expect(Math.min(...onSamples.map((s) => s.rightGap)), 'Bouncy thumb must stay inside right track edge').toBeGreaterThanOrEqual(0.25)
+      expect(Math.max(...onSamples.map((s) => s.relX)), 'Bouncy thumb must visibly overshoot resting position').toBeGreaterThan(26.5)
+
+      // Turn bouncy OFF: zero backward rightward jump on release, single bounded overshoot on left strictly inside left track edge (`relX >= 0.25`).
+      const offSamples = await runBouncyToggle()
+      await expect(bouncy.input).not.toBeChecked()
+      expect(Math.min(...offSamples.map((s) => s.relX)), 'Bouncy thumb must stay inside left track edge').toBeGreaterThanOrEqual(0.25)
+      expect(Math.min(...offSamples.map((s) => s.relX)), 'Bouncy thumb must visibly overshoot resting 2px inset').toBeLessThan(1.5)
+      let offReversals = 0
+      let offDir = 0
+      let offAnchor = offSamples[0]!.relX
+      for (const s of offSamples) {
+        const diff = s.relX - offAnchor
+        if (Math.abs(diff) >= 0.35) {
+          const d = Math.sign(diff)
+          if (offDir !== 0 && d !== offDir) offReversals += 1
+          offDir = d
+          offAnchor = s.relX
+        } else if ((offDir > 0 && s.relX > offAnchor) || (offDir < 0 && s.relX < offAnchor)) {
+          offAnchor = s.relX
+        }
+      }
+      expect(offReversals, 'Bouncy thumb must not triple-reverse on release').toBe(1)
+
+      // Restore bouncy ON so telemetry matches downstream steps (`bouncy:true`).
+      await bouncy.root.click()
+      await expect(bouncy.input).toBeChecked()
+      await expect(telemetry).toContainText('bouncy:true')
+    } finally {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+    }
   })
 
   await test.step('toggling emits bridge commit (tone="toggle") and schedules real Web Audio synthesis without WAV fetches', async () => {

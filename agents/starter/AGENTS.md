@@ -40,7 +40,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 | Change the base theme | Check the explicit `AppShell` layout and `IconProvider` import in `src/App.tsx` too. The starter uses Ashfall with Lucide. |
 | Edit motion, sound and language preferences | `src/Settings.tsx`. Keep the same keys as the root. |
 | Change the build | `vite.config.ts`. Keep `sigrid()` after Tailwind's plugin: it leaves in the build only the CSS and the icon pack this app uses. |
-| Wrap or tune for Tauri desktop/mobile | Mount one `<TauriNative />` from `@acaprino/sigrid/tauri` (opt-in `ready`, `nativeMenu`, `windowTheme`) and query `sigrid-catalog useWindowReady useNativeMenu useTaskbarProgress useAppBadge useSystemAccent createNativeShare createNativeClipboard TAURI_PERMISSIONS`. Keep the native Rust/Kotlin/Swift skeleton in `tauri-app-builder`. |
+| Wrap or tune for Tauri desktop/mobile | Mount one `<TauriNative />` from `@acaprino/sigrid/tauri` (opt-in `ready`, `nativeMenu`, `windowTheme`, `plugin`) and query `sigrid-catalog useWindowState useWindowReady useNativeMenu useTaskbarProgress useAppBadge useSystemAccent createNativeShare createNativeClipboard SIGRID_PLUGIN TAURI_PERMISSIONS`. Take the system bars, safe areas, first frame and share sheet from the `tauri-plugin-sigrid` crate, and keep the rest of the native Rust/Kotlin/Swift skeleton in `tauri-app-builder`. Write no CSS for the native feel: the parts answer the host's marks themselves. |
 
 ## Verify the change
 

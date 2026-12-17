@@ -10,7 +10,6 @@
 import * as React from "react"
 
 import { FOCUS_RING } from "../lib/focus"
-import { useChangedSinceMount } from "../internal/reveal"
 import { cn } from "../lib/utils"
 
 /** A day of the strip. */
@@ -51,7 +50,6 @@ export type DayStripProps = {
 /** A week in one row of pills (or discs under `kinetic`), one of them chosen. */
 function DayStrip({ "aria-label": label, items, value, onValueChange, days }: DayStripProps) {
   const root = React.useRef<HTMLDivElement>(null)
-  const changed = useChangedSinceMount(value)
   const move = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const open = items.filter((item) => !item.disabled)
     const at = open.findIndex((item) => item.value === value)
@@ -116,7 +114,6 @@ function DayStrip({ "aria-label": label, items, value, onValueChange, days }: Da
             disabled={item.disabled}
             tabIndex={item.value === stop ? 0 : -1}
             data-slot="day-strip-item"
-            data-settle={chosen && changed ? "" : undefined}
             data-value={item.value}
             data-today={item.today ? "" : undefined}
             data-future={item.future ? "" : undefined}

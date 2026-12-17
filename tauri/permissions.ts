@@ -52,10 +52,30 @@ export const TAURI_PERMISSIONS = {
   menu: ['core:menu:default'],
   /** `createNativeClipboard`: plain-text read/write through `tauri-plugin-clipboard-manager`. */
   clipboard: ['clipboard-manager:allow-read-text', 'clipboard-manager:allow-write-text'],
-  /** `createNativeShare`: native iOS/Android share sheet through `tauri-plugin-sharesheet`. */
-  share: ['sharesheet:allow-share-text', 'sharesheet:allow-share-file'],
-  /** Native biometric authentication prompt (`tauri-plugin-biometric`, Android/iOS/macOS). */
+  /** `createNativeShare` through `tauri-plugin-sharesheet`, which shares text and a link (it has no command for a file). */
+  share: ['sharesheet:allow-share-text'],
+  /** `createNativeBiometric`: the fingerprint or face prompt (`tauri-plugin-biometric`, Android and iOS). */
   biometric: ['biometric:allow-authenticate', 'biometric:allow-status'],
+  /** `useWindowState`: whether the window is focused, maximized or full screen (all in `core:default` too). */
+  windowState: ['core:window:allow-is-maximized', 'core:window:allow-is-fullscreen', 'core:window:allow-is-focused', 'core:event:allow-listen', 'core:event:allow-unlisten'],
+  /** `useCloseGuard`: Tauri closes the window itself once the page listens to the request, and `close()` after a confirm. */
+  closeGuard: ['core:window:allow-destroy', 'core:event:allow-listen', 'core:event:allow-unlisten'],
+  /** `useNativeFileDrop`: only listening, as the basics do. The window keeps `dragDropEnabled` on (Tauri's default). */
+  fileDrop: ['core:event:allow-listen', 'core:event:allow-unlisten'],
+  /** `useAppBadge` on Windows, where the count is a small picture over the taskbar button. */
+  badgeOverlay: ['core:window:allow-set-overlay-icon', 'core:image:allow-new'],
+  /** `createNativeNotifications` (`tauri-plugin-notification`). */
+  notifications: ['notification:allow-is-permission-granted', 'notification:allow-request-permission', 'notification:allow-notify'],
+  /** `createNativeOpener` (`tauri-plugin-opener`). Which links and paths it may open is narrowed with a scope in the capability. */
+  opener: ['opener:allow-open-url', 'opener:allow-open-path', 'opener:allow-reveal-item-in-dir'],
+  /** `useDeepLinks` (`tauri-plugin-deep-link`). */
+  deepLinks: ['deep-link:allow-get-current', 'core:event:allow-listen', 'core:event:allow-unlisten'],
+  /** `createNativeAutostart` (`tauri-plugin-autostart`). */
+  autostart: ['autostart:allow-enable', 'autostart:allow-disable', 'autostart:allow-is-enabled'],
+  /** `createNativeUpdater` (`tauri-plugin-updater`, and `tauri-plugin-process` to start again). */
+  updater: ['updater:allow-check', 'updater:allow-download-and-install', 'process:allow-restart'],
+  /** The toolkit's own plugin (`tauri-plugin-sigrid`, `SIGRID_PLUGIN`): system bars, first frame, accent, share sheet and insets. */
+  sigrid: ['sigrid:default'],
 } as const satisfies Record<
   string,
   readonly (
@@ -65,5 +85,12 @@ export const TAURI_PERMISSIONS = {
     | `clipboard-manager:${string}`
     | `sharesheet:${string}`
     | `biometric:${string}`
+    | `notification:${string}`
+    | `opener:${string}`
+    | `deep-link:${string}`
+    | `autostart:${string}`
+    | `updater:${string}`
+    | `process:${string}`
+    | `sigrid:${string}`
   )[]
 >

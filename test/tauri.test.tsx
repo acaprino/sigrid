@@ -655,8 +655,9 @@ describe('native readiness, chrome indicators, system accent, menus and share/cl
       title: 'Note',
       text: 'Check this https://example.com',
     })
-    expect(await share.share({ file: '/tmp/a.pdf', mimeType: 'application/pdf' })).toBe(true)
-    expect(invoke).toHaveBeenCalledWith('plugin:sharesheet|share_file', {
+    const files = createNativeShare({ fileCommand: 'share_file', api: { invoke }, onError })
+    expect(await files.share({ file: '/tmp/a.pdf', mimeType: 'application/pdf' })).toBe(true)
+    expect(invoke).toHaveBeenCalledWith('share_file', {
       file: '/tmp/a.pdf',
       mimeType: 'application/pdf',
     })

@@ -135,8 +135,10 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(stop).not.toHaveAttribute('aria-disabled', 'true')
     await expect(stop).toBeFocused()
 
-    // Magnetic button tracks pointer under premium motion (when prefers-reduced-motion is off) and disables under calm.
+    // Magnetic button tracks pointer under premium motion (when prefers-reduced-motion is off) and disables under calm;
+    // `<Button pop>` at rest never triggers the generic `[data-pop]` entrance keyframe (`pop-on`).
     await page.emulateMedia({ reducedMotion: 'no-preference' })
+    expect(await like.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
     const magnetic = stage.getByRole('button', { name: 'Upgrade plan' })
     await expect(magnetic).toHaveAttribute('data-magnetic', '')
     const magBox = (await magnetic.boundingBox())!

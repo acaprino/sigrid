@@ -1,15 +1,18 @@
 // One-line native-first Tauri root integration: stamps native host markers (`data-native-host`, `data-tauri`,
 // `data-platform`) so overscroll locks automatically, intercepts Android Back to dismiss open Sigrid overlays before
 // history or double-press root exit, forwards Sigrid's interaction events to mobile haptics without manual
-// `useInteractionEvents` wiring, and syncs mobile system bars (`set_system_bars`) with the active scheme and ground
-// colour. Inert in a browser: loads nothing of `@tauri-apps/api`.
+// `useInteractionEvents` wiring, syncs mobile system bars (`set_system_bars`) with the active scheme and ground
+// colour, and marks a desktop window's focus, maximized and full-screen state on the root (`useWindowState`). Inert in
+// a browser: loads nothing of `@tauri-apps/api`.
 import { useEffect } from 'react'
 import type { TauriApi, TauriBackPayload, TauriErrorHandler } from './api'
 import { useBackNavigation, type BackNavigationHandler } from './back'
 import { useHaptics, type HapticCall, type InteractionFeedbackEvent } from './interaction'
 import { useNativeMenu, type NativeMenuOptions } from './menu'
 import { useNativeHost, type NativeHostOptions, type NativeHostState } from './native-host'
+import { SIGRID_PLUGIN } from './plugin'
 import { useWindowReady, type WindowReadyOptions } from './ready'
+import { useWindowState, type WindowStateOptions } from './window-state'
 import { DEFAULT_SYSTEM_BARS_COMMAND, useWindowTheme } from './window-theme'
 
 // Shared symbol with `InteractionProvider` (in `src/internal/interaction.ts`) so `@acaprino/sigrid/tauri` never imports `src/`.
@@ -45,6 +48,17 @@ export type TauriNativeOptions = {
   ready?: boolean | Omit<WindowReadyOptions, 'enabled' | 'onError' | 'api'> | undefined
   /** Mirror mounted `CommandsProvider` commands into the native OS desktop menu bar (`useNativeMenu`). Default `false`. */
   nativeMenu?: boolean | Omit<NativeMenuOptions, 'enabled' | 'onError' | 'api'> | undefined
+  /**
+   * Mark the window's focus, maximized and full-screen state on the root (`useWindowState`), so the bar goes quiet in
+   * an inactive window and a window that fills the screen has square corners. Default `true` in a desktop window.
+   * `{ systemButtons: 'overlay' }` also keeps the room of macOS's own buttons free at the start of the bar.
+   */
+  windowState?: boolean | Pick<WindowStateOptions, 'systemButtons' | 'platform'> | undefined
+  /**
+   * The app carries the toolkit's own native plugin (`tauri-plugin-sigrid`): the system bars and the first-frame
+   * signal go to its commands (`SIGRID_PLUGIN`) instead of commands the app would write itself. Default `false`.
+   */
+  plugin?: boolean | undefined
   /** Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`. */
   scheme?: 'light' | 'dark' | undefined
   /** Master override for all native hooks (useful in tests). */
@@ -104,7 +118,7 @@ export function useTauriNative(options: TauriNativeOptions = {}): NativeHostStat
   }, [hapticsActive, sendHaptic])
 
   useWindowTheme(options.scheme, {
-    command: options.systemBarsCommand ?? DEFAULT_SYSTEM_BARS_COMMAND,
+    command: options.systemBarsCommand ?? (options.plugin ? SIGRID_PLUGIN.systemBars : DEFAULT_SYSTEM_BARS_COMMAND),
     mobile: true,
     enabled: options.systemBars === false ? false : (options.enabled ?? (options.api !== undefined || isMobileNative)),
     onError: options.onError,
@@ -117,8 +131,23 @@ export function useTauriNative(options: TauriNativeOptions = {}): NativeHostStat
     api: options.api,
   })
 
+  const stateConfig = typeof options.windowState === 'object' ? options.windowState : undefined
+  useWindowState({
+    ...stateConfig,
+    target: options.host?.target,
+    // Asked for, it follows the master switch as the other parts do; left out, it acts only in a real desktop window.
+    enabled: options.windowState === false
+      ? false
+      : options.windowState
+        ? (options.enabled ?? (options.api !== undefined || hostState.host.ownWindow))
+        : hostState.host.ownWindow && options.enabled !== false,
+    onError: options.onError,
+    api: options.api,
+  })
+
   const readyConfig = typeof options.ready === 'object' ? options.ready : undefined
   useWindowReady({
+    ...(options.plugin ? { command: SIGRID_PLUGIN.ready } : {}),
     ...readyConfig,
     enabled: options.ready ? (options.enabled ?? (options.api !== undefined || hostState.host.native)) : false,
     onError: options.onError,

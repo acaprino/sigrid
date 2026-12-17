@@ -1,10 +1,11 @@
 // Desktop taskbar and dock chrome indicators: synchronizes a running task's progress with the OS taskbar/dock button
 // (`useTaskbarProgress`, optionally flashing the window when the task finishes unfocused) and keeps an actionable
 // queue count on the app icon badge (`useAppBadge`). Both deduplicate identical writes, clear on unmount when active,
-// and do nothing in a browser or on mobile hosts without a custom command.
+// and do nothing in a browser or on mobile hosts without a custom command. Windows has no number on a taskbar button:
+// there the count is a small picture laid over it (`setOverlayIcon`), which the page draws in the theme's own colours.
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { actsWhen, apiOf, reporter, run, type TauriApi, type TauriErrorHandler, type TauriProgressBarState, type TauriProgressBarStatus, type TauriUserAttention } from './api'
-import { readHost } from './host'
+import { actsWhen, apiOf, reporter, run, type TauriApi, type TauriErrorHandler, type TauriProgressBarState, type TauriProgressBarStatus, type TauriRgbaImage, type TauriUserAttention } from './api'
+import { readHost, readPlatform, type HostPlatform } from './host'
 
 export type TaskbarProgressOptions = {
   /** Status when `progress` is a number (`'normal'`, `'paused'` or `'error'`). Default `'normal'`. */
@@ -26,6 +27,13 @@ export type AppBadgeOptions = {
   label?: string | null | undefined
   /** Optional custom native command instead of `window.setBadgeCount` / `setBadgeLabel`. Receives `{ count, label }`. */
   command?: string | undefined
+  /**
+   * The picture laid over the taskbar button on Windows for a count. Default: a disc in the theme's primary colour
+   * with the number (`drawBadgeOverlay`). `false` leaves Windows without a badge.
+   */
+  overlay?: ((count: number) => TauriRgbaImage | undefined) | false | undefined
+  /** Override the platform the badge is drawn for. Default: `readPlatform()`. */
+  platform?: HostPlatform | undefined
   /** Where a refused or failed call goes, as `'badge'`. */
   onError?: TauriErrorHandler | undefined
   /** Default: on desktop Tauri (`readHost().ownWindow`), or when `api` is given. */
@@ -111,6 +119,42 @@ export function useTaskbarProgress(
   }, [enabled, fail])
 }
 
+const OVERLAY_SIZE = 32
+
+/**
+ * Draws the count as Windows shows one over a taskbar button: a disc with the number, `99+` past two digits, in the
+ * page's primary colour and its foreground (`--color-primary`, `--color-primary-foreground`). Gives nothing where the
+ * page cannot draw (no canvas).
+ */
+export function drawBadgeOverlay(count: number, colors: { fill?: string | undefined; ink?: string | undefined } = {}): TauriRgbaImage | undefined {
+  if (typeof document === 'undefined') return undefined
+  const canvas = document.createElement('canvas')
+  canvas.width = OVERLAY_SIZE
+  canvas.height = OVERLAY_SIZE
+  let context: CanvasRenderingContext2D | null = null
+  try {
+    context = canvas.getContext('2d')
+  } catch {
+    // A page without a canvas (a test's document) draws nothing.
+  }
+  if (!context) return undefined
+  const style = typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement) : undefined
+  const fill = colors.fill ?? (style?.getPropertyValue('--color-primary').trim() || '#1f1f1f')
+  const ink = colors.ink ?? (style?.getPropertyValue('--color-primary-foreground').trim() || '#ffffff')
+  const text = count > 99 ? '99+' : String(count)
+  context.fillStyle = fill
+  context.beginPath()
+  context.arc(OVERLAY_SIZE / 2, OVERLAY_SIZE / 2, OVERLAY_SIZE / 2, 0, Math.PI * 2)
+  context.fill()
+  context.fillStyle = ink
+  context.font = `600 ${text.length > 2 ? 14 : text.length > 1 ? 18 : 22}px system-ui, sans-serif`
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.fillText(text, OVERLAY_SIZE / 2, OVERLAY_SIZE / 2 + 1)
+  const pixels = context.getImageData(0, 0, OVERLAY_SIZE, OVERLAY_SIZE)
+  return { rgba: new Uint8Array(pixels.data.buffer.slice(0)), width: OVERLAY_SIZE, height: OVERLAY_SIZE }
+}
+
 /**
  * Mirrors an actionable queue count (and optional macOS dock label) onto the OS app icon badge. Zero or `null` clears
  * the badge. Clears automatically on unmount. Inert in browsers.
@@ -141,6 +185,12 @@ export function useAppBadge(count: number | null | undefined, options: AppBadgeO
     const sent = command
       ? run(() => tauri.invoke(command, { count: normalizedCount ?? null, label: normalizedLabel ?? null }))
       : run(() => tauri.window()).then(async (win) => {
+          const { overlay, platform } = latest.current
+          if (overlay !== false && (platform ?? readPlatform()) === 'windows' && typeof win.setOverlayIcon === 'function') {
+            // Windows: a picture over the taskbar button, as it has no badge count.
+            await win.setOverlayIcon(normalizedCount === undefined ? undefined : (overlay ?? drawBadgeOverlay)(normalizedCount))
+            return
+          }
           if (normalizedLabel !== undefined && typeof win.setBadgeLabel === 'function') {
             await win.setBadgeLabel(normalizedLabel)
           } else {
@@ -164,6 +214,11 @@ export function useAppBadge(count: number | null | undefined, options: AppBadgeO
       const cleared = command
         ? run(() => tauri.invoke(command, { count: null, label: null }))
         : run(() => tauri.window()).then(async (win) => {
+            const { overlay, platform } = latest.current
+            if (overlay !== false && (platform ?? readPlatform()) === 'windows' && typeof win.setOverlayIcon === 'function') {
+              await win.setOverlayIcon(undefined)
+              return
+            }
             await win.setBadgeCount?.(undefined)
             await win.setBadgeLabel?.(undefined)
           })

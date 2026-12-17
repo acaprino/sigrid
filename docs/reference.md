@@ -57,9 +57,16 @@ The other dedicated entries are `/table`, `/virtual`, `/reorder`, `/widget-grid`
 The main entry (`@acaprino/sigrid`) provides themes, tokens, fonts, words and helpers. The page side
 of a Tauri window lives in `@acaprino/sigrid/tauri` (`TauriNative`, `useWindowReady`, `useWindowControls`,
 `useWindowTheme`, `useSnapLayouts`, `useZoom`, `useTaskbarProgress`, `useAppBadge`, `useSystemAccent`,
-`useNativeMenu`, `popupNativeMenu`, `useBackNavigation`, `useHaptics`, `createNativeDialogs`,
-`createNativeShare`, `createNativeClipboard`, `TAURI_PERMISSIONS` — all lazy and inert in browsers). The
-native skeleton belongs to the tauri-app-builder plugin (or `imago-shell` for Imago suite apps).
+`useNativeMenu`, `withStandardMenus`, `popupNativeMenu`, `useBackNavigation`, `useHaptics`, `useWindowState`,
+`useCloseGuard`, `useNativeFileDrop`, `useDeepLinks`, `createNativeDialogs`, `createNativeShare`,
+`createNativeClipboard`, `createNativeNotifications`, `createNativeOpener`, `createNativeBiometric`,
+`createNativeAutostart`, `createNativeUpdater`, `SIGRID_PLUGIN`, `TAURI_PERMISSIONS` — all lazy and inert in
+browsers). The native side of the system bars, the safe areas and keyboard, the first frame, the system accent and
+the share sheet is the toolkit's own Tauri plugin, the crate
+[`tauri-plugin-sigrid`](https://github.com/acaprino/sigrid/tree/main/crates/tauri-plugin-sigrid) (Rust, Kotlin and
+Swift), which an app takes by git at the tag of its toolkit. The rest of the native skeleton belongs to the
+tauri-app-builder plugin (or `imago-shell` for Imago suite apps).
+See [An app in a window of its own](patterns.md#an-app-in-a-window-of-its-own).
 Source dependencies may point to the same or earlier levels in the order `src/primitives`, `src/components`,
 `src/layout`, `src/assemblies` (see `test/layers.test.ts`). Example apps live in `agents/examples` and the showcase.
 
@@ -2074,8 +2081,8 @@ for commands, report fields and [release differences](checks.md#release-differen
 
 The [installation guide](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) covers Claude Code,
 Antigravity, Codex, OpenCode, Pi, DeepSeek Harness and Hermes Agent. Use `sigrid-new-app` for scaffolding,
-`sigrid` for screens, `sigrid-theme` for appearance, `sigrid-review` for a design review and `sigrid-audit`
-for a report of measured findings and remaining manual checks. The showcase's **For agents** page has
+`sigrid` for screens, `sigrid-theme` for appearance, `sigrid-native` for a Tauri window or phone,
+`sigrid-review` for a design review and `sigrid-audit` for a report of measured findings and remaining manual checks. The showcase's **For agents** page has
 copyable prompts and host-specific commands. The generated apps also work with agents that read project
 instructions directly.
 
@@ -2089,7 +2096,7 @@ Every merge of `develop` into `main` publishes a [GitHub Release](https://github
   `agents/`, `docs/`, `tools/zero-slop-design/`, `AGENTS.md`, `DESIGN.md`, `llms.txt`, `LICENSE`, `THIRD_PARTY.md`,
   `README.md` and `provenance.json`, with `package.json` itself.
 - `sigrid-plugin-<version>.zip`: the self-contained agent plugin bundle (`plugins/sigrid/`), with its
-  host adapters, five skills and manifests aligned to `<version>`.
+  host adapters, six skills and manifests aligned to `<version>`.
 - `manifest.json`: `{ "version", "packages": [{ "name", "file", "sha256" }], "plugin": { "name", "file", "sha256" } }`,
   the SHA-256 of the package and of the plugin bundle.
 - `SHA256SUMS`: `<sha256>  <file>` for every other file of the release.

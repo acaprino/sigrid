@@ -338,6 +338,7 @@ export function MorphingDialogTrigger({
       ref={triggerRef}
       type="button"
       data-slot="morphing-dialog-trigger"
+      data-no-press-scale=""
       layoutId={plays ? `morph-dialog-${uniqueId}` : undefined}
       onClick={() => setIsOpen(!isOpen)}
       aria-haspopup="dialog"
@@ -596,7 +597,7 @@ export function MorphingPopoverTrigger({
     const child = children as ReactElement<Record<string, unknown>>
     const prevClick = child.props.onClick as ((event: React.MouseEvent) => void) | undefined
     return (
-      <m.div layoutId={ctx.plays ? `morph-pop-${ctx.uniqueId}` : undefined} className="inline-flex">
+      <m.div data-no-press-scale="" layoutId={ctx.plays ? `morph-pop-${ctx.uniqueId}` : undefined} className="inline-flex">
         {React.cloneElement(child, {
           ref: (node: HTMLElement | null) => {
             ctx.triggerRef.current = node
@@ -618,6 +619,7 @@ export function MorphingPopoverTrigger({
       }}
       type="button"
       data-slot="morphing-popover-trigger"
+      data-no-press-scale=""
       layoutId={ctx.plays ? `morph-pop-${ctx.uniqueId}` : undefined}
       onClick={ctx.open}
       aria-expanded={ctx.isOpen}

@@ -201,6 +201,9 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
       const tops = await page.evaluate(() => (window as unknown as { __stopPill: () => number[] }).__stopPill())
       expect(Math.max(...tops)).toBeLessThanOrEqual(archiveBox.y + 1.5)
       await expect(archiveItem).toHaveAttribute('aria-current', 'page')
+      // The shared nav container owns `isolate`, never the active row, so `-z-10` Highlight glides under earlier rows' labels.
+      await expect(sidebar.locator('[data-slot="sidebar-nav"]')).toHaveCSS('isolation', 'isolate')
+      await expect(archiveItem).toHaveCSS('isolation', 'auto')
     } finally {
       await setBenchState(page, { motion: 'off' })
       await page.emulateMedia({ reducedMotion: 'reduce' })

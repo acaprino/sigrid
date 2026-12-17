@@ -104,8 +104,8 @@ npm exec --no -- sigrid-catalog --search-icons "scontrino"
 Use [the verification guide](docs/checks.md) for build, audit and browser commands.
 [Release differences](docs/checks.md#release-differences) cover the older v0.0.34 catalogue and report.
 
-The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) supplies five skills
-for creating, building, theming, reviewing and auditing apps. The package includes the [agent instructions](AGENTS.md)
+The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) supplies six skills
+for creating, building, theming, wrapping in Tauri, reviewing and auditing apps. The package includes the [agent instructions](AGENTS.md)
 and [example index](llms.txt) independently of the plugin.
 
 ## Run the showcase

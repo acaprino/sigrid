@@ -600,7 +600,21 @@ source is `tauri/`, outside `src/`: the toolkit itself knows no shell (`test/no-
   code or package copied), `tauri-plugin-haptics` (`tauri/interaction.ts`), `tauri-plugin-clipboard-manager` and
   `tauri-plugin-sharesheet` (`tauri/share.ts`, falling back to `navigator.clipboard` and `navigator.share` in browsers),
   with matching capability permission sets in `tauri/permissions.ts` (`TAURI_PERMISSIONS`, including
-  `tauri-plugin-biometric` identifiers).
+  `tauri-plugin-biometric` identifiers). The same holds for `tauri/system.ts` and `tauri/window-events.ts`, whose
+  command names and payloads were read from the published crates, with no code or package copied:
+  `tauri-plugin-notification` 2.8.1, `tauri-plugin-opener` 2.7.3, `tauri-plugin-biometric` 2.5.0,
+  `tauri-plugin-deep-link` 2.6.3, `tauri-plugin-autostart`, `tauri-plugin-updater` and `tauri-plugin-process`
+  (all **Apache-2.0 OR MIT**, https://github.com/tauri-apps/plugins-workspace).
+- **The toolkit's native plugin** (`crates/tauri-plugin-sigrid`, not part of the npm package: an app takes it by git).
+  Its Rust dependencies are ranges, as a library crate's must be, resolved by the app: `tauri` 2 and `tauri-plugin` 2
+  (**Apache-2.0 OR MIT**, Tauri Apps Contributors), `serde` 1 and `serde_json` 1 for its tests (**MIT OR
+  Apache-2.0**, Erick Tryzelaar and David Tolnay), `thiserror` 2 (**MIT OR Apache-2.0**, David Tolnay). Its Android
+  side asks for the versions Tauri's own Android library does: `androidx.core:core-ktx` 1.9.0 and
+  `androidx.appcompat:appcompat` 1.6.0 (**Apache-2.0**, The Android Open Source Project) and
+  `com.fasterxml.jackson.core:jackson-databind` 2.15.3 (**Apache-2.0**, FasterXML). Its iOS side uses UIKit and
+  WebKit only. The layout of the crate (the build script, the registration of the Kotlin and Swift classes, the
+  Gradle and Swift package files) follows Tauri's own plugins, read from `tauri-plugin-haptics` 2.4.2; the code is
+  the toolkit's.
 - The ways of the window's buttons, of the zoom and of Snap Layouts are those of Imago's windows (the owner's own
   app), written again for the entry.
 

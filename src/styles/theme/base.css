@@ -15,7 +15,8 @@
   [data-scheme="dark"] {
     color-scheme: dark;
   }
-  /* Interactive touch targets: suppress tap flash & double-tap zoom; suppress iOS callout on non-field chrome. */
+  /* Interactive touch targets: suppress tap flash & double-tap zoom; suppress iOS callout on non-field chrome. A label
+     is one too: a press on it reaches its field, and without this it waits for a second tap first. */
   button,
   a,
   summary,
@@ -27,7 +28,7 @@
   [role="radio"],
   [role="switch"],
   [role="treeitem"],
-  label:is([data-scope="checkbox"], [data-scope="switch"], [data-scope="radio-group"][data-part="item"]),
+  label,
   :is([data-slot="checkbox-control"], [data-slot="switch-control"], [data-slot="radio-group-item"]) {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -160,9 +161,39 @@
     user-select: none;
     cursor: default;
   }
-  /* In a desktop window, links, labels and disclosures keep the arrow cursor while inheriting selection from their region. */
-  [data-slot="app-shell"][data-desktop] :is(a, label, summary) {
+  /* In a desktop window or a native host, links, labels and disclosures keep the arrow cursor while inheriting
+     selection from their region. A link inside what is read (prose, markdown, a message) keeps the hand, as a link
+     in a native program's text does. */
+  [data-slot="app-shell"][data-desktop] a,
+  [data-slot="app-shell"][data-desktop] label,
+  [data-slot="app-shell"][data-desktop] summary,
+  :root[data-native-host] a,
+  :root[data-native-host] label,
+  :root[data-native-host] summary {
     cursor: default;
+  }
+  [data-slot="app-shell"][data-desktop] :is([data-slot="prose"], [data-slot="markdown"], [data-slot="message-body"]) a,
+  :root[data-native-host] :is([data-slot="prose"], [data-slot="markdown"], [data-slot="message-body"]) a {
+    cursor: pointer;
+  }
+  /* A native program's pictures and links do not leave under the pointer as a ghost of themselves: a drag there
+     starts only where a part asks for it (`draggable="true"`), and what is read can still be dragged out. */
+  [data-slot="app-shell"][data-desktop] img:not([draggable="true"]),
+  [data-slot="app-shell"][data-desktop] a:not([draggable="true"]),
+  :root[data-native-host] img:not([draggable="true"]),
+  :root[data-native-host] a:not([draggable="true"]) {
+    -webkit-user-drag: none;
+  }
+  [data-slot="app-shell"][data-desktop] :is([data-slot="prose"], [data-slot="markdown"], [data-slot="message-body"]) img,
+  [data-slot="app-shell"][data-desktop] :is([data-slot="prose"], [data-slot="markdown"], [data-slot="message-body"]) a,
+  :root[data-native-host] :is([data-slot="prose"], [data-slot="markdown"], [data-slot="message-body"]) img,
+  :root[data-native-host] :is([data-slot="prose"], [data-slot="markdown"], [data-slot="message-body"]) a {
+    -webkit-user-drag: auto;
+  }
+  /* A native window is not a page to magnify with two fingers: it scrolls both ways and nothing else. A part that
+     zooms what it shows (a picture, a graph) reads the fingers itself. */
+  :root[data-native-host] {
+    touch-action: pan-x pan-y;
   }
 
   /* Scrollbars: a light ink pill on a transparent track (it sits on the paper and on the sidebar),
@@ -248,6 +279,14 @@
   html[data-native-host] {
     overscroll-behavior: none;
   }
+}
+
+/* In a native host or a desktop window the hand is the mark of a link in what is read, and of nothing else: a row, a
+   card, a track or a tab that asks for it on a web page (`cursor-pointer`) keeps the arrow there, as the controls of
+   a native program do. Outside the layers, to hold over that utility. */
+:root[data-native-host] .cursor-pointer,
+[data-slot="app-shell"][data-desktop] .cursor-pointer {
+  cursor: default;
 }
 
 /* A box that scrolls keeps the wheel when it reaches its end, but only while it has more than it shows: Chromium

@@ -10,6 +10,7 @@ Install it in the agent host. Install the toolkit in the app. A project can also
 | Start in an empty folder | [`sigrid-new-app`](skills/sigrid-new-app/SKILL.md) | Create a Sigrid app for tracking invoices with a list and a detail screen. |
 | Change an existing screen | [`sigrid`](skills/sigrid/SKILL.md) | Add an Archive command and offer Undo from the notice. |
 | Change appearance or preferences | [`sigrid-theme`](skills/sigrid-theme/SKILL.md) | Apply Ashfall and preview the brand colour in light and dark. |
+| Run as a native app in Tauri | [`sigrid-native`](skills/sigrid-native/SKILL.md) | Wrap the app for macOS and Android, with the system's menus, bars and share sheet. |
 | Review usability | [`sigrid-review`](skills/sigrid-review/SKILL.md) | Review the payment flow at phone and desktop widths without editing it. |
 | Report measured coverage | [`sigrid-audit`](skills/sigrid-audit/SKILL.md) | Audit the configured pages and list any skipped checks. |
 

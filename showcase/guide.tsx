@@ -511,7 +511,7 @@ const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['Notices', <>In the middle of the foot below 860px, above the bottom bar: the frame writes its bar&apos;s height to <Code>--bottom-bar-room</Code>; a bar of the app&apos;s own sets it.</>],
   ['Steps', 'Narrow rows keep a check, clock, dash or error symbol and an empty circle for each upcoming step. A running step can show a progress bar. The current name and position stay below the row.'],
   ['Hover', 'Drawn only where the pointer can hover: a tap leaves no stuck hover.'],
-  ['Tauri mobile', <>Platform detection (<Code>readPlatform</Code>), root markers (<Code>useNativeHost</Code>), Android hardware back stack (<Code>useBackNavigation</Code>) and automatic interaction haptics (<Code>useHaptics</Code>).</>],
+  ['Tauri mobile', <>Platform detection (<Code>readPlatform</Code>), root markers (<Code>useNativeHost</Code>), Android hardware back stack (<Code>useBackNavigation</Code>) and automatic interaction haptics (<Code>useHaptics</Code>). Inside the host the page is not magnified, a label answers the first tap, and pictures and links stay in place. The system bars, the safe areas with the keyboard and the share sheet come from the native plugin <Code>tauri-plugin-sigrid</Code> (<Code>TauriNative plugin</Code>).</>],
 ]
 
 /** The heights a finger gets from a density: what theme.css does with a coarse pointer, written on a preview. */

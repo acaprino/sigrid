@@ -544,9 +544,10 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   labels), never with the outer edge of a hover or selection highlight box.
 - \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
 - For a Tauri desktop or mobile build, keep one \`<TauriNative />\` from \`@acaprino/sigrid/tauri\` at the root
-  (opt-in \`ready\`, \`nativeMenu\`, \`windowTheme\`) and look up \`useWindowReady\`, \`useNativeMenu\`,
-  \`popupNativeMenu\`, \`useTaskbarProgress\`, \`useAppBadge\`, \`useSystemAccent\`, \`createNativeDialogs\`,
-  \`createNativeShare\`, \`createNativeClipboard\` and \`TAURI_PERMISSIONS\` in \`sigrid-catalog\`.
+  (opt-in \`ready\`, \`nativeMenu\`, \`windowTheme\`, \`plugin\`) and look up \`useWindowState\`, \`useWindowReady\`,
+  \`useNativeMenu\`, \`popupNativeMenu\`, \`useTaskbarProgress\`, \`useAppBadge\`, \`useSystemAccent\`,
+  \`createNativeDialogs\`, \`createNativeShare\`, \`createNativeClipboard\`, \`SIGRID_PLUGIN\` and
+  \`TAURI_PERMISSIONS\` in \`sigrid-catalog\`. Write no CSS for the native feel: the parts answer the host themselves.
 - Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
   Follow “Choose a part by its job” in the installed \`AGENTS.md\` and \`docs/screen-rules.md\`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
@@ -612,7 +613,7 @@ computer the app draws the window's bar (its empty parts move the window, its la
 and close it), opens what it opens under that bar, and takes the browser's own keys away. In a browser none of this
 happens, and nothing of Tauri is loaded.
 
-The native side (\`src-tauri/\`: the Rust program, its config, its capabilities) is not the toolkit's. Make it with
+The native side (\`src-tauri/\`: the Rust program, its config, its capabilities) is the app's. Make it with
 the tauri-app-builder plugin of Claude Code (its \`tauri-starter\` skill adapts an existing web project), or with
 \`npm run tauri init\` (the web assets are in \`../dist\`, the dev server is at \`http://localhost:5173\`, the dev
 command is \`npm run dev\`, the build command is \`npm run build\`). Then:
@@ -632,7 +633,11 @@ command is \`npm run dev\`, the build command is \`npm run build\`). Then:
 3. \`npm run tauri dev\`, and \`npm run tauri build\` for the installer.
 
 On a phone (\`npm run tauri android init\`, \`npm run tauri ios init\`) the system draws the window: the app shows no
-window buttons, and \`src/app.css\` keeps the room of the clock and of the home indicator free.
+window buttons, and \`src/app.css\` keeps the room of the clock and of the home indicator free. The system bars, the
+safe areas with the keyboard, the first frame and the share sheet come from the toolkit's own native plugin: add
+\`tauri-plugin-sigrid\` to \`src-tauri/Cargo.toml\` (by git from \`https://github.com/acaprino/sigrid\`, at the tag
+of the installed toolkit), register \`tauri_plugin_sigrid::init()\`, grant \`sigrid:default\` and mount
+\`<TauriNative plugin />\`.
 
 ## What follows the width
 
@@ -659,7 +664,7 @@ export function exportFiles(app: AppModel, toolkit: { version: string } | { bund
       react: '^19.2.0',
       'react-dom': '^19.2.0',
     },
-    devDependencies: { '@tailwindcss/vite': '^4.3.5', '@tauri-apps/cli': '^2.0.0', '@types/react': '^19.1.0', '@types/react-dom': '^19.1.0', '@vitejs/plugin-react': '^6.2.1', tailwindcss: '^4.3.5', typescript: '^5.9.0', vite: '^8.3.6' },
+    devDependencies: { '@tailwindcss/vite': '^4.3.5', '@tauri-apps/cli': '^2.0.0', '@types/react': '^19.1.0', '@types/react-dom': '^19.1.0', '@vitejs/plugin-react': '^6.2.1', tailwindcss: '^4.3.5', typescript: '^5.9.0', vite: '^8.3.8' },
   }
   return [
     { path: 'src/App.tsx', text: appSource(app) },
