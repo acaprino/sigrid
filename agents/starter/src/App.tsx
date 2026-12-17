@@ -6,7 +6,7 @@ import { IconProvider, InteractionSound, LOCALE_BY_LANGUAGE, MotionProvider, WOR
 import { LUCIDE_ICONS } from '@acaprino/sigrid/icons-lucide'
 import { Button, Card, Cluster, Column, Count, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
 import { Empty, ItemList, ItemRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
-import { AppShell, BottomTab, BottomTabs, NavItem, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer } from '@acaprino/sigrid/layout'
+import { AppShell, BottomTab, BottomTabs, NavItem, Places, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer } from '@acaprino/sigrid/layout'
 import {
   CommandPalette, CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, useCommand, useInteractionUndo,
   useKeptMotion, useKeptSound, useMotionCommands, useSchemeCommands,
@@ -113,6 +113,8 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
     }),
   })
 
+  // Every screen is imported, never loaded with `lazy`, and draws its structure at once: `Places` keeps each place as
+  // it was left and prepares the others before their first visit, so a change of place has no blank frame (R15).
   const screens: Record<Place, ReactNode> = {
     home: next ? (
       <Column gap="lg" pad="lg" width="page">
@@ -193,7 +195,7 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
           ) : undefined
         }
       >
-        {screens[place]}
+        <Places current={place} screens={screens} />
       </AppShell>
       <Toasts items={notices} durationMs={5000} onDismiss={dismiss} />
     </>

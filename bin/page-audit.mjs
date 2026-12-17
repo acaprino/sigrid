@@ -24,6 +24,10 @@ export const RULES = {
   'surface-order': 'Elevation climbs one way: no sunken tray or card inside a raised card (R4)',
   'group-align': 'Group headings share the inline-start edge (0px offset) of the row content below them, ignoring hover or selection highlight padding',
   'reduced-motion': 'Where the system asks for reduced motion no part keeps a time to move or ease by: nothing travels, fades or loops by itself',
+  'place-blank': 'A change of place never shows an empty frame, a spinner alone or a new document: the next place draws its structure at once (R15)',
+  'place-late': 'The structure of the next place (its heading, its regions) is drawn within 100ms of the tap, not after a chunk or its data (R15)',
+  'place-shift': 'The place does not move when its data arrive: what was drawn keeps its room (R15)',
+  'place-kept': 'A place already seen comes back as it was left: the same content and the same scroll (R15)',
 }
 
 /**
@@ -998,4 +1002,141 @@ export function auditPage(options) {
     return on(rule)
   }) : []
   return { findings, elements, checked, notChecked, ...(theme ? { theme } : {}) }
+}
+
+/**
+ * Moves between the places of the app it runs in and measures each change (R15): it presses up to `limit` other
+ * places of the navigation that marks the current one with `aria-current="page"`, watches the content of the frame
+ * for `settle` milliseconds after each press, and comes back to the first place. It closes over nothing, so a
+ * Playwright test sends it to the page as it is: `await page.evaluate(auditPlaces, { limit: 3 })`. It leaves the page
+ * on the place it found, scrolled as it was.
+ * @param {{ rules?: Record<string, string>, limit?: number, settle?: number }} [options]
+ * @returns {Promise<{ findings: { rule: string, where: string, text: string, message: string }[], places: number, checked: string[], notChecked: string[] }>}
+ */
+export async function auditPlaces(options) {
+  const { rules = {}, limit = 3, settle = 800 } = options ?? {}
+  const RULES = ['place-blank', 'place-late', 'place-shift', 'place-kept']
+  const on = (rule) => rules[rule] !== 'off'
+  const findings = []
+  const notChecked = []
+  const LATE = 100
+  const frame = () => new Promise((done) => requestAnimationFrame(() => done(performance.now())))
+  const shown = (el) => {
+    if (!el.isConnected) return false
+    const box = el.getBoundingClientRect()
+    if (box.width < 1 || box.height < 1) return false
+    const style = getComputedStyle(el)
+    return style.visibility !== 'hidden' && Number(style.opacity) > 0
+  }
+  // The name of a place: its label alone, without the count beside it.
+  const label = (el) => (el.getAttribute('aria-label') || el.querySelector('[data-slot="nav-item-label"]')?.textContent || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)
+  const content = document.querySelector('[data-slot="app-shell-content"]') ?? document.querySelector('main')
+  const done = (places) => ({ findings, places, checked: places ? RULES.filter(on) : [], notChecked })
+  if (!content) {
+    notChecked.push('the change of place (place-*): no content region (`AppShell`, or a `main`) on this page')
+    return done(0)
+  }
+  const CONTROL = 'a[href], button, [role="tab"], [role="link"]'
+  const current = () => [...document.querySelectorAll('[aria-current="page"]')].find((el) => !content.contains(el) && el.matches(CONTROL) && shown(el))
+  const start = current()
+  const group = start?.closest('nav, [role="tablist"], [data-slot="bottom-tabs"], [data-slot="rail"], [data-slot="sidebar"]')
+  if (!start || !group) {
+    notChecked.push('the change of place (place-*): no navigation marks its current place with aria-current="page"')
+    return done(0)
+  }
+  const others = [...group.querySelectorAll(CONTROL)].filter((el) => el !== start && !el.hasAttribute('aria-current') && !el.matches('[aria-haspopup], [aria-expanded], :disabled, [aria-disabled="true"]') && !el.closest('[data-slot="nav-item-actions"]') && shown(el)).slice(0, limit)
+  if (!others.length) {
+    notChecked.push('the change of place (place-*): the navigation shows one place only')
+    return done(0)
+  }
+
+  // What the content draws in a frame: the visible elements that are not a spinner or a bar of progress, and its
+  // first visible heading.
+  const drawn = () => {
+    let count = 0
+    let heading = null
+    for (const el of content.querySelectorAll('*')) {
+      if (el.closest('[role="progressbar"], [data-slot="spinner"]') || !shown(el)) continue
+      count += 1
+      if (!heading && el.matches('h1, h2, h3, [role="heading"]')) heading = el
+      if (count >= 3 && heading) break
+    }
+    return { count, heading }
+  }
+  // A link the app does not hold opens a new document: it is stopped here, and counted.
+  let reloads = 0
+  const hold = (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+    if (!link || event.defaultPrevented) return
+    const to = new URL(link.href, location.href)
+    if (to.origin !== location.origin || to.pathname !== location.pathname || to.search !== location.search) {
+      event.preventDefault()
+      reloads += 1
+    }
+  }
+  window.addEventListener('click', hold)
+  const shifts = []
+  const watch = typeof PerformanceObserver === 'function' && PerformanceObserver.supportedEntryTypes?.includes('layout-shift')
+  const observer = watch ? new PerformanceObserver((list) => shifts.push(...list.getEntries())) : null
+  if (!watch) notChecked.push('what moves when the data arrive (place-shift): this browser does not report layout shifts')
+  observer?.observe({ type: 'layout-shift' })
+
+  const press = async (control) => {
+    const before = reloads
+    shifts.length = 0
+    // The heading of the place being left: the next place is ready when another one is drawn (an app that keeps the
+    // old screen during a transition is not mistaken for one that is ready).
+    const leaving = drawn().heading
+    const pressed = performance.now()
+    control.click()
+    let first = null
+    let ready = null
+    let blank = false
+    for (let now = await frame(); now - pressed < settle; now = await frame()) {
+      const { count, heading } = drawn()
+      if (first === null) {
+        first = now
+        blank = count < 3
+      }
+      if (ready === null && count >= 3 && heading && heading !== leaving) ready = now - pressed
+    }
+    const name = label(control)
+    if (reloads > before) {
+      if (on('place-blank')) findings.push({ rule: 'place-blank', where: name, text: 'a new document', message: 'The place opens a new document, so the whole window is drawn again: change the place inside the app (keep it after the `#`) and hold the screens in `Places`.' })
+      return false
+    }
+    if (on('place-blank') && blank) findings.push({ rule: 'place-blank', where: name, text: 'an empty frame', message: 'The first frame after the tap is empty or shows a spinner alone: draw the structure of the place at once (its `PageHead`, its regions) and put a `Loading` of `Skeleton` shapes only where a value has not arrived.' })
+    if (on('place-late') && !blank && (ready === null || ready > LATE)) findings.push({ rule: 'place-late', where: name, text: ready === null ? `no heading within ${settle}ms` : `${Math.round(ready)}ms`, message: 'The heading and the regions of the place arrive late: do not load a screen with `React.lazy`, and do not wait for the data before drawing its structure (`Places` prepares every place before its first visit).' })
+    const moved = shifts.filter((entry) => (entry.sources ?? []).some((source) => source.node && content.contains(source.node))).reduce((sum, entry) => sum + entry.value, 0)
+    if (on('place-shift') && moved > 0.05) findings.push({ rule: 'place-shift', where: name, text: `layout shift ${Math.round(moved * 1000) / 1000}`, message: 'The place moves when its data arrive: give each `Skeleton` the size of what it stands for, and keep the old values in place while they refresh.' })
+    return true
+  }
+
+  // The first place is marked, scrolled a little where it can be, and left.
+  const scrollable = content.scrollHeight - content.clientHeight
+  const scrolledTo = scrollable > 80 ? Math.round(scrollable / 2) : 0
+  const startScroll = content.scrollTop
+  content.scrollTop = scrolledTo
+  await frame()
+  const marker = [...content.querySelectorAll('h1, h2, h3, [role="heading"], [data-slot]')].find(shown) ?? null
+  let places = 0
+  try {
+    for (const control of others) {
+      if (!control.isConnected || !shown(control)) continue
+      if (await press(control)) places += 1
+    }
+    const back = start.isConnected && shown(start) ? start : [...group.querySelectorAll(CONTROL)].find((el) => label(el) === label(start) && shown(el))
+    if (back && places) {
+      await press(back)
+      const where = label(start)
+      if (on('place-kept') && marker && !marker.isConnected) findings.push({ rule: 'place-kept', where, text: 'drawn again', message: 'The place seen before is built again from nothing when it comes back: hold the screens of the app in `Places`, which keeps each one as it was left.' })
+      else if (on('place-kept') && scrolledTo && Math.abs(content.scrollTop - scrolledTo) > 2) findings.push({ rule: 'place-kept', where, text: `scroll ${Math.round(content.scrollTop)}px, left at ${scrolledTo}px`, message: 'The place seen before comes back at another scroll: hold the screens in `Places`, which gives each place its scroll back.' })
+    } else if (on('place-kept')) notChecked.push('the place seen before (place-kept): the first place could not be pressed again')
+  } finally {
+    observer?.disconnect()
+    window.removeEventListener('click', hold)
+    content.scrollTop = startScroll
+  }
+  if (!places) notChecked.push('the change of place (place-*): no other place could be opened')
+  return done(places)
 }

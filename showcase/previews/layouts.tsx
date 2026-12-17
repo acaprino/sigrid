@@ -62,6 +62,15 @@ export const layoutPreviews = {
       </ThemeShell>
     </div>
   ),
+  places: (
+    <div className="flex h-28 w-full overflow-hidden rounded-lg border border-line bg-paper">
+      <NavList aria-label="Places" className="w-28 shrink-0 p-1">{rows}</NavList>
+      <Column gap="xs" pad="sm">
+        <Text variant="strong">Inbox</Text>
+        <Text variant="note">Kept as it was left</Text>
+      </Column>
+    </div>
+  ),
   'cover-layout': (
     <div className="h-32 w-full overflow-hidden rounded-lg border border-line bg-paper">
       <CoverLayout picture={SAMPLE_PICTURE} alt="" ink="dark" name="Farther" title="Walk a quiet path." headingLevel={2}>

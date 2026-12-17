@@ -206,6 +206,7 @@ import {
 import {
   CompositionPanes,
   CoverLayouts,
+  KeptPlaces,
   DocumentTabsSample,
   Navigation,
   Shells,
@@ -583,6 +584,7 @@ export function ShowcaseShell({
       case 'ribbon': return <FormatSample vertical={false} animated={animated} />
       case 'selection-toolbar': return <SelectionSample />
       case 'theme-shell': return <ThemeShellSample animated={animated} scheme={scheme} />
+      case 'places': return <KeptPlaces />
       case 'cover-layout': return <CoverLayouts animated={animated} />
       case 'nav-list': return <Navigation />
       case 'document-tabs': return <DocumentTabsSample animated={animated} />

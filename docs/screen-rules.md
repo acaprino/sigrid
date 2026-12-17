@@ -183,7 +183,7 @@ timers or animations by hand:
 
 ### ADHD-first flow principles
 
-Apply these five flow rules alongside R1 to R14 on every screen you design or change (see the showcase's **ADHD in practice** chapter):
+Apply these five flow rules alongside R1 to R15 on every screen you design or change (see the showcase's **ADHD in practice** chapter):
 
 1. **Zero-loss continuity & instant resume**: auto-save drafts instead of showing blocking "Discard changes?" modals or `window.confirm()`; leave a visible return anchor after interruptions; keep prior choices visible in multi-step flows and carry the identifying reference across views.
 2. **Capture-first start, ≤5 choices, anticipatory previews & single-step walkthroughs**: let a person save with one field and refine later; cap visible primary options per group (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`, quick choices, and open `Inspector`/settings controls per R13) to 5; never end an empty state or flow at a dead end (name one clear next action). **Anticipatory preview**: when an option changes appearance or behaviour (colour harmonies, themes, shapes, density, modes), show a compact live preview *inside* each option before clicking (e.g., actual colour combo dots on harmony choices) — never force users to click blindly through abstract labels to find out what a choice does. For tutorials, onboarding, and interactive illustrations, present **one concept and one interactive stage per single viewport** (never two demos side by side, walls of theory cards, open code blocks, or a "Show all" dump): put progress + quick step jump at the top, code/details inside closed `Disclosure` folds, and fixed `Previous` / `Next` navigation at the foot (`docs/patterns.md`, «Single-step guided flows»).
@@ -216,6 +216,13 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   that is already there; one line always names the part in sight; and every change the person caused is seen where
   they caused it, after the gesture and never on a timer. Check it by changing the content five ways and watching
   what is not content: anything that moved is the defect.
+- The screen comes before its data (R15, `docs/patterns.md`, «The screen before its data»). Hold the places in
+  `Places`, which keeps each one as it was left and prepares the others before their first visit; import every
+  screen, never `React.lazy`; draw the head, the toolbar and the regions of a screen at once and put a `Loading` of
+  still `Skeleton` shapes only where a value has not arrived; keep the old values in sight while they refresh. A
+  screen that answers a pending load with `null` or a spinner, a frame left empty after a tap and a place built again
+  from nothing when it comes back are the defects. `sigrid-check` reports the first (`screen-first`) and `sigrid-look`
+  measures the change of place (`place-*`).
 - Align every group title and section heading at **0px** with the inline-start edge of the row content below it
   (the column of leading icons or check/radio marks when rows carry them, or the labels' start when iconless) — never
   with the outer edge of a hover or selection highlight pill (`docs/design-laws.md`, «What the eye corrects»). This

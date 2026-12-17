@@ -22060,6 +22060,38 @@
      ]
     },
     {
+     "file": "src/layout/places.tsx",
+     "about": "The places of an app, kept as they were left (R15, «the screen before its data»): `Places` holds one screen for each\nplace and shows the current one. A place already seen comes back at once, as it was: its data, its scroll, its\nselection and what was typed in it. A place not yet seen is prepared out of sight once the first screen has painted\nand the page is idle, so its first visit draws it in the same frame as the tap, with no chunk to fetch and no blank\nframe, and the first screen is not delayed by the others.\n- Each place stays mounted under React's `<Activity>`: out of sight it is `display: none`, its effects are put to\n  rest (a timer, a subscription, a poll stop) and it renders only after the visible place, at the lowest priority.\n  With a React older than 19.2, which has no `Activity`, a place left stays mounted and hidden, and none is\n  prepared before its first visit.\n- The scroll of the frame's content and of every pane inside a place comes back with the place; a place seen for the\n  first time starts at the top.\n- Its data are the app's. A screen draws its structure (the head, the toolbar, the regions) at once and puts a\n  `Loading` of still `Skeleton` shapes only where a value has not arrived; it keeps what it had while it refreshes.\n- Not for the steps of one task (`Steps`, `NavPages`), nor for tabs inside a screen (`Tabs`).",
+     "components": [
+      {
+       "name": "Places",
+       "doc": "One screen for each place: the current one shown, the others kept as they were left, ready before their first visit.",
+       "props": [
+        {
+         "name": "current",
+         "type": "Place",
+         "required": true,
+         "doc": "The place on screen."
+        },
+        {
+         "name": "screens",
+         "type": "Readonly<Partial<Record<Place, React.ReactNode>>>",
+         "required": true,
+         "doc": "The screen of each place, by its id. The order is kept in the page; a place missing here is never drawn."
+        },
+        {
+         "name": "prepare",
+         "type": "boolean | readonly Place[]",
+         "doc": "The places prepared out of sight before their first visit: all of them (`true`, the default), none (`false`), or the ones listed. A place is kept once it has been seen, whichever is chosen."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "PlacesProps"
+     ]
+    },
+    {
      "file": "src/layout/rail.tsx",
      "about": "A narrow vertical rail of navigation icons on the sidebar surface: the standalone rail form for apps whose primary\nnavigation stays compact at every width. Each row (`NavItem`, passed directly as children) shows its icon alone with\nits name as a tooltip beside it and kept for screen readers (R6); the current place carries the selection tint and\nshort accent bar (R1). Unlike `Sidebar`, `Rail` never expands into a full column and never turns into a drawer on\nnarrow windows; when placed inside `AppShell frame=\"sheet\"`, pass `steps={{ rail: 0, sidebar: 0 }}` so the sheet\nkeeps its start border at every width.",
      "components": [
@@ -24029,6 +24061,7 @@
     "PanelProps",
     "PillBarProps",
     "PlaceNavigationProps",
+    "PlacesProps",
     "PlaceSwitcherProps",
     "RailProps",
     "ReadingLayoutProps",
@@ -42265,6 +42298,11 @@
        "name": "auditPage",
        "call": "(options?: AuditOptions) => AuditReport",
        "doc": "Audits the document it runs in. It closes over nothing, so a Playwright test sends it to the page as it is: `await page.evaluate(auditPage, { touch: true })`."
+      },
+      {
+       "name": "auditPlaces",
+       "call": "(options?: PlacesAuditOptions) => Promise<PlacesAuditReport>",
+       "doc": "Moves between the places of the app it runs in and measures each change (R15): an empty frame, a structure that arrives late, a shift when the data land, a place seen before that is built again. It closes over nothing: `await page.evaluate(auditPlaces, { limit: 3 })`."
       }
      ],
      "types": [
@@ -42345,6 +42383,51 @@
         {
          "name": "theme",
          "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "PlacesAuditOptions",
+       "fields": [
+        {
+         "name": "rules",
+         "type": "Partial<Record<AuditRule, \"error\" | \"off\" | \"warning\">>",
+         "doc": "A rule set to `'off'` is not measured."
+        },
+        {
+         "name": "limit",
+         "type": "number",
+         "doc": "How many other places are opened, at most. Default 3."
+        },
+        {
+         "name": "settle",
+         "type": "number",
+         "doc": "How long each place is watched after the press, in milliseconds. Default 800."
+        }
+       ]
+      },
+      {
+       "name": "PlacesAuditReport",
+       "fields": [
+        {
+         "name": "findings",
+         "type": "AuditFinding[]",
+         "required": true
+        },
+        {
+         "name": "places",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "checked",
+         "type": "AuditRule[]",
+         "required": true
+        },
+        {
+         "name": "notChecked",
+         "type": "string[]",
+         "required": true
         }
        ]
       }

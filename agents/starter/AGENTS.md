@@ -33,6 +33,11 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   Keep three levels on a screen (inside a group, between siblings, between sections) and more room above a large title.
 - Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
   labels), never with the outer edge of a hover or selection highlight box.
+- Keep the screen before its data (R15). Hold the places in `Places` (`src/App.tsx`), import every screen (no
+  `React.lazy`), draw each screen's head, toolbar and regions at once and put a `Loading` of still `Skeleton` shapes
+  only where a value has not arrived. Keep the old values in sight while they refresh. Never answer a pending load
+  with `null` or a spinner for the whole screen: `sigrid-check` reports it (`screen-first`) and `sigrid-look`
+  measures the change of place (`place-*`).
 - Keep shared controls in place. Follow one item across a view change and preserve the name,
   amount, date or other reference that lets a person recognize it.
 - Use the installed `docs/screen-rules.md` section “Actions, progress and navigation”. Check the difference

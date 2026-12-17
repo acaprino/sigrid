@@ -21,6 +21,10 @@
 // `onAction` with a parallel `onClick` handler (split-truth action wiring).
 // `surface-nesting` (also `error` by default) flags `<Card variant="quiet">`, nested `<Card>` inside `<Card>`, and
 // sunken `bg-paper-2` slabs inside `<Card>` (R4: keep one crisp raised surface, never invert elevation or stack boxes).
+// `screen-first` (also `error` by default) flags what makes a change of place look like a web page loading (R15): a
+// screen loaded with `React.lazy`, and a component that answers a pending load with nothing or with a spinner alone
+// (`if (loading) return <Spinner />`, `if (!data) return null`). A screen draws its structure at once and puts
+// `Loading` only where a value has not arrived; `sigrid-look` measures the change as drawn (`place-*`).
 // A line that is right as it is says so above it: `// design-check-ignore-next-line color-value: the brand's own red`.
 // Exit code: 0 clean, 1 findings, 2 a wrong argument, or a folder or a file that is not there.
 import { spawnSync } from 'node:child_process'
@@ -35,6 +39,7 @@ const RULES = { 'color-value': 'error', 'color-function': 'error', 'palette-clas
 const OWN_CLASS = 'own-class'
 const COMMAND_WITH_ONCLICK = 'command-with-onclick'
 const SURFACE_NESTING = 'surface-nesting'
+const SCREEN_FIRST = 'screen-first'
 const stop = (message) => {
   console.error(`sigrid-check: ${message}`)
   process.exit(2)
@@ -66,11 +71,12 @@ if (existsSync(ownPath)) {
 }
 const root = resolve(folders[0] ?? (typeof own.root === 'string' ? resolve(dirname(ownPath), own.root) : 'src'))
 if (!existsSync(root)) stop(`no folder ${root}`)
-// `own-class`, `command-with-onclick` and `surface-nesting` are this command's own rules: zero-slop-design does not know them, so they are taken out of what it is given.
-const { [OWN_CLASS]: ownClass = 'off', [COMMAND_WITH_ONCLICK]: commandWithOnClick = 'error', [SURFACE_NESTING]: surfaceNesting = 'error', ...ownRules } = own.rules ?? {}
+// `own-class`, `command-with-onclick`, `surface-nesting` and `screen-first` are this command's own rules: zero-slop-design does not know them, so they are taken out of what it is given.
+const { [OWN_CLASS]: ownClass = 'off', [COMMAND_WITH_ONCLICK]: commandWithOnClick = 'error', [SURFACE_NESTING]: surfaceNesting = 'error', [SCREEN_FIRST]: screenFirst = 'error', ...ownRules } = own.rules ?? {}
 if (!['off', 'warning', 'error'].includes(ownClass)) stop(`the rule ${OWN_CLASS} is "off", "warning" or "error", not ${JSON.stringify(ownClass)}`)
 if (!['off', 'warning', 'error'].includes(commandWithOnClick)) stop(`the rule ${COMMAND_WITH_ONCLICK} is "off", "warning" or "error", not ${JSON.stringify(commandWithOnClick)}`)
 if (!['off', 'warning', 'error'].includes(surfaceNesting)) stop(`the rule ${SURFACE_NESTING} is "off", "warning" or "error", not ${JSON.stringify(surfaceNesting)}`)
+if (!['off', 'warning', 'error'].includes(screenFirst)) stop(`the rule ${SCREEN_FIRST} is "off", "warning" or "error", not ${JSON.stringify(screenFirst)}`)
 const config = {
   extensions: ['.ts', '.tsx', '.js', '.jsx', '.css'],
   ...own,
@@ -123,6 +129,13 @@ if (surfaceNesting !== 'off') {
   report.errors += found.filter((f) => f.severity === 'error').length
   report.warnings += found.filter((f) => f.severity === 'warning').length
   report.coverage.checked.push(`inverted or nested card surfaces (${SURFACE_NESTING})`)
+}
+if (screenFirst !== 'off') {
+  const found = screenFirstFindings(root, config, screenFirst)
+  report.findings.push(...found)
+  report.errors += found.filter((f) => f.severity === 'error').length
+  report.warnings += found.filter((f) => f.severity === 'warning').length
+  report.coverage.checked.push(`screens loaded lazily or that wait for their data with nothing or a spinner (${SCREEN_FIRST})`)
 }
 if (config.rules['avoid-gradient'] !== 'off') {
   const found = dataGradientFindings(root, config, config.rules['avoid-gradient'])
@@ -600,6 +613,46 @@ function dataGradientFindings(folder, settings, severity) {
         }
       }
       if (isCss && line.includes('}')) inDataRule = false
+    })
+  }
+  return out
+}
+
+/**
+ * What makes a change of place look like a web page loading (R15): `lazy(() => import(…))` (a screen whose code comes
+ * after the tap), and a component that answers a pending load with nothing or with a spinner alone, by an early
+ * `return` or a `return` that is only that choice. A condition counts when it names a load (`loading`, `pending`,
+ * `fetching`, a `status` that is `'loading'`) or the absence of the data (`!data`, `!items`, `!rows`…). A `Loading` that
+ * holds the `Skeleton` shapes of a region is the pattern, and is not reported; a `Loading` with no shapes is. A line excepted with
+ * `design-check-ignore(-next-line) screen-first: <reason>` is passed over.
+ */
+function screenFirstFindings(folder, settings, severity) {
+  const CODE = new Set(['.ts', '.tsx', '.js', '.jsx'].filter((ext) => settings.extensions.includes(ext)))
+  const files = walkSourceFiles(folder, settings, CODE)
+  const EXCEPTION = new RegExp(`design-check-ignore(-next-line)?\\s+${SCREEN_FIRST}\\s*:\\s*\\S`)
+  const LAZY = /(?<![\w$.])(?:React\.)?lazy\s*\(\s*(?:async\s*)?\(\s*\)\s*=>\s*import\s*\(/g
+  const WAITING = /\b(?:is)?(?:loading|pending|fetching)\b|\bstatus\s*===?\s*['"](?:loading|pending|idle)['"]|!\s*(?:\w+\.)?(?:data|items|rows|records|results|list|entries)\b/i
+  // Nothing, a spinner, or a `Loading` with no shapes in it.
+  const BLANK = String.raw`(?:null|<\s*Spinner\b[^>]*>|<\s*Loading\b[^>]*\/>)`
+  const EARLY = new RegExp(String.raw`\bif\s*\(([^\n]*?)\)\s*\{?\s*return\s+\(?\s*${BLANK}`, 'g')
+  const CHOICE = new RegExp(String.raw`\breturn\s+\(?\s*([^\n?]*?)\?\s*\(?\s*${BLANK}\s*\)?\s*:`, 'g')
+  const out = []
+  for (const file of files) {
+    const text = readFileSync(join(folder, file), 'utf8')
+    const lines = text.split(/\r?\n/)
+    lines.forEach((line, index) => {
+      const above = index > 0 ? lines[index - 1].match(EXCEPTION) : null
+      const here = line.match(EXCEPTION)
+      if ((above && above[1]) || (here && !here[1])) return
+      for (const match of line.matchAll(LAZY)) {
+        out.push({ rule: SCREEN_FIRST, file, line: index + 1, column: match.index + 1, text: match[0], severity, message: 'A part loaded with `lazy`: its code comes after the tap, so the place opens on an empty frame. Import the screen, and hold the screens in `Places`, which prepares each one before its first visit (R15).' })
+      }
+      for (const pattern of [EARLY, CHOICE]) {
+        for (const match of line.matchAll(pattern)) {
+          if (!WAITING.test(match[1])) continue
+          out.push({ rule: SCREEN_FIRST, file, line: index + 1, column: match.index + 1, text: match[0].trim(), severity, message: 'The whole component waits for its data with nothing or a spinner: draw its structure at once (the head, the toolbar, the regions) and put a `Loading` of `Skeleton` shapes only where a value has not arrived, keeping what was there while it refreshes (R15).' })
+        }
+      }
     })
   }
   return out

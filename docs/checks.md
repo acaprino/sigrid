@@ -112,6 +112,7 @@ editor export already include it.
 | Token and effect rules | Replace literal colours, Tailwind palette classes, arbitrary off-scale sizes, gradients, backdrop blur, emoji and custom CSS fonts with Sigrid parts and tokens. |
 | `command-with-onclick` | Give a `Button` one action. Remove the parallel `onClick` when using `command` or `onAction`. |
 | `surface-nesting` | Remove nested cards, quiet cards and sunken surfaces such as `bg-paper-2` or a quiet `Metric` inside a card. |
+| `screen-first` | Import every screen instead of loading it with `lazy`, and draw a screen's structure while its data load: a `Loading` with `Skeleton` shapes in the region that waits, never `null`, a spinner or an empty `Loading` for the whole component (R15). On by default. |
 | `own-class` | Compose the layout with toolkit parts. This rule flags hand-written classes, class-setting code and app stylesheets. It defaults to off in the CLI. |
 
 Use `sigrid-audit` for additional patterns, including named classes such as `rounded-xl` and `font-bold`.
@@ -183,7 +184,16 @@ To check how a change moves, [exercise the interaction separately](#check-motion
 | `one-primary` | multiple solid primary actions in a region, including the centre action of `BottomTabs` (R3), where the page is not a production build |
 | `surface-order` | a sunken tray or a card inside a raised card (R4), where the page is not a production build |
 | `group-align` | a group heading or menu/palette header horizontally offset (>1.5px) from the inline-start edge of the row content below it (icons, indicators or labels, ignoring hover/selection highlight boxes) |
+| `place-blank` | after pressing another place of the navigation (the one marked `aria-current="page"`), a first frame with an empty content or a spinner alone, or a link that opens a new document (R15) |
+| `place-late` | the heading of the next place drawn more than 100ms after the press: a lazy screen, or a screen that waits for its data before its structure (R15) |
+| `place-shift` | a layout shift above 0.05 in the content after the press: skeletons not the size of what they stand for, or values that push the page when they land (R15). Measured where the browser reports layout shifts (Chromium) |
+| `place-kept` | the first place, left scrolled and opened again, drawn again from nothing or at another scroll (R15) |
 | `reduced-motion` | a part that keeps a transition or animation time although the view asks for reduced motion (an endless loop is named as such). Sigrid's parts stand still there, so a finding is the app's own style or a library's. A movement that follows the person's scroll is passed over. Read only where the view asks for reduced motion, as every view of `sigrid-look` does |
+
+The `place-*` rules move through the app once at each width, in the first scheme: they press up to three other
+places of the navigation, watch the content for 800ms after each press and come back to the first place. A page
+with no navigation that marks its current place says so under «Not checked». In a Playwright test of the app, run
+the same measure with `await page.evaluate(auditPlaces, { limit: 3 })` from `@acaprino/sigrid/page-audit`.
 
 A finding includes the page, affected views, element, nearby text and rule. Find the component using
 the text and its surrounding region. `known` identifies issues already recorded against the toolkit.

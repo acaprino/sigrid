@@ -36,7 +36,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 
 ## Design and implementation
 
-- [Design specification](DESIGN.md) for R1–R14 and base tokens
+- [Design specification](DESIGN.md) for R1–R15 and base tokens
 - [Screen rules](docs/screen-rules.md) for themes, actions, feedback, accessibility and ADHD-first flows
 - [Actions, progress and navigation](docs/screen-rules.md#actions-progress-and-navigation) for touch cues, progress without colour, sidebar continuity and editor paste choices
 - [Layout patterns](docs/patterns.md) and [mobile layouts](docs/mobile.md) for navigation, stable controls and continuity across views
