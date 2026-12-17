@@ -18,7 +18,7 @@
 // colours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll
 // sideways and the box is a Tab stop so the keyboard can scroll it.
 import * as React from 'react'
-import { Fragment, useMemo, useRef } from 'react'
+import { Fragment, useEffect, useMemo, useRef } from 'react'
 import { cn } from '../lib/utils'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { useWords } from '../words'
@@ -29,6 +29,7 @@ import { CopyButton } from './copy-button'
 import { Note, type NoteTone } from './note'
 import { Prose } from './prose'
 import { useHangingQuotes } from '../internal/hang'
+import { useArrivalChildren, useMotion } from '../internal/motion'
 
 export type MarkdownBlocksProps = {
   /** The Markdown source. */
@@ -46,6 +47,8 @@ export type MarkdownBlocksProps = {
   plugins?: readonly MarkdownPlugin[] | undefined
   /** Pass false when the author has stopped writing, even if a code fence was left open. */
   streaming?: boolean | undefined
+  /** Newly streamed blocks enter smoothly via Motion Primitives while `streaming` is true. Absent: as `MotionProvider` says. */
+  animated?: boolean | undefined
   /**
    * Where an image is drawn from: given the address as written («attachments/plan.png», an id the app gave an uploaded
    * file), the address to draw it from (an object URL, its server's address), or nothing to leave the image out (its
@@ -166,15 +169,24 @@ function MarkdownCodeBlock({ lang, text }: { lang: string; text: string }) {
 }
 
 /** The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, callouts, images, rules and fenced code; `article` for a page of reading. */
-export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, plugins, streaming, resolveImage, className }: MarkdownBlocksProps) {
+export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, plugins, streaming, animated, resolveImage, className }: MarkdownBlocksProps) {
   // A paragraph or a title that opens with a quotation mark hangs it by half its width (internal/hang.ts); the
   // article's own ground (`Prose`) does the same for its blocks.
   const root = useRef<HTMLDivElement | null>(null)
   useHangingQuotes(root)
+  const article = variant === 'article'
+  const everStreamed = useRef(false)
+  if (streaming && !article) everStreamed.current = true
+  const wasStreaming = useRef(Boolean(streaming))
+  const streamActive = !article && Boolean(streaming || wasStreaming.current)
+  useEffect(() => {
+    wasStreaming.current = Boolean(streaming)
+  }, [streaming])
+  const motion = useMotion(everStreamed.current ? animated : false)
+  useArrivalChildren(root, motion, 'block', streamActive)
   const allWords = useWords()
   const words = allWords.checklist
   const callouts = allWords.markdown.callouts
-  const article = variant === 'article'
   const blocks = parseBlocks(text)
   const anchors = article ? headingAnchors(blocks) : []
   let heads = 0

@@ -13,7 +13,7 @@ import { cn, isEmptyNode } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { Icon } from "../icons"
 import { useWords } from "../words"
-import { useEntrance, useMotionAllowed } from "../internal/motion"
+import { useArrivalChildren, useEntrance, useMotionState } from "../internal/motion"
 import { Button } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
 
@@ -135,17 +135,16 @@ export function ConversationLatest({ away, onBack, animated }: { away: boolean; 
 /** The thread of a conversation: it follows the latest message while the reader is at the end. */
 function Conversation({ label, busy = false, empty, animated, ref, className, children }: ConversationProps) {
   const words = useWords().chat
-  const allowed = useMotionAllowed(animated)
-  const [shown, setShown] = React.useState(false)
-  React.useEffect(() => setShown(true), [])
+  const { allowed, motion } = useMotionState(animated)
   const scroller = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLDivElement>(null)
+  useArrivalChildren(content, motion, "turn")
   const { away, onScroll, back, end } = useStickToEnd(scroller, content)
   React.useImperativeHandle(ref, () => ({ scrollToEnd: end }), [end])
   // A condition that came out false is not a message: `{turns.map(…)}{busy ? … : null}` with no turn is empty.
   const none = React.Children.toArray(children).length === 0
   return (
-    <div data-slot="conversation" className={cn("relative flex min-h-0 min-w-0 flex-1 flex-col", className)}>
+    <div data-slot="conversation" data-animated={allowed ? "" : undefined} className={cn("relative flex min-h-0 min-w-0 flex-1 flex-col", className)}>
       <div
         ref={scroller}
         data-slot="conversation-thread"
@@ -158,7 +157,7 @@ function Conversation({ label, busy = false, empty, animated, ref, className, ch
       >
         {/* Proximity: the parts of one answer (its reasoning, its tools, its words) stand 12px apart, and a turn of the
             person stands 24px from what comes before and after it, so a turn is told by its room before it is read. */}
-        <div ref={content} data-slot="conversation-content" data-entering={(allowed && shown) || undefined} className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4 [&>[data-from=user]:not(:first-child)]:mt-3 [&>[data-from=user]+*]:mt-3">
+        <div ref={content} data-slot="conversation-content" className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4 [&>[data-from=user]:not(:first-child)]:mt-3 [&>[data-from=user]+*]:mt-3">
           {none && !isEmptyNode(empty) ? empty : children}
         </div>
       </div>

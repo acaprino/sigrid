@@ -60,6 +60,7 @@ export type PaletteSection = {
 }
 
 const WORD_BREAK = /[\s\-_/.]/
+const WORD_BREAK_RUN = /[\s\-_/.]+/
 const WHITESPACE = /\s+/g
 
 export const hasChildren = (command: Command): boolean => Boolean(command.children && command.children.length > 0)
@@ -163,8 +164,8 @@ export function scoreEntry(entry: PaletteEntry, query: string): FuzzyMatch | nul
     if (hit && (best === null || hit.score > best)) best = hit.score
   }
   if (best !== null) return { score: best / 2, matches: [] }
-  // Multi-word queries can span label, ancestor path and keywords in any order (e.g. "mail inbox", "move arch").
-  const tokens = query.trim().split(/\s+/).filter(Boolean)
+  // Multi-word queries can span label, ancestor path and keywords in any order (e.g. "mail inbox", "human-in-the-loop").
+  const tokens = query.trim().split(WORD_BREAK_RUN).filter(Boolean)
   if (tokens.length > 1) {
     const labelHits = new Set<number>()
     let total = 0

@@ -637,7 +637,7 @@ function ShowcaseShellBody({
       case 'article': return <ArticleSample />
       case 'command-palette': return <CommandPaletteSample animated={animated} />
       case 'toolbar-pager': return <ToolbarPagerSample />
-      case 'conversation': return <ConversationParts />
+      case 'conversation': return <ConversationParts animated={animated} />
       case 'inquiry': return <InquiryParts animated={animated} />
       case 'chain-of-thought': return <ChainOfThoughtParts animated={animated} />
       case 'chat': return <ChatParts animated={animated} />

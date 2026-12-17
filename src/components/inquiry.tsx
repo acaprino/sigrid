@@ -10,6 +10,7 @@
 import * as React from "react"
 import { Icon, type IconName } from "../icons"
 import { FOCUS_TARGET } from "../internal/focus-target"
+import { useDecisionStageMorph, useMotionState } from "../internal/motion"
 import { cn } from "../lib/utils"
 import { Button } from "../primitives/button"
 import { Checkbox } from "../primitives/checkbox"
@@ -143,8 +144,11 @@ function Inquiry({
 }: InquiryProps) {
   const allWords = useWords()
   const words = allWords.chat
+  const { allowed: motionAllowed, motion } = useMotionState(animated)
   const id = React.useId()
   const card = React.useRef<HTMLElement>(null)
+  const stageRef = React.useRef<HTMLDivElement>(null)
+  const markRef = React.useRef<HTMLSpanElement>(null)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const customInputRef = React.useRef<HTMLInputElement>(null)
@@ -173,6 +177,7 @@ function Inquiry({
 
   // Keep focus anchored on the card when settling, and focus the first interactive control when reopened via Change.
   const decided = Boolean(decision)
+  useDecisionStageMorph(card, stageRef, markRef, decided, motion)
   const wasDecided = React.useRef(decided)
   React.useEffect(() => {
     if (wasDecided.current === decided) return
@@ -266,11 +271,12 @@ function Inquiry({
         tabIndex={-1}
         aria-labelledby={`${id}-question`}
         data-slot="inquiry"
+        data-animated={motionAllowed ? "" : undefined}
         data-state={decision.answered ? "answered" : "skipped"}
         className={cn("flex min-w-0 flex-col rounded-lg bg-paper-2 p-3", FOCUS_TARGET, className)}
       >
-        <div data-slot="inquiry-decided" className="flex min-h-(--control-sm) items-center gap-2">
-          <span data-slot="inquiry-mark" aria-hidden="true" className="inline-flex shrink-0 text-ink-mute">
+        <div ref={stageRef} data-slot="inquiry-decided" className="flex min-h-(--control-sm) items-center gap-2">
+          <span ref={markRef} data-slot="inquiry-mark" aria-hidden="true" className="inline-flex shrink-0 text-ink-mute">
             <Icon name={decision.answered ? "check" : "minus"} className="size-4" />
           </span>
           <div className="min-w-0 flex-1">
@@ -298,10 +304,12 @@ function Inquiry({
       aria-labelledby={`${id}-question`}
       aria-describedby={context ? `${id}-context` : undefined}
       data-slot="inquiry"
+      data-animated={motionAllowed ? "" : undefined}
       data-kind={isChoice ? "choice" : "text"}
       data-state="asking"
-      className={cn("flex min-w-0 flex-col gap-3 rounded-lg bg-raised p-4 shadow-xs", FOCUS_TARGET, className)}
+      className={cn("flex min-w-0 flex-col rounded-lg bg-raised p-4 shadow-xs", FOCUS_TARGET, className)}
     >
+      <div ref={stageRef} data-slot="inquiry-asking" className="flex min-w-0 flex-col gap-3">
       <div className="flex items-start gap-2">
         <Icon name={icon} aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-mute" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -489,6 +497,7 @@ function Inquiry({
             {skipLabel ?? words.inquirySkip}
           </Button>
         ) : null}
+      </div>
       </div>
     </article>
   )

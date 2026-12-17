@@ -68,6 +68,30 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
     setMessages((all) => all.map((m) => (m.id === id ? updater(m) : m)))
   }
 
+  const streamBlocks = React.useCallback((messageId: string, baseText: string, blocks: readonly string[]) => {
+    clearTimers()
+    activeIdRef.current = messageId
+    setBusy(true)
+    const stepMs = 110
+    timers.current = blocks.map((_, index) =>
+      setTimeout(() => {
+        const joined = blocks.slice(0, index + 1).join('\n\n')
+        const full = baseText ? `${baseText}\n\n${joined}` : joined
+        const isLast = index === blocks.length - 1
+        patchMessage(messageId, (m) => ({
+          ...m,
+          text: full,
+          ...(isLast ? { time: 'now' } : {}),
+        }))
+        if (isLast) {
+          activeIdRef.current = null
+          setSteerChips((prev) => prev.filter((chip) => chip.kind === 'queued'))
+          setBusy(false)
+        }
+      }, (index + 1) * stepMs),
+    )
+  }, [])
+
   const runTurn = React.useCallback((after: ChatMessage[], prompt: string) => {
     clearTimers()
     const id = `a-${Date.now()}`
@@ -75,12 +99,13 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
     setSteerChips((prev) => prev.filter((chip) => chip.kind === 'queued'))
     appliedSteersRef.current = []
     const lower = prompt.toLowerCase()
+    const wantsTextInquiry = lower.includes('question') || lower.includes('inquire') || lower.includes('globex')
     const wantsChoice = lower.includes('rollout') || lower.includes('choice') || lower.includes('safeguard')
     const wantsPermission = lower.includes('send') || lower.includes('104') || lower.includes('email')
 
     const initialSteps = [
       { id: 's1', label: 'Parse request & constraints', status: 'running' as const },
-      { id: 's2', label: wantsChoice ? 'Gather rollout options' : wantsPermission ? 'Verify recipient & mail scope' : 'Synthesize context', status: 'todo' as const },
+      { id: 's2', label: wantsChoice ? 'Gather rollout options' : wantsPermission ? 'Verify recipient & mail scope' : wantsTextInquiry ? 'Check missing Globex context' : 'Synthesize context', status: 'todo' as const },
       { id: 's3', label: 'Prepare response or human check', status: 'todo' as const },
     ]
 
@@ -100,63 +125,82 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
         patchMessage(id, (m) => ({
           ...m,
           thoughtSteps: (m.thoughtSteps ?? []).map((s, idx) =>
-            idx === 0 ? { ...s, status: 'done', meta: '0.9 s', sources: ['workspace-context'] } : idx === 1 ? { ...s, status: 'running' } : s,
+            idx === 0 ? { ...s, status: 'done', meta: '0.6 s', sources: ['workspace-context'] } : idx === 1 ? { ...s, status: 'running' } : s,
           ),
           tools: [{ id: `tool-${id}`, name: wantsPermission ? 'Lookup contact' : 'Read workspace notes', status: 'running', summary: prompt.slice(0, 32) }],
         }))
-      }, 1100),
+      }, 550),
       setTimeout(() => {
         patchMessage(id, (m) => ({
           ...m,
-          reasoningSeconds: 2,
+          reasoningSeconds: 1,
           thoughtSteps: (m.thoughtSteps ?? []).map((s, idx) =>
-            idx <= 1 ? { ...s, status: 'done', meta: idx === 0 ? '0.9 s' : '1.1 s' } : { ...s, status: 'running' },
+            idx <= 1 ? { ...s, status: 'done', meta: idx === 0 ? '0.6 s' : '0.6 s' } : { ...s, status: 'running' },
           ),
           tools: (m.tools ?? []).map((t) => ({ ...t, status: 'success', output: '{ "ok": true }' })),
         }))
-      }, 2200),
+      }, 1100),
       setTimeout(() => {
+        const steeredList = [...appliedSteersRef.current]
         const steeredNote =
-          appliedSteersRef.current.length > 0
-            ? `\n\n_Adjusted live via steering:_ ${appliedSteersRef.current.map((s) => `«${s}»`).join(', ')}.`
+          steeredList.length > 0
+            ? `_Adjusted live via steering:_ ${steeredList.map((s) => `«${s}»`).join(', ')}.`
             : ''
-        patchMessage(id, (m) => {
-          const settledSteps = (m.thoughtSteps ?? []).map((s) => ({ ...s, status: 'done' as const, meta: s.meta ?? '0.6 s' }))
-          if (wantsChoice) {
-            return {
-              ...m,
-              reasoningSeconds: 3,
-              thoughtSteps: settledSteps,
-              inquiries: [
-                {
-                  id: `inq-${id}`,
-                  question: 'Which rollout safeguards should I include in the plan?',
-                  context: 'Pick one or more, or add your own.',
-                  options: [
-                    { value: 'canary', label: 'Canary 5 %', description: 'Internal accounts for 24 h' },
-                    { value: 'flag', label: 'Kill-switch flag', description: 'Revert in under 10 s' },
-                    { value: 'alerts', label: 'Latency SLO alert', description: 'Page on p95 > 180 ms' },
-                  ],
-                  multiple: true,
-                  allowCustom: true,
-                  defaultSelected: ['canary', 'flag'],
-                  skippable: true,
-                  changeable: true,
-                },
-              ],
+        if (wantsTextInquiry || wantsChoice || wantsPermission) {
+          patchMessage(id, (m) => {
+            const settledSteps = (m.thoughtSteps ?? []).map((s) => ({ ...s, status: 'done' as const, meta: s.meta ?? '0.5 s' }))
+            if (wantsTextInquiry) {
+              return {
+                ...m,
+                reasoningSeconds: 2,
+                thoughtSteps: settledSteps,
+                inquiries: [
+                  {
+                    id: `inq-text-${id}`,
+                    question: 'Who is the Globex billing contact and payment deadline?',
+                    context: 'The agent paused mid-turn to ask for missing context before drafting.',
+                    placeholder: 'e.g. Marta Riva · due Friday 17:00',
+                    suggestions: ['Marta Riva · net-7', 'Finance desk · end of month', 'Hold until PO confirmed'],
+                    skippable: true,
+                    changeable: true,
+                  },
+                ],
+              }
             }
-          }
-          if (wantsPermission) {
+            if (wantsChoice) {
+              return {
+                ...m,
+                reasoningSeconds: 2,
+                thoughtSteps: settledSteps,
+                inquiries: [
+                  {
+                    id: `inq-${id}`,
+                    question: 'Which rollout safeguards should I include in the plan?',
+                    context: 'Pick one or more, or add your own.',
+                    options: [
+                      { value: 'canary', label: 'Canary 5 %', description: 'Internal accounts for 24 h' },
+                      { value: 'flag', label: 'Kill-switch flag', description: 'Revert in under 10 s' },
+                      { value: 'alerts', label: 'Latency SLO alert', description: 'Page on p95 > 180 ms' },
+                    ],
+                    multiple: true,
+                    allowCustom: true,
+                    defaultSelected: ['canary', 'flag'],
+                    skippable: true,
+                    changeable: true,
+                  },
+                ],
+              }
+            }
             return {
               ...m,
-              reasoningSeconds: 3,
+              reasoningSeconds: 2,
               thoughtSteps: settledSteps,
               permissions: [
                 {
                   id: `perm-${id}`,
                   title: 'Atlas wants to send an external reminder email',
                   target: 'Invoice #104 · billing@acme.example',
-                  reason: `Ready to send the collection reminder for €4,800.${steeredNote ? ` (${appliedSteersRef.current.join('; ')})` : ''}`,
+                  reason: `Ready to send the collection reminder for €4,800.${steeredList.length > 0 ? ` (${steeredList.join('; ')})` : ''}`,
                   scopes: [
                     { id: 'once', label: 'This reminder' },
                     { id: 'session', label: 'This session' },
@@ -165,21 +209,25 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
                 },
               ],
             }
-          }
-          return {
-            ...m,
-            reasoningSeconds: 3,
-            thoughtSteps: settledSteps,
-            text: `Prepared response for **«${prompt}»**.${steeredNote}`,
-            time: 'now',
-          }
-        })
-        activeIdRef.current = null
-        setSteerChips((prev) => prev.filter((chip) => chip.kind === 'queued'))
-        setBusy(false)
-      }, 3300),
+          })
+          activeIdRef.current = null
+          setSteerChips((prev) => prev.filter((chip) => chip.kind === 'queued'))
+          setBusy(false)
+          return
+        }
+        patchMessage(id, (m) => ({
+          ...m,
+          reasoningSeconds: 2,
+          thoughtSteps: (m.thoughtSteps ?? []).map((s) => ({ ...s, status: 'done' as const, meta: s.meta ?? '0.5 s' })),
+        }))
+        streamBlocks(id, '', [
+          `Prepared response for **«${prompt}»**:`,
+          '- Verified open Q4 balances against Friday’s bank settlement feed.\n- Prepared next collection steps without locking the thread.',
+          ...(steeredNote ? [steeredNote] : []),
+        ])
+      }, 1650),
     ]
-  }, [])
+  }, [streamBlocks])
 
   const stopTurn = () => {
     clearTimers()
@@ -191,7 +239,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
     if (!id) return
     patchMessage(id, (message) => ({
       ...message,
-      text: 'Response stopped.',
+      text: message.text ? `${message.text}\n\n_Response stopped._` : 'Response stopped.',
       thoughtSteps: message.thoughtSteps?.map((step) =>
         step.status === 'running' || step.status === 'todo' ? { ...step, status: 'skipped', meta: 'Stopped' } : step,
       ),
@@ -242,18 +290,19 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
 
   const handleInquiryDecision = (message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer | null) => {
     const summary = answer ? formatInquiryAnswer(answer) : 'Skipped — using default assumptions'
-    patchMessage(message.id, (m) => {
-      const baseText = stripResumedTail(m.text)
-      return {
-        ...m,
-        inquiries: (m.inquiries ?? []).map((item) =>
-          item.id === inquiry.id ? { ...item, decision: { answered: answer !== null, text: summary } } : item,
-        ),
-        text: `${baseText ? `${baseText}\n\n` : ''}Resumed with **${summary}** — drafted the tailored output and queued the next actions.`,
-        time: 'now',
-      }
-    })
-    setSteerChips((prev) => prev.filter((c) => c.kind === 'queued'))
+    const baseText = stripResumedTail(message.text)
+    patchMessage(message.id, (m) => ({
+      ...m,
+      text: baseText,
+      inquiries: (m.inquiries ?? []).map((item) =>
+        item.id === inquiry.id ? { ...item, decision: { answered: answer !== null, text: summary } } : item,
+      ),
+    }))
+    streamBlocks(message.id, baseText, [
+      `Resumed with **${summary}** — drafted the tailored plan:`,
+      '> Ready to review: statement summary attached with clear due dates and PO reference.',
+      '- Queued follow-up verification for next business day.',
+    ])
   }
 
   const handlePermissionDecision = (message: ChatMessage, permission: ChatPermission, allowed: boolean, scope: string | undefined) => {
@@ -264,15 +313,24 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
       : 'Denied — kept as local draft'
     patchMessage(message.id, (m) => ({
       ...m,
+      text: '',
       permissions: (m.permissions ?? []).map((item) =>
         item.id === permission.id ? { ...item, decision: { allowed, text: decisionText } } : item,
       ),
-      text: allowed
-        ? 'Reminder sent to `billing@acme.example` for invoice **#104** (€4,800).'
-        : 'Left the reminder unsent and saved the draft locally.',
-      time: 'now',
     }))
-    setSteerChips((prev) => prev.filter((c) => c.kind === 'queued'))
+    streamBlocks(
+      message.id,
+      '',
+      allowed
+        ? [
+            'Reminder sent to `billing@acme.example` for invoice **#104** (€4,800).',
+            '- Logged delivery receipt and scheduled automatic ledger re-check.',
+          ]
+        : [
+            'Left the reminder unsent and saved the draft locally.',
+            '- You can revise the wording or re-enable sending at any time.',
+          ],
+    )
   }
 
   const lastAssistant = [...messages].reverse().find((m) => m.from === 'assistant')
@@ -296,9 +354,18 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
             size="xs"
             animated={animated}
             disabled={busy}
+            onClick={() => send('Draft Globex follow-up question')}
+          >
+            Human-in-the-loop text
+          </Button>
+          <Button
+            variant="outline"
+            size="xs"
+            animated={animated}
+            disabled={busy}
             onClick={() => send('Plan rollout safeguards')}
           >
-            Simulate HIL choices
+            Human-in-the-loop choices
           </Button>
           <Button
             variant="outline"
@@ -307,7 +374,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
             disabled={busy}
             onClick={() => send('Send reminder for 104')}
           >
-            Simulate HIL permission
+            Human-in-the-loop permission
           </Button>
           <Button
             variant="ghost"
@@ -367,7 +434,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
             }
             onRetry={busy ? undefined : retry}
             onVote={(message, vote) => patchMessage(message.id, (m) => ({ ...m, vote }))}
-            suggestions={waitingOnHuman ? undefined : [
+            suggestions={busy || waitingOnHuman ? undefined : [
               { id: 's1', label: 'Plan rollout safeguards' },
               { id: 's2', label: 'Send reminder for 104' },
             ]}
@@ -397,8 +464,8 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
 
 export function ChatParts({ animated }: { animated?: boolean | undefined }) {
   return (
-    <Section id="chat" collapsible title="Chat" note="A complete AI agent chat built by composing Sigrid's parts (`Conversation`, `Message`, `Reasoning`, `ChainOfThought`, `AgentTrail`, `ToolCall`, `Inquiry`, `PermissionRequest`, `Suggestions`, and `PromptInput` with live `steer`/`onQueue`/`onSteer`). Answer the open HIL text inquiry below, trigger choice or permission pauses, or type while a reply is running to queue (`Enter`) or steer immediately (`Ctrl+Enter` / «Now») while `Stop` stays anchored in place (R14).">
-      <Row label="complete AI chat with thinking, ChainOfThought, live steering and HIL inputs">
+    <Section id="chat" collapsible title="Chat and AI" note="A complete human-in-the-loop AI agent chat built by composing Sigrid's parts (`Conversation`, `Message`, `Reasoning`, `ChainOfThought`, `AgentTrail`, `ToolCall`, `Inquiry`, `PermissionRequest`, `Suggestions`, and `PromptInput` with live `steer`/`onQueue`/`onSteer`). Answer the open human-in-the-loop text inquiry below, trigger choice or permission pauses, or type while a reply is running to queue (`Enter`) or steer immediately (`Ctrl+Enter` / «Now») while `Stop` stays anchored in place (R14).">
+      <Row label="human-in-the-loop AI chat with thinking, ChainOfThought, live steering and Inquiry pauses">
         <WholeChat animated={animated} />
       </Row>
       <Row label="a tool's call, its four states">

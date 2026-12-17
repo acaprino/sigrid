@@ -37,7 +37,22 @@ import { MotionRoot } from './motion-primitives'
 import { visibleBox } from './visible-box'
 
 export { m }
-export { MotionRoot, SlidingDigits, TextEffectView, TextMorphView, attachMagnetic, attachSpotlight, settleColorFan, type TextMotionEffect, type TextMotionUnit } from './motion-primitives'
+export {
+  MotionRoot,
+  SlidingDigits,
+  TextEffectView,
+  TextMorphView,
+  animateChatArrival,
+  attachMagnetic,
+  attachSpotlight,
+  morphDecisionStage,
+  resolveChatArrival,
+  settleColorFan,
+  type ChatArrivalKind,
+  type ChatArrivalSpec,
+  type TextMotionEffect,
+  type TextMotionUnit,
+} from './motion-primitives'
 
 /**
  * Short duration tokens in milliseconds from `MOTION_TIMES` (`90 / 140 / 190`), keeping the legacy export name

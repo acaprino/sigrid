@@ -1,4 +1,4 @@
-import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, createElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 
 import { DEFAULT_MOTION_SETTINGS, MOTION_PHYSICS, MOTION_SPRINGS, allowsMotionBlur, effectPlays, movementMs, movementPlays, registryVariables, resolveMotionSpring, springEasing, type MotionPhysicsName, type MotionPresetName, type MotionSettings, type MotionSpringTransition, type MovementName } from './motion-registry'
 
@@ -402,4 +402,104 @@ export function useEntrance<T extends Element>(animated: boolean | undefined, en
     const { motion, enter } = latest.current
     if (motion) enter(motion, el)
   }, [open])
+}
+
+/**
+ * Animates direct `HTMLElement` children added to `container` after its initial mount via Motion Primitives
+ * (`animateChatArrival`), keeping first-paint elements still even when the lazy Motion chunk resolves later and
+ * letting in-flight arrivals finish across rapid streaming re-renders.
+ */
+export function useArrivalChildren(
+  container: { readonly current: HTMLElement | null },
+  motion: Impl | null,
+  kind: 'turn' | 'block' | 'chip',
+  enabled = true,
+): (elements: readonly HTMLElement[], overrideKind?: 'turn' | 'block' | 'chip') => void {
+  const seen = useRef<WeakSet<HTMLElement> | null>(null)
+  const cleanups = useRef<Set<() => void>>(new Set())
+
+  const play = useCallback(
+    (elements: readonly HTMLElement[], overrideKind: 'turn' | 'block' | 'chip' = kind) => {
+      if (!motion || elements.length === 0) return
+      const stop = motion.animateChatArrival(elements, overrideKind)
+      cleanups.current.add(stop)
+    },
+    [motion, kind],
+  )
+
+  useLayoutEffect(() => {
+    const root = container.current
+    if (!root) return
+    const children = Array.from(root.children).filter((node): node is HTMLElement => node instanceof HTMLElement)
+    if (seen.current === null) {
+      seen.current = new WeakSet(children)
+      return
+    }
+    const fresh: HTMLElement[] = []
+    for (const child of children) {
+      if (!seen.current.has(child)) {
+        seen.current.add(child)
+        if (enabled) fresh.push(child)
+      }
+    }
+    if (fresh.length > 0) play(fresh)
+  })
+
+  useEffect(() => {
+    if (motion) return
+    cleanups.current.forEach((fn) => fn())
+    cleanups.current.clear()
+  }, [motion])
+
+  useEffect(
+    () => () => {
+      cleanups.current.forEach((fn) => fn())
+      cleanups.current.clear()
+    },
+    [],
+  )
+
+  return play
+}
+
+/**
+ * Smoothly morphs an inline decision card (`Inquiry`, `PermissionRequest`) between its `asking` form and settled
+ * receipt via Motion Primitives (`morphDecisionStage`), staying completely still on initial mount.
+ */
+export function useDecisionStageMorph(
+  card: { readonly current: HTMLElement | null },
+  stage: { readonly current: HTMLElement | null },
+  mark: { readonly current: HTMLElement | null },
+  decided: boolean,
+  motion: Impl | null,
+): void {
+  const prevDecided = useRef(decided)
+  const lastHeight = useRef(0)
+  const cleanup = useRef<(() => void) | null>(null)
+
+  useLayoutEffect(() => {
+    const el = card.current
+    if (!el) return
+    if (prevDecided.current === decided) {
+      if (!el.style.height) lastHeight.current = el.getBoundingClientRect().height
+      return
+    }
+    const fromHeight = lastHeight.current
+    prevDecided.current = decided
+    cleanup.current?.()
+    cleanup.current = null
+    lastHeight.current = el.getBoundingClientRect().height
+    if (motion) {
+      cleanup.current = motion.morphDecisionStage(el, fromHeight, stage.current, decided ? mark.current : null)
+    }
+  })
+
+  useEffect(() => {
+    if (!motion) {
+      cleanup.current?.()
+      cleanup.current = null
+    }
+  }, [motion])
+
+  useEffect(() => () => cleanup.current?.(), [])
 }

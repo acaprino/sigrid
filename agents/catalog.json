@@ -3424,6 +3424,11 @@
          "required": true
         },
         {
+         "name": "animateChatArrival",
+         "type": "(elements: readonly HTMLElement[], kind: ChatArrivalKind, dySign?: number) => () => void",
+         "required": true
+        },
+        {
          "name": "attachMagnetic",
          "type": "(el: HTMLElement, maxPx: number) => () => void",
          "required": true
@@ -3431,6 +3436,16 @@
         {
          "name": "attachSpotlight",
          "type": "(el: HTMLElement) => () => void",
+         "required": true
+        },
+        {
+         "name": "morphDecisionStage",
+         "type": "(card: HTMLElement, fromHeight: number, stageBody: HTMLElement | null, markEl: HTMLElement | null) => () => void",
+         "required": true
+        },
+        {
+         "name": "resolveChatArrival",
+         "type": "(kind: ChatArrivalKind, index?: number) => ChatArrivalSpec",
          "required": true
         },
         {
@@ -17120,6 +17135,11 @@
          "doc": "Pass false when the author has stopped writing, even if a code fence was left open."
         },
         {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Newly streamed blocks enter smoothly via Motion Primitives while `streaming` is true. Absent: as `MotionProvider` says."
+        },
+        {
          "name": "resolveImage",
          "type": "((src: string) => string | null | undefined)",
          "doc": "Where an image is drawn from: given the address as written («attachments/plan.png», an id the app gave an uploaded file), the address to draw it from (an object URL, its server's address), or nothing to leave the image out (its words are shown instead). Absent, an image is drawn from its address as written. Only the web, `data:image/…`, `blob:` and paths of the same documents are ever drawn."
@@ -17830,6 +17850,11 @@
          "name": "onChange",
          "type": "(() => void)",
          "doc": "Take the answer back, from the line of a decided request: «Change». Absent: no button."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Morphs between the asking card and settled receipt via Motion Primitives. Absent: as `MotionProvider` says."
         }
        ]
       }

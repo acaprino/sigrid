@@ -4,8 +4,13 @@ import { expect, test } from 'playwright/test'
 
 test('scrollable previews keep the chat composer focus indicator visible and legacy #swatches bookmark redirects', async ({ page }) => {
   const preview = page.getByRole('region', { name: 'Live preview' })
-  await test.step('the composer keeps its full focus halo', async () => {
+  await test.step('the composer keeps its full focus halo and human-in-the-loop chat is visible and searchable', async () => {
     await page.goto('/?theme=blue-clean&view=assemblies#chat')
+    await expect(preview.getByText('How should I word the Acme reminder?')).toBeVisible()
+    await expect(preview.getByRole('button', { name: 'Human-in-the-loop text', exact: true })).toBeVisible()
+    await expect(preview.getByRole('button', { name: 'Human-in-the-loop choices', exact: true })).toBeVisible()
+    await expect(preview.getByRole('button', { name: 'Human-in-the-loop permission', exact: true })).toBeVisible()
+
     const message = preview.getByRole('textbox', { name: 'Message' })
     await message.click()
     await expect(message).toBeFocused()
@@ -17,6 +22,12 @@ test('scrollable previews keep the chat composer focus indicator visible and leg
       const clearance = Math.min(field.left - clip.left, clip.right - field.right, field.top - clip.top, clip.bottom - field.bottom)
       return getComputedStyle(composer).outlineStyle === 'solid' && clearance >= 4
     })).toBe(true)
+
+    await page.getByRole('button', { name: /Search showcase/ }).click()
+    const paletteDialog = page.getByRole('dialog')
+    await paletteDialog.getByRole('combobox').fill('chat human-in-the-loop')
+    await expect(paletteDialog.getByRole('option', { name: /Chat and AI/ })).toBeVisible()
+    await page.keyboard.press('Escape')
   })
 
   // A bookmark from before the move should open the primitive in its new section.

@@ -7,10 +7,11 @@ import { describe, expect, test } from 'vitest'
 import * as MotionSubpath from '../src/motion'
 import { ENTRY_NAMES } from '../showcase/editor/entries'
 import { applyMotionFeel, applyMotionSettings, motionVariables } from '../src/internal/motion'
-import { tr } from '../src/internal/motion-impl'
+import { animateChatArrival, morphDecisionStage, resolveChatArrival, tr } from '../src/internal/motion-impl'
 import {
   DEFAULT_MOTION_SETTINGS,
   MOTION_PHYSICS,
+  MOTION_TRAVEL,
   allowsMotionBlur,
   MOTION_TIMES,
   MOTION_TIMING,
@@ -176,6 +177,48 @@ describe('resolveMotionSpring bridges Motion Primitives physics to Sigrid settin
       bounce: 0,
       duration: 0.09,
     })
+  })
+
+  test('chat turn, block and chip arrivals map Motion Primitives blur-slide and stagger to Sigrid presets', () => {
+    try {
+      applyMotionFeel({ pace: 1 })
+      applyMotionSettings(DEFAULT_MOTION_SETTINGS)
+
+      const richTurn = resolveChatArrival('turn', 0)
+      expect(richTurn.plays).toBe(true)
+      expect(richTurn.dy).toBe(MOTION_TRAVEL.row)
+      expect(richTurn.blur).toBe(true)
+      expect(richTurn.spring).toEqual({ type: 'spring', ...MOTION_PHYSICS.layout })
+
+      const richBlock = resolveChatArrival('block', 0)
+      expect(richBlock.plays).toBe(true)
+      expect(richBlock.dy).toBe(MOTION_TRAVEL.hint)
+      expect(richBlock.blur).toBe(true)
+      expect(richBlock.spring).toEqual({ type: 'spring', ...MOTION_PHYSICS.surface })
+
+      const richChip2 = resolveChatArrival('chip', 2)
+      expect(richChip2.plays).toBe(true)
+      expect(richChip2.delay).toBeCloseTo((2 * MOTION_TIMING.stagger.gap) / 1000, 4)
+
+      applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'calm' })
+      const calmTurn = resolveChatArrival('turn', 1)
+      expect(calmTurn.plays).toBe(true)
+      expect(calmTurn.blur).toBe(false)
+      expect(calmTurn.delay).toBe(0)
+      expect(calmTurn.spring).toEqual({ type: 'spring', bounce: 0, duration: 0.19 })
+
+      applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, off: ['note'] })
+      expect(resolveChatArrival('block', 0).plays).toBe(false)
+
+      applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'quiet' })
+      expect(resolveChatArrival('turn', 0).plays).toBe(false)
+      expect(resolveChatArrival('chip', 0).plays).toBe(false)
+      expect(typeof animateChatArrival).toBe('function')
+      expect(typeof morphDecisionStage).toBe('function')
+    } finally {
+      applyMotionFeel({ pace: 1 })
+      applyMotionSettings(DEFAULT_MOTION_SETTINGS)
+    }
   })
 })
 
