@@ -217,7 +217,8 @@ function frameSource(plan: Plan): El {
     bottomBar: region(s.bottom, footBar(plan.shared.bottom)),
   }
   // `h` leaves out what is undefined; a region that depends on the width is kept as it is.
-  const el = h('AppShell', null, raw('content[screen]'))
+  // The screens stand in `Places`: each one kept as it was left and prepared before its first visit (R15).
+  const el = h('AppShell', null, h('Places', { current: name('screen'), screens: name('content') }))
   return { ...el, props: Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined)) as El['props'] }
 }
 

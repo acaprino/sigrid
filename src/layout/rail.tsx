@@ -9,7 +9,7 @@ import { cn } from "../lib/utils"
 import { useMotion } from "../internal/motion"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { HoverFollow } from "../primitives/hover-follow"
-import { NavContext, ToneContext } from "./nav-list"
+import { NAV_HOVER_ROWS, NavContext, ToneContext } from "./nav-list"
 import { SidebarEdgeContext } from "./sidebar-row"
 
 export type RailProps = {
@@ -52,11 +52,11 @@ function Rail({ "aria-label": label, header, footer, animated, tint, className, 
         </div>
       ) : null}
       <nav aria-label={label} data-slot="rail-nav" className="relative -mx-2 flex min-h-0 flex-1 flex-col self-stretch overflow-y-auto overscroll-held px-2 [scrollbar-width:none]">
-        <ul ref={setList} role="list" className="isolate relative flex flex-col gap-0.5">
+        <ul ref={setList} role="list" className="group/nav isolate relative flex flex-col gap-0.5">
           <NavContext.Provider value={rows}>
             <ToneContext.Provider value="sidebar">{children}</ToneContext.Provider>
           </NavContext.Provider>
-          {followed ? <HoverFollow container={list} rows='[data-slot="nav-item"]' as="li" animated={animated} className="bg-sidebar-selected/70" /> : null}
+          {followed ? <HoverFollow container={list} rows={NAV_HOVER_ROWS} as="li" animated={animated} className="group-active/nav:invisible bg-sidebar-selected/70" /> : null}
         </ul>
       </nav>
       {footer ? (

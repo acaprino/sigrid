@@ -49,6 +49,9 @@ export type NavListProps = {
   children?: React.ReactNode
 }
 
+// Only unselected rows need a hover tint. A row with actions shares the tint across its entire surface.
+export const NAV_HOVER_ROWS = '[data-slot="nav-item-surface"]:not([data-current]), [data-slot="nav-item"]:not([data-in-surface], [aria-current="page"])'
+
 function NavList({ tone = "page", animated, className, children, ...props }: NavListProps) {
   const motion = useMotion(animated)
   const followed = motion !== null
@@ -58,11 +61,11 @@ function NavList({ tone = "page", animated, className, children, ...props }: Nav
   const rows = React.useMemo(() => ({ ...around, mark: motion ? { Highlight: motion.Highlight, id } : null, followed, Turn: motion?.Turn }), [around, motion, id, followed])
   return (
     <nav data-slot="nav-list" data-tone={tone} {...props}>
-      <ul ref={setList} role="list" className={cn("isolate relative flex flex-col gap-0.5", className)}>
+      <ul ref={setList} role="list" className={cn("group/nav isolate relative flex flex-col gap-0.5", className)}>
         <NavContext.Provider value={rows}>
           <ToneContext.Provider value={tone}>{children}</ToneContext.Provider>
         </NavContext.Provider>
-        {followed ? <HoverFollow container={list} rows='[data-slot="nav-item-surface"], [data-slot="nav-item"]:not([data-in-surface])' as="li" animated={animated} className={tone === "sidebar" ? "bg-sidebar-selected/70" : "bg-selected/60"} /> : null}
+        {followed ? <HoverFollow container={list} rows={NAV_HOVER_ROWS} as="li" animated={animated} className={cn("group-active/nav:invisible", tone === "sidebar" ? "bg-sidebar-selected/70" : "bg-selected/60")} /> : null}
       </ul>
     </nav>
   )
@@ -96,8 +99,8 @@ const SURFACE_TONES: Record<Tone, string> = {
   sidebar: "text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
 }
 const SURFACE_TONES_FOLLOWED: Record<Tone, string> = {
-  page: "text-ink-soft hover:text-ink not-data-[current]:active:bg-ink/8 not-data-[current]:active:text-ink data-[current]:bg-selected data-[current]:text-selected-ink data-[current]:before:bg-place-mark",
-  sidebar: "text-sidebar-ink hover:text-sidebar-selected-ink not-data-[current]:active:bg-sidebar-ink/10 not-data-[current]:active:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
+  page: "text-ink-soft hover:text-ink not-data-[current]:active:bg-selected/80 not-data-[current]:active:text-ink data-[current]:bg-selected data-[current]:text-selected-ink data-[current]:before:bg-place-mark",
+  sidebar: "text-sidebar-ink hover:text-sidebar-selected-ink not-data-[current]:active:bg-sidebar-selected/80 not-data-[current]:active:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
 }
 const SURFACE_MARKED = "data-[current]:bg-transparent data-[current]:before:content-none"
 const IN_SURFACE = "bg-transparent! hover:bg-transparent! active:bg-transparent! aria-[current=page]:bg-transparent! aria-[current=page]:before:content-none!"
@@ -106,8 +109,8 @@ const TONES: Record<Tone, string> = {
   sidebar: `text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
 }
 const TONES_FOLLOWED: Record<Tone, string> = {
-  page: "text-ink-soft hover:text-ink active:bg-ink/8 active:text-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
-  sidebar: `text-sidebar-ink hover:text-sidebar-selected-ink active:bg-sidebar-ink/10 active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
+  page: "text-ink-soft hover:text-ink active:transition-none! active:bg-selected/80 active:text-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
+  sidebar: `text-sidebar-ink hover:text-sidebar-selected-ink active:transition-none! active:bg-sidebar-selected/80 active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
 }
 /**
  * A row of the navigation on the sidebar, in form and inks: its height, its padding, its corners, the tint under the
@@ -118,7 +121,7 @@ export const NAV_ROW_ON_SIDEBAR = cn(ROW, TONES.sidebar)
 // context (`isolate`) so the `-z-10` mark glides under every row's icon and words.
 const MARKED = "aria-[current=page]:bg-transparent aria-[current=page]:active:bg-transparent aria-[current=page]:before:content-none"
 // The mark: the row's tint and corners, and the slim bar in the accent at its start, in the tone of the row.
-const MARK = "absolute inset-0 -z-10 rounded-[inherit] before:absolute before:top-1/2 before:start-0 before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:content-['']"
+const MARK = "pointer-events-none absolute inset-0 -z-10 rounded-[inherit] before:absolute before:top-1/2 before:start-0 before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:content-['']"
 // The depth of a place: one icon slot (16px) and its gap (8px) further in at each step.
 // design-check-ignore-next-line dimension-value: the row's own padding and one or two icon slots with their gap (16px + 8px each)
 const LEVEL = { 0: "", 1: "ps-[calc(var(--row-pad)+1.5rem)]", 2: "ps-[calc(var(--row-pad)+3rem)]" } as const

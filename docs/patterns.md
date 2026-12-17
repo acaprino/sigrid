@@ -92,6 +92,41 @@ again is distracted, and frustrated. The owner's rule of 2026-11-23, above all o
 - On a phone the bar at the head and the views at the foot are there on every page, in the same order; a page does
   not hide them, and a sheet opens over them, not in their place.
 
+## The screen before its data (R15)
+
+A program on a computer or a phone answers a tap on a place in the same frame: the next screen is there at once,
+with its name, its tools and its regions, and only the values it is waiting for fill in after. A page of the web
+answers with an empty frame, a spinner or a screen that builds itself piece by piece, and an ADHD eye reads that as
+something gone wrong. The owner's rule of 2026-12-17: every app of the toolkit changes place as a program does.
+
+- **Hold the screens in `Places`** (`@acaprino/sigrid/layout`), inside the frame: `<Places current={place}
+  screens={screens} />`. A place already seen comes back as it was left (its data, its scroll, its selection, what
+  was typed); a place not yet seen is prepared out of sight after the first screen is drawn, so its first visit is
+  as quick as the others. Out of sight a place renders last and its effects are at rest (React's `<Activity>`).
+  `prepare` limits what is prepared before its first visit, for a place that weighs.
+- **Import every screen.** A screen loaded with `React.lazy` comes after the tap: in a native app there is no network
+  to spare, and the chunk is only a blank frame. Keep `lazy` for a heavy part that opens on demand inside a screen (an
+  editor), with an exception that says why.
+- **Draw the structure first, then the values.** A screen draws its head (`PageHead`), its toolbar and its regions on
+  the first frame, from what it already knows. Where a value has not arrived, the region holds a `Loading` of still
+  `Skeleton` shapes laid out as the content will be, of the same size, so nothing moves when the data land. A screen
+  never answers a pending load with `null`, a spinner alone or an empty `Loading`.
+- **Keep what was there.** A refresh keeps the old values in sight until the new ones come, and a place that comes back
+  shows what it showed. `Loading` waits 300ms before it shows its shapes, so data that come at once never flash a
+  skeleton.
+- **Change place inside the app.** A place is an address after the `#` (or a route the app holds), never a new
+  document: a reload draws the whole window again.
+- **In a window of its own** (Tauri, the desktop shell) the same holds, and shows more: there is no network between
+  two places, so nothing excuses a blank frame. `AppWindow` of `@acaprino/sigrid/shell` takes `Places` as its
+  children, with the view as `current`. A change of place never sends the WebView to another document. What a screen
+  asks of the native side (an `invoke`, a file, a query) is a value it waits for: its region holds the `Loading`, and
+  the app keeps the answer outside the screen (its store or cache), so that coming back asks nothing again.
+
+`sigrid-check` reports a lazy screen and a component that waits with nothing or a spinner (`screen-first`).
+`sigrid-look` presses the other places of the navigation and measures each change: an empty first frame or a new
+document (`place-blank`), a heading later than 100ms (`place-late`), a shift when the data land (`place-shift`) and
+a place seen before that is built again or loses its scroll (`place-kept`). See [the checks](checks.md#the-page-as-drawn).
+
 ## The frame holds still, the content changes
 
 This is R14 inside one screen, not a rule of its own: what R14 says of the shared controls from one page to the

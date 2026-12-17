@@ -29,7 +29,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react'
 import { animate, hover, press, stagger } from 'motion'
 import { animate as animateStyle } from 'motion/mini'
-import { AnimatePresence, m, useIsPresent, usePresence, type HTMLMotionProps } from 'motion/react'
+import { AnimatePresence, m, useIsPresent, useMotionValue, usePresence, type HTMLMotionProps } from 'motion/react'
 
 import { FLUENT_BY_KIND, MOTION_SPRING, motionBlur, motionCurve, motionMs, motionSettings, motionSpring, moveMs, moves, useMotionFeel, useMotionSettings, type MotionKind } from './motion'
 import { MOTION_SCALE, MOTION_TIMES, MOTION_TIMING, MOTION_TRAVEL, effectPlays, springEasing, type MotionSpringTransition, type MovementName } from './motion-registry'
@@ -37,7 +37,22 @@ import { MotionRoot } from './motion-primitives'
 import { visibleBox } from './visible-box'
 
 export { m }
-export { MotionRoot, SlidingDigits, TextEffectView, TextMorphView, attachMagnetic, attachSpotlight, settleColorFan, type TextMotionEffect, type TextMotionUnit } from './motion-primitives'
+export {
+  MotionRoot,
+  SlidingDigits,
+  TextEffectView,
+  TextMorphView,
+  animateChatArrival,
+  attachMagnetic,
+  attachSpotlight,
+  morphDecisionStage,
+  resolveChatArrival,
+  settleColorFan,
+  type ChatArrivalKind,
+  type ChatArrivalSpec,
+  type TextMotionEffect,
+  type TextMotionUnit,
+} from './motion-primitives'
 
 /**
  * Short duration tokens in milliseconds from `MOTION_TIMES` (`90 / 140 / 190`), keeping the legacy export name
@@ -693,9 +708,11 @@ export function Highlight({ id, className }: { id: string; className?: string })
   const own = useId()
   useMotionSettings()
   useMotionFeel()
+  // Motion registers a shared mark on mount. Rejoin the group when the movement is enabled in place.
+  const layoutId = moves('tab-pill') ? id : undefined
   return (
     <MotionRoot>
-      <m.span aria-hidden="true" data-slot="highlight" layoutId={moves('tab-pill') ? id : undefined} layoutDependency={own} transition={motionSpring('tab-pill', 'calm')} className={className} />
+      <m.span key={layoutId} aria-hidden="true" data-slot="highlight" layoutId={layoutId} layoutDependency={own} transition={motionSpring('tab-pill', 'calm')} className={className} />
     </MotionRoot>
   )
 }
@@ -713,7 +730,7 @@ export function Turn({ open, children }: { open: boolean; children: ReactNode })
   )
 }
 
-type Box = { top: number; left: number; width: number; height: number; fromX: number; fromY: number; radius: string }
+type Box = { top: number; left: number; restart?: { top: number; left: number }; width: number; height: number; fromX: number; fromY: number; radius: string }
 
 /** A size ratio to start from, or 1 when there is nothing to start from or the difference is not worth a movement. */
 const ratio = (from: number | undefined, to: number) => (from && to && Math.abs(from / to - 1) > 0.001 ? from / to : 1)
@@ -733,20 +750,42 @@ const sameBox = (a: Box, b: Box) => a.top === b.top && a.left === b.left && a.wi
  * under the pointer. `as` is the element it is drawn as: `li` inside a `<ul>` or an `<ol>`, which may hold nothing else.
  */
 export function HoverHighlight({ container, selector, className, as = 'div' }: { container: HTMLElement | null; selector: string; className?: string; as?: 'div' | 'li' }) {
-  const [box, setBox] = useState<Box | null>(null)
+  // null fades on leave. Drop the whole presence immediately when a selection takes over the row.
+  const [box, setBox] = useState<Box | null | undefined>(undefined)
   const mark = useRef<HTMLDivElement | null>(null)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
   useMotionSettings()
   useMotionFeel()
   useEffect(() => {
     if (!container) return
     // The row the background is under, while there is one.
     let under: Element | null = null
+    let target: Box | undefined
     const measure = (row: Element): Box => {
       const r = row.getBoundingClientRect()
       const c = container.getBoundingClientRect()
-      // How large it is seen right now (mid-glide too): the scale starts from there.
       const seen = mark.current?.getBoundingClientRect()
-      return { top: r.top - c.top + container.scrollTop, left: r.left - c.left + container.scrollLeft, width: r.width, height: r.height, fromX: ratio(seen?.width, r.width), fromY: ratio(seen?.height, r.height), radius: getComputedStyle(row).borderRadius }
+      const originY = c.top - container.scrollTop
+      const originX = c.left - container.scrollLeft
+      const next: Box = {
+        top: r.top - originY, left: r.left - originX, width: r.width, height: r.height,
+        fromX: ratio(seen?.width, r.width), fromY: ratio(seen?.height, r.height),
+        radius: getComputedStyle(row).borderRadius,
+      }
+      // Keep momentum through consecutive rows. On a turn, stop both axes at the painted position
+      // during the input event. Otherwise the old spring can advance before React commits the new target.
+      if (seen && target) {
+        const top = seen.top - originY
+        const left = seen.left - originX
+        if ((next.top - target.top) * (target.top - top) < 0 || (next.left - target.left) * (target.left - left) < 0) {
+          x.jump(left)
+          y.jump(top)
+          next.restart = { top, left }
+        }
+      }
+      target = next
+      return next
     }
     const leave = () => {
       under = null
@@ -756,6 +795,7 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
       if (e.pointerType === 'touch') return
       const row = e.target instanceof Element ? e.target.closest(selector) : null
       if (!row || !container.contains(row)) return leave()
+      if (row === under) return
       under = row
       setBox(measure(row))
     }
@@ -763,6 +803,11 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
     const follow = () => {
       if (!under) return
       if (!under.isConnected || !container.contains(under)) return leave()
+      if (!under.matches(selector)) {
+        under = null
+        setBox(undefined)
+        return
+      }
       const next = measure(under)
       setBox((was) => (was && sameBox(was, next) ? was : next))
     }
@@ -787,7 +832,9 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
       rows?.disconnect()
       size?.disconnect()
     }
-  }, [container, selector])
+  }, [container, selector, x, y])
+  if (box === undefined) return null
+  const spring = motionSpring('hover-follow', 'calm')
   // One element or the other, with the same props: the list item is told apart only by its name and its role.
   const Mark = (as === 'li' ? m.li : m.div) as typeof m.div
   return (
@@ -801,10 +848,16 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
             {...(as === 'li' ? { role: 'presentation' } : {})}
             data-slot="hover-highlight"
             initial={false}
-            animate={{ x: box.left, y: box.top, scaleX: box.fromX === 1 ? 1 : [box.fromX, 1], scaleY: box.fromY === 1 ? 1 : [box.fromY, 1], opacity: 1 }}
+            animate={{
+              x: box.restart ? [box.restart.left, box.left] : box.left,
+              y: box.restart ? [box.restart.top, box.top] : box.top,
+              scaleX: box.fromX === 1 ? 1 : [box.fromX, 1],
+              scaleY: box.fromY === 1 ? 1 : [box.fromY, 1],
+              opacity: 1,
+            }}
             exit={{ opacity: 0, transition: tr('leave', 'hover-follow') }}
-            transition={motionSpring('hover-follow', 'calm')}
-            style={{ top: 0, left: 0, width: box.width, height: box.height, originX: 0, originY: 0, pointerEvents: 'none', ...(box.radius ? { '--row-radius': box.radius, borderRadius: 'var(--row-radius)' } : {}) }}
+            transition={box.restart ? { ...spring, velocity: 0 } : spring}
+            style={{ x, y, top: 0, left: 0, width: box.width, height: box.height, originX: 0, originY: 0, pointerEvents: 'none', ...(box.radius ? { '--row-radius': box.radius, borderRadius: 'var(--row-radius)' } : {}) }}
             className={className}
           />
         ) : null}

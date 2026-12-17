@@ -9,7 +9,7 @@ import {
 } from '@acaprino/sigrid/primitives'
 import { ItemList, ItemRow, SettingRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import {
-  AppShell, DrawerButton, Inspector, NavItem, Sidebar, SidebarGroup, SidebarRow, TitleBar, Toolbar,
+  AppShell, DrawerButton, Inspector, NavItem, Places, Sidebar, SidebarGroup, SidebarRow, TitleBar, Toolbar,
   ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs, WindowControls,
 } from '@acaprino/sigrid/layout'
 import { KeyHints } from '@acaprino/sigrid/assemblies'
@@ -222,7 +222,7 @@ export function App() {
           ) : undefined
         }
       >
-        {content[screen]}
+        <Places current={screen} screens={content} />
       </AppShell>
       <Toasts items={notices} durationMs={5000} onDismiss={(id) => setNotices((list) => list.filter((notice) => notice.id !== id))} />
     </>

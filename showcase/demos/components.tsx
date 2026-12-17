@@ -2027,7 +2027,7 @@ function CapturePrompt() {
   )
 }
 
-export function ConversationParts() {
+export function ConversationParts({ animated }: { animated?: boolean | undefined }) {
   const [turns, setTurns] = React.useState<Turn[]>([
     { id: 1, from: 'user', text: 'What is late this week?' },
     { id: 2, from: 'assistant', text: 'Two tasks are past their date:\n\n- **Send the invoice** to Acme, due Monday\n- **Book the room** for the review, due yesterday\n\nThe rest of the week is on time.' },
@@ -2052,46 +2052,53 @@ export function ConversationParts() {
   return (
     <Section id="conversation" collapsible title="Conversation and PromptInput" note="The thread follows new messages until you scroll up. Enter sends a message and Shift+Enter starts a line. Try the second example to capture several lines with one submission.">
       <Row label="a conversation">
-        <div className="flex h-96 w-full max-w-2xl flex-col gap-3">
-          <Conversation label="Chat with the assistant" busy={busy}>
-            {turns.map((turn, index) =>
-              turn.from === 'user' ? (
-                <Message key={turn.id} from="user">
-                  {turn.text}
-                </Message>
-              ) : (
-                <Message key={turn.id} from="assistant" time="10:42" copyText={turn.text} onRetry={() => {}} vote={index === 1 ? vote : undefined} onVote={index === 1 ? setVote : undefined}>
-                  {index === 1 ? (
-                    <>
-                      <Reasoning seconds={4}>The user asks for what is late. I compare each due date with today and keep the ones before it.</Reasoning>
-                      <ToolCall name="Search tasks" summary="2 results" input={'{ "due": "before:today", "done": false }'} output={'[{ "title": "Send the invoice" }, { "title": "Book the room" }]'} />
-                      <MarkdownBlocks text={turn.text} />
-                    </>
-                  ) : (
-                    turn.text
-                  )}
-                </Message>
-              ),
-            )}
-            {busy ? <Reasoning busy>Reading the request…</Reasoning> : null}
-          </Conversation>
-          <Suggestions items={CHAT_SUGGESTIONS} onSelect={(item) => setDraft(item.label)} />
-          <PromptInput
-            value={draft}
-            onValueChange={setDraft}
-            onSubmit={send}
-            busy={busy}
-            onStop={stop}
-            placeholder="Ask about your tasks"
-            maxLength={2000}
-            tools={
-              <Tooltip label="Attach a file">
-                <Button variant="ghost" size="icon-sm" aria-label="Attach a file">
-                  <Icon name="attach" />
-                </Button>
-              </Tooltip>
-            }
-          />
+        <div className="flex w-full max-w-2xl flex-col gap-3">
+          <div className="flex h-96 w-full flex-col gap-3">
+            <Conversation label="Chat with the assistant" busy={busy} animated={animated}>
+              {turns.map((turn, index) =>
+                turn.from === 'user' ? (
+                  <Message key={turn.id} from="user" animated={animated}>
+                    {turn.text}
+                  </Message>
+                ) : (
+                  <Message key={turn.id} from="assistant" time="10:42" copyText={turn.text} onRetry={() => {}} vote={index === 1 ? vote : undefined} onVote={index === 1 ? setVote : undefined} animated={animated}>
+                    {index === 1 ? (
+                      <>
+                        <Reasoning seconds={4} animated={animated}>The user asks for what is late. I compare each due date with today and keep the ones before it.</Reasoning>
+                        <ToolCall name="Search tasks" summary="2 results" input={'{ "due": "before:today", "done": false }'} output={'[{ "title": "Send the invoice" }, { "title": "Book the room" }]'} animated={animated} />
+                        <MarkdownBlocks text={turn.text} />
+                      </>
+                    ) : (
+                      turn.text
+                    )}
+                  </Message>
+                ),
+              )}
+              {busy ? <Reasoning busy animated={animated}>Reading the request…</Reasoning> : null}
+            </Conversation>
+            <Suggestions items={CHAT_SUGGESTIONS} onSelect={(item) => setDraft(item.label)} animated={animated} />
+            <PromptInput
+              value={draft}
+              onValueChange={setDraft}
+              onSubmit={send}
+              busy={busy}
+              onStop={stop}
+              animated={animated}
+              placeholder="Ask about your tasks"
+              maxLength={2000}
+              tools={
+                <Tooltip label="Attach a file" animated={animated}>
+                  <Button variant="ghost" size="icon-sm" aria-label="Attach a file" animated={animated}>
+                    <Icon name="attach" />
+                  </Button>
+                </Tooltip>
+              }
+            />
+          </div>
+          <Cluster gap="sm" wrap>
+            <See view="assemblies" id="chat">See full human-in-the-loop AI agent Chat</See>
+            <See view="components" id="inquiry">See Inquiry (human-in-the-loop inputs)</See>
+          </Cluster>
         </div>
       </Row>
       <Row label="PromptInput written as lines, with marks">

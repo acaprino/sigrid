@@ -9,14 +9,14 @@ import { readThemePresetId } from '../../src/theme-presets'
 import {
   Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
   DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger, Heading,
-  Icon, Input, Kbd, Select, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
-  Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
+  Icon, Input, Kbd, Loading, Select, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
+  Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
   type SelectOption, type SheetWidth,
 } from '../../src/primitives'
 import { DescriptionList, Disclosure, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
 import {
   AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
-  FrameShell, Inspector, MultiPane, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
+  FrameShell, Inspector, MultiPane, NavItem, NavList, Panel, Places, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
   ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type FramePlace,
 } from '../../src/layout'
@@ -1369,6 +1369,90 @@ export function Navigation() {
   )
 }
 
+
+type SamplePlace = 'inbox' | 'report' | 'notes'
+const SAMPLE_PLACES: readonly { id: SamplePlace; label: string; icon: 'inbox' | 'stats' | 'notebook' }[] = [
+  { id: 'inbox', label: 'Inbox', icon: 'inbox' },
+  { id: 'report', label: 'Report', icon: 'stats' },
+  { id: 'notes', label: 'Notes', icon: 'notebook' },
+]
+
+function SampleInbox() {
+  const [draft, setDraft] = React.useState('')
+  return (
+    <Column gap="md" pad="lg">
+      <Heading size="card" level={3}>Inbox</Heading>
+      <FormField label="Reply" help="Type, change place and come back: the words are still here.">
+        <Input value={draft} onChange={(event) => setDraft(event.target.value)} />
+      </FormField>
+    </Column>
+  )
+}
+
+/** The head at once; the figures in still skeletons of their size until they come, and kept after. */
+function SampleReport() {
+  const [figures, setFigures] = React.useState<readonly string[] | null>(null)
+  React.useEffect(() => {
+    if (figures) return
+    const timer = window.setTimeout(() => setFigures(['Sent 128', 'Read 96', 'Answered 41']), 900)
+    return () => window.clearTimeout(timer)
+  }, [figures])
+  return (
+    <Column gap="md" pad="lg">
+      <Heading size="card" level={3}>Report</Heading>
+      <Text variant="muted">This week</Text>
+      {figures ? (
+        <Column gap="xs">{figures.map((figure) => <Text key={figure}>{figure}</Text>)}</Column>
+      ) : (
+        <Loading label="Loading the figures">
+          <Column gap="xs">
+            <Skeleton line width={96} />
+            <Skeleton line width={80} />
+            <Skeleton line width={112} />
+          </Column>
+        </Loading>
+      )}
+    </Column>
+  )
+}
+
+export function KeptPlaces() {
+  const [place, setPlace] = React.useState<SamplePlace>('inbox')
+  const screens: Record<SamplePlace, React.ReactNode> = {
+    inbox: <SampleInbox />,
+    report: <SampleReport />,
+    notes: (
+      <Column gap="md" pad="lg">
+        <Heading size="card" level={3}>Notes</Heading>
+        <Text variant="soft">Prepared out of sight before its first visit: it opens in the frame of the tap.</Text>
+      </Column>
+    ),
+  }
+  return (
+    <Section
+      id="places"
+      title="Places"
+      note="The screen before its data (R15): every place is kept as it was left and prepared before its first visit, so a change of place draws the next screen at once. Only the values wait, in still skeletons of their size."
+    >
+      <Row label="kept places">
+        <div data-sample="places" className="flex h-64 w-full max-w-3xl overflow-hidden rounded-lg border border-line">
+          <NavList aria-label="Sample places" className="w-48 shrink-0 border-e border-line p-2">
+            {SAMPLE_PLACES.map((p) => (
+              <NavItem key={p.id} current={place === p.id} icon={<Icon name={p.icon} />} onClick={() => setPlace(p.id)}>
+                {p.label}
+              </NavItem>
+            ))}
+          </NavList>
+          <div className="min-w-0 flex-1 overflow-y-auto">
+            <Places current={place} screens={screens} />
+          </div>
+        </div>
+      </Row>
+      <Code>{`<Places current={place} screens={{ inbox: <Inbox />, report: <Report /> }} />`}</Code>
+      <See view="primitives" id="skeleton">See Skeleton and Loading</See>
+    </Section>
+  )
+}
 
 export function SidebarControls({ animated }: { animated: boolean }) {
   return (

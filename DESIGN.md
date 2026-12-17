@@ -41,7 +41,7 @@ x-zsd:
     references:
       - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
       - "Motion 14.6.0 and Motion Primitives inside Sigrid's motion settings (owner's rule of 2026-12-15)."
-      - "Owner rules R1-R14 through 2026-12-07 (BASE_THEME, 600 headings, glass default, hairline borders, 90-340ms motion)."
+      - "Owner rules R1-R14 through 2026-12-07 (BASE_THEME, 600 headings, glass default, hairline borders, 90-340ms motion), R15 on 2026-12-17 (the screen before its data)."
   preferences:
     must-use:
       - "R1: chosen row uses calm selection tint, medium text, slim accent-mark bar; one tint per view."
@@ -58,6 +58,7 @@ x-zsd:
       - "R12: toasts stack up to ten; Z outside text fields undoes in reverse order."
       - "R13: settings/inspectors <=5 choices; rest in closed Disclosure."
       - "R14: shared controls keep their place across views, especially on phones."
+      - "R15: the screen before its data: a change of place draws the next screen's structure in the same frame (`Places`, no lazy screens), a place seen before comes back as it was left, and only values wait, in still skeletons of their size."
     must-avoid:
       - Side rails and accent bars on cards or fields.
       - Border and shadow on the same element.
@@ -504,7 +505,7 @@ components:
 
 ## Overview
 
-Shared design system for the owner's apps: Ark UI behaviour, Motion animations under the registry shell, `BASE_THEME` baseline, rules R1–R14 (`x-zsd.preferences`). Follow [interaction defaults](docs/patterns.md#familiar-interaction-defaults).
+Shared design system for the owner's apps: Ark UI behaviour, Motion animations under the registry shell, `BASE_THEME` baseline, rules R1–R15 (`x-zsd.preferences`). Follow [interaction defaults](docs/patterns.md#familiar-interaction-defaults).
 
 ### Taxonomy
 
@@ -659,6 +660,7 @@ Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-
 - Do keep one primary action per region (R3) and monotonic elevation (R4).
 - Do use Sigrid components (`own-class`) and keep references clear.
 - Do add nav icons (R6) and keep shared controls still (R14).
+- Do draw the screen before its data (R15): hold the places in `Places`, import every screen, and let only the values wait in `Loading` skeletons.
 - Do write plain key hints (R5).
 - Do take every space between elements from the scale (`Column`, `Cluster`, `Grid` `gap`), and give larger titles more room above than below (R7).
 - Do align group titles and section headings at 0px with the row content's inline-start edge (icons or labels), ignoring hover or selection highlight boxes.

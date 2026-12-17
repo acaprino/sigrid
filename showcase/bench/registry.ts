@@ -70,6 +70,7 @@ export const BENCH_PARTS = {
   'color-system': () => import('./color-system'),
   themes: () => import('./themes'),
   'app-shell': () => import('./app-shell'),
+  places: () => import('./places'),
   'native-host': () => import('./native-host'),
   'motion-system': () => import('./motion-system'),
   'typography-system': () => import('./typography-system'),

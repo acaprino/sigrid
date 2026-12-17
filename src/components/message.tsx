@@ -3,9 +3,10 @@
 // it is from before its text, for screen readers. Under it, in a place that never changes, the quiet actions the app
 // asks for: copy, try again, good or bad answer, and the app's own. Nothing is revealed by the pointer: what can be
 // done is there for a finger and for the keyboard too.
-import type * as React from "react"
+import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
 import { Icon } from "../icons"
+import { useArrivalChildren, useMotion } from "../internal/motion"
 import { useWords } from "../words"
 import { MarkdownBlocks } from "./markdown-blocks"
 import { Button, QUIET_ICON } from "../primitives/button"
@@ -72,16 +73,25 @@ export function ResponseFeedback({ value: vote, onValueChange: onVote, animated 
 /** One turn of a conversation. */
 function Message({ from, name, avatar, children, time, copyText, onRetry, vote, onVote, actions, animated, className }: MessageProps) {
   const words = useWords().chat
+  const motion = useMotion(animated)
+  const bodyRef = React.useRef<HTMLDivElement>(null)
+  const footRef = React.useRef<HTMLDivElement>(null)
+  const playArrival = useArrivalChildren(bodyRef, motion, "block")
   const user = from === "user"
   const who = name ?? (user ? words.user : words.assistant)
   const votes = !user && onVote !== undefined
   const hasFoot = !isEmptyNode(time) || copyText !== undefined || onRetry !== undefined || votes || !isEmptyNode(actions)
+  const hadFoot = React.useRef(hasFoot)
+  React.useLayoutEffect(() => {
+    if (!hadFoot.current && hasFoot && footRef.current) playArrival([footRef.current])
+    hadFoot.current = hasFoot
+  }, [hasFoot, playArrival])
   const body =
     typeof children === "string" ? (
       user ? (
         <p className="break-words whitespace-pre-wrap">{children}</p>
       ) : (
-        <MarkdownBlocks text={children} />
+        <MarkdownBlocks text={children} animated={animated} />
       )
     ) : (
       children
@@ -95,6 +105,7 @@ function Message({ from, name, avatar, children, time, copyText, onRetry, vote, 
       ) : null}
       <div className={cn("flex min-w-0 flex-col gap-1", user ? "max-w-4/5 items-end" : "flex-1")}>
         <div
+          ref={bodyRef}
           data-slot="message-body"
           className={cn("min-w-0 text-sm text-ink wrap-anywhere", user ? "rounded-lg bg-ink/6 px-(--pad-md) py-2" : "flex flex-col gap-3")}
         >
@@ -102,7 +113,7 @@ function Message({ from, name, avatar, children, time, copyText, onRetry, vote, 
           {body}
         </div>
         {hasFoot ? (
-          <div data-slot="message-actions" className={cn("flex min-h-(--control-sm) items-center gap-1", !user && "-ms-(--pad-xs)")}>
+          <div ref={footRef} data-slot="message-actions" className={cn("flex min-h-(--control-sm) items-center gap-1", !user && "-ms-(--pad-xs)")}>
             {isEmptyNode(time) ? null : (
               <span data-slot="message-time" className="px-(--pad-xs) text-2xs text-ink-mute tabular-nums">
                 {time}

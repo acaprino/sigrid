@@ -37,12 +37,12 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Compose screens, lists and navigation | [Patterns](docs/patterns.md), [phone layouts](docs/mobile.md) and [interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
 | Show a change in state, location or data | [Motion by component](docs/motion.md#transitions-by-component) and [saved preferences](agents/starter/src/Settings.tsx) |
-| Review an interface | [Design rules R1–R14](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
+| Review an interface | [Design rules R1–R15](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
 
 ## One base, one look inside a theme (the owner's rule)
 
 Every app that uses Sigrid behaves the same: the same component for the same need (a file tree is the same component
-in every app), the same keys and gestures, the same rules (R1 to R14). Every app sharing a complete generic theme also
+in every app), the same keys and gestures, the same rules (R1 to R15). Every app sharing a complete generic theme also
 looks the same: the same surfaces, shadows, spacing, type, icons and motion. From one theme to the next the look
 differs: `margin` is a dense square desktop terminal,
 `kinetic` pairs Nunito text, Figtree figures and Phosphor icons for mobile sports nutrition and wellness,
@@ -212,7 +212,10 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    rule `own-class` on (below). `Cell` is for the one part that sits differently from the others: it lines up by itself,
    takes the room they leave, or is two columns of a `Grid` (`docs/patterns.md`, «Inside a region»).
 4. Give each place of the app an address (the starter keeps it after the `#` of the URL), so that a link, the
-   browser's Back and `sigrid-look` reach it.
+   browser's Back and `sigrid-look` reach it. Hold the screens of the places in `Places` (`@acaprino/sigrid/layout`)
+   and draw the screen before its data (R15, [The screen before its data](docs/patterns.md#the-screen-before-its-data-r15)):
+   import every screen (never `React.lazy`), draw its head, toolbar and regions at once, put a `Loading` of still
+   `Skeleton` shapes only where a value has not arrived, and keep the old values while they refresh.
 5. [Check your work](#check-your-work) and try the flow with real interactions.
 
 ## Interaction philosophy (for developers and coding agents)
@@ -246,7 +249,7 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 
 ### ADHD-first flow principles
 
-Apply the [five flow principles](docs/screen-rules.md#adhd-first-flow-principles) alongside R1–R14.
+Apply the [five flow principles](docs/screen-rules.md#adhd-first-flow-principles) alongside R1–R15.
 
 1. Save drafts, keep earlier answers visible and provide a clear way to resume.
 2. Allow capture with one field. Keep at most five primary choices visible, preview visual options in place
@@ -370,6 +373,10 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
        sibling labels and icons, and use `z-10` (`pointer-events-none`) on transparent border rings or edge bars
        (`ChoiceCards`, `ToolbarTabs`, `BottomTabs`) so later `position: relative` siblings never paint over backward
        travel.
+     - *[Navigation rows](docs/motion.md#navigation-rows).* Keep `HoverFollow` off pressed and current rows,
+       including rows with actions. Only `Highlight` travels on selection. A reversal starts at the visible
+       position without momentum towards the old target. [Trace both directions](maintainers/testing.md#navigation-marks)
+       when changing either movement, the shared row or its container.
      - *Bounded physics and pure React updaters:* keep unbounded-travel markers (`Highlight`, `HoverFollow`,
        `AnimatedBackground`, `Turn`) critically damped (`calm`, ζ >= 1, zero overshoot), keep contained elastic thumbs
        (`Switch bouncy`) strictly inside their track inset (`travel * overshoot < inset`), and never invoke parent

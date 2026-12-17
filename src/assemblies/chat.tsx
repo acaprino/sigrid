@@ -12,7 +12,7 @@
 // let the person queue the next turn or redirect the active turn in flight.
 import * as React from 'react'
 import { Icon } from '../icons'
-import { useMotionAllowed } from '../internal/motion'
+import { useMotionState } from '../internal/motion'
 import type { MarkdownPlugin } from '../internal/markdown'
 import { RESPONSE_CHIP_LIMIT, type ResponseSteer } from '../internal/response-stream-model'
 import { cn, isEmptyNode } from '../lib/utils'
@@ -60,7 +60,7 @@ export type ChatInquiry = Omit<InquiryProps, 'onSubmit' | 'onSkip' | 'onChange' 
 }
 
 /** An inline permission or tool-approval request inside an assistant turn (`PermissionRequest`). */
-export type ChatPermission = Omit<PermissionRequestProps, 'onAllow' | 'onDeny' | 'onChange'> & {
+export type ChatPermission = Omit<PermissionRequestProps, 'onAllow' | 'onDeny' | 'onChange' | 'animated'> & {
   readonly id: string
   /** Show «Change» on a settled decision when `onChangePermission` is supplied on `Chat`. */
   readonly changeable?: boolean | undefined
@@ -190,9 +190,35 @@ function Chat({
 }: ChatProps) {
   const allWords = useWords()
   const words = allWords.chat
-  const motionAllowed = useMotionAllowed(animated)
+  const { allowed: motionAllowed, motion } = useMotionState(animated)
   const [shown, setShown] = React.useState(false)
   React.useEffect(() => setShown(true), [])
+
+  const chatRef = React.useRef<HTMLDivElement>(null)
+  const chipCleanups = React.useRef<Set<() => void>>(new Set())
+  const hasSuggestions = Boolean(suggestions && suggestions.length > 0)
+  const hadSuggestions = React.useRef(hasSuggestions)
+  React.useLayoutEffect(() => {
+    if (!hadSuggestions.current && hasSuggestions && chatRef.current && motion) {
+      const row = Array.from(chatRef.current.children).find((el) => el.getAttribute('data-slot') === 'suggestions')
+      const buttons = row ? Array.from(row.children).filter((el): el is HTMLElement => el instanceof HTMLElement) : []
+      if (buttons.length > 0) chipCleanups.current.add(motion.animateChatArrival(buttons, 'chip'))
+    }
+    hadSuggestions.current = hasSuggestions
+  }, [hasSuggestions, motion])
+  React.useEffect(() => {
+    if (!motion) {
+      chipCleanups.current.forEach((fn) => fn())
+      chipCleanups.current.clear()
+    }
+  }, [motion])
+  React.useEffect(
+    () => () => {
+      chipCleanups.current.forEach((fn) => fn())
+      chipCleanups.current.clear()
+    },
+    [],
+  )
 
   const conversation = React.useRef<ConversationHandle>(null)
   const field = React.useRef<HTMLTextAreaElement>(null)
@@ -227,6 +253,7 @@ function Chat({
   const last = messages[messages.length - 1]
   return (
     <div
+      ref={chatRef}
       data-slot="chat"
       data-animated={motionAllowed ? '' : undefined}
       data-entering={motionAllowed && shown ? '' : undefined}
@@ -262,6 +289,7 @@ function Chat({
               <PermissionRequest
                 key={`perm:${permissionId}`}
                 {...props}
+                animated={animated}
                 onAllow={onAllowPermission ? (scope) => onAllowPermission(message, permission, scope) : undefined}
                 onDeny={onDenyPermission ? (scope) => onDenyPermission(message, permission, scope) : undefined}
                 onChange={changeable && onChangePermission ? () => onChangePermission(message, permission) : undefined}
@@ -353,7 +381,7 @@ function Chat({
             )
           }
           if (message.text !== '') {
-            blocks.push(<MarkdownBlocks key="__prose__" text={message.text} plugins={plugins} streaming={writing && !failed} />)
+            blocks.push(<MarkdownBlocks key="__prose__" text={message.text} plugins={plugins} streaming={writing && !failed} animated={animated} />)
           }
           for (const item of pendingPermissions) blocks.push(renderPermission(item))
           for (const item of pendingInquiries) blocks.push(renderInquiry(item))

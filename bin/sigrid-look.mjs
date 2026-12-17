@@ -7,6 +7,9 @@
 // part that leaves the window, content cut by a box that hides what overflows it, and what the toolkit counts by
 // itself in a page that is not a production build (two solid buttons in a region, a card inside a card). The
 // measures are bin/page-audit.mjs.
+// At each width it also moves between the places of the app (the navigation that marks the current one with
+// `aria-current="page"`) and measures each change (R15, `auditPlaces`): an empty frame or a new document, a structure
+// that arrives after 100ms, a shift when the data land, a place seen before that is built again or loses its scroll.
 // It does NOT see: a screen behind an interaction (run `auditPage` from a Playwright test of the app for that), the
 // states of a control, the accent where it does not belong, the hierarchy of the screen. Those are still looked at.
 //   sigrid-look http://localhost:5173/                 that page, at 390px and 1440px, in light and in dark
@@ -28,7 +31,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { RULES, auditPage } from './page-audit.mjs'
+import { RULES, auditPage, auditPlaces } from './page-audit.mjs'
 
 const USE = `sigrid-look [URL ...] [--serve COMMAND | --no-serve] [--width 390,1440] [--scheme light,dark] [--wait SELECTOR] [--browser CHANNEL|PATH] [--json]
 Looks at each page as drawn, against the rules of @acaprino/sigrid (DESIGN.md). The app must be running, or
@@ -238,6 +241,16 @@ try {
           for (const rule of report.checked) checked.add(rule)
           for (const note of report.notChecked) notChecked.add(note)
           for (const finding of report.findings) record(url, view, finding)
+          // The change of place (R15), once for each width: the scheme does not change how a place is drawn.
+          if (scheme === schemes[0] && ['place-blank', 'place-late', 'place-shift', 'place-kept'].some((rule) => rules[rule] !== 'off')) {
+            const moves = await page.evaluate(auditPlaces, { rules })
+            for (const rule of moves.checked) {
+              checked.add(rule)
+              if (!measured.checked.includes(rule)) measured.checked.push(rule)
+            }
+            for (const note of moves.notChecked) notChecked.add(`${note} (${url}, ${width}px)`)
+            for (const finding of moves.findings) record(url, view, finding)
+          }
         } finally {
           await context.close()
         }

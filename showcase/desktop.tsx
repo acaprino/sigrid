@@ -15,6 +15,7 @@ import {
   type TonePreset,
 } from '@acaprino/sigrid'
 import { MotionChoice, SoundSettings } from '@acaprino/sigrid/assemblies'
+import { Places } from '@acaprino/sigrid/layout'
 import { DescriptionList, FieldGroup, ItemGroup, ItemList, ItemRow, Note, SettingRow } from '@acaprino/sigrid/components'
 import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Input, Page, Select, Switch, Text } from '@acaprino/sigrid/primitives'
 import {
@@ -415,7 +416,8 @@ function NativeShowcaseApp() {
                 </Text>
               }
             >
-              {desktopView === 'showcase' ? children : <NativeShellWorkbench />}
+              {/* R15: a view left comes back as it was, and the light one is prepared after the first paint. */}
+              <Places current={desktopView} screens={{ showcase: children, 'native-shell': <NativeShellWorkbench /> }} prepare={['native-shell']} />
             </AppWindow>
           )
         },

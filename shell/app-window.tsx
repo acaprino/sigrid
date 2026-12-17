@@ -69,7 +69,7 @@ export interface AppWindowProps<Id extends string = string> {
   search?: (() => void) | null
   /** The name of the content, for screen readers. Absent: the label of the view. */
   contentLabel?: string
-  /** The screen. The shell keeps what two views share; a screen that must start again has the view as its `key`. */
+  /** The screen. Hold the screens of the views in `Places` (`@acaprino/sigrid/layout`), so that a view left comes back as it was (R15); a screen that must start again has the view as its `key`. */
   children?: ReactNode
 }
 

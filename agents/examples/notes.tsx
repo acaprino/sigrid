@@ -7,8 +7,8 @@ import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import { Column, Count, Heading, Icon, Input, Select, Text } from '@acaprino/sigrid/primitives'
 import { DateField, Empty, FormField, ItemList, ItemRow, MarkdownBlocks } from '@acaprino/sigrid/components'
 import {
-  AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, Inspector, NavItem, Sidebar, SidebarGroup,
-  Toolbar, ToolbarBrand, ToolbarSearch, WindowControls,
+  AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, Inspector, NavItem, Places, Sidebar,
+  SidebarGroup, Toolbar, ToolbarBrand, ToolbarSearch, WindowControls,
 } from '@acaprino/sigrid/layout'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
@@ -220,7 +220,7 @@ export function App() {
         ) : undefined
       }
     >
-      {content[screen]}
+      <Places current={screen} screens={content} />
     </AppShell>
   )
 }

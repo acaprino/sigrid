@@ -45,6 +45,10 @@ measurements after an interaction.
   Step between short and long content, open details and go back. Report a moving target even if the
   controls stay in the same order and each state passes its own audit.
   Compare aligned rows, grouping and sticky headers with `agents/examples/errands.tsx`.
+- Change place and come back (R15). The next screen shows its head, tools and regions in the frame of the press,
+  with still `Skeleton` shapes only where a value is missing. A blank frame, a spinner alone, a screen that builds
+  itself piece by piece or a reload is a finding. On return the draft, the selection and the scroll are as they
+  were left, and nothing loads again.
 - Use “Actions, progress and navigation” in `docs/screen-rules.md`. Before touching the screen,
   identify actionable cards and rows. Compare waiting, partial and finished steps without colour or
   motion. Follow keyboard focus, filter and scroll position across sidebar, rail and drawer. Resize
@@ -59,6 +63,9 @@ measurements after an interaction.
 - Use the installed `docs/motion.md` to identify the named movement. Compare the same action in Rich,
   Calm, Minimal, off and system reduced motion. Repeat or reverse it before it settles. Flag delayed
   keyboard actions, stale values, duplicate feedback or focus that waits for the animation.
+- In a long sidebar, press a distant row briefly, release and go back. Reverse the pointer between
+  unselected rows during a glide. Flag a second tint, an initial step the wrong way or a bounce past
+  the target. See “Navigation rows” in `docs/motion.md`.
 - Check one primary action per region and the order of surfaces. Keep Home free of duplicate navigation,
   counts limited to actionable queues, and extra controls folded away. Keep underlined links in prose.
 - Check that surfaces follow the chosen theme or palette. Use toolkit controls for opt-in interactions

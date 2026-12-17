@@ -13,6 +13,7 @@ export { MENUBAR_FLUSH_POPUP, Menubar, useMenubarVariant, type MenubarMenu, type
 export { StatusBar, StatusCell, type StatusBarProps, type StatusCellProps } from './layout/status-bar'
 export { NAV_PAGES_SWIPE, NavPages, type NavPage, type NavPagesProps } from './layout/nav-pages'
 export { Panel, type PanelProps } from './layout/panel'
+export { Places, type PlacesProps } from './layout/places'
 export { ReadingLayout, type ReadingLayoutProps } from './layout/reading-layout'
 export { PillBar, type PillBarAction, type PillBarItem, type PillBarProps } from './layout/pill-bar'
 export { Rail, type RailProps } from './layout/rail'

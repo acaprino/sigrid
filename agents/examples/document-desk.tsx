@@ -6,8 +6,8 @@ import { useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import { Column, Heading, Icon } from '@acaprino/sigrid/primitives'
 import {
-  AppShell, BottomTab, BottomTabs, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab, ToolbarTabs,
-  WindowControls,
+  AppShell, BottomTab, BottomTabs, Places, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab,
+  ToolbarTabs, WindowControls,
 } from '@acaprino/sigrid/layout'
 import {
   DocumentAssistant, ExtractionReview, RedactionReview, RevisionReview,
@@ -126,7 +126,7 @@ export function App() {
         ) : undefined
       }
     >
-      {content[screen]}
+      <Places current={screen} screens={content} />
     </AppShell>
   )
 }

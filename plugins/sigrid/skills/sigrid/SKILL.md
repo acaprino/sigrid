@@ -61,6 +61,10 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
 1. Keep the existing frame. For explicit regions use `AppShell`, for a named frame use
    `ThemeShell frame`. The frame is the app's own and stays the same under every theme. Keep the same places and reference content across widths. Use `docs/mobile.md` for
    narrow layouts. Give each new route an address and add it to `sigrid-look.config.json`.
+   Hold the screens of the places in `Places` (look it up with `sigrid-catalog Places`; a version without it keeps
+   its switch) and draw the screen before its data (R15, “The screen before its data” in `docs/patterns.md`):
+   import every screen, never `React.lazy`. Draw the head, toolbar and regions on the first frame and put a
+   `Loading` of still `Skeleton` shapes only where a value has not arrived. Keep the old values while they refresh.
 2. Follow `DESIGN.md` and the screen rules in `AGENTS.md` and `docs/screen-rules.md` when present.
    Keep one primary action per region, one page heading and stable controls. Take every space from the
    scale (4, 8, 12, 16, 24, 32px through the `gap` of `Column`, `Cluster` and `Grid`) and keep three levels
@@ -114,6 +118,10 @@ Follow the **Motion Primitives + Sigrid shell** protocol in the installed `docs/
 component table first. For example, `NavDock` and `NavStrip` already move their selection mark. Use
 `@acaprino/sigrid/motion` for a separate effect. Never duplicate a built-in cue or add custom keyframes,
 animation loops or bare `motion` wrappers.
+
+For `Sidebar`, `Rail`, `Drawer` and `NavList`, set `current` on the chosen `NavItem`. Let the navigation
+handle hover, press and selection. Avoid wrapping rows in another moving background. See “Navigation rows”
+in the installed `docs/motion.md`.
 
 Inherit `MotionProvider` to respect the app's opt-in. Where supported, a local `animated` overrides that
 switch. Presets, individual movement settings and system reduced motion still apply. Keep action, focus

@@ -51,6 +51,8 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   their built-in cues in the installed `docs/motion.md` before adding any effect.
 - For a requested app or website background, check `sigrid-catalog MaterialSurface` and `docs/motion.md`
   in the installed toolkit. A supported `node-pulse` texture can illustrate a network on a welcome screen.
+- Keep the starter's `Places` around the screens and import each new screen in `App.tsx`, never with `React.lazy`:
+  a place then changes at once and comes back as it was left (R15).
 - Give new destinations addresses and update `sigrid-look.config.json`. Keep one recognizable reference
   when moving between views, as in `agents/examples/wallet.tsx`.
 - Use one destination ID in every form of navigation. Start with one action and one read-only item

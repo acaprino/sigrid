@@ -149,6 +149,47 @@ describe('surface-nesting', () => {
   })
 })
 
+describe('screen-first', () => {
+  test('on by default: flags a lazy screen and a component that waits with nothing or a spinner; a region of skeletons and an excepted line pass', () => {
+    write(
+      'src/Clean.tsx',
+      [
+        "import { Loading, Skeleton } from '@acaprino/sigrid/primitives'",
+        'export function Runs({ rows, open }) {',
+        '  if (!open) return null',
+        '  if (!rows) return <Loading label="Loading the runs"><Skeleton line /></Loading>',
+        '  return <ul />',
+        '}',
+        '// design-check-ignore-next-line screen-first: the editor weighs 2 MB and opens on demand',
+        "const Editor = lazy(() => import('./Editor'))",
+        '',
+      ].join('\n'),
+    )
+    expect(check().status).toBe(0)
+
+    write(
+      'src/Waits.tsx',
+      [
+        "const Home = lazy(() => import('./Home'))",
+        "const Two = React.lazy(async () => import('./Two'))",
+        'export function List({ data, isLoading }) {',
+        '  if (!data) return null',
+        '  if (isLoading) return <Spinner size="lg" />',
+        '  return isLoading ? <Loading label="Loading" /> : <ul />',
+        '}',
+        '',
+      ].join('\n'),
+    )
+    const run = check()
+    expect(run.status).toBe(1)
+    for (const line of [1, 2, 4, 5, 6]) expect(run.stdout).toMatch(new RegExp(`Waits\\.tsx:${line}:\\d+ error screen-first`))
+    expect(run.stdout).toMatch(/5 errors/)
+
+    write('sigrid-check.config.json', JSON.stringify({ rules: { 'screen-first': 'off' } }))
+    expect(check().status).toBe(0)
+  })
+})
+
 describe('SigridCommands and SigridCues module augmentation', () => {
   function typecheckVirtual(files: Record<string, string>): string[] {
     const slashes = (path: string) => path.replace(/\\/g, '/')

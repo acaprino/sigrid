@@ -10,7 +10,8 @@ import {
 } from '@acaprino/sigrid/primitives'
 import { DateField, FormField, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import {
-  AppShell, BottomTab, BottomTabs, TitleBar, Toolbar, ToolbarBrand, ToolbarTab, ToolbarTabs, WindowControls,
+  AppShell, BottomTab, BottomTabs, Places, TitleBar, Toolbar, ToolbarBrand, ToolbarTab, ToolbarTabs,
+  WindowControls,
 } from '@acaprino/sigrid/layout'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
@@ -123,7 +124,7 @@ export function App() {
           ) : undefined
         }
       >
-        {content[screen]}
+        <Places current={screen} screens={content} />
       </AppShell>
       <Toasts items={notices} durationMs={5000} onDismiss={(id) => setNotices((list) => list.filter((notice) => notice.id !== id))} />
     </>

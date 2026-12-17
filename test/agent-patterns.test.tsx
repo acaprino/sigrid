@@ -3,11 +3,13 @@
 // `trace-waterfall-model`). Interactive DecisionInbox, AgentTrail, AgentHandoff, TraceWaterfall, ToolCallCard,
 // ToolCallGroup and ChangeSummary E2E coverage lives in `test/browser/components/agent-workflows.spec.ts`,
 // `test/browser/components/triage-forms.spec.ts` and `test/browser/components/feedback-status.spec.ts`.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 import type { TraceSpan } from '../src/assemblies'
-import { ChainOfThought, Inquiry, formatInquiryAnswer } from '../src/components'
+import { ChainOfThought, Conversation, Inquiry, PermissionRequest, Suggestions, formatInquiryAnswer } from '../src/components'
 import { formatToolDuration, formatToolPayload, tokenizeJson } from '../src/internal/tool-call-model'
 import { formatTrailDuration, windowSubsteps } from '../src/internal/agent-trail-model'
 import { canAssignForward, handoffsForColumn, previewHandoffItems, resolveAgentTask } from '../src/internal/agent-handoff-model'
@@ -173,5 +175,31 @@ describe('Agent workflow pure models', () => {
     )
     expect(selectHtml).toContain('Region 2')
     expect(selectHtml).toMatch(/aria-describedby="[^"]+-context"/)
+  })
+
+  test('SSR keeps Inquiry, Conversation, PermissionRequest and Suggestions still while DEMO_MOVEMENTS exposes chat and conversation movements', () => {
+    const inquirySsrHtml = renderToStaticMarkup(
+      React.createElement(Inquiry, { question: 'Tone?', animated: true, onSubmit: () => {} }),
+    )
+    expect(inquirySsrHtml).not.toContain('data-animated')
+
+    const convSsrHtml = renderToStaticMarkup(
+      React.createElement(Conversation, { animated: true }, 'Turn'),
+    )
+    expect(convSsrHtml).not.toContain('data-animated')
+
+    const permSsrHtml = renderToStaticMarkup(
+      React.createElement(PermissionRequest, { title: 'Send email?', animated: true, onAllow: () => {}, onDeny: () => {} }),
+    )
+    expect(permSsrHtml).not.toContain('data-animated')
+
+    const suggestionsSsrHtml = renderToStaticMarkup(
+      React.createElement(Suggestions, { items: [{ id: '1', label: 'Draft reply' }], animated: true, onSelect: () => {} }),
+    )
+    expect(suggestionsSsrHtml).not.toContain('data-animated')
+
+    const gallery = readFileSync(join(__dirname, '..', 'showcase', 'motion-gallery.tsx'), 'utf8')
+    expect(gallery).toMatch(/conversation:\s*\['row-enter'/)
+    expect(gallery).toMatch(/chat:\s*\['row-enter'/)
   })
 })
