@@ -726,7 +726,7 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
       containerWidths: [720, 360, 240],
       preserveState: async () => {
         await expect(telemetry).toContainText('num:55')
-        await expect(telemetry).toContainText('slide:167')
+        await expect(telemetry).toContainText('slide:193')
         await expect(telemetry).toContainText('bg:two')
         await expect(telemetry).toContainText('panel:1')
         await expect(telemetry).toContainText('dock:inbox')
