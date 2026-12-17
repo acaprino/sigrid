@@ -3,17 +3,29 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { InteractionProvider, useInteraction } from '../src'
+import { CommandsProvider, useCommand } from '../src/assemblies'
 import { AppShellContext, Inspector, WindowControls } from '../src/layout'
 import { SearchableSelect, SpeedDial, ColorPicker } from '../src/components'
 import { Dialog } from '../src/components/Dialog'
 import { Popover, PopoverContent, PopoverTrigger, Sheet, SheetContent, SheetTitle } from '../src/primitives'
 import {
   TauriNative,
+  buildMenuItemsFromCommands,
+  createNativeClipboard,
   createNativeDialogs,
+  createNativeShare,
   createZoom,
+  formatTauriAccelerator,
+  normalizeHexColor,
+  popupNativeMenu,
+  useAppBadge,
   useBackNavigation,
   useHaptics,
+  useNativeMenu,
+  useSystemAccent,
+  useTaskbarProgress,
   useWindowControls,
+  useWindowReady,
   useWindowTheme,
   type BackNavigationHandler,
   type BackNavigationOptions,
@@ -21,6 +33,8 @@ import {
   type InteractionFeedbackEvent,
   type TauriApi,
   type TauriBackPayload,
+  type TauriMenuHandle,
+  type TauriMenuItem,
   type TauriWindow,
   type WindowControlsOptions,
 } from '../tauri'
@@ -480,5 +494,177 @@ describe('native-first Tauri root bridge (TauriNative, double-back, system bars)
       if (prevPaper) root.style.setProperty('--color-paper', prevPaper)
       else root.style.removeProperty('--color-paper')
     }
+  })
+})
+
+describe('native readiness, chrome indicators, system accent, menus and share/clipboard', () => {
+  test('useWindowReady reveals desktop window via show() or invokes custom command once', async () => {
+    const show = vi.fn(async () => {})
+    const fake = fakeWindow({ show })
+    function DesktopReady() {
+      useWindowReady({ api: { window: () => fake.win }, fallbackMs: 10 })
+      return null
+    }
+    render(<DesktopReady />)
+    await waitFor(() => expect(show).toHaveBeenCalledTimes(1))
+
+    const invoke = vi.fn(async () => {})
+    function MobileReady() {
+      useWindowReady({ command: 'app_ready', api: { invoke }, fallbackMs: 10 })
+      return null
+    }
+    render(<MobileReady />)
+    await waitFor(() => expect(invoke).toHaveBeenCalledExactlyOnceWith('app_ready'))
+  })
+
+  test('useTaskbarProgress clamps percentage, requests attention on unfocused completion and clears on unmount', async () => {
+    const setProgressBar = vi.fn(async () => {})
+    const requestUserAttention = vi.fn(async () => {})
+    const fake = fakeWindow({ setProgressBar, requestUserAttention })
+    const focusSpy = vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+    function Job({ value }: { value: number | 'indeterminate' | null }) {
+      useTaskbarProgress(value, { attentionOnComplete: true, api: { window: () => fake.win } })
+      return null
+    }
+    try {
+      const view = render(<Job value={140} />)
+      await flush()
+      expect(setProgressBar).toHaveBeenLastCalledWith({ status: 'normal', progress: 100 })
+      view.rerender(<Job value={null} />)
+      await flush()
+      expect(setProgressBar).toHaveBeenLastCalledWith({ status: 'none' })
+      expect(requestUserAttention).toHaveBeenCalledExactlyOnceWith('informational')
+      view.rerender(<Job value="indeterminate" />)
+      await flush()
+      expect(setProgressBar).toHaveBeenLastCalledWith({ status: 'indeterminate' })
+      view.unmount()
+      await flush()
+      expect(setProgressBar).toHaveBeenLastCalledWith({ status: 'none' })
+    } finally {
+      focusSpy.mockRestore()
+    }
+  })
+
+  test('useAppBadge syncs positive counts, clears on zero and unmounts cleanly', async () => {
+    const setBadgeCount = vi.fn(async () => {})
+    const setBadgeLabel = vi.fn(async () => {})
+    const fake = fakeWindow({ setBadgeCount, setBadgeLabel })
+    function Queue({ count }: { count: number | null }) {
+      useAppBadge(count, { api: { window: () => fake.win } })
+      return null
+    }
+    const view = render(<Queue count={4} />)
+    await flush()
+    expect(setBadgeCount).toHaveBeenLastCalledWith(4)
+    view.rerender(<Queue count={0} />)
+    await flush()
+    expect(setBadgeCount).toHaveBeenLastCalledWith(undefined)
+    view.rerender(<Queue count={2} />)
+    await flush()
+    expect(setBadgeCount).toHaveBeenLastCalledWith(2)
+    view.unmount()
+    await flush()
+    expect(setBadgeCount).toHaveBeenLastCalledWith(undefined)
+  })
+
+  test('useSystemAccent validates hex colors and updates on live accent events', async () => {
+    expect(normalizeHexColor('#08f')).toBe('#0088ff')
+    expect(normalizeHexColor(' #1A2B3C ')).toBe('#1a2b3c')
+    expect(normalizeHexColor('red')).toBeNull()
+
+    let emitAccent: ((payload: unknown) => void) | undefined
+    const invoke = vi.fn(async () => '#0078D4')
+    const listen = vi.fn(async (_event: string, cb: (e: { payload: unknown }) => void) => {
+      emitAccent = (payload) => cb({ payload })
+      return () => {}
+    })
+    function AccentProbe() {
+      const color = useSystemAccent({ fallback: '#00857a', api: { invoke, listen } })
+      return <span data-testid="accent">{color ?? 'none'}</span>
+    }
+    render(<AccentProbe />)
+    await waitFor(() => expect(screen.getByTestId('accent').textContent).toBe('#0078d4'))
+    act(() => emitAccent?.('not-a-color'))
+    expect(screen.getByTestId('accent').textContent).toBe('#0078d4')
+    act(() => emitAccent?.('#E11D48'))
+    await waitFor(() => expect(screen.getByTestId('accent').textContent).toBe('#e11d48'))
+  })
+
+  test('useNativeMenu mirrors CommandsProvider into native menu handles and closes replaced handles', async () => {
+    expect(formatTauriAccelerator('Ctrl+Shift+K')).toBe('CmdOrCtrl+Shift+K')
+    expect(formatTauriAccelerator('Ctrl++')).toBe('CmdOrCtrl+Plus')
+    expect(formatTauriAccelerator('Alt+ArrowLeft')).toBe('Alt+Left')
+
+    const built: { items: readonly TauriMenuItem[]; handle: TauriMenuHandle }[] = []
+    const createMenu = vi.fn(async (items: readonly TauriMenuItem[]): Promise<TauriMenuHandle> => {
+      const handle: TauriMenuHandle = {
+        setAsAppMenu: vi.fn(async () => {}),
+        setAsWindowMenu: vi.fn(async () => {}),
+        popup: vi.fn(async () => {}),
+        close: vi.fn(async () => {}),
+      }
+      built.push({ items, handle })
+      return handle
+    })
+    const onSave = vi.fn()
+    function Screen({ canSave }: { canSave: boolean }) {
+      useCommand({ id: 'doc.save', label: 'Save', group: 'File', keys: 'Ctrl+S', when: canSave, run: onSave })
+      useNativeMenu({ scope: 'app', api: { createMenu } })
+      return null
+    }
+    const view = render(
+      <CommandsProvider palette={false}>
+        <Screen canSave />
+      </CommandsProvider>,
+    )
+    await waitFor(() => expect(built).toHaveLength(1))
+    const fileMenu = built[0]!.items[0]!
+    expect('items' in fileMenu && fileMenu.text).toBe('File')
+    if ('items' in fileMenu) {
+      const saveItem = fileMenu.items[0]!
+      expect('accelerator' in saveItem && saveItem.accelerator).toBe('CmdOrCtrl+S')
+      if ('action' in saveItem) saveItem.action?.()
+      expect(onSave).toHaveBeenCalledTimes(1)
+    }
+    expect(built[0]!.handle.setAsAppMenu).toHaveBeenCalledTimes(1)
+
+    view.rerender(
+      <CommandsProvider palette={false}>
+        <Screen canSave={false} />
+      </CommandsProvider>,
+    )
+    await waitFor(() => expect(built).toHaveLength(2))
+    await waitFor(() => expect(built[0]!.handle.close).toHaveBeenCalledTimes(1))
+    view.unmount()
+    await waitFor(() => expect(built[1]!.handle.close).toHaveBeenCalledTimes(1))
+
+    const shown = await popupNativeMenu(
+      buildMenuItemsFromCommands([{ id: 'copy', label: 'Copy', group: 'Edit', run: () => {} }]),
+      { at: { x: 10, y: 20 }, api: { createMenu } },
+    )
+    expect(shown).toBe(true)
+    expect(built[2]!.handle.popup).toHaveBeenCalledWith({ x: 10, y: 20 })
+  })
+
+  test('createNativeShare and createNativeClipboard invoke Tauri plugins and report failures', async () => {
+    const invoke = vi.fn(async (cmd: string) => (cmd.endsWith('read_text') ? 'hello' : undefined))
+    const onError = vi.fn()
+    const share = createNativeShare({ api: { invoke }, onError })
+    expect(await share.share({ title: 'Note', text: 'Check this', url: 'https://example.com' })).toBe(true)
+    expect(invoke).toHaveBeenCalledWith('plugin:sharesheet|share_text', {
+      title: 'Note',
+      text: 'Check this https://example.com',
+    })
+    expect(await share.share({ file: '/tmp/a.pdf', mimeType: 'application/pdf' })).toBe(true)
+    expect(invoke).toHaveBeenCalledWith('plugin:sharesheet|share_file', {
+      file: '/tmp/a.pdf',
+      mimeType: 'application/pdf',
+    })
+
+    const clipboard = createNativeClipboard({ api: { invoke }, onError })
+    expect(await clipboard.writeText('copied')).toBe(true)
+    expect(invoke).toHaveBeenCalledWith('plugin:clipboard-manager|write_text', { text: 'copied' })
+    expect(await clipboard.readText()).toBe('hello')
+    expect(onError).not.toHaveBeenCalled()
   })
 })

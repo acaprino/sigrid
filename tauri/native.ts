@@ -7,7 +7,9 @@ import { useEffect } from 'react'
 import type { TauriApi, TauriBackPayload, TauriErrorHandler } from './api'
 import { useBackNavigation, type BackNavigationHandler } from './back'
 import { useHaptics, type HapticCall, type InteractionFeedbackEvent } from './interaction'
+import { useNativeMenu, type NativeMenuOptions } from './menu'
 import { useNativeHost, type NativeHostOptions, type NativeHostState } from './native-host'
+import { useWindowReady, type WindowReadyOptions } from './ready'
 import { DEFAULT_SYSTEM_BARS_COMMAND, useWindowTheme } from './window-theme'
 
 // Shared symbol with `InteractionProvider` (in `src/internal/interaction.ts`) so `@acaprino/sigrid/tauri` never imports `src/`.
@@ -39,6 +41,10 @@ export type TauriNativeOptions = {
   systemBarsCommand?: string | undefined
   /** Also sync the desktop window theme via `window.setTheme`. Default `false` (leave `false` when a shell plugin owns desktop theme). */
   windowTheme?: boolean | undefined
+  /** Signal first-paint readiness to reveal a hidden desktop window (`visible: false`) or release a native mobile splash screen (`app_ready`). Default `false`. */
+  ready?: boolean | Omit<WindowReadyOptions, 'enabled' | 'onError' | 'api'> | undefined
+  /** Mirror mounted `CommandsProvider` commands into the native OS desktop menu bar (`useNativeMenu`). Default `false`. */
+  nativeMenu?: boolean | Omit<NativeMenuOptions, 'enabled' | 'onError' | 'api'> | undefined
   /** Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`. */
   scheme?: 'light' | 'dark' | undefined
   /** Master override for all native hooks (useful in tests). */
@@ -107,6 +113,22 @@ export function useTauriNative(options: TauriNativeOptions = {}): NativeHostStat
 
   useWindowTheme(options.scheme, {
     enabled: options.windowTheme === true ? (options.enabled ?? hostState.host.ownWindow) : false,
+    onError: options.onError,
+    api: options.api,
+  })
+
+  const readyConfig = typeof options.ready === 'object' ? options.ready : undefined
+  useWindowReady({
+    ...readyConfig,
+    enabled: options.ready ? (options.enabled ?? (options.api !== undefined || hostState.host.native)) : false,
+    onError: options.onError,
+    api: options.api,
+  })
+
+  const menuConfig = typeof options.nativeMenu === 'object' ? options.nativeMenu : undefined
+  useNativeMenu({
+    ...menuConfig,
+    enabled: options.nativeMenu ? (options.enabled ?? (options.api !== undefined || hostState.host.ownWindow)) : false,
     onError: options.onError,
     api: options.api,
   })

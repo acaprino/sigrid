@@ -39,4 +39,31 @@ export const TAURI_PERMISSIONS = {
   ],
   /** `createNativeDialogs`: the message and the question, and the open and save pickers. Requires the native dialog plugin. */
   dialogs: ['dialog:allow-message', 'dialog:allow-open', 'dialog:allow-save'],
-} as const satisfies Record<string, readonly (`core:${string}` | `haptics:${string}` | `dialog:${string}`)[]>
+  /** `useWindowReady` when revealing a hidden desktop window via `window.show()`. */
+  windowReady: ['core:window:allow-show'],
+  /** `useTaskbarProgress` and `useAppBadge`: taskbar/dock progress, icon badge and user attention. */
+  chrome: [
+    'core:window:allow-set-progress-bar',
+    'core:window:allow-set-badge-count',
+    'core:window:allow-set-badge-label',
+    'core:window:allow-request-user-attention',
+  ],
+  /** `useNativeMenu` and `popupNativeMenu`: native OS menu bar and context popup (`@tauri-apps/api/menu`). */
+  menu: ['core:menu:default'],
+  /** `createNativeClipboard`: plain-text read/write through `tauri-plugin-clipboard-manager`. */
+  clipboard: ['clipboard-manager:allow-read-text', 'clipboard-manager:allow-write-text'],
+  /** `createNativeShare`: native iOS/Android share sheet through `tauri-plugin-sharesheet`. */
+  share: ['sharesheet:allow-share-text', 'sharesheet:allow-share-file'],
+  /** Native biometric authentication prompt (`tauri-plugin-biometric`, Android/iOS/macOS). */
+  biometric: ['biometric:allow-authenticate', 'biometric:allow-status'],
+} as const satisfies Record<
+  string,
+  readonly (
+    | `core:${string}`
+    | `haptics:${string}`
+    | `dialog:${string}`
+    | `clipboard-manager:${string}`
+    | `sharesheet:${string}`
+    | `biometric:${string}`
+  )[]
+>

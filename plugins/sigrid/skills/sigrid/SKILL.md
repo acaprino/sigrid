@@ -67,7 +67,11 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
 3. Use `useCommand` for shared actions and `Button onAction` for local ones. Return the write promise.
    Never add `onClick` beside `command` or `onAction`. Connect `useInteractionUndo` to `Toasts` once,
    including retry on failure. Use the existing `CommandsProvider`, palette and cues. In Tauri keep a
-   single `TauriNative` at the root.
+   single `TauriNative` at the root (with opt-in `ready` for first-paint window/splash reveal and
+   `nativeMenu` to mirror `CommandsProvider` into the OS menu bar), and look up `@acaprino/sigrid/tauri`
+   in `sigrid-catalog` (`useWindowReady`, `useNativeMenu`, `popupNativeMenu`, `useTaskbarProgress`,
+   `useAppBadge`, `useSystemAccent`, `createNativeDialogs`, `createNativeShare`, `createNativeClipboard`,
+   `TAURI_PERMISSIONS`) instead of hand-writing Tauri IPC.
 4. Save drafts and make resuming obvious. Allow capture with one field, show up to five primary choices,
    preview visual options in place and keep walkthroughs to one stage. Use `Page fit` with progress in
    `header` and navigation in `footer`. Only the step body scrolls. Reserve room for changing button labels.
