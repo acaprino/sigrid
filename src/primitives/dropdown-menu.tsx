@@ -1,6 +1,5 @@
-// Park UI (MIT) menu 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/menu.ts)
-// From Park's `menu` recipe comes the form (md): the card with l3 corners and the md elevation in place of a border,
-// 4px of padding and 2px between items; items 40px tall with l2 corners and a quiet fill on the highlighted one.
+// Dropdown menu primitives: raised card with l3 corners and md elevation in place of a border, 4px of padding and 2px
+// between items; items follow the density row height with l2 corners and a quiet fill on the highlighted one.
 // Behaviour: Ark UI's Menu (`@ark-ui/react/menu`: Root, Trigger, Positioner, Content, Item, CheckboxItem,
 // RadioItemGroup, RadioItem, ItemGroup, Separator, TriggerItem). The parts stay as before (`DropdownMenuTrigger`,
 // `DropdownMenuItem`…) with the same props (`asChild`, `onSelect`, `variant`, `inset`, `align`, `sideOffset`).
@@ -221,7 +220,7 @@ function DropdownMenuTrigger({ asChild, children, hint, hintShortcut, animated, 
 }
 
 /**
- * The card of a menu and of a submenu: the list's card (`LIST_CARD`) with l3 corners (Park's menu). It is at least
+ * The card of a menu and of a submenu: the list's card (`LIST_CARD`) with l3 corners. It is at least
  * 160px wide when there is room, and a menu taller than the space on its side scrolls.
  */
 const CARD = cn(LIST_CARD, "max-h-(--available-height) min-w-[min(--spacing(40),var(--available-width,100%))] origin-(--transform-origin) overflow-x-hidden rounded-lg p-1 outline-hidden")
@@ -350,7 +349,7 @@ const INSET_START = "ps-[calc(var(--row-pad)_+_1.625rem)]"
 // design-check-ignore-next-line dimension-value: row side padding plus 16px icon/indicator slot and 10px gap (gap-2.5)
 const DATA_INSET_START = "data-[inset]:ps-[calc(var(--row-pad)_+_1.625rem)]"
 
-/** A row of the menu: the row of every list (`LIST_ROW`) with l2 corners, Park's menu item. */
+/** A row of the menu: the row of every list (`LIST_ROW`) with l2 corners. */
 const ITEM = cn(
   LIST_ROW,
   "gap-2.5 rounded-md px-(--row-pad) outline-hidden focus-visible:bg-selected/60 focus-visible:text-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

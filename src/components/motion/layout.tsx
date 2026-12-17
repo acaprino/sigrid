@@ -49,7 +49,7 @@ export function AnimatedBackground({
   enableHover = false,
   animated,
 }: AnimatedBackgroundProps) {
-  const bridge = useMotionBridge(animated, enableHover ? 'hover-follow' : 'tab-pill', 'layout')
+  const bridge = useMotionBridge(animated, enableHover ? 'hover-follow' : 'tab-pill', 'calm')
   const [activeId, setActiveId] = useState<string | null>(defaultValue ?? null)
   const uniqueId = useId()
 

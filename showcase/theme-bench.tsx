@@ -10,7 +10,7 @@ import { readThemePresetId } from '../src/theme-presets'
 import { Select, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer } from '../src/layout'
 import { Icon } from '../src/primitives'
-import { COMPARISON_OPTIONS, EXAMPLE_OPTIONS, ExampleAppRenderer, IsolatedThemeStage, exampleInfo, isExampleId, themeMark, useStageHeight, type ExampleId, type ThemeChoice } from './theme-page'
+import { COMPARISON_OPTIONS, EXAMPLE_GROUPS, ExampleAppRenderer, IsolatedThemeStage, exampleInfo, isExampleId, themeMark, useStageHeight, type ExampleId, type ThemeChoice } from './theme-page'
 
 // Solid, as the showcase's own page: the glass rules are keyed on the root and would clear a stage's sidebar ground.
 // design-check-ignore-next-line color-value: neutral seed of the bench's own bar, as on the theme pages
@@ -59,7 +59,8 @@ function Bench() {
           <Select
             size="sm"
             aria-label="Example app"
-            options={EXAMPLE_OPTIONS}
+            options={[]}
+            groups={EXAMPLE_GROUPS}
             value={example}
             onValueChange={(next) => {
               if (!isExampleId(next) || next === example) return

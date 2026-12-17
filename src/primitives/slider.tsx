@@ -1,7 +1,6 @@
-// Park UI (MIT) slider 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/slider.ts)
-// From Park's `slider` recipe comes the form (its md size, its outline variant): a round 6px track, the part up to the
-// value filled, and a round 20px thumb with a 2px border, centred on the track. Ours: the track is the `control-edge`
-// token (3:1 on every surface, WCAG 1.4.11), the filled part and the thumb's
+// Single-thumb range slider on Ark UI (`@ark-ui/react/slider`): a round 6px track in `control-edge` (3:1 on every
+// surface, WCAG 1.4.11), the filled range up to the value, and a round 20px thumb with a 2px border centred on the
+// track. The filled part and the thumb's
 // border are the ink (the accent is kept for the primary action, R2), the thumb is the paper with no shadow (R4: a
 // bordered control has no shadow). The thumb's area is 44px with a coarse pointer.
 // Behaviour: Ark UI's Slider, one thumb (`role="slider"`): Left and Right move by `step`, PageUp and PageDown by ten

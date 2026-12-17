@@ -45,6 +45,106 @@ test('Sidebar follows the resize handle directly and restores the rail transitio
   assertNoErrors()
 })
 
+test('Sidebar selection and hover highlights glide monotonically without overshooting or flashing full selection on press', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer', { motion: 'premium' })
+  const sidebar = stage.getByTestId('sidebar-section').locator('[data-slot="sidebar"]')
+  const nav = sidebar.locator('[data-slot="sidebar-nav"]')
+  const inbox = sidebar.getByRole('button', { name: /^Inbox\b/ })
+  const archive = sidebar.getByRole('button', { name: 'Archive', exact: true })
+
+  await archive.scrollIntoViewIfNeeded()
+  await waitFrames(page, 4)
+  const inboxBox = await requireBox(inbox)
+  const archiveBox = await requireBox(archive)
+  expect(archiveBox.y).toBeGreaterThan(inboxBox.y + 120)
+
+  const selectedFill = await nav.locator('[data-slot="highlight"]').evaluate((el) => getComputedStyle(el).backgroundColor)
+
+  // Start hovering Inbox, then move to Archive and record hover-highlight trajectory + press fill.
+  await page.mouse.move(inboxBox.x + inboxBox.width / 2, inboxBox.y + inboxBox.height / 2)
+  await waitFrames(page, 4)
+
+  await nav.evaluate((el) => {
+    const hoverTops: number[] = []
+    let active = true
+    ;(window as unknown as { __stopHoverSample?: () => number[] }).__stopHoverSample = () => {
+      active = false
+      return hoverTops
+    }
+    const sample = () => {
+      const hh = el.querySelector('[data-slot="hover-highlight"]')
+      if (hh) hoverTops.push(hh.getBoundingClientRect().top)
+      if (active) requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+
+  await page.mouse.move(archiveBox.x + archiveBox.width / 2, archiveBox.y + archiveBox.height / 2)
+  await page.waitForTimeout(320)
+  const hoverTops = await page.evaluate(() => (window as unknown as { __stopHoverSample: () => number[] }).__stopHoverSample())
+  expect(hoverTops.length).toBeGreaterThan(2)
+  expect(Math.max(...hoverTops)).toBeLessThanOrEqual(archiveBox.y + 0.75)
+
+  // While pressed (`:active`) before release, the target row must not paint the full opaque selection fill.
+  await page.mouse.down()
+  await waitFrames(page, 2)
+  const pressedBg = await archive.evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(pressedBg).not.toBe(selectedFill)
+
+  // Record Highlight (`tab-pill`) trajectory on release (`Inbox` -> `Archive`, downward).
+  await nav.evaluate((el) => {
+    const tops: number[] = []
+    let active = true
+    ;(window as unknown as { __stopPillSample?: () => number[] }).__stopPillSample = () => {
+      active = false
+      return tops
+    }
+    const sample = () => {
+      const hl = el.querySelector('[data-slot="highlight"]')
+      if (hl) tops.push(hl.getBoundingClientRect().top)
+      if (active) requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  await page.mouse.up()
+  await page.waitForTimeout(380)
+  const downTops = await page.evaluate(() => (window as unknown as { __stopPillSample: () => number[] }).__stopPillSample())
+  expect(downTops.length).toBeGreaterThan(4)
+  expect(Math.max(...downTops)).toBeLessThanOrEqual(archiveBox.y + 0.75)
+  for (let i = 1; i < downTops.length; i += 1) {
+    expect(downTops[i]!).toBeGreaterThanOrEqual(downTops[i - 1]! - 0.5)
+  }
+
+  // Click back upward (`Archive` -> `Inbox`): must never overshoot above Inbox or rebound downward.
+  await page.mouse.move(inboxBox.x + inboxBox.width / 2, inboxBox.y + inboxBox.height / 2)
+  await waitFrames(page, 3)
+  await nav.evaluate((el) => {
+    const tops: number[] = []
+    let active = true
+    ;(window as unknown as { __stopPillSample?: () => number[] }).__stopPillSample = () => {
+      active = false
+      return tops
+    }
+    const sample = () => {
+      const hl = el.querySelector('[data-slot="highlight"]')
+      if (hl) tops.push(hl.getBoundingClientRect().top)
+      if (active) requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  await inbox.click()
+  await page.waitForTimeout(380)
+  const upTops = await page.evaluate(() => (window as unknown as { __stopPillSample: () => number[] }).__stopPillSample())
+  expect(upTops.length).toBeGreaterThan(4)
+  expect(Math.min(...upTops)).toBeGreaterThanOrEqual(inboxBox.y - 0.75)
+  for (let i = 1; i < upTops.length; i += 1) {
+    expect(upTops[i]!).toBeLessThanOrEqual(upTops[i - 1]! + 0.5)
+  }
+
+  assertNoErrors()
+})
+
 test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavior, resizing, RTL and adaptivity', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer')
   const telemetry = stage.getByTestId('nav-bench-telemetry')

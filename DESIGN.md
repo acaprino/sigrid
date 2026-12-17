@@ -35,14 +35,13 @@ x-zsd:
   intent:
     audience: People who use the owner's apps (to-do, mail and more), many with ADHD.
     primary-task: Find, read and act on items with one clear action at a time.
-    character: ADHD first. Neutral surfaces, one accent, Park UI controls, optional motion that explains a change.
+    character: ADHD first. Neutral surfaces, one accent, Ark UI controls styled on Sigrid's tokens, optional motion that explains a change.
     density: "compact, normal (default), large"
     theme: light and dark over BASE_THEME; apps derive palettes from one colour
     references:
       - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
-      - "Park UI 102769c: sizes, variants, states, radius, shadows."
+      - "Motion 14.6.0 and Motion Primitives inside Sigrid's motion settings (owner's rule of 2026-12-15)."
       - "Owner rules R1-R14 through 2026-12-07 (BASE_THEME, 600 headings, glass default, hairline borders, 90-340ms motion)."
-      - "Motion Primitives inside Sigrid's motion settings (owner's rule of 2026-12-15)."
   preferences:
     must-use:
       - "R1: chosen row uses calm selection tint, medium text, slim accent-mark bar; one tint per view."
@@ -116,7 +115,7 @@ x-zsd:
       - src/internal/RemixIcons/index.tsx
     checks: design-check.config.json
   unresolved:
-    - "The 12-step Park and Radix palettes are the target; the engine computes roles in OKLCH, with no step names."
+    - "The 12-step Radix palettes are the role target; the engine computes roles in OKLCH, with no step names."
     - "Measurements at phone widths are not recorded."
   layout:
     content-max: 1152px
@@ -504,7 +503,7 @@ components:
 
 ## Overview
 
-Shared design system for the owner's apps: Ark UI behaviour, Park UI form, `BASE_THEME` baseline, rules R1–R14 (`x-zsd.preferences`). Follow [interaction defaults](docs/patterns.md#familiar-interaction-defaults).
+Shared design system for the owner's apps: Ark UI behaviour, Motion animations under the registry shell, `BASE_THEME` baseline, rules R1–R14 (`x-zsd.preferences`). Follow [interaction defaults](docs/patterns.md#familiar-interaction-defaults).
 
 ### Taxonomy
 

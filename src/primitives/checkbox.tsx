@@ -1,6 +1,5 @@
-// Park UI (MIT) checkbox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/checkbox.ts)
-// From Park's `checkbox` recipe comes the form of the control (its sm size: an 18px box with l1 corners, its solid
-// variant: when checked the box is a fill with the mark in the contrast color). The border at rest uses our
+// Checkbox on Ark UI (`@ark-ui/react/checkbox`): an 18px box with `--radius-check` corners (defaulting to l1, or round
+// when the theme chooses), filled with `accent-mark` and `accent-mark-foreground` when checked. The border at rest uses our
 // `control-edge` token (3:1 on every surface, WCAG 1.4.11: nothing else names the box). The fill is `accent-mark`, with `accent-mark-foreground`
 // paired for the mark (the owner's design of 2026-11-22; it was the ink). A theme can round the control independently with `radii.checkbox`.
 // Behaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type="checkbox">` inside a `<label>`, with

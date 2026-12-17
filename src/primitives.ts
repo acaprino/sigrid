@@ -1,6 +1,6 @@
 // @acaprino/sigrid/primitives, the first level: one control or one surface each, with no idea of what it holds. A
 // button, a field, a check, a menu, a sheet, a hint, an icon, and the parts a screen is laid out with (`Column`,
-// `Cluster`, `Text`…). Ark UI and Base UI give the behaviour, Park UI's recipes the form. A primitive imports no
+// `Cluster`, `Text`…). Ark UI gives the headless behaviour, Sigrid's theme engine and tokens the form. A primitive imports no
 // component, no part of the frame and no assembly (test/layers.test.ts).
 export { ICON_NAMES, Icon, isIconName, type IconName } from './icons'
 export { ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, iconsInCategory, isIconCategory, type IconCategory, type IconCategoryMeta } from './icon-categories'

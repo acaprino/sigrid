@@ -151,8 +151,8 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    select, popover, menu, tooltip, checkbox, radio group, toggle group, field, collapsible, notices, date picker, tags input,
    file upload, combobox, pin input, slider, switch, tabs, tree and avatar; `Collapsible`, `Field` and `PopoverPrimitive` are re-exported
    so an app composes them with the toolkit's single copy. `Toolbar` uses native WAI-ARIA roving tabindex.
-2. **Form: Park UI's recipes**, translated by hand to Tailwind classes (Park is not installed): sizes, variants, corner
-   levels and elevation of every primitive in `src/primitives/`.
+2. **Form: Sigrid's theme engine and tokens**: Tailwind classes over the density, shape, elevation and OKLCH colour
+   scales of every primitive in `src/primitives/`.
 3. **Motion on the registry tokens**: short tactile tweens (`90`, `140`, `190`, `280`, `340` ms with custom role-based
    cubic-beziers — entering decelerates, leaving accelerates, moving eases — plus `calm`, `lively` and opt-in `bouncy` springs), every movement named in one
    registry (`src/internal/motion-registry.ts`), enabled app-wide with `<MotionProvider animated={true}>` or per control with the `animated` prop, never
@@ -479,7 +479,7 @@ scheme. The same choice works on other workspaces with `extendTheme('meridian', 
 ## Density
 
 Density is data, like the themes (`src/density.ts`). The toolkit ships three presets, `DENSITIES`; `normal` is the
-default, a 4px step under Park UI's md form (Park's md is `large` here).
+default, a 4px step under `large` (40/36/32px).
 
 | | control heights (md/sm/xs) | side padding (md/sm/xs) | row height | row padding |
 |---|---|---|---|---|
@@ -1048,7 +1048,7 @@ information that becomes an error is announced as it appears (a button inside it
 
 A long word (a path, a JSON value, an address) breaks where it must, in the title, the text and the list, so the note
 never grows wider than its place. A tool's output, with its line breaks, goes in the text as `<Text pre>`. The form is
-Park UI's alert, flat in the page: a fill, with neither a border nor a shadow (R4). The actions are `outline` or
+flat in the page: a status fill, with neither a border nor a shadow (R4). The actions are `outline` or
 `ghost`, whose labels read at 4.5:1 on the four fills in every theme; a solid button only if it is the one primary
 action of its screen (R3).
 
@@ -2023,8 +2023,8 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   card as a sheet…) with the measures at 390px, what an app adds (which navigation, the bar, actions, forms, sheets),
   seven layouts and their code. The showcase shows it under «On a phone» in each guide view, and as one small app in a
   frame as wide as a phone under «Phone layouts», in the Layouts chapter.
-- `docs/component-inventory.md` and `docs/tokens.css`: every component against Ark, Park and the other components,
-  with each deviation approved (and why) or fixed; the tokens with the file each one comes from.
+- `docs/component-inventory.md` and `docs/tokens.css`: the historical 2026-11-20 component audit, and the tokens with
+  the file each one comes from.
 - `docs/mui-reference.md`: Sigrid against MUI Core and MUI X (tokens, rendering, components, Data Grid, pickers,
   charts, tree), with the gaps ranked and what is left out on purpose. A reference for the owner, nothing adopted.
 - Run `npm run showcase` in the checkout to explore the system and its interactive examples. The showcase

@@ -30,5 +30,5 @@ export function tagColorAttrs(name: string): { 'data-tag-hue': string } {
 /** Background and ink from the variables that `theme.css` puts on `[data-tag-hue]`. */
 export const TAG_COLOR = 'bg-(--tag-bg) text-(--tag-ink)'
 
-/** The pill of the Badge, Park's md badge (also the label chips in `ChipsInput.tsx`): l2 corners, 8px of side padding. */
+/** The pill of the Badge (also the label chips in `ChipsInput.tsx`): l2 corners, 8px of side padding. */
 export const TAG_PILL = 'rounded-md px-2 font-normal motion-safe:transition-none'

@@ -106,8 +106,8 @@ const TONES: Record<Tone, string> = {
   sidebar: `text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
 }
 const TONES_FOLLOWED: Record<Tone, string> = {
-  page: "text-ink-soft hover:text-ink active:bg-selected active:text-selected-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
-  sidebar: `text-sidebar-ink hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
+  page: "text-ink-soft hover:text-ink active:bg-ink/8 active:text-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
+  sidebar: `text-sidebar-ink hover:text-sidebar-selected-ink active:bg-sidebar-ink/10 active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
 }
 /**
  * A row of the navigation on the sidebar, in form and inks: its height, its padding, its corners, the tint under the
@@ -116,7 +116,7 @@ const TONES_FOLLOWED: Record<Tone, string> = {
 export const NAV_ROW_ON_SIDEBAR = cn(ROW, TONES.sidebar)
 // With the mark that slides, the chosen row leaves its tint and its bar to it: the mark is a layer of the row, under
 // its icon and its words.
-const MARKED = "isolate aria-[current=page]:bg-transparent aria-[current=page]:before:content-none"
+const MARKED = "isolate aria-[current=page]:bg-transparent aria-[current=page]:active:bg-transparent aria-[current=page]:before:content-none"
 // The mark: the row's tint and corners, and the slim bar in the accent at its start, in the tone of the row.
 const MARK = "absolute inset-0 -z-10 rounded-[inherit] before:absolute before:top-1/2 before:start-0 before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:content-['']"
 // The depth of a place: one icon slot (16px) and its gap (8px) further in at each step.

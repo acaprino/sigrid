@@ -1,7 +1,6 @@
-// Park UI (MIT) drawer 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/drawer.ts)
-// From Park's `drawer` recipe comes the elevation (lg, in place of a border: no border on the inner edge, R4) and the
-// backdrop (the `drop` color, at the 40% of `BACKDROP`, the same as the dialog's). The title is 16px semibold (Park's
-// is 20px: R7, text sizes from the toolkit's tokens).
+// Edge-anchored sheet / drawer primitives: lg elevation in place of an inner border (R4), shared `BACKDROP` (the
+// elevation's `drop` color at 40%, matching `Dialog`), and a 16px semibold title (R7, text sizes from the toolkit's
+// tokens).
 // Behaviour: Ark UI's Drawer (`@ark-ui/react/drawer`: Root, Trigger, Backdrop, Positioner, Content, Title, Description,
 // CloseTrigger). The panel travels from its edge and back on the drawer movement, alongside the swipe transform.
 import * as React from "react"

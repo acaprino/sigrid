@@ -61,6 +61,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   type IconName,
+  type SelectGroup,
   type SelectOption,
 } from '../src/primitives'
 import { CopyButton, DescriptionList, Metric } from '../src/components'
@@ -89,6 +90,26 @@ import { BreraDemo, type BreraPlaceId } from './brera-demo'
 import { lookConfigSnippet, tintsEqual } from './look-state'
 import { NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-demo'
 import { FRONT_DESK_PLACES, FrontDeskApp, SPECIMEN_PLACES, SpecimenApp } from './theme-bench-apps'
+import {
+  AlmanacReadingApp,
+  ArchiveDirectoryApp,
+  AtelierCanvasApp,
+  CANVAS_PLACES,
+  CutStudioApp,
+  DIRECTORY_PLACES,
+  FOCUS_PLACES,
+  FolioNotesApp,
+  MatchdayScoreboardApp,
+  NOTEBOOK_PLACES,
+  OrbitSpacesApp,
+  ParcelSectionsApp,
+  READING_PLACES,
+  SCOREBOARD_PLACES,
+  SECTIONS_PLACES,
+  SPACES_APP_PLACES,
+  STUDIO_PLACES,
+  TriageFocusApp,
+} from './theme-layout-apps'
 import { touchDensity } from './phone'
 import { FaceSample } from './typography'
 import { benchSearch, type PalettePick, type StagePick } from './theme-address'
@@ -312,10 +333,19 @@ const THEME_TAGS: Readonly<Record<ThemePresetId, readonly [string, string]>> = {
   velina: THEME_META.velina.tags,
 }
 
-/** The test apps that belong to no theme: drawn in whichever theme the page or the bench is showing. */
+/** The test apps that belong to no theme: drawn in whichever theme the page or the bench is showing, covering every structural layout. */
 export const EXTRA_EXAMPLES = [
-  { id: 'specimen', appName: 'Specimen', description: 'Every control in its states', places: SPECIMEN_PLACES },
-  { id: 'frontdesk', appName: 'Front Desk', description: 'Queue, request form and confirmation', places: FRONT_DESK_PLACES },
+  { id: 'specimen', appName: 'Specimen', description: 'Workspace · every control in its states', places: SPECIMEN_PLACES },
+  { id: 'frontdesk', appName: 'Front Desk', description: 'Workspace · queue, form and confirmation', places: FRONT_DESK_PLACES },
+  { id: 'spaces', appName: 'Orbit Spaces', description: 'Spaces · icon rail + sidebar + split pane', places: SPACES_APP_PLACES },
+  { id: 'notebook', appName: 'Folio', description: 'Unified sheet · DocumentTabs + inspector', places: NOTEBOOK_PLACES },
+  { id: 'canvas', appName: 'Atelier', description: 'Canvas · AppMenu + ToolRail + NavDock', places: CANVAS_PLACES },
+  { id: 'studio', appName: 'Cut Studio', description: 'Studio · PlaceSwitcher + inset search + Ribbon', places: STUDIO_PLACES },
+  { id: 'sections', appName: 'Parcel Desk', description: 'Sections · NavStrip + breadcrumbs + ledger', places: SECTIONS_PLACES },
+  { id: 'scoreboard', appName: 'Matchday', description: 'Scoreboard · stacked keys + quiet ground', places: SCOREBOARD_PLACES },
+  { id: 'reading', appName: 'Almanac', description: 'Reading · ReadingLayout + outline + prose', places: READING_PLACES },
+  { id: 'focus', appName: 'Triage Focus', description: 'Focus · drawer + Page fit + SheetPile + NavPages', places: FOCUS_PLACES },
+  { id: 'directory', appName: 'Archive Directory', description: '7 places · mobile Drawer + sidebar inspector + selection bar', places: DIRECTORY_PLACES },
 ] as const satisfies readonly { id: string; appName: string; description: string; places: readonly FramePlace[] }[]
 export type ExtraExampleId = (typeof EXTRA_EXAMPLES)[number]['id']
 /** An example app of the theme pages: a theme's own flagship app, or one of the theme-neutral test apps. */
@@ -335,11 +365,20 @@ export function exampleInfo(id: ExampleId): { readonly appName: string; readonly
   return { appName: THEME_CHAPTERS.find((chapter) => chapter.theme === theme)!.appName, lang, places, defaultDevice, fullWindow }
 }
 
-/** Every example app, the themes' own first, as the options of a `Select`. */
-export const EXAMPLE_OPTIONS: readonly SelectOption[] = [
-  ...THEME_CHAPTERS.map((entry) => ({ value: entry.theme, label: entry.appName, description: `${entry.label} flagship` })),
-  ...EXTRA_EXAMPLES.map((entry) => ({ value: entry.id, label: entry.appName, description: entry.description })),
+/** Grouped example apps: theme flagships first, then theme-neutral control & layout test apps. */
+export const EXAMPLE_GROUPS: readonly SelectGroup[] = [
+  {
+    label: 'Theme flagships',
+    options: THEME_CHAPTERS.map((entry) => ({ value: entry.theme, label: entry.appName, description: `${entry.label} flagship` })),
+  },
+  {
+    label: 'Layout & control test apps',
+    options: EXTRA_EXAMPLES.map((entry) => ({ value: entry.id, label: entry.appName, description: entry.description })),
+  },
 ]
+
+/** Every example app, the themes' own first, as the flat options of a `Select`. */
+export const EXAMPLE_OPTIONS: readonly SelectOption[] = EXAMPLE_GROUPS.flatMap((group) => group.options)
 
 const THEME_OPTIONS = THEME_PRESET_IDS.map((value) => {
   const { label, color } = themePresetById(value)
@@ -668,6 +707,24 @@ export function ExampleAppRenderer({
       return <SpecimenApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'frontdesk':
       return <FrontDeskApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'spaces':
+      return <OrbitSpacesApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'notebook':
+      return <FolioNotesApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'canvas':
+      return <AtelierCanvasApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'studio':
+      return <CutStudioApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'sections':
+      return <ParcelSectionsApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'scoreboard':
+      return <MatchdayScoreboardApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'reading':
+      return <AlmanacReadingApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'focus':
+      return <TriageFocusApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'directory':
+      return <ArchiveDirectoryApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'dreamdiver':
       return (
         <DreamdiverDemo
@@ -1154,8 +1211,9 @@ export default function ThemePage({
           id="example-picker"
           size="sm"
           aria-label="Example app"
-          className="w-48"
-          options={EXAMPLE_OPTIONS}
+          className="w-52"
+          options={[]}
+          groups={EXAMPLE_GROUPS}
           value={exampleApp}
           animated={animated}
           onValueChange={(next) => {

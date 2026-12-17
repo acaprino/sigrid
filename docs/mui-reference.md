@@ -154,7 +154,7 @@ Ordered by what they bring for the work they take. Each needs the owner's yes be
 2. **`DataTable` columns. Done on 2026-12-04**: resizing with a fit on a double press, column visibility with its
    menu, a pinned first column, in [DataTable](../src/assemblies/DataTable.tsx). The widths are a plain record and not
    TanStack Table's state: the component draws its columns itself and uses the library for the sorting.
-3. **`NumberField`.** On Ark UI's Number Input, with Park UI's `number-input` recipe for the form, like the other fields.
+3. **`NumberField`.** On Ark UI's Number Input, styled on Sigrid's field tokens like the other fields.
 4. **`Breadcrumbs` and `Link`.** Small primitives that every app with depth or with prose needs.
 5. **`Tree` editing.** Rename in place, then drag to move.
 6. **`DataTable` filter wiring.** `FilterBar` rules applied to rows, and copy as text.

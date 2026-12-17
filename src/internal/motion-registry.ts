@@ -74,6 +74,7 @@ export type MotionSpringName = keyof typeof MOTION_SPRINGS
  * Scaled cleanly by pace and per-movement speed in `resolveMotionSpring` while preserving damping ratio.
  */
 export const MOTION_PHYSICS = {
+  calm: { stiffness: 460, damping: 41, mass: 0.9 },
   press: MOTION_SPRINGS.lively,
   digit: { stiffness: 280, damping: 18, mass: 0.3 },
   magnetic: { stiffness: 180, damping: 16, mass: 0.35 },

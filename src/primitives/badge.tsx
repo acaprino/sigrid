@@ -1,7 +1,6 @@
-// Park UI (MIT) badge 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/badge.ts)
-// From Park's `badge` recipe comes the form (its md size: 20px tall, 12px medium text, 8px of side padding, l2 corners,
-// tabular numbers) and the variants under our names: `default` is its solid, `secondary` its subtle, `outline` its
-// outline, all in the neutral gray (R2: labels never take the accent; R5: a badge is for a label, never a count).
+// Compact label pill (20px tall, 12px medium text, 8px side padding, l2 corners, tabular numbers) on Ark UI's factory,
+// with `default` (solid ink), `secondary` (subtle) and `outline` variants in neutral gray (R2: labels never take the
+// accent; R5: a badge is for a label, never a count).
 // Icons are 14px (R7). A plain `<span>` with `data-slot` and `data-variant`, and `asChild` via Ark UI's `ark.span`
 // factory (`@ark-ui/react/factory`). The badge does not animate.
 // `tone` (the owner, 2026-11-24) is a status as a label: the status colour on its soft ground, with a 6px dot before the
@@ -22,7 +21,7 @@ const BADGE_BASE = clsx(
 )
 
 const BADGE_VARIANT = {
-  // Park's solid, in the neutral gray: the ink as a fill (R2: a label is never in the accent).
+  // Solid neutral gray: the ink as a fill (R2: a label is never in the accent).
   default: "bg-ink text-paper [a&]:hover:bg-ink-soft [a&]:active:bg-ink-mute",
   secondary:
     "bg-ink/6 text-ink inset-ring inset-ring-ink/8 [a&]:hover:bg-ink/10 [a&]:active:bg-ink/14",

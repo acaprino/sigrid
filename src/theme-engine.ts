@@ -292,7 +292,7 @@ function push(c: Oklch, dir: -1 | 1, keep: (hex: string, c: Oklch) => boolean, w
   return { c: x, met: false }
 }
 /**
- * The rule of the 12-step palettes (Park UI, Radix Colors) for text in a colour (R9): step 11, or step 12 where step 11
+ * The rule of the 12-step palettes (Radix Colors) for text in a colour (R9): step 11, or step 12 where step 11
  * falls short of `ok`. It returns the step taken; when neither holds it returns step 12, the closer one, and the
  * caller moves it until it holds.
  */

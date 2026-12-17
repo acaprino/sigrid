@@ -1,6 +1,5 @@
-// Park UI (MIT) popover 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/popover.ts)
-// From Park's `popover` recipe comes the form: l3 corners, the lg elevation in place of a border, 16px of padding, 320px
-// wide (Park's `xs`), the title 16px medium.
+// Anchored popover primitives on a raised sheet: l3 corners, lg elevation in place of a border, 16px of padding, 320px
+// default width, and a 16px medium title.
 // Behaviour: Ark UI's Popover (`@ark-ui/react/popover`: Root, Trigger, Anchor, Positioner, Content). The parts stay as
 // before (`Popover`, `PopoverTrigger` with `asChild`, `PopoverContent` with `align`/`side`/`sideOffset`, `PopoverAnchor`,
 // `PopoverHeader`/`Title`/`Description`). With `animated` true (off by default, never with prefers-reduced-motion) the

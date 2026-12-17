@@ -209,7 +209,7 @@ import {
   Toolbars,
 } from './demos/layouts'
 import type { PalettePick } from './theme-address'
-import type { StagedThemeLook } from './theme-page'
+import type { StagedThemeLook, ThemeExample } from './theme-page'
 
 const IconNavigator = React.lazy(() => import('./icon-navigator'))
 const TutorialView = React.lazy(() => import('./tutorial'))
@@ -375,9 +375,9 @@ export function ShowcaseShell({
     })
   }, [])
 
-  const go = React.useCallback((nextView: ViewTarget, section?: string, replace = false) => {
+  const go = React.useCallback((nextView: ViewTarget, section?: string, replace = false, example?: ThemeExample) => {
     setMenu(false)
-    visit(nextView, section, replace)
+    visit(nextView, section, replace, example)
   }, [visit])
 
   const handleTryOnTheme = React.useCallback(

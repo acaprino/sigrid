@@ -83,9 +83,13 @@ describe('shared motion timings', () => {
     expect(motionVariables(feel, { ...DEFAULT_MOTION_SETTINGS, preset: 'quiet' })['--motion-scale-detent']).toBe('1')
   })
 
-  test('the selection marker settles visibly without a large rebound', () => {
-    const { stiffness, damping, mass } = MOTION_PHYSICS.layout
-    const ratio = dampingRatio(stiffness, damping, mass)
+  test('selection and hover markers use a critically damped calm profile with zero rebound while Rich layout containers keep a subtle settle', () => {
+    const { calm, layout } = MOTION_PHYSICS
+    expect(dampingRatio(calm.stiffness, calm.damping, calm.mass)).toBeGreaterThanOrEqual(1)
+    expect(resolveMotionSpring('tab-pill', 'calm', DEFAULT_MOTION_SETTINGS, 1)).toEqual({ type: 'spring', ...calm })
+    expect(resolveMotionSpring('hover-follow', 'calm', DEFAULT_MOTION_SETTINGS, 1)).toEqual({ type: 'spring', ...calm })
+
+    const ratio = dampingRatio(layout.stiffness, layout.damping, layout.mass)
     const overshoot = Math.exp(-Math.PI * ratio / Math.sqrt(1 - ratio ** 2))
     expect(overshoot).toBeGreaterThan(0.03)
     expect(overshoot).toBeLessThan(0.07)
