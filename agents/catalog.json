@@ -29886,7 +29886,7 @@
         {
          "name": "animated",
          "type": "boolean",
-         "doc": "Spring physics, lift/tilt, FLIP stagger and content cross-fade (follows MotionProvider by default)."
+         "doc": "Springs for lift, tilt, throw and FLIP stagger, and the content cross-fade (follows MotionProvider by default)."
         }
        ]
       }
@@ -29929,7 +29929,7 @@
     },
     {
      "file": "src/internal/widget-grid-engine.ts",
-     "about": "Pure spring physics and layout geometry for WidgetGrid.\nAdapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.\nOwns every cell's spring state and writes transforms directly to DOM nodes so React never re-renders per frame.",
+     "about": "Pure layout geometry and gesture constants for WidgetGrid: spans, sizes, rows, hit rectangles and list moves.\nAdapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.\nThe cells' springs are Motion's, on the registry's `grid`, `lift` and `tilt` profiles (widget-grid-controller.ts).",
      "functions": [
       {
        "name": "sizeForSpan",

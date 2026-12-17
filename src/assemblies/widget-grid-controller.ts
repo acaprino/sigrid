@@ -1,15 +1,18 @@
-// Gesture, physics, resize, keyboard and lifecycle controller hook for WidgetGrid.
+// Gesture, motion, resize, keyboard and lifecycle controller hook for WidgetGrid.
 // Adapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.
+// Each cell's transform channels are Motion values animated by Motion on the registry's `reorder` springs.
+import { animateSingleValue, attachFollow, motionValue, type MotionValue } from 'motion/react'
 import * as React from 'react'
 import { useInteractionBridge } from '../internal/interaction'
-import { motionCurve, motionFeel, motionSettings, moveMs, onMotionChange, useMotionAllowed } from '../internal/motion'
-import { effectPlays } from '../internal/motion-registry'
+import { motionCurve, motionFeel, motionSettings, motionSpring, moveMs, onMotionChange, useMotionAllowed } from '../internal/motion'
+import { effectPlays, type MotionPhysicsName } from '../internal/motion-registry'
 import {
   COLUMNS,
   GAP,
-  GridEngine,
+  LIFT_Z,
   LONG_PRESS_MS,
   MAX_SLOT_ROWS,
+  MAX_TILT,
   MIN_SPAN,
   NARROW_BELOW,
   NARROW_COLUMNS,
@@ -46,6 +49,11 @@ interface DragState<Item extends WidgetRecord> {
   snapshot: Item[]
   changed: boolean
   abort: AbortController | null
+  /**
+   * Smoothed pointer velocity (px/ms) at the last move (`vx`, `vy`), and the same as it fades while the pointer rests
+   * (`x`, `y`): the cell leans with it and throws with it. Null for the keyboard.
+   */
+  lean: { vx: number; vy: number; x: MotionValue<number>; y: MotionValue<number> } | null
 }
 
 interface ResizeState<Item extends WidgetRecord> {
@@ -87,21 +95,34 @@ function triggerFallbackHaptic(ms: number): void {
   }
 }
 
+/** Each channel's resting value. `lift` is the float shadow's opacity, 1 as the cell rises `LIFT_Z` px along `z`. */
+const REST = { x: 0, y: 0, lift: 0, z: 0, rotateX: 0, rotateY: 0, scaleX: 1, scaleY: 1 } as const
+const LIFTED: Partial<Record<keyof typeof REST, number>> = { lift: 1, z: LIFT_Z }
+
+/** A cell's transform channels, written by Motion straight to the DOM so React never draws per frame. */
+export type CellMotion = Record<keyof typeof REST, MotionValue<number>>
+
+const createCellMotion = () =>
+  Object.fromEntries(Object.entries(REST).map(([key, rest]) => [key, motionValue<number>(rest)])) as CellMotion
+
+const clampTilt = (v: number) => Math.max(-MAX_TILT, Math.min(MAX_TILT, v))
+
+/** The share of the pointer's velocity left `ms` after a move: it fades by e^-10 a second (at pace 1), so the lean settles. */
+const leanLeft = (ms: number) => Math.exp(ms / (-100 * motionFeel().pace))
+/** That fade as an ease: over 0.6 s (at pace 1) to e^-6 of it, where it rests. */
+const leanFade = (p: number) => 1 - Math.exp(-6 * p)
+/** How much slower than its own time `reorder` plays now (pace and its speed), as `resolveMotionSpring` stretches it. */
+const reorderScale = () => Math.max(0.25, motionFeel().pace * (motionSettings().speed.reorder ?? 1))
+
 function useGridMotion(animated?: boolean) {
   const moving = useMotionAllowed(animated)
   const snapshot = React.useSyncExternalStore(
     onMotionChange,
-    () => {
-      const ms = moving ? moveMs('reorder') : 0
-      const { ease, pace } = motionFeel()
-      return `${ms}|${ease}|${pace}`
-    },
-    () => '0|fluent|1',
+    () => `${moving ? moveMs('reorder') : 0}|${motionFeel().ease}`,
+    () => '0|fluent',
   )
-  const [msStr, , paceStr] = snapshot.split('|')
-  const durationMs = Number(msStr) || 0
-  const pace = Number(paceStr) || 1
-  return { durationMs, pace, ease: motionCurve('move') }
+  const durationMs = Number(snapshot.split('|')[0]) || 0
+  return { durationMs, ease: motionCurve('move') }
 }
 
 export interface WidgetGridControllerOptions<Item extends WidgetRecord> {
@@ -123,7 +144,7 @@ export function useWidgetGridController<Item extends WidgetRecord>({
 }: WidgetGridControllerOptions<Item>) {
   const words = useWords().widgetGrid
   const bridge = useInteractionBridge()
-  const { durationMs, pace, ease: crossfadeEase } = useGridMotion(animated)
+  const { durationMs, ease: crossfadeEase } = useGridMotion(animated)
   const reduceMotion = durationMs === 0
   const crossfadeSec = reduceMotion ? 0 : Math.min(0.26, durationMs / 1000)
 
@@ -146,11 +167,9 @@ export function useWidgetGridController<Item extends WidgetRecord>({
 
   const wrapRef = React.useRef<HTMLDivElement>(null)
   const gridRef = React.useRef<HTMLUListElement>(null)
-  const engineRef = React.useRef<GridEngine | null>(null)
-  if (!engineRef.current) {
-    engineRef.current = new GridEngine()
-  }
-  const engine = engineRef.current
+  const cellsRef = React.useRef(new Map<string, CellMotion>())
+  const elsRef = React.useRef(new Map<string, HTMLElement>())
+  const stillRef = React.useRef(reduceMotion)
 
   const rectsRef = React.useRef(new Map<string, Rect>())
   const gripsRef = React.useRef(new Map<string, HTMLButtonElement>())
@@ -165,6 +184,47 @@ export function useWidgetGridController<Item extends WidgetRecord>({
   const itemsRef = React.useRef<Item[]>(syncedItems)
   const latestRef = React.useRef({ onLayoutChange, words, bridge })
   const prevReducedRef = React.useRef(reduceMotion)
+
+  const cellMotion = React.useCallback((id: string) => {
+    let cell = cellsRef.current.get(id)
+    if (!cell) {
+      cell = createCellMotion()
+      cellsRef.current.set(id, cell)
+    }
+    return cell
+  }, [])
+
+  /** Springs one channel to `target` on the registry's `reorder` movement, or puts it there at once when motion is still. */
+  const glide = React.useCallback(
+    (value: MotionValue<number>, target: number, profile: MotionPhysicsName, extra?: { velocity?: number; delay?: number; restDelta?: number }) => {
+      const spring = stillRef.current ? { duration: 0 } : motionSpring('reorder', profile)
+      if ('type' in spring) {
+        animateSingleValue(value, target, { ...spring, ...extra })
+      } else {
+        value.jump(target)
+      }
+    },
+    [],
+  )
+
+  /** Stops a cell where its springs were heading: home, except a pointer-held cell, which stays lifted under the pointer. */
+  const settle = React.useCallback((id: string, cell: CellMotion) => {
+    const drag = dragRef.current?.id === id ? dragRef.current : null
+    for (const key of Object.keys(REST) as (keyof typeof REST)[]) {
+      if (!(drag?.mode === 'pointer' && (key === 'x' || key === 'y'))) {
+        cell[key].jump((drag && LIFTED[key]) ?? REST[key])
+      }
+    }
+  }, [])
+
+  /** Lifts a cell (it rises along Z as its float shadow fades in) or sets it down, on the lift spring. */
+  const raise = React.useCallback(
+    (cell: CellMotion, up: boolean) => {
+      glide(cell.lift, up ? 1 : 0, 'lift')
+      glide(cell.z, up ? LIFT_Z : 0, 'lift')
+    },
+    [glide],
+  )
 
   const titleOf = React.useCallback((id: string) => itemsRef.current.find((item) => item.id === id)?.title ?? id, [])
 
@@ -194,7 +254,7 @@ export function useWidgetGridController<Item extends WidgetRecord>({
   // offset* ignore CSS transforms, so these are the cells' resting slots.
   const measure = React.useCallback(() => {
     const next = new Map<string, Rect>()
-    for (const [id, el] of engine.els) {
+    for (const [id, el] of elsRef.current) {
       next.set(id, {
         x: el.offsetLeft,
         y: el.offsetTop,
@@ -204,7 +264,7 @@ export function useWidgetGridController<Item extends WidgetRecord>({
     }
     rectsRef.current = next
     return next
-  }, [engine])
+  }, [])
 
   const toGrid = React.useCallback((clientX: number, clientY: number) => {
     const box = gridRef.current?.getBoundingClientRect()
@@ -219,14 +279,12 @@ export function useWidgetGridController<Item extends WidgetRecord>({
       return
     }
     const p = toGrid(drag.lastX, drag.lastY)
-    const b = engine.body(drag.id)
-    b.ox = p.x - drag.grabX - rect.x
-    b.oy = p.y - drag.grabY - rect.y
-    engine.write(drag.id, b)
-    engine.kick()
-  }, [engine, toGrid])
+    const cell = cellMotion(drag.id)
+    cell.x.jump(p.x - drag.grabX - rect.x)
+    cell.y.jump(p.y - drag.grabY - rect.y)
+  }, [cellMotion, toGrid])
 
-  /** FLIP: start every moved cell where it was drawn, then spring it home. */
+  /** FLIP: start every moved cell where it was drawn, then spring it home, keeping the velocity it had. */
   const flip = React.useCallback(
     (prev: Map<string, Rect>, next: Map<string, Rect>, movedId: string) => {
       const origin = next.get(movedId)
@@ -239,22 +297,28 @@ export function useWidgetGridController<Item extends WidgetRecord>({
         if (!p || id === pinnedId || n.w === 0 || n.h === 0) {
           continue
         }
-        const b = engine.body(id)
+        const cell = cellMotion(id)
         const moved = Math.abs(p.x - n.x) > 0.5 || Math.abs(p.y - n.y) > 0.5 || p.w !== n.w
-        b.ox += p.x - n.x
-        b.oy += p.y - n.y
-        b.sx = (p.w * b.sx) / n.w
-        b.sy = (p.h * b.sy) / n.h
-        if (moved && id !== movedId && staggerOn) {
-          // Nearer neighbours leave first, so the shuffle ripples outward.
-          const dist = Math.hypot(n.x + n.w / 2 - cx, n.y + n.h / 2 - cy)
-          b.hold = Math.min(0.1, dist * 0.000_16)
+        // Nearer neighbours leave first, so the shuffle ripples outward.
+        const dist = Math.hypot(n.x + n.w / 2 - cx, n.y + n.h / 2 - cy)
+        const delay = moved && id !== movedId && staggerOn ? Math.min(0.1, dist * 0.000_16) * reorderScale() : 0
+        const starts: [MotionValue<number>, number, number][] = [
+          [cell.x, cell.x.get() + p.x - n.x, 0],
+          [cell.y, cell.y.get() + p.y - n.y, 0],
+          [cell.scaleX, (p.w * cell.scaleX.get()) / n.w, 1],
+          [cell.scaleY, (p.h * cell.scaleY.get()) / n.h, 1],
+        ]
+        for (const [value, start, home] of starts) {
+          if (start !== value.get()) {
+            const velocity = value.getVelocity()
+            value.jump(start)
+            // A scale rests only within a thousandth: of a wide cell, Motion's own 0.5% would be a jump of pixels.
+            glide(value, home, 'grid', { velocity, delay, restDelta: home === 1 ? 0.001 : 0.2 })
+          }
         }
-        engine.write(id, b)
       }
-      engine.kick()
     },
-    [engine],
+    [cellMotion, glide],
   )
 
   /* ------------------------- cleanup & abort helpers ----------------------- */
@@ -275,9 +339,11 @@ export function useWidgetGridController<Item extends WidgetRecord>({
       return
     }
     drag.abort?.abort()
+    drag.lean?.x.jump(0)
+    drag.lean?.y.jump(0)
     dragRef.current = null
-    engine.resetBody(drag.id)
-  }, [engine])
+    settle(drag.id, cellMotion(drag.id))
+  }, [cellMotion, settle])
 
   const abortResizeSilent = React.useCallback(() => {
     const resize = resizeRef.current
@@ -295,13 +361,12 @@ export function useWidgetGridController<Item extends WidgetRecord>({
   }, [onLayoutChange, words, bridge])
 
   React.useLayoutEffect(() => {
-    engine.pace = pace
-    engine.reduced = reduceMotion
+    stillRef.current = reduceMotion
     if (reduceMotion && !prevReducedRef.current) {
-      engine.snapAll()
+      cellsRef.current.forEach((cell, id) => settle(id, cell))
     }
     prevReducedRef.current = reduceMotion
-  }, [engine, pace, reduceMotion])
+  }, [reduceMotion, settle])
 
   // Sync committed items, abort stale gestures on !editable or item removal, measure and FLIP.
   React.useLayoutEffect(() => {
@@ -330,7 +395,11 @@ export function useWidgetGridController<Item extends WidgetRecord>({
       setPointedId((prev) => (prev && !activeIds.has(prev) ? null : prev))
     }
 
-    engine.prune(activeIds)
+    for (const id of cellsRef.current.keys()) {
+      if (!activeIds.has(id)) {
+        cellsRef.current.delete(id)
+      }
+    }
     const next = measure()
     const pending = pendingFlipRef.current
     pendingFlipRef.current = null
@@ -347,7 +416,7 @@ export function useWidgetGridController<Item extends WidgetRecord>({
       }
     }
     reorderingRef.current = false
-  }, [syncedItems, layoutKey, narrow, editable, engine, measure, flip, placeDragged, cancelPress, abortDragSilent, abortResizeSilent])
+  }, [syncedItems, layoutKey, narrow, editable, measure, flip, placeDragged, cancelPress, abortDragSilent, abortResizeSilent])
 
   // Container width decides the 2- or 6-column layout; re-measure on resize.
   React.useEffect(() => {
@@ -416,22 +485,22 @@ export function useWidgetGridController<Item extends WidgetRecord>({
         return
       }
       drag.abort?.abort()
-      const b = engine.body(drag.id)
-      if (drag.mode === 'pointer' && !cancel) {
-        // Carry some of the throw into the settle spring on deliberate drops.
-        b.vx = b.pvx * 400
-        b.vy = b.pvy * 400
-      } else {
-        b.vx = 0
-        b.vy = 0
+      const cell = cellMotion(drag.id)
+      if (drag.lean) {
+        // Carry some of the throw, as it has faded since the last move, into the settle spring on deliberate drops.
+        // A spring stretched `reorderScale` times starts as much slower: so does the throw it carries.
+        const throwing = cancel ? 0 : (400 * leanLeft(performance.now() - drag.lastT)) / reorderScale()
+        glide(cell.x, 0, 'grid', { velocity: drag.lean.vx * throwing })
+        glide(cell.y, 0, 'grid', { velocity: drag.lean.vy * throwing })
+        // The tilt springs back level as the lean it follows ends.
+        drag.lean.x.jump(0)
+        drag.lean.y.jump(0)
       }
-      b.pinned = false
-      b.liftTarget = 0
+      raise(cell, false)
       dragRef.current = null
       if (cancel && drag.changed) {
         commit(drag.snapshot, drag.id)
       }
-      engine.kick()
       setLiftedId(null)
       const title = titleOf(drag.id)
       if (cancel) {
@@ -445,7 +514,7 @@ export function useWidgetGridController<Item extends WidgetRecord>({
         announce(latestRef.current.words.dropped(title, position, total))
       }
     },
-    [announce, commit, engine, positionOf, titleOf],
+    [announce, cellMotion, commit, glide, positionOf, raise, titleOf],
   )
 
   const liftPointer = React.useCallback(
@@ -456,14 +525,28 @@ export function useWidgetGridController<Item extends WidgetRecord>({
       }
       const abort = new AbortController()
       const { signal } = abort
-      const b = engine.body(id)
+      const cell = cellMotion(id)
+      cell.x.stop()
+      cell.y.stop()
       const p = toGrid(clientX, clientY)
+      const lean = { vx: 0, vy: 0, x: motionValue(0), y: motionValue(0) }
+      const tilt = motionSpring('reorder', 'tilt')
+      if (!stillRef.current && 'type' in tilt) {
+        // Lean toward the drag direction (the right edge dips when moving right), following on the tilt spring.
+        // A follower's generator reads a spring's duration in milliseconds.
+        const spring = 'bounce' in tilt ? { ...tilt, duration: tilt.duration * 1000 } : tilt
+        for (const [rotate, axis, sign] of [[cell.rotateY, lean.x, 1], [cell.rotateX, lean.y, -1]] as const) {
+          rotate.stop()
+          attachFollow(rotate, rotate.get(), spring)
+          axis.on('change', (v) => rotate.set(stillRef.current ? 0 : clampTilt(v * 9 * sign)))
+        }
+      }
       dragRef.current = {
         id,
         mode: 'pointer',
         pointerId,
-        grabX: p.x - (rect.x + b.ox),
-        grabY: p.y - (rect.y + b.oy),
+        grabX: p.x - (rect.x + cell.x.get()),
+        grabY: p.y - (rect.y + cell.y.get()),
         lastX: clientX,
         lastY: clientY,
         lastT: performance.now(),
@@ -471,10 +554,9 @@ export function useWidgetGridController<Item extends WidgetRecord>({
         snapshot: itemsRef.current,
         changed: false,
         abort,
+        lean,
       }
-      Object.assign(b, { pinned: true, hold: 0, vx: 0, vy: 0, pvx: 0, pvy: 0 })
-      b.liftTarget = 1
-      engine.kick()
+      raise(cell, true)
       setLiftedId(id)
       const { position, total } = positionOf(id)
       announce(latestRef.current.words.liftedPointer(titleOf(id), position, total))
@@ -492,10 +574,19 @@ export function useWidgetGridController<Item extends WidgetRecord>({
             return
           }
           const now = performance.now()
+          // The velocity has faded since the last move; this one pulls it 35% of the way to its own.
+          const kept = leanLeft(now - drag.lastT) * 0.65
           const dt = Math.max(1, now - drag.lastT)
-          const body = engine.body(drag.id)
-          body.pvx += ((e.clientX - drag.lastX) / dt - body.pvx) * 0.35
-          body.pvy += ((e.clientY - drag.lastY) / dt - body.pvy) * 0.35
+          lean.vx = lean.vx * kept + ((e.clientX - drag.lastX) / dt) * 0.35
+          lean.vy = lean.vy * kept + ((e.clientY - drag.lastY) / dt) * 0.35
+          if (!stillRef.current) {
+            // The lean shows it and fades from here until the next move: the tilt follows it.
+            const fade = { duration: 0.6 * motionFeel().pace, ease: leanFade }
+            lean.x.jump(lean.vx)
+            lean.y.jump(lean.vy)
+            animateSingleValue(lean.x, 0, fade)
+            animateSingleValue(lean.y, 0, fade)
+          }
           drag.lastX = e.clientX
           drag.lastY = e.clientY
           drag.lastT = now
@@ -536,7 +627,7 @@ export function useWidgetGridController<Item extends WidgetRecord>({
       )
       window.addEventListener('blur', () => endDrag(true), { signal })
     },
-    [announce, endDrag, engine, hitTest, placeDragged, positionOf, titleOf, toGrid],
+    [announce, cellMotion, endDrag, hitTest, placeDragged, positionOf, raise, titleOf, toGrid],
   )
 
   /* ------------------------------ long press ------------------------------ */
@@ -868,14 +959,14 @@ export function useWidgetGridController<Item extends WidgetRecord>({
         snapshot: itemsRef.current,
         changed: false,
         abort: null,
+        lean: null,
       }
-      engine.body(id).liftTarget = 1
-      engine.kick()
+      raise(cellMotion(id), true)
       setLiftedId(id)
       const { position, total } = positionOf(id)
       announce(latestRef.current.words.liftedKeyboard(titleOf(id), position, total))
     },
-    [announce, engine, positionOf, titleOf],
+    [announce, cellMotion, positionOf, raise, titleOf],
   )
 
   const moveByKey = React.useCallback(
@@ -960,16 +1051,13 @@ export function useWidgetGridController<Item extends WidgetRecord>({
     })
   }, [])
 
-  const registerCell = React.useCallback(
-    (id: string, el: HTMLLIElement | null) => {
-      if (el) {
-        engine.els.set(id, el)
-      } else {
-        engine.els.delete(id)
-      }
-    },
-    [engine],
-  )
+  const registerCell = React.useCallback((id: string, el: HTMLLIElement | null) => {
+    if (el) {
+      elsRef.current.set(id, el)
+    } else {
+      elsRef.current.delete(id)
+    }
+  }, [])
 
   const registerGrip = React.useCallback((id: string, el: HTMLButtonElement | null) => {
     if (el) {
@@ -979,15 +1067,15 @@ export function useWidgetGridController<Item extends WidgetRecord>({
     }
   }, [])
 
-  // Clean up timers, listeners and the rAF loop on unmount without calling setState.
+  // Clean up timers, listeners and running springs on unmount without calling setState.
   React.useEffect(
     () => () => {
       cancelPress()
       abortDragSilent()
       abortResizeSilent()
-      engine.stop()
+      cellsRef.current.forEach((cell) => Object.values(cell).forEach((value: MotionValue<number>) => value.stop()))
     },
-    [abortDragSilent, abortResizeSilent, cancelPress, engine],
+    [abortDragSilent, abortResizeSilent, cancelPress],
   )
 
   const showSlots = editable && (liftedId !== null || resizingId !== null)
@@ -1014,6 +1102,7 @@ export function useWidgetGridController<Item extends WidgetRecord>({
     reduceMotion,
     crossfadeSec,
     crossfadeEase,
+    cellMotion,
     registerCell,
     registerGrip,
     onPointChange,
