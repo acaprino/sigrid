@@ -308,7 +308,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     gap: 0.25rem;
     padding-inline: 0.25rem;
     padding-block: 0.25rem;
-    &::after { display: none; }
+    & > [data-slot="highlight"] { display: none; }
     &:not([aria-current="page"]):hover {
       background-color: transparent;
       color: var(--color-ink);
@@ -930,7 +930,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     font-family: var(--font-heading, var(--font-sans));
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    &[aria-current="page"]::after {
+    &[aria-current="page"] > [data-slot="highlight"] {
       box-shadow: var(--own-light, none) var(--own-dark, 0 0 8px color-mix(in srgb, var(--color-accent-mark) 65%, transparent));
     }
   }

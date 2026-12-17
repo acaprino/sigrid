@@ -10,6 +10,7 @@ import {
   expectTouchTargets,
   openBench,
   readArrivals,
+  readTabLine,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -76,6 +77,106 @@ test('Toolbar buttons answer a press in place and respect disabled, local and sy
   await expect(pin).toHaveAttribute('aria-pressed', 'true')
   await expect(bold).toHaveAttribute('aria-pressed', 'true')
   assertNoErrors()
+})
+
+/** The left edge of an element in the viewport. */
+async function requireLeft(locator: Locator): Promise<number> {
+  return locator.evaluate((node) => node.getBoundingClientRect().left)
+}
+
+test('ToolbarTabs slide the line of the chosen view, keep it still under the arrows and jump with motion off or reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'toolbar-menubar', { motion: 'off' })
+  const tabs = stage.getByRole('group', { name: 'Workspace views' })
+  const inbox = tabs.getByRole('button', { name: 'Inbox', exact: true })
+  const drafts = tabs.getByRole('button', { name: 'Drafts', exact: true })
+  const sent = tabs.getByRole('button', { name: 'Sent', exact: true })
+  const marks = tabs.locator('[data-slot="highlight"]')
+
+  // Motion off: one line, under the chosen view only, and nothing moves it.
+  await expect(marks).toHaveCount(1)
+  await expect(inbox.locator('[data-slot="highlight"]')).toHaveCount(1)
+  const still = await readTabLine(inbox)
+  expect(still.shown).toBe(true)
+  expect((await readTabLine(drafts)).shown).toBe(false)
+
+  // Motion on: the same line at rest (inset, edge, thickness, colour, corners), still one element, now one that slides.
+  await setBenchState(page, { motion: 'premium' })
+  await expect(inbox.locator('[data-slot="highlight"]')).toHaveCount(1)
+  await expect(marks).toHaveCount(1)
+  expect(await readTabLine(inbox)).toEqual(still)
+  expect(await inbox.evaluate((node) => getComputedStyle(node, '::after').content)).toBe('none')
+
+  const slide = await page.evaluate(async () => {
+    const group = document.querySelector('[role="group"][aria-label="Workspace views"]')!
+    const tab = (name: string) => [...group.querySelectorAll<HTMLElement>('[data-slot="toolbar-tab"]')].find((node) => node.textContent?.trim() === name)!
+    const left = (name: string) => tab(name).querySelector('[data-slot="highlight"]')!.getBoundingClientRect().left
+    const frame = () => new Promise((done) => requestAnimationFrame(done))
+    const from = left('Inbox')
+    tab('Sent').click()
+    await frame()
+    await frame()
+    await frame()
+    return { from, mid: left('Sent'), to: tab('Sent').getBoundingClientRect().left + 12 }
+  })
+  expect(slide.to).toBeGreaterThan(slide.from + 20)
+  // On its way from Inbox to Sent: neither where it was nor already there.
+  expect(slide.mid).toBeGreaterThan(slide.from + 0.5)
+  expect(slide.mid).toBeLessThan(slide.to - 2)
+  await expect(sent).toHaveAttribute('aria-current', 'page')
+  // It lands exactly where the tab's own line would be.
+  await expect.poll(async () => Math.abs((await requireLeft(sent.locator('[data-slot="highlight"]'))) - slide.to)).toBeLessThan(0.01)
+  await expect(marks).toHaveCount(1)
+
+  // The arrows only move the focus: the line stays under Sent, still, until a view is chosen.
+  await sent.focus()
+  const settled = await requireLeft(sent.locator('[data-slot="highlight"]'))
+  await page.keyboard.press('ArrowLeft')
+  await expect(drafts).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(inbox).toBeFocused()
+  for (let frame = 0; frame < 4; frame += 1) {
+    await waitFrames(page, 1)
+    expect(await requireLeft(sent.locator('[data-slot="highlight"]'))).toBe(settled)
+  }
+  await expect(sent).toHaveAttribute('aria-current', 'page')
+
+  // Motion off, then reduced motion: the line is under the new view at once, and no transition runs on it.
+  for (const step of ['off', 'reduce'] as const) {
+    if (step === 'off') await setBenchState(page, { motion: 'off' })
+    else {
+      await setBenchState(page, { motion: 'premium' })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+    }
+    await expect(marks).toHaveCount(1)
+    const target = step === 'off' ? drafts : inbox
+    const jump = await target.evaluate(async (node) => {
+      ;(node as HTMLElement).click()
+      await new Promise((done) => requestAnimationFrame(done))
+      const mark = node.querySelector(':scope > [data-slot="highlight"]')
+      const at = mark ? Math.round((mark.getBoundingClientRect().left - node.getBoundingClientRect().left) * 100) / 100 : null
+      return { current: node.getAttribute('aria-current'), at, running: node.getAnimations({ subtree: true }).length }
+    })
+    expect(jump).toEqual({ current: 'page', at: 12, running: 0 })
+    expect((await readTabLine(target)).shown).toBe(true)
+    await expect(marks).toHaveCount(1)
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  assertNoErrors()
+})
+
+test('ToolbarTabs draw the same line at rest with motion on under bold tabs and a neutral selection', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  for (const theme of ['dreamdiver', 'kinetic'] as const) {
+    const { stage, assertNoErrors } = await openBench(page, 'toolbar-menubar', { motion: 'off', theme })
+    const inbox = stage.getByRole('group', { name: 'Workspace views' }).getByRole('button', { name: 'Inbox', exact: true })
+    const still = await readTabLine(inbox)
+    expect(still.shown, theme).toBe(true)
+    await setBenchState(page, { motion: 'premium' })
+    await expect(inbox.locator('[data-slot="highlight"]')).toHaveCount(1)
+    expect(await readTabLine(inbox), theme).toEqual(still)
+    assertNoErrors()
+  }
 })
 
 test('Menubar menus keep their items still in Rich while a toolbar menu lets them arrive', async ({ page }) => {

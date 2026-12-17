@@ -31,7 +31,7 @@ import {
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
-import { useWidgetGridController } from './widget-grid-controller'
+import { useWidgetGridController, type CellMotion } from './widget-grid-controller'
 
 export { sizeForSpan, type WidgetSize }
 
@@ -58,7 +58,7 @@ export type WidgetGridProps<Item extends WidgetGridItem> = {
   rowHeight?: number | undefined
   /** Heading level used for each widget title (default 3). */
   headingLevel?: 2 | 3 | 4 | undefined
-  /** Spring physics, lift/tilt, FLIP stagger and content cross-fade (follows MotionProvider by default). */
+  /** Springs for lift, tilt, throw and FLIP stagger, and the content cross-fade (follows MotionProvider by default). */
   animated?: boolean | undefined
 }
 
@@ -97,6 +97,7 @@ interface CellProps<Item extends WidgetGridItem> {
   reduceMotion: boolean
   crossfadeSec: number
   crossfadeEase: readonly [number, number, number, number]
+  cellMotion: CellMotion
   instructionsId: string
   renderItem: (item: Item, size: WidgetSize) => React.ReactNode
   registerCell: (id: string, el: HTMLLIElement | null) => void
@@ -122,6 +123,7 @@ function WidgetCell<Item extends WidgetGridItem>({
   reduceMotion,
   crossfadeSec,
   crossfadeEase,
+  cellMotion,
   instructionsId,
   renderItem,
   registerCell,
@@ -184,8 +186,8 @@ function WidgetCell<Item extends WidgetGridItem>({
   }
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- long press is a pointer shortcut; the grip button is the accessible control.
-    <li
+    // Long press is a pointer shortcut; the grip button is the accessible control.
+    <motion.li
       ref={setTileRef}
       data-slot="widget-tile"
       data-size={size}
@@ -205,22 +207,25 @@ function WidgetCell<Item extends WidgetGridItem>({
       onPointerDown={editable ? (e) => onPressStart(e, id) : undefined}
       onPointerEnter={editable ? (e) => e.pointerType === 'mouse' && onPointChange(id, true) : undefined}
       onPointerLeave={editable ? (e) => e.pointerType === 'mouse' && onPointChange(id, false) : undefined}
+      style={{ x: cellMotion.x, y: cellMotion.y, z: cellMotion.z, rotateX: cellMotion.rotateX, rotateY: cellMotion.rotateY }}
     >
-      {/* Surface: scaled by GridEngine while a resize settles (origin-top-left matches offsetLeft FLIP math). */}
-      <div
+      {/* Surface: scaled by its springs while a resize settles (origin-top-left matches offsetLeft FLIP math). */}
+      <motion.div
         data-slot="widget-surface"
         className={cn(
           'pointer-events-none absolute inset-0 origin-top-left rounded-lg',
           !reduceMotion && 'motion-safe:transition-colors motion-safe:duration-(--motion-t-colour)',
           dimmed ? 'bg-paper ring-1 ring-line ring-inset' : 'bg-raised shadow-xs',
         )}
+        style={{ scaleX: cellMotion.scaleX, scaleY: cellMotion.scaleY }}
       >
-        {/* Lift shadow, faded in by GridEngine as the tile rises along Z. */}
-        <div
+        {/* Lift shadow, faded in as the tile rises along Z. */}
+        <motion.div
           data-slot="widget-lift-shadow"
-          className="absolute inset-0 rounded-lg opacity-0 shadow-float"
+          className="absolute inset-0 rounded-lg shadow-float"
+          style={{ opacity: cellMotion.lift }}
         />
-      </div>
+      </motion.div>
 
       <div data-slot="widget-content" className="relative flex h-full min-w-0 flex-col p-4 pt-3">
         <div data-slot="widget-head" className="mb-2 flex h-7 shrink-0 items-center gap-2">
@@ -304,7 +309,7 @@ function WidgetCell<Item extends WidgetGridItem>({
           </svg>
         </button>
       ) : null}
-    </li>
+    </motion.li>
   )
 }
 
@@ -391,6 +396,7 @@ export function WidgetGrid<Item extends WidgetGridItem>({
                 reduceMotion={ctrl.reduceMotion}
                 crossfadeSec={ctrl.crossfadeSec}
                 crossfadeEase={ctrl.crossfadeEase}
+                cellMotion={ctrl.cellMotion(item.id)}
                 instructionsId={instructionsId}
                 renderItem={renderItem}
                 registerCell={ctrl.registerCell}

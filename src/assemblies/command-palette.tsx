@@ -16,7 +16,7 @@
 import * as React from "react"
 import { Check, ChevronRight } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
-import { motionCurve, motionMs, moveMs, useMotionAllowed } from "../internal/motion"
+import { motionMs, moveMs, useMotion } from "../internal/motion"
 import { MOTION_SPRINGS, MOTION_TIMES, MOTION_TRAVEL, springEasing } from "../internal/motion-registry"
 import { cn } from "../lib/utils"
 import { Kbd, KEY_CAP, ON_PHONE_HIDDEN } from "../primitives/kbd"
@@ -171,7 +171,7 @@ function CommandPalette({
   const declared = useCommands()
   const open = openProp ?? registry?.open ?? false
   const onOpenChange = onOpenChangeProp ?? registry?.setOpen ?? NOTHING
-  const motionAllowed = useMotionAllowed(animated)
+  const motion = useMotion(animated)
 
   const fromRegistry = commandsProp === undefined
   const commands = React.useMemo<readonly Command[]>(
@@ -332,54 +332,24 @@ function CommandPalette({
     }
   }, [open, current, sections])
 
-  // Calm pointer-triggered page transition (slide + spring height via WAAPI, zero inline style persisted).
+  // A page chosen with the pointer slides in from its side while the body eases to its new height (the keyboard's stays
+  // still); Motion's chunk plays both and leaves no style behind.
   React.useLayoutEffect(() => {
     const dir = slideNext.current
     slideNext.current = 0
     const fromHeight = prevHeight.current
     prevHeight.current = 0
-    if (!open || dir === 0 || !motionAllowed) return
     const navMs = moveMs("nav-page")
-    if (navMs <= 0) return
-    const animations: Animation[] = []
+    if (!open || dir === 0 || !motion || navMs <= 0) return
+    const stops: (() => void)[] = []
     const list = listRef.current
-    if (list && typeof list.animate === "function") {
-      const rtl = getComputedStyle(list).direction === "rtl"
-      const sign = dir * (rtl ? -1 : 1)
-      const [a, b, c, d] = motionCurve("enter")
-      animations.push(
-        list.animate(
-          [
-            { transform: `translateX(${sign * MOTION_TRAVEL.page}px)`, opacity: 0 },
-            { transform: "none", opacity: 1 },
-          ],
-          { duration: navMs, easing: `cubic-bezier(${a}, ${b}, ${c}, ${d})` },
-        ),
-      )
-    }
+    if (list) stops.push(motion.enterPage(list, dir * (getComputedStyle(list).direction === "rtl" ? -1 : 1) * MOTION_TRAVEL.page))
     const body = bodyRef.current
-    if (body && fromHeight > 0 && typeof body.animate === "function") {
-      const toHeight = body.offsetHeight
-      if (Math.abs(toHeight - fromHeight) > 1) {
-        const spring = springEasing(MOTION_SPRINGS.calm)
-        const duration = Math.min(motionMs(spring.ms), navMs)
-        if (duration > 0) {
-          animations.push(
-            body.animate(
-              [
-                { height: `${fromHeight}px`, overflow: "hidden" },
-                { height: `${toHeight}px`, overflow: "hidden" },
-              ],
-              { duration, easing: spring.linear },
-            ),
-          )
-        }
-      }
-    }
-    return () => {
-      for (const anim of animations) anim.cancel()
-    }
-  }, [open, resolvedStack.length, motionAllowed])
+    const toHeight = body?.offsetHeight ?? 0
+    if (body && fromHeight > 0 && Math.abs(toHeight - fromHeight) > 1)
+      stops.push(motion.resize(body, fromHeight, toHeight, Math.min(motionMs(springEasing(MOTION_SPRINGS.calm).ms), navMs), "hidden"))
+    return () => stops.forEach((stop) => stop())
+  }, [open, resolvedStack.length, motion])
 
   // Preserve focus when a sync command moved it (via React effect or synchronous focus call); otherwise restore focus to opener.
   const handleCloseAutoFocus = React.useCallback((event: Event) => {

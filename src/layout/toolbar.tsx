@@ -567,14 +567,15 @@ export type ToolbarTabsProps = {
 
 type TabsLook = { edge: "bottom" | "top"; size: "md" | "sm"; layout: "inline" | "stacked" }
 export const TabsContext = React.createContext<
-  ({ value: string; onValueChange: (value: string) => void; onReselect?: ((value: string) => void) | undefined; scrollTopOnReselect?: boolean | undefined } & TabsLook) | null
+  ({ value: string; onValueChange: (value: string) => void; onReselect?: ((value: string) => void) | undefined; scrollTopOnReselect?: boolean | undefined; mark: string } & TabsLook) | null
 >(null)
 
 /** The views of the app, as words in a toolbar. They are places, not panels: the one the user is in is the current page. */
 function ToolbarTabs({ value, onValueChange, onReselect, scrollTopOnReselect = true, edge = "bottom", size = "md", layout = "inline", className, children, ...props }: ToolbarTabsProps) {
+  const mark = React.useId()
   const context = React.useMemo(
-    () => ({ value, onValueChange, onReselect, scrollTopOnReselect, edge, size, layout }),
-    [value, onValueChange, onReselect, scrollTopOnReselect, edge, size, layout],
+    () => ({ value, onValueChange, onReselect, scrollTopOnReselect, edge, size, layout, mark }),
+    [value, onValueChange, onReselect, scrollTopOnReselect, edge, size, layout, mark],
   )
   return (
     <div role="group" data-slot="toolbar-tabs" data-edge={edge} {...props} className={cn("flex items-stretch self-stretch", layout === "stacked" ? "min-w-0 flex-1" : "min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
@@ -595,13 +596,11 @@ export type ToolbarTabProps = {
 }
 
 // As tall as the bar, so the short accent bar of the current view sits on the bar's edge. The others get a quiet wash
-// under the pointer, as the buttons beside them do; the current one has its bar and takes no wash. The bar is under
-// every tab at no width, and grows from its middle under the chosen one (`scale`, eased in styles/theme.css only with
-// motion on): the same look when still, and the choice is seen to move when it changes.
+// under the pointer, as the buttons beside them do; the current one has its bar (`MARK`) and takes no wash. With motion
+// on the bar is the chunk's `Highlight`, which slides from the old view to the new one as the tint of `Tabs` does.
 const TAB = cn(
   "relative flex cursor-default data-folded:hidden items-center whitespace-nowrap text-ink-soft hover:text-ink not-aria-[current=page]:hover:bg-ink/6 active:bg-ink/10 active:text-ink data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4 [&_svg]:shrink-0",
-  "after:absolute after:inset-x-3 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-place-mark [:where([data-selection=neutral])_&]:after:bg-ink after:content-['']",
-  "aria-[current=page]:font-semibold aria-[current=page]:text-ink aria-[current=page]:after:scale-x-100",
+  "aria-[current=page]:font-semibold aria-[current=page]:text-ink",
   FOCUS_RING_INSET,
 )
 
@@ -611,15 +610,19 @@ const TAB = cn(
 // in the ink; the line is square.
 // Each class has the state of the class it takes the place of and one attribute more, so it wins over it.
 const TAB_BOLD =
-  "[[data-tabs=bold]_&]:not-aria-[current=page]:font-medium [[data-tabs=bold]_&]:not-aria-[current=page]:text-ink-mute [[data-tabs=bold]_&]:not-aria-[current=page]:hover:bg-transparent [[data-tabs=bold]_&]:not-aria-[current=page]:hover:text-ink [[data-tabs=bold]_&]:aria-[current=page]:font-bold [[data-tabs=bold]_&]:aria-[current=page]:text-ink [[data-tabs=bold]_&]:after:rounded-none"
+  "[[data-tabs=bold]_&]:not-aria-[current=page]:font-medium [[data-tabs=bold]_&]:not-aria-[current=page]:text-ink-mute [[data-tabs=bold]_&]:not-aria-[current=page]:hover:bg-transparent [[data-tabs=bold]_&]:not-aria-[current=page]:hover:text-ink [[data-tabs=bold]_&]:aria-[current=page]:font-bold [[data-tabs=bold]_&]:aria-[current=page]:text-ink"
 
-const TAB_BOLD_CLEAR_BOTTOM = "[[data-tabs=bold]_&]:after:bottom-0.75"
-const TAB_BOLD_CLEAR_TOP = "[[data-tabs=bold]_&]:after:top-0.75"
+// The bar of the chosen view, on the edge of the bar it sits on. Under bold tabs it is square and stops 3px short of
+// that edge, so clear ground is always seen between it and the hairline of what lies beyond (the sheet under the bar,
+// the page above a bar at the foot).
+const MARK = "pointer-events-none absolute inset-x-3 h-0.5 rounded-full bg-place-mark [:where([data-selection=neutral])_&]:bg-ink [[data-tabs=bold]_&]:rounded-none"
+const MARK_EDGE = { bottom: "bottom-0 [[data-tabs=bold]_&]:bottom-0.75", top: "top-0 [[data-tabs=bold]_&]:top-0.75" } as const
 
 function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: ToolbarTabProps) {
   const tabs = React.useContext(TabsContext)
   const scrollTop = React.useContext(ShellScrollContext)
   const current = tabs?.value === value
+  const motion = useMotion(tabs ? undefined : false)
   const iconProps = current && activeIcon === undefined && React.isValidElement<{ name: string; filled?: boolean; className?: string }>(icon) && icon.type === Icon ? icon.props : null
   const glyph = current && activeIcon !== undefined ? activeIcon : icon
   // In a bar short of room a view folds into its menu as a button does (never a stacked strip, whose views share the
@@ -635,10 +638,6 @@ function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: 
     return fold(foldId, tool)
   }, [fold, folds, foldId])
   const look = cn(
-    tabs?.edge === "top" ? "after:top-0" : "after:bottom-0",
-    // Under bold tabs the line stops 3px short of the edge it is near, so clear ground is always seen between it and
-    // the hairline of what lies beyond that edge (the sheet under the bar, the page above a bar at the foot).
-    tabs?.edge === "top" ? TAB_BOLD_CLEAR_TOP : TAB_BOLD_CLEAR_BOTTOM,
     // Stacked, under 500px of height (a phone lying down) the word goes beside the icon: the bar stays 44px. Each view
     // has an equal share of the bar, with a narrow margin, as a phone's own tab bar.
     // The icon of a place at the foot is 20px, a step above the 16px of a tool: it is what the thumb aims at, and at
@@ -699,6 +698,9 @@ function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: 
       ) : (
         steadyLabel(children)
       )}
+      {tabs && current ? (
+        motion ? <motion.Highlight id={tabs.mark} className={cn(MARK, MARK_EDGE[tabs.edge])} /> : <span aria-hidden="true" data-slot="highlight" className={cn(MARK, MARK_EDGE[tabs.edge])} />
+      ) : null}
     </button>
   )
 }

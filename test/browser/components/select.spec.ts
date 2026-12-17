@@ -227,9 +227,8 @@ test('Select behavior, interaction, resizing and adaptivity', async ({ page }) =
       await viewTrigger.click()
       const list = page.getByRole('listbox', { name: 'View' })
       await expect(list).toBeVisible()
-      const controlRect = (await viewTrigger.boundingBox())!
-      const listRect = (await list.boundingBox())!
-      expect(listRect.width).toBeGreaterThanOrEqual(controlRect.width - 1)
+      // Visible is not placed: the list takes the trigger's width a frame later.
+      await expect.poll(async () => (await list.boundingBox())!.width - (await viewTrigger.boundingBox())!.width).toBeGreaterThanOrEqual(-1)
       await expect(list).toBeInViewport()
       await page.keyboard.press('Escape')
       await expect(list).toBeHidden()

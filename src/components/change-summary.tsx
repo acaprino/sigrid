@@ -3,12 +3,13 @@
 // label with a tinted direction/state mark (`good`, `bad`, `warning`, `neutral`) and its readable change text.
 // Adapts to narrow containers via a container query in `theme.css` so each label stacks above its change without
 // clipping numbers, uses Sigrid's own tokens, icons across all packs, tabular figures, logical RTL spacing, forced-
-// colors elevation borders and English/Italian words. Motion is gated on `useMotionAllowed` with no looping effects.
+// colors elevation borders and English/Italian words. With motion on, a row added after the first paint fades in
+// (the chunk's `arrive`): the rows there at first paint are still, and a removed row goes at once.
 'use client'
 
 import * as React from 'react'
 import { Icon, isIconName, type IconName } from '../icons'
-import { useMotionAllowed } from '../internal/motion'
+import { useMotion, useSteadyMotion } from '../internal/motion'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
 
@@ -43,7 +44,7 @@ export type ChangeSummaryProps = {
   icon?: IconName | React.ReactNode | undefined
   /** The rows to display, in order. */
   changes: readonly MetricChange[]
-  /** Rows fade in when added. Absent: follows `MotionProvider`. */
+  /** Rows added after the first paint fade in. Absent: follows `MotionProvider`. */
   animated?: boolean | undefined
   className?: string | undefined
 }
@@ -62,7 +63,14 @@ function resolveTone(tone: ChangeTone | undefined): ChangeTone {
 /** Compact summary card showing what changed since the last scan, run or period, one item per hairline row. */
 function ChangeSummary({ title, period, icon, changes, animated, className }: ChangeSummaryProps) {
   const words = useWords().changeSummary
-  const motionAllowed = useMotionAllowed(animated)
+  // The rows become Motion's with the chunk: a row's link or button keeps the focus while the chunk arrives.
+  const [root, setRoot] = React.useState<HTMLElement | null>(null)
+  const motion = useSteadyMotion(useMotion(animated), root)
+  const Row = motion ? motion.m.div : 'div'
+  const Rows = motion ? motion.MotionRoot : React.Fragment
+  // The rows drawn when the fade became possible are still (nothing moves at first paint); a row added later fades in.
+  const later = React.useRef(false)
+  React.useEffect(() => void (later.current = motion !== null), [motion])
   const heading = title ?? words.defaultTitle
   const headerIcon =
     icon === undefined ? (
@@ -75,8 +83,8 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
 
   return (
     <section
+      ref={setRoot}
       data-slot="change-summary"
-      data-animated={motionAllowed ? '' : undefined}
       aria-label={heading}
       className={cn(
         'w-full min-w-0 overflow-hidden rounded-lg bg-raised text-ink shadow-xs',
@@ -109,7 +117,7 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
 
       {changes.length > 0 ? (
         <dl data-slot="change-summary-list" className="m-0">
-          {changes.map((item, index) => {
+          <Rows>{changes.map((item, index) => {
             const tone = resolveTone(item.tone)
             const direction: ChangeDirection = item.direction ?? (tone === 'bad' ? 'down' : 'up')
             const markIcon: IconName =
@@ -124,8 +132,9 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
                     : words.up
 
             return (
-              <div
+              <Row
                 key={item.id ?? `${index}-${item.label}`}
+                {...(later.current ? motion?.arrive('row-enter') : null)}
                 data-slot="change-summary-row"
                 data-tone={tone}
                 className="border-t border-line px-4 py-3 pointer-coarse:min-h-13"
@@ -169,9 +178,9 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
                     ) : null}
                   </span>
                 </dd>
-              </div>
+              </Row>
             )
-          })}
+          })}</Rows>
         </dl>
       ) : null}
     </section>

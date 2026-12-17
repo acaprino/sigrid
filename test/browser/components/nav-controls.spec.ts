@@ -9,6 +9,7 @@ import {
   expectResponsiveSweep,
   expectTouchTargets,
   openBench,
+  readTabLine,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -156,6 +157,36 @@ test.describe('PillBar on a touch screen', () => {
     await expect(telemetry).toContainText('pill:inbox pillReselect:0')
     assertNoErrors()
   })
+})
+
+test('BottomTabs draw the line at their top edge as at rest with motion on, land it under the new place and hide it under the pill mark', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'nav-controls', { motion: 'off', theme: 'neotokyo' })
+  const section = stage.getByTestId('bottom-tabs-section')
+  const nav = section.getByRole('navigation', { name: 'Primary destinations', exact: true })
+  const home = nav.getByRole('button', { name: 'Home', exact: true })
+  const tasks = nav.getByRole('button', { name: 'Tasks', exact: true })
+  const still = await readTabLine(home)
+  expect(still.shown).toBe(true)
+  expect(still.top).toBe('0px')
+
+  // The same line (edge, thickness, colour, glow) with motion on, then it goes from Home to Tasks.
+  await setBenchState(page, { motion: 'premium' })
+  const mark = (tab: Locator) => tab.locator('[data-slot="highlight"]')
+  await expect(mark(home)).toHaveCount(1)
+  expect(await readTabLine(home)).toEqual(still)
+  const from = await mark(home).evaluate((node) => node.getBoundingClientRect().left)
+  await tasks.click()
+  await expect(mark(tasks)).toHaveCount(1)
+  const to = await tasks.evaluate((node) => node.getBoundingClientRect().left + parseFloat(getComputedStyle(node.querySelector('[data-slot="highlight"]')!).left))
+  expect(to).toBeGreaterThan(from + 20)
+  await expect.poll(async () => Math.abs((await mark(tasks).evaluate((node) => node.getBoundingClientRect().left)) - to)).toBeLessThan(0.01)
+
+  // The pill mark hides the line, the sliding one too.
+  await section.getByRole('button', { name: 'Toggle pill mark', exact: true }).click()
+  await expect(nav).toHaveAttribute('data-tabs-mark', 'pill')
+  expect((await readTabLine(tasks)).shown).toBe(false)
+  assertNoErrors()
 })
 
 test('NavPages settles a cancelled edge swipe and clears it immediately with reduced motion', async ({ page }) => {

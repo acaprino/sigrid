@@ -76,9 +76,10 @@ function BottomTab(props: BottomTabProps) {
 function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scrollTopOnReselect = true, mark, action, tint, swipe, className, children }: BottomTabsProps) {
   const root = React.useRef<HTMLElement>(null)
   const roving = useToolbarRoving(root)
+  const markId = React.useId()
   const context = React.useMemo(
-    () => ({ value, onValueChange, onReselect, scrollTopOnReselect, edge: "top" as const, size: "md" as const, layout: "stacked" as const }),
-    [value, onValueChange, onReselect, scrollTopOnReselect],
+    () => ({ value, onValueChange, onReselect, scrollTopOnReselect, edge: "top" as const, size: "md" as const, layout: "stacked" as const, mark: markId }),
+    [value, onValueChange, onReselect, scrollTopOnReselect, markId],
   )
 
   const items = React.Children.toArray(children)
