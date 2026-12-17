@@ -269,7 +269,7 @@ mod win {
     pub fn set_rect(overlay: &Arc<Overlay>, x: i32, y: i32, width: i32, height: i32) {
         let overlay_for_main = overlay.clone();
         (overlay.run_on_main)(Box::new(move || {
-            if super::check_thread(overlay_for_main.parent).is_err() {
+            if crate::shell::native::check_thread(overlay_for_main.parent).is_err() {
                 return;
             }
             // SAFETY: on the thread that owns the window, which is checked to be alive.
