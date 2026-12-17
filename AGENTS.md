@@ -70,12 +70,14 @@ The app chooses one pack for its interface.
   function needs is really missing: then it is added to Sigrid, generic, and every app takes it from there.
 - The same holds for an icon. Run `npm exec --no -- sigrid-catalog --search-icons "mettere da parte i soldi"` with the
   intended meaning in English or Italian. Use a result marked `<Icon name="…" />` directly in the app. Search first
-  before asking for a new icon. **No cross-pack fallback (axiom, owner's rule of 2026-12-08):** when an app chooses
-  icon pack X at its root, every icon in `ICON_NAMES` and every chrome glyph MUST come from pack X itself — never
-  falling back to `DREAMDIVER_ICONS` or any other pack. When a function needs a meaning outside `ICON_NAMES`, draw it
-  in Dreamdiver **and** map it in all 13 upstream packs using that pack's exact icon or, if no
-  literal match exists upstream, the semantically or graphically closest icon from **that same pack**. See
-  [docs/icons/README.md](docs/icons/README.md).
+  before asking for a new icon. When nothing matches, search for the object people draw for that meaning (a price is a
+  «cartellino del prezzo»). Never choose an icon by its name alone: look at it in the app's pack at the size the app
+  shows it, 16px in a menu, next to its words (Lucide `coins` reads as a clock there). **No cross-pack fallback
+  (axiom, owner's rule of 2026-12-08):** when an app chooses icon pack X at its root, every icon in `ICON_NAMES` and
+  every chrome glyph MUST come from pack X itself — never falling back to `DREAMDIVER_ICONS` or any other pack. When a
+  function needs a meaning outside `ICON_NAMES`, draw it in Dreamdiver **and** map it in all 13 upstream packs using
+  that pack's exact icon or, if no literal match exists upstream, the semantically or graphically closest icon from
+  **that same pack**. See [docs/icons/README.md](docs/icons/README.md).
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is
   weighed by the function that is missing, never by how the app looked before: a former look is no reason to change
   Sigrid.

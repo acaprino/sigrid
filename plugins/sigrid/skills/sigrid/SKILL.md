@@ -39,6 +39,8 @@ Read the props and types. A partial match is a suggestion. For inherited props o
 types, read the source named in the result. If a necessary part or icon is absent, describe the missing
 function. Add it generically in Sigrid before using it. Never copy a control, add a second UI library
 or supply app-specific CSS. Keep all interface icons and chrome in one official pack with no fallback.
+When an icon search finds nothing, search for the object people draw for that meaning. Never choose an icon by
+its name alone: look at it in the app's pack at the size it is shown, 16px in a menu, next to its words.
 
 Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `llms.txt` for the full index.
 
