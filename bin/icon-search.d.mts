@@ -12,6 +12,8 @@ interface SearchFields {
   normalized: string
   aliases: string[]
   words: Set<string>
+  /** `words` folded to a shared singular and plural stem. */
+  stems: Set<string>
   categoryWords: Set<string>
 }
 
