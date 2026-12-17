@@ -22,6 +22,7 @@ import { Icon, type IconName } from "../icons"
 import { useWords } from "../words"
 import { cn } from "../lib/utils"
 import { FOCUS_TARGET } from "../internal/focus-target"
+import { useDecisionStageMorph, useMotionState } from "../internal/motion"
 import { Button } from "../primitives/button"
 import { ToggleGroup, ToggleGroupItem } from "../primitives/toggle-group"
 import { DescriptionList, type DescriptionItem } from "./description-list"
@@ -80,17 +81,23 @@ export type PermissionRequestProps = {
   decision?: { allowed: boolean; text: string } | null | undefined
   /** Take the answer back, from the line of a decided request: «Change». Absent: no button. */
   onChange?: (() => void) | undefined
+  /** Morphs between the asking card and settled receipt via Motion Primitives. Absent: as `MotionProvider` says. */
+  animated?: boolean | undefined
 }
 
 /** A request for one right, waiting for the person's answer: who asks, what would happen, how long, allow or deny. */
-function PermissionRequest({ title, target, icon = "key", reason, caution, items, note, scopes, scope, defaultScope, onScopeChange, onAllow, onDeny, allowLabel, denyLabel, busy = null, decision, onChange }: PermissionRequestProps) {
+function PermissionRequest({ title, target, icon = "key", reason, caution, items, note, scopes, scope, defaultScope, onScopeChange, onAllow, onDeny, allowLabel, denyLabel, busy = null, decision, onChange, animated }: PermissionRequestProps) {
   const words = useWords().permission
+  const { allowed: motionAllowed, motion } = useMotionState(animated)
   const id = React.useId()
   const [own, setOwn] = React.useState(defaultScope ?? scopes?.[0]?.id)
   const known = scopes?.some((item) => item.id === (scope ?? own)) ? (scope ?? own) : scopes?.[0]?.id
   // The buttons leave with the answer (and «Change» with its press): a focus that was on one goes to the card.
   const card = React.useRef<HTMLElement>(null)
+  const stageRef = React.useRef<HTMLDivElement>(null)
+  const markRef = React.useRef<HTMLSpanElement>(null)
   const decided = Boolean(decision)
+  useDecisionStageMorph(card, stageRef, markRef, decided, motion)
   const was = React.useRef(decided)
   React.useEffect(() => {
     if (was.current === decided) return
@@ -105,9 +112,9 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
 
   if (decision) {
     return (
-      <article ref={card} tabIndex={-1} aria-labelledby={`${id}-title`} data-slot="permission-request" data-state={decision.allowed ? "allowed" : "denied"} className={cn("flex min-w-0 flex-col rounded-lg bg-paper-2 p-3", FOCUS_TARGET)}>
-        <div data-slot="permission-request-decided" className="flex min-h-(--control-sm) items-center gap-2">
-          <span data-slot="permission-request-mark" aria-hidden="true" className="inline-flex shrink-0 text-ink-mute">
+      <article ref={card} tabIndex={-1} aria-labelledby={`${id}-title`} data-slot="permission-request" data-animated={motionAllowed ? "" : undefined} data-state={decision.allowed ? "allowed" : "denied"} className={cn("flex min-w-0 flex-col rounded-lg bg-paper-2 p-3", FOCUS_TARGET)}>
+        <div ref={stageRef} data-slot="permission-request-decided" className="flex min-h-(--control-sm) items-center gap-2">
+          <span ref={markRef} data-slot="permission-request-mark" aria-hidden="true" className="inline-flex shrink-0 text-ink-mute">
             <Icon name={decision.allowed ? "check" : "minus"} className="size-4" />
           </span>
           <div className="min-w-0 flex-1">
@@ -119,7 +126,7 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
             </p>
           </div>
           {onChange === undefined ? null : (
-            <Button variant="ghost" size="sm" onClick={onChange}>
+            <Button variant="ghost" size="sm" animated={animated} onClick={onChange}>
               {words.change}
             </Button>
           )}
@@ -130,7 +137,8 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
 
   return (
     // A raised surface: a shadow and no border (R4).
-    <article ref={card} tabIndex={-1} aria-labelledby={`${id}-title`} aria-describedby={reason ? `${id}-reason` : undefined} data-slot="permission-request" data-state="asking" className={cn("flex min-w-0 flex-col gap-3 rounded-lg bg-raised p-4 shadow-xs", FOCUS_TARGET)}>
+    <article ref={card} tabIndex={-1} aria-labelledby={`${id}-title`} aria-describedby={reason ? `${id}-reason` : undefined} data-slot="permission-request" data-animated={motionAllowed ? "" : undefined} data-state="asking" className={cn("flex min-w-0 flex-col rounded-lg bg-raised p-4 shadow-xs", FOCUS_TARGET)}>
+      <div ref={stageRef} data-slot="permission-request-asking" className="flex min-w-0 flex-col gap-3">
       <div className="flex items-start gap-2">
         <Icon name={icon} aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-mute" />
         <div className="min-w-0 flex-1">
@@ -162,7 +170,7 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
       ) : null}
       {note ? <p className="text-xs text-ink-mute">{note}</p> : null}
       {scopes && scopes.length > 1 && known !== undefined ? (
-        <ToggleGroup aria-label={words.scope} value={known} onValueChange={choose} fill>
+        <ToggleGroup aria-label={words.scope} value={known} onValueChange={choose} animated={animated} fill>
           {scopes.map((item) => (
             <ToggleGroupItem key={item.id} value={item.id} disabled={busy !== null || (!onAllow && !onDeny)}>
               {item.label}
@@ -171,12 +179,13 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
         </ToggleGroup>
       ) : null}
       <div data-slot="permission-request-answers" className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" loading={busy === "allow"} disabled={!onAllow || busy === "deny"} onClick={() => onAllow?.(known)}>
+        <Button variant="outline" animated={animated} loading={busy === "allow"} disabled={!onAllow || busy === "deny"} onClick={() => onAllow?.(known)}>
           {allowLabel ?? words.allow}
         </Button>
-        <Button variant="ghost" loading={busy === "deny"} disabled={!onDeny || busy === "allow"} onClick={() => onDeny?.(known)}>
+        <Button variant="ghost" animated={animated} loading={busy === "deny"} disabled={!onDeny || busy === "allow"} onClick={() => onDeny?.(known)}>
           {denyLabel ?? words.deny}
         </Button>
+      </div>
       </div>
     </article>
   )

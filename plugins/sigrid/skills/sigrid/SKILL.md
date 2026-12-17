@@ -13,8 +13,8 @@ Read `AGENTS.md` beside that file. Paths below refer to that package. If depende
 use the project's install procedure. Rely on the installed APIs when the plugin describes a newer release.
 
 Use `sigrid-new-app` for an empty project, `sigrid-theme` for appearance, `sigrid-native` for Tauri, `sigrid-review` for a usability
-review and `sigrid-audit` for a measured report. For an Imago app, consult the installed Imago
-`docs/design-file.md` and `docs/using-imago.md` before changing the shell.
+review and `sigrid-audit` for a measured report. For desktop apps using `@acaprino/sigrid/shell`, look up `defineApp`, `startApp`
+and `AppWindow` via `sigrid-catalog`.
 
 ## Look up the parts
 
@@ -115,6 +115,10 @@ component table first. For example, `NavDock` and `NavStrip` already move their 
 `@acaprino/sigrid/motion` for a separate effect. Never duplicate a built-in cue or add custom keyframes,
 animation loops or bare `motion` wrappers.
 
+For `Sidebar`, `Rail`, `Drawer` and `NavList`, set `current` on the chosen `NavItem`. Let the navigation
+handle hover, press and selection. Avoid wrapping rows in another moving background. See “Navigation rows”
+in the installed `docs/motion.md`.
+
 Inherit `MotionProvider` to respect the app's opt-in. Where supported, a local `animated` overrides that
 switch. Presets, individual movement settings and system reduced motion still apply. Keep action, focus
 and announcements immediate, including when a transition is interrupted.
@@ -132,7 +136,6 @@ theme's form, never a loop, beside a still `Dot`, `Count` or `Badge`.
 
 Run the app's build and tests. Follow its generated instructions or the installed `docs/checks.md`.
 Use `sigrid-audit` for one report covering the source and changed pages. Keep `own-class` enabled.
-For Imago shell changes also run `npm exec --no -- imago-check --root .`.
 
 Try the changed task at 390px and desktop width, in light and dark. Follow one item across the transition.
 For motion changes, repeat the action in Rich, Calm, Minimal, off and system reduced motion.

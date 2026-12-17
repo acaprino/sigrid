@@ -6,6 +6,7 @@
 import * as React from 'react'
 import { hueScale, type HueName } from '../hues'
 import { useChartLook } from '../internal/chart-scheme'
+import { pageDirection } from '../internal/direction'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
 import type { TonePreset } from '../theme-engine'
@@ -60,12 +61,19 @@ type TipState = {
   readonly align: 'start' | 'center' | 'end'
 }
 
+function isRtlElement(el: Element): boolean {
+  const explicit = el.closest('[dir="ltr"], [dir="rtl"]')?.getAttribute('dir')
+  if (explicit === 'rtl') return true
+  if (explicit === 'ltr') return false
+  return pageDirection() === 'rtl'
+}
+
 function measureSlotTooltip(id: string, figure: HTMLElement | null, trigger: HTMLElement): TipState | null {
   if (!figure) return null
   const figRect = figure.getBoundingClientRect()
   const cellRect = trigger.getBoundingClientRect()
   if (figRect.width <= 0 || cellRect.width <= 0) return null
-  const isRtl = typeof getComputedStyle === 'function' && getComputedStyle(figure).direction === 'rtl'
+  const isRtl = isRtlElement(figure)
   const centerOffset = isRtl
     ? figRect.right - (cellRect.left + cellRect.width / 2)
     : cellRect.left + cellRect.width / 2 - figRect.left
@@ -105,6 +113,7 @@ export function Tracker({
   const figureRef = React.useRef<HTMLElement>(null)
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const slotNodesRef = React.useRef(new Map<string, HTMLElement>())
+  const slotRefCallbacks = React.useRef(new Map<string, (node: HTMLElement | null) => void>())
   const words = useWords().chart
   const { scheme, tone: activeTone } = useChartLook(figureRef, false)
   const resolvedTone = tone ?? activeTone
@@ -143,13 +152,20 @@ export function Tracker({
   const selectedEntry = selected ? (slotById.get(selected) ?? null) : null
   const detailEntry = showTooltip ? selectedEntry : (activeTipEntry ?? selectedEntry)
 
-  const registerSlot = React.useCallback(
-    (id: string) => (node: HTMLElement | null) => {
-      if (node) slotNodesRef.current.set(id, node)
-      else slotNodesRef.current.delete(id)
-    },
-    [],
-  )
+  const registerSlot = React.useCallback((id: string) => {
+    let callback = slotRefCallbacks.current.get(id)
+    if (!callback) {
+      callback = (node: HTMLElement | null) => {
+        if (node) slotNodesRef.current.set(id, node)
+        else {
+          slotNodesRef.current.delete(id)
+          slotRefCallbacks.current.delete(id)
+        }
+      }
+      slotRefCallbacks.current.set(id, callback)
+    }
+    return callback
+  }, [])
 
   const openTip = React.useCallback((id: string, trigger: HTMLElement) => {
     setTip(measureSlotTooltip(id, figureRef.current, trigger))
@@ -164,7 +180,7 @@ export function Tracker({
         }
         return
       }
-      const isRtl = typeof getComputedStyle === 'function' && getComputedStyle(event.currentTarget).direction === 'rtl'
+      const isRtl = isRtlElement(event.currentTarget)
       const stepForward = isRtl ? 'ArrowLeft' : 'ArrowRight'
       const stepBack = isRtl ? 'ArrowRight' : 'ArrowLeft'
       let nextIndex = -1

@@ -136,25 +136,32 @@ export default function IconNavigator() {
   const [feedback, setFeedback] = useState<{ key: string; state: 'copied' | 'failed' } | null>(null)
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const toolbarRef = useRef<HTMLDivElement>(null)
+  const trayRef = useRef<HTMLDivElement>(null)
+  const hasPicked = picked !== null
 
   useEffect(() => () => clearTimeout(feedbackTimer.current), [])
 
   useEffect(() => {
     const toolbar = toolbarRef.current
+    const tray = trayRef.current
     const scroller = findScrollParent(toolbar)
     if (!toolbar || !(scroller instanceof HTMLElement)) return
-    const prev = scroller.style.scrollPaddingTop
+    const prevTop = scroller.style.scrollPaddingTop
+    const prevBottom = scroller.style.scrollPaddingBottom
     const sync = () => {
       scroller.style.scrollPaddingTop = `${toolbar.offsetHeight + 12}px`
+      scroller.style.scrollPaddingBottom = tray ? `${tray.offsetHeight + 24}px` : prevBottom
     }
     sync()
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null
     observer?.observe(toolbar)
+    if (tray) observer?.observe(tray)
     return () => {
       observer?.disconnect()
-      scroller.style.scrollPaddingTop = prev
+      scroller.style.scrollPaddingTop = prevTop
+      scroller.style.scrollPaddingBottom = prevBottom
     }
-  }, [packId])
+  }, [packId, hasPicked])
 
   const selectedPack = iconImport(packId, variant)
   const trimmedQuery = query.trim()
@@ -395,48 +402,48 @@ export default function IconNavigator() {
             ) : null}
           </div>
         </div>
+      </div>
 
-        <div className="flex min-w-0 flex-wrap items-end gap-3">
-          <IconStyleFields
-            id={packId}
-            variant={variant}
-            onChange={setVariant}
-            settings={settings}
-            onSettingsChange={setSettings}
-          />
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-ink-mute">Preview size</span>
-            <ToggleGroup
-              aria-label="Preview size"
-              value={previewSize}
-              onValueChange={next => {
-                if (next === '14' || next === '16' || next === '20' || next === '24') setPreviewSize(next)
-              }}
-            >
-              <ToggleGroupItem value="14">14</ToggleGroupItem>
-              <ToggleGroupItem value="16">16</ToggleGroupItem>
-              <ToggleGroupItem value="20">20</ToggleGroupItem>
-              <ToggleGroupItem value="24">24</ToggleGroupItem>
-            </ToggleGroup>
-          </div>
-          {hasPackCustomization ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setVariant('')
-                setSettings(undefined)
-              }}
-            >
-              Reset pack
-            </Button>
-          ) : null}
-          <div className="ms-auto flex min-w-0 items-center gap-2 @md/showcase:flex-1 @md/showcase:basis-64 @md/showcase:justify-between @md/showcase:rounded-md @md/showcase:border @md/showcase:border-(--line-subtle) @md/showcase:bg-raised @md/showcase:px-3 @md/showcase:py-2">
-            <code className="hidden min-w-0 truncate font-mono text-2xs text-ink-soft @md/showcase:block">
-              {packId === 'dreamdiver' && activeSettings ? providerLine : importLine}
-            </code>
-            <CopyButton value={packSnippet} label="Copy pack setup" size="sm" />
-          </div>
+      <div data-icon-parameters="" className="flex min-w-0 flex-wrap items-end gap-3 border-b border-(--line-subtle) pb-4">
+        <IconStyleFields
+          id={packId}
+          variant={variant}
+          onChange={setVariant}
+          settings={settings}
+          onSettingsChange={setSettings}
+        />
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-ink-mute">Preview size</span>
+          <ToggleGroup
+            aria-label="Preview size"
+            value={previewSize}
+            onValueChange={next => {
+              if (next === '14' || next === '16' || next === '20' || next === '24') setPreviewSize(next)
+            }}
+          >
+            <ToggleGroupItem value="14">14</ToggleGroupItem>
+            <ToggleGroupItem value="16">16</ToggleGroupItem>
+            <ToggleGroupItem value="20">20</ToggleGroupItem>
+            <ToggleGroupItem value="24">24</ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+        {hasPackCustomization ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setVariant('')
+              setSettings(undefined)
+            }}
+          >
+            Reset pack
+          </Button>
+        ) : null}
+        <div className="ms-auto flex min-w-0 items-center gap-2 @md/showcase:flex-1 @md/showcase:basis-64 @md/showcase:justify-between @md/showcase:rounded-md @md/showcase:border @md/showcase:border-(--line-subtle) @md/showcase:bg-raised @md/showcase:px-3 @md/showcase:py-2">
+          <code className="hidden min-w-0 truncate font-mono text-2xs text-ink-soft @md/showcase:block">
+            {packId === 'dreamdiver' && activeSettings ? providerLine : importLine}
+          </code>
+          <CopyButton value={packSnippet} label="Copy pack setup" size="sm" />
         </div>
       </div>
 
@@ -513,6 +520,7 @@ export default function IconNavigator() {
 
         {picked ? (
           <div
+            ref={trayRef}
             data-icon-tray=""
             role="region"
             aria-label="Selected icon"

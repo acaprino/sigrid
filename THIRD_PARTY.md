@@ -870,3 +870,15 @@ Microsoft Fluent Emoji — Copyright (c) Microsoft Corporation. Licensed under t
 Google Noto Emoji SVG source — Copyright 2013–2026 Google LLC. Licensed under the Apache License, Version 2.0.
 Blobmoji SVG source — Copyright C1710 & Google LLC contributors. Licensed under the Apache License, Version 2.0.
 ```
+
+## Optional native desktop shell crate dependencies (`crates/tauri-plugin-sigrid`)
+
+The npm package `@acaprino/sigrid` adds zero runtime dependencies for `@acaprino/sigrid/shell`. On the native Rust side,
+`crates/tauri-plugin-sigrid` links optional crates only when an application explicitly enables `features = ["shell"]` on
+desktop targets:
+
+- `raw-window-handle` `0.6` (MIT OR Apache-2.0 OR Zlib) — cross-platform window handle trait.
+- `serde_json` `1` (MIT OR Apache-2.0) — saved `window.json` geometry serialization.
+- `webview2-com` `0.39` (MIT, Windows only) — WebView2 accelerator, context-menu and `ProcessFailed` recovery hooks.
+- `windows-core` `0.62` and `windows-sys` `0.61` (MIT OR Apache-2.0, Windows only) — Win32 DWM backdrop, Snap Layouts overlay, system-menu reload, session notifications and named single-instance events.
+- `tauri-winrt-notification` `0.8` (MIT OR Apache-2.0, Windows only) — unfocused desktop toast notifications.

@@ -1,6 +1,6 @@
 {
   "name": "sigrid",
-  "version": "0.0.54",
+  "version": "0.0.55",
   "description": "Six skills to scaffold, build, theme, make native in Tauri, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue.",
   "icon": "./assets/icon.png",
   "author": {

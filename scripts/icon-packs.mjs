@@ -102,14 +102,15 @@ function omakaseDrawing(data, key, name, corner, style, grid, emphasis) {
   if (!icon) throw new Error(`Missing omakase icon: ${key}`)
   const isSharp = corner === 'sharp'
   const solids = isSharp ? icon.s.s : icon.r.s
+  const geo = isSharp && icon.s.e ? icon.s : icon.r
   if (style === 'filled' || style === 'bold') {
+    if (style === 'filled' && !geo.e.some(([role]) => role === 0)) return null
     const [d, eo] = solids[style === 'bold' || emphasis ? '2' : '1.5']
     const node = eo ? ['path', { d, fillRule: 'evenodd' }] : ['path', d]
     const args = [JSON.stringify(name), JSON.stringify([node])]
     if (emphasis) args.push("'0 0 24 24'", "'emphasis'")
     return `fillGlyph(${args.join(', ')})`
   }
-  const geo = isSharp && icon.s.e ? icon.s : icon.r
   const snapped = grid && grid !== '24' && geo.h?.[grid] ? geo.h[grid] : undefined
   const dOf = index => (snapped ? snapped[index] : geo.e[index][1])
   const nodes = []
@@ -179,9 +180,11 @@ function drawings(id, data, corner, style, grid = '') {
     if (filled && emphasis) continue
     if (data.kind === 'omakase') {
       const variantTag = [corner, grid && grid !== '24' ? grid : '', style].filter(Boolean).join('-')
+      const rendered = omakaseDrawing(data, base, `${dir}.${base}-${variantTag}`, corner, style, grid, emphasis)
+      if (!rendered) continue
       const symbol = 'I' + base.replaceAll('-', '_') + (emphasis ? '_emphasis' : '')
       if (!defs.has(symbol)) {
-        defs.set(symbol, omakaseDrawing(data, base, `${dir}.${base}-${variantTag}`, corner, style, grid, emphasis))
+        defs.set(symbol, rendered)
       }
       const field = semantic.replace(/^@/, '')
       const target = semantic.startsWith('@') ? chrome : icons

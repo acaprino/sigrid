@@ -108,11 +108,12 @@ export function CategoryBar({
 
   // Ease segment & marker updates only after first paint.
   const signature = `${scaleMax}|${marker?.value ?? 'none'}|${valid.map((s) => `${s.key}:${s.cleanValue}`).join(',')}`
-  const initialSigRef = React.useRef(signature)
+  const prevSigRef = React.useRef(signature)
   const [moving, setMoving] = React.useState(false)
-  React.useEffect(() => {
-    if (signature !== initialSigRef.current) setMoving(true)
-  }, [signature])
+  if (prevSigRef.current !== signature) {
+    prevSigRef.current = signature
+    if (!moving) setMoving(true)
+  }
 
   const interiorTicks = React.useMemo(() => {
     if (!showLabels || scaleMax <= 0) return []

@@ -1,5 +1,5 @@
-//! The native side of the Sigrid toolkit for Tauri 2. The page side is `@acaprino/sigrid/tauri`, whose
-//! `SIGRID_PLUGIN` names the commands below.
+//! The native side of the Sigrid toolkit for Tauri 2. The page side is `@acaprino/sigrid/tauri` (and
+//! `@acaprino/sigrid/shell` when the optional `shell` Cargo feature is enabled on desktop).
 //!
 //! - `set_system_bars`: the status and navigation bars of a phone take the scheme and the ground of the page.
 //! - `app_ready`: the first frame is painted, so a hidden desktop window is shown and a phone's held first frame
@@ -14,11 +14,7 @@
 //! tauri::Builder::default().plugin(tauri_plugin_sigrid::init())
 //! ```
 //!
-//! with the permission `sigrid:default` in the app's capability, and optionally in `tauri.conf.json`:
-//!
-//! ```json
-//! { "plugins": { "sigrid": { "insets": "edge", "holdFirstFrame": true, "holdTimeoutMs": 3000 } } }
-//! ```
+//! with the permission `sigrid:default` in the app's capability (plus `sigrid:shell` when using `features = ["shell"]`).
 
 use tauri::{
     plugin::{Builder, TauriPlugin},
@@ -32,6 +28,8 @@ mod error;
 #[cfg(mobile)]
 mod mobile;
 mod models;
+#[cfg(all(feature = "shell", desktop))]
+pub mod shell;
 
 #[cfg(desktop)]
 pub use desktop::Sigrid;
@@ -53,15 +51,34 @@ impl<R: Runtime, T: Manager<R>> SigridExt<R> for T {
 }
 
 /// The plugin. Its configuration (`plugins.sigrid` in `tauri.conf.json`) is optional.
+/// When built on desktop with `features = ["shell"]`, this also registers the desktop shell commands (`sigrid:shell`).
 pub fn init<R: Runtime>() -> TauriPlugin<R, Option<Config>> {
-    let builder =
-        Builder::<R, Option<Config>>::new("sigrid").invoke_handler(tauri::generate_handler![
-            commands::set_system_bars,
-            commands::app_ready,
-            commands::get_system_accent,
-            commands::share,
-            commands::get_insets,
-        ]);
+    let builder = Builder::<R, Option<Config>>::new("sigrid");
+    #[cfg(not(all(feature = "shell", desktop)))]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        commands::set_system_bars,
+        commands::app_ready,
+        commands::get_system_accent,
+        commands::share,
+        commands::get_insets,
+    ]);
+    #[cfg(all(feature = "shell", desktop))]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        commands::set_system_bars,
+        commands::app_ready,
+        commands::get_system_accent,
+        commands::share,
+        commands::get_insets,
+        shell::main_window::set_theme,
+        shell::main_window::kept_theme,
+        shell::main_window::set_glass,
+        shell::main_window::kept_glass,
+        shell::main_window::caption,
+        shell::main_window::ready,
+        shell::main_window::chrome,
+        shell::main_window::notice,
+        shell::main_window::system_accent,
+    ]);
     // A page that loads after the insets were last written asks for them again: Android only, where the plugin owns
     // them (on iOS and on a computer the webview fills `env(safe-area-inset-*)` itself).
     #[cfg(target_os = "android")]
@@ -73,6 +90,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R, Option<Config>> {
             #[cfg(desktop)]
             let sigrid = desktop::init(app, api)?;
             app.manage(sigrid);
+            #[cfg(all(feature = "shell", desktop))]
+            shell::main_window::manage(app);
             Ok(())
         })
         .build()

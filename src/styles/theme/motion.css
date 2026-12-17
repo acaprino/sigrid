@@ -583,9 +583,9 @@
         translate: 0 calc(var(--motion-travel-hint) * -1);
       }
     }
-  /* What a step gains while it runs or after it failed (its bar, what the app says of it, «Retry from here»), a request
-     for a right (`PermissionRequest`) and the line of its answer arrive as a note does; the mark of the answer is stamped. */
-    & :is([data-slot="step-content"], [data-slot="step-retry"], [data-slot="step-progress"], [data-slot="permission-request"][data-state="asking"], [data-slot="permission-request-decided"], [data-slot="inquiry"][data-state="asking"], [data-slot="inquiry-decided"]) {
+  /* What a step gains while it runs or after it failed (its bar, what the app says of it, «Retry from here») arrives
+     as a note does; the pause icon of `AgentSteering` is stamped on change. */
+    & :is([data-slot="step-content"], [data-slot="step-retry"], [data-slot="step-progress"]) {
       transition:
         opacity var(--motion-t-note) var(--motion-ease-enter),
         translate var(--motion-t-note) var(--motion-ease-enter);
@@ -594,7 +594,7 @@
         translate: 0 calc(var(--motion-travel-hint) * -1);
       }
     }
-    & :is([data-slot="permission-request-mark"], [data-slot="inquiry-mark"], [data-slot="agent-steering-pause-icon"][data-changed]) {
+    & [data-slot="agent-steering-pause-icon"][data-changed] {
       animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
     }
   /* An agent steered while it runs (`AgentSteering`): a note that joins the queue, and one a step takes, rises into its
@@ -772,18 +772,6 @@
     & [data-scope="toast"][data-part="root"]:not([data-swiping]) {
       transition: translate var(--motion-t-rubber) var(--motion-spring);
     }
-  /* Conversation post-mount message rise & ToolCall completion micro-stamp. */
-  }
-  [data-slot="conversation-content"][data-entering] > :is([data-slot="message"], [data-slot="tool-call"], [data-slot="reasoning"], [data-slot="chain-of-thought"], [data-slot="inquiry"]) {
-    transition:
-      opacity var(--motion-t-row-enter) var(--motion-ease-enter),
-      translate var(--motion-t-row-enter) var(--motion-ease-enter);
-    @starting-style {
-      opacity: 0;
-      translate: 0 var(--motion-travel-row);
-    }
-  }
-  :where(:root[data-motion]) {
     & [data-slot="tool-call-state"]:is([data-status="success"], [data-status="error"]) {
       animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
     }

@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "shell",
+    "outDir": "dist/shell",
+    "baseUrl": ".",
+    "paths": {
+      "@acaprino/sigrid": [
+        "dist/index.d.ts"
+      ],
+      "@acaprino/sigrid/tauri": [
+        "dist/tauri.d.ts"
+      ],
+      "@acaprino/sigrid/*": [
+        "dist/*.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "shell"
+  ]
+}

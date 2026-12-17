@@ -242,9 +242,10 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `Slider`, `RulerSlider`, `Rating`, `ImageCompare`, `ColorPicker` | The grip or preview mark grows while the pointer is active. The value follows the pointer directly. | `detent` |
 | `RotaryDial`, `WheelPicker`, `DayStrip`, `Swatches` | A press compresses the readout or choice. The selected day or colour settles into place. | `press`, `colour`, `pop`, `detent` |
 | `ToolbarTabs`, `BottomTabs` | The line under the chosen view slides from the old view to the new one on the calm spring (the chunk's `Highlight`, as the tint of `Tabs` does). The arrows only move the focus, so the line stays still until Enter or Space chooses a view. Before the chunk has loaded, with motion off or reduced, the line is under the new view at once. It is one element in every state, so a theme that hides it (`BottomTabs` `pill`) hides it moving or still. | `tab-pill` |
-| `NavDock`, `NavStrip`, `NavList`, `ToolbarButton` | Each navigation has its own moving selection mark. A folder arrow follows expansion. Toolbar commands respond to the press. | `tab-pill`, `reveal`, `press` |
+| `Sidebar`, `Rail`, `Drawer`, `NavList` | [Navigation rows](#navigation-rows) share one selection mark. Hover gives way to the press and stays off the current row. A folder arrow follows expansion. | `hover-follow`, `tab-pill`, `reveal` |
+| `NavDock`, `NavStrip`, `ToolbarButton` | Each navigation has its own moving selection mark. Toolbar commands respond to the press. | `tab-pill`, `press` |
 | `Disclosure`, `Reasoning`, `ChainOfThought`, `Tree`, `ItemGroup`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall` | Opening a group reveals its contents in place; `Reasoning` and `ChainOfThought` auto-open while `busy` and fold when settled unless toggled by the reader, stamping completed `Steps` marks once. | `reveal`, `stamp` |
-| `PermissionRequest`, `Inquiry` | Inline human-in-the-loop cards enter calmly as a note after first paint; once answered or skipped (`decision`), the settled status line arrives and stamps its check or minus mark once without shifting surrounding controls. | `note`, `stamp`, `busy`, `popup` |
+| `PermissionRequest`, `Inquiry` | Inline human-in-the-loop cards added after first paint arrive on the surface spring (`animateChatArrival`); answering, skipping or re-opening via «Change» morphs the card's height between the form and settled status receipt while sliding/unblurring the stage and stamping + drawing the check or minus mark once (`morphDecisionStage` in the lazy chunk). | `note`, `stamp`, `busy`, `popup` |
 | `ChangeSummary` | Rows there at first paint are still. A row added after it fades in on the enter curve (the chunk's `arrive`); before the chunk has loaded, at once. A removed row goes at once. | `row-enter` |
 | `DecisionInbox`, `AgentTrail` | A folded decision opened with a pointer press, or the next one after an answer, reveals its detail and answers in place, and so do the answers of a waiting step. From the keyboard both open at once. Decisions open at first paint are still. | `reveal`, `row-exit`, `row-close` |
 | `Dock`, `Terminal` | Tabs and groups making room, the place a dragged tab will land and the scrollbars take the toolkit's times with motion on. With motion off or reduced they change at once. | `reorder`, `colour` |
@@ -260,13 +261,31 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `DataTable` | With `animated` (and without `virtual`), changing the sort glides visible rows from their prior positions to their new rows using interruptible FLIP geometry. | `table-sort` |
 | `Lightbox` | A visible source thumbnail can expand into the same image. The source must still be visible and match the current image for the reverse transition. | `media-expand` |
 | `AgentSteering` | A queued note is matched to the receiving step by its ID after the step receives it. When the source is out of sight, the destination gets a local cue. | `note-transfer` |
-| `ResponseStream`, `Chat` | In `ResponseStream`, newly arriving words fade in across a bounded 48-word tail window without blur or loops, the 3×3 agent pixel mark steps diagonally strictly as live chunks arrive, and Dismiss fades the stopped answer out through Motion's `AnimatePresence` (the chunk's `leaveUp`), calling `onDismiss` when the exit completes; until the answer has taken the chunk (not while the focus is inside it), Dismiss calls it at once. Both `ResponseStream` and `Chat` elevate mid-turn steer and queued chips (`ResponseStreamChips`) in after first paint. | `note`, `chip`, `live`, `row-exit` |
+| `ResponseStream`, `Chat`, `Conversation` | In `ResponseStream`, newly arriving words fade in across a bounded 48-word tail window without blur or loops, the 3×3 agent pixel mark steps diagonally strictly as live chunks arrive, and Dismiss fades the stopped answer out through Motion's `AnimatePresence` (the chunk's `leaveUp`), calling `onDismiss` when the exit completes; until the answer has taken the chunk (not while the focus is inside it), Dismiss calls it at once. In `Chat` and `Conversation`, turns added after first paint spring in (`row-enter` via `animateChatArrival` in the lazy chunk, with subtle focus blur in `Rich`), mid-turn tool calls, steer bend dividers, newly streamed Markdown blocks and settled footer actions glide in (`note`), post-pause `Suggestions` chips cascade in with staggered `AnimatedGroup` timing (`chip` + stagger), and settled tool/step/inquiry marks stamp once (`stamp`). Both `ResponseStream` and `Chat` elevate mid-turn steer and queued chips (`ResponseStreamChips`) in after first paint. | `row-enter`, `note`, `chip`, stagger, `stamp`, `live`, `row-exit` |
 | `AttachmentsSection`, `FilterPopover` | The first six additions from a batch of files selected together arrive in sequence: each fades in and rises 8 px. A removed attachment or filter rule fades 12 px to the left, holds its empty room for a short pause, then closes up. Each row is a `ListRow` in Motion's `AnimatePresence` (the lazy chunk); until the list has taken the chunk (`useSteadyMotion`), changes are immediate. A thumbnail is asked for once per listed attachment. | `row-enter`, stagger, `row-exit`, `row-close` |
 | `AttachmentViewer` | Ready content replaces a displayed waiting state inside the same viewer and fades in (`fadeIn` in the lazy chunk). | `result-arrival` |
 | `Count`, `Metric` | A discrete numeric change rolls in the direction of the change (`rolling`), or smoothly counts through intermediate values (`interpolate` with optional `format`) while keeping tabular digits (`tabular-nums`): Motion's `animate` in the lazy chunk (`tween`), on an ease-out cubic curve, continuing from the drawn value when interrupted. Until the chunk has loaded, the number changes at once. | `live`, `count-up` |
 | `Waveform`, `Dictation` | A live wave draws the newest levels at its end, and the halo behind the microphone takes the size of the newest level. Both rest with motion off; the words and the time say what is going on. | `live` |
 | `OnThisPage` | Optional reading progress reflects the position of the article's scroll container as the user scrolls. | Direct value |
 | `GraphCanvas` | A layout change moves the nodes to their new places. When a path changes, newly active edges light in sequence. | `graph` |
+
+### Navigation rows
+
+Set `current` on the chosen `NavItem`. The navigation already provides both the hover tint and the
+selection mark. Adding another `HoverFollow` or `AnimatedBackground` can make a single click look like
+two movements, even when each spring settles smoothly.
+
+1. **Hover.** Only unselected rows take the hover tint. A row and its trailing controls share one surface.
+   If the pointer reverses during a glide, start from the visible position and discard momentum towards the old target.
+2. **Press.** Hide the hover tint immediately. Give the pressed row a lighter, stationary tint and leave
+   the selection mark in place. Keep the row's size and hit area steady.
+3. **Selection.** On activation, update the current page immediately. Only the selection mark travels to
+   the chosen row. Remove its hover tint without a fade, even if the pointer stays still. With motion off
+   or reduced, show the selection in place immediately.
+
+In the showcase, try two distant rows in both directions. Turn **Hover glide** and **Tab mark** off
+one at a time to isolate each movement, then turn both back on and repeat the first click without reloading.
+The **Sidebar** movement controls the panel itself.
 
 ## Wiring examples
 

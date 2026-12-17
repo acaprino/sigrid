@@ -359,6 +359,66 @@
           "type": "string",
           "const": "default",
           "markdownDescription": "What the page side of Sigrid (`@acaprino/sigrid/tauri`) calls: the system bars, the first frame, the system accent,\nthe share sheet and the insets. None of them reads or writes the person's data by itself; `share` opens the system's\nsheet with what the page hands it, and the person chooses where it goes.\n\n#### This default permission set includes:\n\n- `allow-set-system-bars`\n- `allow-app-ready`\n- `allow-get-system-accent`\n- `allow-share`\n- `allow-get-insets`"
+        },
+        {
+          "description": "The commands of Sigrid's optional desktop shell (`@acaprino/sigrid/shell` with `tauri-plugin-sigrid` feature `shell`): the main window's theme, glass, Snap Layouts maximize button, first frame, title, taskbar progress and badge, desktop notice, and OS accent colour.\n#### This permission set includes:\n\n- `allow-set-theme`\n- `allow-kept-theme`\n- `allow-set-glass`\n- `allow-kept-glass`\n- `allow-caption`\n- `allow-ready`\n- `allow-chrome`\n- `allow-notice`\n- `allow-system-accent`",
+          "type": "string",
+          "const": "shell",
+          "markdownDescription": "The commands of Sigrid's optional desktop shell (`@acaprino/sigrid/shell` with `tauri-plugin-sigrid` feature `shell`): the main window's theme, glass, Snap Layouts maximize button, first frame, title, taskbar progress and badge, desktop notice, and OS accent colour.\n#### This permission set includes:\n\n- `allow-set-theme`\n- `allow-kept-theme`\n- `allow-set-glass`\n- `allow-kept-glass`\n- `allow-caption`\n- `allow-ready`\n- `allow-chrome`\n- `allow-notice`\n- `allow-system-accent`"
+        },
+        {
+          "description": "The page tells the main window its theme.",
+          "type": "string",
+          "const": "allow-set-theme",
+          "markdownDescription": "The page tells the main window its theme."
+        },
+        {
+          "description": "The page asks the main window which theme it keeps.",
+          "type": "string",
+          "const": "allow-kept-theme",
+          "markdownDescription": "The page asks the main window which theme it keeps."
+        },
+        {
+          "description": "The page tells the main window whether it is glass.",
+          "type": "string",
+          "const": "allow-set-glass",
+          "markdownDescription": "The page tells the main window whether it is glass."
+        },
+        {
+          "description": "The page asks the main window whether it is glass.",
+          "type": "string",
+          "const": "allow-kept-glass",
+          "markdownDescription": "The page asks the main window whether it is glass."
+        },
+        {
+          "description": "The page tells the main window where its maximize button is.",
+          "type": "string",
+          "const": "allow-caption",
+          "markdownDescription": "The page tells the main window where its maximize button is."
+        },
+        {
+          "description": "The page tells the main window it has drawn its first frame.",
+          "type": "string",
+          "const": "allow-ready",
+          "markdownDescription": "The page tells the main window it has drawn its first frame."
+        },
+        {
+          "description": "The page tells the main window its title, taskbar progress and badge count.",
+          "type": "string",
+          "const": "allow-chrome",
+          "markdownDescription": "The page tells the main window its title, taskbar progress and badge count."
+        },
+        {
+          "description": "The page says something on the desktop when the main window is not in front.",
+          "type": "string",
+          "const": "allow-notice",
+          "markdownDescription": "The page says something on the desktop when the main window is not in front."
+        },
+        {
+          "description": "The page reads the operating system's accent colour.",
+          "type": "string",
+          "const": "allow-system-accent",
+          "markdownDescription": "The page reads the operating system's accent colour."
         }
       ]
     }

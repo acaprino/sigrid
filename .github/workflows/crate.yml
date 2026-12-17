@@ -57,6 +57,12 @@ jobs:
       - name: test
         run: cargo test
 
+      - name: lint with desktop shell feature
+        run: cargo clippy --features shell --all-targets -- -D warnings
+
+      - name: test with desktop shell feature
+        run: cargo test --features shell
+
       # The side only a phone compiles (`cfg(mobile)`): type-checked for Android, which needs no SDK.
       - name: type-check for Android
         run: cargo check --target aarch64-linux-android

@@ -7,7 +7,7 @@ an app used to write by hand in `src-tauri`, in `MainActivity.kt` and in a Swift
 |---|---|---|---|
 | `set_system_bars` | Checked, nothing to tint | Icons of the status and navigation bars, ground behind them | Scheme of the status bar, ground behind the page |
 | `app_ready` | Shows a window created hidden, and gives it the focus | Lifts the cover of a held first frame | Lifts the launch screen of a held first frame |
-| `get_system_accent` | `null` | The accent of the wallpaper's colours (Android 12 and later), else `null` | `null` |
+| `get_system_accent` | DWM `AccentColor` on Windows with `features = ["shell"]`, else `null` | The accent of the wallpaper's colours (Android 12 and later), else `null` | `null` |
 | `share` | Refused: the page side uses the webview's own share | The share sheet with text, a link and files | The share sheet with text, a link and files, a popover on an iPad |
 | `get_insets` | Zero | The bars, a notch and the keyboard, in CSS pixels | The safe area and the keyboard |
 
@@ -41,6 +41,36 @@ import { SIGRID_PLUGIN, TauriNative, createNativeShare, useSystemAccent } from '
 const share = createNativeShare({ command: SIGRID_PLUGIN.share })
 const accent = useSystemAccent({ command: SIGRID_PLUGIN.accent })
 ```
+
+## Optional desktop shell (`features = ["shell"]`)
+
+Desktop apps using `@acaprino/sigrid/shell` (`defineApp`, `startApp`, `AppWindow`, `ScreenBoundary`, `useLook`,
+`useGlass`, `useWindow`, `useNotify`, `useNotices`) enable the optional `shell` feature:
+
+```toml
+tauri-plugin-sigrid = { git = "https://github.com/acaprino/sigrid", tag = "v<version>", features = ["shell"] }
+```
+
+Grant `sigrid:shell` in the main window's capability and open the window from `setup` via `tauri_plugin_sigrid::shell`:
+
+```rust
+use tauri_plugin_sigrid::shell::{on_run_event, open_main, Material, Options, DARK_GROUND, LIGHT_GROUND};
+
+tauri::Builder::default()
+    .plugin(tauri_plugin_sigrid::init())
+    .setup(|app| {
+        open_main(
+            app.handle(),
+            Options {
+                material: Material::Mica { dark: DARK_GROUND, light: LIGHT_GROUND },
+                ..Options::for_app(app)?
+            },
+        )
+    })
+    .run(on_run_event);
+```
+
+When `shell` is not enabled, mobile and standard desktop builds compile zero extra dependencies.
 
 ## Configuration
 

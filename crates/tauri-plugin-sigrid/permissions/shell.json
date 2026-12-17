@@ -1,0 +1,66 @@
+{
+  "set": [
+    {
+      "identifier": "shell",
+      "description": "The commands of Sigrid's optional desktop shell (`@acaprino/sigrid/shell` with `tauri-plugin-sigrid` feature `shell`): the main window's theme, glass, Snap Layouts maximize button, first frame, title, taskbar progress and badge, desktop notice, and OS accent colour.",
+      "permissions": [
+        "allow-set-theme",
+        "allow-kept-theme",
+        "allow-set-glass",
+        "allow-kept-glass",
+        "allow-caption",
+        "allow-ready",
+        "allow-chrome",
+        "allow-notice",
+        "allow-system-accent"
+      ]
+    }
+  ],
+  "permission": [
+    {
+      "identifier": "allow-set-theme",
+      "description": "The page tells the main window its theme.",
+      "commands": { "allow": ["set_theme"] }
+    },
+    {
+      "identifier": "allow-kept-theme",
+      "description": "The page asks the main window which theme it keeps.",
+      "commands": { "allow": ["kept_theme"] }
+    },
+    {
+      "identifier": "allow-set-glass",
+      "description": "The page tells the main window whether it is glass.",
+      "commands": { "allow": ["set_glass"] }
+    },
+    {
+      "identifier": "allow-kept-glass",
+      "description": "The page asks the main window whether it is glass.",
+      "commands": { "allow": ["kept_glass"] }
+    },
+    {
+      "identifier": "allow-caption",
+      "description": "The page tells the main window where its maximize button is.",
+      "commands": { "allow": ["caption"] }
+    },
+    {
+      "identifier": "allow-ready",
+      "description": "The page tells the main window it has drawn its first frame.",
+      "commands": { "allow": ["ready"] }
+    },
+    {
+      "identifier": "allow-chrome",
+      "description": "The page tells the main window its title, taskbar progress and badge count.",
+      "commands": { "allow": ["chrome"] }
+    },
+    {
+      "identifier": "allow-notice",
+      "description": "The page says something on the desktop when the main window is not in front.",
+      "commands": { "allow": ["notice"] }
+    },
+    {
+      "identifier": "allow-system-accent",
+      "description": "The page reads the operating system's accent colour.",
+      "commands": { "allow": ["system_accent"] }
+    }
+  ]
+}

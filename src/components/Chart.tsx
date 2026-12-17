@@ -677,32 +677,13 @@ export function LineChart<Row extends Record<string, unknown>>({
                   : {}),
               },
               isAnimationActive: false,
+              className: onSelect ? 'cursor-pointer' : undefined,
+              onClick: onSelect ? () => onSelect(selected === s.key ? null : s.key) : undefined,
             } as const
             return area
               ? <Area key={s.key} {...style} stackId={isStacked ? 'stack' : undefined} fill={color} fillOpacity={dimmed ? 0.04 : 0.12} />
               : <Line key={s.key} {...style} />
           })}
-          {onSelect
-            ? series.map((s) => (
-                <Line
-                  key={`hit-${s.key}`}
-                  type="monotone"
-                  dataKey={s.key}
-                  name={s.label}
-                  stroke="transparent"
-                  fill="transparent"
-                  strokeWidth={14}
-                  dot={false}
-                  activeDot={false}
-                  legendType="none"
-                  tooltipType="none"
-                  connectNulls={connectNulls}
-                  isAnimationActive={false}
-                  className="cursor-pointer"
-                  onClick={() => onSelect(selected === s.key ? null : s.key)}
-                />
-              ))
-            : null}
           {referencePoints(points)}
         </Plot>
       </ResponsiveContainer>
@@ -948,6 +929,8 @@ export function ComboChart<Row extends Record<string, unknown>>({
                   : {}),
               },
               isAnimationActive: false,
+              className: onSelect ? 'cursor-pointer' : undefined,
+              onClick: onSelect ? () => onSelect(selected === s.key ? null : s.key) : undefined,
             } as const
             return kind === 'area'
               ? <Area key={s.key} {...axisId} {...style} fill={color} fillOpacity={dimmed ? 0.04 : 0.12} />

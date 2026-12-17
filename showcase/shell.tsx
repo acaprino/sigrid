@@ -302,17 +302,24 @@ class ViewBoundary extends React.Component<
   }
 }
 
-export function ShowcaseShell({
-  animated,
-  onAnimated: setAnimated,
-  ease,
-  onEase: setEase,
-  pace,
-  onPace: setPace,
-  motionSettings,
-  onMotionSettings: setMotionSettings,
-  language,
-}: {
+export type ShowcaseFrameParts = {
+  contentLabel: string
+  breadcrumb: string | readonly string[] | undefined
+  sidebar: (state: {
+    open: boolean
+    onOpenChange: (open: boolean) => void
+    collapsed: boolean
+    onCollapsedChange: (collapsed: boolean) => void
+  }) => React.ReactNode
+  children: React.ReactNode
+}
+
+export type ShowcaseShellHost = {
+  scheme: ThemeScheme
+  renderFrame: (parts: ShowcaseFrameParts) => React.ReactNode
+}
+
+type ShowcaseShellProps = {
   animated: boolean
   onAnimated: React.Dispatch<React.SetStateAction<boolean>>
   ease: MotionEase
@@ -323,13 +330,40 @@ export function ShowcaseShell({
   onMotionSettings: React.Dispatch<React.SetStateAction<MotionSettings>>
   language: SigridLanguage
   onLanguage?: (language: SigridLanguage) => void
-}) {
+  shellHost?: ShowcaseShellHost
+}
+
+function BrowserShowcaseShell(props: Omit<ShowcaseShellProps, 'shellHost'>) {
+  const kept = useSchemeCommands({ storageKey: SCHEME_STORAGE_KEY, theme: SHOWCASE_BASE_THEME })
+  return <ShowcaseShellBody {...props} keptScheme={kept.scheme} keptChoice={kept.choice} />
+}
+
+export function ShowcaseShell({ shellHost, ...props }: ShowcaseShellProps) {
+  if (shellHost) {
+    return <ShowcaseShellBody {...props} shellHost={shellHost} keptScheme={shellHost.scheme} keptChoice={shellHost.scheme} />
+  }
+  return <BrowserShowcaseShell {...props} />
+}
+
+function ShowcaseShellBody({
+  animated,
+  onAnimated: setAnimated,
+  ease,
+  onEase: setEase,
+  pace,
+  onPace: setPace,
+  motionSettings,
+  onMotionSettings: setMotionSettings,
+  language,
+  shellHost,
+  keptScheme,
+  keptChoice,
+}: ShowcaseShellProps & { keptScheme: ThemeScheme; keptChoice: SchemeChoice }) {
   const commandPalette = useCommandPalette()
   // The scheme follows the system until the person chooses light, dark or the system's from Search (the toolkit's
   // three commands, kept under SCHEME_STORAGE_KEY). A link's `?scheme=` overrides it until that choice.
   const [linkScheme, setLinkScheme] = React.useState<ThemeScheme | null>(INITIAL_LOOK.scheme)
-  const kept = useSchemeCommands({ storageKey: SCHEME_STORAGE_KEY, theme: SHOWCASE_BASE_THEME })
-  const scheme = linkScheme ?? kept.scheme
+  const scheme = linkScheme ?? keptScheme
   const { bridge } = useInteraction()
   const chooseScheme = React.useCallback((choice: SchemeChoice) => {
     bridge?.runCommand(`sigrid.scheme.${choice}`, 'program')
@@ -412,11 +446,12 @@ export function ShowcaseShell({
   // The outer showcase shell stays strictly on the invariant neutral gray (light) and anthracite (dark) baseline. It
   // runs after the scheme commands' own effect, so a link's scheme wins over the kept choice.
   React.useLayoutEffect(() => {
+    if (shellHost) return
     applyThemePreset(document.documentElement, null)
     applyTheme(document.documentElement, { theme: SHOWCASE_BASE_THEME, scheme })
     applyFont(document.documentElement, DEFAULT_FONT)
     applyDensity(document.documentElement, 'normal')
-  }, [scheme, kept.choice])
+  }, [shellHost, scheme, keptChoice])
 
   const lookSearch = buildShowcaseSearch({ scheme: linkScheme, animated, language })
   const demoOpen = new URLSearchParams(lookSearch).get('open') ?? ''
@@ -604,7 +639,7 @@ export function ShowcaseShell({
       case 'article': return <ArticleSample />
       case 'command-palette': return <CommandPaletteSample animated={animated} />
       case 'toolbar-pager': return <ToolbarPagerSample />
-      case 'conversation': return <ConversationParts />
+      case 'conversation': return <ConversationParts animated={animated} />
       case 'inquiry': return <InquiryParts animated={animated} />
       case 'chain-of-thought': return <ChainOfThoughtParts animated={animated} />
       case 'chat': return <ChatParts animated={animated} />
@@ -799,7 +834,7 @@ export function ShowcaseShell({
         content = (
           <PracticesView
             activeHash={id}
-            gallery={<Shells animated={animated} choice={linkScheme ?? kept.choice} onChoose={chooseScheme} />}
+            gallery={<Shells animated={animated} choice={linkScheme ?? keptChoice} onChoose={chooseScheme} />}
             compose={<FrameComposer animated={animated} density="normal" />}
             phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density="normal" /></>}
             parts={<CatalogGroups view="layouts" />}
@@ -827,6 +862,51 @@ export function ShowcaseShell({
     }
   }
 
+  const stage = (
+    <AppShellContext.Provider value={undefined}>
+      <div id="showcase-content" className={`@container/showcase relative mx-auto w-full px-4 ${activeThemeChapter ? '' : 'max-w-6xl @2xl/showcase:px-8'} ${stepped ? 'h-full' : 'pb-16'}`}>
+        <ViewBoundary resetKey={`${view}:${id}`}>
+          <div key={activeThemeChapter ? 'themes' : view} className={stepped ? 'h-full' : undefined} data-reveal={revision > 0 && animated ? 'page' : undefined}>
+            {content}
+          </div>
+        </ViewBoundary>
+      </div>
+    </AppShellContext.Provider>
+  )
+  const contentLabel = demo?.title ?? activeLesson?.title ?? activeFlow?.title ?? chapter.label
+
+  if (shellHost) {
+    return (
+      <Go.Provider value={go}>
+        <LookSearch.Provider value={lookSearch}>
+          <ShowcaseCommands
+            route={{ view, id }}
+            animated={animated}
+            onGo={go}
+            onToggleAnimated={() => setAnimated((prev) => !prev)}
+            onOpenEditor={openEditor}
+          />
+          {shellHost.renderFrame({
+            contentLabel,
+            breadcrumb,
+            sidebar: ({ open, onOpenChange, collapsed, onCollapsedChange }) => (
+              <ShowcaseIndex
+                route={{ view, id }}
+                tutorialDoneCount={completedLessons.length}
+                collapsed={collapsed}
+                onCollapsedChange={onCollapsedChange}
+                animated={animated}
+                open={open}
+                onOpenChange={onOpenChange}
+              />
+            ),
+            children: stage,
+          })}
+        </LookSearch.Provider>
+      </Go.Provider>
+    )
+  }
+
   return (
     <IconProvider pack={DREAMDIVER_ICONS}>
       <Go.Provider value={go}>
@@ -842,7 +922,7 @@ export function ShowcaseShell({
           <AppShell
             frame="line"
             className="text-ink"
-            contentLabel={demo?.title ?? activeLesson?.title ?? activeFlow?.title ?? chapter.label}
+            contentLabel={contentLabel}
             steps={{ rail: APP_SHELL_STEPS.sidebar }}
             titleBar={
               <TitleBar>
@@ -876,15 +956,7 @@ export function ShowcaseShell({
             }
           >
             {/* Standalone gallery samples follow their own frames, not the outer showcase shell. */}
-            <AppShellContext.Provider value={undefined}>
-              <div id="showcase-content" className={`@container/showcase relative mx-auto w-full px-4 ${activeThemeChapter ? '' : 'max-w-6xl @2xl/showcase:px-8'} ${stepped ? 'h-full' : 'pb-16'}`}>
-                <ViewBoundary resetKey={`${view}:${id}`}>
-                  <div key={activeThemeChapter ? 'themes' : view} className={stepped ? 'h-full' : undefined} data-reveal={revision > 0 && animated ? 'page' : undefined}>
-                    {content}
-                  </div>
-                </ViewBoundary>
-              </div>
-            </AppShellContext.Provider>
+            {stage}
           </AppShell>
           <CommandPalette animated={animated} />
         </LookSearch.Provider>

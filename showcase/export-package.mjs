@@ -25,16 +25,27 @@ async function pack() {
 }
 
 export function exportPackage() {
+  let isBuild = false
+  let packed
   return {
     name: 'sigrid-editor-package',
+    configResolved(config) {
+      isBuild = config.command === 'build'
+    },
+    async buildStart() {
+      // Build and pack before Vite loads 5,000+ showcase modules so `tsc` and Rollup/Rolldown do not overlap in peak RAM.
+      if (isBuild) packed = await pack()
+    },
     async generateBundle() {
-      this.emitFile({ type: 'asset', fileName, source: await pack() })
+      const source = packed ?? await pack()
+      packed = undefined
+      this.emitFile({ type: 'asset', fileName, source })
     },
     configureServer(server) {
       // Local development only. Build on first download and share the work between tabs.
       let pending
       server.watcher.on('all', (_, path) => {
-        if (/[/\\](src|tauri|agents|bin|docs)[/\\]|[/\\]package\.json$/.test(path)) pending = undefined
+        if (/[/\\](src|tauri|shell|agents|bin|docs)[/\\]|[/\\]package\.json$/.test(path)) pending = undefined
       })
       server.middlewares.use('/' + fileName, async (req, res, next) => {
         if (req.method !== 'GET' || req.url !== '/') return next()

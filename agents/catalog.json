@@ -3394,7 +3394,7 @@
         },
         {
          "name": "HoverHighlight",
-         "type": "({ container, selector, className, as }: { container: HTMLElement | null; selector: string; className?: string; as?: \"div\" | \"li\"; }) => JSX.Element",
+         "type": "({ container, selector, className, as }: { container: HTMLElement | null; selector: string; className?: string; as?: \"div\" | \"li\"; }) => JSX.Element | null",
          "required": true,
          "doc": "One hover background for the whole container: it appears at once on the first row, glides with the pointer from row to row (`MOTION.follow`) and fades when the pointer leaves. Only its transform moves: it takes the place and the size of the new row at once, and is carried there from where and how large it was seen (a translation from the container's corner, a scale from its own). So it also glides between rows of different heights, without animating a size, and it has the corners of the row it is under. The rows are found by `selector` (delegation: no handler per row); `container` must be positioned. A mouse or a pen: a finger has no hover. It never takes the pointer from the rows under it. It follows its row: when rows come or go, or the list is resized, it is measured again, and it is gone with a row that left; when anything scrolls the list under a still pointer it fades, since the row is no longer under the pointer. `as` is the element it is drawn as: `li` inside a `<ul>` or an `<ol>`, which may hold nothing else."
         },
@@ -3424,6 +3424,11 @@
          "required": true
         },
         {
+         "name": "animateChatArrival",
+         "type": "(elements: readonly HTMLElement[], kind: ChatArrivalKind, dySign?: number) => () => void",
+         "required": true
+        },
+        {
          "name": "attachMagnetic",
          "type": "(el: HTMLElement, maxPx: number) => () => void",
          "required": true
@@ -3431,6 +3436,16 @@
         {
          "name": "attachSpotlight",
          "type": "(el: HTMLElement) => () => void",
+         "required": true
+        },
+        {
+         "name": "morphDecisionStage",
+         "type": "(card: HTMLElement, fromHeight: number, stageBody: HTMLElement | null, markEl: HTMLElement | null) => () => void",
+         "required": true
+        },
+        {
+         "name": "resolveChatArrival",
+         "type": "(kind: ChatArrivalKind, index?: number) => ChatArrivalSpec",
          "required": true
         },
         {
@@ -17120,6 +17135,11 @@
          "doc": "Pass false when the author has stopped writing, even if a code fence was left open."
         },
         {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Newly streamed blocks enter smoothly via Motion Primitives while `streaming` is true. Absent: as `MotionProvider` says."
+        },
+        {
          "name": "resolveImage",
          "type": "((src: string) => string | null | undefined)",
          "doc": "Where an image is drawn from: given the address as written («attachments/plan.png», an id the app gave an uploaded file), the address to draw it from (an object URL, its server's address), or nothing to leave the image out (its words are shown instead). Absent, an image is drawn from its address as written. Only the web, `data:image/…`, `blob:` and paths of the same documents are ever drawn."
@@ -17830,6 +17850,11 @@
          "name": "onChange",
          "type": "(() => void)",
          "doc": "Take the answer back, from the line of a decided request: «Change». Absent: no button."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Morphs between the asking card and settled receipt via Motion Primitives. Absent: as `MotionProvider` says."
         }
        ]
       }
@@ -42285,6 +42310,701 @@
     "TauriProgressBarStatus",
     "TauriUserAttention",
     "Unlisten"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/shell",
+   "files": [
+    {
+     "file": "shell/app-window.tsx",
+     "about": "The one window of a desktop app: Sigrid's frame with its regions in one order, the views where the width puts them,\nand the keys every app has. An app fills the regions and draws its screen; it draws no frame.",
+     "components": [
+      {
+       "name": "AppWindow",
+       "doc": "The window of the app, with its screen as the children.",
+       "props": [
+        {
+         "name": "views",
+         "type": "readonly AppView<Id>[]",
+         "required": true
+        },
+        {
+         "name": "view",
+         "type": "Id",
+         "required": true
+        },
+        {
+         "name": "onView",
+         "type": "(view: Id) => void",
+         "required": true,
+         "doc": "The person chose a view, by its place or by its command."
+        },
+        {
+         "name": "tools",
+         "type": "ReactNode",
+         "doc": "The tools of the view in the title bar, before «Commands»."
+        },
+        {
+         "name": "status",
+         "type": "ReactNode"
+        },
+        {
+         "name": "sidebar",
+         "type": "((state: SidebarState) => ReactNode)",
+         "doc": "The `Sidebar`, given its state. The same in every view, so that the bar keeps its places."
+        },
+        {
+         "name": "inspector",
+         "type": "ReactNode",
+         "doc": "The `Inspector` of what is selected."
+        },
+        {
+         "name": "inspectorAt",
+         "type": "\"sidebar\" | \"end\"",
+         "doc": "Where the inspector is docked: at the `end` of the window (the default), or beside the `sidebar`, before the content (Sigrid's `inspectorAt`)."
+        },
+        {
+         "name": "actions",
+         "type": "ReactNode",
+         "doc": "The actions on the content, the primary one last."
+        },
+        {
+         "name": "footer",
+         "type": "ReactNode",
+         "doc": "The line at the start of the foot. A phone has no foot, and a window under 1000px no keys in it."
+        },
+        {
+         "name": "hints",
+         "type": "readonly (string | KeyHint)[]",
+         "doc": "The keys of the app in the foot, before the shell's: ids of its commands, or keys with their words."
+        },
+        {
+         "name": "search",
+         "type": "(() => void) | null",
+         "doc": "What Ctrl+F does in this view. Absent or null: the view has no search, and the shell says so."
+        },
+        {
+         "name": "contentLabel",
+         "type": "string",
+         "doc": "The name of the content, for screen readers. Absent: the label of the view."
+        },
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "doc": "The screen. The shell keeps what two views share; a screen that must start again has the view as its `key`."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "AppView",
+       "parameters": [
+        "Id extends string = string"
+       ],
+       "doc": "A view of the app: a place in the bar, and a command of the palette.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "Id",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
+         "required": true
+        },
+        {
+         "name": "command",
+         "type": "string",
+         "doc": "The name of its command («Go to the graph»). Absent: its label."
+        },
+        {
+         "name": "count",
+         "type": "number",
+         "doc": "How many things it holds, after its word."
+        }
+       ]
+      },
+      {
+       "name": "SidebarState",
+       "doc": "The state of the sidebar, as props of Sigrid's `Sidebar`: whether its drawer is open, and whether it is collapsed to its rail.",
+       "fields": [
+        {
+         "name": "toggle",
+         "type": "\"head\"",
+         "required": true,
+         "doc": "The button that collapses it is at the head."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "onOpenChange",
+         "type": "(open: boolean) => void",
+         "required": true
+        },
+        {
+         "name": "collapsed",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "onCollapsedChange",
+         "type": "(collapsed: boolean) => void",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AppWindowProps"
+     ]
+    },
+    {
+     "file": "shell/app.ts",
+     "about": "What makes a desktop app that app: its name, its one colour, its words and where it keeps the person's choices.",
+     "functions": [
+      {
+       "name": "defineApp",
+       "call": "(app: AppDefinition) => App",
+       "doc": "The definition of an app, checked, with its theme."
+      }
+     ],
+     "types": [
+      {
+       "name": "App",
+       "doc": "An app, with the theme computed from its colour and every key of its storage.",
+       "fields": [
+        {
+         "name": "theme",
+         "type": "ThemeDef",
+         "required": true
+        },
+        {
+         "name": "storage",
+         "type": "Required<{ scheme: string; zoom: string; sidebar: string; motion?: string; sound?: string; }>",
+         "required": true,
+         "doc": "The keys of the browser's storage for the scheme (light, dark or the system's), for the zoom and for the sidebar (whether it is collapsed and, under the same key with `.width`, how wide the person made it), and for the person's choice of how the app moves and sounds. `motion` and `sound` absent: the app's id with `.motion` and `.sound`."
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Its id, in lower case."
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true,
+         "doc": "Its name, as the title bar writes it."
+        },
+        {
+         "name": "lang",
+         "type": "string",
+         "required": true,
+         "doc": "The language of its words, for the page (`it`, `en`). Sigrid's parts and the shell speak it by themselves where Sigrid speaks it (English and Italian), with its dates and numbers; another language is drawn in English, except for the app's own words."
+        },
+        {
+         "name": "accent",
+         "type": "string",
+         "required": true,
+         "doc": "Its one colour, as `#rrggbb`. It gives the app its hue; the theme is computed in light and dark."
+        },
+        {
+         "name": "preset",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\"",
+         "doc": "A Sigrid preset applied inside the shell frame. Omit for the default system font and slate ground."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Override the preset's colour-wheel harmony or vividness without changing the app's brand."
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\""
+        },
+        {
+         "name": "spot",
+         "type": "\"none\" | \"quiet\" | \"balanced\" | (string & {}) | \"loud\"",
+         "doc": "Its colour of attention: the second colour, for what asks for attention now and is neither the action nor a status (what is not read yet, what is due today). Sigrid's engine works it out from the accent by its place on the colour wheel and holds its contrast. The spot follows the preset's harmony by default. `quiet` uses the analogous spot. `balanced` and `loud` use the complementary spot. Pass `#rrggbb` to choose a colour, or `none` to use one colour."
+        },
+        {
+         "name": "words",
+         "type": "{ sigrid?: WordsOverride; shell?: Partial<ShellWords>; }",
+         "doc": "Words of the app's own in place of Sigrid's and of the shell's, some or all. Absent: those of its language (`lang`), which an app in English or Italian does not translate."
+        },
+        {
+         "name": "keepNotices",
+         "type": "boolean",
+         "doc": "What the app says is kept, and the app draws it in a place of its own (`useNotices`): a notice that asks for nothing does not float over the page, and is heard by a screen reader. An error, and a notice with a button, float as in any app. Absent: every notice floats, and none is kept."
+        },
+        {
+         "name": "ownKeysIn",
+         "type": "string",
+         "doc": "A CSS selector for the places of the app that run their own keys and menu (`'.xterm, .cm-editor'`: a terminal, a code editor). There the shell leaves alone the browser's keys it takes away, and the keys of the commands. The app writes the selector of its engines and nothing else: what it names no longer has the shell's keys."
+        }
+       ]
+      },
+      {
+       "name": "AppDefinition",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Its id, in lower case."
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true,
+         "doc": "Its name, as the title bar writes it."
+        },
+        {
+         "name": "lang",
+         "type": "string",
+         "required": true,
+         "doc": "The language of its words, for the page (`it`, `en`). Sigrid's parts and the shell speak it by themselves where Sigrid speaks it (English and Italian), with its dates and numbers; another language is drawn in English, except for the app's own words."
+        },
+        {
+         "name": "accent",
+         "type": "string",
+         "required": true,
+         "doc": "Its one colour, as `#rrggbb`. It gives the app its hue; the theme is computed in light and dark."
+        },
+        {
+         "name": "preset",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\"",
+         "doc": "A Sigrid preset applied inside the shell frame. Omit for the default system font and slate ground."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Override the preset's colour-wheel harmony or vividness without changing the app's brand."
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\""
+        },
+        {
+         "name": "spot",
+         "type": "\"none\" | \"quiet\" | \"balanced\" | (string & {}) | \"loud\"",
+         "doc": "Its colour of attention: the second colour, for what asks for attention now and is neither the action nor a status (what is not read yet, what is due today). Sigrid's engine works it out from the accent by its place on the colour wheel and holds its contrast. The spot follows the preset's harmony by default. `quiet` uses the analogous spot. `balanced` and `loud` use the complementary spot. Pass `#rrggbb` to choose a colour, or `none` to use one colour."
+        },
+        {
+         "name": "words",
+         "type": "{ sigrid?: WordsOverride; shell?: Partial<ShellWords>; }",
+         "doc": "Words of the app's own in place of Sigrid's and of the shell's, some or all. Absent: those of its language (`lang`), which an app in English or Italian does not translate."
+        },
+        {
+         "name": "storage",
+         "type": "{ scheme: string; zoom: string; sidebar: string; motion?: string; sound?: string; }",
+         "required": true,
+         "doc": "The keys of the browser's storage for the scheme (light, dark or the system's), for the zoom and for the sidebar (whether it is collapsed and, under the same key with `.width`, how wide the person made it), and for the person's choice of how the app moves and sounds. `motion` and `sound` absent: the app's id with `.motion` and `.sound`."
+        },
+        {
+         "name": "keepNotices",
+         "type": "boolean",
+         "doc": "What the app says is kept, and the app draws it in a place of its own (`useNotices`): a notice that asks for nothing does not float over the page, and is heard by a screen reader. An error, and a notice with a button, float as in any app. Absent: every notice floats, and none is kept."
+        },
+        {
+         "name": "ownKeysIn",
+         "type": "string",
+         "doc": "A CSS selector for the places of the app that run their own keys and menu (`'.xterm, .cm-editor'`: a terminal, a code editor). There the shell leaves alone the browser's keys it takes away, and the keys of the commands. The app writes the selector of its engines and nothing else: what it names no longer has the shell's keys."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "shell/focus.ts",
+     "about": "The focus when what held it goes (a pane that hides, a view that gives way to another, the views that move to the foot):\nthe content takes it, so the keys keep working and a screen reader is told where it is.",
+     "functions": [
+      {
+       "name": "focusContent",
+       "call": "() => void",
+       "doc": "Gives the focus to the content of the frame: Sigrid's own way to it, so the shell looks for no part by its attributes."
+      },
+      {
+       "name": "useFocusKept",
+       "call": "(...where: unknown[]) => void",
+       "doc": "When any of `where` (what is in sight) changes and what had the focus has gone or is hidden, the content takes the focus."
+      }
+     ]
+    },
+    {
+     "file": "shell/screen-boundary.tsx",
+     "about": "A screen that fails while it is drawn says so in its own place, and the frame around it stays: the window can still be\nmoved and closed, and another view opened. React draws such a place only from a class.",
+     "also": [
+      "ScreenBoundary"
+     ],
+     "alsoDocs": {
+      "ScreenBoundary": "Draws its children, or what failed in them with a button that draws them again."
+     }
+    },
+    {
+     "file": "shell/shell.tsx",
+     "about": "What the parts of the shell share, for the whole page: the app, its words, the one stack of notices and the window.",
+     "functions": [
+      {
+       "name": "useGlass",
+       "call": "() => Glass",
+       "doc": "Whether the window is glass, and how to change it, for an app's settings. In a browser it is off."
+      },
+      {
+       "name": "useLook",
+       "call": "() => Look",
+       "doc": "The app's colour as it is drawn now, and how to change it live: the whole theme follows."
+      },
+      {
+       "name": "useMotionChoice",
+       "call": "() => MotionKept"
+      },
+      {
+       "name": "useNotices",
+       "call": "() => Notices",
+       "doc": "The notices the shell keeps, for an app that draws them (`keepNotices`)."
+      },
+      {
+       "name": "useNotify",
+       "call": "() => Notify",
+       "doc": "Says something to the person, in the one stack of notices of the window."
+      },
+      {
+       "name": "useSoundChoice",
+       "call": "() => SoundKept"
+      },
+      {
+       "name": "useWindow",
+       "call": "() => WindowHandle",
+       "doc": "The window the app runs in."
+      }
+     ],
+     "types": [
+      {
+       "name": "KeptNotice",
+       "doc": "A notice the shell keeps, for an app that keeps them (`keepNotices`).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "kind",
+         "type": "\"error\"",
+         "required": true
+        },
+        {
+         "name": "at",
+         "type": "Date",
+         "required": true,
+         "doc": "When it was said."
+        },
+        {
+         "name": "unread",
+         "type": "boolean",
+         "required": true,
+         "doc": "Said since the person last read them."
+        }
+       ]
+      },
+      {
+       "name": "Look",
+       "doc": "A live preview for this window. Scheme, glass, motion and sound preferences are kept separately.",
+       "fields": [
+        {
+         "name": "preset",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\"",
+         "required": true,
+         "doc": "The Sigrid preset in use, or undefined for the shell's default."
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "required": true,
+         "doc": "Resolved colour tone and sound pack for Sigrid's settings."
+        },
+        {
+         "name": "soundPack",
+         "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\"",
+         "required": true
+        },
+        {
+         "name": "accent",
+         "type": "string",
+         "required": true,
+         "doc": "The colour the theme is made from now, as `#rrggbb`."
+        },
+        {
+         "name": "spot",
+         "type": "string",
+         "required": true,
+         "doc": "The colour of attention named now: a kind, a colour, `none`, or absent for the one Sigrid works out."
+        },
+        {
+         "name": "theme",
+         "type": "ThemeDef",
+         "required": true,
+         "doc": "The theme drawn now."
+        },
+        {
+         "name": "scheme",
+         "type": "\"light\" | \"dark\"",
+         "required": true,
+         "doc": "The scheme drawn now: the person's light or dark, or the system's."
+        },
+        {
+         "name": "own",
+         "type": "boolean",
+         "required": true,
+         "doc": "Whether all the appearance choices match the app's definition."
+        },
+        {
+         "name": "set",
+         "type": "(next: LookChange) => void",
+         "required": true,
+         "doc": "Omit a field to keep it. Pass null for the default preset, automatic spot or the preset's own harmony or tone."
+        },
+        {
+         "name": "reset",
+         "type": "() => void",
+         "required": true,
+         "doc": "Restore the appearance declared in defineApp."
+        }
+       ]
+      },
+      {
+       "name": "Notices",
+       "doc": "The notices kept, the newest first, at most thirty: an app draws them in a place of its own. Without `keepNotices` there are none.",
+       "fields": [
+        {
+         "name": "items",
+         "type": "readonly KeptNotice[]",
+         "required": true
+        },
+        {
+         "name": "unread",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "read",
+         "type": "() => void",
+         "required": true,
+         "doc": "The person has them before their eyes."
+        },
+        {
+         "name": "clear",
+         "type": "() => void",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "WindowHandle",
+       "doc": "The window the app runs in. In a browser it does nothing but the title of the page.",
+       "fields": [
+        {
+         "name": "own",
+         "type": "boolean",
+         "required": true,
+         "doc": "The app runs in a window of its own, and not in a browser."
+        },
+        {
+         "name": "setTitle",
+         "type": "(title: string | null) => void",
+         "required": true,
+         "doc": "The title of the window; null is the app's name."
+        },
+        {
+         "name": "setProgress",
+         "type": "(percent: number | null) => void",
+         "required": true,
+         "doc": "The percent of the job in progress, on the taskbar; null is no job. One that ends behind other windows asks for attention."
+        },
+        {
+         "name": "setBadge",
+         "type": "(count: number | null) => void",
+         "required": true,
+         "doc": "Actionable queue count on the app icon badge; 0 or null clears it."
+        },
+        {
+         "name": "systemAccent",
+         "type": "() => Promise<string | null>",
+         "required": true,
+         "doc": "Reads the operating system's accent colour (`#rrggbb`), or null in a browser or when unavailable."
+        },
+        {
+         "name": "onShown",
+         "type": "(handler: () => void) => () => void",
+         "required": true,
+         "doc": "Calls `handler` when the window is shown again (from the notification area, or because the app was started again); returns how to stop."
+        },
+        {
+         "name": "tell",
+         "type": "(title: string, text: string, pressed?: () => void) => Promise<boolean>",
+         "required": true,
+         "doc": "Says something on the desktop, when the window is not in front: resolves to whether it is said. A notice that is pressed while it is on the screen brings the window back and calls `pressed`. With the window before the person, and in a browser, nothing is said: what matters there is on the page."
+        },
+        {
+         "name": "zoom",
+         "type": "number",
+         "required": true,
+         "doc": "The zoom of the page, the one the shell controls with the keys and the wheel: 1 is 100%, from 0.5 to 2. In a browser it is 1."
+        },
+        {
+         "name": "setZoom",
+         "type": "(level: number) => Promise<boolean>",
+         "required": true,
+         "doc": "Zooms to `level` (to the nearest tenth, kept in the app's storage); 1 is back to 100%. Resolves to whether the window took it; in a browser it does nothing and resolves to false."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "Glass",
+      "MotionKept",
+      "Notify",
+      "SoundKept"
+     ],
+     "alsoDocs": {
+      "Glass": "Whether the window is glass, and how to make it so or not: native translucent backdrop behind the page, or the opaque ground. In a window of its own the choice is the window's, kept for the next start; in a browser there is no glass, and `set` does nothing.",
+      "MotionKept": "How the app moves, the person's choice, and how to change it: for the app's settings, handed to Sigrid's `MotionChoice` as its `value` and `onChange`. The palette has the same choice as commands, and it is kept between starts.",
+      "Notify": "Says something in a notice. `options` are those of Sigrid's notice: `kind: 'error'` stays until it is closed, `undo` and `actions` are its buttons, and a notice with the `id` of one that is there takes its place: it is read again, and its time starts again, also when the text is the same.",
+      "SoundKept": "How the app sounds, the person's choice, and how to change it: for the app's settings, handed to Sigrid's `SoundSettings` as its `value` and `onChange`. The shell plays the sounds, once for the window: off until the person turns them on, and kept."
+     }
+    },
+    {
+     "file": "shell/start.tsx",
+     "about": "The start of a desktop app: its look on the page before anything is drawn, then the app inside the shell.",
+     "functions": [
+      {
+       "name": "startApp",
+       "call": "(app: App, root: HTMLElement, node: ReactNode, options?: StartOptions) => () => void",
+       "doc": "Draws `node`, the app, in `root`, inside the shell. Returns how to take it away."
+      }
+     ],
+     "types": [
+      {
+       "name": "StartOptions",
+       "doc": "What `startApp` can be asked besides the app and its root.",
+       "fields": [
+        {
+         "name": "secondary",
+         "type": "boolean",
+         "doc": "The page is a small window of its own beside the app's one window (a notice that floats over the desktop), not the window the shell opens (`open_main`). The plugin refuses every other window, so the shell asks it nothing: the theme and the glass the window keeps, the first frame, the title and the job, the glass command and the zoom are not there (the window is shown by the app that built it). The page is drawn with Sigrid's material `clear`, so `html` and `body` paint no ground and the transparent window shows the desktop around the part the page holds. It follows the light or dark that the app's window keeps in the browser's storage, under the same `storage.scheme`, also when the person changes it, and moves as the person chose there; it plays no sound. It keeps the browser's keys away in a window, as the main one does. Default false."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "shell/words.ts",
+     "about": "The words the shell says by itself, besides Sigrid's, in the languages Sigrid speaks: an app names its language in\n`defineApp` and translates nothing. What it gives of its own in `words.shell` takes the place of the shell's.",
+     "types": [
+      {
+       "name": "ShellWords",
+       "fields": [
+        {
+         "name": "views",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the views, and of their group in the palette."
+        },
+        {
+         "name": "search",
+         "type": "string",
+         "required": true,
+         "doc": "The command on Ctrl+F, and what is said where the view has no search."
+        },
+        {
+         "name": "noSearch",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "nextRegion",
+         "type": "string",
+         "required": true,
+         "doc": "The key F6, in the foot."
+        },
+        {
+         "name": "screenFailed",
+         "type": "string",
+         "required": true,
+         "doc": "A screen that failed while it was drawn, and the button that draws it again."
+        },
+        {
+         "name": "retry",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "toLight",
+         "type": "string",
+         "required": true,
+         "doc": "The button of the title bar that draws the other scheme, in the dark scheme and in the light one."
+        },
+        {
+         "name": "toDark",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "glass",
+         "type": "string",
+         "required": true,
+         "doc": "The command of the look that makes the window glass: translucent native backdrop behind the page."
+        },
+        {
+         "name": "windowFailed",
+         "type": "(call: string, cause: string) => string",
+         "required": true,
+         "doc": "A window that did not do what the person asked (`minimize`, `toggleMaximize`, `close`, `setZoom`), and why."
+        },
+        {
+         "name": "undoFailed",
+         "type": "(label: string) => string",
+         "required": true,
+         "doc": "An undo that failed, named by what it would have taken back, and the button of its notice that tries it again."
+        },
+        {
+         "name": "retryUndo",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "backToExit",
+         "type": "string",
+         "required": true,
+         "doc": "Shown on the first Android Back press at the root before exiting on a second press."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "typeOnly": [
+    "AppWindowProps",
+    "Glass",
+    "MotionKept",
+    "Notify",
+    "SoundKept"
    ]
   },
   {

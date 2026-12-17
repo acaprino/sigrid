@@ -5,8 +5,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { DEFAULT_MOTION_SETTINGS, applyMotionSettings, movementPlays, useInteractionBridge, useInteractionEvents, type InteractionEvent } from '../src'
-import { CommandsProvider, filterCommands, fuzzyMatch, useCommand, useInteractionUndo, type Command, type UndoEntry } from '../src/assemblies'
+import { DEFAULT_MOTION_SETTINGS, MotionProvider, applyMotionSettings, movementPlays, preloadMotion, useInteractionBridge, useInteractionEvents, type InteractionEvent } from '../src'
+import { Chat, CommandsProvider, filterCommands, fuzzyMatch, useCommand, useInteractionUndo, type ChatMessage, type Command, type UndoEntry } from '../src/assemblies'
+import { Inquiry, PermissionRequest, Suggestions } from '../src/components'
+import { DEMOS } from '../showcase/catalog'
 import { primaryConflicts } from '../src/internal/primary-actions'
 import { Toolbar, ToolbarButton } from '../src/layout'
 import { Button } from '../src/primitives'
@@ -266,6 +268,33 @@ describe('R3 primary action conflicts and pure fuzzy command matching', () => {
     ]
     expect(filterCommands(scattered, 'toast').map((c) => c.id)).toEqual(['toasts'])
     expect(filterCommands(scattered, 'snack').map((c) => c.id)).toEqual(['toasts'])
+
+    // Hyphenated multi-word queries match space-separated keywords and vice versa.
+    const hilCommands: Command[] = [
+      { id: 'inquiry', label: 'Inquiry', keywords: 'human in the loop agent question' },
+    ]
+    expect(filterCommands(hilCommands, 'human-in-the-loop').map((c) => c.id)).toEqual(['inquiry'])
+
+    // Showcase catalog chapter filter and Ctrl+K palette surface both `chat` and `inquiry` for human-in-the-loop queries.
+    const showcaseCommands: Command[] = DEMOS.map((demo) => ({
+      id: demo.id,
+      label: demo.title,
+      group: demo.view,
+      keywords: `${demo.id} ${demo.group} ${demo.description} ${demo.keywords ?? ''}`,
+    }))
+    for (const query of ['human in the loop', 'human-in-the-loop', 'chat human in the loop', 'chat human']) {
+      const paletteIds = filterCommands(showcaseCommands, query).map((c) => c.id)
+      expect(paletteIds, `Ctrl+K query "${query}"`).toContain('chat')
+      expect(paletteIds, `Ctrl+K query "${query}"`).toContain('inquiry')
+    }
+    for (const needle of ['human in the loop', 'human-in-the-loop']) {
+      const chapterMatch = (id: string) => {
+        const item = DEMOS.find((d) => d.id === id)!
+        return `${item.title} ${item.description} ${item.id} ${item.keywords ?? ''}`.toLowerCase().includes(needle)
+      }
+      expect(chapterMatch('chat'), `Assemblies filter "${needle}"`).toBe(true)
+      expect(chapterMatch('inquiry'), `Components filter "${needle}"`).toBe(true)
+    }
   })
 })
 
@@ -277,5 +306,140 @@ describe('tactile materiality motion preset gating', () => {
     expect(movementPlays('spotlight', { ...DEFAULT_MOTION_SETTINGS, preset: 'calm' })).toBe(false)
     expect(movementPlays('magnetic', { ...DEFAULT_MOTION_SETTINGS, preset: 'calm', on: ['magnetic'] })).toBe(true)
     expect(movementPlays('magnetic', { ...DEFAULT_MOTION_SETTINGS, preset: 'quiet' })).toBe(false)
+  })
+
+  test('Chat, Inquiry, PermissionRequest and Suggestions stay still on first paint and drive post-mount arrivals via Motion Primitives', async () => {
+    vi.stubGlobal('matchMedia', vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })))
+    await preloadMotion()
+
+    const animatedSlots: string[] = []
+    const prevAnimate = HTMLElement.prototype.animate
+    HTMLElement.prototype.animate = function (this: HTMLElement) {
+      animatedSlots.push(this.getAttribute('data-slot') ?? this.tagName.toLowerCase())
+      return {
+        playState: 'running',
+        finished: Promise.resolve(),
+        cancel: vi.fn(),
+        finish: vi.fn(),
+        pause: vi.fn(),
+        play: vi.fn(),
+        commitStyles: vi.fn(),
+        effect: { getComputedTiming: () => ({ duration: 140 }), updateTiming: vi.fn() },
+        onfinish: null,
+      } as unknown as Animation
+    }
+    try {
+
+    const seed: ChatMessage[] = [
+      { id: 'u0', from: 'user', text: 'Check invoices' },
+      { id: 'a0', from: 'assistant', text: 'Two invoices are overdue.' },
+    ]
+    const initialSuggestions = [
+      { id: 's1', label: 'Draft reminder' },
+      { id: 's2', label: 'Plan safeguards' },
+    ]
+
+    const { container, rerender } = render(
+      <MotionProvider animated>
+        <Chat messages={seed} suggestions={initialSuggestions} onSend={() => {}} />
+        <Inquiry question="Audience?" animated={false} onSubmit={() => {}} />
+        <PermissionRequest title="Send email?" onAllow={() => {}} onDeny={() => {}} />
+      </MotionProvider>,
+    )
+
+    // Local animated={false} overrides MotionProvider animated={true}, while inherited components carry data-animated.
+    expect(container.querySelector('[data-slot="chat"]')?.hasAttribute('data-animated')).toBe(true)
+    expect(container.querySelector('[data-slot="conversation"]')?.hasAttribute('data-animated')).toBe(true)
+    expect(container.querySelector('[data-slot="suggestions"]')?.hasAttribute('data-animated')).toBe(true)
+    expect(container.querySelector('[data-slot="permission-request"]')?.hasAttribute('data-animated')).toBe(true)
+    expect(container.querySelector('[data-slot="inquiry"]')?.hasAttribute('data-animated')).toBe(false)
+    // First paint stays 100% still (INV-002).
+    expect(animatedSlots).toEqual([])
+
+    // Appending a new assistant turn animates the new message turn (`row-enter`).
+    const withTurn: ChatMessage[] = [
+      ...seed,
+      {
+        id: 'a1',
+        from: 'assistant',
+        text: '',
+        thoughtSteps: [{ id: 't1', label: 'Inspecting ledger', status: 'running' }],
+      },
+    ]
+    rerender(
+      <MotionProvider animated>
+        <Chat messages={withTurn} busy onSend={() => {}} />
+      </MotionProvider>,
+    )
+    expect(animatedSlots).toContain('message')
+    animatedSlots.length = 0
+
+    // Mid-turn tool call + human-in-the-loop Inquiry arrival animate as blocks inside the message.
+    const withInquiry: ChatMessage[] = [
+      ...seed,
+      {
+        id: 'a1',
+        from: 'assistant',
+        text: '',
+        thoughtSteps: [{ id: 't1', label: 'Inspecting ledger', status: 'done' }],
+        tools: [{ id: 'tool1', name: 'lookup_ledger', status: 'success', summary: '2 rows' }],
+        inquiries: [{ id: 'inq1', question: 'Tone?' }],
+      },
+    ]
+    rerender(
+      <MotionProvider animated>
+        <Chat messages={withInquiry} busy onAnswerInquiry={() => {}} onSend={() => {}} />
+      </MotionProvider>,
+    )
+    expect(animatedSlots).toContain('tool-call')
+    expect(animatedSlots).toContain('inquiry')
+    animatedSlots.length = 0
+
+    // Settling the Inquiry morphs its stage (`inquiry-decided` + `inquiry-mark` stamp) and streams Markdown blocks + actions + Suggestions.
+    const settledP1: ChatMessage[] = [
+      ...seed,
+      {
+        id: 'a1',
+        from: 'assistant',
+        text: 'First paragraph.',
+        thoughtSteps: [{ id: 't1', label: 'Inspecting ledger', status: 'done' }],
+        tools: [{ id: 'tool1', name: 'lookup_ledger', status: 'success', summary: '2 rows' }],
+        inquiries: [{ id: 'inq1', question: 'Tone?', decision: { answered: true, text: 'Direct' } }],
+      },
+    ]
+    rerender(
+      <MotionProvider animated>
+        <Chat messages={settledP1} busy onAnswerInquiry={() => {}} onSend={() => {}} />
+      </MotionProvider>,
+    )
+    expect(animatedSlots).toContain('inquiry-decided')
+    expect(animatedSlots).toContain('markdown')
+    animatedSlots.length = 0
+
+    // Appending a second Markdown block while streaming animates the newly arrived `<p>` block, and finishing reveals actions + staggered Suggestions chips.
+    const settledDone: ChatMessage[] = [
+      ...seed,
+      {
+        ...settledP1[2]!,
+        text: 'First paragraph.\n\nSecond streamed paragraph.',
+        time: '10:45',
+      },
+    ]
+    rerender(
+      <MotionProvider animated>
+        <Chat messages={settledDone} suggestions={initialSuggestions} onSend={() => {}} />
+      </MotionProvider>,
+    )
+    expect(animatedSlots).toContain('p')
+    expect(animatedSlots).toContain('message-actions')
+    expect(animatedSlots).toContain('button')
+    } finally {
+      HTMLElement.prototype.animate = prevAnimate
+    }
   })
 })

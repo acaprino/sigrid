@@ -109,10 +109,8 @@ export function readIconSettings(value: unknown): IconSettings | undefined {
   return Object.keys(next).length > 0 ? next : undefined
 }
 
-export function secondaryToneVariable(tone: IconSecondaryTone | null | undefined): string | null {
-  if (tone === 'accent') return 'var(--color-accent)'
-  if (tone === 'spot') return 'var(--color-spot)'
-  if (tone === 'muted') return 'var(--color-ink-mute)'
+export function normalizeSecondaryTone(tone: IconSecondaryTone | null | undefined): 'accent' | 'spot' | 'muted' | null {
+  if (tone === 'accent' || tone === 'spot' || tone === 'muted') return tone
   return null
 }
 
@@ -121,7 +119,6 @@ export const ICON_SETTING_VARIABLES = [
   '--icon-cap-override',
   '--icon-join-override',
   '--icon-secondary-opacity',
-  '--icon-secondary-color',
 ] as const
 
 function syncProperty(el: HTMLElement, name: string, value: string | null): void {
@@ -141,6 +138,14 @@ function syncFlagAttribute(el: HTMLElement, attr: string, enabled: boolean): voi
   }
 }
 
+function syncValueAttribute(el: HTMLElement, attr: string, value: string | null): void {
+  if (value !== null) {
+    if (el.getAttribute(attr) !== value) el.setAttribute(attr, value)
+  } else if (el.hasAttribute(attr)) {
+    el.removeAttribute(attr)
+  }
+}
+
 /**
  * Applies or clears shared icon rendering parameters (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`)
  * on a root or scoped element without redundant style invalidations.
@@ -154,15 +159,14 @@ export function applyIconSettings(el: HTMLElement, settings?: IconSettings | nul
   const secOpacity = settings?.secondaryOpacity != null
     ? clampStep(settings.secondaryOpacity, ICON_SECONDARY_OPACITY_LIMITS.min, ICON_SECONDARY_OPACITY_LIMITS.max)
     : undefined
-  const secColor = secondaryToneVariable(settings?.secondaryTone)
+  const secTone = normalizeSecondaryTone(settings?.secondaryTone)
 
   syncProperty(el, '--font-icon-stroke', stroke !== undefined ? String(stroke) : null)
   syncProperty(el, '--icon-cap-override', cap)
   syncProperty(el, '--icon-join-override', join)
   syncProperty(el, '--icon-secondary-opacity', secOpacity !== undefined ? String(secOpacity) : null)
-  syncProperty(el, '--icon-secondary-color', secColor)
   syncFlagAttribute(el, 'data-icon-sec-opacity', secOpacity !== undefined)
-  syncFlagAttribute(el, 'data-icon-sec-tone', secColor !== null)
+  syncValueAttribute(el, 'data-icon-sec-tone', secTone)
 }
 
 /**
@@ -264,12 +268,11 @@ export function IconProvider({
     if (merged.cap) vars['--local-icon-cap'] = merged.cap
     if (merged.join) vars['--local-icon-join'] = merged.join
     if (merged.secondaryOpacity != null) vars['--local-icon-secondary-opacity'] = String(merged.secondaryOpacity)
-    const secColor = secondaryToneVariable(merged.secondaryTone)
-    if (secColor) vars['--local-icon-secondary-color'] = secColor
+    const secTone = normalizeSecondaryTone(merged.secondaryTone)
     return {
       style: vars as CSSProperties,
       ...(merged.secondaryOpacity != null ? { secOpacity: '' } : {}),
-      ...(secColor ? { secTone: '' } : {}),
+      ...(secTone ? { secTone } : {}),
     }
   }, [merged])
 

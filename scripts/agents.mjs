@@ -49,6 +49,7 @@ const ENTRIES = [
   ]),
   // Its source is outside `src/`: the toolkit knows no shell (test/no-shell.test.ts).
   ['@acaprino/sigrid/tauri', 'tauri/index.ts'],
+  ['@acaprino/sigrid/shell', 'shell/index.ts'],
   // The browser audit ships as JavaScript with a public TypeScript declaration alongside it.
   ['@acaprino/sigrid/page-audit', 'bin/page-audit.d.mts'],
   // The Vite plugin for an app's stylesheet, JavaScript with its declaration beside it.
@@ -57,7 +58,17 @@ const ENTRIES = [
 
 const config = ts.readConfigFile(`${root}tsconfig.json`, ts.sys.readFile)
 const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, root)
-const program = ts.createProgram(ENTRIES.map(([, file]) => `${root}${file}`), { ...options, noEmit: true })
+const program = ts.createProgram(ENTRIES.map(([, file]) => `${root}${file}`), {
+  ...options,
+  baseUrl: root,
+  paths: {
+    '@acaprino/sigrid': ['src/index.ts'],
+    '@acaprino/sigrid/tauri': ['tauri/index.ts'],
+    '@acaprino/sigrid/shell': ['shell/index.ts'],
+    '@acaprino/sigrid/*': ['src/*.ts'],
+  },
+  noEmit: true,
+})
 const checker = program.getTypeChecker()
 
 const own = (file) => file.startsWith(root) && !file.includes('/node_modules/')

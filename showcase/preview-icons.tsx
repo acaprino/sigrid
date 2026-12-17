@@ -15,7 +15,8 @@ import {
   type IconPackId,
   type IconSettings,
 } from '../src/index'
-import { Button, Column, Select, Text } from '../src/primitives'
+import { Button, Cluster, Column, Select, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import { Disclosure } from '../src/components'
 import {
   ICON_PACK_IMPORTS,
   effectiveIconSettings,
@@ -141,6 +142,12 @@ export function IconStyleFields({
   const { variants, corners } = ICON_PACK_IMPORTS[id]
   const { style, corner, grid, hasStroke, hasSecondary, grids } = iconPackCapabilities(id, variant)
   const canEditSettings = typeof onSettingsChange === 'function'
+  const fineCount =
+    (hasStroke && settings?.cap ? 1 : 0) +
+    (hasStroke && settings?.join ? 1 : 0) +
+    (hasSecondary && settings?.secondaryTone && settings.secondaryTone !== 'current' ? 1 : 0) +
+    (hasSecondary && settings?.secondaryOpacity != null ? 1 : 0)
+  const [fineOpen, setFineOpen] = useState(() => fineCount > 0)
 
   if (!variants.length && !corners.length && (!canEditSettings || (!hasStroke && !hasSecondary))) return null
 
@@ -165,90 +172,109 @@ export function IconStyleFields({
       {corners.length > 0 && (
         <Column gap="xs">
           <Text variant="note">Icon corners</Text>
-          <Select
-            size="sm"
+          <ToggleGroup
             aria-label="Icon corners"
-            options={variantOptions(corners)}
             value={corner}
-            onValueChange={next => onChange(iconVariant(id, style, next, grid))}
-          />
+            onValueChange={next => next && onChange(iconVariant(id, style, next, grid))}
+          >
+            {variantOptions(corners).map(option => (
+              <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </Column>
       )}
       {grids.length > 0 && (
         <Column gap="xs">
           <Text variant="note">Optical grid</Text>
-          <Select
-            size="sm"
+          <ToggleGroup
             aria-label="Optical grid"
-            options={gridOptions(grids)}
             value={grid}
-            onValueChange={next => onChange(iconVariant(id, style, corner, next))}
-          />
+            onValueChange={next => next && onChange(iconVariant(id, style, corner, next))}
+          >
+            {gridOptions(grids).map(option => (
+              <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </Column>
       )}
       {canEditSettings && hasStroke && (
-        <>
-          <Column gap="xs">
-            <Text variant="note">Stroke weight</Text>
-            <Select
-              size="sm"
-              aria-label="Icon stroke weight"
-              options={STROKE_OPTIONS}
-              value={String(settings?.strokeWidth ?? 1.5)}
-              onValueChange={next => {
-                const parsed = Number(next)
-                patch({ strokeWidth: parsed === 1.5 ? undefined : parsed })
-              }}
-            />
-          </Column>
-          <Column gap="xs">
-            <Text variant="note">Terminals</Text>
-            <Select
-              size="sm"
-              aria-label="Icon stroke cap"
-              options={CAP_OPTIONS}
-              value={settings?.cap ?? 'pack'}
-              onValueChange={next => patch({ cap: isIconStrokeCap(next) ? next : undefined })}
-            />
-          </Column>
-          <Column gap="xs">
-            <Text variant="note">Corner joins</Text>
-            <Select
-              size="sm"
-              aria-label="Icon stroke join"
-              options={JOIN_OPTIONS}
-              value={settings?.join ?? 'pack'}
-              onValueChange={next => patch({ join: isIconStrokeJoin(next) ? next : undefined })}
-            />
-          </Column>
-        </>
+        <Column gap="xs">
+          <Text variant="note">Stroke weight</Text>
+          <Select
+            size="sm"
+            aria-label="Stroke weight"
+            options={STROKE_OPTIONS}
+            value={String(settings?.strokeWidth ?? 1.5)}
+            onValueChange={next => {
+              const parsed = Number(next)
+              patch({ strokeWidth: parsed === 1.5 ? undefined : parsed })
+            }}
+          />
+        </Column>
       )}
-      {canEditSettings && hasSecondary && (
-        <>
-          <Column gap="xs">
-            <Text variant="note">Secondary tone</Text>
-            <Select
-              size="sm"
-              aria-label="Secondary layer tone"
-              options={SECONDARY_TONE_OPTIONS}
-              value={settings?.secondaryTone ?? 'current'}
-              onValueChange={next => patch({ secondaryTone: isIconSecondaryTone(next) && next !== 'current' ? next : undefined })}
-            />
-          </Column>
-          <Column gap="xs">
-            <Text variant="note">Secondary opacity</Text>
-            <Select
-              size="sm"
-              aria-label="Secondary layer opacity"
-              options={SECONDARY_OPACITY_OPTIONS}
-              value={settings?.secondaryOpacity != null ? String(settings.secondaryOpacity) : 'pack'}
-              onValueChange={next => {
-                const parsed = Number(next)
-                patch({ secondaryOpacity: Number.isFinite(parsed) ? parsed : undefined })
-              }}
-            />
-          </Column>
-        </>
+      {canEditSettings && (hasStroke || hasSecondary) && (
+        <div className="col-span-full w-full basis-full">
+          <Disclosure
+            label="Fine-tune stroke & layers"
+            summary={fineCount > 0 ? `${fineCount} set` : undefined}
+            open={fineOpen || fineCount > 0}
+            onOpenChange={setFineOpen}
+          >
+            <Cluster gap="md" wrap align="end">
+              {hasStroke && (
+                <>
+                  <Column gap="xs">
+                    <Text variant="note">Terminals</Text>
+                    <Select
+                      size="sm"
+                      aria-label="Terminals"
+                      options={CAP_OPTIONS}
+                      value={settings?.cap ?? 'pack'}
+                      onValueChange={next => patch({ cap: isIconStrokeCap(next) ? next : undefined })}
+                    />
+                  </Column>
+                  <Column gap="xs">
+                    <Text variant="note">Corner joins</Text>
+                    <Select
+                      size="sm"
+                      aria-label="Corner joins"
+                      options={JOIN_OPTIONS}
+                      value={settings?.join ?? 'pack'}
+                      onValueChange={next => patch({ join: isIconStrokeJoin(next) ? next : undefined })}
+                    />
+                  </Column>
+                </>
+              )}
+              {hasSecondary && (
+                <>
+                  <Column gap="xs">
+                    <Text variant="note">Secondary tone</Text>
+                    <Select
+                      size="sm"
+                      aria-label="Secondary tone"
+                      options={SECONDARY_TONE_OPTIONS}
+                      value={settings?.secondaryTone ?? 'current'}
+                      onValueChange={next => patch({ secondaryTone: isIconSecondaryTone(next) && next !== 'current' ? next : undefined })}
+                    />
+                  </Column>
+                  <Column gap="xs">
+                    <Text variant="note">Secondary opacity</Text>
+                    <Select
+                      size="sm"
+                      aria-label="Secondary opacity"
+                      options={SECONDARY_OPACITY_OPTIONS}
+                      value={settings?.secondaryOpacity != null ? String(settings.secondaryOpacity) : 'pack'}
+                      onValueChange={next => {
+                        const parsed = Number(next)
+                        patch({ secondaryOpacity: Number.isFinite(parsed) ? parsed : undefined })
+                      }}
+                    />
+                  </Column>
+                </>
+              )}
+            </Cluster>
+          </Disclosure>
+        </div>
       )}
     </>
   )
