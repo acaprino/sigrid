@@ -34,6 +34,17 @@ test('every dedicated layout test app passes desktop audit, zero overflow, and i
       const overflow = await stage.evaluate((el) => el.scrollWidth - el.clientWidth)
       expect(overflow, `${app.id} horizontal overflow`).toBeLessThanOrEqual(1)
 
+      if (app.id === 'canvas') {
+        const railMetrics = await stage.locator('[data-slot="tool-rail"]').evaluate((el) => ({
+          verticalOverflow: el.scrollHeight - el.clientHeight,
+          horizontalOverflow: el.scrollWidth - el.clientWidth,
+        }))
+        expect(railMetrics, 'ToolRail in canvas must have zero phantom scroll overflow').toEqual({
+          verticalOverflow: 0,
+          horizontalOverflow: 0,
+        })
+      }
+
       // Switch scheme inside the app toolbar and re-audit dark mode.
       await stage.getByRole('button', { name: 'Switch to dark scheme' }).click()
       expect(await actionableFindings(page, false), `${app.id} dark`).toEqual([])
@@ -59,8 +70,7 @@ test('every dedicated layout test app passes desktop audit, zero overflow, and i
 
     const selectionBar = stage.locator('[data-slot="selection-toolbar"]')
     await expect(selectionBar).toContainText('1 selected')
-    await selectionBar.getByRole('button', { name: 'Clear selection' }).focus()
-    await page.keyboard.press('Escape')
+    await selectionBar.getByRole('button', { name: 'Assign reviewer' }).press('Escape')
     await expect(selectionBar).toBeHidden()
     await expect(stage.getByRole('checkbox', { name: 'Select REC-101' })).toBeFocused()
   })
