@@ -36,6 +36,9 @@ Confirm the expected files and visible views, including URLs, widths and schemes
 gaps and known issues. Include measured ratios for each seed. Dynamic values need visual review.
 Report R14 as unverified unless you compared shared controls before and after the interaction at
 the same viewport. Follow “Measure a state after an interaction” in `docs/checks.md`.
+Report R15 from `screen-first` in the source and from `place-blank`, `place-late`, `place-shift` and `place-kept`
+in the browser report. Name it unverified when the installed version lacks them, or when `sigrid-look` lists the
+places as not checked (no navigation with a current place on the page).
 
 For motion changes, find the named movement in the installed `docs/motion.md`. Report the modes
 actually observed. Verify the individual switch, off, Rich, Calm, Minimal and system reduced motion

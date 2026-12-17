@@ -61,6 +61,10 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
 1. Keep the existing frame. For explicit regions use `AppShell`, for a named frame use
    `ThemeShell frame`. The frame is the app's own and stays the same under every theme. Keep the same places and reference content across widths. Use `docs/mobile.md` for
    narrow layouts. Give each new route an address and add it to `sigrid-look.config.json`.
+   Hold the screens of the places in `Places` (look it up with `sigrid-catalog Places`; a version without it keeps
+   its switch) and draw the screen before its data (R15, “The screen before its data” in `docs/patterns.md`):
+   import every screen, never `React.lazy`. Draw the head, toolbar and regions on the first frame and put a
+   `Loading` of still `Skeleton` shapes only where a value has not arrived. Keep the old values while they refresh.
 2. Follow `DESIGN.md` and the screen rules in `AGENTS.md` and `docs/screen-rules.md` when present.
    Keep one primary action per region, one page heading and stable controls. Take every space from the
    scale (4, 8, 12, 16, 24, 32px through the `gap` of `Column`, `Cluster` and `Grid`) and keep three levels

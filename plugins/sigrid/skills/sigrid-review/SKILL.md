@@ -45,6 +45,10 @@ measurements after an interaction.
   Step between short and long content, open details and go back. Report a moving target even if the
   controls stay in the same order and each state passes its own audit.
   Compare aligned rows, grouping and sticky headers with `agents/examples/errands.tsx`.
+- Change place and come back (R15). The next screen shows its head, tools and regions in the frame of the press,
+  with still `Skeleton` shapes only where a value is missing. A blank frame, a spinner alone, a screen that builds
+  itself piece by piece or a reload is a finding. On return the draft, the selection and the scroll are as they
+  were left, and nothing loads again.
 - Use “Actions, progress and navigation” in `docs/screen-rules.md`. Before touching the screen,
   identify actionable cards and rows. Compare waiting, partial and finished steps without colour or
   motion. Follow keyboard focus, filter and scroll position across sidebar, rail and drawer. Resize

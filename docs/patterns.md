@@ -116,6 +116,11 @@ something gone wrong. The owner's rule of 2026-12-17: every app of the toolkit c
   skeleton.
 - **Change place inside the app.** A place is an address after the `#` (or a route the app holds), never a new
   document: a reload draws the whole window again.
+- **In a window of its own** (Tauri, the desktop shell) the same holds, and shows more: there is no network between
+  two places, so nothing excuses a blank frame. `AppWindow` of `@acaprino/sigrid/shell` takes `Places` as its
+  children, with the view as `current`. A change of place never sends the WebView to another document. What a screen
+  asks of the native side (an `invoke`, a file, a query) is a value it waits for: its region holds the `Loading`, and
+  the app keeps the answer outside the screen (its store or cache), so that coming back asks nothing again.
 
 `sigrid-check` reports a lazy screen and a component that waits with nothing or a spinner (`screen-first`).
 `sigrid-look` presses the other places of the navigation and measures each change: an empty first frame or a new
