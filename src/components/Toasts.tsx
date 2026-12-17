@@ -804,7 +804,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
         FOCUS_RING,
         inlineFrame && 'absolute inset-x-0 bottom-0 mx-auto w-full',
         inline && !inlineFrame && 'relative mx-auto my-4 w-full',
-        !inline && (stacked ? 'relative w-full' : cn('fixed bottom-[calc(1rem+var(--bottom-bar-room,0px))] left-1/2 w-[calc(100%-2rem)] -translate-x-1/2 md:right-4 md:left-auto md:translate-x-0', TOASTS_LAYER)),
+        !inline && (stacked ? 'relative w-full' : cn('fixed bottom-[calc(1rem+var(--toasts-foot,var(--bottom-bar-room,0px)))] left-1/2 w-[calc(100%-2rem)] -translate-x-1/2 md:right-4 md:left-auto md:translate-x-0', TOASTS_LAYER)),
       )}
     >
       {(toast) => <Notice id={toast.id ?? ''} />}
@@ -820,7 +820,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   const floating = stacked ? (
     // Reverse flow anchors the newest card at the foot and lets a tall stack scroll toward the older cards.
     <div className={cn(
-      'pointer-events-none fixed bottom-[var(--bottom-bar-room,0px)] left-1/2 flex max-h-[calc(100%-var(--bottom-bar-room,0px))] w-full max-w-[26rem] -translate-x-1/2 flex-col-reverse overflow-y-auto md:right-0 md:left-auto md:translate-x-0',
+      'pointer-events-none fixed bottom-[var(--toasts-foot,var(--bottom-bar-room,0px))] left-1/2 flex max-h-[calc(100%-var(--toasts-foot,var(--bottom-bar-room,0px)))] w-full max-w-[26rem] -translate-x-1/2 flex-col-reverse overflow-y-auto md:right-0 md:left-auto md:translate-x-0',
       !collapsed && 'overscroll-contain',
       TOASTS_LAYER,
     )}>

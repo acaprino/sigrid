@@ -14,7 +14,7 @@ import { useMotionAllowed } from "../internal/motion"
 import { useContainerExpand } from "../internal/container-expand"
 import { useInteraction } from "../internal/interaction"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
-import { BACKDROP, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
+import { BACKDROP, coverToastsFoot, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
 import { useMergedRef } from "../lib/refs"
 import { useScrollEdges } from "../internal/scroll-edges"
 import { layerOrder, PresentOverlayPortal } from "../internal/portal"
@@ -316,6 +316,24 @@ function SheetContent({
     return () => setCloseInBar(false)
   }, [])
   React.useLayoutEffect(() => setSide(side), [setSide, side])
+  // While it covers the whole of a narrow window it covers the frame's foot too: the notices stand on the window's
+  // bottom, not on a bar that is out of sight (`--toasts-foot`). From 40rem up it is at the side and the bar shows.
+  React.useLayoutEffect(() => {
+    const view = typeof window === "undefined" ? undefined : window
+    if (!cover || !modal || !open || !showing || !view?.matchMedia) return
+    const narrow = view.matchMedia('(width < 40rem)')
+    let release: (() => void) | undefined
+    const read = () => {
+      release?.()
+      release = narrow.matches ? coverToastsFoot(view.document.documentElement) : undefined
+    }
+    read()
+    narrow.addEventListener('change', read)
+    return () => {
+      narrow.removeEventListener('change', read)
+      release?.()
+    }
+  }, [cover, modal, open, showing])
   React.useLayoutEffect(() => setInitialFocus(initialFocus), [setInitialFocus, initialFocus])
   const motion = useMotionAllowed(animated) ? "drawer" : undefined
   const latest = React.useRef({ onCloseAutoFocus, initialFocus, open })

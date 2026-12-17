@@ -41,6 +41,23 @@ export const TOASTS_LAYER = 'z-(--sigrid-z-notice)'
 export const TOASTS_ROOM_VAR = '--toasts-room'
 
 /**
+ * What the stack of notices stands on, where it is not the frame's own foot: a sheet that covers the whole of a narrow
+ * window (`SheetContent cover`) covers that foot too, so while it is open it writes `0px` here on the document root and
+ * the stack comes down to the bottom of the window. Unset, the stack stands on `--bottom-bar-room`. Without this the
+ * buttons at the sheet's foot rose over a bar nobody could see, and an empty band was left under the notice.
+ */
+export const TOASTS_FOOT_VAR = '--toasts-foot'
+
+let covers = 0
+/** One more sheet covers the frame's foot; the returned function takes it back. Writes the root only when the count leaves or reaches zero. */
+export function coverToastsFoot(root: HTMLElement): () => void {
+  if (covers++ === 0) root.style.setProperty(TOASTS_FOOT_VAR, '0px')
+  return () => {
+    if (--covers === 0) root.style.removeProperty(TOASTS_FOOT_VAR)
+  }
+}
+
+/**
  * Where the stack of notices stops, from the bottom of the window, for what lies over the whole window (a sheet, a
  * centred dialog): `--toasts-room` and, while notices show, the frame's own foot under them (`--bottom-bar-room`, the
  * stack sits above it). The foot counts only with notices: `--toasts-room` times 100 is 0px without them and far more
@@ -50,14 +67,14 @@ export const TOASTS_ROOM_VAR = '--toasts-room'
  * It used to apply only below 860px: above that, the stack centered at the bottom covered the foot of the sheet on the
  * right (the controls an app puts there).
  */
-export const SHEET_TOASTS_ROOM = 'pb-[max(1.5rem,calc(var(--toasts-room,0px)_+_min(var(--bottom-bar-room,0px),var(--toasts-room,0px)*100)_+_0.5rem))]'
+export const SHEET_TOASTS_ROOM = 'pb-[max(1.5rem,calc(var(--toasts-room,0px)_+_min(var(--toasts-foot,var(--bottom-bar-room,0px)),var(--toasts-room,0px)*100)_+_0.5rem))]'
 
 /**
  * A centred dialog (`Dialog`) while notices show: it stands centred in the window less the stack (a margin under it, as
  * tall as the stack and the frame's foot under it, see `SHEET_TOASTS_ROOM`), and its height leaves that room, so the
  * buttons at its foot stay over the notices with 1rem between them. Without notices it is where it always was.
  */
-export const DIALOG_TOASTS_ROOM = 'mb-[calc(var(--toasts-room,0px)_+_min(var(--bottom-bar-room,0px),var(--toasts-room,0px)*100))] max-h-[calc(100%_-_2rem_-_var(--toasts-room,0px)_-_min(var(--bottom-bar-room,0px),var(--toasts-room,0px)*100))]'
+export const DIALOG_TOASTS_ROOM = 'mb-[calc(var(--toasts-room,0px)_+_min(var(--toasts-foot,var(--bottom-bar-room,0px)),var(--toasts-room,0px)*100))] max-h-[calc(100%_-_2rem_-_var(--toasts-room,0px)_-_min(var(--toasts-foot,var(--bottom-bar-room,0px)),var(--toasts-room,0px)*100))]'
 
 /**
  * The bottom padding of a foot that stays in sight at the end of a region of the frame (`Panel`'s): 0.5rem, or the
