@@ -565,7 +565,7 @@ mod tests {
         let config = glass_window_config(WindowConfig::default(), None);
         assert!(config.transparent);
         assert_eq!(config.background_color, Some(Color(0, 0, 0, 0)));
-        assert!(!config.decorations);
+        assert_eq!(config.decorations, cfg!(target_os = "macos"));
         assert_eq!(config.min_width, Some(500.0));
         let effects = config.window_effects.expect("an acrylic effect");
         assert_eq!(effects.effects, vec![WindowEffect::Acrylic]);
@@ -592,7 +592,7 @@ mod tests {
             Some(960.0),
             "a larger minimum is the app's own"
         );
-        assert!(!config.decorations);
+        assert_eq!(config.decorations, cfg!(target_os = "macos"));
         let effects = config.window_effects.unwrap();
         assert_eq!(
             effects.effects,
@@ -687,17 +687,27 @@ mod tests {
         let glassy_mica =
             mica.window_config(WindowConfig::default(), Some(WindowTheme::Dark), true);
         assert!(glassy_mica.transparent);
+        let expected_mica = if cfg!(target_os = "macos") {
+            WindowEffect::Sidebar
+        } else {
+            WindowEffect::Mica
+        };
         assert_eq!(
             glassy_mica.window_effects.expect("mica effect").effects,
-            vec![WindowEffect::Mica]
+            vec![expected_mica]
         );
 
         let glassy_tabbed =
             tabbed.window_config(WindowConfig::default(), Some(WindowTheme::Dark), true);
         assert!(glassy_tabbed.transparent);
+        let expected_tabbed = if cfg!(target_os = "macos") {
+            WindowEffect::Sidebar
+        } else {
+            WindowEffect::Tabbed
+        };
         assert_eq!(
             glassy_tabbed.window_effects.expect("tabbed effect").effects,
-            vec![WindowEffect::Tabbed]
+            vec![expected_tabbed]
         );
     }
 }

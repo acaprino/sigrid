@@ -1,6 +1,19 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  resolve: {
+    alias: [
+      ...['primitives', 'components', 'layout', 'assemblies', 'reorder', 'widget-grid', 'chart', 'motion', 'generative/core', 'generative'].map((entry) => ({
+        find: `@acaprino/sigrid/${entry}`,
+        replacement: fileURLToPath(new URL(`./src/${entry}.ts`, import.meta.url)),
+      })),
+      { find: /^@acaprino\/sigrid\/(icons-[\w-]+)$/, replacement: fileURLToPath(new URL('./src/$1.ts', import.meta.url)) },
+      { find: '@acaprino/sigrid/tauri', replacement: fileURLToPath(new URL('./tauri/index.ts', import.meta.url)) },
+      { find: '@acaprino/sigrid/shell', replacement: fileURLToPath(new URL('./shell/index.ts', import.meta.url)) },
+      { find: /^@acaprino\/sigrid$/, replacement: fileURLToPath(new URL('./src/index.ts', import.meta.url)) },
+    ],
+  },
   test: {
     include: ['test/**/*.test.ts', 'test/**/*.test.tsx'],
     environment: 'jsdom',
