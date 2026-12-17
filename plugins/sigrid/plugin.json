@@ -3,7 +3,7 @@
   "name": "sigrid",
   "displayName": "Sigrid UI",
   "version": "0.0.52",
-  "description": "Five skills to scaffold, build, theme, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue.",
+  "description": "Six skills to scaffold, build, theme, make native in Tauri, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Start a new app with Sigrid UI",

@@ -1,0 +1,55 @@
+---
+name: sigrid-native
+description: Make a React app using @acaprino/sigrid look and behave like a native app inside Tauri 2 on Windows, macOS, Linux, Android and iOS. Wire the window, system bars, safe areas, menus, share sheet and the toolkit's native plugin.
+---
+
+# Make a Sigrid app native in Tauri
+
+Read the project's instructions and the installed `@acaprino/sigrid/AGENTS.md`, then “An app in a window of its own”
+in `docs/patterns.md` and `docs/mobile.md` under the same package root. The work spans the page (`src/`) and the
+native side (`src-tauri/`) of one app. A native feel comes from behaviour. The look stays the app's theme on every
+system: use `sigrid-theme` for it and `sigrid` for screens, and write no CSS, class or per-system component.
+
+## Look up the installed API
+
+```bash
+npm exec --no -- sigrid-catalog TauriNative useWindowState useWindowControls withStandardMenus
+npm exec --no -- sigrid-catalog createNativeShare useSystemAccent SIGRID_PLUGIN TAURI_PERMISSIONS
+npm exec --no -- sigrid-catalog useCloseGuard useNativeFileDrop useDeepLinks createNativeNotifications createNativeUpdater
+```
+
+A name the installed catalogue lacks is not in that version. Say so and use what the version has.
+
+## Wire the host
+
+1. Mount one `<TauriNative />` at the app root, inside its providers. It marks the root, and the toolkit's parts
+   answer the marks themselves: the arrow cursor on controls, pictures and links that are not dragged out, no page
+   zoom, no fill left lit after a tap, a quiet title bar in an inactive window. It loads nothing in a browser.
+2. For a desktop window use `AppShell desktop`, `useDesktopGuard()` and a `TitleBar` with `DRAG_REGION`. On Windows
+   and Linux set `"decorations": false` and render `WindowControls` from `useWindowControls`. On macOS keep the
+   system's buttons (`"titleBarStyle": "Overlay"`, `"hiddenTitle": true`), render no `WindowControls` and pass
+   `windowState={{ systemButtons: 'overlay' }}`, which keeps their room free at the start of the bar.
+3. Pass `nativeMenu` to mirror the app's commands into the system's menu bar. On macOS the App, Edit and Window
+   menus are added for it, so the system's own shortcuts work. Keep the app's commands in `CommandsProvider`.
+4. Add the toolkit's native plugin instead of writing native code. Take `tauri-plugin-sigrid` by git at the tag of
+   the installed toolkit, register `tauri_plugin_sigrid::init()`, grant `sigrid:default`, and pass `plugin` to
+   `TauriNative`. It owns the system bars, the safe areas and the keyboard on Android, and the first frame. With
+   `ready`, create the desktop window with `"visible": false`. Keep `viewport-fit=cover` in the viewport meta. An app
+   that already has an insets owner in its activity sets `"insets": "off"` under `plugins.sigrid` or removes its own.
+5. Share with `createNativeShare({ command: SIGRID_PLUGIN.share })`. Read the system's colour with
+   `useSystemAccent({ command: SIGRID_PLUGIN.accent })` only where the app offers to follow it.
+6. Grant only what the app calls. Copy the groups it uses from `TAURI_PERMISSIONS` into the window's capability,
+   and register the Tauri plugin each group names.
+7. Add a close guard, file drop, deep links, notifications or the updater only when the task asks for them. Send
+   failures to one `onError` and show them through the app's `Toasts`.
+
+Editing `src-tauri` and installing the dependencies the task names is in scope. Ask before signing, publishing or
+changing a bundle identifier, and before replacing native code the app already has.
+
+## Verify
+
+Build the page and run the installed `docs/checks.md` commands, or `sigrid-audit` for a combined report. Open the
+app in a browser as well: every native part must do nothing there. On each system the app ships to, check the
+window bar active and inactive, maximized and full screen, the system's menu and shortcuts, the bars and the
+keyboard on a phone, Android Back, and the share sheet. Report what ran, and name every system and device state
+that was not run as unverified.

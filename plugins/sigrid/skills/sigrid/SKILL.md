@@ -12,7 +12,7 @@ Locate the installed package with `node -p "require.resolve('@acaprino/sigrid/pa
 Read `AGENTS.md` beside that file. Paths below refer to that package. If dependencies are missing,
 use the project's install procedure. Rely on the installed APIs when the plugin describes a newer release.
 
-Use `sigrid-new-app` for an empty project, `sigrid-theme` for appearance, `sigrid-review` for a usability
+Use `sigrid-new-app` for an empty project, `sigrid-theme` for appearance, `sigrid-native` for Tauri, `sigrid-review` for a usability
 review and `sigrid-audit` for a measured report. For an Imago app, consult the installed Imago
 `docs/design-file.md` and `docs/using-imago.md` before changing the shell.
 

@@ -607,8 +607,10 @@
     pointer-events: none;
     background-color: var(--color-primary);
   }
-  &[data-variant="default"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
-    background-color: var(--color-accent-hover);
+  @media (hover: hover) {
+    &[data-variant="default"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+      background-color: var(--color-accent-hover);
+    }
   }
   &[data-variant="default"]:active:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
     background-color: var(--color-accent-active);
@@ -616,15 +618,19 @@
   &[data-variant="destructive"] > [data-slot="button-morph-surface"] {
     background-color: var(--color-destructive);
   }
-  &[data-variant="destructive"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
-    background-color: var(--color-destructive-hover);
+  @media (hover: hover) {
+    &[data-variant="destructive"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+      background-color: var(--color-destructive-hover);
+    }
   }
   &[data-variant="outline"] > [data-slot="button-morph-surface"] {
     background-color: var(--color-raised);
     border: 1px solid var(--color-line);
   }
-  &[data-variant="outline"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
-    background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
+  @media (hover: hover) {
+    &[data-variant="outline"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+      background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
+    }
   }
   &[data-variant="secondary"] > [data-slot="button-morph-surface"] {
     background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
@@ -633,8 +639,10 @@
   &[data-variant="ghost"] > [data-slot="button-morph-surface"] {
     background-color: transparent;
   }
-  &[data-variant="ghost"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
-    background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  @media (hover: hover) {
+    &[data-variant="ghost"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+      background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    }
   }
   &[data-morph-state="busy"] > [data-slot="button-morph-surface"],
   &[data-morph-state="done"]:not([data-morph-has-text]) > [data-slot="button-morph-surface"] {
@@ -763,13 +771,16 @@
           0 6px 20px -4px color-mix(in srgb, black 48%, transparent)
         );
     }
-    [data-slot="button"][data-glass]:hover:not(:disabled, [data-disabled]) {
-      background-color: color-mix(in srgb, var(--color-raised) 68%, transparent);
-      box-shadow:
-        inset 0 1px 1px color-mix(in srgb, white 84%, transparent),
-        inset 0 -1px 0.5px color-mix(in srgb, var(--color-ink) 12%, transparent),
-        inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 18%, transparent),
-        0 6px 20px -4px color-mix(in srgb, var(--color-drop) 34%, transparent);
+    /* Only where a pointer hovers: after a tap the lighter glass would stay on the button. */
+    @media (hover: hover) {
+      [data-slot="button"][data-glass]:hover:not(:disabled, [data-disabled]) {
+        background-color: color-mix(in srgb, var(--color-raised) 68%, transparent);
+        box-shadow:
+          inset 0 1px 1px color-mix(in srgb, white 84%, transparent),
+          inset 0 -1px 0.5px color-mix(in srgb, var(--color-ink) 12%, transparent),
+          inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 18%, transparent),
+          0 6px 20px -4px color-mix(in srgb, var(--color-drop) 34%, transparent);
+      }
     }
     [data-slot="button"][data-glass]:active:not(:disabled, [data-disabled]) {
       background-color: color-mix(in srgb, var(--color-raised) 74%, transparent);
@@ -781,8 +792,10 @@
       -webkit-backdrop-filter: blur(20px) saturate(1.85) brightness(1.04);
       backdrop-filter: blur(20px) saturate(1.85) brightness(1.04);
     }
-    [data-slot="button"][data-glass="dark"]:hover:not(:disabled, [data-disabled]) {
-      background-color: color-mix(in srgb, var(--color-picture-ink-dark) 70%, transparent);
+    @media (hover: hover) {
+      [data-slot="button"][data-glass="dark"]:hover:not(:disabled, [data-disabled]) {
+        background-color: color-mix(in srgb, var(--color-picture-ink-dark) 70%, transparent);
+      }
     }
     [data-slot="button"][data-glass="dark"]:active:not(:disabled, [data-disabled]) {
       background-color: color-mix(in srgb, var(--color-picture-ink-dark) 76%, transparent);
@@ -793,8 +806,10 @@
       -webkit-backdrop-filter: blur(20px) saturate(1.85) brightness(1.06);
       backdrop-filter: blur(20px) saturate(1.85) brightness(1.06);
     }
-    [data-slot="button"][data-glass="light"]:hover:not(:disabled, [data-disabled]) {
-      background-color: color-mix(in srgb, var(--color-picture-ink-light) 68%, transparent);
+    @media (hover: hover) {
+      [data-slot="button"][data-glass="light"]:hover:not(:disabled, [data-disabled]) {
+        background-color: color-mix(in srgb, var(--color-picture-ink-light) 68%, transparent);
+      }
     }
     [data-slot="button"][data-glass="light"]:active:not(:disabled, [data-disabled]) {
       background-color: color-mix(in srgb, var(--color-picture-ink-light) 76%, transparent);

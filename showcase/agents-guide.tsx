@@ -104,6 +104,7 @@ const SKILLS: readonly (readonly [string, React.ReactNode])[] = [
   ['sigrid-new-app', 'Start a project or mockup in a new or empty folder.'],
   ['sigrid', 'Build or change screens using the installed catalogue and examples.'],
   ['sigrid-theme', 'Choose colours, density, typography, icons, motion, sound and language.'],
+  ['sigrid-native', 'Wrap the app in Tauri: the window, the system bars, the menus and the share sheet of each system.'],
   ['sigrid-review', 'Review a task at phone and desktop widths and rank usability findings.'],
   ['sigrid-audit', 'Report source, colour, layout, flow and browser results, including skipped checks.'],
 ]
@@ -151,7 +152,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
   return (
     <Page
       title="For agents"
-      lead={<>Start with the instructions in your installed Sigrid package. The optional plugin adds five skills to your coding agent.</>}
+      lead={<>Start with the instructions in your installed Sigrid package. The optional plugin adds six skills to your coding agent.</>}
     >
       <Tabs<AgentsTab> value={tab} onValueChange={setTab} className="gap-6">
         <TabsList
@@ -263,7 +264,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
         <TabsContent value="reference" className="space-y-4">
           {tab === 'reference' ? (
             <>
-              <Section id="agents-others" icon="terminal" title="Plugin skills and package files" note="The plugin provides the five skills. The app’s installed Sigrid package contains the files listed below them.">
+              <Section id="agents-others" icon="terminal" title="Plugin skills and package files" note="The plugin provides the six skills. The app’s installed Sigrid package contains the files listed below them.">
                 <Column gap="lg">
                   <Terms items={SKILLS} />
                   <Terms items={READS} />

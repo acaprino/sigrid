@@ -36368,6 +36368,11 @@
          "name": "createMenu",
          "type": "((items: readonly TauriMenuItem[]) => Promise<TauriMenuHandle>)",
          "doc": "Creates a native OS menu bar or context popup (`@tauri-apps/api/menu`)."
+        },
+        {
+         "name": "channel",
+         "type": "(<T>(onMessage: (message: T) => void) => unknown | Promise<unknown>)",
+         "doc": "A channel the native side writes to while a command runs (`Channel` of `@tauri-apps/api/core`), passed as an argument of `invoke`."
         }
        ]
       },
@@ -36380,6 +36385,35 @@
          "type": "boolean",
          "required": true,
          "doc": "Whether the webview history itself has a page to go back to."
+        }
+       ]
+      },
+      {
+       "name": "TauriCloseRequest",
+       "doc": "A request to close the window, which a handler can refuse.",
+       "fields": [
+        {
+         "name": "preventDefault",
+         "type": "() => void",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "TauriDragDropPayload",
+       "doc": "What the system tells while files are dragged over the window, in physical pixels from its top left corner.",
+       "fields": [
+        {
+         "name": "type",
+         "type": "\"enter\""
+        },
+        {
+         "name": "paths",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "position",
+         "type": "{ readonly x: number; readonly y: number; }"
         }
        ]
       },
@@ -36453,6 +36487,11 @@
          "doc": "Native menu separator line."
         },
         {
+         "name": "predefined",
+         "type": "TauriPredefinedMenuItem",
+         "doc": "An item the system itself carries out and names (`'Copy'`, `'Quit'`, `'Minimize'`…), with its own key."
+        },
+        {
          "name": "items",
          "type": "readonly TauriMenuItem[]",
          "doc": "Child items of the submenu."
@@ -36494,6 +36533,27 @@
        ]
       },
       {
+       "name": "TauriRgbaImage",
+       "doc": "A picture as raw pixels: four bytes for each one, red, green, blue and alpha, row after row.",
+       "fields": [
+        {
+         "name": "rgba",
+         "type": "Uint8Array<ArrayBufferLike>",
+         "required": true
+        },
+        {
+         "name": "width",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "height",
+         "type": "number",
+         "required": true
+        }
+       ]
+      },
+      {
        "name": "TauriWebview",
        "doc": "The webview as the entry calls it: what `getCurrentWebview()` gives, or a fake one.",
        "fields": [
@@ -36502,6 +36562,11 @@
          "type": "(scale: number) => Promise<unknown>",
          "required": true,
          "doc": "1 is 100%."
+        },
+        {
+         "name": "onDragDropEvent",
+         "type": "((handler: (event: { payload: TauriDragDropPayload; }) => void) => Promise<Unlisten>)",
+         "doc": "Calls `handler` while files from the system are dragged over the webview and when they are dropped on it."
         }
        ]
       },
@@ -36564,6 +36629,36 @@
          "name": "requestUserAttention",
          "type": "((type: TauriUserAttention | null) => Promise<unknown>)",
          "doc": "Flashes the taskbar button or bounces the dock icon until the window is focused."
+        },
+        {
+         "name": "isFullscreen",
+         "type": "(() => Promise<boolean>)",
+         "doc": "Whether the window fills the screen with no frame of its own."
+        },
+        {
+         "name": "isFocused",
+         "type": "(() => Promise<boolean>)",
+         "doc": "Whether the window is the one the keys go to."
+        },
+        {
+         "name": "onFocusChanged",
+         "type": "((handler: (focused: boolean) => void) => Promise<Unlisten>)",
+         "doc": "Calls `handler` each time the window gains (`true`) or loses (`false`) the focus."
+        },
+        {
+         "name": "onCloseRequested",
+         "type": "((handler: (event: TauriCloseRequest) => void | Promise<void>) => Promise<Unlisten>)",
+         "doc": "Calls `handler` when the person asks to close the window; `preventDefault()` keeps it open."
+        },
+        {
+         "name": "destroy",
+         "type": "(() => Promise<unknown>)",
+         "doc": "Closes the window without asking again."
+        },
+        {
+         "name": "setOverlayIcon",
+         "type": "((icon?: TauriRgbaImage) => Promise<unknown>)",
+         "doc": "Draws a small picture over the taskbar button (Windows), or clears it with `undefined`. `rgba` is `width × height × 4` bytes."
         }
        ]
       }
@@ -36572,6 +36667,7 @@
       "tauriApi",
       "TauriCall",
       "TauriErrorHandler",
+      "TauriPredefinedMenuItem",
       "TauriProgressBarStatus",
       "TauriUserAttention",
       "Unlisten"
@@ -36640,8 +36736,13 @@
     },
     {
      "file": "tauri/chrome.ts",
-     "about": "Desktop taskbar and dock chrome indicators: synchronizes a running task's progress with the OS taskbar/dock button\n(`useTaskbarProgress`, optionally flashing the window when the task finishes unfocused) and keeps an actionable\nqueue count on the app icon badge (`useAppBadge`). Both deduplicate identical writes, clear on unmount when active,\nand do nothing in a browser or on mobile hosts without a custom command.",
+     "about": "Desktop taskbar and dock chrome indicators: synchronizes a running task's progress with the OS taskbar/dock button\n(`useTaskbarProgress`, optionally flashing the window when the task finishes unfocused) and keeps an actionable\nqueue count on the app icon badge (`useAppBadge`). Both deduplicate identical writes, clear on unmount when active,\nand do nothing in a browser or on mobile hosts without a custom command. Windows has no number on a taskbar button:\nthere the count is a small picture laid over it (`setOverlayIcon`), which the page draws in the theme's own colours.",
      "functions": [
+      {
+       "name": "drawBadgeOverlay",
+       "call": "(count: number, colors?: { fill?: string | undefined; ink?: string | undefined; }) => TauriRgbaImage | undefined",
+       "doc": "Draws the count as Windows shows one over a taskbar button: a disc with the number, `99+` past two digits, in the page's primary colour and its foreground (`--color-primary`, `--color-primary-foreground`). Gives nothing where the page cannot draw (no canvas)."
+      },
       {
        "name": "useAppBadge",
        "call": "(count: number | null | undefined, options?: AppBadgeOptions) => void",
@@ -36666,6 +36767,16 @@
          "name": "command",
          "type": "string",
          "doc": "Optional custom native command instead of `window.setBadgeCount` / `setBadgeLabel`. Receives `{ count, label }`."
+        },
+        {
+         "name": "overlay",
+         "type": "false | ((count: number) => TauriRgbaImage | undefined)",
+         "doc": "The picture laid over the taskbar button on Windows for a count. Default: a disc in the theme's primary colour with the number (`drawBadgeOverlay`). `false` leaves Windows without a badge."
+        },
+        {
+         "name": "platform",
+         "type": "HostPlatform",
+         "doc": "Override the platform the badge is drawn for. Default: `readPlatform()`."
         },
         {
          "name": "onError",
@@ -37094,6 +37205,11 @@
        "name": "useNativeMenu",
        "call": "(options?: NativeMenuOptions) => void",
        "doc": "Synchronizes Sigrid's registered `CommandsProvider` commands (or an explicit list) into a native desktop menu bar via `@tauri-apps/api/menu`. Rebuilds only when labels, groups, shortcuts, `when` or `checked` states change, and closes replaced handles to avoid native menu leaks. Inert in browsers and on mobile."
+      },
+      {
+       "name": "withStandardMenus",
+       "call": "(submenus: readonly TauriMenuItem[], options?: StandardMenuOptions) => TauriMenuItem[]",
+       "doc": "The menus a macOS program is expected to have, around the app's own: its application menu (About, Services, Hide, Quit), then the app's File menu if it has one, Edit (Undo, Redo, Cut, Copy, Paste, Select All), the app's other menus and Window (Minimize, Zoom, Close). Without them a menu set from the page takes away Cmd+C, Cmd+V, Cmd+Q and Cmd+H, which the system routes through the menu bar. An Undo or a Redo the app's own commands already answer with the same keys is left to them."
       }
      ],
      "types": [
@@ -37180,6 +37296,37 @@
          "doc": "What to call instead of Tauri's API (a fake `createMenu` in a test)."
         }
        ]
+      },
+      {
+       "name": "StandardMenuOptions",
+       "doc": "The menus every macOS program has, and the words for them.",
+       "fields": [
+        {
+         "name": "appName",
+         "type": "string",
+         "doc": "The app's name, as the heading of its own menu. macOS shows the program's name there whatever is given."
+        },
+        {
+         "name": "file",
+         "type": "string",
+         "doc": "Heading of the app's own file menu, which stays before Edit as macOS orders them. Default `'File'`."
+        },
+        {
+         "name": "edit",
+         "type": "string",
+         "doc": "Heading of the editing menu. Default `'Edit'`."
+        },
+        {
+         "name": "window",
+         "type": "string",
+         "doc": "Heading of the window menu. Default `'Window'`."
+        },
+        {
+         "name": "labels",
+         "type": "Partial<Record<TauriPredefinedMenuItem, string>>",
+         "doc": "Labels for the system's own items instead of its defaults (a translation), by item."
+        }
+       ]
       }
      ],
      "also": [
@@ -37236,7 +37383,7 @@
     },
     {
      "file": "tauri/native.ts",
-     "about": "One-line native-first Tauri root integration: stamps native host markers (`data-native-host`, `data-tauri`,\n`data-platform`) so overscroll locks automatically, intercepts Android Back to dismiss open Sigrid overlays before\nhistory or double-press root exit, forwards Sigrid's interaction events to mobile haptics without manual\n`useInteractionEvents` wiring, and syncs mobile system bars (`set_system_bars`) with the active scheme and ground\ncolour. Inert in a browser: loads nothing of `@tauri-apps/api`.",
+     "about": "One-line native-first Tauri root integration: stamps native host markers (`data-native-host`, `data-tauri`,\n`data-platform`) so overscroll locks automatically, intercepts Android Back to dismiss open Sigrid overlays before\nhistory or double-press root exit, forwards Sigrid's interaction events to mobile haptics without manual\n`useInteractionEvents` wiring, syncs mobile system bars (`set_system_bars`) with the active scheme and ground\ncolour, and marks a desktop window's focus, maximized and full-screen state on the root (`useWindowState`). Inert in\na browser: loads nothing of `@tauri-apps/api`.",
      "components": [
       {
        "name": "TauriNative",
@@ -37311,6 +37458,16 @@
          "name": "nativeMenu",
          "type": "boolean | Omit<NativeMenuOptions, \"onError\" | \"enabled\" | \"api\">",
          "doc": "Mirror mounted `CommandsProvider` commands into the native OS desktop menu bar (`useNativeMenu`). Default `false`."
+        },
+        {
+         "name": "windowState",
+         "type": "boolean | Pick<WindowStateOptions, \"systemButtons\" | \"platform\">",
+         "doc": "Mark the window's focus, maximized and full-screen state on the root (`useWindowState`), so the bar goes quiet in an inactive window and a window that fills the screen has square corners. Default `true` in a desktop window. `{ systemButtons: 'overlay' }` also keeps the room of macOS's own buttons free at the start of the bar."
+        },
+        {
+         "name": "plugin",
+         "type": "boolean",
+         "doc": "The app carries the toolkit's own native plugin (`tauri-plugin-sigrid`): the system bars and the first-frame signal go to its commands (`SIGRID_PLUGIN`) instead of commands the app would write itself. Default `false`."
         },
         {
          "name": "scheme",
@@ -37417,6 +37574,16 @@
          "doc": "Mirror mounted `CommandsProvider` commands into the native OS desktop menu bar (`useNativeMenu`). Default `false`."
         },
         {
+         "name": "windowState",
+         "type": "boolean | Pick<WindowStateOptions, \"systemButtons\" | \"platform\">",
+         "doc": "Mark the window's focus, maximized and full-screen state on the root (`useWindowState`), so the bar goes quiet in an inactive window and a window that fills the screen has square corners. Default `true` in a desktop window. `{ systemButtons: 'overlay' }` also keeps the room of macOS's own buttons free at the start of the bar."
+        },
+        {
+         "name": "plugin",
+         "type": "boolean",
+         "doc": "The app carries the toolkit's own native plugin (`tauri-plugin-sigrid`): the system bars and the first-frame signal go to its commands (`SIGRID_PLUGIN`) instead of commands the app would write itself. Default `false`."
+        },
+        {
          "name": "scheme",
          "type": "\"light\" | \"dark\"",
          "doc": "Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`."
@@ -37448,6 +37615,47 @@
      "about": "The permissions of Tauri 2 the entry's calls need, for the app's capability file (`src-tauri/capabilities/*.json`).\nThe plain skeleton of an app grants `core:default`: it holds what only reads (whether the window is maximized, the\ndouble press that maximizes from the bar) and listening to events, but not the calls that change the window. The\nidentifiers are those of Tauri's core permissions (https://v2.tauri.app/reference/acl/core-permissions/); a\npermission already in `core:default` is listed too, for a capability that does not grant it.\nA command of the app's own (Snap Layouts, a window theme through a command) needs no core permission: Tauri allows\nthe app's commands to all its windows, unless the app narrows them with `AppManifest::commands` in its `build.rs`.",
      "also": [
       "TAURI_PERMISSIONS"
+     ]
+    },
+    {
+     "file": "tauri/plugin.ts",
+     "about": "The names of the toolkit's own native plugin (`tauri-plugin-sigrid`, the crate in `crates/tauri-plugin-sigrid` of\nthe toolkit's repository), for the parts of this entry that take a command. With the plugin in the app\n(`.plugin(tauri_plugin_sigrid::init())` and the permission `sigrid:default`) the app writes no native code for them:\n- `systemBars`: the status and navigation bars of a phone take the scheme and the ground of the page;\n- `ready`: the first frame is painted, so a hidden desktop window is shown and a phone's held first frame is let go;\n- `accent`: the system's accent colour as `#rrggbb` (Android 12's wallpaper colours; `null` where it is not known);\n- `share`: the system's share sheet with text, a link and files, answering once it is handed over;\n- `insets`: the room the system's bars, a notch and the keyboard take. On Android the plugin owns them: the page\n  is drawn edge to edge, the keyboard resizes it, and `--safe-top`, `--safe-right`, `--safe-bottom` and\n  `--safe-left` are written on the page by the plugin itself (the toolkit's stylesheet reads them before\n  `env(safe-area-inset-*)`, which an Android webview does not always fill). The page has nothing to call.\n`<TauriNative plugin />` uses the first two. Plain strings: nothing of Tauri is loaded by reading them.",
+     "types": [
+      {
+       "name": "NativeInsets",
+       "doc": "The room the system keeps at each side of the page, in CSS pixels, as `SIGRID_PLUGIN.insets` answers.",
+       "fields": [
+        {
+         "name": "top",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "right",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "bottom",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "left",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "keyboard",
+         "type": "number",
+         "required": true,
+         "doc": "The height of the on-screen keyboard, 0 while it is closed."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "SIGRID_PLUGIN"
      ]
     },
     {
@@ -37503,17 +37711,17 @@
     },
     {
      "file": "tauri/share.ts",
-     "about": "Native OS share sheet and clipboard adapters: call Tauri's mobile sharesheet (`tauri-plugin-sharesheet`) and\nclipboard (`tauri-plugin-clipboard-manager`) plugins through `invoke` with zero static plugin imports, and fall back\ncleanly to `navigator.share` / `navigator.clipboard` in a browser. Never throw: failures report to `onError`.",
+     "about": "Native OS share sheet and clipboard adapters, with zero static plugin imports. Never throw: a failure goes to\n`onError`, and the page's own way (`navigator.share`, `navigator.clipboard`) is tried after it.\n- Sharing takes one of two native routes. `command` names one command that takes the whole payload and answers when\n  the sheet has been handed over (`SIGRID_PLUGIN.share`, the toolkit's own plugin: text, a link and files, on\n  Android and iOS). Without it, text and a link go to `tauri-plugin-sharesheet` (`share_text`). That plugin has no\n  command for a file, and on a phone it never answers its call: so its call counts as handed over once it has not\n  been refused within `handoffMs`, and a file needs `command` or a `fileCommand` of the app's own.\n- On a computer there is no share sheet plugin: the webview's own `navigator.share` is used where it exists.\n- The clipboard goes through `tauri-plugin-clipboard-manager`, which needs no press of the person to read or write.",
      "functions": [
       {
        "name": "createNativeClipboard",
        "call": "(options?: NativeClipboardOptions) => NativeClipboard",
-       "doc": "Creates a native OS clipboard adapter (`tauri-plugin-clipboard-manager`) with automatic browser fallback."
+       "doc": "Creates a native OS clipboard adapter (`tauri-plugin-clipboard-manager`) with automatic `navigator.clipboard` fallback."
       },
       {
        "name": "createNativeShare",
        "call": "(options?: NativeShareOptions) => NativeShare",
-       "doc": "Creates a native OS share sheet adapter with automatic browser `navigator.share` fallback."
+       "doc": "Creates a native OS share sheet adapter with automatic `navigator.share` fallback."
       }
      ],
      "types": [
@@ -37524,13 +37732,13 @@
          "name": "writeText",
          "type": "(text: string) => Promise<boolean>",
          "required": true,
-         "doc": "Copies plain text via Tauri's clipboard plugin (or `navigator.clipboard` in browsers)."
+         "doc": "Copies plain text via Tauri's clipboard plugin (or `navigator.clipboard`)."
         },
         {
          "name": "readText",
          "type": "() => Promise<string | null>",
          "required": true,
-         "doc": "Reads plain text via Tauri's clipboard plugin (or `navigator.clipboard` in browsers). Returns `null` when unavailable or failed."
+         "doc": "Reads plain text via Tauri's clipboard plugin (or `navigator.clipboard`). Returns `null` when unavailable or failed."
         }
        ]
       },
@@ -37540,7 +37748,7 @@
         {
          "name": "fallback",
          "type": "boolean",
-         "doc": "Fall back to `navigator.clipboard` in browsers. Default `true`."
+         "doc": "Fall back to `navigator.clipboard` in a browser and after a native failure. Default `true`."
         },
         {
          "name": "onError",
@@ -37569,19 +37777,29 @@
        "name": "NativeShareOptions",
        "fields": [
         {
+         "name": "command",
+         "type": "string",
+         "doc": "One native command for everything: it receives `{ text, title, url, files, mimeType }` and answers when the sheet has been handed over. `SIGRID_PLUGIN.share` is the toolkit's own. Given, the two commands below are not used."
+        },
+        {
          "name": "textCommand",
          "type": "string",
-         "doc": "Native command for sharing text/URL. Default `'plugin:sharesheet|share_text'`."
+         "doc": "Native command for sharing text and a link. Default `'plugin:sharesheet|share_text'`."
         },
         {
          "name": "fileCommand",
          "type": "string",
-         "doc": "Native command for sharing a local file path. Default `'plugin:sharesheet|share_file'`."
+         "doc": "Native command of the app's own for sharing a local file path: it receives `{ file, title, mimeType }`. No default."
+        },
+        {
+         "name": "handoffMs",
+         "type": "number",
+         "doc": "How long `textCommand` has to refuse before the sheet counts as handed over. Default `400` ms."
         },
         {
          "name": "fallback",
          "type": "boolean",
-         "doc": "Fall back to `navigator.share` in browsers. Default `true`."
+         "doc": "Fall back to `navigator.share` in a browser, on a computer, and after a native failure. Default `true`."
         },
         {
          "name": "onError",
@@ -37620,9 +37838,14 @@
          "doc": "Optional local file path (native Tauri mobile only)."
         },
         {
+         "name": "files",
+         "type": "readonly string[]",
+         "doc": "Local file paths to share together (native Tauri mobile only, with `command`)."
+        },
+        {
          "name": "mimeType",
          "type": "string",
-         "doc": "Optional MIME type for `file` (e.g. `'application/pdf'`, `'image/png'`)."
+         "doc": "Optional MIME type for the files (e.g. `'application/pdf'`, `'image/png'`)."
         }
        ]
       }
@@ -37773,6 +37996,365 @@
      ]
     },
     {
+     "file": "tauri/system.ts",
+     "about": "The system's own services, each through its official Tauri plugin and `invoke`, with no static plugin import: an\napp that does not use one neither loads nor installs it. Every adapter never throws (a failure goes to `onError`,\nand the answer says it failed), takes an `api` to call instead of Tauri's, and outside Tauri does what a page can:\n- `createNativeNotifications` (`tauri-plugin-notification`): a notice of the system, for what happens while the\n  window is not looked at. In a browser it uses the page's own `Notification`. What the person does in the window\n  stays a Sigrid notice (`Toasts`).\n- `createNativeOpener` (`tauri-plugin-opener`): a link in the person's browser, a file in its program, a file shown\n  in its folder. In a browser a link opens in a new tab.\n- `createNativeBiometric` (`tauri-plugin-biometric`): the fingerprint or face prompt of a phone, before something\n  only its owner may see or do.\n- `createNativeAutostart` (`tauri-plugin-autostart`): the program starts when the person signs in to the computer.\n- `createNativeUpdater` (`tauri-plugin-updater`, with `tauri-plugin-process` to start again): looks for a new\n  release, downloads it telling how far it is, and restarts into it.",
+     "functions": [
+      {
+       "name": "createNativeAutostart",
+       "call": "(options?: NativeAutostartOptions) => NativeAutostart",
+       "doc": "Creates the start-at-sign-in adapter (`tauri-plugin-autostart`, on a computer)."
+      },
+      {
+       "name": "createNativeBiometric",
+       "call": "(options?: NativeBiometricOptions) => NativeBiometric",
+       "doc": "Creates the fingerprint and face prompt adapter (`tauri-plugin-biometric`, Android and iOS)."
+      },
+      {
+       "name": "createNativeNotifications",
+       "call": "(options?: NativeNotificationsOptions) => NativeNotifications",
+       "doc": "Creates the system's notices adapter (`tauri-plugin-notification`, or the page's `Notification` in a browser)."
+      },
+      {
+       "name": "createNativeOpener",
+       "call": "(options?: NativeOpenerOptions) => NativeOpener",
+       "doc": "Creates the adapter that hands links and files to the system (`tauri-plugin-opener`)."
+      },
+      {
+       "name": "createNativeUpdater",
+       "call": "(options?: NativeUpdaterOptions) => NativeUpdater",
+       "doc": "Creates the in-app update adapter (`tauri-plugin-updater` and `tauri-plugin-process`, on a computer)."
+      }
+     ],
+     "types": [
+      {
+       "name": "NativeAutostart",
+       "fields": [
+        {
+         "name": "isEnabled",
+         "type": "() => Promise<boolean>",
+         "required": true,
+         "doc": "Whether the program starts when the person signs in. `false` outside Tauri or when the call fails."
+        },
+        {
+         "name": "set",
+         "type": "(enabled: boolean) => Promise<boolean>",
+         "required": true,
+         "doc": "Turns starting at sign-in on or off. Resolves whether the change was made."
+        }
+       ]
+      },
+      {
+       "name": "NativeAutostartOptions",
+       "fields": [
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes. Without it a failure is dropped, never thrown."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `invoke` in a test)."
+        }
+       ]
+      },
+      {
+       "name": "NativeBiometric",
+       "fields": [
+        {
+         "name": "status",
+         "type": "() => Promise<NativeBiometricStatus>",
+         "required": true,
+         "doc": "What the device can check. Outside Tauri, or when the call fails: not available."
+        },
+        {
+         "name": "authenticate",
+         "type": "(reason: string, prompt?: NativeBiometricPrompt) => Promise<boolean>",
+         "required": true,
+         "doc": "Asks for the fingerprint or the face, saying why. Resolves `true` only when the person was recognised."
+        }
+       ]
+      },
+      {
+       "name": "NativeBiometricOptions",
+       "fields": [
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes. Without it a failure is dropped, never thrown."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `invoke` in a test)."
+        }
+       ]
+      },
+      {
+       "name": "NativeBiometricPrompt",
+       "fields": [
+        {
+         "name": "allowDeviceCredential",
+         "type": "boolean",
+         "doc": "Let the person use the device's PIN, pattern or password instead."
+        },
+        {
+         "name": "cancelTitle",
+         "type": "string",
+         "doc": "Label of the button that gives up (Android)."
+        },
+        {
+         "name": "fallbackTitle",
+         "type": "string",
+         "doc": "Label of the button for the device's password (iOS)."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Title of the prompt (Android)."
+        },
+        {
+         "name": "subtitle",
+         "type": "string",
+         "doc": "Second line of the prompt (Android)."
+        },
+        {
+         "name": "confirmationRequired",
+         "type": "boolean",
+         "doc": "Ask the person to confirm after a face is recognised (Android)."
+        }
+       ]
+      },
+      {
+       "name": "NativeBiometricStatus",
+       "doc": "What the device can check, as `tauri-plugin-biometric` reports it.",
+       "fields": [
+        {
+         "name": "isAvailable",
+         "type": "boolean",
+         "required": true,
+         "doc": "A fingerprint or a face is enrolled and can be asked for now."
+        },
+        {
+         "name": "biometryType",
+         "type": "number",
+         "required": true,
+         "doc": "`0` none, `1` Touch ID or a fingerprint, `2` Face ID or a face, `3` iris."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "Why it is not available, in the system's words."
+        },
+        {
+         "name": "errorCode",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "NativeNotification",
+       "doc": "A notice of the system.",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "The first line, in bold."
+        },
+        {
+         "name": "body",
+         "type": "string",
+         "doc": "What happened, in a sentence."
+        },
+        {
+         "name": "id",
+         "type": "number",
+         "doc": "A number of the app's own, to replace or cancel the notice later."
+        },
+        {
+         "name": "channelId",
+         "type": "string",
+         "doc": "An Android channel made by the app, or the default one."
+        },
+        {
+         "name": "silent",
+         "type": "boolean",
+         "doc": "Do not play the system's sound."
+        }
+       ]
+      },
+      {
+       "name": "NativeNotifications",
+       "fields": [
+        {
+         "name": "granted",
+         "type": "() => Promise<boolean | null>",
+         "required": true,
+         "doc": "Whether the person has allowed notices; `null` while they have not been asked."
+        },
+        {
+         "name": "request",
+         "type": "() => Promise<boolean>",
+         "required": true,
+         "doc": "Asks the person once, with the system's own question. Resolves whether notices are allowed now."
+        },
+        {
+         "name": "send",
+         "type": "(notification: NativeNotification) => Promise<boolean>",
+         "required": true,
+         "doc": "Shows a notice. Resolves `false` when notices are not allowed or the call failed. Never asks by itself."
+        }
+       ]
+      },
+      {
+       "name": "NativeNotificationsOptions",
+       "fields": [
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes. Without it a failure is dropped, never thrown."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `invoke` in a test)."
+        }
+       ]
+      },
+      {
+       "name": "NativeOpener",
+       "fields": [
+        {
+         "name": "openUrl",
+         "type": "(url: string, program?: string) => Promise<boolean>",
+         "required": true,
+         "doc": "Opens a link in the person's browser (or in `program`). In a browser: a new tab."
+        },
+        {
+         "name": "openPath",
+         "type": "(path: string, program?: string) => Promise<boolean>",
+         "required": true,
+         "doc": "Opens a file or a folder with the program the system has for it (or with `program`). Tauri only."
+        },
+        {
+         "name": "reveal",
+         "type": "(paths: string | readonly string[]) => Promise<boolean>",
+         "required": true,
+         "doc": "Shows files in the system's file manager, selected. Tauri on a computer only."
+        }
+       ]
+      },
+      {
+       "name": "NativeOpenerOptions",
+       "fields": [
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes. Without it a failure is dropped, never thrown."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `invoke` in a test)."
+        }
+       ]
+      },
+      {
+       "name": "NativeUpdate",
+       "doc": "A release newer than the one running.",
+       "fields": [
+        {
+         "name": "version",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "currentVersion",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "date",
+         "type": "string",
+         "doc": "When it was published, if the server says it."
+        },
+        {
+         "name": "notes",
+         "type": "string",
+         "doc": "Its notes, if the server gives them."
+        },
+        {
+         "name": "install",
+         "type": "(onProgress?: (progress: NativeUpdateProgress) => void) => Promise<boolean>",
+         "required": true,
+         "doc": "Downloads and installs it, calling `onProgress` as the bytes arrive. Resolves `true` when it is installed; on Windows the program ends by itself to run the installer. Then `restart()` starts the new one."
+        },
+        {
+         "name": "dismiss",
+         "type": "() => Promise<void>",
+         "required": true,
+         "doc": "Lets go of the update without installing it."
+        }
+       ]
+      },
+      {
+       "name": "NativeUpdateProgress",
+       "doc": "How far a download is: the bytes received, and the whole when the server says it.",
+       "fields": [
+        {
+         "name": "downloaded",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "total",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "percent",
+         "type": "number",
+         "required": true,
+         "doc": "From 0 to 100, or `undefined` while the whole is not known."
+        }
+       ]
+      },
+      {
+       "name": "NativeUpdater",
+       "fields": [
+        {
+         "name": "check",
+         "type": "() => Promise<NativeUpdate | null>",
+         "required": true,
+         "doc": "Looks for a release newer than the one running. `null` when there is none, outside Tauri, or when the call fails."
+        },
+        {
+         "name": "restart",
+         "type": "() => Promise<boolean>",
+         "required": true,
+         "doc": "Starts the program again (`tauri-plugin-process`), into the release just installed."
+        }
+       ]
+      },
+      {
+       "name": "NativeUpdaterOptions",
+       "fields": [
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes. Without it a failure is dropped, never thrown."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `invoke` in a test)."
+        }
+       ]
+      }
+     ]
+    },
+    {
      "file": "tauri/window-controls.ts",
      "about": "The three buttons of a window of its own, wired to the Tauri window: what `useWindowControls` gives is the props of\nthe toolkit's `WindowControls`, so an app writes `<WindowControls {...useWindowControls({ onError })} />`.\nWhether the window is maximized is read at once and again at each change of its size; when several answers are on\ntheir way (a window resized fast) only the last one asked is shown. A refused or failed call goes to `onError`, never\ninto an unhandled rejection. The listening stops on unmount, also when Tauri answers after it.",
      "functions": [
@@ -37826,6 +38408,169 @@
          "name": "onClose",
          "type": "() => void",
          "required": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "tauri/window-events.ts",
+     "about": "What the system asks of a window from outside the page, handed to the app as it would expect from a native program:\n- `useCloseGuard`: the person closes the window while something would be lost. The window stays open and the app\n  asks with its own `ConfirmDialog`; `close()` then closes it without asking again.\n- `useNativeFileDrop`: files dragged from the system over the window. The page hears where they are (in CSS pixels)\n  and whether they are over it, so a drop area can light up, and receives their paths on the drop. Tauri keeps the\n  browser's own `drop` event for itself unless the window turns `dragDropEnabled` off.\n- `useDeepLinks` (`tauri-plugin-deep-link`): the links that opened the app (its own scheme, or a verified web\n  address), the one it was started with and every one after.\nAll three do nothing in a browser, stop listening on unmount (also when Tauri answers after it) and send a refused\nor failed call to `onError`.",
+     "functions": [
+      {
+       "name": "useCloseGuard",
+       "call": "(shouldBlock: boolean | (() => boolean), onBlocked?: () => void, options?: CloseGuardOptions) => CloseGuard",
+       "doc": "Keeps the window open while `shouldBlock` says so (unsaved work), calling `onBlocked` each time the person tried to close it, so the app can ask. `shouldBlock` is read at the moment of the request: it can be a value or a function."
+      },
+      {
+       "name": "useDeepLinks",
+       "call": "(onOpen: (urls: readonly string[]) => void, options?: DeepLinksOptions) => void",
+       "doc": "Calls `onOpen` with the links that opened the app: the ones it was started with, once, and each one that arrives while it runs. Needs `tauri-plugin-deep-link` and its schemes in the app's configuration."
+      },
+      {
+       "name": "useNativeFileDrop",
+       "call": "(onDrop: (paths: readonly string[], point: NativeDropPoint) => void, options?: NativeFileDropOptions) => NativeFileDropState",
+       "doc": "Receives the files the person drops on the window from the system: `onDrop` gets their paths and where they fell. Returns whether files are over the window now and which, to light a drop area up."
+      }
+     ],
+     "types": [
+      {
+       "name": "CloseGuard",
+       "fields": [
+        {
+         "name": "close",
+         "type": "() => void",
+         "required": true,
+         "doc": "Closes the window without asking the guard again (after the person confirmed)."
+        }
+       ]
+      },
+      {
+       "name": "CloseGuardOptions",
+       "fields": [
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes. Without it a failure is dropped, never thrown."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Default: in a Tauri window of its own (`readHost().ownWindow`), or when `api` is given."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake window in a test)."
+        }
+       ]
+      },
+      {
+       "name": "NativeDropPoint",
+       "doc": "Where dragged files are, in CSS pixels from the top left corner of the page.",
+       "fields": [
+        {
+         "name": "x",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "y",
+         "type": "number",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "NativeFileDropState",
+       "fields": [
+        {
+         "name": "over",
+         "type": "boolean",
+         "required": true,
+         "doc": "Files from the system are over the window now."
+        },
+        {
+         "name": "paths",
+         "type": "readonly string[]",
+         "required": true,
+         "doc": "The files being dragged, known from the moment they enter."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DeepLinksOptions",
+      "NativeFileDropOptions"
+     ]
+    },
+    {
+     "file": "tauri/window-state.ts",
+     "about": "What a native window says about itself, as marks on the root that the toolkit's stylesheet reads, so the frame\nanswers as a native program's does without the app writing anything:\n- `data-window-inactive` while another window is the one being worked in: the bar's name and buttons go quiet;\n- `data-window-maximized` and `data-window-fullscreen`: a window that fills the screen has square corners;\n- `data-window-buttons=\"overlay\"` (asked with `systemButtons: 'overlay'`, and written on macOS only): the system\n  lays its own three buttons over the start of the bar, and the bar keeps their room free (`--titlebar-start`),\n  giving it back in full screen, where the system takes them away.\nThe focus is the window's own as Tauri tells it; a fake window that cannot tell is read from the page\n(`document.hasFocus()`). Whether the window is maximized or full screen is read at once and at each change of its\nsize, and only the last answer asked is kept. Inert in a browser and on a phone.",
+     "functions": [
+      {
+       "name": "useWindowState",
+       "call": "(options?: WindowStateOptions) => WindowState",
+       "doc": "Follows the window's focus, maximized and full-screen state and marks them on the root for the stylesheet. Returns the same state for a part that needs it (a bar that hides a button in full screen)."
+      }
+     ],
+     "types": [
+      {
+       "name": "WindowState",
+       "doc": "The window as the page last heard of it.",
+       "fields": [
+        {
+         "name": "focused",
+         "type": "boolean",
+         "required": true,
+         "doc": "The window is the one the keys go to."
+        },
+        {
+         "name": "maximized",
+         "type": "boolean",
+         "required": true,
+         "doc": "The window fills the work area of its screen."
+        },
+        {
+         "name": "fullscreen",
+         "type": "boolean",
+         "required": true,
+         "doc": "The window fills the whole screen, with no frame."
+        }
+       ]
+      },
+      {
+       "name": "WindowStateOptions",
+       "fields": [
+        {
+         "name": "systemButtons",
+         "type": "\"overlay\"",
+         "doc": "`'overlay'`: the system draws its buttons over the start of the bar (macOS `titleBarStyle: \"Overlay\"`)."
+        },
+        {
+         "name": "platform",
+         "type": "HostPlatform",
+         "doc": "Override the platform `systemButtons` is checked against. Default: `readPlatform()`."
+        },
+        {
+         "name": "target",
+         "type": "HTMLElement | null",
+         "doc": "Element that carries the marks. Default: `document.documentElement`."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes, as `'windowState'`."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Default: in a window of its own (`readHost().ownWindow`), or when `api` is given."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake window in a test)."
         }
        ]
       }
@@ -38060,12 +38805,15 @@
    ],
    "typeOnly": [
     "BackNavigationHandler",
+    "DeepLinksOptions",
     "HostPlatform",
     "NativeDialogKind",
+    "NativeFileDropOptions",
     "NativeMenuOptions",
     "TauriCall",
     "TauriErrorHandler",
     "TauriNativeProps",
+    "TauriPredefinedMenuItem",
     "TauriProgressBarStatus",
     "TauriUserAttention",
     "Unlisten"

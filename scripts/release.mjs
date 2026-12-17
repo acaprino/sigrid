@@ -2,7 +2,7 @@
 // Builds, checks, then packs the toolkit and its multi-agent plugin into release/ with the proof of what is in it.
 // Usage: npm run release [-- --skip-test]     (--skip-test is for trying it locally: the release workflow runs the tests)
 //   release/acaprino-sigrid-<version>.tgz   the npm package, installable with `npm i ./file.tgz` or from any URL
-//   release/sigrid-plugin-<version>.zip     the plugin bundle with its host adapters and five skills
+//   release/sigrid-plugin-<version>.zip     the plugin bundle with its host adapters and six skills
 //   release/manifest.json                    the version, and the file name and SHA-256 of the package and plugin zip
 //   release/SHA256SUMS                       `<sha256>  <file>` for every other file here (`sha256sum -c SHA256SUMS`)
 // Inside the package, provenance.json holds the commit and the SHA-256 of every other file of the package.

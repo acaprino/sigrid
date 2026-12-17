@@ -175,9 +175,17 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    progress & badges (`useTaskbarProgress`, `useAppBadge`), OS accent colour (`useSystemAccent`), native context menus
    (`popupNativeMenu`), native file/message dialogs (`createNativeDialogs`, keeping forms and irreversible questions in
    Sigrid `Dialog` and `ConfirmDialog`), and native share/clipboard (`createNativeShare`, `createNativeClipboard`) from
-   the same entry; it is page side only (inert in browsers), and the native skeleton (`desktop.rs`, Android
-   `InsetsOwner.kt` + `WindowInsetsAnimationCompat` + splash hold, iOS `SigridIosBridge.swift`, `tauri-plugin-haptics`,
-   `set_system_bars`, `app_ready`, `TAURI_PERMISSIONS`) is the tauri-app-builder plugin's.
+   the same entry, as well as the window's own state (`useWindowState`: a quiet bar in an inactive window, square
+   corners when it fills the screen, the room of macOS's own buttons), a close that waits for unsaved work
+   (`useCloseGuard`), files dropped from the system (`useNativeFileDrop`), deep links, notifications, the opener,
+   start at login and the updater. The entry is page side only (inert in browsers). Inside the host the parts behave
+   as a program's by themselves, from the marks `useNativeHost` writes: the arrow on controls, no ghost drag of
+   pictures and links, no page zoom, no fill left lit after a tap. An app writes no CSS for it, and a theme does not
+   change with the system. The native side of the system bars, the safe areas and keyboard, the first frame, the
+   system accent and the share sheet is the toolkit's own plugin, `crates/tauri-plugin-sigrid` (Rust, Android Kotlin,
+   iOS Swift; `<TauriNative plugin />`, `SIGRID_PLUGIN`, permission `sigrid:default`), which an app takes by git at
+   the tag of its toolkit. The rest of the native skeleton (`desktop.rs`, `tauri-plugin-haptics`, the capabilities
+   from `TAURI_PERMISSIONS`) is the tauri-app-builder plugin's.
 2. [Choose a part by its job](#choose-a-part-by-its-job). The usual entries are `@acaprino/sigrid/primitives`,
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
@@ -298,7 +306,7 @@ Sigrid copied, adapted, integrated or drew inspiration from it. Keep licences an
 [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 Keep task routing here, detailed screen guidance in `docs/screen-rules.md` and the CLI contract in
-`docs/checks.md`. Link those guides from `llms.txt`, the five plugin skills and the app instructions.
+`docs/checks.md`. Link those guides from `llms.txt`, the six plugin skills and the app instructions.
 Keep the showcase's copyable commands compatible with the release they install. The starter and editor export have
 different file layouts. Maintain their instructions in `agents/starter/AGENTS.md` and `showcase/editor/codegen.ts`
 respectively. The example sources live in `showcase/editor/` and `showcase/written/`. Regenerate the catalogue

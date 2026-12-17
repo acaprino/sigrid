@@ -2,7 +2,7 @@
 // menu (`@tauri-apps/api/menu`, macOS top menu bar or Windows/Linux window menu) without coupling `tauri/` to `src/`,
 // and exposes `popupNativeMenu` for native OS context menus on desktop. Inert in browsers and on mobile.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { actsWhen, apiOf, reporter, run, type TauriApi, type TauriErrorHandler, type TauriMenuHandle, type TauriMenuItem, type TauriMenuPosition } from './api'
+import { actsWhen, apiOf, reporter, run, type TauriApi, type TauriErrorHandler, type TauriMenuHandle, type TauriMenuItem, type TauriMenuPosition, type TauriPredefinedMenuItem } from './api'
 import { readHost, readPlatform } from './host'
 
 // Shared symbol with `CommandsProvider` (in `src/assemblies/commands.tsx`) so `@acaprino/sigrid/tauri` never imports `src/`.
@@ -144,6 +144,62 @@ export function buildMenuItemsFromCommands(
   return submenus
 }
 
+/** The menus every macOS program has, and the words for them. */
+export type StandardMenuOptions = {
+  /** The app's name, as the heading of its own menu. macOS shows the program's name there whatever is given. */
+  appName?: string | undefined
+  /** Heading of the app's own file menu, which stays before Edit as macOS orders them. Default `'File'`. */
+  file?: string | undefined
+  /** Heading of the editing menu. Default `'Edit'`. */
+  edit?: string | undefined
+  /** Heading of the window menu. Default `'Window'`. */
+  window?: string | undefined
+  /** Labels for the system's own items instead of its defaults (a translation), by item. */
+  labels?: Partial<Record<TauriPredefinedMenuItem, string>> | undefined
+}
+
+const usesKey = (items: readonly TauriMenuItem[], accelerator: string): boolean =>
+  items.some((entry) => ('items' in entry ? usesKey(entry.items, accelerator) : 'accelerator' in entry && entry.accelerator === accelerator))
+
+/**
+ * The menus a macOS program is expected to have, around the app's own: its application menu (About, Services, Hide,
+ * Quit), then the app's File menu if it has one, Edit (Undo, Redo, Cut, Copy, Paste, Select All), the app's other
+ * menus and Window (Minimize, Zoom, Close). Without them a menu set
+ * from the page takes away Cmd+C, Cmd+V, Cmd+Q and Cmd+H, which the system routes through the menu bar. An Undo or a
+ * Redo the app's own commands already answer with the same keys is left to them.
+ */
+export function withStandardMenus(submenus: readonly TauriMenuItem[], options: StandardMenuOptions = {}): TauriMenuItem[] {
+  const item = (predefined: TauriPredefinedMenuItem): TauriMenuItem => {
+    const text = options.labels?.[predefined]
+    return text === undefined ? { predefined } : { predefined, text }
+  }
+  const separator: TauriMenuItem = { separator: true }
+  const history: TauriMenuItem[] = []
+  if (!usesKey(submenus, 'CmdOrCtrl+Z')) history.push(item('Undo'))
+  if (!usesKey(submenus, 'CmdOrCtrl+Shift+Z')) history.push(item('Redo'))
+  const fileHeading = (options.file ?? 'File').toLowerCase()
+  const isFile = (entry: TauriMenuItem) => 'items' in entry && entry.text.toLowerCase() === fileHeading
+  return [
+    {
+      id: 'sigrid.menu.standard-app',
+      text: options.appName ?? 'App',
+      items: [item('About'), separator, item('Services'), separator, item('Hide'), item('HideOthers'), item('ShowAll'), separator, item('Quit')],
+    },
+    ...submenus.filter(isFile),
+    {
+      id: 'sigrid.menu.standard-edit',
+      text: options.edit ?? 'Edit',
+      items: [...history, ...(history.length ? [separator] : []), item('Cut'), item('Copy'), item('Paste'), item('SelectAll')],
+    },
+    ...submenus.filter((entry) => !isFile(entry)),
+    {
+      id: 'sigrid.menu.standard-window',
+      text: options.window ?? 'Window',
+      items: [item('Minimize'), item('Maximize'), item('Fullscreen'), separator, item('CloseWindow'), separator, item('BringAllToFront')],
+    },
+  ]
+}
+
 function collectExternalCommands(): readonly NativeMenuCommand[] {
   if (typeof window === 'undefined') return []
   const host = Reflect.get(window, EXTERNAL_COMMANDS_KEY) as ExternalCommandsHost | undefined
@@ -166,6 +222,12 @@ export type NativeMenuOptions = BuildNativeMenuOptions & {
   commands?: readonly NativeMenuCommand[] | undefined
   /** Where the menu installs: `'app'` (macOS global bar), `'window'` (Windows/Linux), or `'auto'` (macOS → `'app'`, others → `'window'`). Default `'auto'`. */
   scope?: 'auto' | 'app' | 'window' | undefined
+  /**
+   * The menus every macOS program has (its own, Edit and Window) around the app's (`withStandardMenus`). Default: on
+   * for the global menu bar of macOS, where the keys for copy, paste, quit and hide go through the menu; off elsewhere.
+   * `false` leaves the menu to the app's commands alone; an object gives the headings and translated labels.
+   */
+  standard?: boolean | StandardMenuOptions | undefined
   /** Where a refused or failed menu build goes, as `'menu'`. */
   onError?: TauriErrorHandler | undefined
   /** Default: on desktop Tauri (`readHost().ownWindow`), or when `api` is given. */
@@ -218,24 +280,27 @@ export function useNativeMenu(options: NativeMenuOptions = {}): void {
     filter: options.filter,
     extraSubmenus: options.extraSubmenus,
   })
-  const sig = enabled ? menuSignature(items) : ''
+  const scope = options.scope ?? 'auto'
+  const target = scope === 'auto' ? (readPlatform() === 'macos' ? 'app' : 'window') : scope
+  const standard = options.standard ?? (target === 'app' && readPlatform() === 'macos')
+  const menu = standard && items.length > 0 ? withStandardMenus(items, standard === true ? {} : standard) : items
+  const sig = enabled ? `${target}|${menuSignature(menu)}` : ''
 
   useEffect(() => {
-    if (!enabled || items.length === 0) return
+    if (!enabled || menu.length === 0) return
     if (lastSig.current === sig) return
     lastSig.current = sig
     let cancelled = false
-    const { api, scope = 'auto' } = latest.current
+    const { api } = latest.current
     const tauri = apiOf(api)
     const createMenu = tauri.createMenu
     if (!createMenu) return
     const install = async () => {
-      const built = await createMenu(items)
+      const built = await createMenu(menu)
       if (cancelled) {
         await built.close()
         return
       }
-      const target = scope === 'auto' ? (readPlatform() === 'macos' ? 'app' : 'window') : scope
       if (target === 'app') await built.setAsAppMenu()
       else await built.setAsWindowMenu()
       const prev = activeHandle.current

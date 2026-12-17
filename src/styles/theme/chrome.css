@@ -59,6 +59,28 @@
 [data-slot="title-bar"][data-window-controls] {
   padding-inline-end: var(--titlebar-end);
 }
+/* What a native host says about its window, as marks on the root (`data-window-inactive`, `data-window-maximized`,
+   `data-window-fullscreen`, `data-window-buttons`), and how the frame answers, as a native program's does:
+   - a window that is not the one being worked in has a quieter bar: its name and its buttons take the muted ink;
+   - a window that fills the screen has square corners, whatever the frame asks for when it floats;
+   - where the system lays its own buttons over the start of the bar (`data-window-buttons="overlay"`, macOS), the
+     bar keeps their room free (`--window-buttons-room`, 78px), and gives it back when the window is full screen and
+     the system takes them away. */
+:root[data-window-inactive] [data-slot="title-bar"],
+:root[data-window-inactive] [data-slot="title-bar"] [data-slot="toolbar-title"],
+:root[data-window-inactive] [data-slot="title-bar"] [data-slot="toolbar-brand-name"],
+:root[data-window-inactive] [data-slot="title-bar"] [data-slot="toolbar-brand-page"] {
+  color: var(--color-ink-mute);
+}
+:root[data-window-inactive] [data-slot="window-controls"] > button:not(:hover) {
+  color: var(--color-ink-mute);
+}
+:root:is([data-window-maximized], [data-window-fullscreen]) [data-slot="app-shell"]:is(.window-soft, .window-round) {
+  border-radius: 0;
+}
+:root[data-window-buttons="overlay"]:not([data-window-fullscreen]) {
+  --titlebar-start: var(--window-buttons-room, 78px);
+}
 [data-slot="title-bar"] :is(button, a, input, textarea, select, [tabindex], [data-no-drag]) {
   -webkit-app-region: no-drag;
   app-region: no-drag;
@@ -309,9 +331,11 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     padding-inline: 0.25rem;
     padding-block: 0.25rem;
     & > [data-slot="highlight"] { display: none; }
-    &:not([aria-current="page"]):hover {
-      background-color: transparent;
-      color: var(--color-ink);
+    @media (hover: hover) {
+      &:not([aria-current="page"]):hover {
+        background-color: transparent;
+        color: var(--color-ink);
+      }
     }
     &[aria-current="page"] {
       color: var(--color-ink);
@@ -763,8 +787,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   & :is([data-slot="nav-item"]:not([data-in-surface]), [data-slot="nav-item-surface"]) {
     border-radius: var(--radius-md);
     /* NavItem picks its ink for the page or the sidebar, which can be dark even on a light page. */
-    &:not([aria-current="page"], [data-current]):hover {
-      background-color: color-mix(in srgb, currentColor 4%, transparent);
+    @media (hover: hover) {
+      &:not([aria-current="page"], [data-current]):hover {
+        background-color: color-mix(in srgb, currentColor 4%, transparent);
+      }
     }
     &:is([aria-current="page"], [data-current]) {
       background-color: color-mix(in srgb, currentColor 6.5%, transparent);
@@ -787,8 +813,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   & [data-slot="item-row"] {
     border-radius: var(--radius-md);
     /* A row only to read (`data-plain`) has no hover: nothing happens when it is pressed. */
-    &:not([aria-current="true"], [data-current], [data-plain]):hover {
-      background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
+    @media (hover: hover) {
+      &:not([aria-current="true"], [data-current], [data-plain]):hover {
+        background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
+      }
     }
     &:is([aria-current="true"], [data-current]) {
       background-color: color-mix(in srgb, var(--color-ink) 5.5%, transparent);
