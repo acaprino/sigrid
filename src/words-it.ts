@@ -149,6 +149,7 @@ export const ITALIAN_WORDS: Words = {
     today: 'Oggi',
     tomorrow: 'Domani',
     weekend: 'Questo fine settimana',
+    nextMonday: 'Lunedì prossimo',
     nextDays: (days) => (days === 1 ? 'Prossimo giorno' : `Prossimi ${days} giorni`),
     lastDays: (days) => (days === 1 ? 'Ultimo giorno' : `Ultimi ${days} giorni`),
     thisMonth: 'Questo mese',

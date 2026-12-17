@@ -270,7 +270,7 @@ function CardCloser({ into }: { into: React.RefObject<(() => void) | null> }) {
 }
 
 /**
- * The quick choices: a row of pills under the calendar («Today», «Tomorrow», «This weekend»), so the calendar is what
+ * The quick choices: a row of pills under the calendar («Today», «Tomorrow», «This weekend», «Next Monday»), so the calendar is what
  * the card opens on and, in a phone's sheet, they are the nearest to the thumb. A press sets the day (or the two ends of
  * a range) and, where a choice closes the card, closes it. The one that is the current value is pressed, in the
  * selection tint, as a shortcut of the duration field. In a phone's sheet the row stays at the foot while the calendar
@@ -282,8 +282,9 @@ function Picks({ picks, current, closes, onPick }: { picks: readonly ShellPick[]
   return (
     // The card is as wide as the calendar, never as wide as these: `w-0 min-w-full` keeps the row out of the card's
     // own width and then gives it all of it, so long names («Questo fine settimana») go on a second line instead of
-    // stretching the card past a calendar that stays small.
-    <div data-slot="date-picks" className="flex w-0 min-w-full flex-wrap justify-center gap-2 border-t border-border bg-popover px-4 py-3 max-md:pointer-coarse:sticky max-md:pointer-coarse:bottom-0">
+    // stretching the card past a calendar that stays small. In a phone's sheet an even number of them (the four of
+    // `dayPicks`) stands two by two, each as wide as its column, so no line ends with one pill alone.
+    <div data-slot="date-picks" className={cn('flex w-0 min-w-full flex-wrap justify-center gap-2 border-t border-border bg-popover px-4 py-3 max-md:pointer-coarse:sticky max-md:pointer-coarse:bottom-0', picks.length % 2 === 0 && 'max-md:pointer-coarse:grid max-md:pointer-coarse:grid-cols-2')}>
       {picks.map((pick) => (
         <Button
           key={pick.label}
@@ -319,11 +320,13 @@ const saturdayOf = (day: CalendarDate) => {
   const weekday = getDayOfWeek(day, 'en-US') // 0 is Sunday
   return weekday === 0 ? day.subtract({ days: 1 }) : day.add({ days: 6 - weekday })
 }
+/** The Monday of next week: seven days on from a Monday, never today. */
+const mondayAfter = (day: CalendarDate) => day.add({ days: ((8 - getDayOfWeek(day, 'en-US')) % 7) || 7 })
 const later = (a: CalendarDate, b: CalendarDate) => (a.compare(b) >= 0 ? a : b)
 
 /**
- * The usual quick choices of a date field: today, tomorrow and this weekend (its Saturday, or today once the weekend is
- * on). `now` is the device's own date; the names are the toolkit's words unless an app passes its own.
+ * The usual quick choices of a date field: today, tomorrow, this weekend (its Saturday, or today once the weekend is
+ * on) and the Monday after. `now` is the device's own date; the names are the toolkit's words unless an app passes its own.
  */
 export function dayPicks(words: Words['date'] = DEFAULT_WORDS.date, now: Date = new Date()): DatePick[] {
   const today = dayOf(now)
@@ -331,6 +334,7 @@ export function dayPicks(words: Words['date'] = DEFAULT_WORDS.date, now: Date = 
     { label: words.today, value: today.toString() },
     { label: words.tomorrow, value: today.add({ days: 1 }).toString() },
     { label: words.weekend, value: later(saturdayOf(today), today).toString() },
+    { label: words.nextMonday, value: mondayAfter(today).toString() },
   ]
 }
 
@@ -405,7 +409,7 @@ export type DateFieldProps = DateTriggerProps & {
   weekStart?: WeekDay | undefined
   /** The words of the reminder's foot, for this field only: otherwise the toolkit's words (`WordsProvider`). */
   words?: { time?: string | undefined; timeOfDay?: string | undefined; done?: string | undefined } | undefined
-  /** Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow and this weekend. */
+  /** Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow, this weekend and next Monday. */
   picks?: readonly DatePick[] | undefined
   /** Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`). */
   size?: 'sm' | 'default' | undefined

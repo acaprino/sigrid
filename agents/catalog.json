@@ -5194,7 +5194,7 @@
         },
         {
          "name": "date",
-         "type": "{ readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: string; readonly nextDays: (days: number) => str…",
+         "type": "{ readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: string; readonly nextMonday: string; readonly ne…",
          "required": true
         },
         {
@@ -5660,7 +5660,7 @@
         },
         {
          "name": "date",
-         "type": "Partial<{ readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: string; readonly nextDays: (days: number…"
+         "type": "Partial<{ readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: string; readonly nextMonday: string; rea…"
         },
         {
          "name": "duration",
@@ -12300,7 +12300,7 @@
         {
          "name": "picks",
          "type": "readonly DatePick[]",
-         "doc": "Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow and this weekend."
+         "doc": "Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow, this weekend and next Monday."
         },
         {
          "name": "size",
@@ -12470,7 +12470,7 @@
         {
          "name": "picks",
          "type": "readonly DatePick[]",
-         "doc": "Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow and this weekend."
+         "doc": "Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow, this weekend and next Monday."
         },
         {
          "name": "size",
@@ -12495,7 +12495,7 @@
       {
        "name": "dayPicks",
        "call": "(words?: Words[\"date\"], now?: Date) => DatePick[]",
-       "doc": "The usual quick choices of a date field: today, tomorrow and this weekend (its Saturday, or today once the weekend is on). `now` is the device's own date; the names are the toolkit's words unless an app passes its own."
+       "doc": "The usual quick choices of a date field: today, tomorrow, this weekend (its Saturday, or today once the weekend is on) and the Monday after. `now` is the device's own date; the names are the toolkit's words unless an app passes its own."
       },
       {
        "name": "pastRangePicks",

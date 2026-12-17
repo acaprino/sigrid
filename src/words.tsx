@@ -95,6 +95,7 @@ export interface Words {
     readonly today: string
     readonly tomorrow: string
     readonly weekend: string
+    readonly nextMonday: string
     readonly nextDays: (days: number) => string
     readonly lastDays: (days: number) => string
     readonly thisMonth: string
@@ -1599,6 +1600,7 @@ export const DEFAULT_WORDS: Words = {
     today: 'Today',
     tomorrow: 'Tomorrow',
     weekend: 'This weekend',
+    nextMonday: 'Next Monday',
     nextDays: (days) => `Next ${days} days`,
     lastDays: (days) => `Last ${days} days`,
     thisMonth: 'This month',
