@@ -135,9 +135,22 @@ test('Motion system covers MotionChoice, EaseCurveChoice, Attention, HoverFollow
     expect(calmVars.popup).not.toBe('0ms')
     expect(calmVars.attention).toBe('0ms')
 
-    // Switching to `premium` (Rich): full movements including `attention` play with non-zero timing.
+    // Switching to `premium` (Rich): full movements including `attention` play with non-zero timing, and the
+    // backward-travelling ChoiceCards accent ring stays in z-10 inside an isolated radiogroup without scaling the card.
     await richRadio.click()
     await expect(richRadio).toHaveAttribute('aria-checked', 'true')
+    const choiceStacking = await richRadio.evaluate((card) => {
+      const group = card.closest('[role="radiogroup"]')
+      const mark = card.querySelector('[data-slot="highlight"]')
+      const cardStyle = getComputedStyle(card)
+      return {
+        groupIsolation: group ? getComputedStyle(group).isolation : null,
+        cardIsolation: cardStyle.isolation,
+        cardScale: cardStyle.scale,
+        markZ: mark ? getComputedStyle(mark).zIndex : null,
+      }
+    })
+    expect(choiceStacking).toEqual({ groupIsolation: 'isolate', cardIsolation: 'auto', cardScale: 'none', markZ: '10' })
     await expect(telemetry).toContainText('preset:premium')
     await expect(telemetry).toContainText('press:true popup:true attention:true')
     const premiumAttention = await page.evaluate(() =>

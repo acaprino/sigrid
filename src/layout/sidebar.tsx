@@ -200,7 +200,7 @@ export function SidebarNav({ "aria-label": label, memory, rail, query, animated,
       // bar beside the rows is noise in the app's chrome): the wheel, a finger, the keys and focus still scroll it.
       data-scroll-shade=""
       className={cn(
-        "relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]",
+        "isolate relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]",
         rail ? "-mx-2 px-2" : "-mx-(--sidebar-pad) px-(--sidebar-pad)",
       )}
     >

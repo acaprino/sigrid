@@ -235,9 +235,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     background-color: var(--color-raised);
     box-shadow: none;
   }
-  & [data-slot="button"][data-variant="default"]:active:not(:disabled, [data-disabled]) {
-    scale: 0.97;
-  }
 /* Center protruding action in BottomTabs stays circular regardless of --radius-button. */
 }
 [data-slot="bottom-tabs-action"] > [data-slot="button"] {
@@ -656,16 +653,14 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   translate: -18px 0;
 }
 [data-chrome="tactile"] {
-  & [data-slot="switch-control"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
-    transform-origin: left center;
-    scale: 1.22 0.96;
+  & [data-slot="switch-control"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
+    width: calc(var(--switch-thumb, 22px) + 5px);
   }
-  & [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"],
-  & [data-slot="switch-control"]:not([data-state="checked"]):active:not([data-disabled]):is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="switch-thumb"] {
-    transform-origin: right center;
+  & [data-slot="switch-control"][data-state="checked"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
+    translate: 13px 0;
   }
-  & [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]):is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="switch-thumb"] {
-    transform-origin: left center;
+  & :is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-slot="switch-control"][data-state="checked"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
+    translate: -13px 0;
   }
 
 /* Tactile choice chips, pill-segmented ToggleGroup, Badges, round Checkboxes & muted-pill Sidebar (`data-chrome="tactile"`). */

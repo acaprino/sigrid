@@ -116,6 +116,29 @@ const ROW_TARGET =
 function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "vertical", color, className, ...props }: StepsProps) {
   const words = useWords()
   const horizontal = orientation === "horizontal"
+  // Keep steps already completed at first paint steady; stamp only steps that transition to done after mount.
+  const [initialDone, setInitialDone] = React.useState<ReadonlySet<number>>(() =>
+    new Set(
+      steps.flatMap((step, i) => {
+        const s: Status = step.status ?? (i < current ? "done" : "todo")
+        const shownState: State = i === current && s !== "error" ? "current" : s === "todo" ? "upcoming" : s
+        return shownState === "done" ? [i] : []
+      }),
+    ),
+  )
+  if (initialDone.size > 0) {
+    let nextInitial: Set<number> | null = null
+    for (const i of initialDone) {
+      const step = steps[i]
+      const s: Status = step ? (step.status ?? (i < current ? "done" : "todo")) : "todo"
+      const shownState: State = i === current && s !== "error" ? "current" : s === "todo" ? "upcoming" : s
+      if (shownState !== "done") {
+        nextInitial ??= new Set(initialDone)
+        nextInitial.delete(i)
+      }
+    }
+    if (nextInitial) setInitialDone(nextInitial)
+  }
   return (
     <div {...ownColorAttrs(color)} className={cn(horizontal && "@container", className)}>
       <ol data-slot="steps" data-orientation={orientation} role="list" aria-label={props["aria-label"]} className={cn("flex", horizontal ? "items-start gap-2 @max-md:gap-1" : "flex-col")}>
@@ -132,6 +155,7 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
           const progress = status === "running" && step.progress !== undefined && Number.isFinite(step.progress)
             ? <Progress aria-label={step.label} value={step.progress} size="sm" />
             : null
+          const stampDone = shown === "done" && !initialDone.has(index)
           const dot = (
             <span data-slot="step-dot" data-state={shown} aria-hidden="true" className={cn(
               "flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums",
@@ -139,7 +163,7 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
               compact && "@max-md:bg-transparent",
               compact && (mark ? "@max-md:size-4" : "@max-md:size-2 @max-md:border @max-md:border-ink-mute @max-md:*:hidden"),
             )}>
-              <span key={mark ?? "num"} data-slot="step-dot-mark" data-done={shown === "done" ? "" : undefined} data-peak={last && shown === "done" ? "" : undefined} className="inline-flex items-center justify-center">
+              <span key={mark ?? "num"} data-slot="step-dot-mark" data-done={stampDone && !last ? "" : undefined} data-peak={stampDone && last ? "" : undefined} className="inline-flex items-center justify-center">
                 {mark ? <Icon name={mark} className={cn("size-3.5", compact && "@max-md:size-4")} /> : index + 1}
               </span>
             </span>

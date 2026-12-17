@@ -714,8 +714,8 @@
   --motion-spring-ms: 265ms;
   --motion-spring-lively: linear(0, 0.061, 0.202, 0.374, 0.546, 0.698, 0.821, 0.913, 0.978, 1.018, 1.04, 1.048, 1.048, 1.042, 1.034, 1.025, 1.018, 1.011, 1.006, 1.002, 1);
   --motion-spring-lively-ms: 318ms;
-  --motion-spring-bouncy: linear(0, 0.081, 0.265, 0.482, 0.687, 0.854, 0.974, 1.049, 1.085, 1.094, 1.085, 1.068, 1.047, 1.028, 1.013, 1.002, 0.995, 0.992, 0.991, 0.992, 1);
-  --motion-spring-bouncy-ms: 318ms;
+  --motion-spring-bouncy: linear(0, 0.06, 0.2, 0.371, 0.542, 0.693, 0.816, 0.909, 0.974, 1.015, 1.037, 1.046, 1.047, 1.042, 1.034, 1.026, 1.018, 1.011, 1.006, 1.003, 1);
+  --motion-spring-bouncy-ms: 283ms;
   /* Scales of what is pressed, stamped or cued, and of a surface that opens. */
   --motion-scale-press: 0.96;
   --motion-scale-press-small: 0.93;
@@ -797,7 +797,7 @@
   --motion-t-hold: 90ms;
   --motion-t-pop: 318ms;
   --motion-t-pop-burst: 318ms;
-  --motion-t-switch-bounce: 318ms;
+  --motion-t-switch-bounce: 283ms;
   --motion-t-peak: 318ms;
   /* The one pass of light of `Attention`, by the form a theme asks for (`MOTION_TIMING.attention`). */
   --motion-attention-sheen: 1360ms;

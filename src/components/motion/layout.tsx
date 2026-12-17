@@ -84,6 +84,7 @@ export function AnimatedBackground({
             key: id ?? index,
             className: cn('relative inline-flex', child.props.className),
             'data-checked': active ? 'true' : 'false',
+            'data-no-press-scale': '',
             ...interactionProps,
           },
           <>

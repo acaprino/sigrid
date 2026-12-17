@@ -31,7 +31,7 @@ import { animate, hover, press, stagger } from 'motion'
 import { animate as animateStyle } from 'motion/mini'
 import { AnimatePresence, m, useIsPresent, usePresence, type HTMLMotionProps } from 'motion/react'
 
-import { FLUENT_BY_KIND, MOTION_SPRING, motionBlur, motionCurve, motionMs, motionSettings, motionSpring, moveMs, moves, type MotionKind } from './motion'
+import { FLUENT_BY_KIND, MOTION_SPRING, motionBlur, motionCurve, motionMs, motionSettings, motionSpring, moveMs, moves, useMotionFeel, useMotionSettings, type MotionKind } from './motion'
 import { MOTION_SCALE, MOTION_TIMES, MOTION_TIMING, MOTION_TRAVEL, effectPlays, springEasing, type MotionSpringTransition, type MovementName } from './motion-registry'
 import { MotionRoot } from './motion-primitives'
 import { visibleBox } from './visible-box'
@@ -614,7 +614,7 @@ export const PRESS_SCALE = { hover: 1, tap: MOTION_SCALE.press } as const
  * also stops a movement still running. A disabled button does not move.
  */
 export function pressable(el: HTMLElement, { hoverScale = PRESS_SCALE.hover, tapScale }: { hoverScale?: number; tapScale?: number } = {}): () => void {
-  const idle = (target: Element) => !moves('press') || target.matches(':disabled, [aria-disabled="true"]')
+  const idle = (target: Element) => !moves('press') || target.matches(':disabled, [aria-disabled="true"]') || target.closest('[data-no-press-scale]') !== null
   let running: { stop: () => void } | null = null
   let previousStyle: { scale: string; transform: string } | undefined
   const to = (scale: number, transition: Movement | MotionSpringTransition) => {
@@ -691,6 +691,8 @@ export function enterTooltip(el: Element, anchor?: Element | null): void {
  */
 export function Highlight({ id, className }: { id: string; className?: string }) {
   const own = useId()
+  useMotionSettings()
+  useMotionFeel()
   return (
     <MotionRoot>
       <m.span aria-hidden="true" data-slot="highlight" layoutId={moves('tab-pill') ? id : undefined} layoutDependency={own} transition={motionSpring('tab-pill', 'calm')} className={className} />
@@ -700,9 +702,11 @@ export function Highlight({ id, className }: { id: string; className?: string })
 
 /** One arrow that turns a quarter when its group opens. */
 export function Turn({ open, children }: { open: boolean; children: ReactNode }) {
+  useMotionSettings()
+  useMotionFeel()
   return (
     <MotionRoot>
-      <m.span aria-hidden="true" initial={false} animate={{ rotate: open ? 90 : 0 }} transition={motionSpring('reveal', 'layout')} className="inline-flex">
+      <m.span aria-hidden="true" initial={false} animate={{ rotate: open ? 90 : 0 }} transition={motionSpring('reveal', 'calm')} className="inline-flex">
         {children}
       </m.span>
     </MotionRoot>
@@ -731,6 +735,8 @@ const sameBox = (a: Box, b: Box) => a.top === b.top && a.left === b.left && a.wi
 export function HoverHighlight({ container, selector, className, as = 'div' }: { container: HTMLElement | null; selector: string; className?: string; as?: 'div' | 'li' }) {
   const [box, setBox] = useState<Box | null>(null)
   const mark = useRef<HTMLDivElement | null>(null)
+  useMotionSettings()
+  useMotionFeel()
   useEffect(() => {
     if (!container) return
     // The row the background is under, while there is one.

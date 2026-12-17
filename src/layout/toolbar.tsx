@@ -579,7 +579,7 @@ function ToolbarTabs({ value, onValueChange, onReselect, scrollTopOnReselect = t
     [value, onValueChange, onReselect, scrollTopOnReselect, edge, size, layout, mark],
   )
   return (
-    <div role="group" data-slot="toolbar-tabs" data-edge={edge} {...props} className={cn("flex items-stretch self-stretch", layout === "stacked" ? "min-w-0 flex-1" : "min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
+    <div role="group" data-slot="toolbar-tabs" data-edge={edge} {...props} className={cn("isolate flex items-stretch self-stretch", layout === "stacked" ? "min-w-0 flex-1" : "min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
       <TabsContext.Provider value={context}>{children}</TabsContext.Provider>
     </div>
   )
@@ -616,7 +616,7 @@ const TAB_BOLD =
 // The bar of the chosen view, on the edge of the bar it sits on. Under bold tabs it is square and stops 3px short of
 // that edge, so clear ground is always seen between it and the hairline of what lies beyond (the sheet under the bar,
 // the page above a bar at the foot).
-const MARK = "pointer-events-none absolute inset-x-3 h-0.5 rounded-full bg-place-mark [:where([data-selection=neutral])_&]:bg-ink [[data-tabs=bold]_&]:rounded-none"
+const MARK = "pointer-events-none absolute inset-x-3 z-10 h-0.5 rounded-full bg-place-mark [:where([data-selection=neutral])_&]:bg-ink [[data-tabs=bold]_&]:rounded-none"
 const MARK_EDGE = { bottom: "bottom-0 [[data-tabs=bold]_&]:bottom-0.75", top: "top-0 [[data-tabs=bold]_&]:top-0.75" } as const
 
 function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: ToolbarTabProps) {

@@ -347,8 +347,31 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
   5. Keep the [ADHD-first rules](docs/motion.md#adhd-first-motion): the budget and the causes are contracts in
      `test/motion-rules.test.ts`, and `test/browser/systems/motion-stillness.spec.ts` fails for a part that keeps a
      transition or animation time with motion off or reduced. Gate a third-party part's own transitions the same way.
-  6. Exercise the trigger in Rich, Calm, Minimal, off and system reduced motion. Check the individual switch,
-     speed and pace. Interrupt or repeat the action and confirm focus, text, hit targets and the latest state.
+  6. **Prevent motion, CSS, FLIP and stacking collisions (enforced by `test/motion-rules.test.ts`):**
+     - *Single driver per property and steady `transform-origin`:* never drive the same property (`scale`, `transform`,
+       `width`) from two engines at once — never combine CSS `:active { scale }` with JS `pressable()` (`Button`) or
+       with a `@keyframes` resetting `0% { scale: 1 }` on release/selection, keep every `:active { scale }` rule inside
+       `src/styles/theme/motion.css` under `@media (prefers-reduced-motion: no-preference)` and `:root[data-motion]`
+       with `:not(:disabled, [data-disabled], [data-no-press-scale])`, never set `transform-origin` only on a transient
+       pseudo-state (`:active`, `:hover`, `:focus`, `[data-active]`, `[data-dragging]`), never reuse a global one-shot
+       animation attribute (`[data-pop]`, `[data-peak]`) as a resting capability marker without excluding the host slot,
+       and keep pre-completed states still on first paint.
+     - *Shared-layout FLIP and stacking isolation:* items hosting a shared `layoutId` (`Highlight`, `AnimatedBackground`,
+       `MorphingDialogTrigger`, `MorphingPopoverTrigger`) must never scale on `:active` (respond with surface wash or
+       stamp `data-no-press-scale` so FLIP never measures a shrunken rect and applies an inverse `1/scale` rebound, and
+       CSS `scale` never forms an item stacking context). Put `isolate` on the shared group/list container (never on
+       individual items), use `-z-10` on filled background pills (`Highlight`, `HoverFollow`) so they glide behind all
+       sibling labels and icons, and use `z-10` (`pointer-events-none`) on transparent border rings or edge bars
+       (`ChoiceCards`, `ToolbarTabs`, `BottomTabs`) so later `position: relative` siblings never paint over backward
+       travel.
+     - *Bounded physics and pure React updaters:* keep unbounded-travel markers (`Highlight`, `HoverFollow`,
+       `AnimatedBackground`, `Turn`) critically damped (`calm`, ζ >= 1, zero overshoot), keep contained elastic thumbs
+       (`Switch bouncy`) strictly inside their track inset (`travel * overshoot < inset`), and never invoke parent
+       `on*` callbacks inside React `setState((prev) => ...)` render-phase updaters.
+  7. Exercise the trigger in Rich, Calm, Minimal, off and system reduced motion — using realistic held pointer presses
+     (~80 ms `mouse.down` → `mouse.up`, not 0 ms synthetic clicks alone) whenever press and release transitions meet.
+     Check the individual switch, speed and pace. Interrupt or repeat the action and confirm focus, text, hit targets
+     and the latest state.
 - **Every change keeps Sigrid fast and light (owner's rule of 2026-12-15).** Follow
   [the performance rules](maintainers/performance.md) in all code, always:
   1. Write on `<html>` or `<body>` (a custom property, an attribute, a class) only a value that changed, read every

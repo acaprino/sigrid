@@ -243,17 +243,18 @@ export function TextLoop({
   const [currentIndex, setCurrentIndex] = useState(0)
   const items = Children.toArray(children)
   const intervalMs = Math.max(250, bridge.duration(interval) * 1000)
+  const indexRef = useRef(0)
+  indexRef.current = currentIndex
   const onChangeRef = useRef(onIndexChange)
   onChangeRef.current = onIndexChange
 
   useEffect(() => {
     if (!trigger || !bridge.plays || items.length < 2) return
     const timer = setInterval(() => {
-      setCurrentIndex((current) => {
-        const next = (current + 1) % items.length
-        onChangeRef.current?.(next)
-        return next
-      })
+      const next = (indexRef.current + 1) % items.length
+      indexRef.current = next
+      setCurrentIndex(next)
+      onChangeRef.current?.(next)
     }, intervalMs)
     return () => clearInterval(timer)
   }, [items.length, intervalMs, trigger, bridge.plays])

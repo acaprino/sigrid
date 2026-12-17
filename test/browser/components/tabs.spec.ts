@@ -264,6 +264,41 @@ test('Tabs behavior, keyboard activation modes, sliding highlight, overflow scro
     await expect(keysTab.locator('[data-slot="highlight"]')).toHaveCount(0)
     await expectHighlightMatchesTrigger(planTab)
 
+    // Realistic held press onto `Keys` across `Logs`: monotonic X, zero height ballooning, and no trigger stacking context covering siblings.
+    const keysBox = (await keysTab.boundingBox())!
+    await page.mouse.move(keysBox.x + keysBox.width / 2, keysBox.y + keysBox.height / 2)
+    await workspaceList.evaluate((el) => {
+      const frames: { x: number; h: number }[] = []
+      let active = true
+      ;(window as unknown as { __stopTabsPill?: () => { x: number; h: number }[] }).__stopTabsPill = () => ((active = false), frames)
+      const tick = () => {
+        const hl = el.querySelector('[data-slot="highlight"]')
+        if (hl) {
+          const r = hl.getBoundingClientRect()
+          frames.push({ x: r.x, h: r.height })
+        }
+        if (active) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    await page.mouse.down()
+    await page.waitForTimeout(80)
+    const heldTabStyle = await keysTab.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return { isolation: cs.isolation, scale: cs.scale, zIndex: cs.zIndex }
+    })
+    expect(heldTabStyle).toEqual({ isolation: 'auto', scale: 'none', zIndex: 'auto' })
+    await page.mouse.up()
+    await page.waitForTimeout(360)
+    const tabFrames = await page.evaluate(() => (window as unknown as { __stopTabsPill: () => { x: number; h: number }[] }).__stopTabsPill())
+    expect(tabFrames.length).toBeGreaterThan(4)
+    for (let i = 1; i < tabFrames.length; i += 1) {
+      expect(tabFrames[i]!.x, 'Tabs highlight must not jerk backward on release').toBeGreaterThanOrEqual(tabFrames[i - 1]!.x - 0.25)
+      expect(tabFrames[i]!.h, 'Tabs highlight must not balloon taller than trigger').toBeLessThanOrEqual(keysBox.height + 0.5)
+    }
+    expect(Math.max(...tabFrames.map((f) => f.x))).toBeLessThanOrEqual(keysBox.x + 0.75)
+    await expectHighlightMatchesTrigger(keysTab)
+
     await logsTab.click()
     await expect(workspaceList.locator('[data-slot="highlight"]')).toHaveCount(1)
     await expectHighlightMatchesTrigger(logsTab)

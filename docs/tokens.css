@@ -652,8 +652,8 @@
   --motion-spring-ms: 265ms;
   --motion-spring-lively: linear(0, 0.061, 0.202, 0.374, 0.546, 0.698, 0.821, 0.913, 0.978, 1.018, 1.04, 1.048, 1.048, 1.042, 1.034, 1.025, 1.018, 1.011, 1.006, 1.002, 1);
   --motion-spring-lively-ms: 318ms;
-  --motion-spring-bouncy: linear(0, 0.081, 0.265, 0.482, 0.687, 0.854, 0.974, 1.049, 1.085, 1.094, 1.085, 1.068, 1.047, 1.028, 1.013, 1.002, 0.995, 0.992, 0.991, 0.992, 1);
-  --motion-spring-bouncy-ms: 318ms;
+  --motion-spring-bouncy: linear(0, 0.06, 0.2, 0.371, 0.542, 0.693, 0.816, 0.909, 0.974, 1.015, 1.037, 1.046, 1.047, 1.042, 1.034, 1.026, 1.018, 1.011, 1.006, 1.003, 1);
+  --motion-spring-bouncy-ms: 283ms;
   --motion-scale-press: 0.96;
   --motion-scale-press-small: 0.93;
   --motion-scale-press-wide: 0.988;
@@ -732,7 +732,7 @@
   --motion-t-hold: 90ms;
   --motion-t-pop: 318ms;
   --motion-t-pop-burst: 318ms;
-  --motion-t-switch-bounce: 318ms;
+  --motion-t-switch-bounce: 283ms;
   --motion-t-peak: 318ms;
   --motion-attention-sheen: 1360ms;
   --motion-attention-laser: 1020ms;
@@ -771,6 +771,9 @@
 [data-slot="button"][data-edge][data-size="icon-xs"] {
   --edge-room: calc((var(--control-xs) - var(--glyph-size, 1rem)) / 2);
   --edge-icon: 0px;
+}
+:root[data-window-buttons="overlay"]:not([data-window-fullscreen]) {
+  --titlebar-start: var(--window-buttons-room, 78px);
 }
 [data-sigrid-portal] {
   --sigrid-layer-base: calc(var(--sigrid-z-overlay) + 3 * var(--sigrid-layer-index, 0));
@@ -1808,13 +1811,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :where(:root[data-motion]) {
-    & [data-slot="day-strip-item"][data-settle] {
-      --motion-scale-detent: var(--motion-scale-pop);
-    }
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
   [data-slot="attention-light"] {
     --attention-way: 1;
     --attention-travel: 110%;
@@ -1843,7 +1839,7 @@
 /* ———— Motion (src/internal/motion-registry.ts is the one source; only with `animated`, never with prefers-reduced-motion) ————
    Curves: decelerateMid cubic-bezier(0.16, 1, 0.3, 1); accelerateMin cubic-bezier(0.4, 0, 1, 1); easyEase cubic-bezier(0.22, 1, 0.36, 1).
    Times: faster 90ms, fast 140ms, normal 190ms, large 280ms, peak 340ms.
-   Springs: calm (stiffness 460, damping 36, mass 0.9), lively (stiffness 520, damping 30, mass 0.9), bouncy (stiffness 600, damping 26, mass 0.78).
+   Springs: calm (stiffness 460, damping 36, mass 0.9), lively (stiffness 520, damping 30, mass 0.9), bouncy (stiffness 580, damping 30, mass 0.8).
    Durations: toast 280ms, mark 90ms, sheet 340ms, row 190ms, popup 190ms, land 140ms, throw 280ms, settle 140ms.
    Gestures: press 90ms, release 140ms, tooltip 90ms, follow 90ms, leave 90ms, turn 140ms, slide 140ms, enter 190ms, list 190ms.
    Travel: hint 4px, card 8px, row 8px, leave 8px, page 16px, notice 24px, sheet 32px, exit 36px, swipe 56px.
@@ -1910,5 +1906,5 @@
    hold            90ms  rare
    pop            318ms  rare
    pop-burst      318ms  rare
-   switch-bounce  318ms  often
+   switch-bounce  283ms  often
    peak           318ms  rare */

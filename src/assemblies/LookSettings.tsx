@@ -161,7 +161,7 @@ export function ChoiceCards({ labelledBy, columns = 3, children }: { labelledBy:
         role="radiogroup"
         aria-labelledby={labelledBy}
         onKeyDown={radioArrows}
-        className={cn('grid grid-cols-1 gap-2 @xs:grid-cols-2', columns === 3 && '@md:grid-cols-3')}
+        className={cn('isolate grid grid-cols-1 gap-2 @xs:grid-cols-2', columns === 3 && '@md:grid-cols-3')}
       >
         <ChoiceHighlightId.Provider value={id}>{children}</ChoiceHighlightId.Provider>
       </div>
@@ -183,7 +183,7 @@ export function ChoiceCard({ choice, name, note, onChoose, preview, detail }: { 
       onClick={onChoose}
       className={cn('relative flex min-w-0 flex-col rounded-lg border bg-raised px-3 py-2 text-start pointer-coarse:min-h-11', FOCUS_RING, choiceBorder(choice && !(motion && group)))}
     >
-      {choice && motion && group ? <motion.Highlight id={group} className="pointer-events-none absolute -inset-px rounded-[inherit] border border-accent-mark ring-1 ring-accent-mark" /> : null}
+      {choice && motion && group ? <motion.Highlight id={group} className="pointer-events-none absolute -inset-px z-10 rounded-[inherit] border border-accent-mark ring-1 ring-accent-mark" /> : null}
       {preview}
       <span className="flex w-full items-start justify-between gap-2">
         <span className="min-w-0">
