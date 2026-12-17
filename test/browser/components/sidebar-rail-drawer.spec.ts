@@ -21,6 +21,35 @@ async function requireBox(locator: Locator) {
   return box!
 }
 
+// Record from the input event itself, before the next frame can hide a step in the wrong direction.
+async function trackMark(nav: Locator, slot: 'highlight' | 'hover-highlight') {
+  const trace = await nav.evaluateHandle((el, slot) => {
+    const tops: number[] = []
+    let hoverFrames = 0
+    let frame: number
+    const tick = () => {
+      // The first sample is the release position, before click. Check every rendered frame after it.
+      if (slot === 'highlight' && tops.length) {
+        const hover = el.querySelector('[data-slot="hover-highlight"]')
+        if (hover?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) hoverFrames++
+      }
+      const mark = el.querySelector(`[data-slot="${slot}"]`)
+      if (mark) tops.push(mark.getBoundingClientRect().top)
+      frame = requestAnimationFrame(tick)
+    }
+    el.addEventListener(slot === 'highlight' ? 'pointerup' : 'pointerover', tick, { once: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      return { tops, hoverFrames }
+    }
+  }, slot)
+  return async () => {
+    const tops = await trace.evaluate((stop) => stop())
+    await trace.dispose()
+    return tops
+  }
+}
+
 test('Sidebar follows the resize handle directly and restores the rail transition after release', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer', { motion: 'premium' })
@@ -171,39 +200,60 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(inboxItem.locator('[data-slot="count"]')).toContainText('4')
     await expect(telemetry).toContainText('inboxCount:4')
 
-    // Under Rich motion, pressing an unselected row keeps a lighter tint than the committed selection pill,
-    // and the shared `Highlight` glides across groups without overshooting or rebounding upward.
+    // A held click across groups should send only the selection mark, in one direction, even on the way back.
     const archiveItem = sidebar.getByRole('button', { name: 'Archive', exact: true })
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await setBenchState(page, { motion: 'premium' })
     try {
-      await archiveItem.scrollIntoViewIfNeeded()
-      await expect(sidebar.locator('[data-slot="highlight"]')).toHaveCount(1)
-      const selectedFill = await sidebar.locator('[data-slot="highlight"]').evaluate((el) => getComputedStyle(el).backgroundColor)
-      const archiveBox = await requireBox(archiveItem)
-      await page.mouse.move(archiveBox.x + archiveBox.width / 2, archiveBox.y + archiveBox.height / 2)
-      await page.mouse.down()
-      await waitFrames(page, 2)
-      expect(await archiveItem.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(selectedFill)
-      await sidebar.evaluate((el) => {
-        const tops: number[] = []
-        let active = true
-        ;(window as unknown as { __stopPill?: () => number[] }).__stopPill = () => ((active = false), tops)
-        const tick = () => {
-          const hl = el.querySelector('[data-slot="highlight"]')
-          if (hl) tops.push(hl.getBoundingClientRect().top)
-          if (active) requestAnimationFrame(tick)
+      const nav = sidebar.locator('[data-slot="sidebar-nav"]')
+      const mark = nav.locator('[data-slot="highlight"]')
+      const hover = nav.locator('[data-slot="hover-highlight"]')
+      await nav.scrollIntoViewIfNeeded()
+      await expect(mark).toHaveCount(1)
+      const selectedFill = await mark.evaluate((el) => getComputedStyle(el).backgroundColor)
+      await inboxItem.hover()
+      for (const target of [archiveItem, inboxItem, projectsItem, inboxItem]) {
+        const from = (await requireBox(mark)).y
+        const to = await requireBox(target)
+        await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2)
+        await page.mouse.down()
+        await page.waitForTimeout(80)
+        expect(await target.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(selectedFill)
+        expect(await hover.isVisible()).toBe(false)
+        expect(Math.abs((await requireBox(mark)).y - from)).toBeLessThan(1)
+        const stop = await trackMark(nav, 'highlight')
+        await page.mouse.up()
+        await expect(target).toHaveAttribute('aria-current', 'page')
+        await expect.poll(async () => Math.abs((await requireBox(mark)).y - to.y)).toBeLessThan(1)
+        await waitFrames(page, 2)
+        const { tops, hoverFrames } = await stop()
+        expect(hoverFrames, 'Hover must stay hidden as the selection moves').toBe(0)
+        const direction = Math.sign(to.y - from)
+        expect(tops.some((top) => Math.abs(top - from) > 1 && Math.abs(top - to.y) > 1)).toBe(true)
+        for (const [i, top] of tops.entries()) {
+          expect((top - (tops[i - 1] ?? from)) * direction).toBeGreaterThanOrEqual(-1)
+          expect((top - to.y) * direction).toBeLessThanOrEqual(1)
         }
-        requestAnimationFrame(tick)
-      })
-      await page.mouse.up()
-      await page.waitForTimeout(320)
-      const tops = await page.evaluate(() => (window as unknown as { __stopPill: () => number[] }).__stopPill())
-      expect(Math.max(...tops)).toBeLessThanOrEqual(archiveBox.y + 1.5)
-      await expect(archiveItem).toHaveAttribute('aria-current', 'page')
+      }
+
+      // Reverse a glide while it is still travelling between two unselected rows.
+      const tasks = await requireBox(tasksItem)
+      const archive = await requireBox(archiveItem)
+      await page.mouse.move(tasks.x + tasks.width / 2, tasks.y + tasks.height / 2)
+      await expect(hover).toBeVisible()
+      await page.mouse.move(archive.x + archive.width / 2, archive.y + archive.height / 2)
+      await waitFrames(page, 3)
+      const stop = await trackMark(nav, 'hover-highlight')
+      await page.mouse.move(tasks.x + tasks.width / 2, tasks.y + tasks.height / 2)
+      await expect.poll(async () => Math.abs((await requireBox(hover)).y - tasks.y)).toBeLessThan(1)
+      const { tops: returning } = await stop()
+      expect(returning[0]).toBeGreaterThan(tasks.y + 1)
+      expect(returning[0]).toBeLessThan(archive.y - 1)
+      expect(Math.max(...returning)).toBeLessThanOrEqual(returning[0]! + 1)
+
       // The shared nav container owns `isolate`, never the active row, so `-z-10` Highlight glides under earlier rows' labels.
-      await expect(sidebar.locator('[data-slot="sidebar-nav"]')).toHaveCSS('isolation', 'isolate')
-      await expect(archiveItem).toHaveCSS('isolation', 'auto')
+      await expect(nav).toHaveCSS('isolation', 'isolate')
+      await expect(inboxItem).toHaveCSS('isolation', 'auto')
     } finally {
       await setBenchState(page, { motion: 'off' })
       await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -212,7 +262,7 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     // Selecting rows updates `aria-current="page"` and `data-current` on unified action/expand rows.
     await tasksItem.click()
     await expect(tasksItem).toHaveAttribute('aria-current', 'page')
-    await expect(archiveItem).not.toHaveAttribute('aria-current', 'page')
+    await expect(inboxItem).not.toHaveAttribute('aria-current', 'page')
     await expect(telemetry).toContainText('sidebarPlace:tasks')
 
     await projectsItem.click()

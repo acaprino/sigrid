@@ -35,7 +35,7 @@ import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellC
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { AppShellContext } from "./app-shell"
-import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NavContext, ToneContext } from "./nav-list"
+import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NAV_HOVER_ROWS, NavContext, ToneContext } from "./nav-list"
 import { SidebarEdgeContext } from "./sidebar-row"
 import { SearchField } from "../components/search-field"
 import { HoverFollow } from "../primitives/hover-follow"
@@ -200,7 +200,7 @@ export function SidebarNav({ "aria-label": label, memory, rail, query, animated,
       // bar beside the rows is noise in the app's chrome): the wheel, a finger, the keys and focus still scroll it.
       data-scroll-shade=""
       className={cn(
-        "isolate relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]",
+        "group/nav isolate relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]",
         rail ? "-mx-2 px-2" : "-mx-(--sidebar-pad) px-(--sidebar-pad)",
       )}
     >
@@ -209,7 +209,7 @@ export function SidebarNav({ "aria-label": label, memory, rail, query, animated,
           <ToneContext.Provider value="sidebar">{children}</ToneContext.Provider>
         </NavContext.Provider>
       </SidebarContext.Provider>
-      {followed ? <HoverFollow container={navEl} rows='[data-slot="nav-item-surface"], [data-slot="nav-item"]:not([data-in-surface])' animated={animated} className="bg-sidebar-selected/70" /> : null}
+      {followed ? <HoverFollow container={navEl} rows={NAV_HOVER_ROWS} animated={animated} className="group-active/nav:invisible bg-sidebar-selected/70" /> : null}
       {none ? (
         <p data-slot={emptySlot} role="status" className="px-(--row-pad) py-2 text-sidebar-mute">
           {words.sidebar.empty}
