@@ -103,6 +103,10 @@ export interface Words {
     readonly thisYear: string
     readonly time: string
     readonly timeOfDay: string
+    /** The button that takes the time off again, and the two wheels of the time. */
+    readonly noTime: string
+    readonly hours: string
+    readonly minutes: string
     readonly done: string
     /** The name of the calendar's card. */
     readonly calendar: string
@@ -1608,6 +1612,9 @@ export const DEFAULT_WORDS: Words = {
     thisYear: 'This year',
     time: 'Time',
     timeOfDay: 'Time of day',
+    noTime: 'Remove the time',
+    hours: 'Hours',
+    minutes: 'Minutes',
     done: 'Done',
     calendar: 'Calendar',
     previous: (span) => `Previous ${span}`,

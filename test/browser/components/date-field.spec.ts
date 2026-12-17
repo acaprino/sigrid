@@ -122,36 +122,45 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
     await expect(telemetry).toContainText('quiet:2026-12-04')
   })
 
-  await test.step('DateTimeField updates time checkbox, custom time, day selection, clear-on-reselect and Done return focus', async () => {
+  await test.step('DateTimeField takes and removes its time on the pill and wheels, day selection, clear-on-reselect and Done return focus', async () => {
     await expect(reminderTrigger).toContainText('November 21, 2026, 09:30')
     await reminderTrigger.click()
 
     const calendar = page.getByRole('application', { name: 'Calendar' })
-    const timeCheckbox = calendar.getByRole('checkbox', { name: 'Time' })
-    const timeLabel = calendar.getByText('Time', { exact: true })
-    const timeInput = calendar.getByLabel('Time of day')
+    const wheels = calendar.getByRole('group', { name: 'Time of day' })
+    const removeTime = calendar.getByRole('button', { name: 'Remove the time', exact: true })
 
-    await expect(timeCheckbox).toBeChecked()
-    await expect(timeInput).toHaveValue('09:30')
-    await expect(timeInput).toBeEnabled()
+    // A reminder with a time shows it on the pill; its wheels stay closed until the pill is pressed.
+    await expect(calendar.getByRole('button', { name: 'Time: 09:30', exact: true })).toHaveAttribute('aria-expanded', 'false')
+    await expect(wheels).toBeHidden()
+    await expect(removeTime).toBeEnabled()
 
-    // Turning Time off falls back to 09:00 and disables time input.
-    await timeLabel.click()
-    await expect(timeCheckbox).not.toBeChecked()
-    await expect(timeInput).toBeDisabled()
+    // Removing the time falls back to 09:00: the pill shows a dash and the cross has nothing left to remove.
+    await removeTime.click()
+    const emptyPill = calendar.getByRole('button', { name: 'Time', exact: true })
+    await expect(emptyPill).toHaveText('—')
+    await expect(removeTime).toBeDisabled()
     await expect(telemetry).toContainText('reminder:2026-11-21T09:00')
 
-    // Turning Time back on and editing time updates controlled value without closing.
-    await timeLabel.click()
-    await expect(timeCheckbox).toBeChecked()
-    await expect(timeInput).toBeEnabled()
-    await timeInput.fill('14:45')
-    await expect(telemetry).toContainText('reminder:2026-11-21T14:45')
+    // A press on the empty pill gives a time and opens the wheels; each wheel updates the controlled value without closing.
+    await emptyPill.click()
+    await expect(wheels).toBeVisible()
+    await expect(calendar.getByRole('button', { name: 'Time: 09:00', exact: true })).toHaveAttribute('aria-expanded', 'true')
+    await wheels.getByRole('listbox', { name: 'Hours' }).getByRole('option', { name: '10', exact: true }).click()
+    await expect(telemetry).toContainText('reminder:2026-11-21T10:00')
+    await wheels.getByRole('listbox', { name: 'Minutes' }).getByRole('option', { name: '05', exact: true }).click()
+    await expect(telemetry).toContainText('reminder:2026-11-21T10:05')
+    await expect(calendar).toBeVisible()
+
+    // A press on the pill closes the wheels and keeps the time.
+    await calendar.getByRole('button', { name: 'Time: 10:05', exact: true }).click()
+    await expect(wheels).toBeHidden()
+    await expect(telemetry).toContainText('reminder:2026-11-21T10:05')
 
     // Selecting another day preserves time and keeps calendar open until Done.
     await calendar.getByRole('button', { name: 'Tuesday, November 24, 2026' }).click()
     await expect(calendar).toBeVisible()
-    await expect(telemetry).toContainText('reminder:2026-11-24T14:45')
+    await expect(telemetry).toContainText('reminder:2026-11-24T10:05')
 
     // Pressing the already selected day clears the reminder.
     await calendar.getByRole('button', { name: 'Tuesday, November 24, 2026' }).click()
@@ -160,11 +169,11 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
 
     // Re-selecting a day and clicking Done commits and returns focus to trigger.
     await calendar.getByRole('button', { name: 'Saturday, November 21, 2026' }).click()
-    await expect(telemetry).toContainText('reminder:2026-11-21T14:45')
+    await expect(telemetry).toContainText('reminder:2026-11-21T10:05')
     await calendar.getByRole('button', { name: 'Done', exact: true }).click()
     await expect(calendar).toBeHidden()
     await expect(reminderTrigger).toBeFocused()
-    await expect(reminderTrigger).toContainText('November 21, 2026, 14:45')
+    await expect(reminderTrigger).toContainText('November 21, 2026, 10:05')
   })
 
   await test.step('DateRangeField shows two months on desktop, marks in-range days and normalizes reverse-order range picks', async () => {
@@ -254,7 +263,7 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
       containerWidths: [720, 360, 260],
       preserveState: async () => {
         await expect(dueTrigger).toContainText('November 20, 2026')
-        await expect(reminderTrigger).toContainText('November 21, 2026, 14:45')
+        await expect(reminderTrigger).toContainText('November 21, 2026, 10:05')
         await expect(rangeTrigger).toContainText(/November 10.*13, 2026/)
       },
     })

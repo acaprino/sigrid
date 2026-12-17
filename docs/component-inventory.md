@@ -98,7 +98,7 @@ Behaviour: Ark UI carries Calendar/DateField/DateTimeField (DatePicker), ChipsIn
 
 | Axis | Values in the code | Inconsistencies |
 |---|---|---|
-| Control heights (at normal density; since density, `--control-md/sm/xs` and `--row-height`) | Button 40/36/32 (`lg` 40 since F14); Input 40; Textarea 1 line = 40; Select 40/36; DateField trigger 40; ToggleGroup item 40; Menu and Select items min 40; ChipsInput control min 40 | Button `lg` 44 (F14); the time input of DateTimeField is 36 beside a 36 button (consistent) |
+| Control heights (at normal density; since density, `--control-md/sm/xs` and `--row-height`) | Button 40/36/32 (`lg` 40 since F14); Input 40; Textarea 1 line = 40; Select 40/36; DateField trigger 40; ToggleGroup item 40; Menu and Select items min 40; ChipsInput control min 40 | Button `lg` 44 (F14); the time pill of DateTimeField is 36 beside a 36 button (consistent) |
 | Small parts | Checkbox 18; Radio 16; Kbd 18/20/22; Badge 20; chip 28 with a 20px remove; Thumbnail 64/40 | Radio 16 vs Checkbox 18 (F23) |
 | Side padding (at normal density; `--pad-md/sm/xs`) | Button 14/12/10 (md/sm/xs); Input 12; Select 12 left, 10 right; DateField 12; segment item 14; menu item 8; select item 8 (+32 for the check); chips control 6 | Select's 10px right edge holds the chevron (approved: Park's indicator) |
 | Radii | Controls `rounded-md` (l2): Button, Input, Textarea, Select trigger, DateField, Badge, Kbd, menu items, select list, tooltip; `rounded-sm` (l1): Checkbox, select items, chip; `rounded-lg` (l3): menu, popover, toasts, date card, segment group and items, attachment tiles; Dialog `rounded-xl` (alias of l3) | Dialog names `xl` where the others name `lg` (same level) — F25 fixed with it |
