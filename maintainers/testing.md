@@ -125,9 +125,12 @@ furthest point alone misses a step backwards at the start.
 2. Record the mark at `pointerup` and on each animation frame until it settles. Keep the pointer still.
    Require an intermediate position, progress towards the target in both directions, no overshoot and
    no frame with a second hover tint. Allow 1 CSS pixel for rounding. Check `aria-current` on activation.
-3. Reverse hover between two unselected rows before the first glide finishes. Sample from `pointerover`
-   to catch any further travel towards the abandoned row. Repeat after changing the movement settings
-   without a reload so the first press also exercises the shared mark.
+3. Reverse hover between two unselected rows before the first glide finishes, once in each direction.
+   Sample from `pointerover` through settlement. Each frame must stay within 1 CSS pixel of the closest
+   distance reached so far or get closer. A pending frame of the previous spring can slip through before
+   React commits the new target. To reproduce an intermittent failure, repeat at different points in the
+   glide with Chromium CPU throttling at 4×. Keep the same tolerance.
+4. Change the movement settings without a reload and repeat the first press to exercise the shared mark.
 
 Run `npm run test:browser -- sidebar-rail-drawer.spec.ts` from the repository root.
 
