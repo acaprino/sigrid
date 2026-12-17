@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Hands a file of the app to the share sheet, readable by the app the person chooses and by no other.
+             A class of the plugin's own: two libraries that both declared androidx's FileProvider would not merge. -->
+        <provider
+            android:name="app.sigrid.plugin.SigridFileProvider"
+            android:authorities="${applicationId}.sigrid.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/sigrid_shared_files" />
+        </provider>
+    </application>
+</manifest>

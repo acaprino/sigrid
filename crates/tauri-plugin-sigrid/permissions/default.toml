@@ -1,0 +1,15 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = """
+What the page side of Sigrid (`@acaprino/sigrid/tauri`) calls: the system bars, the first frame, the system accent,
+the share sheet and the insets. None of them reads or writes the person's data by itself; `share` opens the system's
+sheet with what the page hands it, and the person chooses where it goes.
+"""
+permissions = [
+  "allow-set-system-bars",
+  "allow-app-ready",
+  "allow-get-system-accent",
+  "allow-share",
+  "allow-get-insets",
+]

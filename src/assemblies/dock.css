@@ -91,6 +91,10 @@
 .sigrid-dock .dv-tab.dv-inactive-tab:hover {
   color: var(--color-ink);
 }
+/* In a native host a tab keeps the arrow, as every other tab of the toolkit does there. */
+:root[data-native-host] .sigrid-dock .dv-tab {
+  cursor: default;
+}
 
 /* The keyboard's ring, as on the toolkit's controls (inside the tab, the strip clips the outside). */
 .sigrid-dock .dv-tab:focus-visible::after,

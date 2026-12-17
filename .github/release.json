@@ -7,7 +7,8 @@
     "plugins/sigrid/plugin.json",
     "plugins/sigrid/plugin.yaml",
     "plugins/sigrid/.claude-plugin/plugin.json",
-    "plugins/sigrid/package.json"
+    "plugins/sigrid/package.json",
+    "crates/tauri-plugin-sigrid/Cargo.toml"
   ],
   "runner": "ubuntu-latest",
   "prepare": ["npm ci", "npx --no playwright install --with-deps chromium"],

@@ -843,8 +843,10 @@
         outline: 1px solid var(--tint-rim, transparent);
         outline-offset: -1px;
       }
-      &[data-slot="button"]:hover:not(:disabled, [data-disabled]) {
-        background-color: color-mix(in srgb, var(--surface-base) 90%, transparent);
+      @media (hover: hover) {
+        &[data-slot="button"]:hover:not(:disabled, [data-disabled]) {
+          background-color: color-mix(in srgb, var(--surface-base) 90%, transparent);
+        }
       }
       &[data-slot="button"]:active:not(:disabled, [data-disabled]) {
         background-color: var(--surface-base);
