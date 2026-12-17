@@ -623,7 +623,7 @@ export function AppPatternFrame({ id, animated }: { id: AppPatternId; animated: 
           <ItemList aria-label={label}>
             <ItemGroup title={label} count={ROWS.length} variant="raised">
               {ROWS.map(([title, about, when], i) => (
-                <ItemRow key={title} ledger title={`${title} · ${about}`} meta={when} current={i === item} onClick={() => setItem(i)} />
+                <ItemRow key={title} title={title} ledger={{ start: when, text: about }} current={i === item} onClick={() => setItem(i)} />
               ))}
             </ItemGroup>
           </ItemList>

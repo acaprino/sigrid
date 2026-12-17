@@ -278,7 +278,7 @@ to count through intermediate values. The user’s motion settings and reduced m
 ## Implementing a movement
 
 - Start from the component and the action or data change that triggers it. Keep the first render still.
-- Reuse a named movement when it conveys the same thing. Add new timing or distance to the [registry](../src/internal/motion-registry.ts).
+- Reuse a named movement when it conveys the same thing. Add new timing or distance to the [registry](../src/internal/motion-registry.ts). Keep shared selection and hover markers that cross arbitrary layout distances (`Highlight` / `tab-pill`, `HoverFollow` / `hover-follow`, `AnimatedBackground`) critically damped (`calm`, zero overshoot) — proportional overshoot scales with travel and rebounds across tall sidebars and lists — and keep `:active` press tints lighter than the committed selection fill when a shared marker slides in on release.
 - Apply the new UI state as the action happens. When a gesture or state change interrupts the animation, continue from the current geometry and discard obsolete completion work.
 - Keep semantic state, focus and announcements tied to the action. The transition may finish later. Temporary visual copies stay out of the accessibility tree and pointer handling.
 - Test with repeated input, with motion disabled, and with system reduced motion. Check wide and 390 px layouts, touch cancellation, focus return and logical direction in RTL.

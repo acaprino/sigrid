@@ -383,7 +383,11 @@ bench (`showcase/test-bench.html` via `showcase/bench/<part>.tsx`) and validated
 (`test/browser/helpers/component-contract.ts`) for behavior, keyboard/pointer/touch interaction, Web Audio cues, live
 viewport and container resizing, adaptivity (390px and 1440px, light/dark, `dir="rtl"`), and `auditPage`. Follow the
 full specification, authoring rules, templates and retirement checklist in
-[the Sigrid testing framework guide](maintainers/testing.md). Retire legacy
+[the Sigrid testing framework guide](maintainers/testing.md). Fold bug fixes and regressions into the owning
+`test.step` of the existing component or system spec via live `setBenchState` instead of adding a new top-level
+`test()` page reload per fix, and assert real physical or user-visible invariants across realistic distances
+(tall vertical lists as well as short horizontal strips) rather than overfitting unit tests to arbitrary internal
+numbers or forced overshoot ranges. Retire legacy
 jsdom UI tests and bundled browser cases progressively only after the Playwright spec covers every assertion; keep
 Vitest for pure non-UI contracts (layers, tokens, contrast, i18n words, CLI tools, release files and export checks).
 If local compilation is unavailable, the `agents` artifact from a failed CI run contains the regenerated

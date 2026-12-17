@@ -372,13 +372,27 @@ test('Motion system covers MotionChoice, EaseCurveChoice, Attention, HoverFollow
       return box ? Math.abs(box.y - row0Box.y) : Number.POSITIVE_INFINITY
     }).toBeLessThanOrEqual(2)
 
-    // Moving pointer to row 2 glides the same highlight down to row 2's vertical position.
+    // Moving pointer to row 2 glides the same highlight down to row 2's vertical position without overshooting past it.
     const row2Box = (await row2.boundingBox())!
+    await hoverList.evaluate((el) => {
+      const tops: number[] = []
+      let active = true
+      ;(window as unknown as { __stopHover?: () => number[] }).__stopHover = () => ((active = false), tops)
+      const tick = () => {
+        const hh = el.querySelector('[data-slot="hover-highlight"]')
+        if (hh) tops.push(hh.getBoundingClientRect().top)
+        if (active) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
     await page.mouse.move(row2Box.x + row2Box.width / 2, row2Box.y + row2Box.height / 2)
     await expect.poll(async () => {
       const box = await highlight.boundingBox()
       return box ? Math.abs(box.y - row2Box.y) : Number.POSITIVE_INFINITY
     }).toBeLessThanOrEqual(2)
+    await page.waitForTimeout(180)
+    const hoverTops = await page.evaluate(() => (window as unknown as { __stopHover: () => number[] }).__stopHover())
+    expect(Math.max(...hoverTops)).toBeLessThanOrEqual(row2Box.y + 1.5)
 
     // Clicking a row selects it cleanly while pointer tracking is active.
     await row2.getByRole('button').click()

@@ -25,7 +25,7 @@ import { VirtualList } from '../../src/virtual'
 import { PreviewIcons } from '../preview-icons'
 import { AccountMenu } from '../nav-components'
 import { Cell, ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
-import { APP_PATTERNS, AppPatternFrame, AppPatternMiniPreview, type AppPatternId } from '../app-patterns'
+import { APP_PATTERNS, AppPatternFrame, AppPatternMiniPreview, type AppPatternId, type AppPatternMeta } from '../app-patterns'
 import { touchDensity } from '../phone'
 import { Forced, SAMPLE_PICTURE, useSampleTaskRows } from './shared'
 
@@ -1169,7 +1169,7 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
       {isAppPattern(pattern) ? (
         <Cluster gap="xs" align="center">
           <Text variant="note">The example app built on it:</Text>
-          <See view={APP_PATTERNS[pattern].usedBy.view} example={APP_PATTERNS[pattern].usedBy.example}>{APP_PATTERNS[pattern].usedBy.app}</See>
+          <See view={APP_PATTERNS[pattern].usedBy.view} example={(APP_PATTERNS[pattern] as AppPatternMeta).usedBy.example}>{APP_PATTERNS[pattern].usedBy.app}</See>
         </Cluster>
       ) : null}
       <Disclosure label="How the frame gives way" animated={animated}>

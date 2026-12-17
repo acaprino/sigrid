@@ -518,11 +518,17 @@ export function auditPage(options) {
     }
 
     // A `Button` keeps its optical padding (3px less beside its icon) under any slot a part names it with.
+    // Attached `DocumentTabs` (`top="unified"` or `edge="top"`) space and pad their `tabs-list` by `--radius-lg` so the
+    // chosen tab's fillet curve into the sheet never covers the adjacent tab's close button.
     if (on('spacing') && style.display !== 'inline' && !OWN_PARTS[el.getAttribute('data-slot')]?.spaces && !el.hasAttribute('data-icon-side')) {
       const inControl = el.closest(CONTROLS) !== null
+      const attachedDocFillet = el.matches('[data-slot="document-tabs"][data-appearance="attached"] [data-slot="tabs-list"]')
+        ? (parseFloat(style.getPropertyValue('--radius-lg')) || radiusLg)
+        : 0
       for (const [space, border] of SPACES) {
         const px = parseFloat(style.getPropertyValue(space))
         if (!Number.isFinite(px) || px <= 1) continue
+        if (attachedDocFillet > 0 && near(px, attachedDocFillet)) continue
         // A part drawn from its data (a list that pads the rows it does not draw) sets that room by hand, on purpose.
         if (el instanceof HTMLElement && el.style.getPropertyValue(space) && within(el, 'styles')) continue
         // A part with a border takes it off its padding, so its content sits where a part without one puts it.

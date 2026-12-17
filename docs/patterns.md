@@ -300,20 +300,30 @@ every theme. A theme carries no frame, so switching theme changes the look and n
 part. The named frames (`FRAME_PRESETS` from `@acaprino/sigrid`) are a starting point, and `extendFrame(base, overrides)`
 changes any field. The showcase's example apps use these (Atlante composes `AppShell` directly):
 
-| Example app | Frame | `shell` | `top` | `nav` | `statusBar` | `ground` | `measure` |
+| Example / test app | Frame | `shell` | `top` | `nav` | `statusBar` | `ground` | `measure` |
 |---|---|---|---|---|---|---|---|
 | Daodan Studio | `suite` | `sheet` | `bar` | `tabs` | `true` | `paper` | `full` |
 | Relay HUD | `hud` | `line` | `bar` | `rail` | `true` | `paper` | `full` |
 | Margin Workstation | `workstation`, square window | `sheet` | `menu` | `tabs` | `true` | `paper` | `full` |
 | Phazly | `feed` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
 | Ritmo | `feed` with page measure | `line` | `none` | `sidebar` | `false` | `paper` | `page` |
-| Venti Workspace | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
+| Venti Workspace / Specimen / Front Desk | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 | Brera Console | `suite` on lines, tall bar, inset search | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
 | [Distinta](../showcase/velina-demo.tsx) | `suite` on lines with a centred register | `line` | `bar` | `tabs` | `false` | `paper` | `page` |
+| [Orbit Spaces](../showcase/theme-layout-apps.tsx) | `spaces` | `line` | `none` | `rail-sidebar` | `false` | `paper` | `full` |
+| [Folio](../showcase/theme-layout-apps.tsx) | `workspace` on sheet with unified top & `DocumentTabs` | `sheet` | `unified` | `sidebar` | `false` | `paper` | `full` |
+| [Atelier](../showcase/theme-layout-apps.tsx) | `canvas` + `ToolRail` | `line` | `app-menu` | `dock` | `false` | `quiet` | `full` |
+| [Cut Studio](../showcase/theme-layout-apps.tsx) | `studio` + `Ribbon` | `sheet` | `bar` | `switcher` | `true` | `paper` | `full` |
+| [Parcel Desk](../showcase/theme-layout-apps.tsx) | `sections` | `line` | `bar` | `strip` | `false` | `paper` | `page` |
+| [Matchday](../showcase/theme-layout-apps.tsx) | `scoreboard` | `line` | `bar` | `keys` | `true` | `quiet` | `full` |
+| [Almanac](../showcase/theme-layout-apps.tsx) | `reading` + `ReadingLayout` | `line` | `bar` | `sidebar` | `false` | `paper` | `prose` |
+| [Triage Focus](../showcase/theme-layout-apps.tsx) | `focus` + `Page fit`, `SheetPile`, `NavPages` | `line` | `bar` | `drawer` | `false` | `paper` | `page` |
+| [Archive Directory](../showcase/theme-layout-apps.tsx) | `workspace` (7 places, `inspectorAt="sidebar"`, `SelectionToolbar`) | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 
 The showcase shows these structures apart from the apps, with neutral content, under «Layout patterns» in the Layouts
-chapter: Explorer (Atlante's four columns on `AppShell`), Workstation, Report console, Monitor (`hud`), Dashboard (Venti's
-bento in `workspace`, here a `WidgetGrid` the person rearranges), Panels (Margin's `Dock` in `workstation`) and Feed.
+chapter: Explorer (Atlante's four columns on `AppShell`), Suite, Workstation, Report console, Monitor (`hud`), Dashboard
+(`WidgetGrid` in `workspace`), Panels (`Dock` in `workstation`), Feed, Spaces, Canvas, Studio, Sections, Scoreboard,
+Reading and Directory (7 places).
 
 - **No hidden default.** `frame` is required: a `FrameId` or a complete `FrameDef`. No theme supplies one.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).

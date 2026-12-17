@@ -296,7 +296,7 @@ export const NOTEBOOK_PLACES = [
   { id: 'archive', label: 'Archive', icon: 'archive' },
 ] as const satisfies readonly ThemePlace[]
 
-type NoteDoc = { readonly id: string; readonly title: string; readonly folder: string; readonly color?: string; readonly body: string; readonly dirty?: boolean }
+type NoteDoc = { readonly id: string; readonly title: string; readonly folder: string; readonly color?: 'amber' | 'blue'; readonly body: string; readonly dirty?: boolean }
 
 const INITIAL_DOCS: readonly NoteDoc[] = [
   { id: 'lisbon', title: 'Field study · Lisbon', folder: 'pinned', color: 'amber', body: 'Check tram timings from Santa Apolónia and confirm studio visit on Thursday morning.' },
@@ -791,14 +791,17 @@ function ParcelSectionsInner({ scheme, onToggleScheme, desktop = true, place: co
           <Column gap="lg">
             <Breadcrumbs
               aria-label="Parcel location"
+              onNavigate={(id) => {
+                if (id === 'mailroom' || id === section.id) setSelectedParcel(null)
+              }}
               items={
                 detail
                   ? [
-                      { label: 'Mailroom', onClick: () => setSelectedParcel(null) },
-                      { label: section.label, onClick: () => setSelectedParcel(null) },
-                      { label: detail.id },
+                      { id: 'mailroom', label: 'Mailroom' },
+                      { id: section.id, label: section.label },
+                      { id: detail.id, label: detail.id },
                     ]
-                  : [{ label: 'Mailroom' }, { label: section.label }]
+                  : [{ id: 'mailroom', label: 'Mailroom' }, { id: section.id, label: section.label }]
               }
             />
             {detail ? (
@@ -825,9 +828,8 @@ function ParcelSectionsInner({ scheme, onToggleScheme, desktop = true, place: co
                   {rows.map((parcel) => (
                     <ItemRow
                       key={parcel.id}
-                      ledger
-                      title={`${parcel.sender} · ${parcel.contents}`}
-                      meta={parcel.slot}
+                      title={parcel.sender}
+                      ledger={{ start: parcel.slot, text: parcel.contents }}
                       end={<Badge variant="outline">{parcel.id}</Badge>}
                       onClick={() => setSelectedParcel(parcel.id)}
                     />
@@ -908,8 +910,8 @@ function MatchdayInner({ scheme, onToggleScheme, desktop = true, place: controll
             <StatusCell mono>{`Feed rev #${round} · Outdoor clay`}</StatusCell>
           </StatusBar>
         }
-        footer={<StatusCell> Quarter-finals · Session 2</StatusCell>}
-        footerKeys={<KeyHints extra={[{ keys: 'F6', label: 'Next region' }]} />}
+        footer={<StatusCell>Quarter-finals · Session 2</StatusCell>}
+        footerKeys={<KeyHints ids={['matchday.refresh', { keys: 'F6', label: 'Next region' }]} />}
         pageHead={{ collapse: true, level: 2 }}
         tools={<SchemeTool scheme={scheme} onToggleScheme={onToggleScheme} />}
       >
