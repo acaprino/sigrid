@@ -2,6 +2,9 @@
 
 # Direzioni: le vesti del sistema
 
+La proposta futura sugli [archetipi per un aspetto e una risposta nativi](native-look-archetypes.md)
+esplora come offrire varianti ispirate a Fluent, Cupertino e Material nel modello unificato Tema + Palette.
+
 | | |
 |---|---|
 | Autore | Alfio Caprino |
