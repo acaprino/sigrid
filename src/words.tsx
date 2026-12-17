@@ -91,7 +91,7 @@ export interface Words {
     readonly noDateTime: string
     /** The button text of a range field without a value. */
     readonly noRange: string
-    /** The quick choices above the calendar (`dayPicks`, `rangePicks`, `pastRangePicks`). */
+    /** The quick choices under the calendar (`dayPicks`, `rangePicks`, `pastRangePicks`). */
     readonly today: string
     readonly tomorrow: string
     readonly weekend: string

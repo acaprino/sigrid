@@ -59,6 +59,9 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
     await dueTrigger.click()
     const pickNov18 = calendar.getByRole('button', { name: 'Nov 18', exact: true })
     await expect(calendar.getByRole('button', { name: 'Nov 20', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    // The quick choices stand under the days, not over them.
+    const lastDay = (await calendar.locator('[data-part="table-cell-trigger"][data-view="day"]').last().boundingBox())!
+    expect((await pickNov18.boundingBox())!.y).toBeGreaterThanOrEqual(lastDay.y + lastDay.height)
     await pickNov18.click()
     await expect(calendar).toBeHidden()
     await expect(dueTrigger).toBeFocused()

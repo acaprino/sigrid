@@ -12300,7 +12300,7 @@
         {
          "name": "picks",
          "type": "readonly DatePick[]",
-         "doc": "Quick choices in a row above the calendar: `dayPicks()` gives today, tomorrow and this weekend."
+         "doc": "Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow and this weekend."
         },
         {
          "name": "size",
@@ -12395,7 +12395,7 @@
         {
          "name": "picks",
          "type": "readonly DateRangePick[]",
-         "doc": "Quick choices in a row above the calendar: `rangePicks()` for upcoming spans, `pastRangePicks()` for reports and logs."
+         "doc": "Quick choices in a row under the calendar: `rangePicks()` for upcoming spans, `pastRangePicks()` for reports and logs."
         },
         {
          "name": "months",
@@ -12470,7 +12470,7 @@
         {
          "name": "picks",
          "type": "readonly DatePick[]",
-         "doc": "Quick choices in a row above the calendar: `dayPicks()` gives today, tomorrow and this weekend."
+         "doc": "Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow and this weekend."
         },
         {
          "name": "size",

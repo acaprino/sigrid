@@ -82,7 +82,7 @@ function revealDateFocus({ currentTarget: card, target }: React.FocusEvent<HTMLD
 
 const PHONE_SHEET_CARD = cn(PHONE_SHEET_SURFACE, 'max-md:pointer-coarse:[&>[data-slot=calendar]]:mx-auto')
 
-/** A quick choice above the calendar, as the card takes it: one day, or the two ends of a range. */
+/** A quick choice under the calendar, as the card takes it: one day, or the two ends of a range. */
 type ShellPick = { label: string; days: readonly CalendarDate[] }
 
 type DateTriggerProps = Pick<React.AriaAttributes, 'aria-label' | 'aria-labelledby' | 'aria-describedby' | 'aria-invalid'> & {
@@ -101,7 +101,7 @@ type FieldShellProps = DateTriggerProps & {
   range?: readonly [CalendarDate, CalendarDate] | null | undefined
   /** The two ends chosen in the grid, the earlier one first. */
   onRange?: ((first: CalendarDate, last: CalendarDate) => void) | undefined
-  /** Quick choices, in a row above the calendar. */
+  /** Quick choices, in a row under the calendar. */
   picks?: readonly ShellPick[] | undefined
   /** How many months the calendar shows at once on wide screens (falls back to 1 below `md`). Default 1. */
   months?: 1 | 2 | undefined
@@ -237,6 +237,7 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
             }}
             className={cn('relative max-h-(--available-height) w-fit max-w-(--available-width) origin-(--transform-origin) overflow-auto overscroll-contain rounded-lg bg-popover text-popover-foreground shadow-lg outline-hidden', PHONE_SHEET_CARD)}
           >
+            <Calendar onPressSelected={onPressSelected} animated={animated} />
             {allowedPicks?.length ? (
               <Picks
                 picks={allowedPicks}
@@ -250,7 +251,6 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
                 }}
               />
             ) : null}
-            <Calendar onPressSelected={onPressSelected} animated={animated} />
             {children}
           </DatePicker.Content>
         </DatePicker.Positioner>
@@ -270,9 +270,11 @@ function CardCloser({ into }: { into: React.RefObject<(() => void) | null> }) {
 }
 
 /**
- * The quick choices: a row of small buttons above the calendar («Today», «Tomorrow», «This weekend»). A press sets the
- * day (or the two ends of a range) and, where a choice closes the card, closes it. The one that is the current value is
- * pressed, in the selection tint, as a shortcut of the duration field.
+ * The quick choices: a row of pills under the calendar («Today», «Tomorrow», «This weekend»), so the calendar is what
+ * the card opens on and, in a phone's sheet, they are the nearest to the thumb. A press sets the day (or the two ends of
+ * a range) and, where a choice closes the card, closes it. The one that is the current value is pressed, in the
+ * selection tint, as a shortcut of the duration field. In a phone's sheet the row stays at the foot while the calendar
+ * scrolls (a short screen), so a choice is never out of sight.
  */
 function Picks({ picks, current, closes, onPick }: { picks: readonly ShellPick[]; current: readonly CalendarDate[]; closes: boolean; onPick: (days: readonly CalendarDate[]) => void }) {
   const picker = useDatePickerContext()
@@ -280,16 +282,17 @@ function Picks({ picks, current, closes, onPick }: { picks: readonly ShellPick[]
   return (
     // The card is as wide as the calendar, never as wide as these: `w-0 min-w-full` keeps the row out of the card's
     // own width and then gives it all of it, so long names («Questo fine settimana») go on a second line instead of
-    // stretching the card past a calendar that stays small. Each button grows to fill its line, so the lines end even.
-    <div data-slot="date-picks" className="flex w-0 min-w-full flex-wrap gap-1 border-b border-border px-4 py-3">
+    // stretching the card past a calendar that stays small.
+    <div data-slot="date-picks" className="flex w-0 min-w-full flex-wrap justify-center gap-2 border-t border-border bg-popover px-4 py-3 max-md:pointer-coarse:sticky max-md:pointer-coarse:bottom-0">
       {picks.map((pick) => (
         <Button
           key={pick.label}
           type="button"
-          variant="secondary"
-          size="xs"
+          variant="outline"
+          size="sm"
+          shape="pill"
           aria-pressed={same(pick.days)}
-          className="grow aria-pressed:bg-selected aria-pressed:text-selected-ink"
+          className="aria-pressed:border-transparent aria-pressed:bg-selected aria-pressed:text-selected-ink"
           onClick={(e) => {
             onPick(pick.days)
             if (!closes) return
@@ -402,7 +405,7 @@ export type DateFieldProps = DateTriggerProps & {
   weekStart?: WeekDay | undefined
   /** The words of the reminder's foot, for this field only: otherwise the toolkit's words (`WordsProvider`). */
   words?: { time?: string | undefined; timeOfDay?: string | undefined; done?: string | undefined } | undefined
-  /** Quick choices in a row above the calendar: `dayPicks()` gives today, tomorrow and this weekend. */
+  /** Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow and this weekend. */
   picks?: readonly DatePick[] | undefined
   /** Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`). */
   size?: 'sm' | 'default' | undefined
@@ -433,7 +436,7 @@ export type DateRangeFieldProps = Omit<DateFieldProps, 'value' | 'onChange' | 'p
   /** The two ends as `YYYY-MM-DD`, or null. A value whose ends are not real dates, or are the wrong way round, reads as null. */
   value: DateRange | null
   onChange: (value: DateRange | null) => void
-  /** Quick choices in a row above the calendar: `rangePicks()` for upcoming spans, `pastRangePicks()` for reports and logs. */
+  /** Quick choices in a row under the calendar: `rangePicks()` for upcoming spans, `pastRangePicks()` for reports and logs. */
   picks?: readonly DateRangePick[] | undefined
   /** Show two months side by side on wide viewports (automatically collapses to 1 below `md`). Default 1. */
   months?: 1 | 2 | undefined
