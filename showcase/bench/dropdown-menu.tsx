@@ -107,6 +107,7 @@ export default function DropdownMenuBench() {
                 onCheckedChange={(checked) => setShowGrid(Boolean(checked))}
                 closeOnSelect={false}
               >
+                <Icon name="layout" />
                 Show grid
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem
@@ -115,14 +116,15 @@ export default function DropdownMenuBench() {
                 onCheckedChange={(checked) => setShowGuides(Boolean(checked))}
                 closeOnSelect={false}
               >
+                <Icon name="column" />
                 Show guides
               </DropdownMenuCheckboxItem>
               <DropdownMenuSeparator />
               <DropdownMenuLabel>Sort by</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
-                <DropdownMenuRadioItem value="updated">Last updated</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="size">File size</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="updated"><Icon name="history" />Last updated</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="name"><Icon name="font" />Name</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="size"><Icon name="data" />File size</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
               <DropdownMenuSub>

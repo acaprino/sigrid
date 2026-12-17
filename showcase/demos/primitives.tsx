@@ -1050,11 +1050,11 @@ export function Menus({ animated }: { animated: boolean }) {
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuCheckboxItem checked={showHidden} onCheckedChange={setShowHidden}>
-                Show hidden
+                <Icon name="show" />Show hidden
               </DropdownMenuCheckboxItem>
               <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
-                <DropdownMenuRadioItem value="date">By date</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="name">By name</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="date"><Icon name="date" />By date</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="name"><Icon name="font" />By name</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" data-sample="menu-item-destructive">
