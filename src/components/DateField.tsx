@@ -2,7 +2,7 @@
 // button (control height, l2 corners, side padding) that opens Sigrid's `Calendar` in a raised card (l3 corners, lg
 // elevation). Two variants (a form can use both), with the same contract as the native fields they
 // replace: `DateField` gives and receives `YYYY-MM-DD` (or null), `DateTimeField` `YYYY-MM-DDTHH:mm` in local time
-// (or null; the time is switched on with the «Time» checkbox, otherwise 09:00). Only formatting of local dates: no time
+// (or null; the time is switched on with its pill and chosen on two wheels, otherwise 09:00). Only formatting of local dates: no time
 // zones, no «tomorrow». The button takes the `id` of the field's `<label>` (accessible name «Due date», «Reminder»).
 // Ark gives: the open state and its dismissal (Esc or a click outside close without choosing, and focus returns to the
 // button), the position of the card, focus on the chosen day when it opens, the grid (see `components/calendar.tsx`).
@@ -21,8 +21,7 @@ import { Icon } from '../icons'
 import { Calendar, calendarWords } from './calendar'
 import { DEFAULT_WORDS, useLocale, useWords, type Words } from '../words'
 import { Button } from '../primitives/button'
-import { Checkbox } from '../primitives/checkbox'
-import { Input } from '../primitives/input'
+import { WheelPicker } from '../primitives/instruments'
 import { useMotionAllowed } from '../internal/motion'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
@@ -82,7 +81,7 @@ function revealDateFocus({ currentTarget: card, target }: React.FocusEvent<HTMLD
 
 const PHONE_SHEET_CARD = cn(PHONE_SHEET_SURFACE, 'max-md:pointer-coarse:[&>[data-slot=calendar]]:mx-auto')
 
-/** A quick choice above the calendar, as the card takes it: one day, or the two ends of a range. */
+/** A quick choice under the calendar, as the card takes it: one day, or the two ends of a range. */
 type ShellPick = { label: string; days: readonly CalendarDate[] }
 
 type DateTriggerProps = Pick<React.AriaAttributes, 'aria-label' | 'aria-labelledby' | 'aria-describedby' | 'aria-invalid'> & {
@@ -101,7 +100,7 @@ type FieldShellProps = DateTriggerProps & {
   range?: readonly [CalendarDate, CalendarDate] | null | undefined
   /** The two ends chosen in the grid, the earlier one first. */
   onRange?: ((first: CalendarDate, last: CalendarDate) => void) | undefined
-  /** Quick choices, in a row above the calendar. */
+  /** Quick choices, in a row under the calendar. */
   picks?: readonly ShellPick[] | undefined
   /** How many months the calendar shows at once on wide screens (falls back to 1 below `md`). Default 1. */
   months?: 1 | 2 | undefined
@@ -237,6 +236,7 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
             }}
             className={cn('relative max-h-(--available-height) w-fit max-w-(--available-width) origin-(--transform-origin) overflow-auto overscroll-contain rounded-lg bg-popover text-popover-foreground shadow-lg outline-hidden', PHONE_SHEET_CARD)}
           >
+            <Calendar onPressSelected={onPressSelected} animated={animated} />
             {allowedPicks?.length ? (
               <Picks
                 picks={allowedPicks}
@@ -250,7 +250,6 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
                 }}
               />
             ) : null}
-            <Calendar onPressSelected={onPressSelected} animated={animated} />
             {children}
           </DatePicker.Content>
         </DatePicker.Positioner>
@@ -270,9 +269,11 @@ function CardCloser({ into }: { into: React.RefObject<(() => void) | null> }) {
 }
 
 /**
- * The quick choices: a row of small buttons above the calendar («Today», «Tomorrow», «This weekend»). A press sets the
- * day (or the two ends of a range) and, where a choice closes the card, closes it. The one that is the current value is
- * pressed, in the selection tint, as a shortcut of the duration field.
+ * The quick choices: a row of pills under the calendar («Today», «Tomorrow», «This weekend», «Next Monday»), so the calendar is what
+ * the card opens on and, in a phone's sheet, they are the nearest to the thumb. A press sets the day (or the two ends of
+ * a range) and, where a choice closes the card, closes it. The one that is the current value is pressed, in the
+ * selection tint, as a shortcut of the duration field. In a phone's sheet the row stays at the foot while the calendar
+ * scrolls (a short screen), so a choice is never out of sight.
  */
 function Picks({ picks, current, closes, onPick }: { picks: readonly ShellPick[]; current: readonly CalendarDate[]; closes: boolean; onPick: (days: readonly CalendarDate[]) => void }) {
   const picker = useDatePickerContext()
@@ -280,16 +281,18 @@ function Picks({ picks, current, closes, onPick }: { picks: readonly ShellPick[]
   return (
     // The card is as wide as the calendar, never as wide as these: `w-0 min-w-full` keeps the row out of the card's
     // own width and then gives it all of it, so long names («Questo fine settimana») go on a second line instead of
-    // stretching the card past a calendar that stays small. Each button grows to fill its line, so the lines end even.
-    <div data-slot="date-picks" className="flex w-0 min-w-full flex-wrap gap-1 border-b border-border px-4 py-3">
+    // stretching the card past a calendar that stays small. In a phone's sheet an even number of them (the four of
+    // `dayPicks`) stands two by two, each as wide as its column, so no line ends with one pill alone.
+    <div data-slot="date-picks" className={cn('flex w-0 min-w-full flex-wrap justify-center gap-2 border-t border-border bg-popover px-4 py-3 max-md:pointer-coarse:sticky max-md:pointer-coarse:bottom-0', picks.length % 2 === 0 && 'max-md:pointer-coarse:grid max-md:pointer-coarse:grid-cols-2')}>
       {picks.map((pick) => (
         <Button
           key={pick.label}
           type="button"
-          variant="secondary"
-          size="xs"
+          variant="outline"
+          size="sm"
+          shape="pill"
           aria-pressed={same(pick.days)}
-          className="grow aria-pressed:bg-selected aria-pressed:text-selected-ink"
+          className="aria-pressed:border-transparent aria-pressed:bg-selected aria-pressed:text-selected-ink"
           onClick={(e) => {
             onPick(pick.days)
             if (!closes) return
@@ -316,11 +319,13 @@ const saturdayOf = (day: CalendarDate) => {
   const weekday = getDayOfWeek(day, 'en-US') // 0 is Sunday
   return weekday === 0 ? day.subtract({ days: 1 }) : day.add({ days: 6 - weekday })
 }
+/** The Monday of next week: seven days on from a Monday, never today. */
+const mondayAfter = (day: CalendarDate) => day.add({ days: ((8 - getDayOfWeek(day, 'en-US')) % 7) || 7 })
 const later = (a: CalendarDate, b: CalendarDate) => (a.compare(b) >= 0 ? a : b)
 
 /**
- * The usual quick choices of a date field: today, tomorrow and this weekend (its Saturday, or today once the weekend is
- * on). `now` is the device's own date; the names are the toolkit's words unless an app passes its own.
+ * The usual quick choices of a date field: today, tomorrow, this weekend (its Saturday, or today once the weekend is
+ * on) and the Monday after. `now` is the device's own date; the names are the toolkit's words unless an app passes its own.
  */
 export function dayPicks(words: Words['date'] = DEFAULT_WORDS.date, now: Date = new Date()): DatePick[] {
   const today = dayOf(now)
@@ -328,6 +333,7 @@ export function dayPicks(words: Words['date'] = DEFAULT_WORDS.date, now: Date = 
     { label: words.today, value: today.toString() },
     { label: words.tomorrow, value: today.add({ days: 1 }).toString() },
     { label: words.weekend, value: later(saturdayOf(today), today).toString() },
+    { label: words.nextMonday, value: mondayAfter(today).toString() },
   ]
 }
 
@@ -402,7 +408,7 @@ export type DateFieldProps = DateTriggerProps & {
   weekStart?: WeekDay | undefined
   /** The words of the reminder's foot, for this field only: otherwise the toolkit's words (`WordsProvider`). */
   words?: { time?: string | undefined; timeOfDay?: string | undefined; done?: string | undefined } | undefined
-  /** Quick choices in a row above the calendar: `dayPicks()` gives today, tomorrow and this weekend. */
+  /** Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow, this weekend and next Monday. */
   picks?: readonly DatePick[] | undefined
   /** Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`). */
   size?: 'sm' | 'default' | undefined
@@ -433,7 +439,7 @@ export type DateRangeFieldProps = Omit<DateFieldProps, 'value' | 'onChange' | 'p
   /** The two ends as `YYYY-MM-DD`, or null. A value whose ends are not real dates, or are the wrong way round, reads as null. */
   value: DateRange | null
   onChange: (value: DateRange | null) => void
-  /** Quick choices in a row above the calendar: `rangePicks()` for upcoming spans, `pastRangePicks()` for reports and logs. */
+  /** Quick choices in a row under the calendar: `rangePicks()` for upcoming spans, `pastRangePicks()` for reports and logs. */
   picks?: readonly DateRangePick[] | undefined
   /** Show two months side by side on wide viewports (automatically collapses to 1 below `md`). Default 1. */
   months?: 1 | 2 | undefined
@@ -491,6 +497,9 @@ export function DateRangeField({ id, value, onChange, animated, placeholder, min
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 /** The time proposed when the reminder does not have one yet. */
 const DEFAULT_TIME = '09:00'
+const twoDigits = (n: number) => String(n).padStart(2, '0')
+const HOURS = Array.from({ length: 24 }, (_, i) => ({ label: twoDigits(i), value: twoDigits(i) }))
+const MINUTES = Array.from({ length: 12 }, (_, i) => ({ label: twoDigits(i * 5), value: twoDigits(i * 5) }))
 
 /** `YYYY-MM-DDTHH:mm` → day and time; null if it is not in that format. */
 function splitDateTime(value: string | null | undefined): { day: CalendarDate; time: string } | null {
@@ -504,28 +513,34 @@ export type DateTimeFieldProps = DateFieldProps
 /**
  * A local day and, if needed, a local time (the reminder). Without a date there is no reminder. A click on a day chooses
  * it and immediately gives `YYYY-MM-DDTHH:mm`; a click on the day already chosen removes it (no «Clear the date» button).
- * The time is off by default: the «Time» checkbox turns it on, and when off it is 09:00. With a date already set the
- * checkbox starts on if the time is not the default one. A half-typed time (the empty field while writing) never enters
- * the value: the last valid one stays. «Done» or Esc closes.
+ * The time is off by default (a pill with a dash): a press on the pill turns it on and opens two wheels, hours and
+ * minutes by fives, in the card; the cross beside it turns it off again, and when off it is 09:00. With a date already
+ * set the time starts on if it is not the default one. «Done» or Esc closes.
  */
 export function DateTimeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, weekStart, words, picks, size, variant, hideIcon, ...trigger }: DateTimeFieldProps) {
   const toolkit = useWords()
   const locale = useLocale(ownLocale)
   const current = splitDateTime(value)
-  // `time` is always a valid time; `typed` is what is seen in the field while writing.
   const [time, setTime] = React.useState(current?.time ?? DEFAULT_TIME)
-  const [typed, setTyped] = React.useState(time)
   const [withTime, setWithTime] = React.useState(current ? current.time !== DEFAULT_TIME : false)
-  const timeId = React.useId()
-  const withTimeId = React.useId()
+  // The wheels of the time, open under the pill while the time is being chosen.
+  const [picking, setPicking] = React.useState(false)
+  const wheelsId = React.useId()
 
   // On opening, the sheet starts again from what the value says (it may have changed elsewhere, for example by an undo).
   const sync = () => {
-    const next = current?.time ?? DEFAULT_TIME
-    setTime(next)
-    setTyped(next)
+    setTime(current?.time ?? DEFAULT_TIME)
     setWithTime(current ? current.time !== DEFAULT_TIME : false)
+    setPicking(false)
   }
+  const setClock = (next: string) => {
+    setTime(next)
+    if (current) onChange(`${current.day.toString()}T${next}`)
+  }
+  const [hour, minute] = time.split(':') as [string, string]
+  // Minutes by fives; a time that came with another minute keeps it, in its place among them.
+  const minutes = MINUTES.some((option) => option.value === minute) ? MINUTES : [...MINUTES, { label: minute, value: minute }].sort((x, y) => x.value.localeCompare(y.value))
+  const timeName = words?.time ?? toolkit.date.time
   const effective = withTime ? time : DEFAULT_TIME
   const text = current ? `${dayText(current.day, locale)}, ${current.time}` : null
 
@@ -551,49 +566,55 @@ export function DateTimeField({ id, value, onChange, animated, placeholder, min,
       variant={variant}
       hideIcon={hideIcon}
     >
-      <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
-        <Checkbox
-          id={withTimeId}
-          checked={withTime}
-          animated={animated}
-          onCheckedChange={(checked) => {
-            const on = checked === true
-            setWithTime(on)
-            if (!on) {
-              // When off, the time goes back to the default: if there is already a day, the value follows.
-              setTime(DEFAULT_TIME)
-              setTyped(DEFAULT_TIME)
-              if (current) onChange(`${current.day.toString()}T${DEFAULT_TIME}`)
-            }
-          }}
-        />
-        <label htmlFor={withTimeId} className="text-sm">
-          {words?.time ?? toolkit.date.time}
-        </label>
-        <label htmlFor={timeId} className="sr-only">
-          {words?.timeOfDay ?? toolkit.date.timeOfDay}
-        </label>
-        <Input
-          id={timeId}
-          variant="outline"
-          type="time"
-          step={60}
-          value={typed}
-          disabled={!withTime}
-          className="h-auto min-h-(--control-sm) w-28 max-md:w-34"
-          onChange={(e) => {
-            const next = e.target.value
-            setTyped(next)
-            if (!TIME_RE.test(next)) return
-            setTime(next)
-            if (current) onChange(`${current.day.toString()}T${next}`)
-          }}
-          // A half-typed time goes back to the last valid one: the field does not stay empty and the value does not break.
-          onBlur={() => setTyped(time)}
-        />
-        <Closing size="sm" variant="secondary" className="ms-auto">
-          {words?.done ?? toolkit.date.done}
-        </Closing>
+      <div className="flex flex-col gap-3 border-t border-border px-4 py-3">
+        {withTime && picking ? (
+          <div id={wheelsId} role="group" aria-label={words?.timeOfDay ?? toolkit.date.timeOfDay} dir="ltr" className="mx-auto grid w-48 max-w-full grid-cols-2 gap-2">
+            <WheelPicker aria-label={toolkit.date.hours} options={HOURS} value={hour} onValueChange={(next) => setClock(`${next}:${minute}`)} />
+            <WheelPicker aria-label={toolkit.date.minutes} options={minutes} value={minute} onValueChange={(next) => setClock(`${hour}:${next}`)} />
+          </div>
+        ) : null}
+        <div className="flex items-center gap-2">
+          {/* The time is a pill: a dash while there is none, and a press gives one (09:00 to start from) and opens its
+              wheels in the card; a press on a time opens and closes them. */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            shape="pill"
+            aria-label={withTime ? `${timeName}: ${time}` : timeName}
+            aria-expanded={withTime && picking}
+            aria-controls={withTime && picking ? wheelsId : undefined}
+            className="aria-expanded:border-transparent aria-expanded:bg-selected aria-expanded:text-selected-ink"
+            onClick={() => {
+              if (withTime) return setPicking(!picking)
+              setWithTime(true)
+              setPicking(true)
+            }}
+          >
+            <Icon name="clock" />
+            <span className={withTime ? 'tabular-nums' : 'text-ink-mute'}>{withTime ? time : '—'}</span>
+          </Button>
+          {/* The way back to no time: always there, disabled while there is none, so the pill and «Done» never move (R14). */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={toolkit.date.noTime}
+            disabled={!withTime}
+            onClick={() => {
+              setWithTime(false)
+              setPicking(false)
+              // Without a time it is the default one: if there is already a day, the value follows.
+              setClock(DEFAULT_TIME)
+            }}
+          >
+            <Icon name="close" />
+          </Button>
+          <Closing size="sm" className="ms-auto">
+            <Icon name="check" />
+            {words?.done ?? toolkit.date.done}
+          </Closing>
+        </div>
       </div>
     </FieldShell>
   )

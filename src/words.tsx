@@ -91,10 +91,11 @@ export interface Words {
     readonly noDateTime: string
     /** The button text of a range field without a value. */
     readonly noRange: string
-    /** The quick choices above the calendar (`dayPicks`, `rangePicks`, `pastRangePicks`). */
+    /** The quick choices under the calendar (`dayPicks`, `rangePicks`, `pastRangePicks`). */
     readonly today: string
     readonly tomorrow: string
     readonly weekend: string
+    readonly nextMonday: string
     readonly nextDays: (days: number) => string
     readonly lastDays: (days: number) => string
     readonly thisMonth: string
@@ -102,6 +103,10 @@ export interface Words {
     readonly thisYear: string
     readonly time: string
     readonly timeOfDay: string
+    /** The button that takes the time off again, and the two wheels of the time. */
+    readonly noTime: string
+    readonly hours: string
+    readonly minutes: string
     readonly done: string
     /** The name of the calendar's card. */
     readonly calendar: string
@@ -1599,6 +1604,7 @@ export const DEFAULT_WORDS: Words = {
     today: 'Today',
     tomorrow: 'Tomorrow',
     weekend: 'This weekend',
+    nextMonday: 'Next Monday',
     nextDays: (days) => `Next ${days} days`,
     lastDays: (days) => `Last ${days} days`,
     thisMonth: 'This month',
@@ -1606,6 +1612,9 @@ export const DEFAULT_WORDS: Words = {
     thisYear: 'This year',
     time: 'Time',
     timeOfDay: 'Time of day',
+    noTime: 'Remove the time',
+    hours: 'Hours',
+    minutes: 'Minutes',
     done: 'Done',
     calendar: 'Calendar',
     previous: (span) => `Previous ${span}`,

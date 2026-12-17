@@ -5194,7 +5194,7 @@
         },
         {
          "name": "date",
-         "type": "{ readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: string; readonly nextDays: (days: number) => str…",
+         "type": "{ readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: string; readonly nextMonday: string; readonly ne…",
          "required": true
         },
         {
@@ -5660,7 +5660,7 @@
         },
         {
          "name": "date",
-         "type": "Partial<{ readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: string; readonly nextDays: (days: number…"
+         "type": "Partial<{ readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: string; readonly nextMonday: string; rea…"
         },
         {
          "name": "duration",
@@ -12233,7 +12233,7 @@
     },
     {
      "file": "src/components/DateField.tsx",
-     "about": "Date, date-range and date-time fields on Ark UI's DatePicker (`@ark-ui/react/date-picker`): a field-styled trigger\nbutton (control height, l2 corners, side padding) that opens Sigrid's `Calendar` in a raised card (l3 corners, lg\nelevation). Two variants (a form can use both), with the same contract as the native fields they\nreplace: `DateField` gives and receives `YYYY-MM-DD` (or null), `DateTimeField` `YYYY-MM-DDTHH:mm` in local time\n(or null; the time is switched on with the «Time» checkbox, otherwise 09:00). Only formatting of local dates: no time\nzones, no «tomorrow». The button takes the `id` of the field's `<label>` (accessible name «Due date», «Reminder»).\nArk gives: the open state and its dismissal (Esc or a click outside close without choosing, and focus returns to the\nbutton), the position of the card, focus on the chosen day when it opens, the grid (see `components/calendar.tsx`).\nThe card mounts into `OverlayPortal` (as `Select` and `Popover` do) so ancestors with `@container`, `overflow` or\n`transform` never clip it or trap its z-index underneath surrounding content; Zag's focus-trap and `inFloatingOverlay`\nkeep it part of any modal sheet or dialog that holds the field.\nThe card is not modal, and its keyboard is the toolkit's one contract for a non-modal overlay in a portal\n(`proxyTabFocus` in `internal/overlay.ts`, as `Popover` and a non-modal `Dialog`): Tab from its last stop goes on to\nwhat follows the field's button on the page, and the card closes because the focus left it; Shift+Tab from its first\nstop goes back to the button, with the card still open; Esc closes it and the focus returns to the button. (Not the\nAPG's modal date dialog with a focus trap: the card is a popover of the field, as everywhere else in the toolkit.)",
+     "about": "Date, date-range and date-time fields on Ark UI's DatePicker (`@ark-ui/react/date-picker`): a field-styled trigger\nbutton (control height, l2 corners, side padding) that opens Sigrid's `Calendar` in a raised card (l3 corners, lg\nelevation). Two variants (a form can use both), with the same contract as the native fields they\nreplace: `DateField` gives and receives `YYYY-MM-DD` (or null), `DateTimeField` `YYYY-MM-DDTHH:mm` in local time\n(or null; the time is switched on with its pill and chosen on two wheels, otherwise 09:00). Only formatting of local dates: no time\nzones, no «tomorrow». The button takes the `id` of the field's `<label>` (accessible name «Due date», «Reminder»).\nArk gives: the open state and its dismissal (Esc or a click outside close without choosing, and focus returns to the\nbutton), the position of the card, focus on the chosen day when it opens, the grid (see `components/calendar.tsx`).\nThe card mounts into `OverlayPortal` (as `Select` and `Popover` do) so ancestors with `@container`, `overflow` or\n`transform` never clip it or trap its z-index underneath surrounding content; Zag's focus-trap and `inFloatingOverlay`\nkeep it part of any modal sheet or dialog that holds the field.\nThe card is not modal, and its keyboard is the toolkit's one contract for a non-modal overlay in a portal\n(`proxyTabFocus` in `internal/overlay.ts`, as `Popover` and a non-modal `Dialog`): Tab from its last stop goes on to\nwhat follows the field's button on the page, and the card closes because the focus left it; Shift+Tab from its first\nstop goes back to the button, with the card still open; Esc closes it and the focus returns to the button. (Not the\nAPG's modal date dialog with a focus trap: the card is a popover of the field, as everywhere else in the toolkit.)",
      "components": [
       {
        "name": "DateField",
@@ -12300,7 +12300,7 @@
         {
          "name": "picks",
          "type": "readonly DatePick[]",
-         "doc": "Quick choices in a row above the calendar: `dayPicks()` gives today, tomorrow and this weekend."
+         "doc": "Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow, this weekend and next Monday."
         },
         {
          "name": "size",
@@ -12395,7 +12395,7 @@
         {
          "name": "picks",
          "type": "readonly DateRangePick[]",
-         "doc": "Quick choices in a row above the calendar: `rangePicks()` for upcoming spans, `pastRangePicks()` for reports and logs."
+         "doc": "Quick choices in a row under the calendar: `rangePicks()` for upcoming spans, `pastRangePicks()` for reports and logs."
         },
         {
          "name": "months",
@@ -12407,7 +12407,7 @@
       },
       {
        "name": "DateTimeField",
-       "doc": "A local day and, if needed, a local time (the reminder). Without a date there is no reminder. A click on a day chooses it and immediately gives `YYYY-MM-DDTHH:mm`; a click on the day already chosen removes it (no «Clear the date» button). The time is off by default: the «Time» checkbox turns it on, and when off it is 09:00. With a date already set the checkbox starts on if the time is not the default one. A half-typed time (the empty field while writing) never enters the value: the last valid one stays. «Done» or Esc closes.",
+       "doc": "A local day and, if needed, a local time (the reminder). Without a date there is no reminder. A click on a day chooses it and immediately gives `YYYY-MM-DDTHH:mm`; a click on the day already chosen removes it (no «Clear the date» button). The time is off by default (a pill with a dash): a press on the pill turns it on and opens two wheels, hours and minutes by fives, in the card; the cross beside it turns it off again, and when off it is 09:00. With a date already set the time starts on if it is not the default one. «Done» or Esc closes.",
        "props": [
         {
          "name": "required",
@@ -12470,7 +12470,7 @@
         {
          "name": "picks",
          "type": "readonly DatePick[]",
-         "doc": "Quick choices in a row above the calendar: `dayPicks()` gives today, tomorrow and this weekend."
+         "doc": "Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow, this weekend and next Monday."
         },
         {
          "name": "size",
@@ -12495,7 +12495,7 @@
       {
        "name": "dayPicks",
        "call": "(words?: Words[\"date\"], now?: Date) => DatePick[]",
-       "doc": "The usual quick choices of a date field: today, tomorrow and this weekend (its Saturday, or today once the weekend is on). `now` is the device's own date; the names are the toolkit's words unless an app passes its own."
+       "doc": "The usual quick choices of a date field: today, tomorrow, this weekend (its Saturday, or today once the weekend is on) and the Monday after. `now` is the device's own date; the names are the toolkit's words unless an app passes its own."
       },
       {
        "name": "pastRangePicks",
