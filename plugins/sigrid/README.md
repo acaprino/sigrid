@@ -14,6 +14,17 @@ Install it in the agent host. Install the toolkit in the app. A project can also
 | Review usability | [`sigrid-review`](skills/sigrid-review/SKILL.md) | Review the payment flow at phone and desktop widths without editing it. |
 | Report measured coverage | [`sigrid-audit`](skills/sigrid-audit/SKILL.md) | Audit the configured pages and list any skipped checks. |
 
+## With Tauri
+
+The [`tauri-app-builder`](https://github.com/acaprino/tauri-app-builder) plugin supplies the native skeleton of a
+Tauri 2 app (`src-tauri`, capabilities, haptics, the Android and iOS targets), with a `--ui sigrid` profile.
+`sigrid-native` works beside it. It is a separate plugin and optional: install it only for an app that runs in Tauri.
+
+```text
+/plugin marketplace add acaprino/tauri-app-builder
+/plugin install tauri-app-builder@tauri-app-builder
+```
+
 ## In the app
 
 Run `node -p "require.resolve('@acaprino/sigrid/package.json')"` in the workspace that depends on Sigrid.
