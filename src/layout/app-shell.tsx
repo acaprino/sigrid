@@ -410,6 +410,10 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       const rect = el.getBoundingClientRect()
       const winHeight = view && view !== window ? (view.visualViewport?.height ?? view.innerHeight) : visibleHeight()
       const whole = Math.abs(rect.height - winHeight) <= 1
+      // A floating bar (`PillBar`) right under the content: what scrolls under it fades out before it (`motion.css`).
+      const main = content.current
+      const floats = !hasActions && !hasFooter && bar.current?.firstElementChild?.getAttribute("data-slot") === "pill-bar"
+      if (main && main.hasAttribute("data-foot-fade") !== floats) main.toggleAttribute("data-foot-fade", floats)
       el.toggleAttribute("data-screen", whole)
       bar.current?.toggleAttribute("data-screen", whole)
       if (whole && !releaseOverscroll) {

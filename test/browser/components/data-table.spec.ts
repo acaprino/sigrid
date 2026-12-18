@@ -472,6 +472,23 @@ test('DataTable, DataTableColumnsMenu and Table behavior, resizing, RTL and adap
     await expect(selectAll.input).toHaveAttribute('aria-checked', 'mixed')
     await expect(telemetry).toContainText('selected:b')
 
+    // Space on a row ticks it, but never a row whose check is disabled: the keyboard follows the check's own guard.
+    const lockBudget = pinnedSection.getByRole('button', { name: 'Lock Budget', exact: true })
+    const budgetRow = pinnedTable.locator('tbody tr').nth(2)
+    await lockBudget.click()
+    await expect(selectBudget.input).toBeDisabled()
+    await budgetRow.focus()
+    await page.keyboard.press('Space')
+    await expect(telemetry).toContainText('selected:b')
+    await expect(selectBudget.input).not.toBeChecked()
+    await lockBudget.click()
+    await budgetRow.focus()
+    await page.keyboard.press('Space')
+    await expect(telemetry).toContainText('selected:b c')
+    await page.keyboard.press('Space')
+    await expect(telemetry).toContainText('selected:b')
+    await expect(selectBudget.input).not.toBeChecked()
+
     // Narrow to 480px so the 802px pinned table scrolls horizontally while keeping checkbox & Name cells fixed.
     await setStageWidth(page, 480)
     await expectNoHorizontalOverflow(stage)

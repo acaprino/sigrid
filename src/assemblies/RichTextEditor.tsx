@@ -362,6 +362,7 @@ function RichTextEditor({
   const prevEditModeRef = React.useRef<RichTextEditorMode>(editMode)
   const prevValueRef = React.useRef<string | undefined>(value)
   const saveTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pendingSave = React.useRef<{ key: string; value: string } | null>(null)
   const [fieldLabel, setFieldLabel] = React.useState<{ control: string; label: string } | null>(null)
 
   const extensions = React.useMemo(
@@ -426,7 +427,9 @@ function RichTextEditor({
       latestOnChange.current?.(externalValue)
       if (autoSave && typeof window !== 'undefined') {
         if (saveTimer.current) clearTimeout(saveTimer.current)
+        pendingSave.current = { key: autoSaveKey, value: externalValue }
         saveTimer.current = setTimeout(() => {
+          pendingSave.current = null
           try {
             window.localStorage.setItem(autoSaveKey, externalValue)
             setSavedIndicator(true)
@@ -441,12 +444,26 @@ function RichTextEditor({
     [autoSave, autoSaveKey, autoSaveIntervalMs],
   )
 
-  React.useEffect(
-    () => () => {
+  // A draft still waiting for its timer is written when the editor goes away or the page is hidden, never dropped.
+  React.useEffect(() => {
+    const flush = () => {
       if (saveTimer.current) clearTimeout(saveTimer.current)
-    },
-    [],
-  )
+      saveTimer.current = null
+      const pending = pendingSave.current
+      pendingSave.current = null
+      if (!pending) return
+      try {
+        window.localStorage.setItem(pending.key, pending.value)
+      } catch {
+        // Storage full or refused: nothing left to tell on the way out.
+      }
+    }
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [])
 
   const initialContent = React.useMemo(
     () => toInternalHtml(initialExternal, editMode, sanitized),

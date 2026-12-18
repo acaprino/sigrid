@@ -221,6 +221,17 @@ test('PinInput keyboard, paste, recoil, mask, alphanumeric, disabled, resizing a
     await pasteIntoCell(otpCells.nth(0), '4913')
     await expect(otpSection.getByRole('alert')).toHaveCount(0)
     await expect(telemetry).toContainText('otp:4913 status:verified completes:4')
+
+    // A slow refusal ('1111', 400ms) that lands after the code was replaced by an accepted one is dropped.
+    await otpSection.getByRole('button', { name: 'Clear code', exact: true }).click()
+    await pasteIntoCell(otpCells.nth(0), '1111')
+    await expect(telemetry).toContainText('otp:1111')
+    await otpSection.getByRole('button', { name: 'Clear code', exact: true }).click()
+    await pasteIntoCell(otpCells.nth(0), '4913')
+    await expect(telemetry).toContainText('otp:4913 status:verified completes:6')
+    await page.waitForTimeout(600)
+    await expect(otpRoot).not.toHaveAttribute('data-invalid', /.*/)
+    await expect(telemetry).toContainText('otp:4913 status:verified completes:6')
   })
 
   await test.step('mask mode, alphanumeric input, and disabled state enforce their contracts', async () => {

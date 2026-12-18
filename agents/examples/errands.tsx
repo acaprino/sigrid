@@ -186,7 +186,7 @@ function Errands() {
       <ByWidth wide={<Heading size="page">{viewLabel}</Heading>} />
       {groups.length > 0 ? groups.map((group) => (
         // One card for a group, a hairline between its rows, and a heading that stays while they scroll.
-        <ItemGroup key={group.id} title={group.title} count={group.tasks.length} icon={group.color ? <Dot color={group.color} /> : undefined} sticky prominent flush variant="raised">
+        <ItemGroup key={group.id} title={group.title} count={group.tasks.length} icon={group.color ? <Dot color={group.color} /> : undefined} sticky settle prominent flush variant="raised">
           <ItemList aria-label={group.title}>{group.tasks.map(row)}</ItemList>
         </ItemGroup>
       )) : (

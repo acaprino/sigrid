@@ -154,10 +154,11 @@ content change inside it.
   pressed tool stays pressed while its field is open, the row that was ticked leaves from its own place and Undo
   counts it, the heading that reaches the top changes as it takes hold. Where a scroll comes to rest near the start
   of a group it settles on it, like a magnet, so the top of the list is always a whole heading and never half a
-  row. Far from one it rests where the finger left it. Keep feedback local to the gesture. When the data changes
+  row (`ItemGroup settle`, with a finger). Far from one it rests where the finger left it. Keep feedback local to the gesture. When the data changes
   independently, show the update where the person is following it, such as a save status or progress value.
 - **What leaves the frame fades, it is not cut.** Content that goes under a floating bar fades out before it reaches
-  it, so the bar never has half a row behind it and the edge of the frame reads as an edge.
+  it, so the bar never has half a row behind it and the edge of the frame reads as an edge. The frame does it for a
+  `PillBar` in `AppShell bottomBar`.
 
 To check it, change the content five ways (filter, sort, search, scroll, complete a row) and watch the frame: if
 anything outside the rows moved, resized or disappeared, that is the defect, whatever the rows look like.

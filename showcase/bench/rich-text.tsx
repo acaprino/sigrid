@@ -90,6 +90,7 @@ export default function RichTextBench() {
 
   // 3. FormField + RichTextEditor controlled HTML <-> Markdown switch + live TableView attributes
   const [specDoc, setSpecDoc] = React.useState(INITIAL_SPEC_HTML)
+  const [showNotes, setShowNotes] = React.useState(false)
   const [specMode, setSpecMode] = React.useState<RichTextEditorMode>('html')
 
   // 4. EmailComposer state (its `Send` button is the sole solid primary action on the page per R3)
@@ -180,6 +181,21 @@ export default function RichTextBench() {
           placeholder="Write a document…"
           onExport={(format, content) => setExportLog(`${format}:${content.length}`)}
         />
+      </Column>
+
+      <Separator decorative />
+
+      {/* 2b. Autosave with a long interval: closing the editor before the timer must still write the draft. */}
+      <Column as="section" gap="md" data-testid="rich-text-autosave-section">
+        <Heading level={2}>Autosave on close</Heading>
+        <Cluster gap="sm" wrap>
+          <Button variant="outline" size="sm" aria-pressed={showNotes} onClick={() => setShowNotes((v) => !v)}>
+            Toggle autosave notes
+          </Button>
+        </Cluster>
+        {showNotes ? (
+          <RichTextEditor aria-label="Autosave notes" autoSave autoSaveKey="bench-autosave-notes" autoSaveIntervalMs={60_000} placeholder="Notes…" />
+        ) : null}
       </Column>
 
       <Separator decorative />

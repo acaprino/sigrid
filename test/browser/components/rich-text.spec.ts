@@ -450,6 +450,29 @@ test('RichTextField, RichTextEditor and EmailComposer behavior, resizing, RTL an
     await expect(formSection.locator('[data-slot="rich-text-editor-inline-toolbar"]')).toHaveCount(0)
   })
 
+  await test.step('autosave writes the pending draft when the editor unmounts before its timer', async () => {
+    const autosaveSection = stage.getByTestId('rich-text-autosave-section')
+    const toggle = autosaveSection.getByRole('button', { name: 'Toggle autosave notes', exact: true })
+    await page.evaluate(() => window.localStorage.removeItem('bench-autosave-notes'))
+    await toggle.click()
+    const notesBox = autosaveSection.getByRole('textbox', { name: 'Autosave notes', exact: true })
+    await notesBox.click()
+    await page.keyboard.type('Unsaved thought')
+    await expect(notesBox).toHaveText('Unsaved thought')
+    // The interval is a minute: nothing is stored yet, and closing now is what writes it.
+    expect(await page.evaluate(() => window.localStorage.getItem('bench-autosave-notes'))).toBeNull()
+    // Hiding the page (closing the tab, switching app on a phone) writes it too, with the editor still mounted.
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+    expect(await page.evaluate(() => window.localStorage.getItem('bench-autosave-notes'))).toContain('Unsaved thought')
+    await page.evaluate(() => window.localStorage.removeItem('bench-autosave-notes'))
+    await page.keyboard.type(' again')
+    expect(await page.evaluate(() => window.localStorage.getItem('bench-autosave-notes'))).toBeNull()
+    await toggle.click()
+    await expect(notesBox).toHaveCount(0)
+    expect(await page.evaluate(() => window.localStorage.getItem('bench-autosave-notes'))).toContain('Unsaved thought again')
+    await page.evaluate(() => window.localStorage.removeItem('bench-autosave-notes'))
+  })
+
   await test.step('EmailComposer validates recipients, toggles Cc/Bcc, fills subject/rich body/attachments and fires send callbacks', async () => {
     const toInput = emailForm.getByRole('combobox', { name: 'To', exact: true })
     const copiesBtn = emailForm.getByRole('button', { name: 'Cc, Bcc', exact: true })

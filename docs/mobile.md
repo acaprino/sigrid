@@ -96,6 +96,9 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | The days of a week | Seven pills share the width in equal parts (45px each at 390px, 36px at 320px) and are 44px tall at least: the short name of the day (13px semibold) and a figure of that day under it (12px, five characters at most). The chosen day is filled in the primary colour, today carries a dot. Its text keeps these sizes with a finger | `DayStrip` |
 | Views at the foot | The icon of a tab is 20px over its 12px word (16px beside it on a short window) | `BottomTabs`, `ToolbarTab` |
 | Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, spring on release when motion is on, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
+| Pull to refresh | With `onRefresh`, a pull down from the top of the area follows the finger with resistance, arms at `refreshThreshold` (72px) with a `detent`, and runs the refresh on release, with a status a screen reader hears. Only on `ScrollArea`: the content of `AppShell` and the body of a `Page` have none | `ScrollArea onRefresh` |
+| The groups of a list | With `settle`, a scroll that rests within 24px (about half a row) of the start of a group settles on it, so the top of the list is a whole heading; far from one, and at either end of the list, it rests where the finger left it. It glides with motion on and jumps with it off. With a coarse pointer only, in `AppShell`'s content, a `Page` or a `ScrollArea` | `ItemGroup settle` |
+| Under a floating bar | The content of a frame whose bottom bar is a `PillBar` (with no `actions` or `footer` between them) fades out over its last 28px while it has more to show, and is whole at the end of the scroll. Not on the quiet ground (`ground="quiet"`), which is the content's own fill. With reduced motion, or without scroll timelines, it is cut, as every fading box is | `AppShell`, `PillBar`, `data-foot-fade` |
 | Pickers | A full-width sheet at the foot of the screen, 85% of `--app-height` at most, with backdrop dismissal and room for the home indicator | `Select`, `SearchableSelect`, `DateField`, `DateRangeField`, `DateTimeField` |
 | Dialog | As wide as the screen less 16px at each side | `Dialog` |
 | Notices | In the middle of the foot below 860px, above what the frame keeps there (its actions, its footer and its bottom bar: the frame writes that room to `--bottom-bar-room`; an app with a bar of its own sets it) | `Toasts`, `--bottom-bar-room` |
@@ -666,10 +669,9 @@ What a phone app still writes by itself, or has to know. Each is a decision for 
 - The measures were checked in tests (jsdom) and in headless Chrome with touch emulation; not on a real phone, a Custom
   Tab, Samsung Internet or iOS Safari.
 - The `status` and `footer` strips take the 44px floor of a control with a finger, though nothing in them is pressed.
-- Two things `docs/patterns.md`, «The frame holds still, the content changes», asks for have no part yet: a list
-  that settles on the start of a group when a scroll rests near it, and content that fades out before a floating bar
-  at the foot. Until the toolkit has them, an app keeps the principle with what there is (a head that stays,
-  `PageHead search`, `ItemGroup sticky`) and writes neither itself.
-- There is no built-in pull-to-refresh gesture: an app that refreshes live feeds wires its own refresh trigger or button.
+- Pull to refresh is `ScrollArea`'s only (`onRefresh`): a list that is the content of `AppShell` or the body of a
+  `Page` has no pull gesture, and offers its refresh as a tool.
+- The fade before a floating bar is the frame's (`PillBar` in `AppShell bottomBar`). A `PillBar` that stands by itself,
+  fixed over a scroller of the app's, has none: the toolkit does not know what scrolls under it.
 - `DESIGN.md` still lists the measures at phone widths as unresolved (`x-zsd.unresolved`), and does not name this
   guide: the file is near the size its lint allows. The table above is a first record of the measures.

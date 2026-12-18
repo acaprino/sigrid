@@ -16579,6 +16579,11 @@
          "doc": "The heading stays at the top of what scrolls while the rows of its group pass under it, and the heading of the next group pushes it away: in a long list the reader always sees which group the rows in sight belong to. It stands on the page's own fill, so the rows do not show through. For a list set in the page, whose scrolling is the page's; not in a card or a sidebar, whose fill is another."
         },
         {
+         "name": "settle",
+         "type": "boolean",
+         "doc": "On a touch screen, a scroll that comes to rest within about half a row of the start of this group settles on it, like a magnet, so the top of the list is a whole heading and never half a row; far from one it rests where the finger left it. It glides where motion is on and jumps where it is off. For the groups of a list in one of the toolkit's own scrollers (`AppShell`'s content, `Page`, `ScrollArea`)."
+        },
+        {
          "name": "prominent",
          "type": "boolean",
          "doc": "The heading reads as a title (18px, in the ink), with the count quiet at the end of its line, and not as the small label of a sidebar's group: for the groups of a list that is the page itself, where the heading is what the eye steers by while the rows scroll. Without an icon it keeps no slot for one, so the title starts where the rows do."

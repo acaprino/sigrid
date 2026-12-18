@@ -10,6 +10,15 @@ in `docs/patterns.md` and `docs/mobile.md` under the same package root. The work
 native side (`src-tauri/`) of one app. A native feel comes from behaviour. The look stays the app's theme on every
 system: use `sigrid-theme` for it and `sigrid` for screens, and write no CSS, class or per-system component.
 
+## The native skeleton
+
+This skill wires the page and adds the toolkit's own plugin. The rest of the native side (`src-tauri`, its config and
+capabilities, `tauri-plugin-haptics`, the Android and iOS targets) is the `tauri-app-builder` plugin's, with its
+`--ui sigrid` profile. The two are separate plugins and neither needs the other: a Sigrid app in a browser uses none
+of this. When the task needs that skeleton and the host has no `tauri-app-builder`, say so and give its install
+(in Claude Code, `/plugin marketplace add acaprino/tauri-app-builder` and
+`/plugin install tauri-app-builder@tauri-app-builder`), or do the steps below by hand in an existing `src-tauri`.
+
 ## Look up the installed API
 
 ```bash

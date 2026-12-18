@@ -385,12 +385,13 @@ function CommandPalette({
   )
 
   const pushPage = React.useCallback(
-    (item: Command, source: InputSource) => {
+    (item: Command, source: InputSource, path: readonly Command[] = []) => {
       if (source === "pointer") {
         slideNext.current = 1
         prevHeight.current = bodyRef.current?.offsetHeight ?? 0
       }
-      setStack((prev) => [...prev, item])
+      // A page found by search sits below ancestors the stack has not opened yet: they go in first.
+      setStack((prev) => [...prev, ...path, item])
       setText("")
       setActive(0)
       setFailedKey(null)
@@ -555,7 +556,7 @@ function CommandPalette({
   const choose = React.useCallback(
     (row: PaletteRow | undefined, source: InputSource) => {
       if (!row || row.item.disabled || running !== null) return
-      if (hasChildren(row.item)) pushPage(row.item, source)
+      if (hasChildren(row.item)) pushPage(row.item, source, row.path)
       else invokeRow(row)
     },
     [running, pushPage, invokeRow],

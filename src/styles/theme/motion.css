@@ -52,6 +52,12 @@
   90% { --shade-bottom: 28px; }
   to { --shade-top: 28px; --shade-bottom: 0px; }
 }
+/* Content that scrolls under a floating bar at the foot (`PillBar` in `AppShell bottomBar`, `data-foot-fade`) fades
+   out before it, so the bar never has half a row behind it; at the end of the scroll the last row is whole. */
+@keyframes foot-fade {
+  from, 90% { --shade-bottom: 28px; }
+  to { --shade-bottom: 0px; }
+}
 @property --shade-left {
   syntax: "<length>";
   inherits: false;
@@ -1396,6 +1402,12 @@
   }
   [data-scroll-shade=""].overscroll-held {
     animation: scroll-shade linear both, overscroll-hold linear both;
+    animation-timeline: scroll(self), scroll(self);
+  }
+  /* Not on the quiet ground, which is the content's own fill: the mask would fade the ground with the rows. */
+  [data-slot="app-shell-content"]:not([data-ground])[data-foot-fade] {
+    mask-image: linear-gradient(to bottom, black calc(100% - var(--shade-bottom)), transparent);
+    animation: foot-fade linear both, overscroll-hold linear both;
     animation-timeline: scroll(self), scroll(self);
   }
   /* A box that fades and has the keyboard keeps its focus ring whole: the ring is drawn 2px inside its edge

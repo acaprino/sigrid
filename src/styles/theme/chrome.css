@@ -733,6 +733,11 @@ svg[data-local-sec-tone="muted"] {
     background-color: var(--color-primary);
     outline: none;
   }
+  /* The resting edge above is an outline too: the keyboard ring comes after it, so it is never hidden. */
+  & [data-slot="switch-control"][data-focus-visible] {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
   & [data-slot="switch-thumb"] {
     width: var(--switch-thumb, 22px);
     height: var(--switch-thumb, 22px);
