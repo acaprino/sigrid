@@ -266,8 +266,10 @@ async function watchCards(page: Page, keys: readonly string[]): Promise<() => Pr
  * too are where they end), and `untouched` ones never move at all.
  */
 function expectDrop(frames: CardFrame[], cards: { still: string[]; sliding: string[]; untouched: string[] }, moving: boolean): void {
-  const letGo = frames.findIndex((frame) => !frame.held)
-  expect(letGo, 'frames were seen while the card was held').toBeGreaterThan(0)
+  const taken = frames.findIndex((frame) => frame.held)
+  expect(taken, 'frames were seen while the card was held').toBeGreaterThanOrEqual(0)
+  const letGo = frames.findIndex((frame, i) => i > taken && !frame.held)
+  expect(letGo, 'and the frame it was let go in').toBeGreaterThan(taken)
   const after = frames.slice(letGo)
   expect(after.length, 'and after it was let go').toBeGreaterThan(20)
   const place = (frame: CardFrame, key: string) => {
