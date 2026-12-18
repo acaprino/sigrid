@@ -46,7 +46,7 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
 
 | Need | Example | What to follow |
 |---|---|---|
-| A stable list | `errands.tsx` | `PageHead` search in place, `ItemGroup sticky prominent variant="raised"`, `ItemList` and aligned `ItemRow ledger` |
+| A stable list | `errands.tsx` | `PageHead` search in place, `ItemGroup sticky settle prominent variant="raised"`, `ItemList` and aligned `ItemRow ledger` |
 | A detail page on a phone | `wallet.tsx` | The same payee, amount and reference from review to receipt, with a way back |
 | A day at a time | `hours.tsx`, `trails.tsx` | Keep the week in view as the selected day changes |
 | One step at a time | `signup.tsx`, `farther.tsx` | One question, earlier answers retained and a clear next action |

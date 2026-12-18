@@ -1,8 +1,10 @@
 // Isolated bench for navigation controls: `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`,
 // `Breadcrumbs`, `HistoryButtons`, `BottomTabs`/`BottomTab`, `NavPages` (including `origin` FLIP container expand),
-// `PillBar` (with the swipe of its pages, on the page and on the pills), and `SheetPile` (tones, focus transfer, closing).
+// `PillBar` (with the swipe of its pages, on the page and on the pills, and a grouped list that fades out before it and
+// settles on the start of a group), and `SheetPile` (tones, focus transfer, closing).
 import * as React from 'react'
 import { useSwipePages } from '../../src'
+import { ItemGroup, ItemList, ItemRow } from '../../src/components'
 import { Badge, Button, Cluster, Column, Count, Heading, Icon, Separator, Text, type IconName } from '../../src/primitives'
 import {
   AppShell,
@@ -39,6 +41,9 @@ const PILL_STEPS = [
   { value: 'tasks', label: 'Tasks', icon: 'tasks' as IconName, count: 2 },
   { value: 'done', label: 'Done', icon: 'check' as IconName },
 ] as const
+
+const SETTLE_GROUPS = ['Today', 'Tomorrow', 'This week', 'Later'] as const
+const SETTLE_ROWS = ['Call the plumber', 'Order paint', 'Book the van', 'Pay the deposit', 'Measure the hall', 'Send the plan'] as const
 
 const PILE_SHEETS: readonly {
   value: string
@@ -410,6 +415,28 @@ export default function NavControlsBench() {
               <Text variant="muted">Floating workflow steps hosted inside the shell foot.</Text>
             </Column>
           </div>
+        </AppShell>
+      </Column>
+
+      <Separator decorative />
+
+      {/* 6A2. A grouped list under a floating PillBar: it fades out before the bar and settles on the start of a group */}
+      <Column as="section" gap="md" data-testid="floating-list-section">
+        <Heading level={2}>List under a floating bar</Heading>
+        <AppShell
+          className="h-96"
+          contentLabel="Errands"
+          bottomBar={<PillBar aria-label="Errand views" value={pillStep} onValueChange={choosePill} items={PILL_STEPS.map(({ icon, ...item }) => ({ ...item, icon: <Icon name={icon} /> }))} />}
+        >
+          {SETTLE_GROUPS.map((group) => (
+            <ItemGroup key={group} title={group} sticky settle>
+              <ItemList aria-label={group}>
+                {SETTLE_ROWS.map((row) => (
+                  <ItemRow key={row} title={row} />
+                ))}
+              </ItemList>
+            </ItemGroup>
+          ))}
         </AppShell>
       </Column>
 

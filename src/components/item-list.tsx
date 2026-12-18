@@ -28,10 +28,11 @@ import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
 import { ChevronRight } from "../internal/chrome-glyphs"
 import { usePinchCancel } from "../internal/gesture-target"
+import { settleGroup } from "../internal/group-settle"
 import { useReveal } from "../internal/reveal"
 import { trackSurface } from "../internal/surfaces"
 import { Count } from "../primitives/count"
-import { useMotion, useMotionState, useSteadyMotion } from "../internal/motion"
+import { useMotion, useMotionAllowed, useMotionState, useSteadyMotion } from "../internal/motion"
 import type { ListRowMotion } from "../internal/motion-impl"
 import { MOTION_TIMING, rubberBand as rubber } from "../internal/motion-registry"
 import { useInteraction } from "../internal/interaction"
@@ -937,6 +938,13 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
    */
   sticky?: boolean | undefined
   /**
+   * On a touch screen, a scroll that comes to rest within about half a row of the start of this group settles on it,
+   * like a magnet, so the top of the list is a whole heading and never half a row; far from one it rests where the
+   * finger left it. It glides where motion is on and jumps where it is off. For the groups of a list in one of the
+   * toolkit's own scrollers (`AppShell`'s content, `Page`, `ScrollArea`).
+   */
+  settle?: boolean | undefined
+  /**
    * The heading reads as a title (18px, in the ink), with the count quiet at the end of its line, and not as the small
    * label of a sidebar's group: for the groups of a list that is the page itself, where the heading is what the eye
    * steers by while the rows scroll. Without an icon it keeps no slot for one, so the title starts where the rows do.
@@ -982,8 +990,15 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
  * unfolds the rows (a button with `aria-expanded` that names them), and the arrow turns where motion is on. The
  * attributes and handlers the app gives (a `data-*`, the handlers of a drop) go on the group's own element.
  */
-function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, prominent = false, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, variant, children, ...rest }: ItemGroupProps) {
+function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, settle = false, prominent = false, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, variant, children, ...rest }: ItemGroupProps) {
   const rowsRef = React.useRef<HTMLDivElement>(null)
+  const groupRef = React.useRef<HTMLElement>(null)
+  const glide = useMotionAllowed(animated)
+  React.useEffect(() => {
+    const el = groupRef.current
+    if (!el || !settle) return
+    return settleGroup(el, glide)
+  }, [settle, glide])
   const raised = variant === "raised"
   React.useEffect(() => {
     const el = rowsRef.current
@@ -1016,7 +1031,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
     </>
   )
   return (
-    <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} data-flush={flush || undefined} data-variant={variant} className="flex min-w-0 flex-col gap-0.5">
+    <section {...rest} ref={groupRef} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} data-flush={flush || undefined} data-variant={variant} className="flex min-w-0 flex-col gap-0.5">
       <div data-slot="item-group-heading" data-sticky={sticky || undefined} data-prominent={prominent || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-paper")}>
         <Heading id={headingId} className={cn("flex min-w-0 flex-1", prominent ? "type-subheading text-ink" : GROUP_LABEL)}>
           {collapsible ? (

@@ -725,6 +725,118 @@ test('Navigation controls behavior, keyboard nav, NavPages origin FLIP, resizing
   assertNoErrors()
 })
 
+test.describe('A grouped list under a floating PillBar on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('the list fades out before the bar while it has more to show, and a scroll at rest near a group settles on its start', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'nav-controls')
+    const section = stage.getByTestId('floating-list-section')
+    const list = section.locator('[data-slot="app-shell-content"]')
+    await section.scrollIntoViewIfNeeded()
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
+
+    const shade = () => list.evaluate((el) => getComputedStyle(el).getPropertyValue('--shade-bottom').trim())
+    const scrollTop = () => list.evaluate((el) => el.scrollTop)
+    // Where each group starts, as a scroll position of the list.
+    const starts = await list.evaluate((el) => {
+      const top = el.getBoundingClientRect().top
+      return [...el.querySelectorAll<HTMLElement>('[data-slot="item-group"]')].map((group) => Math.round(group.getBoundingClientRect().top - top + el.scrollTop))
+    })
+    expect(starts.length).toBe(4)
+    const second = starts[1]!
+    const scrollTo = async (top: number) => {
+      await list.evaluate((el, value) => {
+        el.scrollTop = value
+      }, top)
+      await waitFrames(page, 12)
+    }
+
+    await test.step('with motion reduced the list is cut, as every fading box of the toolkit is', async () => {
+      await expect(list).toHaveAttribute('data-foot-fade', '')
+      await expect(list).toHaveCSS('mask-image', 'none')
+    })
+
+    await test.step('a rest within half a row of a group start jumps onto it, from above and from below; far from one it stays', async () => {
+      await scrollTo(second - 15)
+      await expect.poll(scrollTop).toBe(second)
+      await scrollTo(second + 18)
+      await expect.poll(scrollTop).toBe(second)
+      // The heading of the group holds the top of the list, whole.
+      const gap = await list.evaluate((el) => el.querySelectorAll('[data-slot="item-group-heading"]')[1]!.getBoundingClientRect().top - el.getBoundingClientRect().top)
+      expect(Math.abs(gap)).toBeLessThanOrEqual(1)
+      await scrollTo(second + 80)
+      await waitFrames(page, 12)
+      expect(await scrollTop()).toBe(second + 80)
+      // At the top nothing pulls the list down, even when a group would start within reach.
+      await list.evaluate((el) => {
+        el.style.paddingTop = '16px'
+      })
+      await scrollTo(0)
+      await waitFrames(page, 12)
+      expect(await scrollTop()).toBe(0)
+      await list.evaluate((el) => {
+        el.style.paddingTop = ''
+      })
+    })
+
+    await test.step('a finger that drags the list and lets go near a group start is settled too', async () => {
+      await scrollTo(second + 70)
+      const box = await requireBox(list)
+      const x = box.x + box.width / 2
+      const y = box.y + 80
+      const cdp = await page.context().newCDPSession(page)
+      try {
+        // Drag down slowly by 70px, of which the browser keeps the first 15px to tell a tap from a scroll: no fling,
+        // and the list rests about 15px past the start of the group.
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] })
+        for (let i = 1; i <= 14; i += 1) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + i * 5, id: 1 }] })
+          await waitFrames(page, 2)
+        }
+        await waitFrames(page, 20)
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      } finally {
+        await cdp.detach()
+      }
+      await expect.poll(scrollTop).toBe(second)
+    })
+
+    await test.step('with motion on the list glides onto the group, and fades before the bar until its last row', async () => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await scrollTo(0)
+      await expect(list).not.toHaveCSS('mask-image', 'none')
+      expect(await shade()).toBe('28px')
+      await list.evaluate((el, value) => {
+        el.scrollTop = value
+      }, second - 20)
+      await expect.poll(scrollTop).toBe(second)
+      await scrollTo(100_000)
+      expect(await shade()).toBe('0px')
+      // A shell whose content does not scroll has nothing under its bar: no fade.
+      const still = stage.getByTestId('pill-bar-section').locator('[data-slot="app-shell-content"]')
+      await expect(still).toHaveAttribute('data-foot-fade', '')
+      expect(await still.evaluate((el) => getComputedStyle(el).getPropertyValue('--shade-bottom').trim())).toBe('0px')
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+    })
+    assertNoErrors()
+  })
+
+  test('an engine without scrollend settles the list once the scroll has been still', async ({ page }) => {
+    await page.addInitScript(() => {
+      for (const owner of [window, Window.prototype, HTMLElement.prototype, Document.prototype]) delete (owner as { onscrollend?: unknown }).onscrollend
+    })
+    const { stage, assertNoErrors } = await openBench(page, 'nav-controls')
+    expect(await page.evaluate(() => 'onscrollend' in window)).toBe(false)
+    const list = stage.getByTestId('floating-list-section').locator('[data-slot="app-shell-content"]')
+    const second = await list.evaluate((el) => Math.round(el.querySelectorAll('[data-slot="item-group"]')[1]!.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop))
+    await list.evaluate((el, value) => {
+      el.scrollTop = value
+    }, second - 15)
+    await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(second)
+    assertNoErrors()
+  })
+})
+
 test.describe('Navigation controls on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
