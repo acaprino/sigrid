@@ -25283,7 +25283,7 @@
         {
          "name": "onItemReorder",
          "type": "((key: string, columnId: string, beforeKey: string | null) => void | Promise<unknown>)",
-         "doc": "A positional move within or between columns. Insert before `beforeKey` or append when it is null. Enables the move menu.\nAn app that saves elsewhere returns a promise: a card let go with the pointer stays where it was let go until the\npromise settles, then the board draws what `columns` says. Settle it once `columns` holds the outcome; reject it to refuse."
+         "doc": "A positional move within or between columns. Insert before `beforeKey` or append when it is null. Enables the move menu. An app that saves elsewhere returns a promise: a card let go with the pointer stays where it was let go until the promise settles, then the board draws what `columns` says. Settle it once `columns` holds the outcome; reject it to refuse."
         },
         {
          "name": "itemData",

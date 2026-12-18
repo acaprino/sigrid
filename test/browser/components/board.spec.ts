@@ -264,13 +264,13 @@ async function watchCards(page: Page, keys: readonly string[]): Promise<() => Pr
 /**
  * What the frames show from the one in which the card was let go: `still` cards are where they end, `sliding` ones
  * go from where they were to where they end without a jump, a step back or a step too far (with `moving` off they
- * too are where they end), and `untouched` ones never move at all. Returns the frame the card was let go in.
+ * too are where they end), and `untouched` ones never move at all. `nth` is which card let go the frames saw (the
+ * first, by default). Returns the frame that card was let go in.
  */
-function expectDrop(frames: CardFrame[], cards: { still: string[]; sliding: string[]; untouched: string[] }, moving: boolean): CardFrame {
-  const taken = frames.findIndex((frame) => frame.held)
-  expect(taken, 'frames were seen while the card was held').toBeGreaterThanOrEqual(0)
-  const letGo = frames.findIndex((frame, i) => i > taken && !frame.held)
-  expect(letGo, 'and the frame it was let go in').toBeGreaterThan(taken)
+function expectDrop(frames: CardFrame[], cards: { still: string[]; sliding: string[]; untouched: string[] }, moving: boolean, nth = 0): CardFrame {
+  const drops = frames.flatMap((frame, i) => (i > 0 && frames[i - 1]!.held && !frame.held ? [i] : []))
+  expect(drops.length, 'the frames saw the card held, then let go').toBeGreaterThan(nth)
+  const letGo = drops[nth]!
   const after = frames.slice(letGo)
   expect(after.length, 'and after it was let go').toBeGreaterThan(20)
   const place = (frame: CardFrame, key: string) => {
@@ -367,19 +367,34 @@ test('While an app that saves elsewhere has not answered, a card let go stays wh
     await page.mouse.up()
   }
 
-  // The answer comes after 300 ms: in the frame the card is let go the app's order is the old one, and the card is
-  // already where it ends. It is never drawn back in the lane it left.
+  // Two cards are let go before the app answers for either. In the frame each is let go the app's order is the old
+  // one and the card is where it ends, and it stays there through the other card's move and through the answer:
+  // neither is ever drawn back in the lane it left.
   await answers('late')
   let stop = await watchCards(page, ['t-1', 't-2', 't-3', 't-4'])
   await carry('t-1')
-  await expect(telemetry).toContainText('order:todo(t-2,t-3)|progress(t-1,t-4)|done()')
-  await waitFrames(page, 45)
-  const late = expectDrop(await stop(), { still: ['t-1'], sliding: ['t-2', 't-3', 't-4'], untouched: [] }, true)
-  expect(late.said, 'the app had not answered when the card was let go').toContain('order:todo(t-1,t-2,t-3)|progress(t-4)|done()')
+  await takeCard(page, card('t-3'))
+  const empty = await boxOf(board.locator('[data-slot="board-column"][data-column-id="done"]'))
+  await page.mouse.move(empty.x + empty.width / 2, empty.y + 90, { steps: 10 })
+  await expect(board.locator('[data-slot="board-column"][data-column-id="done"]')).toHaveAttribute('data-item-target', 'true')
+  await waitFrames(page, 3)
+  await page.mouse.up()
+  await expect(rows('todo')).toHaveCount(1)
+  await expect(rows('progress')).toHaveCount(2)
+  await expect(rows('done')).toHaveCount(1)
+  await expect(telemetry).toContainText('order:todo(t-1,t-2,t-3)|progress(t-4)|done()')
+  await page.evaluate(() => window.dispatchEvent(new Event('board-answer')))
+  await expect(telemetry).toContainText('order:todo(t-2)|progress(t-1,t-4)|done(t-3)')
+  await waitFrames(page, 30)
+  const waited = await stop()
+  const first = expectDrop(waited, { still: ['t-1'], sliding: ['t-2', 't-4'], untouched: [] }, true)
+  const second = expectDrop(waited, { still: ['t-1', 't-3', 't-2', 't-4'], sliding: [], untouched: [] }, true, 1)
+  for (const frame of [first, second]) expect(frame.said, 'the app had not answered when the card was let go').toContain('order:todo(t-1,t-2,t-3)|progress(t-4)|done()')
 
   // The app refuses after 80 ms, while the room the card left is still closing: the card is drawn in the other lane
   // when it is let go, then it is back where it was, whole, and nothing of the two moves is left on the board.
   await answers('refused')
+  await page.mouse.move(2, 2)
   const home = await boxOf(card('t-2'))
   stop = await watchCards(page, ['t-2'])
   await carry('t-2')
@@ -389,13 +404,13 @@ test('While an app that saves elsewhere has not answered, a card let go stays wh
   expect(taken, 'frames were seen while the card was held').toBeGreaterThanOrEqual(0)
   const letGo = frames.find((frame, i) => i > taken && !frame.held)
   expect(letGo?.at['t-2']?.x ?? home.x, 'let go, the card is drawn in the lane it was let go in').toBeGreaterThan(home.x + home.width / 2)
-  await expect(telemetry).toContainText('order:todo(t-2,t-3)|progress(t-1,t-4)|done()')
+  await expect(telemetry).toContainText('order:todo(t-2)|progress(t-1,t-4)|done(t-3)')
   await expect(card('t-2')).toHaveCount(1)
   const back = await boxOf(card('t-2'))
   expect(Math.abs(back.x - home.x), 'the refused card is back in its lane').toBeLessThan(0.75)
   expect(Math.abs(back.y - home.y), 'in its place').toBeLessThan(0.75)
   expect(Math.abs(back.height - home.height), 'and as tall as it was').toBeLessThan(0.75)
-  await expect(rows('todo'), 'no room is left closing in the lane it came back to').toHaveCount(2)
+  await expect(rows('todo'), 'no room is left closing in the lane it came back to').toHaveCount(1)
   await expect(rows('progress'), 'nor in the lane it was let go in').toHaveCount(2)
   await expect(telemetry).toContainText('opened:none')
   assertNoErrors()
