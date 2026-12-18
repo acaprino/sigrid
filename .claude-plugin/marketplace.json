@@ -2,6 +2,7 @@
   "name": "sigrid",
   "owner": { "name": "acaprino" },
   "description": "Agent plugins of the Sigrid UI system",
+  "allowCrossMarketplaceDependenciesOn": ["tauri-app-builder"],
   "plugins": [
     {
       "name": "sigrid",
