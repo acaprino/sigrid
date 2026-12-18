@@ -186,7 +186,8 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    system accent and the share sheet is the toolkit's own plugin, `crates/tauri-plugin-sigrid` (Rust, Android Kotlin,
    iOS Swift; `<TauriNative plugin />`, `SIGRID_PLUGIN`, permission `sigrid:default`), which an app takes by git at
    the tag of its toolkit. The rest of the native skeleton (`desktop.rs`, `tauri-plugin-haptics`, the capabilities
-   from `TAURI_PERMISSIONS`) is the tauri-app-builder plugin's.
+   from `TAURI_PERMISSIONS`) is the tauri-app-builder plugin's, a separate and optional plugin
+   (`acaprino/tauri-app-builder`, profile `--ui sigrid`): neither needs the other.
 2. [Choose a part by its job](#choose-a-part-by-its-job). The usual entries are `@acaprino/sigrid/primitives`,
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
@@ -244,7 +245,8 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 - Point at something new with `Attention trigger={…}`: one pass of light when the trigger changes, around a
   control or inside the `Toolbar`, row or `Card` it lights. Never loop it or use it to decorate. Keep a still
   `Dot`, `Count` or `Badge` beside it. The theme chooses its form (`attention: 'sheen' | 'laser'`).
-- Reuse the built-in cues, touch gestures and selection behaviour. Follow the
+- Reuse the built-in cues, touch gestures and selection behaviour. On a phone, pull to refresh is `ScrollArea onRefresh`, a list settles on the start of a group with `ItemGroup settle`, and the frame fades its content before a `PillBar` in `AppShell bottomBar` by itself:
+  write none of them in the app. Follow the
   [implementation examples](docs/screen-rules.md#commands-and-undo) and [motion guide](docs/motion.md).
 
 ### ADHD-first flow principles

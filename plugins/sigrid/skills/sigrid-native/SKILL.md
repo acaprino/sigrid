@@ -62,6 +62,11 @@ A name the installed catalogue lacks is not in that version. Say so and use what
    Map each allowed intent to a fixed command. Recheck authorization and payloads in Rust. Never dispatch
    a model-supplied command name or rely on the model to set `destructive`.
 
+On a phone, take three behaviours from the toolkit and write none of them in the app, where the installed catalogue
+has them (`sigrid-catalog ScrollArea ItemGroup PillBar`): pull to refresh is `ScrollArea onRefresh`, a list in groups
+settles on the start of a group with `ItemGroup settle`, and the frame fades its content before a `PillBar` in
+`AppShell bottomBar` by itself. The installed `docs/mobile.md` lists the rest of what the toolkit does on a phone.
+
 Editing `src-tauri` and installing the dependencies the task names is in scope. Ask before signing, publishing or
 changing a bundle identifier, and before replacing native code the app already has.
 

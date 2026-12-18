@@ -60,6 +60,10 @@ measurements after an interaction.
   title has more room above than under it.
 - Check keyboard order, focus after dismissal or validation, labels, heading levels, pressed and disabled
   states, touch targets, text selection and reduced motion.
+- On a touch screen, where the installed version has them: a list in groups rests on a whole heading when the
+  finger lets go near one (`ItemGroup settle`) and stays put far from one and at either end; content under a
+  `PillBar` fades before it and the last row is whole at the end; a pull to refresh is `ScrollArea onRefresh`.
+  An app that wrote any of the three itself is a finding.
 - Use the installed `docs/motion.md` to identify the named movement. Compare the same action in Rich,
   Calm, Minimal, off and system reduced motion. Repeat or reverse it before it settles. Flag delayed
   keyboard actions, stale values, duplicate feedback or focus that waits for the animation.
