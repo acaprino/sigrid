@@ -461,9 +461,15 @@ test('RichTextField, RichTextEditor and EmailComposer behavior, resizing, RTL an
     await expect(notesBox).toHaveText('Unsaved thought')
     // The interval is a minute: nothing is stored yet, and closing now is what writes it.
     expect(await page.evaluate(() => window.localStorage.getItem('bench-autosave-notes'))).toBeNull()
+    // Hiding the page (closing the tab, switching app on a phone) writes it too, with the editor still mounted.
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+    expect(await page.evaluate(() => window.localStorage.getItem('bench-autosave-notes'))).toContain('Unsaved thought')
+    await page.evaluate(() => window.localStorage.removeItem('bench-autosave-notes'))
+    await page.keyboard.type(' again')
+    expect(await page.evaluate(() => window.localStorage.getItem('bench-autosave-notes'))).toBeNull()
     await toggle.click()
     await expect(notesBox).toHaveCount(0)
-    expect(await page.evaluate(() => window.localStorage.getItem('bench-autosave-notes'))).toContain('Unsaved thought')
+    expect(await page.evaluate(() => window.localStorage.getItem('bench-autosave-notes'))).toContain('Unsaved thought again')
     await page.evaluate(() => window.localStorage.removeItem('bench-autosave-notes'))
   })
 
