@@ -164,6 +164,9 @@ timers or animations by hand:
   iOS callout; direct gestures (`NavPages` edge-swipe back, `Sheet` grabber pull, `SheetPile`, `ItemRow swipe`) track
   the finger 1:1 and can settle on a spring when motion is enabled. Tapping the active tab of `BottomTabs`,
   `ToolbarTabs` or `PillBar` calls `onReselect` if supplied and scrolls the view back to the top by default.
+  A list that refreshes on a pull is a `ScrollArea onRefresh`; a list in groups settles on the start of a group when
+  the finger lets go near it (`ItemGroup settle`); the frame fades its content before a `PillBar` in `bottomBar`.
+  Write none of the three in the app.
   Text fields step up to 16px (`pointer-coarse:text-base`)
   on touch so iOS WKWebView never zooms; full-screen and desktop shells lock document overscroll while keeping
   `overscroll-held` on inner panes. A pane keeps the wheel only while it has more than it shows: a short list, tree,
@@ -237,7 +240,8 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   its dot, one mark), two answers and one optional mark with the rest in the row's page, titles at one quiet weight
   with colour only for «today», each group an `ItemGroup variant="raised"` (one card, hairlines between its rows;
   `variant="quiet"` inside a card or a sheet; never a card for each row),
-  the group's heading kept in sight while it scrolls (`ItemGroup sticky`), and a head with its filters that neither
+  the group's heading kept in sight while it scrolls (`ItemGroup sticky`, and `settle` so a finger's scroll rests on
+  a whole heading), and a head with its filters that neither
   scrolls away nor pushes the list when a tool opens (`docs/patterns.md`, «A list read at a glance»). Labels as
   buttons in a row, details that wrap and rows of different heights are the first signs it is broken.
 - A feed of cards (a meal, a trip, an article each) is made of the card's own parts, never of a `Cluster` and a

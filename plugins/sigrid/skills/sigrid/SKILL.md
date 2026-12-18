@@ -70,6 +70,9 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
    scale (4, 8, 12, 16, 24, 32px through the `gap` of `Column`, `Cluster` and `Grid`) and keep three levels
    on a screen: inside a group, between siblings, between sections. Preserve the toolkit's focus,
    text selection, touch and keyboard behaviour. Keep the extra settings in closed `Disclosure` sections.
+   On a phone, where the installed catalogue has them (`sigrid-catalog ScrollArea ItemGroup PillBar`),
+   pull to refresh is `ScrollArea onRefresh`, a list settles on the start of a group with `ItemGroup settle`, and the frame fades its content before a `PillBar` in `AppShell bottomBar` by itself.
+   Write none of them in the app.
 3. Use `useCommand` for shared actions and `Button onAction` for local ones. Return the write promise.
    Never add `onClick` beside `command` or `onAction`. Connect `useInteractionUndo` to `Toasts` once,
    including retry on failure. Use the existing `CommandsProvider`, palette and cues. In Tauri keep a

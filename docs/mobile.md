@@ -322,7 +322,7 @@ Lists and rows:
   as wide as the rows. Without it the gap between two rows is no wider than the gaps inside one, and a list of
   titles, details and labels reads as one block of text. A list of one-line rows needs none. The rows of a group
   come divided by themselves in `ItemGroup variant="raised"` (one card for the group, on the page) or `"quiet"`
-  (flush, inside a card or a sheet).
+  (flush, inside a card or a sheet). Give the groups of a long list `settle`, so the scroll rests on a whole heading.
 - The search of a screen opens in the row under its title, in the room of what is there (`PageHead search`, with
   `searching` and the pressed button in `end`): the head keeps its height and the first row does not move.
 - A list that scrolls is in groups whose heading stays (`ItemGroup sticky`), read as a title (`prominent`): the name of the group whose rows are on

@@ -39,7 +39,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [Design specification](DESIGN.md) for R1–R15 and base tokens
 - [Screen rules](docs/screen-rules.md) for themes, actions, feedback, accessibility and ADHD-first flows
 - [Actions, progress and navigation](docs/screen-rules.md#actions-progress-and-navigation) for touch cues, progress without colour, sidebar continuity and editor paste choices
-- [Layout patterns](docs/patterns.md) and [mobile layouts](docs/mobile.md) for navigation, stable controls and continuity across views
+- [Layout patterns](docs/patterns.md) and [mobile layouts](docs/mobile.md) for navigation, stable controls and continuity across views (on a phone: `ScrollArea onRefresh`, `ItemGroup settle`, the fade before a `PillBar`)
 - [Design laws](docs/design-laws.md) for a review in task order
 - [Technical reference](docs/reference.md) for setup, themes, locale, Tauri (`@acaprino/sigrid/tauri`: `TauriNative`, `useWindowReady`, `useNativeMenu`, `useTaskbarProgress`, `useAppBadge`, `useSystemAccent`, `useWindowState`, `useCloseGuard`, `useNativeFileDrop`, `createNativeDialogs`, `createNativeShare`, `createNativeClipboard`, `createNativeNotifications`, `createNativeUpdater`, and `SIGRID_PLUGIN` for the native plugin `tauri-plugin-sigrid`), the optional desktop shell (`@acaprino/sigrid/shell`: `defineApp`, `startApp`, `AppWindow`, `ScreenBoundary`, `useLook`, `useGlass`, `useWindow`, `useNotify`, `useNotices`, paired with `tauri-plugin-sigrid` `features = ["shell"]`), and public entries, including `/widget-grid` and `/page-audit`
 - [App and website backgrounds](docs/motion.md#media-state-changes-and-feedback) for `MaterialSurface`, including Node pulse. Use `GraphCanvas` for interactive data.
