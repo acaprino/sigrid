@@ -2,7 +2,7 @@
 // `foldDelayMs={0}` auto-advance & empty state, Italian `WordsProvider`), `LinesComposer` (mirrored marks, empty &
 // `readOnly` disabled commands, `Ctrl+Enter`/`Ctrl+Shift+Enter`, tools without secondary, narrow key-hint hiding),
 // `SwipeDeck` (pinch-zoom cancel, pointer drag, `ArrowLeft`/`ArrowRight` & action buttons), `Board` + `BoardCard`
-// (HTML5 drag-and-drop, keyboard move menu & in-column reorder, checkbox & card open), `Wizard` (R14 stationary
+// (cards carried with the pointer, keyboard move menu & in-column reorder, checkbox & card open), `Wizard` (R14 stationary
 // Back/Next controls, blocked reason, step completion), `AuthForm` (sign-in/sign-up/link modes, validation, show
 // password, provider & submit), `ContactForm` (validation, refusal retry & confirmation), `ColorMatch` (seed,
 // harmony, spot & tone preview updates), and `ThemeGallery` (preset + custom selection).
@@ -529,7 +529,7 @@ export default function TriageFormsBench() {
 
       <Separator decorative />
 
-      {/* 4. Board & BoardCard (HTML5 drag-and-drop, keyboard move menu, reorder & touch mobile chips) */}
+      {/* 4. Board & BoardCard (cards carried with the pointer, keyboard move menu, reorder & touch mobile chips) */}
       <Column as="section" gap="md" data-testid="board-section">
         <Heading level={2}>Kanban board</Heading>
         <Board

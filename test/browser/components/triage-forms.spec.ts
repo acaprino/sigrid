@@ -5,7 +5,6 @@
 // `Wizard` (including R14 stationary Back/Next coordinate invariants), `AuthForm`, `ContactForm`, `ColorMatch`,
 // `ThemeGallery`, container resizing `[720, 360, 240]`, light/dark schemes, `dir="rtl"`, `auditPage`, and 390px touch mobile.
 import { expect, test, type Locator } from 'playwright/test'
-import { BOARD_ITEM_TYPE } from '../../../src/assemblies/board'
 import { COLORS } from '../../../src/colors'
 import {
   expectCleanAudit,
@@ -25,65 +24,20 @@ async function requireBox(locator: Locator): Promise<Box> {
 }
 
 /**
- * Drives a real HTML5 drag-and-drop sequence for a `Board` card using a native `DataTransfer` carrying
- * `BOARD_ITEM_TYPE`, allowing callers to assert live `data-item-target` / `data-insert` cues mid-drag.
+ * Carries a `Board` card with the mouse to the top of `target`, so callers can assert the live `data-item-target` /
+ * `data-insert` cues while the card is held, and lets it go there.
  */
-async function dispatchBoardItemDrag(
-  source: Locator,
-  target: Locator,
-  options: {
-    clientY?: number
-    onDragOver?: () => Promise<void>
-  } = {},
-): Promise<string> {
+async function carryBoardCard(source: Locator, target: Locator, whileHeld?: () => Promise<void>): Promise<void> {
   const page = source.page()
-  const srcHandle = await source.elementHandle()
-  const dstHandle = await target.elementHandle()
-  expect(srcHandle).not.toBeNull()
-  expect(dstHandle).not.toBeNull()
-  const dt = await page.evaluateHandle(() => new DataTransfer())
-  try {
-    const payload = await page.evaluate(
-      ([src, transfer, mime]) => {
-        src.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: transfer }))
-        return transfer.getData(mime)
-      },
-      [srcHandle!, dt, BOARD_ITEM_TYPE] as const,
-    )
-    await page.evaluate(
-      ([dst, transfer, y]) => {
-        dst.dispatchEvent(
-          new DragEvent('dragover', {
-            bubbles: true,
-            cancelable: true,
-            dataTransfer: transfer,
-            ...(y !== undefined ? { clientY: y } : {}),
-          }),
-        )
-      },
-      [dstHandle!, dt, options.clientY] as const,
-    )
-    if (options.onDragOver) await options.onDragOver()
-    await page.evaluate(
-      ([src, dst, transfer, y]) => {
-        dst.dispatchEvent(
-          new DragEvent('drop', {
-            bubbles: true,
-            cancelable: true,
-            dataTransfer: transfer,
-            ...(y !== undefined ? { clientY: y } : {}),
-          }),
-        )
-        src.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: transfer }))
-      },
-      [srcHandle!, dstHandle!, dt, options.clientY] as const,
-    )
-    return payload
-  } finally {
-    await dt.dispose()
-    await srcHandle?.dispose()
-    await dstHandle?.dispose()
-  }
+  await source.scrollIntoViewIfNeeded()
+  const from = await requireBox(source)
+  await page.mouse.move(from.x + 40, from.y + 12)
+  await page.mouse.down()
+  await page.mouse.move(from.x + 46, from.y + 14)
+  const to = await requireBox(target)
+  await page.mouse.move(to.x + to.width / 2, to.y + Math.min(to.height / 2, 90), { steps: 8 })
+  if (whileHeld) await whileHeld()
+  await page.mouse.up()
 }
 
 /**
@@ -496,7 +450,7 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     await expect(telemetry).toContainText('deckLeft:4')
   })
 
-  await test.step('Board and BoardCard support card open vs checkbox, HTML5 drag-and-drop across lanes, keyboard move menu and in-column reorder', async () => {
+  await test.step('Board and BoardCard support card open vs checkbox, a mouse carry across lanes, keyboard move menu and in-column reorder', async () => {
     const board = boardSection.locator('[data-slot="board"]')
     const todoLane = board.locator('[data-slot="board-column"][data-column-id="todo"]')
     const progressLane = board.locator('[data-slot="board-column"][data-column-id="progress"]')
@@ -519,13 +473,10 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     await expect(checkCard.locator('[data-slot="board-card-title"]')).toHaveAttribute('data-done', '')
     await expect(telemetry).toContainText('card:b-1')
 
-    // HTML5 drag-and-drop moves `b-1` from To do to empty Done lane, marking drop target mid-drag.
-    const draggedKey = await dispatchBoardItemDrag(firstCard, doneLane, {
-      onDragOver: async () => {
-        await expect(doneLane).toHaveAttribute('data-item-target', 'true')
-      },
+    // The mouse carries `b-1` from To do to the empty Done lane, which lights while the card is held over it.
+    await carryBoardCard(firstCard, doneLane, async () => {
+      await expect(doneLane).toHaveAttribute('data-item-target', 'true')
     })
-    expect(draggedKey).toBe('b-1')
     await expect(doneLane).not.toHaveAttribute('data-item-target', /.*/)
     await expect(todoLane.locator('[data-slot="count"]')).toHaveText('1')
     await expect(doneLane.locator('[data-slot="count"]')).toHaveText('1')

@@ -168,6 +168,7 @@ export default function BoardBench() {
         }))}
         getKey={(task) => task.id}
         onItemReorder={moveItem}
+        itemData={(task) => ({ 'application/x-bench-task': task.key })}
         onColumnMove={moveColumn}
         renderItem={(task, { column, moveAction }) =>
           task.legacyFacts ? (

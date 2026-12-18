@@ -1,17 +1,23 @@
-// Paints the held card in the page while native drag-and-drop carries its data.
+// The card a person holds: a copy of it under the pointer, and what the rest of the page hears of it.
 const HELD_CARD_TILT = "4deg"
 
-export function showBoardDragPreview(card: HTMLElement, data: DataTransfer, clientX: number, clientY: number): (() => void) | null {
+export type HeldCard = {
+  /** Puts the copy under the pointer, by the point the card was taken at. Written to the element: React draws nothing. */
+  move: (clientX: number, clientY: number) => void
+  remove: () => void
+}
+
+/** Paints a copy of the card in the page, tilted, taken by the point under the pointer. */
+export function holdBoardCard(card: HTMLElement, clientX: number, clientY: number): HeldCard | null {
   const doc = card.ownerDocument
   const view = doc.defaultView
-  if (!view || typeof data.setDragImage !== "function") return null
+  if (!view) return null
 
   const bounds = card.getBoundingClientRect()
   const grabX = clientX - bounds.left
   const grabY = clientY - bounds.top
   const preview = card.cloneNode(true) as HTMLElement
   preview.removeAttribute("id")
-  preview.removeAttribute("draggable")
   preview.removeAttribute("data-item-key")
   preview.removeAttribute("data-insert")
   preview.removeAttribute("data-held")
@@ -34,39 +40,67 @@ export function showBoardDragPreview(card: HTMLElement, data: DataTransfer, clie
     boxShadow: "var(--elevation-float)",
   })
 
-  // A browser can fade its own drag image regardless of its CSS. Use a transparent image as the native cursor layer.
-  const blank = doc.createElement("canvas")
-  blank.width = blank.height = 1
-  Object.assign(blank.style, { position: "fixed", left: "0", top: "0", pointerEvents: "none" })
-  doc.body.append(blank)
-  data.setDragImage(blank, 0, 0)
-  const imageFrame = view.requestAnimationFrame(() => blank.remove())
-
-  const position = (x: number, y: number) => {
+  const move = (x: number, y: number) => {
     preview.style.translate = `${x - grabX}px ${y - grabY}px`
-    preview.hidden = false
   }
-  position(clientX, clientY)
+  move(clientX, clientY)
   doc.body.append(preview)
+  return { move, remove: () => preview.remove() }
+}
 
-  const controller = new AbortController()
-  const options = { capture: true, signal: controller.signal }
-  const finish = () => {
-    controller.abort()
-    view.cancelAnimationFrame(imageFrame)
-    blank.remove()
-    preview.remove()
+export type CarriedCard = {
+  /** The pointer is over `element`, a place outside the board (null: over none). Says whether the place takes the card. */
+  over: (element: Element | null, clientX: number, clientY: number) => boolean
+  /** The card is let go (`put`) or put back. Let go on a place that takes it, the place gets it: says whether it did. */
+  end: (clientX: number, clientY: number, put: boolean) => boolean
+}
+
+/**
+ * What a held card tells the rest of the page: the events of the browser's own drag, with the card's data by type.
+ * `dragstart` and `dragend` come from the card, and a place outside the board (a row of the sidebar) hears
+ * `dragenter`, `dragover`, `dragleave` and `drop`: a place written for a row dragged by the browser takes a card with
+ * the same handlers, and takes it by cancelling `dragover`, as it does for the browser. Null where the browser cannot
+ * make the events (no `DataTransfer` to build): the card then stays on the board.
+ */
+// shortcut: the events are made here, so a card cannot leave the window and the pointer shows no drop cursor; give
+// the places a pointer drag of their own when the lists move to it too.
+export function carryBoardCard(card: HTMLElement, data: Readonly<Record<string, string>>, clientX: number, clientY: number): CarriedCard | null {
+  const doc = card.ownerDocument
+  const view = doc.defaultView
+  if (!view || typeof view.DataTransfer !== "function" || typeof view.DragEvent !== "function") return null
+  let transfer: DataTransfer
+  try {
+    transfer = new view.DataTransfer()
+    for (const [type, value] of Object.entries(data)) transfer.setData(type, value)
+  } catch {
+    return null
   }
-  const follow = (event: DragEvent) => position(event.clientX, event.clientY)
-  doc.addEventListener("dragenter", follow, options)
-  doc.addEventListener("dragover", follow, options)
-  doc.addEventListener("dragleave", (event) => {
-    if (event.relatedTarget === null && (
-      event.target === doc.documentElement || event.clientX <= 0 || event.clientX >= view.innerWidth ||
-      event.clientY <= 0 || event.clientY >= view.innerHeight
-    )) preview.hidden = true
-  }, options)
-  doc.addEventListener("drop", finish, options)
-  doc.addEventListener("dragend", finish, options)
-  return finish
+  let place: Element | null = null
+  let taken = false
+  /** Says whether a listener cancelled the event. */
+  const tell = (type: string, to: EventTarget, x: number, y: number, related: Element | null = null) =>
+    !to.dispatchEvent(new view.DragEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, dataTransfer: transfer, relatedTarget: related }))
+  tell("dragstart", card, clientX, clientY)
+  return {
+    over: (element, x, y) => {
+      if (element !== place) {
+        const left = place
+        place = element
+        // In the browser's order: the place entered hears it before the place left.
+        if (element) tell("dragenter", element, x, y, left)
+        if (left?.isConnected) tell("dragleave", left, x, y, element)
+      }
+      taken = element ? tell("dragover", element, x, y) : false
+      return taken
+    },
+    end: (x, y, put) => {
+      const to = place
+      const accepted = put && taken && to?.isConnected === true
+      place = null
+      taken = false
+      if (to?.isConnected) tell(accepted ? "drop" : "dragleave", to, x, y)
+      tell("dragend", card.isConnected ? card : doc, x, y)
+      return accepted
+    },
+  }
 }

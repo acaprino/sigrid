@@ -1,7 +1,9 @@
 // Per-component Playwright E2E suite for `Board` and `BoardCard`: lane geometry, concentric radii,
 // hover-revealed card controls, keyboard reorder with focus restoration, quick-add footer, empty column state,
-// RTL, light/dark schemes, and touch mobile navigation.
-import { expect, test, type Locator } from 'playwright/test'
+// RTL, light/dark schemes, touch mobile navigation, and a card carried with the mouse (its copy under the pointer on
+// every frame, the lane and the place shown, Escape, a place outside the board, the scroll near an edge).
+import { expect, test, type Locator, type Page } from 'playwright/test'
+import { BOARD_ITEM_TYPE } from '../../../src/assemblies/board'
 import {
   expectCleanAudit,
   openBench,
@@ -18,6 +20,215 @@ async function expectContainedBoard(stage: Locator): Promise<void> {
   }))
   expect(metrics.docOverflow).toBeLessThanOrEqual(1)
   expect(metrics.stageOverflow).toBeLessThanOrEqual(1)
+}
+
+type Box = { x: number; y: number; width: number; height: number }
+
+async function boxOf(locator: Locator): Promise<Box> {
+  const box = await locator.boundingBox()
+  expect(box).not.toBeNull()
+  return box!
+}
+
+/** Presses a card and moves far enough for the board to take it. Returns where the card was and where it is held. */
+async function takeCard(page: Page, card: Locator): Promise<{ from: Box; grab: { x: number; y: number } }> {
+  const from = await boxOf(card)
+  const grab = { x: from.x + 40, y: from.y + 12 }
+  await page.mouse.move(grab.x, grab.y)
+  await page.mouse.down()
+  await page.mouse.move(grab.x + 6, grab.y + 2)
+  await page.mouse.move(grab.x + 8, grab.y + 4)
+  return { from, grab }
+}
+
+test('A card taken with the mouse stays under the pointer on every frame, shows its lane and its place, and is put where it is let go without being opened', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'board')
+  const board = stage.locator('[data-slot="board"]')
+  const telemetry = stage.getByTestId('board-telemetry')
+  const card = (key: string) => board.locator(`[data-slot="board-item"][data-item-key="${key}"]`)
+  const lane = (id: string) => board.locator(`[data-slot="board-column"][data-column-id="${id}"]`)
+  const copy = page.locator('[data-slot="board-drag-preview"]')
+  await expect(copy).toHaveCount(0)
+
+  const { from, grab } = await takeCard(page, card('t-1'))
+  await expect(copy).toHaveCount(1)
+  await expect(card('t-1')).toHaveAttribute('data-held', '')
+  await expect(board).toHaveAttribute('data-dragging', '')
+
+  // On every frame from here: where the pointer last was, and where the copy is.
+  await page.evaluate(() => {
+    const held = window as unknown as { __boardTrace: { px: number; py: number; x: number; y: number }[]; __boardTraceOn: boolean }
+    held.__boardTrace = []
+    held.__boardTraceOn = true
+    let at: { x: number; y: number } | null = null
+    window.addEventListener('pointermove', (e) => { at = { x: e.clientX, y: e.clientY } }, true)
+    const frame = () => {
+      const node = document.querySelector<HTMLElement>('[data-slot="board-drag-preview"]')
+      if (node && at) {
+        const [x = 0, y = 0] = getComputedStyle(node).translate.split(' ').map((part) => Number.parseFloat(part))
+        held.__boardTrace.push({ px: at.x, py: at.y, x, y })
+      }
+      if (held.__boardTraceOn) requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  })
+
+  // Over the empty lane: it lights, and nothing else does.
+  const done = await boxOf(lane('done'))
+  await page.mouse.move(done.x + done.width / 2, done.y + 90, { steps: 14 })
+  await expect(lane('done')).toHaveAttribute('data-item-target', 'true')
+  await expect(lane('todo')).not.toHaveAttribute('data-item-target', /.*/)
+
+  // Over the upper half of a card: the line is above it. Under the last card: the line is below it.
+  const other = await boxOf(card('t-4'))
+  await page.mouse.move(other.x + other.width / 2, other.y + other.height / 4, { steps: 10 })
+  await expect(lane('progress')).toHaveAttribute('data-item-target', 'true')
+  await expect(lane('done')).not.toHaveAttribute('data-item-target', /.*/)
+  await expect(card('t-4')).toHaveAttribute('data-insert', 'before')
+  await page.mouse.move(other.x + other.width / 2, other.y + other.height - 4, { steps: 4 })
+  await expect(card('t-4')).toHaveAttribute('data-insert', 'after')
+  await page.mouse.move(other.x + other.width / 2, other.y + other.height / 4, { steps: 4 })
+  await expect(card('t-4')).toHaveAttribute('data-insert', 'before')
+  await waitFrames(page, 3)
+
+  const trace = await page.evaluate(() => {
+    const held = window as unknown as { __boardTrace: { px: number; py: number; x: number; y: number }[]; __boardTraceOn: boolean }
+    held.__boardTraceOn = false
+    return held.__boardTrace
+  })
+  expect(trace.length, 'frames were seen while the card was carried').toBeGreaterThan(5)
+  const off = trace.map((frame) => Math.max(Math.abs(frame.x - (from.x + frame.px - grab.x)), Math.abs(frame.y - (from.y + frame.py - grab.y))))
+  expect(Math.max(...off), 'on every frame the copy is where the pointer holds it').toBeLessThan(0.75)
+
+  // Let go: the card is there at once, the copy is gone, and the press that carried it opened nothing.
+  await page.mouse.up()
+  await expect(telemetry).toContainText('order:todo(t-2,t-3)|progress(t-1,t-4)|done()')
+  await expect(copy).toHaveCount(0)
+  await expect(card('t-1')).not.toHaveAttribute('data-held', /.*/)
+  await expect(board).not.toHaveAttribute('data-dragging', /.*/)
+  await expect(board.locator('[data-insert]')).toHaveCount(0)
+  await expect(board.locator('[data-item-target]')).toHaveCount(0)
+  await waitFrames(page, 3)
+  await expect(telemetry).toContainText('opened:none')
+
+  // A press that does not move is still a press: the card opens.
+  await card('t-2').getByRole('button', { name: 'Audit keyboard shortcuts', exact: true }).click()
+  await expect(telemetry).toContainText('opened:t-2')
+  assertNoErrors()
+})
+
+test('Escape and a card let go outside every lane put the card back, and a place outside the board hears the card and takes it', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'board')
+  const board = stage.locator('[data-slot="board"]')
+  const telemetry = stage.getByTestId('board-telemetry')
+  const card = (key: string) => board.locator(`[data-slot="board-item"][data-item-key="${key}"]`)
+  const lane = (id: string) => board.locator(`[data-slot="board-column"][data-column-id="${id}"]`)
+  const copy = page.locator('[data-slot="board-drag-preview"]')
+  const start = 'order:todo(t-1,t-2,t-3)|progress(t-4)|done()'
+  const place = stage.getByRole('heading', { level: 1 })
+  const outside = await boxOf(place)
+  await expect(telemetry).toContainText(start)
+
+  await test.step('Escape puts the card back, and letting go of the button afterwards presses nothing', async () => {
+    const { grab } = await takeCard(page, card('t-1'))
+    const done = await boxOf(lane('done'))
+    await page.mouse.move(done.x + done.width / 2, done.y + 90, { steps: 6 })
+    await expect(lane('done')).toHaveAttribute('data-item-target', 'true')
+    await page.keyboard.press('Escape')
+    await expect(copy).toHaveCount(0)
+    await expect(board.locator('[data-held]')).toHaveCount(0)
+    await expect(board.locator('[data-item-target]')).toHaveCount(0)
+    await page.mouse.move(grab.x, grab.y, { steps: 4 })
+    await page.mouse.up()
+    await waitFrames(page, 3)
+    await expect(telemetry).toContainText(start)
+    await expect(telemetry).toContainText('opened:none')
+  })
+
+  await test.step('let go outside every lane, on a place that does not take it, the card stays where it was', async () => {
+    await takeCard(page, card('t-2'))
+    await page.mouse.move(outside.x + 30, outside.y + outside.height / 2, { steps: 8 })
+    await expect(copy).toHaveCount(1)
+    await expect(board.locator('[data-item-target]')).toHaveCount(0)
+    await page.mouse.up()
+    await expect(copy).toHaveCount(0)
+    await waitFrames(page, 3)
+    await expect(telemetry).toContainText(start)
+    await expect(telemetry).toContainText('opened:none')
+  })
+
+  await test.step('a place written for the drag of the browser hears the card with its data, and gets it when it cancels dragover', async () => {
+    await place.evaluate((found, type) => {
+      const node = found as HTMLElement
+      const heard: string[] = []
+      ;(window as unknown as { __boardHeard: string[] }).__boardHeard = heard
+      for (const name of ['dragenter', 'dragover', 'dragleave', 'drop'] as const) {
+        node.addEventListener(name, (e) => {
+          // As a place does: a move between its own parts is neither an entry nor a leave.
+          if (name !== 'dragover' && name !== 'drop' && e.relatedTarget instanceof Node && node.contains(e.relatedTarget)) return
+          if (name === 'dragover') e.preventDefault()
+          const carries = Array.from(e.dataTransfer?.types ?? []).includes(type)
+          // Let go on the place, it reads the card's key and what the app added with `itemData`.
+          const entry = `${name}:${carries ? (name === 'drop' ? `${e.dataTransfer?.getData(type)}/${e.dataTransfer?.getData('application/x-bench-task')}` : 'card') : 'nothing'}`
+          if (heard.at(-1) !== entry) heard.push(entry)
+        })
+      }
+      for (const name of ['dragstart', 'dragend'] as const) {
+        window.addEventListener(name, (e) => heard.push(`${name}:${(e.target as Element).closest?.('[data-item-key]')?.getAttribute('data-item-key') ?? 'elsewhere'}`), true)
+      }
+    }, BOARD_ITEM_TYPE)
+    const heard = () => page.evaluate(() => (window as unknown as { __boardHeard: string[] }).__boardHeard)
+
+    await takeCard(page, card('t-3'))
+    await page.mouse.move(outside.x + 30, outside.y + outside.height / 2, { steps: 8 })
+    await page.mouse.up()
+    await expect(copy).toHaveCount(0)
+    expect(await heard()).toEqual(['dragstart:t-3', 'dragenter:card', 'dragover:card', 'drop:t-3/SIG-108', 'dragend:t-3'])
+    await expect(telemetry).toContainText(start)
+
+    // Passing over the place and coming back to a lane: the place hears the card leave, and the lane gets it.
+    await page.evaluate(() => { (window as unknown as { __boardHeard: string[] }).__boardHeard.length = 0 })
+    await takeCard(page, card('t-3'))
+    await page.mouse.move(outside.x + 30, outside.y + outside.height / 2, { steps: 8 })
+    const done = await boxOf(lane('done'))
+    await page.mouse.move(done.x + done.width / 2, done.y + 90, { steps: 8 })
+    await page.mouse.up()
+    expect(await heard()).toEqual(['dragstart:t-3', 'dragenter:card', 'dragover:card', 'dragleave:card', 'dragend:t-3'])
+    await expect(telemetry).toContainText('order:todo(t-1,t-2)|progress(t-4)|done(t-3)')
+  })
+  assertNoErrors()
+})
+
+for (const dir of ['ltr', 'rtl'] as const) {
+  test(`A card held still near the far edge of a board too wide for its frame scrolls the board to its last lane (${dir})`, async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'board', { dir })
+    // Wide enough for the board to keep its lanes side by side (640px and more), too narrow for the three of them.
+    await setStageWidth(page, 720)
+    const board = stage.locator('[data-slot="board"]')
+    const telemetry = stage.getByTestId('board-telemetry')
+    const row = board.locator('[data-scroll-x]')
+    const card = (key: string) => board.locator(`[data-slot="board-item"][data-item-key="${key}"]`)
+    const lane = (id: string) => board.locator(`[data-slot="board-column"][data-column-id="${id}"]`)
+    const scrolled = () => row.evaluate((node) => ({ at: Math.abs(node.scrollLeft), end: node.scrollWidth - node.clientWidth }))
+    expect((await scrolled()).end, 'the lanes do not fit the frame').toBeGreaterThan(40)
+    expect((await scrolled()).at).toBe(0)
+
+    const { grab } = await takeCard(page, card('t-1'))
+    await expect(board, 'the card is in the hand').toHaveAttribute('data-dragging', '')
+    const frame = await boxOf(row)
+    // The last lane is at the end of the row: on the right, on the left where the page is written from the right.
+    const edge = dir === 'rtl' ? frame.x + 6 : frame.x + frame.width - 6
+    await page.mouse.move(edge, grab.y + 30, { steps: 10 })
+    // The pointer does not move again: the board scrolls by the frame, to the end.
+    await expect.poll(async () => (await scrolled()).at, { timeout: 5000 }).toBeGreaterThan(40)
+    await expect.poll(async () => { const now = await scrolled(); return now.end - now.at }, { timeout: 5000 }).toBeLessThanOrEqual(1)
+    // The lane that scrolled under the still pointer is the one that lights.
+    await expect(lane('done')).toHaveAttribute('data-item-target', 'true')
+    await page.mouse.up()
+    await expect(telemetry).toContainText('order:todo(t-2,t-3)|progress(t-4)|done(t-1)')
+    await expect(page.locator('[data-slot="board-drag-preview"]')).toHaveCount(0)
+    assertNoErrors()
+  })
 }
 
 test('Board lanes, concentric cards, hover-reveal actions, keyboard reorder and adaptivity work cleanly', async ({ page }) => {
