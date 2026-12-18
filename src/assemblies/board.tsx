@@ -3,7 +3,8 @@
 // the board requests a move. What a card shows is the app's (`renderItem`), laid out with `BoardCard`.
 // A card is taken with the pointer and a copy of it follows the pointer on every frame; the lane under it lights up
 // and, with positional reordering, a line shows where the card would go. Near the left or right edge the board scrolls
-// by itself, and Escape puts the card back. A card can also be dropped outside the board, on a place of the sidebar:
+// by itself, and Escape puts the card back. Let go in a lane, the card is in its place at once and the cards around it
+// slide to theirs. A card can also be dropped outside the board, on a place of the sidebar:
 // the place hears the browser's drag events, with the data `itemData` adds. With positional reordering, `moveAction`
 // gives the card a menu for keyboard and touch. A column the app marks `movable` is dragged by its heading to another
 // place (the browser's own drag). Files and links dropped from outside reach `onExternalDrop`, with the column and the
@@ -127,24 +128,43 @@ const LANES = '[data-slot="board-column"], [data-slot="board-drop-column"]'
 
 const BoardPlacements = React.createContext<ReadonlyMap<string, string> | null>(null)
 
-/** An outgoing card stays for a real removal only. Card moves paint a single copy in the destination, which lands. */
-function AnimatedBoardItem({ motion, column, itemKey, arrived, children }: {
+/**
+ * A card of a lane, with motion on. Taken away for good, it fades and its room closes up (`rowExit`). Moved to another
+ * lane it is drawn once, there: here only its room closes, so the cards under it rise instead of jumping. Arrived from
+ * the menu it lands (`card-land`); let go with the pointer it is in its place at once. When the order of the lane
+ * changes (`order`), the cards that stay slide to their new places (`reorder`).
+ */
+function AnimatedBoardItem({ motion, column, itemKey, arrived, order, children }: {
   motion: MotionImpl
   column: string
   itemKey: string
   arrived: boolean
+  order: string
   children: React.ReactNode
 }) {
   const liveColumn = React.useContext(BoardPlacements)?.get(itemKey)
   const [land] = React.useState(arrived)
+  const item = React.useRef<HTMLLIElement>(null)
+  const room = React.useRef<number | null>(null)
   const exit = motion.rowExit()
-  const landing = land ? { initial: { y: -motion.TRAVEL_PX.card }, animate: { y: 0 }, transition: { ...exit.transition, y: { duration: moveMs("card-land") / 1000, ease: [...motionCurve("enter")] } } } : {}
+  const landing = land ? { initial: { y: -motion.TRAVEL_PX.card }, animate: { y: 0 } } : {}
+  const slide = motion.glide("reorder")
+  // Each movement keeps its own time: the room that closes, the card that lands, the cards that slide.
+  const transition = {
+    ...exit.transition,
+    ...(land ? { y: { duration: moveMs("card-land") / 1000, ease: [...motionCurve("enter")] } } : null),
+    layout: slide.transition,
+  }
   return (
     <motion.Leaving>
       {(leaving) => {
-        if (liveColumn !== undefined && liveColumn !== column) return null
+        if (liveColumn !== undefined && liveColumn !== column) {
+          // The room the card took, measured once while it is still drawn here.
+          room.current ??= item.current?.getBoundingClientRect().height ?? 0
+          return <motion.m.li ref={item} {...exit} aria-hidden="true" style={{ height: room.current }} className="overflow-hidden" />
+        }
         return (
-          <motion.m.li {...exit} {...landing} inert={leaving} className={leaving ? "overflow-hidden" : undefined}>
+          <motion.m.li ref={item} {...exit} {...landing} layout={slide.layout} layoutDependency={order} transition={transition} inert={leaving} className={leaving ? "overflow-hidden" : undefined}>
             {children}
           </motion.m.li>
         )
@@ -225,12 +245,22 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
   const scrollSelection = React.useRef<string | undefined>(undefined)
   const real = columns.filter((c) => !c.dropOnly)
   const placements = new Map<string, string>()
-  for (const col of real) for (const item of col.items) placements.set(getKey(item), col.id)
+  // The order of each lane: its cards slide when it changes, and only then.
+  const orders = new Map<string, string>()
+  for (const col of real) {
+    for (const item of col.items) placements.set(getKey(item), col.id)
+    orders.set(col.id, col.items.map(getKey).join("\n"))
+  }
   // Where each card was at the last drawing: a card found in another column has just arrived there, and lands.
   const placed = React.useRef(new Map<string, string>())
+  const drawnOrders = React.useRef(orders)
+  // The card just let go with the pointer: in the drawing that follows it neither lands nor slides.
+  const dropped = React.useRef<string | null>(null)
   React.useLayoutEffect(() => {
     const before = placed.current
     placed.current = placements
+    drawnOrders.current = orders
+    dropped.current = null
     if (dragKey.current !== null && before.has(dragKey.current) && !placements.has(dragKey.current)) putItemBack()
   })
   useEdgeAutoScroll(row)
@@ -385,6 +415,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
     if (destination === null || destination === "outside") return
     const col = columns.find((c) => c.id === destination.column)
     if (!col) return
+    dropped.current = state.key
     if (onItemReorder) {
       if (changesPlacement(state.key, col, destination.beforeKey)) onItemReorder(state.key, col.id, destination.beforeKey)
     } else {
@@ -631,15 +662,25 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
       </div>
     )
   }
-  /** The cards of a lane: with motion on, a card taken away fades and its room closes up (`ROW_EXIT`). */
+  /** The cards of a lane. With motion on they are `AnimatedBoardItem`s. */
   const cards = (col: BoardColumn<T>) =>
     motion ? (
       <BoardPlacements.Provider value={placements}>
         <motion.Presence>
           {col.items.map((item, index) => {
             const key = getKey(item)
+            const still = dropped.current === key
+            const order = orders.get(col.id) ?? ""
             return (
-              <AnimatedBoardItem key={key} itemKey={key} column={col.id} arrived={(placed.current.get(key) ?? col.id) !== col.id} motion={motion}>
+              <AnimatedBoardItem
+                key={key}
+                itemKey={key}
+                column={col.id}
+                arrived={!still && (placed.current.get(key) ?? col.id) !== col.id}
+                // Motion measures a card only when this changes: the card just let go keeps the order it had.
+                order={still ? drawnOrders.current.get(col.id) ?? order : order}
+                motion={motion}
+              >
                 {surface(item, col, index)}
               </AnimatedBoardItem>
             )

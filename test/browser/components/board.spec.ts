@@ -1,7 +1,8 @@
 // Per-component Playwright E2E suite for `Board` and `BoardCard`: lane geometry, concentric radii,
 // hover-revealed card controls, keyboard reorder with focus restoration, quick-add footer, empty column state,
 // RTL, light/dark schemes, touch mobile navigation, and a card carried with the mouse (its copy under the pointer on
-// every frame, the lane and the place shown, Escape, a place outside the board, the scroll near an edge).
+// every frame, the lane and the place shown, Escape, a place outside the board, the scroll near an edge, and the card
+// let go: in its place at once while the others slide to theirs).
 import { expect, test, type Locator, type Page } from 'playwright/test'
 import { BOARD_ITEM_TYPE } from '../../../src/assemblies/board'
 import {
@@ -227,6 +228,119 @@ for (const dir of ['ltr', 'rtl'] as const) {
     await page.mouse.up()
     await expect(telemetry).toContainText('order:todo(t-2,t-3)|progress(t-4)|done(t-1)')
     await expect(page.locator('[data-slot="board-drag-preview"]')).toHaveCount(0)
+    assertNoErrors()
+  })
+}
+
+type CardFrame = { held: boolean; at: Record<string, { x: number; y: number } | null> }
+
+/** Starts noting, on every frame, whether a card is in the hand and where the named cards are. Returns what stops it. */
+async function watchCards(page: Page, keys: readonly string[]): Promise<() => Promise<CardFrame[]>> {
+  await page.evaluate((wanted) => {
+    const seen = window as unknown as { __cardFrames: CardFrame[]; __cardFramesOn: boolean }
+    seen.__cardFrames = []
+    seen.__cardFramesOn = true
+    const frame = () => {
+      if (!seen.__cardFramesOn) return
+      const at: CardFrame['at'] = {}
+      for (const key of wanted) {
+        const box = document.querySelector(`[data-slot="board-item"][data-item-key="${key}"]`)?.getBoundingClientRect()
+        at[key] = box ? { x: box.left, y: box.top } : null
+      }
+      seen.__cardFrames.push({ held: document.querySelector('[data-slot="board-drag-preview"]') !== null, at })
+      requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  }, keys)
+  return () =>
+    page.evaluate(() => {
+      const seen = window as unknown as { __cardFrames: CardFrame[]; __cardFramesOn: boolean }
+      seen.__cardFramesOn = false
+      return seen.__cardFrames
+    })
+}
+
+/**
+ * What the frames show from the one in which the card was let go: `still` cards are where they end, `sliding` ones
+ * go from where they were to where they end without a jump, a step back or a step too far (with `moving` off they
+ * too are where they end), and `untouched` ones never move at all.
+ */
+function expectDrop(frames: CardFrame[], cards: { still: string[]; sliding: string[]; untouched: string[] }, moving: boolean): void {
+  const letGo = frames.findIndex((frame) => !frame.held)
+  expect(letGo, 'frames were seen while the card was held').toBeGreaterThan(0)
+  const after = frames.slice(letGo)
+  expect(after.length, 'and after it was let go').toBeGreaterThan(20)
+  const place = (frame: CardFrame, key: string) => {
+    const at = frame.at[key]
+    expect(at, `${key} is drawn`).not.toBeNull()
+    return at!
+  }
+  const far = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y)
+  const end = frames.at(-1)!
+  const before = frames[letGo - 1]!
+  for (const key of cards.still) {
+    const off = after.map((frame) => far(place(frame, key), place(end, key)))
+    expect(Math.max(...off), `${key} is in its place in the frame it is let go, and stays there`).toBeLessThan(0.75)
+  }
+  for (const key of cards.untouched) {
+    const off = frames.map((frame) => far(place(frame, key), place(end, key)))
+    expect(Math.max(...off), `${key}, in a lane nothing changed in, never moves`).toBeLessThan(0.75)
+  }
+  for (const key of cards.sliding) {
+    const whole = far(place(before, key), place(end, key))
+    expect(whole, `${key} has a new place`).toBeGreaterThan(20)
+    const left = after.map((frame) => far(place(frame, key), place(end, key)))
+    if (!moving) {
+      expect(Math.max(...left), `${key} is in its new place at once`).toBeLessThan(0.75)
+      continue
+    }
+    expect(left[0]!, `${key} starts from where it was`).toBeGreaterThan(whole / 2)
+    expect(left.some((d) => d > 2 && d < whole - 2), `${key} is seen on the way`).toBe(true)
+    expect(Math.max(...left), `${key} never goes further than where it was`).toBeLessThan(whole + 0.75)
+    left.forEach((d, i) => {
+      if (i > 0) expect(d, `${key} never steps back (frame ${i})`).toBeLessThanOrEqual(left[i - 1]! + 0.75)
+    })
+    expect(left.at(-1)!, `${key} ends in its place`).toBeLessThan(0.75)
+  }
+}
+
+for (const moving of [true, false]) {
+  test(`A card let go is in its place in that frame and ${moving ? 'the cards around it slide to theirs' : 'with reduced motion so are the others'}`, async ({ page }) => {
+    if (moving) await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const { stage, assertNoErrors } = await openBench(page, 'board', moving ? { motion: 'premium' } : undefined)
+    const board = stage.locator('[data-slot="board"]')
+    const telemetry = stage.getByTestId('board-telemetry')
+    const card = (key: string) => board.locator(`[data-slot="board-item"][data-item-key="${key}"]`)
+    const copy = page.locator('[data-slot="board-drag-preview"]')
+    await expect(telemetry).toContainText('order:todo(t-1,t-2,t-3)|progress(t-4)|done()')
+
+    // In its own lane, under the last card: the two it passed rise, the card of the other lane never moves.
+    let stop = await watchCards(page, ['t-1', 't-2', 't-3', 't-4'])
+    await takeCard(page, card('t-1'))
+    const last = await boxOf(card('t-3'))
+    await page.mouse.move(last.x + last.width / 2, last.y + last.height - 4, { steps: 8 })
+    await expect(card('t-3')).toHaveAttribute('data-insert', 'after')
+    await waitFrames(page, 3)
+    await page.mouse.up()
+    await expect(telemetry).toContainText('order:todo(t-2,t-3,t-1)|progress(t-4)|done()')
+    await expect(copy).toHaveCount(0)
+    await waitFrames(page, 45)
+    expectDrop(await stop(), { still: ['t-1'], sliding: ['t-2', 't-3'], untouched: ['t-4'] }, moving)
+
+    // In another lane, above its card: that card makes room, and the cards of the lane it left close up.
+    stop = await watchCards(page, ['t-2', 't-3', 't-1', 't-4'])
+    await takeCard(page, card('t-2'))
+    const other = await boxOf(card('t-4'))
+    await page.mouse.move(other.x + other.width / 2, other.y + other.height / 4, { steps: 10 })
+    await expect(card('t-4')).toHaveAttribute('data-insert', 'before')
+    await waitFrames(page, 3)
+    await page.mouse.up()
+    await expect(telemetry).toContainText('order:todo(t-3,t-1)|progress(t-2,t-4)|done()')
+    await expect(copy).toHaveCount(0)
+    await waitFrames(page, 45)
+    expectDrop(await stop(), { still: ['t-2'], sliding: ['t-3', 't-1', 't-4'], untouched: [] }, moving)
+    await expect(card('t-2')).toHaveCount(1)
+    await expect(telemetry).toContainText('opened:none')
     assertNoErrors()
   })
 }
