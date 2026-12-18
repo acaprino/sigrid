@@ -302,6 +302,18 @@ function CommandWorkspace() {
             icon: <Icon name="archive" />,
             onSelect: () => setNestedSelected((prev) => [...prev, 'move.archive']),
           },
+          {
+            id: 'move.team',
+            label: 'Team folders',
+            icon: <Icon name="folder" />,
+            children: [
+              {
+                id: 'move.team.design',
+                label: 'Design',
+                onSelect: () => setNestedSelected((prev) => [...prev, 'move.team.design']),
+              },
+            ],
+          },
         ],
       },
       {

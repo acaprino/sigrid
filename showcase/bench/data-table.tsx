@@ -122,6 +122,7 @@ export default function DataTableBench() {
 
   // 5. `pinFirst` & row selection
   const [selectedIds, setSelectedIds] = React.useState<ReadonlySet<string>>(() => new Set())
+  const [lockBudget, setLockBudget] = React.useState(false)
 
   const resizableColumns = React.useMemo<readonly DataColumn<FileEntry>[]>(
     () => [
@@ -153,8 +154,9 @@ export default function DataTableBench() {
       onSelectAll: (checked) =>
         setSelectedIds(checked ? new Set(PINNED_FILES.map((file) => file.id)) : new Set()),
       label: (file) => `Select ${file.name}`,
+      isDisabled: (file) => lockBudget && file.id === 'c',
     }
-  }, [selectedIds])
+  }, [selectedIds, lockBudget])
 
   const sortSummary = sort ? `${sort.column}:${sort.descending ? 'desc' : 'asc'}` : 'none'
   const widthsEntries = Object.entries(resizeWidths)
@@ -289,6 +291,11 @@ export default function DataTableBench() {
       {/* 5. `pinFirst` sticky checkboxes & first column + row selection (individual & Select all) */}
       <Column as="section" gap="md" data-testid="pinned-selection-section">
         <Heading level={2}>Pinned first column and selection</Heading>
+        <Cluster gap="sm" wrap>
+          <Button variant="outline" size="sm" aria-pressed={lockBudget} onClick={() => setLockBudget((v) => !v)}>
+            Lock Budget
+          </Button>
+        </Cluster>
         <DataTable
           aria-label="Pinned selectable files"
           columns={PINNED_COLUMNS}

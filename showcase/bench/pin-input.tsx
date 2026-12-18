@@ -20,6 +20,10 @@ export default function PinInputBench() {
       setStatus('verified')
       return true
     }
+    if (code === '1111') {
+      // A slow verifier that only answers: the part alone must drop this verdict once the code has changed.
+      return new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 400))
+    }
     if (code === '9999') {
       return new Promise<boolean>((resolve) => {
         setTimeout(() => {

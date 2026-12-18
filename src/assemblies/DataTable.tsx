@@ -769,8 +769,11 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
     if ((key === 'Enter' || key === ' ') && !event.shiftKey) {
       take()
       // With a choice, Space ticks the row (the app's keys came first); Enter is the row's press.
-      if (key === ' ' && selection) selection.onSelectedChange(row, selection.isSelected(row) !== true)
-      else onRowPress?.(row)
+      if (key === ' ' && selection) {
+        // The same guards as the check: a row with no check, or a blocked one, is not ticked from the keyboard either.
+        const state = selection.isSelected(row)
+        if (state !== null && selection.isDisabled?.(row) !== true) selection.onSelectedChange(row, state !== true)
+      } else onRowPress?.(row)
     }
   }
   /** A press on a control inside a cell is that control's. */

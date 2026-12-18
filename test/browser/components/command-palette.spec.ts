@@ -310,7 +310,7 @@ test('CommandPalette, CommandMenubar, CommandToolbarItems, KeyHints, CommandsPro
     const crumb = dialog.getByRole('button', { name: 'Back from Move to…', exact: true })
     await expect(crumb).toBeVisible()
     await expect(footer).toContainText('Back')
-    await expect(dialog.getByRole('option')).toHaveText(['Inbox', 'Archive'])
+    await expect(dialog.getByRole('option')).toHaveText(['Inbox', 'Archive', /Team folders/])
 
     // Backspace on empty input pops back and lands on the parent row that opened the page.
     await page.keyboard.press('Backspace')
@@ -347,6 +347,18 @@ test('CommandPalette, CommandMenubar, CommandToolbarItems, KeyHints, CommandsPro
 
     await input.fill('nodes edges')
     await expect(dialog.getByRole('option', { name: 'GraphCanvas' })).toBeVisible()
+
+    // A page two levels down, found by search from the root, opens with its ancestor: Backspace walks back up both.
+    await input.fill('team folders')
+    await expect(dialog.getByRole('option', { name: /Move to….*Team folders.*opens a page/ })).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('Enter')
+    await expect(dialog.getByRole('button', { name: 'Back from Team folders', exact: true })).toBeVisible()
+    await expect(dialog.getByRole('option')).toHaveText(['Design'])
+    await page.keyboard.press('Backspace')
+    await expect(dialog.getByRole('button', { name: 'Back from Move to…', exact: true })).toBeVisible()
+    await expect(dialog.getByRole('option', { name: /Team folders/ })).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('Backspace')
+    await expect(dialog.getByRole('button', { name: /^Back from/ })).toHaveCount(0)
 
     await input.fill('zzznomatch')
     await expect(dialog.getByText('No results for “zzznomatch”')).toBeVisible()

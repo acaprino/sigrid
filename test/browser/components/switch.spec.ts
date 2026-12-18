@@ -385,6 +385,24 @@ test('Switch behavior, bouncy opt-in, audio cue, resizing and adaptivity', async
     await page.emulateMedia({ reducedMotion: 'reduce' })
   })
 
+  await test.step('keyboard focus ring stays visible on and off under tactile chrome (kinetic)', async () => {
+    await setBenchState(page, { theme: 'kinetic' })
+    const control = plain.root.locator('[data-slot="switch-control"]')
+    const ring = () => control.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return `${style.outlineStyle} ${style.outlineWidth} ${style.outlineOffset}`
+    })
+    await plain.input.focus()
+    // A real key press makes the focus a keyboard one; two presses visit both states and leave the switch as it was.
+    for (let i = 0; i < 2; i++) {
+      await page.keyboard.press('Space')
+      await expect(control).toHaveAttribute('data-focus-visible', '')
+      await expect.poll(ring).toBe('solid 2px 2px')
+    }
+    await plain.input.blur()
+    await setBenchState(page, { theme: 'base' })
+  })
+
   await test.step('resizing viewport and container widths wraps long label cleanly without overflow in light, dark and RTL', async () => {
     for (const width of [640, 320, 220]) {
       await setStageWidth(page, width)

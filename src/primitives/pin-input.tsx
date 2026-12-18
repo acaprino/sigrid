@@ -88,6 +88,7 @@ function PinInput({
   const bridge = useInteractionBridge()
   const motionAllowed = useMotionAllowed(animated)
   const [rejectedInternally, setRejectedInternally] = React.useState(false)
+  const attempt = React.useRef(0)
   const [recoiling, setRecoiling] = React.useState(false)
   const recoilTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const mountedRef = React.useRef(true)
@@ -161,6 +162,7 @@ function PinInput({
         value={toCells(value, length)}
         defaultValue={toCells(defaultValue, length)}
         onValueChange={(details) => {
+          attempt.current += 1
           if (rejectedInternally) setRejectedInternally(false)
           onValueChange?.(details.valueAsString)
         }}
@@ -175,15 +177,18 @@ function PinInput({
             return
           }
           if (isPromiseLike(result)) {
+            // Only the verdict of the code still in the cells counts: an older one arriving late is dropped.
+            const mine = ++attempt.current
+            const current = () => mountedRef.current && attempt.current === mine
             Promise.resolve(result).then(
               (ok) => {
-                if (ok === false && mountedRef.current) {
+                if (ok === false && current()) {
                   setRejectedInternally(true)
                   triggerShake()
                 }
               },
               (err: unknown) => {
-                if (mountedRef.current) {
+                if (current()) {
                   setRejectedInternally(true)
                   triggerShake(err)
                 }
