@@ -117,20 +117,22 @@ pass `{ motion: 'premium' }` to `openBench`.
 #### Navigation marks
 
 Use the [sidebar test](../test/browser/components/sidebar-rail-drawer.spec.ts) for the
-[navigation row behaviour](../docs/motion.md#navigation-rows). A check of the final position or the
-furthest point alone misses a step backwards at the start.
+[navigation row behaviour](../docs/motion.md#navigation-rows). A check of the final state alone misses a
+frame with the tint on the wrong row, or on none.
 
 1. Enable Rich in place. Press a distant row in another group for about 80 ms, then travel back.
-   Include a row with trailing controls. While held, the selection stays put and the hover tint disappears.
-2. Record the mark at `pointerup` and on each animation frame until it settles. Keep the pointer still.
-   Require an intermediate position, progress towards the target in both directions, no overshoot and
-   no frame with a second hover tint. Allow 1 CSS pixel for rounding. Check `aria-current` on activation.
+   Include a row with trailing controls. While held, the current row keeps its whole tint, the pressed row
+   has a lighter one and the hover tint disappears.
+2. Record from `pointerup` and on each animation frame after it, with the pointer still. From the first
+   frame after the release the chosen row has the whole selection fill (on its surface when it has
+   controls), the row left has lost it, no `[data-slot="highlight"]` is in the navigation and no frame
+   shows the hover tint. Check `aria-current` on activation.
 3. Reverse hover between two unselected rows before the first glide finishes, once in each direction.
    Sample from `pointerover` through settlement. Each frame must stay within 1 CSS pixel of the closest
    distance reached so far or get closer. A pending frame of the previous spring can slip through before
    React commits the new target. To reproduce an intermittent failure, repeat at different points in the
    glide with Chromium CPU throttling at 4×. Keep the same tolerance.
-4. Change the movement settings without a reload and repeat the first press to exercise the shared mark.
+4. Change the movement settings without a reload and repeat the first press: the selection still changes in one frame.
 
 Run `npm run test:browser -- sidebar-rail-drawer.spec.ts` from the repository root.
 

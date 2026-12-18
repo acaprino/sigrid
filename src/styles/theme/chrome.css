@@ -838,7 +838,7 @@ svg[data-local-sec-tone="muted"] {
   & [data-slot="sidebar"] {
     background-color: var(--color-paper);
   }
-  & :is([data-slot="nav-item"], [data-slot="nav-item-surface"], [data-slot="nav-item"] [data-slot="highlight"], [data-slot="nav-item-surface"] [data-slot="highlight"])::before {
+  & :is([data-slot="nav-item"], [data-slot="nav-item-surface"])::before {
     display: none;
   }
   & :is([data-slot="nav-item"]:not([data-in-surface]), [data-slot="nav-item-surface"]) {
@@ -851,13 +851,6 @@ svg[data-local-sec-tone="muted"] {
   }
   & [data-slot="nav-item"][aria-current="page"] {
     font-weight: 600;
-  }
-  & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current]):has([data-slot="highlight"]) {
-    background-color: transparent;
-  }
-  & :is([data-slot="nav-item"], [data-slot="nav-item-surface"]) [data-slot="highlight"] {
-    border-radius: 12px;
-    background-color: var(--surface-muted);
   }
 
 /* Editorial typography (`data-type-scale="editorial"`), airy panel room (`data-room="airy"`) and quiet workspace
@@ -875,7 +868,7 @@ svg[data-local-sec-tone="muted"] {
       border-color: var(--color-accent-mark);
     }
   }
-  & :is([data-slot="nav-item"], [data-slot="nav-item-surface"], [data-slot="item-row"], [data-slot="nav-item"] [data-slot="highlight"], [data-slot="nav-item-surface"] [data-slot="highlight"])::before {
+  & :is([data-slot="nav-item"], [data-slot="nav-item-surface"], [data-slot="item-row"])::before {
     display: none;
   }
   & [data-slot="sidebar-group-heading"] {
@@ -893,15 +886,6 @@ svg[data-local-sec-tone="muted"] {
     &:is([aria-current="page"], [data-current]) {
       background-color: color-mix(in srgb, currentColor 6.5%, transparent);
       font-weight: 500;
-      box-shadow: none;
-      &:has([data-slot="highlight"]) {
-        background-color: transparent;
-        box-shadow: none;
-      }
-    }
-    & [data-slot="highlight"] {
-      border-radius: var(--radius-md);
-      background-color: color-mix(in srgb, currentColor 6.5%, transparent);
       box-shadow: none;
     }
   }
@@ -1064,7 +1048,7 @@ svg[data-local-sec-tone="muted"] {
 
 /* Generic navigation indicator dials (`data-nav-mark` and `data-nav-counts`): orthogonal to chrome so any theme can
    choose an inner row bar (default `bar`), a flush outer-edge bar (`edge`), or no bar (`none`), and pill vs plain counts. */
-[data-nav-mark="none"] :is([data-slot="nav-item"], [data-slot="nav-item-surface"], [data-slot="nav-item"] [data-slot="highlight"], [data-slot="nav-item-surface"] [data-slot="highlight"])::before {
+[data-nav-mark="none"] :is([data-slot="nav-item"], [data-slot="nav-item-surface"])::before {
   display: none;
 }
 [data-nav-mark="edge"] {
@@ -1074,8 +1058,7 @@ svg[data-local-sec-tone="muted"] {
   & :is([data-slot="sidebar"][data-collapsed], [data-slot="rail"]) {
     --nav-edge-offset: 0.5rem;
   }
-  & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current]):not(:has([data-slot="highlight"]))::before,
-  & :is([data-slot="nav-item"], [data-slot="nav-item-surface"]) [data-slot="highlight"]::before {
+  & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current])::before {
     display: block;
     inset-inline-start: calc(var(--nav-edge-offset, 0px) * -1);
     width: 3px;

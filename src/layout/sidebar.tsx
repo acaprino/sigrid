@@ -19,9 +19,8 @@
 // `header` and `footer`. On the rail the header is gone and the foot keeps only what has a form for the rail: a
 // `SidebarAccount` is its avatar there, a `SidebarRow` draws nothing (`SidebarEdgeContext`). No rail or bar marks the
 // current row: the selection tint does (R1).
-// With `animated` that tint is one mark for the whole sidebar, which slides to the row chosen next, across the groups
-// (`NavItem`, nav-list.tsx). It is drawn anew, without a slide, when the sidebar shrinks to its rail or widens, and a
-// row in a closed group or hidden by the search has none.
+// With `animated` one hover background glides between the rows under the pointer; the selection tint never slides:
+// the row chosen has it at once, in every group (`NavItem`, nav-list.tsx).
 import * as React from "react"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
@@ -101,8 +100,8 @@ export type SidebarProps = {
   /** A search box at the top that filters the rows as the user types. */
   search?: boolean | undefined
   /**
-   * The drawer slides in, the arrows of the groups turn and the tint of the chosen row slides to the row chosen next
-   * (off by default, never with prefers-reduced-motion).
+   * The drawer slides in, the arrows of the groups turn and one hover background glides between the rows (off by
+   * default, never with prefers-reduced-motion). The tint of the chosen row never moves: it is on the row chosen at once.
    */
   animated?: boolean | undefined
   /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
@@ -143,12 +142,11 @@ export type SidebarNavProps = {
   animated: boolean | undefined
   navSlot: string
   emptySlot: string
-  markSuffix?: string | undefined
   onItemSelect?: (() => void) | undefined
   children?: React.ReactNode
 }
 
-export function SidebarNav({ "aria-label": label, memory, rail, query, animated, navSlot, emptySlot, markSuffix = "", onItemSelect, children }: SidebarNavProps) {
+export function SidebarNav({ "aria-label": label, memory, rail, query, animated, navSlot, emptySlot, onItemSelect, children }: SidebarNavProps) {
   const words = useWords()
   const nav = React.useRef<HTMLElement>(null)
   React.useLayoutEffect(() => {
@@ -181,11 +179,7 @@ export function SidebarNav({ "aria-label": label, memory, rail, query, animated,
   const context = React.useMemo(() => ({ rail, query, animated }), [rail, query, animated])
   const motion = useMotion(animated)
   const followed = motion !== null
-  const markId = React.useId()
-  const rows = React.useMemo(
-    () => ({ rail, query, onItemSelect, mark: motion ? { Highlight: motion.Highlight, id: `${markId}${markSuffix}` } : null, followed, Turn: motion?.Turn }),
-    [rail, query, motion, markId, markSuffix, followed, onItemSelect],
-  )
+  const rows = React.useMemo(() => ({ rail, query, onItemSelect, followed, Turn: motion?.Turn }), [rail, query, motion, followed, onItemSelect])
   return (
     <nav
       ref={setNav}
@@ -442,7 +436,6 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
         animated={animated}
         navSlot="sidebar-nav"
         emptySlot="sidebar-empty"
-        markSuffix={`-${rail ? "rail" : "column"}`}
         onItemSelect={narrow || rail ? () => {
           if (typed) setTyped("")
           if (narrow) onOpenChange?.(false)
@@ -531,9 +524,6 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ac
   const reveal = useReveal(shown)
   const list = React.useRef<HTMLUListElement>(null)
   const id = React.useId()
-  // The rows of a group that is shut are not seen: the chosen one among them keeps its own tint and has no mark.
-  const rows = React.useContext(NavContext)
-  const unseen = React.useMemo(() => ({ ...rows, mark: null }), [rows])
   const [none, setNone] = React.useState(false)
   React.useLayoutEffect(() => {
     setNone(query !== "" && list.current !== null && list.current.querySelector('[data-slot="nav-item-row"]:not([hidden])') === null)
@@ -572,7 +562,7 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ac
         </div>
       )}
       <ul ref={list} id={id} role="list" aria-label={label} hidden={!shown} {...(allowed && reveal.attrs)} className="flex flex-col gap-0.5">
-        <NavContext.Provider value={shown ? rows : unseen}>{children}</NavContext.Provider>
+        {children}
       </ul>
     </div>
   )

@@ -8,11 +8,11 @@
 // neither.
 // Two tones: `page` (the default) for a list on the page or on a raised sheet, `sidebar` for a list on the app's
 // sidebar, where the theme has its own ink and its own selection (`sidebar-*`, the solid sidebar among them).
-// With motion on (`animated` on the `NavList` or the `Sidebar`, or `MotionProvider`) the tint and the bar of the chosen
-// row are one mark for the whole navigation, which slides from the row the user left to the row they chose, as the
-// tint of `Tabs` does (`Highlight` in `motion-impl`): one place is current, so there is one mark, and it crosses the
-// groups. It moves only when the current row changes; a row that is not shown (a closed group, a search) has no mark,
-// so the mark never comes from, or goes to, a place that is not seen.
+// With motion on (`animated` on the `NavList` or the `Sidebar`, or `MotionProvider`) one hover background glides
+// between the rows under the pointer. The tint and the bar of the chosen row never travel and never fade: the row
+// chosen has them in the frame it becomes current, and the row left loses them in that frame, however far apart the
+// two are and whatever the list does around them (the owner's choice of 2026-12-18: a mark that slid from row to row
+// crossed the rows between and lagged behind the click).
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
@@ -32,18 +32,13 @@ export const ToneContext = React.createContext<Tone>("page")
  */
 export const NavContext = React.createContext<NavRows>({ rail: false, query: "" })
 
-/**
- * The mark of the chosen row, where motion is on: the part that slides (`Highlight`) and the name the rows of one
- * navigation share, so it goes from one of them to another. Absent or `null`: the chosen row draws its own tint.
- */
-export type NavMark = { Highlight: MotionImpl["Highlight"]; id: string }
-type NavRows = { onItemSelect?: (() => void) | undefined; rail: boolean; query: string; mark?: NavMark | null | undefined; followed?: boolean | undefined; Turn?: MotionImpl["Turn"] | undefined }
+type NavRows = { onItemSelect?: (() => void) | undefined; rail: boolean; query: string; followed?: boolean | undefined; Turn?: MotionImpl["Turn"] | undefined }
 
 export type NavListProps = {
   /** Name of the navigation for screen readers («Mail folders»). */
   "aria-label": string
   tone?: Tone | undefined
-  /** The tint of the chosen row slides to the row chosen next and one hover background glides between rows (off by default, never with prefers-reduced-motion). */
+  /** One hover background glides between the rows under the pointer (off by default, never with prefers-reduced-motion). The tint of the chosen row never moves: it is on the row chosen at once. */
   animated?: boolean | undefined
   className?: string | undefined
   children?: React.ReactNode
@@ -56,9 +51,8 @@ function NavList({ tone = "page", animated, className, children, ...props }: Nav
   const motion = useMotion(animated)
   const followed = motion !== null
   const [list, setList] = React.useState<HTMLUListElement | null>(null)
-  const id = React.useId()
   const around = React.useContext(NavContext)
-  const rows = React.useMemo(() => ({ ...around, mark: motion ? { Highlight: motion.Highlight, id } : null, followed, Turn: motion?.Turn }), [around, motion, id, followed])
+  const rows = React.useMemo(() => ({ ...around, followed, Turn: motion?.Turn }), [around, motion, followed])
   return (
     <nav data-slot="nav-list" data-tone={tone} {...props}>
       <ul ref={setList} role="list" className={cn("group/nav isolate relative flex flex-col gap-0.5", className)}>
@@ -102,26 +96,23 @@ const SURFACE_TONES_FOLLOWED: Record<Tone, string> = {
   page: "text-ink-soft hover:text-ink not-data-[current]:active:bg-selected/80 not-data-[current]:active:text-ink data-[current]:bg-selected data-[current]:text-selected-ink data-[current]:before:bg-place-mark",
   sidebar: "text-sidebar-ink hover:text-sidebar-selected-ink not-data-[current]:active:bg-sidebar-selected/80 not-data-[current]:active:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
 }
-const SURFACE_MARKED = "data-[current]:bg-transparent data-[current]:before:content-none"
 const IN_SURFACE = "bg-transparent! hover:bg-transparent! active:bg-transparent! aria-[current=page]:bg-transparent! aria-[current=page]:before:content-none!"
 const TONES: Record<Tone, string> = {
   page: "text-ink-soft hover:bg-selected/60 hover:text-ink active:bg-selected active:text-selected-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
   sidebar: `text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
 }
+// With the hover glide a row draws no hover tint of its own, and its press and its selection change at once: no
+// colour easing (motion.css eases the colours of every button and link while motion is on), so the tint is on the row
+// chosen in the frame it becomes current and gone from the row left in that frame. Pressed, the chosen row keeps its tint.
 const TONES_FOLLOWED: Record<Tone, string> = {
-  page: "text-ink-soft hover:text-ink active:transition-none! active:bg-selected/80 active:text-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
-  sidebar: `text-sidebar-ink hover:text-sidebar-selected-ink active:transition-none! active:bg-sidebar-selected/80 active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
+  page: "text-ink-soft hover:text-ink transition-none! not-aria-[current=page]:active:bg-selected/80 not-aria-[current=page]:active:text-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
+  sidebar: `text-sidebar-ink hover:text-sidebar-selected-ink transition-none! not-aria-[current=page]:active:bg-sidebar-selected/80 not-aria-[current=page]:active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
 }
 /**
  * A row of the navigation on the sidebar, in form and inks: its height, its padding, its corners, the tint under the
  * pointer and when pressed. The account's row (`SidebarAccount`) is drawn with it, so it is a row like the others.
  */
 export const NAV_ROW_ON_SIDEBAR = cn(ROW, TONES.sidebar)
-// With the mark that slides, the chosen row leaves its tint and its bar to it: the list container owns the stacking
-// context (`isolate`) so the `-z-10` mark glides under every row's icon and words.
-const MARKED = "aria-[current=page]:bg-transparent aria-[current=page]:active:bg-transparent aria-[current=page]:before:content-none"
-// The mark: the row's tint and corners, and the slim bar in the accent at its start, in the tone of the row.
-const MARK = "pointer-events-none absolute inset-0 -z-10 rounded-[inherit] before:absolute before:top-1/2 before:start-0 before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:content-['']"
 // The depth of a place: one icon slot (16px) and its gap (8px) further in at each step.
 // design-check-ignore-next-line dimension-value: the row's own padding and one or two icon slots with their gap (16px + 8px each)
 const LEVEL = { 0: "", 1: "ps-[calc(var(--row-pad)+1.5rem)]", 2: "ps-[calc(var(--row-pad)+3rem)]" } as const
@@ -132,10 +123,6 @@ const DROP = cn(
   "data-[drop=after]:before:-bottom-px data-[drop=after]:before:h-0.5 data-[drop=after]:before:rounded-full data-[drop=after]:before:bg-ink",
   "data-[drop=inside]:before:inset-y-0 data-[drop=inside]:before:rounded-md data-[drop=inside]:before:ring-2 data-[drop=inside]:before:ring-ink data-[drop=inside]:before:ring-inset",
 )
-const MARKS: Record<Tone, string> = {
-  page: cn(MARK, "bg-selected before:bg-place-mark"),
-  sidebar: cn(MARK, "bg-sidebar-selected before:bg-sidebar-place-mark"),
-}
 // The second line of a row: the muted ink of its tone; on the chosen row, the row's own ink a step quieter (as in `ItemRow`).
 const MUTE: Record<Tone, string> = { page: "text-ink-mute", sidebar: "text-sidebar-mute" }
 
@@ -185,7 +172,7 @@ export type NavItemProps = NavItemOwnProps &
 function NavItem({ current = false, icon, end, description, actions, level = 0, expanded, onExpandedChange, expandLabel, drop, className, children, ...props }: NavItemProps) {
   const words = useWords()
   const tone = React.useContext(ToneContext)
-  const { rail, query, mark, followed, onItemSelect, Turn } = React.useContext(NavContext)
+  const { rail, query, followed, onItemSelect, Turn } = React.useContext(NavContext)
   // The name of the row as text, for the search and for the hint of the rail: a row whose name is not plain text is
   // never hidden by a search, and has no hint.
   const name = typeof children === "string" ? children : undefined
@@ -193,17 +180,14 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
   const holds = expanded !== undefined && !rail
   const withActions = (actions !== undefined || holds) && !rail
   const hidden = query !== "" && name !== undefined && !name.toLowerCase().includes(query)
-  // The mark is in the chosen row alone, and only while that row is shown.
-  const marked = current && !hidden ? (mark ?? null) : null
   const shared = {
     "data-slot": "nav-item",
     "data-in-surface": withActions ? "" : undefined,
     "aria-current": current ? ("page" as const) : undefined,
-    className: cn(ROW, (followed ? TONES_FOLLOWED : TONES)[tone], FOCUS_RING_INSET, "disabled:pointer-events-none disabled:opacity-50", rail && "justify-center px-0", !rail && LEVEL[level], twoLines && "py-1", withActions && cn("min-w-0 flex-1 pe-1", IN_SURFACE), !withActions && marked && MARKED, className),
+    className: cn(ROW, (followed ? TONES_FOLLOWED : TONES)[tone], FOCUS_RING_INSET, "disabled:pointer-events-none disabled:opacity-50", rail && "justify-center px-0", !rail && LEVEL[level], twoLines && "py-1", withActions && cn("min-w-0 flex-1 pe-1", IN_SURFACE), className),
   }
   const content = (
     <>
-      {!withActions && marked ? <marked.Highlight key={marked.id} id={marked.id} className={MARKS[tone]} /> : null}
       <span data-slot="nav-item-icon" aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
         {icon}
       </span>
@@ -248,9 +232,8 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
         <div
           data-slot="nav-item-surface"
           data-current={current ? "" : undefined}
-          className={cn(SURFACE, (followed ? SURFACE_TONES_FOLLOWED : SURFACE_TONES)[tone], marked && SURFACE_MARKED)}
+          className={cn(SURFACE, (followed ? SURFACE_TONES_FOLLOWED : SURFACE_TONES)[tone])}
         >
-          {marked ? <marked.Highlight key={marked.id} id={marked.id} className={MARKS[tone]} /> : null}
           {row}
           <div data-slot="nav-item-actions" className="flex shrink-0 items-center gap-0.5 pe-1">
             {holds ? (

@@ -532,9 +532,10 @@ where it went, or that a press was felt. See [choosing motion](motion.md#choosin
 - the `Inspector`, docked, slides in from the edge it stands at (the end, or the start beside the sidebar with
   `inspectorAt="sidebar"`) and out to it, and the page takes the room it leaves; the panel
   of a tab the person changed to fades in;
-- the tint of the chosen row of a `Sidebar` or a `NavList` slides to the row chosen next, as one mark for the whole
-  navigation; the hover background of an `ItemList` follows the pointer from row to row, and `HoverFollow` gives the
-  same to a list whose rows are the app's own (it gets the element that holds them and a selector of a row);
+- the hover background of a `Sidebar`, a `Rail` or a `NavList` follows the pointer from row to row, while the chosen
+  row takes its tint at once, with nothing sliding to it; the hover background of an `ItemList` follows the pointer
+  too, and `HoverFollow` gives the same to a list whose rows are the app's own (it gets the element that holds them
+  and a selector of a row);
 - a folded decision of a `DecisionInbox` and the answers of a waiting step of an `AgentTrail` reveal in place when the
   person opens them, and a `SpeedDial` closes with one short fade;
 - `Dock` and `Terminal` give Dockview's and xterm's own transitions the registry's times, and none with motion off;

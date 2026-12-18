@@ -19,7 +19,7 @@ export type RailProps = {
   header?: React.ReactNode
   /** Optional compact control or avatar at the foot of the rail: a `SidebarAccount` is its avatar here, with the name as its hint. */
   footer?: React.ReactNode
-  /** The tint of the chosen row slides to the row chosen next and one hover background glides between rows (off by default, never with prefers-reduced-motion). */
+  /** One hover background glides between the rows under the pointer (off by default, never with prefers-reduced-motion). The tint of the chosen row never moves: it is on the row chosen at once. */
   animated?: boolean | undefined
   /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
@@ -33,11 +33,7 @@ function Rail({ "aria-label": label, header, footer, animated, tint, className, 
   const [list, setList] = React.useState<HTMLUListElement | null>(null)
   const motion = useMotion(animated)
   const followed = motion !== null
-  const markId = React.useId()
-  const rows = React.useMemo(
-    () => ({ rail: true, query: "", mark: motion ? { Highlight: motion.Highlight, id: markId } : null, followed }),
-    [motion, markId, followed],
-  )
+  const rows = React.useMemo(() => ({ rail: true, query: "", followed }), [followed])
 
   return (
     <aside

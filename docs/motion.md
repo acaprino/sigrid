@@ -242,7 +242,7 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `Slider`, `RulerSlider`, `Rating`, `ImageCompare`, `ColorPicker` | The grip or preview mark grows while the pointer is active. The value follows the pointer directly. | `detent` |
 | `RotaryDial`, `WheelPicker`, `DayStrip`, `Swatches` | A press compresses the readout or choice. The selected day or colour settles into place. | `press`, `colour`, `pop`, `detent` |
 | `ToolbarTabs`, `BottomTabs` | The line under the chosen view slides from the old view to the new one on the calm spring (the chunk's `Highlight`, as the tint of `Tabs` does). The arrows only move the focus, so the line stays still until Enter or Space chooses a view. Before the chunk has loaded, with motion off or reduced, the line is under the new view at once. It is one element in every state, so a theme that hides it (`BottomTabs` `pill`) hides it moving or still. | `tab-pill` |
-| `Sidebar`, `Rail`, `Drawer`, `NavList` | [Navigation rows](#navigation-rows) share one selection mark. Hover gives way to the press and stays off the current row. A folder arrow follows expansion. | `hover-follow`, `tab-pill`, `reveal` |
+| `Sidebar`, `Rail`, `Drawer`, `NavList` | [Navigation rows](#navigation-rows) share one hover tint that glides under the pointer. The chosen row takes its tint at once, and nothing travels to it. Hover gives way to the press and stays off the current row. A folder arrow follows expansion. | `hover-follow`, `reveal` |
 | `NavDock`, `NavStrip`, `ToolbarButton` | Each navigation has its own moving selection mark. Toolbar commands respond to the press. | `tab-pill`, `press` |
 | `Disclosure`, `Reasoning`, `ChainOfThought`, `Tree`, `ItemGroup`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall` | Opening a group reveals its contents in place; `Reasoning` and `ChainOfThought` auto-open while `busy` and fold when settled unless toggled by the reader, stamping completed `Steps` marks once. | `reveal`, `stamp` |
 | `ItemGroup settle`, `AppShell` under a `PillBar` | A touch scroll at rest within 24px of the start of a group settles on it with the browser's own smooth scroll, and jumps there with motion off or reduced. The content of a frame fades out before a floating bar by its own scroll position, never by a timer. | The glide: the provider's enable switch and reduced motion, with no named movement and no switch of its own (as the frame's scroll to the top). The fade: the system's reduced motion only |
@@ -272,20 +272,23 @@ to count through intermediate values. The user’s motion settings and reduced m
 
 ### Navigation rows
 
-Set `current` on the chosen `NavItem`. The navigation already provides both the hover tint and the
-selection mark. Adding another `HoverFollow` or `AnimatedBackground` can make a single click look like
-two movements, even when each spring settles smoothly.
+Set `current` on the chosen `NavItem`. The navigation already provides the hover tint, and the chosen
+row draws its own selection: its tint and its bar are on it in the frame it becomes current. A row is
+chosen many times a day, so nothing travels or fades to it (the owner's choice of 2026-12-18: a mark that
+slid from row to row crossed the rows between and lagged behind the click). Do not add another
+`HoverFollow`, an `AnimatedBackground` or a `Highlight` to the rows: a click would move again.
 
 1. **Hover.** Only unselected rows take the hover tint. A row and its trailing controls share one surface.
    If the pointer reverses during a glide, start from the visible position and discard momentum towards the old target.
 2. **Press.** Hide the hover tint immediately. Give the pressed row a lighter, stationary tint and leave
-   the selection mark in place. Keep the row's size and hit area steady.
-3. **Selection.** On activation, update the current page immediately. Only the selection mark travels to
-   the chosen row. Remove its hover tint without a fade, even if the pointer stays still. With motion off
-   or reduced, show the selection in place immediately.
+   the current row as it is. Keep the row's size and hit area steady.
+3. **Selection.** On activation, update the current page immediately. The chosen row shows its whole tint
+   and its bar in the next frame, and the row left loses them in that frame, however far apart the two are
+   and whatever the list does around them. Remove the hover tint without a fade, even if the pointer stays
+   still. Motion off or reduced shows the same.
 
-In the showcase, try two distant rows in both directions. Turn **Hover glide** and **Tab mark** off
-one at a time to isolate each movement, then turn both back on and repeat the first click without reloading.
+In the showcase, try two distant rows in both directions and a row with controls. Turn **Hover glide**
+off to see the rows without it, then turn it back on and repeat the first click without reloading.
 The **Sidebar** movement controls the panel itself.
 
 ## Wiring examples

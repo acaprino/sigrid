@@ -21,32 +21,60 @@ async function requireBox(locator: Locator) {
   return box!
 }
 
-// Record from the input event itself, before the next frame can hide a step in the wrong direction.
-async function trackMark(nav: Locator, slot: 'highlight' | 'hover-highlight') {
-  const trace = await nav.evaluateHandle((el, slot) => {
+// Record the hover tint from the input event itself, before the next frame can hide a step in the wrong direction.
+async function trackHover(nav: Locator) {
+  const trace = await nav.evaluateHandle((el) => {
     const tops: number[] = []
-    let hoverFrames = 0
     let frame: number
     const tick = () => {
-      // The first sample is the release position, before click. Check every rendered frame after it.
-      if (slot === 'highlight' && tops.length) {
-        const hover = el.querySelector('[data-slot="hover-highlight"]')
-        if (hover?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) hoverFrames++
-      }
-      const mark = el.querySelector(`[data-slot="${slot}"]`)
+      const mark = el.querySelector('[data-slot="hover-highlight"]')
       if (mark) tops.push(mark.getBoundingClientRect().top)
       frame = requestAnimationFrame(tick)
     }
-    el.addEventListener(slot === 'highlight' ? 'pointerup' : 'pointerover', tick, { once: true })
+    el.addEventListener('pointerover', tick, { once: true })
     return () => {
       cancelAnimationFrame(frame)
-      return { tops, hoverFrames }
+      return tops
     }
-  }, slot)
+  })
   return async () => {
     const tops = await trace.evaluate((stop) => stop())
     await trace.dispose()
     return tops
+  }
+}
+
+/** The fill of a navigation row where it is drawn: on the surface it shares with its controls, or on the row itself. */
+const rowFill = (row: HTMLElement | SVGElement) => getComputedStyle(row.closest('[data-slot="nav-item-surface"]') ?? row).backgroundColor
+
+// Record the selection from `pointerup` (taken before the click commits), then on every frame: the fill of the row
+// chosen and of the row left, the marks in the navigation and whether the hover tint shows.
+async function trackSelection(nav: Locator, chosen: Locator, left: Locator) {
+  const rows = { to: await chosen.elementHandle(), from: await left.elementHandle() }
+  const trace = await nav.evaluateHandle((el, { to, from }) => {
+    const fill = (row: Element) => getComputedStyle(row.closest('[data-slot="nav-item-surface"]') ?? row).backgroundColor
+    const frames: { to: string; from: string; marks: number; hover: boolean }[] = []
+    let frame: number
+    const tick = () => {
+      const hover = el.querySelector('[data-slot="hover-highlight"]')
+      frames.push({
+        to: fill(to),
+        from: fill(from),
+        marks: el.querySelectorAll('[data-slot="highlight"]').length,
+        hover: hover?.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ?? false,
+      })
+      frame = requestAnimationFrame(tick)
+    }
+    el.addEventListener('pointerup', tick, { once: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      return frames
+    }
+  }, rows)
+  return async () => {
+    const frames = await trace.evaluate((stop) => stop())
+    await Promise.all([trace.dispose(), rows.to.dispose(), rows.from.dispose()])
+    return frames
   }
 }
 
@@ -200,40 +228,42 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(inboxItem.locator('[data-slot="count"]')).toContainText('4')
     await expect(telemetry).toContainText('inboxCount:4')
 
-    // A held click across groups should send only the selection mark, in one direction, even on the way back.
+    // A held click across groups paints the selection on the chosen row in the first frame, in both directions and
+    // on a row with controls: nothing travels to it, and the row left loses its tint in that same frame.
     const archiveItem = sidebar.getByRole('button', { name: 'Archive', exact: true })
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await setBenchState(page, { motion: 'premium' })
     try {
       const nav = sidebar.locator('[data-slot="sidebar-nav"]')
-      const mark = nav.locator('[data-slot="highlight"]')
       const hover = nav.locator('[data-slot="hover-highlight"]')
       await nav.scrollIntoViewIfNeeded()
-      await expect(mark).toHaveCount(1)
-      const selectedFill = await mark.evaluate((el) => getComputedStyle(el).backgroundColor)
+      await expect(nav.locator('[data-slot="highlight"]')).toHaveCount(0)
+      const selectedFill = await inboxItem.evaluate(rowFill)
+      expect(selectedFill).not.toBe('rgba(0, 0, 0, 0)')
       await inboxItem.hover()
+      let left = inboxItem
       for (const target of [archiveItem, inboxItem, projectsItem, inboxItem]) {
-        const from = (await requireBox(mark)).y
         const to = await requireBox(target)
         await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2)
         await page.mouse.down()
         await page.waitForTimeout(80)
-        expect(await target.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(selectedFill)
+        expect(await target.evaluate(rowFill)).not.toBe(selectedFill)
+        expect(await left.evaluate(rowFill)).toBe(selectedFill)
         expect(await hover.isVisible()).toBe(false)
-        expect(Math.abs((await requireBox(mark)).y - from)).toBeLessThan(1)
-        const stop = await trackMark(nav, 'highlight')
+        const stop = await trackSelection(nav, target, left)
         await page.mouse.up()
         await expect(target).toHaveAttribute('aria-current', 'page')
-        await expect.poll(async () => Math.abs((await requireBox(mark)).y - to.y)).toBeLessThan(1)
-        await waitFrames(page, 2)
-        const { tops, hoverFrames } = await stop()
-        expect(hoverFrames, 'Hover must stay hidden as the selection moves').toBe(0)
-        const direction = Math.sign(to.y - from)
-        expect(tops.some((top) => Math.abs(top - from) > 1 && Math.abs(top - to.y) > 1)).toBe(true)
-        for (const [i, top] of tops.entries()) {
-          expect((top - (tops[i - 1] ?? from)) * direction).toBeGreaterThanOrEqual(-1)
-          expect((top - to.y) * direction).toBeLessThanOrEqual(1)
+        await waitFrames(page, 3)
+        // The first sample is the release, before the click: every frame after it already shows the new selection.
+        const frames = (await stop()).slice(1)
+        expect(frames.length).toBeGreaterThan(0)
+        for (const frame of frames) {
+          expect(frame.to, 'The chosen row has its whole tint from the first frame').toBe(selectedFill)
+          expect(frame.from, 'The row left loses its tint in that frame').not.toBe(selectedFill)
+          expect(frame.marks, 'No mark travels between the rows').toBe(0)
+          expect(frame.hover, 'Hover stays hidden as the selection changes').toBe(false)
         }
+        left = target
       }
 
       // Interrupt an unselected hover in both directions. A stale spring can move for just one
@@ -246,10 +276,10 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
         await expect.poll(async () => Math.abs((await requireBox(hover)).y - home.y)).toBeLessThan(1)
         await page.mouse.move(away.x + away.width / 2, away.y + away.height / 2)
         await waitFrames(page, 3)
-        const stop = await trackMark(nav, 'hover-highlight')
+        const stop = await trackHover(nav)
         await page.mouse.move(home.x + home.width / 2, home.y + home.height / 2)
         await expect.poll(async () => Math.abs((await requireBox(hover)).y - home.y)).toBeLessThan(1)
-        const { tops: returning } = await stop()
+        const returning = await stop()
         expect(returning[0]).toBeGreaterThan(tasks.y + 1)
         expect(returning[0]).toBeLessThan(archive.y - 1)
         let closest = Math.abs(returning[0]! - home.y)
@@ -260,7 +290,7 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
         }
       }
 
-      // The shared nav container owns `isolate`, never the active row, so `-z-10` Highlight glides under earlier rows' labels.
+      // The shared nav container owns `isolate`, never the active row, so the `-z-10` hover tint glides under earlier rows' labels.
       await expect(nav).toHaveCSS('isolation', 'isolate')
       await expect(inboxItem).toHaveCSS('isolation', 'auto')
     } finally {
