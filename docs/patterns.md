@@ -557,7 +557,9 @@ button, unless it can fail. Each section shows its essential choices and keeps t
 
 **Board.** Use `Board` and `BoardCard` from `@acaprino/sigrid/assemblies` for work that moves through stages. The app
 owns the columns and their card order. `onItemReorder(key, columnId, beforeKey)` gives the insertion point for a move
-within or between columns. A null `beforeKey` appends the card. Render `moveAction(cardTitle)` in the card's actions so
+within or between columns. A null `beforeKey` appends the card. When the move is saved elsewhere, return a promise
+that settles once `columns` holds the outcome: the card stays where it was let go meanwhile, and a rejected promise
+puts it back. Render `moveAction(cardTitle)` in the card's actions so
 the same moves are available from the keyboard and on touch. On a narrow window people swipe between columns or
 choose one from the chips. If the screen also has a list view, put the view switch in the toolbar.
 

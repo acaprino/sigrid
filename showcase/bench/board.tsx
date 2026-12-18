@@ -87,6 +87,15 @@ export default function BoardBench() {
   const [addedCount, setAddedCount] = React.useState(0)
 
   const moveItem = (key: string, columnId: string, beforeKey: string | null) => {
+    // What a test asks of an app that saves elsewhere (`data-board-answer` on the page): an answer that comes late, or a refusal.
+    const answer = document.documentElement.dataset.boardAnswer
+    if (answer === 'refused') return new Promise<void>((_, refuse) => window.setTimeout(() => refuse(new Error('refused')), 80))
+    if (answer === 'late') return new Promise<void>((done) => window.setTimeout(() => { placeItem(key, columnId, beforeKey); done() }, 300))
+    placeItem(key, columnId, beforeKey)
+    return undefined
+  }
+
+  const placeItem = (key: string, columnId: string, beforeKey: string | null) => {
     setColumns((current) => {
       const source = current.find((col) => col.items.some((item) => item.id === key))
       const item = source?.items.find((entry) => entry.id === key)

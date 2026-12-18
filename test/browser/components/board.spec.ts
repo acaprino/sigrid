@@ -2,7 +2,7 @@
 // hover-revealed card controls, keyboard reorder with focus restoration, quick-add footer, empty column state,
 // RTL, light/dark schemes, touch mobile navigation, and a card carried with the mouse (its copy under the pointer on
 // every frame, the lane and the place shown, Escape, a place outside the board, the scroll near an edge, and the card
-// let go: in its place at once while the others slide to theirs).
+// let go: in its place at once while the others slide to theirs, also while an app that saves elsewhere has not answered).
 import { expect, test, type Locator, type Page } from 'playwright/test'
 import { BOARD_ITEM_TYPE } from '../../../src/assemblies/board'
 import {
@@ -232,7 +232,7 @@ for (const dir of ['ltr', 'rtl'] as const) {
   })
 }
 
-type CardFrame = { held: boolean; at: Record<string, { x: number; y: number } | null> }
+type CardFrame = { held: boolean; said: string; at: Record<string, { x: number; y: number } | null> }
 
 /** Starts noting, on every frame, whether a card is in the hand and where the named cards are. Returns what stops it. */
 async function watchCards(page: Page, keys: readonly string[]): Promise<() => Promise<CardFrame[]>> {
@@ -247,7 +247,8 @@ async function watchCards(page: Page, keys: readonly string[]): Promise<() => Pr
         const box = document.querySelector(`[data-slot="board-item"][data-item-key="${key}"]`)?.getBoundingClientRect()
         at[key] = box ? { x: box.left, y: box.top } : null
       }
-      seen.__cardFrames.push({ held: document.querySelector('[data-slot="board-drag-preview"]') !== null, at })
+      const said = document.querySelector('[data-testid="board-telemetry"]')?.textContent ?? ''
+      seen.__cardFrames.push({ held: document.querySelector('[data-slot="board-drag-preview"]') !== null, said, at })
       requestAnimationFrame(frame)
     }
     requestAnimationFrame(frame)
@@ -263,9 +264,9 @@ async function watchCards(page: Page, keys: readonly string[]): Promise<() => Pr
 /**
  * What the frames show from the one in which the card was let go: `still` cards are where they end, `sliding` ones
  * go from where they were to where they end without a jump, a step back or a step too far (with `moving` off they
- * too are where they end), and `untouched` ones never move at all.
+ * too are where they end), and `untouched` ones never move at all. Returns the frame the card was let go in.
  */
-function expectDrop(frames: CardFrame[], cards: { still: string[]; sliding: string[]; untouched: string[] }, moving: boolean): void {
+function expectDrop(frames: CardFrame[], cards: { still: string[]; sliding: string[]; untouched: string[] }, moving: boolean): CardFrame {
   const taken = frames.findIndex((frame) => frame.held)
   expect(taken, 'frames were seen while the card was held').toBeGreaterThanOrEqual(0)
   const letGo = frames.findIndex((frame, i) => i > taken && !frame.held)
@@ -304,6 +305,7 @@ function expectDrop(frames: CardFrame[], cards: { still: string[]; sliding: stri
     })
     expect(left.at(-1)!, `${key} ends in its place`).toBeLessThan(0.75)
   }
+  return frames[letGo]!
 }
 
 for (const moving of [true, false]) {
@@ -346,6 +348,58 @@ for (const moving of [true, false]) {
     assertNoErrors()
   })
 }
+
+test('While an app that saves elsewhere has not answered, a card let go stays where it was let go, and a refusal puts it back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'board', { motion: 'premium' })
+  const board = stage.locator('[data-slot="board"]')
+  const telemetry = stage.getByTestId('board-telemetry')
+  const card = (key: string) => board.locator(`[data-slot="board-item"][data-item-key="${key}"]`)
+  const rows = (id: string) => board.locator(`[data-slot="board-column"][data-column-id="${id}"] [data-slot="board-items"] > ul > li`)
+  const answers = (answer: 'late' | 'refused') => page.evaluate((value) => { document.documentElement.dataset.boardAnswer = value }, answer)
+  /** Takes a card and lets it go above the last card of the other lane. */
+  const carry = async (key: string) => {
+    await takeCard(page, card(key))
+    const other = await boxOf(card('t-4'))
+    await page.mouse.move(other.x + other.width / 2, other.y + other.height / 4, { steps: 10 })
+    await expect(card('t-4')).toHaveAttribute('data-insert', 'before')
+    await waitFrames(page, 3)
+    await page.mouse.up()
+  }
+
+  // The answer comes after 300 ms: in the frame the card is let go the app's order is the old one, and the card is
+  // already where it ends. It is never drawn back in the lane it left.
+  await answers('late')
+  let stop = await watchCards(page, ['t-1', 't-2', 't-3', 't-4'])
+  await carry('t-1')
+  await expect(telemetry).toContainText('order:todo(t-2,t-3)|progress(t-1,t-4)|done()')
+  await waitFrames(page, 45)
+  const late = expectDrop(await stop(), { still: ['t-1'], sliding: ['t-2', 't-3', 't-4'], untouched: [] }, true)
+  expect(late.said, 'the app had not answered when the card was let go').toContain('order:todo(t-1,t-2,t-3)|progress(t-4)|done()')
+
+  // The app refuses after 80 ms, while the room the card left is still closing: the card is drawn in the other lane
+  // when it is let go, then it is back where it was, whole, and nothing of the two moves is left on the board.
+  await answers('refused')
+  const home = await boxOf(card('t-2'))
+  stop = await watchCards(page, ['t-2'])
+  await carry('t-2')
+  await waitFrames(page, 70)
+  const frames = await stop()
+  const taken = frames.findIndex((frame) => frame.held)
+  expect(taken, 'frames were seen while the card was held').toBeGreaterThanOrEqual(0)
+  const letGo = frames.find((frame, i) => i > taken && !frame.held)
+  expect(letGo?.at['t-2']?.x ?? home.x, 'let go, the card is drawn in the lane it was let go in').toBeGreaterThan(home.x + home.width / 2)
+  await expect(telemetry).toContainText('order:todo(t-2,t-3)|progress(t-1,t-4)|done()')
+  await expect(card('t-2')).toHaveCount(1)
+  const back = await boxOf(card('t-2'))
+  expect(Math.abs(back.x - home.x), 'the refused card is back in its lane').toBeLessThan(0.75)
+  expect(Math.abs(back.y - home.y), 'in its place').toBeLessThan(0.75)
+  expect(Math.abs(back.height - home.height), 'and as tall as it was').toBeLessThan(0.75)
+  await expect(rows('todo'), 'no room is left closing in the lane it came back to').toHaveCount(2)
+  await expect(rows('progress'), 'nor in the lane it was let go in').toHaveCount(2)
+  await expect(telemetry).toContainText('opened:none')
+  assertNoErrors()
+})
 
 test('Board lanes, concentric cards, hover-reveal actions, keyboard reorder and adaptivity work cleanly', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'board')

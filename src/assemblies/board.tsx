@@ -79,10 +79,14 @@ export type BoardProps<T> = {
   getKey: (item: T) => string
   /** What a card shows (a `BoardCard`). */
   renderItem: (item: T, state: BoardItemState) => React.ReactNode
-  /** A card dropped on a column. Used when `onItemReorder` is absent. */
-  onItemMove?: ((key: string, columnId: string) => void) | undefined
-  /** A positional move within or between columns. Insert before `beforeKey` or append when it is null. Enables the move menu. */
-  onItemReorder?: ((key: string, columnId: string, beforeKey: string | null) => void) | undefined
+  /** A card dropped on a column. Used when `onItemReorder` is absent. It may return a promise, as `onItemReorder` does. */
+  onItemMove?: ((key: string, columnId: string) => void | Promise<unknown>) | undefined
+  /**
+   * A positional move within or between columns. Insert before `beforeKey` or append when it is null. Enables the move menu.
+   * An app that saves elsewhere returns a promise: a card let go with the pointer stays where it was let go until the
+   * promise settles, then the board draws what `columns` says. Settle it once `columns` holds the outcome; reject it to refuse.
+   */
+  onItemReorder?: ((key: string, columnId: string, beforeKey: string | null) => void | Promise<unknown>) | undefined
   /** The data a dragged card also carries, by type: what a place outside the board reads when the card is dropped on it. */
   itemData?: ((item: T) => Readonly<Record<string, string>>) | undefined
   /** A movable column dropped on another: it goes before it (on its start half) or after it; `beforeId` null is the end. */
@@ -109,6 +113,28 @@ const typesOf = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? [])
 const COMPACT_BOARD_WIDTH = 640
 
 type ItemDestination = { column: string; beforeKey: string | null }
+
+/** A card let go while the app's answer is awaited: it is drawn in `column`, before `beforeKey` or last. */
+type HeldPlace = { key: string; column: string; beforeKey: string | null }
+
+/** `columns` with the card of `place` drawn where it was let go, wherever the app's data still has it. */
+function withPlace<T>(columns: readonly BoardColumn<T>[], place: HeldPlace, getKey: (item: T) => string): readonly BoardColumn<T>[] {
+  const is = (item: T) => getKey(item) === place.key
+  const card = columns.find((col) => !col.dropOnly && col.items.some(is))?.items.find(is)
+  if (card === undefined || !columns.some((col) => col.id === place.column)) return columns
+  return columns.map((col) => {
+    if (col.dropOnly || (col.id !== place.column && !col.items.some(is))) return col
+    const rest = col.items.filter((item) => !is(item))
+    if (col.id !== place.column) return { ...col, items: rest }
+    const at = place.beforeKey === null ? -1 : rest.findIndex((item) => getKey(item) === place.beforeKey)
+    return { ...col, items: at < 0 ? [...rest, card] : [...rest.slice(0, at), card, ...rest.slice(at)] }
+  })
+}
+
+/** A refusal is the app's to tell the person: to the board a rejected promise is an answer, not an error. */
+const heard = (answer: void | Promise<unknown>) => {
+  if (answer instanceof Promise) answer.catch(() => {})
+}
 
 /** A card in the hand: its copy, what the places outside hear, where the pointer is and what is under it. */
 type HeldItem = {
@@ -158,7 +184,8 @@ function AnimatedBoardItem({ motion, column, itemKey, arrived, order, children }
   return (
     <motion.Leaving>
       {(leaving) => {
-        if (liveColumn !== undefined && liveColumn !== column) {
+        // Once it is only a room that closes it stays one, also if the card comes back to this lane meanwhile.
+        if (room.current !== null || (liveColumn !== undefined && liveColumn !== column)) {
           // The room the card took, measured once while it is still drawn here.
           room.current ??= item.current?.getBoundingClientRect().height ?? 0
           return <motion.m.li ref={item} {...exit} aria-hidden="true" style={{ height: room.current }} className="overflow-hidden" />
@@ -208,8 +235,11 @@ function ignoreNextPress(view: Window, letGo: boolean): void {
 }
 
 /** The columns of one flow side by side, each a lane of cards carried from one to another. */
-function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove, onItemReorder, itemData, onColumnMove, onExternalDrop, after, column: heldColumn, onColumnChange, headingLevel = 3, animated }: BoardProps<T>) {
+function Board<T>({ "aria-label": label, columns: given, getKey, renderItem, onItemMove, onItemReorder, itemData, onColumnMove, onExternalDrop, after, column: heldColumn, onColumnChange, headingLevel = 3, animated }: BoardProps<T>) {
   const words = useWords()
+  // The cards whose move the app has not answered yet: each stays where it was let go.
+  const [places, setPlaces] = React.useState<readonly HeldPlace[]>([])
+  const columns = places.reduce((shown, place) => withPlace(shown, place, getKey), given)
   const narrowWindow = useMedia(NARROW)
   const coarse = useMedia(COARSE)
   const motion = useMotion(animated)
@@ -256,8 +286,12 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
   const drawnOrders = React.useRef(orders)
   // The card just let go with the pointer: in the drawing that follows it neither lands nor slides.
   const dropped = React.useRef<string | null>(null)
+  // How many times each card has come to a lane. A card that comes back while the room it left still closes is drawn
+  // anew, so nothing of that closing stays on it.
+  const visits = React.useRef(new Map<string, number>())
   React.useLayoutEffect(() => {
     const before = placed.current
+    for (const [key, lane] of placements) if ((before.get(key) ?? lane) !== lane) visits.current.set(key, (visits.current.get(key) ?? 0) + 1)
     placed.current = placements
     drawnOrders.current = orders
     dropped.current = null
@@ -416,11 +450,15 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
     const col = columns.find((c) => c.id === destination.column)
     if (!col) return
     dropped.current = state.key
-    if (onItemReorder) {
-      if (changesPlacement(state.key, col, destination.beforeKey)) onItemReorder(state.key, col.id, destination.beforeKey)
-    } else {
-      onItemMove?.(state.key, col.id)
-    }
+    const answer = onItemReorder
+      ? changesPlacement(state.key, col, destination.beforeKey) ? onItemReorder(state.key, col.id, destination.beforeKey) : undefined
+      : onItemMove?.(state.key, col.id)
+    if (!(answer instanceof Promise)) return
+    // The app saves elsewhere: until it answers, the card stays where it was let go. Then `columns` says where it is.
+    const place: HeldPlace = { key: state.key, column: col.id, beforeKey: destination.beforeKey }
+    setPlaces((held) => [...held.filter((other) => other.key !== place.key), place])
+    const settled = () => setPlaces((held) => held.filter((other) => other !== place))
+    answer.then(settled, settled)
   }
   const putItemBack = () => {
     const state = endItemDrag()
@@ -572,9 +610,9 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
       if (!key) return
       if (onItemReorder) {
         const beforeKey = insertionAt(e)
-        if (changesPlacement(key, col, beforeKey)) onItemReorder(key, col.id, beforeKey)
+        if (changesPlacement(key, col, beforeKey)) heard(onItemReorder(key, col.id, beforeKey))
       } else {
-        onItemMove?.(key, col.id)
+        heard(onItemMove?.(key, col.id))
       }
       return
     }
@@ -599,7 +637,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
           key, column: column.id, from: col.id, dropOnly: column.dropOnly === true, button,
           menu: menuId ? button?.ownerDocument.getElementById(menuId) ?? null : null,
         }
-        onItemReorder(key, column.id, beforeKey)
+        heard(onItemReorder(key, column.id, beforeKey))
       }
       const destinations = columns.filter((column) => column.id !== col.id)
       if (destinations.length === 0 && previous === undefined && next === undefined) return null
@@ -671,12 +709,13 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
             const key = getKey(item)
             const still = dropped.current === key
             const order = orders.get(col.id) ?? ""
+            const arrived = (placed.current.get(key) ?? col.id) !== col.id
             return (
               <AnimatedBoardItem
-                key={key}
+                key={`${(visits.current.get(key) ?? 0) + (arrived ? 1 : 0)}:${key}`}
                 itemKey={key}
                 column={col.id}
-                arrived={!still && (placed.current.get(key) ?? col.id) !== col.id}
+                arrived={arrived && !still}
                 // Motion measures a card only when this changes: the card just let go keeps the order it had.
                 order={still ? drawnOrders.current.get(col.id) ?? order : order}
                 motion={motion}
