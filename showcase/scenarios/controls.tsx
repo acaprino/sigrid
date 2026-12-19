@@ -68,7 +68,7 @@ export const range = (label: string, value: number, change: (v: number) => void,
         {unit}
       </Text>
     </Split>
-    <div className="px-2">
+    <div className="px-2 pointer-coarse:px-3">
       <Slider aria-label={label} min={min} max={max} step={step} value={value} onValueChange={change} formatValue={(v) => v + unit} />
     </div>
   </Column>
@@ -88,7 +88,7 @@ export function reorder(items: string[], update: (v: string[]) => void) {
           <Text>
             {i + 1}. {item}
           </Text>
-          <Cluster gap="xs">
+          <Cluster gap="sm" pad="xs">
             {[-1, 1].map((delta) => (
               <Button
                 key={delta}

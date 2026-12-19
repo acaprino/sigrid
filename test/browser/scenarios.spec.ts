@@ -1015,3 +1015,26 @@ for (let start = 0; start < checks.length; start += 10) {
     }
   })
 }
+
+test.describe('touch scenarios', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('reorder buttons and slider endpoints fit inside the scenario', async ({ page }) => {
+    for (const id of ['027', '056', '096', '112']) {
+      await test.step('Case ' + id, async () => {
+        await page.goto('/?view=ux-flows#case-' + id)
+        const panel = page.locator('[data-scenario="' + id + '"]')
+        await expect(panel).toBeVisible()
+        await page.evaluate(() => document.fonts.ready)
+        const overflow = () => panel.evaluate((node) => node.scrollWidth - node.clientWidth)
+        expect.soft(await overflow(), 'Initial width of case ' + id).toBe(0)
+        for (const slider of await panel.getByRole('slider').all()) {
+          await slider.press('Home')
+          await slider.press('End')
+          await expect(slider).toBeFocused()
+          expect.soft(await overflow(), 'Slider at maximum in case ' + id).toBe(0)
+        }
+      })
+    }
+  })
+})
