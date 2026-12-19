@@ -4,6 +4,16 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Full-screen navigation
+
+[Ale's eight mobile menus](https://www.instagram.com/p/DhGdHwlJOSw/) inspired the eight examples
+in `showcase/fullscreen-menu.tsx`. The [Motion variants example](https://motion.dev/examples/react-variants)
+illustrates a circular reveal. Neither reference has a pinned revision. The implementation uses
+Sigrid's own navigation controls, dialog and `screen-expand` movement in `src/layout/fullscreen-menu.tsx`,
+`src/internal/menu-reveal.ts` and `revealMenu` in `src/internal/motion-impl.tsx`.
+The [Motion Primitives Morphing Dialog](https://github.com/ibelick/motion-primitives/blob/120f64f6ca60348e251f929e9c81f11ccbe45eda/components/core/morphing-dialog.tsx)
+informed the transition from a trigger to a surface. No new code or assets were imported from these sources.
+
 ## Adaptive sidebar
 
 The [Morph UI sidebar reel](https://www.instagram.com/reel/Dg5JrGth3UF/) inspired the grouping of places,

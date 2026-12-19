@@ -16,6 +16,8 @@ export type HubItem = {
   label: string
   /** The drawing in the tile (an `Icon`). */
   icon: React.ReactNode
+  /** Mark the current page when the hub is used as navigation. */
+  current?: boolean | undefined
   /** Not reachable now: dimmed, and it takes no press. */
   disabled?: boolean | undefined
 }
@@ -40,9 +42,12 @@ function HubGrid({ "aria-label": label, items, onSelect, className }: HubGridPro
             <button
               type="button"
               data-slot="hub-grid-item"
+              aria-current={item.current ? "page" : undefined}
               disabled={item.disabled}
               onClick={() => onSelect(item.id)}
-              className={cn("group flex min-h-11 w-full min-w-0 flex-col items-center gap-2 rounded-md px-1 py-2 text-center text-xs text-ink active:bg-ink/4 disabled:pointer-events-none disabled:opacity-50", FOCUS_RING)}
+              className={cn("group flex min-h-11 w-full min-w-0 flex-col items-center gap-2 rounded-md px-1 py-2 text-center text-xs text-ink active:bg-ink/4 disabled:pointer-events-none disabled:opacity-50",
+                item.current && "relative bg-selected font-medium text-selected-ink active:bg-selected before:absolute before:start-0 before:top-1/2 before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-place-mark forced-colors:before:bg-[Highlight]",
+                FOCUS_RING)}
             >
               <span aria-hidden="true" data-slot="hub-grid-tile" className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent group-hover:bg-selected group-hover:text-selected-ink group-active:bg-selected group-active:text-selected-ink [&_svg]:size-4">
                 {item.icon}

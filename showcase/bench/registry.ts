@@ -42,6 +42,7 @@ export const BENCH_PARTS = {
   'toolbar-menubar': () => import('./toolbar-menubar'),
   'ribbon-tool-rail': () => import('./ribbon-tool-rail'),
   'split-pane': () => import('./split-pane'),
+  'fullscreen-menu': () => import('./fullscreen-menu'),
   'nav-controls': () => import('./nav-controls'),
   'tactile-controls': () => import('./tactile-controls'),
   media: () => import('./media'),

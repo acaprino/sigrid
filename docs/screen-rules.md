@@ -48,6 +48,7 @@ beside the field. If that is enough, stop there. Otherwise choose by purpose, du
 | See details or change a local setting | Popover | `Popover` with `PopoverTrigger` and `PopoverContent` opens beside its control on request. For filters, look up `FilterPopover` first. |
 | Know an action finished and keep working | Toast | Use the existing `Toasts` region after success. Set `durationMs` and `onDismiss` for automatic dismissal. Offer [Undo](#commands-and-undo) for a reversible change. Avoid repeating a receipt the control already gives. |
 | Recover from a continuing problem | Banner | Place a `Note` near the affected work. Keep it until the cause clears and offer Retry when possible. A transient message can be missed. |
+| Browse all destinations in one temporary view | [FullscreenMenu](patterns.md#full-screen-navigation) | Keep the opener in a stable place. Use rows for queue counts and tiles for short names. |
 | Reach destinations from the side | Drawer | Let `AppShell` adapt its sidebar or use `Drawer` for navigation. Use `Inspector` to work alongside a list and `Dialog drawer` for a modal side task. |
 | Make a short choice on a phone | Bottom sheet | Pickers such as `Select` adapt automatically. For a separate task use `Sheet` with `SheetContent side="bottom"`, a title and a visible close control. |
 | Finish one task before returning | Modal | Use a titled `Dialog` for focused input. Give multi-step work its own page. |

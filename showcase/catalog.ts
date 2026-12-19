@@ -599,6 +599,7 @@ const GROUPS = {
       { id: 'sidebar', title: 'Sidebar', description: 'Optional rail search, count indicators, current place and workspace switcher', importSnippet: "import { Sidebar, SidebarGroup, NavItem, WorkspaceSwitcher } from '@acaprino/sigrid/layout'", keywords: 'SidebarGroup SidebarRow SidebarAccount WorkspaceSwitcher account rail drawer filter focus' },
       { id: 'sidebar-controls', title: 'SidebarRow, SidebarAccount and DrawerButton', description: 'Workspace choice, account footer and drawer controls', importSnippet: "import { SidebarRow, SidebarAccount, DrawerButton, WorkspaceSwitcher } from '@acaprino/sigrid/layout'", keywords: 'sidebar header footer navigation trigger' },
       { id: 'rail', title: 'Rail', description: 'Compact vertical icon strip with tooltips', importSnippet: "import { Rail } from '@acaprino/sigrid/layout'", keywords: 'icon rail vertical navigation compact sidebar' },
+      { id: 'fullscreen-menu', title: 'FullscreenMenu', description: 'Full-window navigation with three layouts and six entrances', importSnippet: "import { FullscreenMenu } from '@acaprino/sigrid/layout'", keywords: 'mobile full screen navigation circle reveal curtain blinds push back liquid blob pill expand big type tile grid' },
       { id: 'drawer', title: 'Drawer', description: 'Slide-over navigation sheet for narrow windows', importSnippet: "import { Drawer } from '@acaprino/sigrid/layout'", keywords: 'slide over menu DrawerButton navigation sheet' },
     ] },
     { label: 'Menus and tools', icon: 'more', items: [

@@ -987,6 +987,7 @@ const PHONE_NAVIGATION: readonly (readonly [string, string, string])[] = [
   ['Two to five views of the same weight', 'Tabs at the foot, an icon over a word', 'BottomTabs with a BottomTab each, in bottomBar'],
   ['A few frequently used places', 'A centred dock at the foot', 'NavDock in bottomBar'],
   ['Related sections with summaries', 'A scrollable row under the head', 'NavStrip in tabs'],
+  ['Browse every destination', 'FullscreenMenu in the toolbar', 'FullscreenMenu in the head'],
   ['Occasional switches', 'A menu with the current name', 'PlaceSwitcher in PageHead'],
   ['Six places or more, or places with counts', 'The drawer, opened from the first button of the bar', "Sidebar with open; the button where useAppShell().sidebar === 'drawer'"],
   ['A place inside a place (a task of a list)', 'A page, with the way back in the bar by its name', 'Swap the content; ToolbarButton keepWord'],
@@ -1158,6 +1159,7 @@ export function PracticesView({
                 ],
                 ['Navigation dock', 'Two to five short labels at the foot', <See key="nav-dock" view="layouts" id="nav-dock">NavDock</See>],
                 ['Section strip', 'Compare summaries and queue counts', <See key="nav-strip" view="layouts" id="nav-strip">NavStrip</See>],
+                ['Full-screen menu', 'Choose from the complete set of places', <See key="fullscreen-menu" view="layouts" id="fullscreen-menu">FullscreenMenu</See>],
                 ['Place switcher', 'Occasional switches in a busy workspace', <See key="place-switcher" view="layouts" id="place-switcher">PlaceSwitcher</See>],
                 ['Path and history', 'Go up a hierarchy or revisit a page', <See key="breadcrumbs" view="layouts" id="breadcrumbs">Breadcrumbs and HistoryButtons</See>],
                 [

@@ -73,7 +73,7 @@ export type ThemePlace = {
   readonly label: string
   /** Semantic `IconName` or 16px glyph drawn beside the label (R6). */
   readonly icon: IconName | React.ReactNode
-  /** Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip` or `PlaceSwitcher`. */
+  /** Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip`, `FullscreenMenu` or `PlaceSwitcher`. */
   readonly activeIcon?: IconName | React.ReactNode | undefined
   /** Optional actionable queue count shown in the sidebar, drawer, section strip and switcher (R5: unread, inbox, due — never static totals). */
   readonly count?: number | undefined

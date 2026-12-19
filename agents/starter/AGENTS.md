@@ -32,7 +32,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   accordions or inline form cards (`docs/ai-documents.md`).
 - Read “Feedback and overlays” in `docs/screen-rules.md`. Start in place. Name icons with `Tooltip`,
   open local options in `Popover`, report results through the starter's `Toasts` and keep problems in
-  `Note`. Use `Drawer` for navigation, a bottom `Sheet` for short phone tasks and `Dialog` for focused work.
+  `Note`. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for short phone tasks and `Dialog` for focused work.
   Offer Undo after routine reversible changes and ask once in `ConfirmDialog` before a sensitive or irreversible one.
 - For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
   Generate `Note` for a lasting condition and `Popover(label, body)` for optional details. The app owns

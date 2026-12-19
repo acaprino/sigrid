@@ -22,6 +22,7 @@ import {
   PageHead,
   Panel,
   PillBar,
+  FullscreenMenu,
   PlaceSwitcher,
   Rail,
   ReadingLayout,
@@ -47,8 +48,8 @@ import { touchDensity } from './phone'
 
 type Device = 'computer' | 'phone'
 type Form = 'line' | 'frameless' | 'sheet' | 'unified'
-type Nav = 'sidebar' | 'rail' | 'rail-sidebar' | 'tabs-bar' | 'tabs-under' | 'keys' | 'switcher' | 'strip' | 'dock' | 'drawer' | 'none'
-type PhoneNav = 'dock' | 'strip' | 'switcher' | 'bottom' | 'pill' | 'drawer'
+type Nav = 'sidebar' | 'rail' | 'rail-sidebar' | 'tabs-bar' | 'tabs-under' | 'keys' | 'switcher' | 'fullscreen' | 'strip' | 'dock' | 'drawer' | 'none'
+type PhoneNav = 'dock' | 'strip' | 'switcher' | 'fullscreen' | 'bottom' | 'pill' | 'drawer'
 type Content = 'list' | 'details' | 'board' | 'page' | 'focus' | 'triage' | 'feed' | 'figure' | 'reading' | 'columns' | 'panels' | 'stage'
 type Extras = { appMenu: boolean; menubar: boolean; status: boolean; actions: boolean; footer: boolean }
 type Spec = { device: Device; form: Form; nav: Nav; phoneNav: PhoneNav; content: Content } & Extras
@@ -66,6 +67,7 @@ const NAVS: Record<Nav, { name: string; use: string }> = {
   'tabs-bar': { name: 'Tabs in the bar', use: 'Two to five views of one thing' },
   'tabs-under': { name: 'Tabs under the bar', use: 'Views, with the bar left to the tools' },
   keys: { name: 'Labelled keys', use: 'Stacked icon-and-word keys under the bar (scoreboard)' },
+  fullscreen: { name: 'Full-screen menu', use: 'Browse all destinations in one view' },
   switcher: { name: 'Place switcher', use: 'The current place opens the full list' },
   strip: { name: 'Section strip', use: 'A scrollable index under the bar' },
   dock: { name: 'Navigation dock', use: 'A short row of places at the foot' },
@@ -76,6 +78,7 @@ const PHONE_NAVS: Record<PhoneNav, { name: string; use: string }> = {
   bottom: { name: 'Tabs at the foot', use: 'Two to five places of the same weight' },
   dock: { name: 'Navigation dock', use: 'A centred group of labelled icons' },
   strip: NAVS.strip,
+  fullscreen: NAVS.fullscreen,
   switcher: NAVS.switcher,
   pill: { name: 'Floating pill', use: 'The steps of one flow, in order' },
   drawer: { name: 'Drawer', use: 'Six places or more, opened from the head' },
@@ -163,7 +166,7 @@ function FrameMini({ spec }: { spec: Spec }) {
       <div className="flex h-16 w-full items-center justify-center rounded-md bg-paper-2 p-1 outline-1 -outline-offset-1 outline-(--image-outline)">
         <div className="relative flex h-full w-10 flex-col overflow-hidden rounded-sm border border-line bg-paper">
           <div className="flex h-3 shrink-0 items-center gap-0.5 px-1">
-            {spec.phoneNav === 'drawer' ? <span className="size-1 rounded-sm bg-ink/40" /> : null}
+            {spec.phoneNav === 'drawer' || spec.phoneNav === 'fullscreen' ? <span className="size-1 rounded-sm bg-ink/40" /> : null}
             <span className={cn('h-1.5 w-4 rounded-sm', spec.phoneNav === 'switcher' ? 'bg-selected outline-1 outline-accent-mark' : 'bg-ink/40')} />
             {spec.appMenu && <span className="ms-auto size-1 rounded-sm bg-ink/50" />}
           </div>
@@ -186,7 +189,7 @@ function FrameMini({ spec }: { spec: Spec }) {
     <div className={cn('flex h-16 w-full flex-col overflow-hidden rounded-md outline-1 -outline-offset-1 outline-(--image-outline)', sheet ? 'bg-paper-2' : 'bg-paper')}>
       {spec.form !== 'frameless' ? (
         <div className={cn('flex h-3 shrink-0 items-center gap-1 px-2', !sheet && 'border-b border-line')}>
-          {spec.nav === 'drawer' ? <span className="size-1.5 rounded-sm bg-ink/40" /> : null}
+          {spec.nav === 'drawer' || spec.nav === 'fullscreen' ? <span className="size-1.5 rounded-sm bg-ink/40" /> : null}
           <span className="size-1.5 rounded-sm bg-primary" />
           {spec.appMenu && <span className="size-1.5 rounded-sm bg-ink/50" />}
           {spec.menubar && <span className="flex items-center gap-0.5"><span className="h-1 w-2 rounded-sm bg-ink/35" /><span className="h-1 w-2 rounded-sm bg-ink/25" /></span>}
@@ -422,7 +425,7 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
             level={2}
             title={spec.phoneNav === 'switcher' ? <PlaceSwitcher {...navigation} /> : current.label}
             description="Thursday 10 December"
-            start={spec.phoneNav === 'drawer' ? <DrawerButton onOpen={() => setDrawer(true)} /> : undefined}
+            start={spec.phoneNav === 'fullscreen' ? <FullscreenMenu {...navigation} /> : spec.phoneNav === 'drawer' ? <DrawerButton onOpen={() => setDrawer(true)} /> : undefined}
             end={menu ?? <Button variant="ghost" size="icon" aria-label="New task"><Icon name="plus" /></Button>}
           />
         }
@@ -498,6 +501,7 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
         spec.form === 'frameless' ? undefined : (
           <TitleBar>
             <Toolbar aria-label="Workspace">
+              {spec.nav === 'fullscreen' && <FullscreenMenu {...navigation} />}
               {spec.nav === 'drawer' ? <DrawerButton always label="Open navigation" onOpen={() => setDrawer(true)} animated={animated} /> : null}
               {menu}
               <ToolbarBrand name="Workspace" page={spec.nav === 'tabs-bar' || spec.nav === 'switcher' || Boolean(menubar) ? undefined : current.label} />
@@ -546,7 +550,7 @@ function codeOf(spec: Spec): string {
   if ((spec.device === 'phone' ? spec.phoneNav : spec.nav) === 'dock') props.push(`bottomBar={<NavDock ${nav} />}`)
   if (spec.device === 'phone') {
     const title = spec.phoneNav === 'switcher' ? `<PlaceSwitcher ${nav} />` : 'place.label'
-    props.push(`titleBar={<PageHead title={${title}}${spec.phoneNav === 'drawer' ? ' start={<DrawerButton onOpen={openDrawer} />}' : ''}${menu ? ` end={${menu}}` : ''} />}`)
+    props.push(`titleBar={<PageHead title={${title}}${spec.phoneNav === 'fullscreen' ? ` start={<FullscreenMenu ${nav} />}` : spec.phoneNav === 'drawer' ? ' start={<DrawerButton onOpen={openDrawer} />}' : ''}${menu ? ` end={${menu}}` : ''} />}`)
     if (spec.phoneNav === 'strip') props.push(`tabs={<NavStrip ${nav} />}`)
     if (spec.phoneNav === 'drawer') props.push('sidebar={<Sidebar aria-label="Places" open={drawer} onOpenChange={setDrawer}>{places}</Sidebar>}')
     if (spec.phoneNav === 'bottom') props.push('bottomBar={<BottomTabs aria-label="Places" value={place.id} onValueChange={go}>{tabs}</BottomTabs>}')
@@ -554,7 +558,7 @@ function codeOf(spec: Spec): string {
     if (spec.form === 'sheet' || spec.form === 'unified') props.push('frame="sheet"')
     if (spec.form === 'unified') props.push('top="unified"', 'tabs={<DocumentTabs aria-label="Open documents" value={doc} onValueChange={setDoc}>{documents}</DocumentTabs>}', 'sidebarHead={<ToolbarBrand name="Workspace" />}', `topActions={<Toolbar aria-label="Tools">${menu}{tools}</Toolbar>}`)
     else if (spec.form !== 'frameless') {
-      const drawerTrigger = spec.nav === 'drawer' ? '<DrawerButton always onOpen={openDrawer} />' : ''
+      const drawerTrigger = spec.nav === 'fullscreen' ? `<FullscreenMenu ${nav} />` : spec.nav === 'drawer' ? '<DrawerButton always onOpen={openDrawer} />' : ''
       props.push(`titleBar={<TitleBar><Toolbar aria-label="Workspace">${drawerTrigger}${menu}<ToolbarBrand name="Workspace" />${menubar}${spec.nav === 'switcher' ? `<PlaceSwitcher ${nav} />` : ''}${spec.nav === 'tabs-bar' ? '{tabs}' : ''}<ToolbarSpacer />{tools}</Toolbar></TitleBar>}`)
     }
     if (spec.nav === 'strip') props.push(`tabs={<NavStrip ${nav} />}`)

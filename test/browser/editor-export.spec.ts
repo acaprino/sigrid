@@ -29,7 +29,9 @@ test('a live ribbon survives group edits and the editor ships the same tools in 
       }],
       shared: {
         bar: [
-          { type: 'PlaceSwitcher', props: { id: 'places' } },
+          name === 'Update'
+            ? { type: 'FullscreenMenu', props: { id: 'places', label: 'Screens', layout: 'grid', transition: 'blinds' } }
+            : { type: 'PlaceSwitcher', props: { id: 'places' } },
           { type: 'ToolbarSplitButton', props: { id: 'details', label: 'Details', action: 'details' } },
         ],
         tabs: [{ type: 'Ribbon', props: { id: 'tools', choices: [
@@ -66,6 +68,15 @@ test('a live ribbon survives group edits and the editor ships the same tools in 
   await expect(page.getByRole('tabpanel').locator('[data-toolbar-nav][tabindex="0"]')).toHaveCount(1)
 
   await save('Update')
+  await test.step('the chosen full-screen layout navigates to the same screens as the switcher', async () => {
+    await page.getByRole('button', { name: 'Screens', exact: true }).click()
+    const menu = page.getByRole('dialog', { name: 'Screens' })
+    await expect(menu).toHaveAttribute('data-transition', 'blinds')
+    await expect(menu.getByRole('navigation').locator('[aria-current="page"]')).toHaveText('Activity')
+    await menu.getByRole('button', { name: 'Home' }).click()
+    await expect(menu).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Details', exact: true })).toBeEnabled()
+  })
   await editor.goto('/builder.html')
   await test.step('the editor separates preset defaults from explicit overrides', async () => {
     await editor.getByText('Look', { exact: true }).click()
@@ -96,6 +107,10 @@ test('a live ribbon survives group edits and the editor ships the same tools in 
   const main = files['studio/src/main.tsx']!.toString()
   expect(main).toContain("rowActions: 'visible'")
   expect(main).not.toContain('summaryWhen')
+  const source = files['studio/src/App.tsx']!.toString()
+  expect(source).toContain('<FullscreenMenu')
+  expect(source).toContain('layout="grid"')
+  expect(source).toContain('transition="blinds"')
   const dir = info.outputPath('studio')
   mkdirSync(join(dir, 'src'), { recursive: true })
   for (const path of ['src/main.tsx', 'src/App.tsx', 'src/app.css', 'tsconfig.json', 'package.json', 'sigrid.tgz']) {

@@ -149,6 +149,25 @@
   padding-right: var(--safe-area-inset-right, 0px);
 }
 
+/* A full-window chooser in a body portal must also clear the notch and the home indicator.
+   The close trigger is positioned independently of the scrolling navigation. */
+[data-slot="fullscreen-menu"] {
+  padding: var(--safe-area-inset-top) var(--safe-area-inset-right) var(--safe-area-max-inset-bottom) var(--safe-area-inset-left);
+}
+/* Let the title face use its full ascent and descent. A long destination can wrap here. */
+[data-slot="fullscreen-menu"] [data-slot="nav-item-label"] {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+[data-slot="fullscreen-menu"] > [data-part="close-trigger"] {
+  top: calc(0.75rem + var(--safe-area-inset-top));
+  inset-inline-end: calc(0.75rem + var(--safe-area-inset-right));
+}
+[data-slot="fullscreen-menu"]:dir(rtl) > [data-part="close-trigger"] {
+  inset-inline-end: calc(0.75rem + var(--safe-area-inset-left));
+}
+
 /* The theme's shape: the same for every theme (the sketch design/bozzetti/lista-attivita.html), except the sidebar
    (light or solid) and the sheets' shadow, deeper in dark. Outside the layers on purpose: these rules must win
    over the components' utilities without rewriting them one by one. Each variable has as its fallback the value that `applyTheme`
