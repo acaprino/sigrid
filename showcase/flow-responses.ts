@@ -44,6 +44,8 @@ export type StepSliderSpec = {
 
 export type SpecimenTemplate = {
   kind: Kind
+  /** The question depends on the preceding choice. Clear its answer when changing branches. */
+  branch?: boolean
   title: Cell
   subtitle?: Cell
   rows: [Cell, Cell?][]

@@ -17,6 +17,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [Starter instructions](agents/starter/AGENTS.md) for the routes, commands, preferences and checks
 - [Theme](agents/starter/src/look.ts), [entry file](agents/starter/src/main.tsx), [app shell](agents/starter/src/App.tsx) and [settings](agents/starter/src/Settings.tsx) for working provider and Undo wiring
 - [Catalogue](agents/catalog.json) generated from public exports. Query `npm exec --no -- sigrid-catalog Button useCommand ToastItem --json` for import paths, props, calls and types.
+- [Pattern, UX flow and scenario search](docs/checks.md#search-the-showcase) by task or example app in English or Italian. Try `npm exec --no -- sigrid-catalog --search "Spotify coda" --json`.
 - [App checks](docs/checks.md) for verification commands, report fields, version differences and manual checks. Follow the [read-only review rules](AGENTS.md#read-only-reviews) when reviewing real apps.
 
 ## Choose a screen example

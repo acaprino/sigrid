@@ -83,6 +83,8 @@ const APP_CHECKS = 'npm exec --no -- sigrid-audit --url http://localhost:5173/ -
 
 const LOOKUP = [
   'npm exec --no -- sigrid-catalog Button useCommand ToastItem',
+  'npm exec --no -- sigrid-catalog --search "Airbnb prenotazione" --json',
+  'npm exec --no -- sigrid-catalog --search "Stripe pagamento fallito" --json',
   'npm exec --no -- sigrid-catalog Chat Inquiry ChainOfThought AgentSteering',
   'npm exec --no -- sigrid-catalog GenerativeSurface generativePlugin SIGRID_GENERATIVE GenerativeActions parseGenerativeProgram',
   'npm exec --no -- sigrid-catalog ThemePresetOverride --json',
@@ -96,6 +98,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['AGENTS.md', 'Start here for the installed release. Read the instructions in the app first.'],
   ['llms.txt', 'Find the closest working example and the guide for the task.'],
   ['agents/catalog.json', 'Query imports, props, functions, types and icon names with sigrid-catalog.'],
+  ['agents/discovery.json', 'Search patterns, UX flows, scenarios and app references in English or Italian with sigrid-catalog --search.'],
   ['agents/starter', 'The project written by sigrid-new, including the frame, palette, Undo and saved preferences.'],
   ['agents/examples', 'Follow a payment with SlideToConfirm and Button morph in wallet.tsx. See glass controls, pop toggles and SpeedDial in trails.tsx and farther.tsx, PIN feedback in signup.tsx and stable filters in errands.tsx.'],
   ['DESIGN.md', 'Rules R1–R15 and the base design tokens.'],

@@ -78,6 +78,15 @@ test('a live ribbon survives group edits and the editor ships the same tools in 
     await expect(page.getByRole('button', { name: 'Details', exact: true })).toBeEnabled()
   })
   await editor.goto('/builder.html')
+  await test.step('editor searches the same app examples as the showcase', async () => {
+    const field = editor.getByLabel('Find a component')
+    await field.fill('Airbnb prenotazione')
+    const palette = editor.locator('.editor-palette')
+    await expect(palette.getByTestId('drawer-item:MediaCard')).toBeVisible()
+    await expect(palette.getByTestId('drawer-item:Board')).toHaveCount(0)
+    await field.clear()
+    await expect(palette.getByTestId('drawer-item:Board')).toBeVisible()
+  })
   await test.step('the editor separates preset defaults from explicit overrides', async () => {
     await editor.getByText('Look', { exact: true }).click()
     const field = (name: string) => editor.getByRole('combobox', { name, exact: true })

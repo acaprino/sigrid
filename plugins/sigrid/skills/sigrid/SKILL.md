@@ -20,6 +20,10 @@ and `AppWindow` via `sigrid-catalog`.
 
 Use the installed `AGENTS.md` section “Choose a part by its job” and `docs/screen-rules.md` when available.
 Match the requested behaviour to the part that provides it.
+For a pattern, UX task or example app, try `npm exec --no -- sigrid-catalog --search "Spotify coda" --json`
+when the installed version supports showcase search (see `docs/checks.md` in the package). Check the
+related demos and look up exact exports before composing the screen. A `scenario` is a local exercise.
+Follow its optional `relatedStudy` to find the source for a product comparison.
 
 - **Primitives** provide one control, gesture, surface or display, such as `Avatar` or `Swatches`.
 - **Components** combine parts for one local need, such as `AvatarGroup` or `ColorPicker`.

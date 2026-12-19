@@ -42,6 +42,9 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     const rejectBtn = stage.getByRole('button', { name: 'Reject async' })
 
     expect(await save.getAttribute('data-morph')).toBe('')
+    // The press spring scales the painted button while its space in the row must stay fixed.
+    const layoutSize = () => save.evaluate((el: HTMLButtonElement) => [el.offsetWidth, el.offsetHeight])
+    const idleSize = await layoutSize()
     const idleBox = (await save.boundingBox())!
 
     await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -49,9 +52,11 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(save).toHaveAttribute('aria-busy', 'true')
     await expect(save).toHaveAttribute('aria-disabled', 'true')
     await expect(save).toHaveAttribute('data-morph-state', 'busy')
-    const busyBox = (await save.boundingBox())!
-    expect(Math.abs(busyBox.width - idleBox.width)).toBeLessThanOrEqual(2)
-    expect(Math.abs(busyBox.height - idleBox.height)).toBeLessThanOrEqual(1)
+    expect(await layoutSize()).toEqual(idleSize)
+    await expect.poll(async () => {
+      const box = await save.boundingBox()
+      return box && Math.abs(box.width - idleBox.width) <= 2 && Math.abs(box.height - idleBox.height) <= 1
+    }).toBe(true)
     const surface = save.locator('[data-slot="button-morph-surface"]')
     await expect.poll(() => surface.evaluate(el => [...el.children].map(half => {
       const style = getComputedStyle(half, '::before')

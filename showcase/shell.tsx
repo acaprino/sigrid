@@ -58,7 +58,7 @@ import {
   type TutorialLessonId,
   type ViewTarget,
 } from './catalog'
-import { DemoPager, DemoSiblingSelect, ShowcaseCommands, ShowcaseIndex, useShowcaseNav } from './navigation'
+import { DemoPager, DemoSiblingSelect, RelatedStudies, ShowcaseCommands, ShowcaseIndex, useShowcaseNav } from './navigation'
 import { Code, Go, LookSearch, Page, Section, SectionTools, See, showcaseHref } from './parts'
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { DemoSound } from './demo-sound'
@@ -768,6 +768,7 @@ function ShowcaseShellBody({
     content = (
       <>
         {SOUND_DEMOS.has(demo.id) ? <DemoSound key={demo.id} id={demo.id}>{preview}</DemoSound> : preview(null)}
+        <RelatedStudies demo={demo} />
         <DemoPager demo={demo} />
       </>
     )
@@ -985,7 +986,7 @@ function ShowcaseShellBody({
             {/* Standalone gallery samples follow their own frames, not the outer showcase shell. */}
             {stage}
           </AppShell>
-          <CommandPalette animated={animated} />
+          <CommandPalette animated={animated} label="Search patterns, UX flows, apps or commands" />
         </LookSearch.Provider>
       </Go.Provider>
     </IconProvider>

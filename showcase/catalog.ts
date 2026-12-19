@@ -163,7 +163,7 @@ export const BASE_PARTS_CHAPTERS = [
   { id: 'components', label: 'Components', icon: 'layers', description: 'Parts for local tasks, including date pickers, media controls, lists, and charts.' },
   { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, agent steering, data tables, kanban, schedules, graphs, and terminal.' },
   { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
-  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Interactive mobile & desktop UX flows across Sigrid themes, palettes, motion, and sound, grounded in Stringers studies.' },
+  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Explore onboarding, surveys, wizards and hands-on Sigrid scenarios. Search by app, pattern, task or case number.' },
 ] as const satisfies readonly Chapter[]
 
 /** Tier 1 · Interactive engines (Color & Palettes, Motion, Sound, Typography, Icons — capped at 5 items). */
@@ -738,7 +738,7 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
     const target = overlay ?? demo
     return { view: target.view, id: target.id }
   }
-  if (id.startsWith('flow-')) return { view: 'ux-flows', id }
+  if (id.startsWith('flow-') || id.startsWith('case-')) return { view: 'ux-flows', id }
   if (id.startsWith('tutorial-')) return { view: 'tutorial', id }
   if (id.startsWith('adhd-')) return { view: 'adhd-flows', id }
   if (id === 'patterns' || id.startsWith('practices-')) return { view: 'layouts', id }

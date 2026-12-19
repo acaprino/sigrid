@@ -44,6 +44,15 @@ informed the distinction between an app's task, layout and theme. The following 
 | [Motion index](https://stringers.io/motion/index.tsv) | Interaction ideas for rating, radial actions, text changes, card turns, particles, level and dot displays. The WebGL silk, static textures and movement code in `src/components` are original. |
 | [Flow index](https://stringers.io/flows/index.tsv) and [PDF Expert](https://stringers.io/flows/pdfexpert/) | The study sequence and conditional offer in `showcase/flow-studies.ts` and the input format in `showcase/flow-intake.tsx`. Simulated decisions only. |
 
+## ScreensDesign research
+
+The [ScreensDesign library](https://screensdesign.com/library) and its [flow index](https://screensdesign.com/explore/flows/)
+help identify mobile tasks to compare with the [UX flow gallery](../showcase/flow-studies.ts).
+For example, [document scanning](https://screensdesign.com/explore/flows/scanning-documents/) covers
+capture and correction before the PDF review illustrated by the PDF Expert study. The public index has
+no version identifier. Sigrid uses it for research only. The [study importer](../showcase/flow-intake.tsx)
+accepts Stringers sources. See the [terms for research use](../THIRD_PARTY.md#screensdesign-research).
+
 ## Shader gallery
 
 The [Sigrid shaders entry](../src/shaders.ts) and [showcase gallery](../showcase/shaders/index.tsx)
@@ -375,6 +384,31 @@ external audio sample sets are bundled or played for UI feedback.
 The [screen library](../showcase/flow-specimens-data.ts) contains 76 original four-screen mobile and desktop workflows inspired by the [Stringers brand design studies at c43a644](https://github.com/komako-workshop/stringers/tree/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md), rendered exclusively with Sigrid components, five generic themes, OKLCH palettes, motion presets, and interaction sound packs in [flow-stage.tsx](../showcase/flow-stage.tsx). Each study links to its individual specification. Sigrid authors the screen sequence, copy, sample values, and interactive state continuity.
 
 The [UX flow gallery](../showcase/flow-studies.ts) also includes four Stringers flow teardown studies ([Copilot](https://stringers.io/flows/copilot/), [StepsApp](https://stringers.io/flows/stepsapppedometer/), [PDF Expert](https://stringers.io/flows/pdfexpert/), and [Lovable](https://stringers.io/flows/lovable/)) plus three guided studies drawing on Stringers’ [Things 3](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/things-3/DESIGN.md), [Pocket Casts](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/pocket-casts/DESIGN.md), and [Bookly](https://stringers.io/en/flows/bookly/) studies alongside the [Stringers flow reference](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/skills/stringers/references/flows.md). Sigrid supplies the implementation, example content, and interactive flows. [Source notice](../THIRD_PARTY.md#stringers-showcase-reference).
+
+### Original scenarios
+
+The [scenario catalogue](../showcase/scenarios/catalog.ts) defines 120 original interactive exercises
+in 12 areas. The [stage](../showcase/scenarios/stage.tsx) renders Sigrid controls, local sample data
+and existing showcase pictures. The scenarios add 120 screens to the 397 in the 100 studies.
+In 59 cases a related study provides an app to compare with the exercise. The product name identifies
+that study only. The other 61 exercises stand alone. Sigrid supplies all example states and outcomes.
+The [ScreensDesign reference](#screensdesign-research) informed the choice of tasks. No recordings,
+screen captures or third-party datasets were imported.
+
+### Product documentation
+
+The [product studies](../showcase/product-studies.ts) illustrate specific interactions documented by
+the product teams. Each entry links to its source. These unversioned guides were consulted on
+2026-12-19. Sigrid authors the scenarios, screen layouts, decisions, sample data and outcomes.
+The [search terms](../showcase/search-terms.ts) identify patterns and related demos. All actions run locally.
+
+| What to compare | Product guides |
+| --- | --- |
+| First use through an invitation, a choice of setup paths, gradual collection or a practice task | [Slack workspace](https://slack.com/help/articles/206845317-Create-a-Slack-workspace), [Apple Quick Start](https://support.apple.com/en-us/105132), [Stripe Connect](https://docs.stripe.com/connect/hosted-onboarding), [GitHub Hello World](https://docs.github.com/en/get-started/using-github/hello-world) |
+| A conditional question and a recommendation that changes with the answers | [Google Forms sections](https://support.google.com/docs/answer/141062?hl=en), [Typeform branching](https://help.typeform.com/hc/en-us/articles/360029116392-What-is-branching-logic) |
+| Anonymous or visible votes, multiple answers and reactions | [Telegram polls](https://telegram.org/blog/polls-2-0-vmq), [Slack reactions](https://slack.com/help/articles/229002507-Conversations--Create-a-poll-in-Slack) |
+| Contextual feedback, a recommendation scale, correction and public review edits | [Contentsquare](https://contentsquare.com/guides/user-feedback/), [SurveyMonkey](https://www.surveymonkey.com/learn/customer-feedback/net-promoter-score/), [Google Forms quizzes](https://support.google.com/docs/answer/7032287?hl=en), [Google Maps](https://support.google.com/maps/answer/6230175?hl=en) |
+| Guided setup with a review of selected data, visibility, author mapping, pairing or recovery | [Firefox](https://support.mozilla.org/en-US/kb/import-data-another-browser), [GitHub Importer](https://docs.github.com/en/migrations/importing-source-code/using-github-importer/importing-a-repository-with-github-importer), [WordPress](https://developer.wordpress.org/advanced-administration/wordpress/import/), [Move to iOS](https://support.apple.com/en-us/118670), [GitHub two-factor setup](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication) |
 
 ## Component inspiration recorded in design decisions
 
