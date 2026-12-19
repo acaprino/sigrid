@@ -20,7 +20,8 @@ Follow “Reading and copying text” in `docs/reference.md`. Where available, `
 tight headings spanning at least three lines. Record the viewport, active scale and failing text.
 A clean `clipped-text` result alone says nothing about recovering an ellipsis. Verify the full
 value with touch and keyboard. Change the font without resizing the pane and check the Tab order
-as the value starts and stops fitting. Press the next action once and record any missed press.
+as the value starts and stops fitting. Repeat the check if the row becomes a link or returns
+to plain text. Press the next action once and record any missed press.
 Check copyability, numeric stability and visual rank at 200% text. Report manual evidence separately.
 
 ## Select one run

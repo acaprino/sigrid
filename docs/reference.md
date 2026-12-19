@@ -339,8 +339,9 @@ and line height that tighten as a title grows, 13px buttons, 12px spaced labels,
   share one focus target. Leaving the value folds it back up. When pressing the next action,
   the row stays open until release so the action stays under the pointer. A value that fits
   adds no Tab stop. Keep the original value as the children. A custom `title` is a supplementary
-  hint only. Inside a control, the control owns the interaction and must
-  expose any important missing text in the destination or an accessible detail view.
+  hint only. A control owns its label’s interaction and exposes any important missing text in
+  the destination or an accessible detail view. If the same row changes between text and a
+  link, check keyboard access in both states without reloading.
 - Content, including inspector text, is selectable on the web and in native hosts. Controls,
   navigation bars and window drag regions keep their gestures. Use `Text selectable`,
   `Column selectable` or a selectable `DescriptionList` value to enable copying in a protected

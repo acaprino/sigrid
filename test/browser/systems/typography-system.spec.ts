@@ -150,7 +150,11 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     await expect(textMuted).toHaveAttribute('data-variant', 'muted')
     await expect(textKicker).toHaveAttribute('data-variant', 'kicker')
     expect(sBody.fontFamily).toMatch(/Instrument Sans/)
-    expect(sBody.userSelect).toBe('text')
+    // Engines can report "auto" for selection inherited from the work area.
+    // Exercise the gesture so that a non-selectable ancestor cannot pass.
+    await textBody.dblclick({ position: { x: 12, y: 10 } })
+    expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe('Clear')
+    await page.evaluate(() => window.getSelection()?.removeAllRanges())
     expect(sMuted.color).not.toBe(sBody.color)
     expect(sKicker.fontSize).toBe(12)
     expect(sKicker.fontWeight).toBe('500')
@@ -162,16 +166,17 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     expect(sNumeric.fontVariantNumeric).toContain('tabular-nums')
     const digitSpread = await textNumeric.evaluate(async el => {
       await document.fonts.ready
-      const sample = document.createElement('span')
-      sample.textContent = '0123456789'
-      el.append(sample)
-      const glyph = document.createRange()
-      const widths = Array.from(sample.textContent, (_, i) => {
-        glyph.setStart(sample.firstChild!, i)
-        glyph.setEnd(sample.firstChild!, i + 1)
-        return glyph.getBoundingClientRect().width
+      // A Range can round each selection edge to a different pixel in WebKit.
+      // Compare whole amounts, as when a live figure changes without shifting the column.
+      const samples = Array.from('0123456789', digit => {
+        const sample = document.createElement('span')
+        sample.style.display = 'inline-block'
+        sample.textContent = digit.repeat(6)
+        return sample
       })
-      sample.remove()
+      el.append(...samples)
+      const widths = samples.map(sample => sample.getBoundingClientRect().width)
+      for (const sample of samples) sample.remove()
       return Math.max(...widths) - Math.min(...widths)
     })
     expect(digitSpread).toBeLessThan(0.1)
@@ -489,6 +494,19 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     await textTruncate.evaluate(el => { el.style.fontFamily = '' })
     await expect(textTruncate).not.toHaveAttribute('tabindex', '0')
     await textTruncate.evaluate((el, text) => { el.textContent = text }, full)
+    await expect(textTruncate).toHaveAttribute('tabindex', '0')
+    // A row can become a control without moving. Keep its explicit focus policy,
+    // then restore keyboard access when the same clipped row becomes plain text.
+    await textTruncate.evaluate(el => {
+      el.setAttribute('role', 'link')
+      el.tabIndex = -1
+    })
+    await expect(textTruncate).not.toHaveAttribute('data-reveal-text')
+    await expect(textTruncate).toHaveAttribute('tabindex', '-1')
+    await textTruncate.evaluate(el => {
+      el.removeAttribute('role')
+      el.removeAttribute('tabindex')
+    })
     await expect(textTruncate).toHaveAttribute('tabindex', '0')
     await stage.getByTestId('type-reset-btn').focus()
     await page.keyboard.press('Tab')
