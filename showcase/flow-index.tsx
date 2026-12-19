@@ -21,7 +21,7 @@ const familyByKind: Record<string, string> = {
 export function tagsFor(flow: FlowStudy, screen: StudyScreen) {
   const [material, face] = defaultTags(flow.look.theme)
   const mapped = flow.look.design
-  const family = familyByKind[screen.specimen?.kind ?? screen.layout]
+  const family = flow.exercise?.family ?? familyByKind[screen.specimen?.kind ?? screen.layout]
   return { material: mapped?.material ?? material, face: mapped?.face ?? face, families: mapped?.families.length ? mapped.families : family ? [family] : [] }
 }
 
@@ -281,9 +281,11 @@ export function FlowIndex({ catalog, preview, hidden }: {
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Text variant="note" role="status">
-            {results.length
-              ? `${offset + 1}–${Math.min(offset + pageSize, results.length)} of ${results.length} ${mode}`
-              : `No matching ${mode}`}
+            {results.length === 0
+              ? `No matching ${mode}`
+              : results.length === 1
+                ? `1 ${mode.slice(0, -1)}`
+                : `${offset + 1}–${Math.min(offset + pageSize, results.length)} of ${results.length} ${mode}`}
           </Text>
           {results.length > pageSize ? controls : null}
         </div>

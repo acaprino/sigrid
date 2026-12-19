@@ -122,7 +122,7 @@ export const productStudies: Study[] = [
     note: 'The Firefox import wizard separates browser, profile and data selection. Try moving only bookmarks from one sample profile.',
     templates: [
       { kind: 'choice', title: 'Choose a source browser', rows: [['Chrome'], ['Edge']], cta: 'Select profile' },
-      { branch: true, kind: 'choice', title: answer(1, v => 'Choose a ' + v + ' profile'), rows: [['Personal'], ['Work']], cta: 'Choose data' },
+      { branch: true, kind: 'choice', title: answer(1, v => 'Choose a profile in ' + v), rows: [['Personal'], ['Work']], cta: 'Choose data' },
       { branch: true, kind: 'check', title: 'What should move?', subtitle: answer(2, v => v + ' profile'), rows: [['Bookmarks'], ['History'], ['Saved logins']], initial: { checked: [0] }, cta: 'Preview import' },
       review('Browser import', answer(1), 'Source', ['Profile', answer(2)], ['Included', optional(3)]),
     ],

@@ -1,11 +1,14 @@
 // Local interactions for setup scenarios 011–020.
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Cluster, Progress, Split } from '../../src/primitives'
 import { act, alt, choose, field, check, toggle, range, note, status, facts, photo, dateAfter, money } from './controls'
 
 export function Case011() {
   const [mode, set] = useState('Denied')
-  const [steps, edit] = useState('1250')
+  const [draft, edit] = useState('1250')
+  const [manual, save] = useState(0)
+  const count = Number(draft)
+  const invalid = !draft || !Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(count + 450)
   return (
     <>
       {status('Motion access · ' + mode)}
@@ -13,17 +16,25 @@ export function Case011() {
         act('Enter steps manually', () => set('Manual'))
       ) : mode === 'Manual' ? (
         <>
-          {field('Steps today', steps, edit, 'number')}
-          {act('Save count', () => set('Saved'), Number(steps) < 0 || !steps)}
+          {field('Steps today', draft, edit, 'number', invalid ? 'Enter a whole number of steps, zero or more.' : undefined)}
+          {act(
+            'Save count',
+            () => {
+              save(count)
+              set('Saved')
+            },
+            invalid,
+          )}
+          {alt('Discard changes', () => set('Denied'))}
         </>
       ) : (
         facts({
-          'Manual steps': steps,
+          'Manual steps': manual,
           'Sensor steps': mode === 'Enabled' ? 450 : 0,
-          Total: Number(steps) + (mode === 'Enabled' ? 450 : 0),
+          Total: manual + (mode === 'Enabled' ? 450 : 0),
         })
       )}
-      {mode !== 'Enabled' && alt('Enable sensor', () => set('Enabled'))}
+      {(mode === 'Denied' || mode === 'Saved') && alt('Enable sensor', () => set('Enabled'))}
     </>
   )
 }
@@ -72,6 +83,13 @@ export function Case013() {
   const [role, edit] = useState(saved?.role ?? 'Designer')
   const [size, team] = useState(saved?.size ?? 'Solo')
   const [memoryOnly, warn] = useState(false)
+  const content = useRef<HTMLDivElement>(null)
+  const previous = useRef(step)
+  useLayoutEffect(() => {
+    if (previous.current === step) return
+    previous.current = step
+    content.current?.querySelector<HTMLElement>('[role="combobox"], button, [tabindex="-1"]')?.focus()
+  }, [step])
   function pause() {
     try {
       sessionStorage.setItem(setupKey, JSON.stringify({ role, size }))
@@ -81,7 +99,7 @@ export function Case013() {
     set(2)
   }
   return (
-    <>
+    <div ref={content} className="flex flex-col gap-3">
       {step === 0 ? (
         <>
           {choose('Your role', roles, role, edit)}
@@ -101,7 +119,7 @@ export function Case013() {
               {act('Resume setup', () => set(1))}
             </>
           ) : step === 3 ? (
-            status('Workspace ready · ' + size)
+            <div tabIndex={-1}>{status('Workspace ready · ' + size)}</div>
           ) : (
             <>
               {choose('Team size', sizes, size, team)}
@@ -114,7 +132,7 @@ export function Case013() {
           )}
         </>
       )}
-    </>
+    </div>
   )
 }
 

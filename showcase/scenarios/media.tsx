@@ -155,7 +155,17 @@ export function Case107() {
   return (
     <>
       {note('Episode · The crossing')}
-      {range('Position', time, seek, 0, 120, ' s')}
+      {range(
+        'Position',
+        time,
+        (position) => {
+          if (playing) stop()
+          seek(position)
+        },
+        0,
+        120,
+        ' s',
+      )}
       {alt(
         playing ? 'Pause' : 'Play preview',
         () =>

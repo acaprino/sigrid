@@ -1,5 +1,6 @@
 // Local interactions for preferences scenarios 031–040.
 import { useState, useRef, useEffect } from 'react'
+import { DEFAULT_IMPORTED_LOOK, previewThemeProps } from '../flow-look'
 import { act, alt, choose, field, check, toggle, range, note, status, facts, dayTime } from './controls'
 
 export function Case031() {
@@ -90,11 +91,12 @@ export function Case035() {
   const [mode, set] = useState('Light')
   const [dark, system] = useState(true)
   const result = mode === 'System' ? (dark ? 'Dark' : 'Light') : mode
+  const { attrs, style } = previewThemeProps({ ...DEFAULT_IMPORTED_LOOK, scheme: result === 'Dark' ? 'dark' : 'light' })
   return (
     <>
       {choose('Appearance', ['Light', 'Dark', 'System'], mode, set)}
       {toggle('Simulate dark system', dark, system)}
-      <div className={result === 'Dark' ? 'rounded-md bg-ink p-4 text-paper' : 'rounded-md border border-line bg-paper p-4 text-ink'}>
+      <div {...attrs} style={style} className="rounded-md border border-line bg-paper p-4 text-ink">
         Preview · {result}
       </div>
       {status('Active scheme · ' + result)}

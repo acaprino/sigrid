@@ -225,8 +225,8 @@ function Walkthrough({
   const exercises = studies.filter(item => item.exercise?.parent === flow.id)
   const sequenceSection = flow.exercise ? (
     <Column gap="sm">
-      <Heading size="small" level={2}>Try this scenario</Heading>
-      <Text as="p">{flow.note}</Text>
+      <Heading size="small" level={2}>About this scenario</Heading>
+      <Text as="p" variant="note">Original Sigrid exercise. Sample actions stay on this device.</Text>
       {parent && <See view="ux-flows" id={parent.id}>Related study · {parent.reference}</See>}
       <See back view="ux-flows">Back to gallery</See>
     </Column>
@@ -290,9 +290,10 @@ function Walkthrough({
         <Badge variant="secondary">{flow.flowType}</Badge>
         {labels.map(label => <Badge key={label} variant="secondary">{label}</Badge>)}
       </Cluster>
-      {flow.exercise ? <Text as="p" variant="note">Original Sigrid exercise. Sample actions stay on this device.</Text> :
-        <><Text as="p" variant="soft">{law.detail}</Text>
-        <Text as="p" variant="note">{flow.note}</Text></>}
+      {!flow.exercise && <>
+        <Text as="p" variant="soft">{law.detail}</Text>
+        <Text as="p" variant="note">{flow.note}</Text>
+      </>}
       {exercises.length > 0 && <Column gap="xs" align="start">
         <Text variant="note">Related scenarios</Text>
         {exercises.map(item => <See key={item.id} view="ux-flows" id={item.id}>{item.title}</See>)}
@@ -356,7 +357,7 @@ function Walkthrough({
             <Badge variant="secondary">{flow.platform === 'desktop' ? 'Desktop-first' : 'Mobile-first'}</Badge>
             <Badge tone="spot">{THEME_LABELS[look.theme]}</Badge>
           </Cluster>
-          <Heading size="page">{flow.title}</Heading>
+          <Heading size="page" {...(flow.exercise ? { id: id + '-title', tabIndex: -1 } : {})}>{flow.title}</Heading>
         </Column>
 
         {/* Upfront workbench controls capped to 4 controls (R13) */}
@@ -569,7 +570,7 @@ function Walkthrough({
           flow={resolved}
           index={index}
           plates={plates}
-          stepCommitted={Boolean(inputs[index]?.committed)}
+          flowCommitted={Boolean(inputs[flow.screens.length - 1]?.committed)}
           look={look}
           device={device}
           headingId={id + '-title'}
@@ -579,10 +580,15 @@ function Walkthrough({
           setPosition={setPosition}
           onInput={input => setInputs(current => {
             const updated = { ...current, [index]: { ...current[index], ...input } }
-            // A different branch can put a different answer in the same position.
-            if (input.picked !== undefined && input.picked !== plates?.[index]?.input.picked && flow.templates?.[index + 1]?.branch) {
-              delete updated[index + 1]
-            }
+            const templates = flow.templates
+            if (!templates || input.committed !== undefined) return updated
+            const previous = current[index]?.picked ?? templates[index]?.initial?.picked ?? 0
+            if (input.picked !== undefined && input.picked === previous) return current
+
+            // Clear the entire dependent chain, stopping at the first independent step.
+            for (let i = index + 1; templates[i]?.branch; i++) delete updated[i]
+            const last = templates.length - 1
+            if (updated[last]?.committed) updated[last] = { ...updated[last], committed: false }
             return updated
           })}
           onSelectStep={stepIdx => go('ux-flows', stepId(stepIdx))}

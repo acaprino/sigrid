@@ -1,5 +1,6 @@
 // Original Sigrid exercises. A parent links to an existing study for comparison, never to an asserted product feature.
 import type { DemoId } from '../catalog'
+import type { families } from '../stringers'
 import type { FlowStudy } from '../flow-studies'
 import { DEFAULT_IMPORTED_LOOK } from '../flow-look'
 
@@ -36,6 +37,7 @@ export type Exercise = {
   id: string
   title: string
   pattern: string
+  family: (typeof families)[number]
   goal: string
   demo: DemoId
   italian: string
@@ -46,6 +48,7 @@ export type Exercise = {
 export const exercises = [
   {
     id: '001',
+    family: 'playful-guide',
     title: 'Replace an expired sign-in code',
     also: ['Error recovery'],
     pattern: 'Account recovery',
@@ -55,6 +58,7 @@ export const exercises = [
   },
   {
     id: '002',
+    family: 'playful-guide',
     title: 'Recover a password after a link expires',
     also: ['Error recovery'],
     pattern: 'Account recovery',
@@ -64,6 +68,7 @@ export const exercises = [
   },
   {
     id: '003',
+    family: 'tactile-tool',
     title: 'Return to a protected draft',
     also: ['Error recovery'],
     pattern: 'Session recovery',
@@ -73,6 +78,7 @@ export const exercises = [
   },
   {
     id: '004',
+    family: 'playful-guide',
     title: 'Switch sign-in methods',
     pattern: 'Authentication',
     goal: 'Switch to an email link after editing the address.',
@@ -81,6 +87,7 @@ export const exercises = [
   },
   {
     id: '005',
+    family: 'playful-guide',
     title: 'Check the team before accepting an invitation',
     also: ['Wizards'],
     pattern: 'Invitations',
@@ -90,6 +97,7 @@ export const exercises = [
   },
   {
     id: '006',
+    family: 'playful-guide',
     title: 'Resolve a duplicate registration',
     pattern: 'Account recovery',
     goal: 'Recover the existing account while keeping the profile details.',
@@ -98,6 +106,7 @@ export const exercises = [
   },
   {
     id: '007',
+    family: 'playful-guide',
     title: 'Adapt a phone form to the country',
     pattern: 'International forms',
     goal: 'Switch countries and compare required fields and dialling prefixes.',
@@ -106,6 +115,7 @@ export const exercises = [
   },
   {
     id: '008',
+    family: 'visual-grid',
     type: 'Settings & alerts',
     title: 'Crop a new profile picture',
     pattern: 'Image editing',
@@ -115,6 +125,7 @@ export const exercises = [
   },
   {
     id: '009',
+    family: 'editorial-list',
     type: 'Settings & alerts',
     title: 'Preview a public profile',
     pattern: 'Privacy',
@@ -124,6 +135,7 @@ export const exercises = [
   },
   {
     id: '010',
+    family: 'playful-guide',
     type: 'Settings & alerts',
     title: 'Review account deletion',
     pattern: 'Destructive actions',
@@ -133,6 +145,7 @@ export const exercises = [
   },
   {
     id: '011',
+    family: 'hero-metric',
     title: 'Continue after denying motion access',
     also: ['Onboarding', 'Error recovery'],
     pattern: 'Permissions',
@@ -143,6 +156,7 @@ export const exercises = [
   },
   {
     id: '012',
+    family: 'hero-metric',
     title: 'Keep a budget when leaving demo mode',
     pattern: 'Onboarding',
     goal: 'Choose a target and replace only the sample activity.',
@@ -152,6 +166,7 @@ export const exercises = [
   },
   {
     id: '013',
+    family: 'playful-guide',
     type: 'Setup & migration',
     title: 'Resume an interrupted setup',
     also: ['Onboarding'],
@@ -163,6 +178,7 @@ export const exercises = [
   },
   {
     id: '014',
+    family: 'playful-guide',
     type: 'Settings & alerts',
     title: 'Ask for notifications after a reminder',
     pattern: 'Permissions',
@@ -172,6 +188,7 @@ export const exercises = [
   },
   {
     id: '015',
+    family: 'visual-grid',
     title: 'Grant access to selected photos',
     also: ['Privacy'],
     pattern: 'Permissions',
@@ -181,6 +198,7 @@ export const exercises = [
   },
   {
     id: '016',
+    family: 'playful-guide',
     type: 'Surveys & feedback',
     title: 'Revise answers in a branching questionnaire',
     also: ['Onboarding'],
@@ -192,6 +210,7 @@ export const exercises = [
   },
   {
     id: '017',
+    family: 'timeline-tracker',
     type: 'Schedule & track',
     title: 'Schedule a first habit',
     also: ['Onboarding'],
@@ -202,6 +221,7 @@ export const exercises = [
   },
   {
     id: '018',
+    family: 'playful-guide',
     title: 'Defer a placement quiz',
     also: ['Onboarding'],
     pattern: 'Quizzes',
@@ -212,6 +232,7 @@ export const exercises = [
   },
   {
     id: '019',
+    family: 'tactile-tool',
     title: 'Review a first AI prompt',
     also: ['Onboarding'],
     pattern: 'Privacy',
@@ -222,6 +243,7 @@ export const exercises = [
   },
   {
     id: '020',
+    family: 'hero-metric',
     title: 'Calibrate a first workout',
     pattern: 'Onboarding',
     goal: 'Compare effort levels and adjust the estimated duration.',
@@ -231,6 +253,7 @@ export const exercises = [
   },
   {
     id: '021',
+    family: 'tactile-tool',
     title: 'Recover an empty search',
     also: ['Error recovery'],
     pattern: 'Search & filters',
@@ -240,6 +263,7 @@ export const exercises = [
   },
   {
     id: '022',
+    family: 'editorial-list',
     title: 'Retry a single failed section',
     pattern: 'Error recovery',
     goal: 'Change the active list before retrying the unavailable panel.',
@@ -248,6 +272,7 @@ export const exercises = [
   },
   {
     id: '023',
+    family: 'editorial-list',
     title: 'Keep a slow page stable',
     pattern: 'Loading states',
     goal: 'Load the figures while the header and actions stay in place.',
@@ -256,6 +281,7 @@ export const exercises = [
   },
   {
     id: '024',
+    family: 'tactile-tool',
     title: 'Preview filters and sorting',
     pattern: 'Search & filters',
     goal: 'Compare the match count with the current results before applying.',
@@ -264,6 +290,7 @@ export const exercises = [
   },
   {
     id: '025',
+    family: 'tactile-tool',
     title: 'Distinguish actions from search hits',
     pattern: 'Command search',
     goal: 'Compare opening an existing note with creating one.',
@@ -273,6 +300,7 @@ export const exercises = [
   },
   {
     id: '026',
+    family: 'editorial-list',
     title: 'Reuse a recent search',
     pattern: 'Search & filters',
     goal: 'Restore a query and remove it from recent history.',
@@ -281,6 +309,7 @@ export const exercises = [
   },
   {
     id: '027',
+    family: 'visual-grid',
     title: 'Reorder dashboard widgets',
     pattern: 'Reordering',
     goal: 'Rearrange items using only the keyboard and restore the original layout.',
@@ -289,6 +318,7 @@ export const exercises = [
   },
   {
     id: '028',
+    family: 'editorial-list',
     title: 'Clear a time range from history',
     pattern: 'Destructive actions',
     goal: 'Review the affected entries before clearing the selected period.',
@@ -297,6 +327,7 @@ export const exercises = [
   },
   {
     id: '029',
+    family: 'editorial-list',
     title: 'Restore a removed favorite',
     pattern: 'Undo',
     goal: 'Undo a removal and check the item’s original position.',
@@ -306,6 +337,7 @@ export const exercises = [
   },
   {
     id: '030',
+    family: 'editorial-list',
     title: 'Resolve a duplicate bookmark',
     pattern: 'Browsing & saving',
     goal: 'Move a bookmark into a folder that already contains it.',
@@ -315,6 +347,7 @@ export const exercises = [
   },
   {
     id: '031',
+    family: 'editorial-list',
     title: 'Handle an expired notification',
     pattern: 'Notifications',
     goal: 'Return from a stale link without marking other messages as read.',
@@ -323,6 +356,7 @@ export const exercises = [
   },
   {
     id: '032',
+    family: 'editorial-list',
     title: 'Set alerts by channel',
     pattern: 'Notifications',
     goal: 'Mute one email category while keeping phone notifications.',
@@ -331,6 +365,7 @@ export const exercises = [
   },
   {
     id: '033',
+    family: 'playful-guide',
     title: 'Withdraw data sharing consent',
     pattern: 'Privacy',
     goal: 'Review affected features before turning off sharing.',
@@ -339,6 +374,7 @@ export const exercises = [
   },
   {
     id: '034',
+    family: 'editorial-list',
     type: 'Browse & decide',
     title: 'Jump to a matching setting',
     pattern: 'Search & filters',
@@ -348,6 +384,7 @@ export const exercises = [
   },
   {
     id: '035',
+    family: 'tactile-tool',
     title: 'Follow system appearance',
     pattern: 'Preferences',
     goal: 'Compare automatic and manual previews as the system changes.',
@@ -356,6 +393,7 @@ export const exercises = [
   },
   {
     id: '036',
+    family: 'visual-grid',
     type: 'Setup & migration',
     title: 'Resize a dashboard widget',
     pattern: 'Preferences',
@@ -365,6 +403,7 @@ export const exercises = [
   },
   {
     id: '037',
+    family: 'editorial-list',
     title: 'Tune feed topics',
     pattern: 'Preferences',
     goal: 'Hide a topic and restore the starting mix.',
@@ -373,6 +412,7 @@ export const exercises = [
   },
   {
     id: '038',
+    family: 'timeline-tracker',
     type: 'Schedule & track',
     title: 'Pause a screen time limit',
     pattern: 'Scheduling',
@@ -383,6 +423,7 @@ export const exercises = [
   },
   {
     id: '039',
+    family: 'editorial-list',
     title: 'Reset selected preferences',
     pattern: 'Preferences',
     goal: 'Review the differences and reset only one group.',
@@ -391,6 +432,7 @@ export const exercises = [
   },
   {
     id: '040',
+    family: 'tactile-tool',
     title: 'Preview large text',
     pattern: 'Accessibility',
     goal: 'Increase type size without hiding labels or amounts.',
@@ -399,6 +441,7 @@ export const exercises = [
   },
   {
     id: '041',
+    family: 'tactile-tool',
     title: 'Rescan one page and review OCR',
     also: ['Image editing'],
     pattern: 'Document capture',
@@ -409,6 +452,7 @@ export const exercises = [
   },
   {
     id: '042',
+    family: 'editorial-list',
     type: 'Setup & migration',
     title: 'Retry a batch import',
     also: ['Error recovery'],
@@ -419,6 +463,7 @@ export const exercises = [
   },
   {
     id: '043',
+    family: 'data-console',
     type: 'Triage & review',
     title: 'Resolve conflicting edits',
     pattern: 'Revision control',
@@ -429,6 +474,7 @@ export const exercises = [
   },
   {
     id: '044',
+    family: 'playful-guide',
     title: 'Resume an interrupted export',
     also: ['Error recovery'],
     pattern: 'Export recovery',
@@ -439,6 +485,7 @@ export const exercises = [
   },
   {
     id: '045',
+    family: 'editorial-list',
     type: 'Triage & review',
     title: 'Move files with a name conflict',
     pattern: 'Undo',
@@ -449,6 +496,7 @@ export const exercises = [
   },
   {
     id: '046',
+    family: 'tactile-tool',
     title: 'Verify uncertain card digits',
     pattern: 'Document capture',
     goal: 'Correct only the ambiguous positions of a sample membership number.',
@@ -457,6 +505,7 @@ export const exercises = [
   },
   {
     id: '047',
+    family: 'atmosphere-media',
     title: 'Retake a clipped photo',
     pattern: 'Camera & recording',
     goal: 'Check all four edges and adjust the framing.',
@@ -466,6 +515,7 @@ export const exercises = [
   },
   {
     id: '048',
+    family: 'atmosphere-media',
     type: 'Browse & decide',
     title: 'Identify an object manually',
     pattern: 'Search & filters',
@@ -475,6 +525,7 @@ export const exercises = [
   },
   {
     id: '049',
+    family: 'visual-grid',
     title: 'Replace one side of a document',
     also: ['Wizards'],
     pattern: 'Document capture',
@@ -484,6 +535,7 @@ export const exercises = [
   },
   {
     id: '050',
+    family: 'data-console',
     type: 'Triage & review',
     title: 'Merge duplicate contacts',
     pattern: 'Revision control',
@@ -493,6 +545,7 @@ export const exercises = [
   },
   {
     id: '051',
+    family: 'playful-guide',
     type: 'Settings & alerts',
     title: 'Revoke a shared link',
     pattern: 'Sharing',
@@ -503,6 +556,7 @@ export const exercises = [
   },
   {
     id: '052',
+    family: 'timeline-tracker',
     type: 'Schedule & track',
     title: 'Reschedule a single occurrence',
     pattern: 'Scheduling',
@@ -513,6 +567,7 @@ export const exercises = [
   },
   {
     id: '053',
+    family: 'playful-guide',
     title: 'Require an owner before moving a card',
     pattern: 'Task management',
     goal: 'Attempt a move without an assignee, then fix the blocked card.',
@@ -522,6 +577,7 @@ export const exercises = [
   },
   {
     id: '054',
+    family: 'tactile-tool',
     type: 'Capture & create',
     title: 'Queue a message offline',
     pattern: 'Offline sync',
@@ -531,6 +587,7 @@ export const exercises = [
   },
   {
     id: '055',
+    family: 'timeline-tracker',
     type: 'Schedule & track',
     title: 'Snooze one recurring reminder',
     pattern: 'Scheduling',
@@ -541,6 +598,7 @@ export const exercises = [
   },
   {
     id: '056',
+    family: 'editorial-list',
     type: 'Capture & create',
     title: 'Turn pasted lines into tasks',
     pattern: 'Reordering',
@@ -551,6 +609,7 @@ export const exercises = [
   },
   {
     id: '057',
+    family: 'playful-guide',
     type: 'Settings & alerts',
     title: 'Transfer group ownership',
     pattern: 'Invitations',
@@ -560,6 +619,7 @@ export const exercises = [
   },
   {
     id: '058',
+    family: 'playful-guide',
     title: 'Withdraw a membership request',
     pattern: 'Invitations',
     goal: 'Request access and withdraw it while approval is pending.',
@@ -568,6 +628,7 @@ export const exercises = [
   },
   {
     id: '059',
+    family: 'editorial-list',
     title: 'Review a generated app revision',
     pattern: 'Revision control',
     goal: 'Inspect each proposed screen and restore the earlier version.',
@@ -577,6 +638,7 @@ export const exercises = [
   },
   {
     id: '060',
+    family: 'tactile-tool',
     title: 'Share diagnostics with support',
     pattern: 'Privacy',
     goal: 'Check the outgoing report before including an error trace.',
@@ -585,6 +647,7 @@ export const exercises = [
   },
   {
     id: '061',
+    family: 'timeline-tracker',
     type: 'Schedule & track',
     title: 'Recover a missed delivery',
     pattern: 'Error recovery',
@@ -595,6 +658,7 @@ export const exercises = [
   },
   {
     id: '062',
+    family: 'hero-metric',
     title: 'Adjust a cart to available stock',
     pattern: 'Checkout',
     goal: 'Accept a lower quantity and verify the updated total.',
@@ -604,6 +668,7 @@ export const exercises = [
   },
   {
     id: '063',
+    family: 'data-console',
     title: 'Change the delivery address at checkout',
     pattern: 'Checkout',
     goal: 'Compare delivery time and fees without rebuilding the basket.',
@@ -613,6 +678,7 @@ export const exercises = [
   },
   {
     id: '064',
+    family: 'playful-guide',
     title: 'Enter an address manually',
     pattern: 'International forms',
     goal: 'Keep valid parts of an address when lookup fails.',
@@ -621,6 +687,7 @@ export const exercises = [
   },
   {
     id: '065',
+    family: 'data-console',
     title: 'Confirm an updated order total',
     pattern: 'Checkout',
     goal: 'Check the price again after changing the drink.',
@@ -630,6 +697,7 @@ export const exercises = [
   },
   {
     id: '066',
+    family: 'tactile-tool',
     type: 'Browse & decide',
     title: 'Find compatible products',
     pattern: 'Product selection',
@@ -640,6 +708,7 @@ export const exercises = [
   },
   {
     id: '067',
+    family: 'atmosphere-media',
     type: 'Browse & decide',
     title: 'Replace an unavailable variant',
     pattern: 'Product selection',
@@ -650,6 +719,7 @@ export const exercises = [
   },
   {
     id: '068',
+    family: 'data-console',
     title: 'Reach a coupon threshold',
     pattern: 'Checkout',
     goal: 'Check the amount still needed and recalculate the discount.',
@@ -658,6 +728,7 @@ export const exercises = [
   },
   {
     id: '069',
+    family: 'editorial-list',
     type: 'Read & annotate',
     title: 'Reopen an original receipt',
     pattern: 'Record inspection',
@@ -668,6 +739,7 @@ export const exercises = [
   },
   {
     id: '070',
+    family: 'hero-metric',
     title: 'Redeem expiring points',
     pattern: 'Checkout',
     goal: 'Review the expiry date and remaining balance before redemption.',
@@ -676,6 +748,7 @@ export const exercises = [
   },
   {
     id: '071',
+    family: 'data-console',
     title: 'Check a payment before retrying',
     also: ['Error recovery', 'Checkout'],
     pattern: 'Payment recovery',
@@ -686,6 +759,7 @@ export const exercises = [
   },
   {
     id: '072',
+    family: 'playful-guide',
     title: 'Replace an expired card',
     also: ['Checkout'],
     pattern: 'Payment recovery',
@@ -695,6 +769,7 @@ export const exercises = [
   },
   {
     id: '073',
+    family: 'data-console',
     type: 'Triage & review',
     title: 'Split an expense to the last cent',
     pattern: 'Expense management',
@@ -705,6 +780,7 @@ export const exercises = [
   },
   {
     id: '074',
+    family: 'hero-metric',
     type: 'Triage & review',
     title: 'Rebalance a monthly budget',
     pattern: 'Expense management',
@@ -715,6 +791,7 @@ export const exercises = [
   },
   {
     id: '075',
+    family: 'hero-metric',
     type: 'Triage & review',
     title: 'Investigate a spike in a chart',
     pattern: 'Analytics & trends',
@@ -725,6 +802,7 @@ export const exercises = [
   },
   {
     id: '076',
+    family: 'hero-metric',
     type: 'Triage & review',
     title: 'Distinguish current and available funds',
     pattern: 'Expense management',
@@ -735,6 +813,7 @@ export const exercises = [
   },
   {
     id: '077',
+    family: 'hero-metric',
     type: 'Paywall & upgrade',
     title: 'Compare credit bundles',
     pattern: 'Purchases',
@@ -744,6 +823,7 @@ export const exercises = [
   },
   {
     id: '078',
+    family: 'tactile-tool',
     type: 'Paywall & upgrade',
     title: 'Keep unfinished work at the quota limit',
     pattern: 'Error recovery',
@@ -753,6 +833,7 @@ export const exercises = [
   },
   {
     id: '079',
+    family: 'timeline-tracker',
     type: 'Paywall & upgrade',
     title: 'Schedule a gift subscription',
     pattern: 'Purchases',
@@ -762,6 +843,7 @@ export const exercises = [
   },
   {
     id: '080',
+    family: 'hero-metric',
     type: 'Settings & alerts',
     title: 'Manage family plan seats',
     pattern: 'Invitations',
@@ -771,6 +853,7 @@ export const exercises = [
   },
   {
     id: '081',
+    family: 'playful-guide',
     type: 'Setup & migration',
     title: 'Restore a purchase on a new device',
     pattern: 'Subscription management',
@@ -781,6 +864,7 @@ export const exercises = [
   },
   {
     id: '082',
+    family: 'playful-guide',
     title: 'Cancel a subscription',
     pattern: 'Subscription management',
     goal: 'Check the final access date before confirming cancellation.',
@@ -790,6 +874,7 @@ export const exercises = [
   },
   {
     id: '083',
+    family: 'timeline-tracker',
     title: 'Review a free trial timeline',
     pattern: 'Free trials',
     goal: 'Compare the start, reminder and first charge.',
@@ -799,6 +884,7 @@ export const exercises = [
   },
   {
     id: '084',
+    family: 'hero-metric',
     title: 'Check storage before downgrading',
     pattern: 'Subscription management',
     goal: 'Preview what remains readable over the smaller limit.',
@@ -807,6 +893,7 @@ export const exercises = [
   },
   {
     id: '085',
+    family: 'editorial-list',
     title: 'Return to a free library',
     pattern: 'Subscription management',
     goal: 'End a trial and reopen an item still available for free.',
@@ -816,6 +903,7 @@ export const exercises = [
   },
   {
     id: '086',
+    family: 'timeline-tracker',
     title: 'Pause a renewal',
     also: ['Scheduling'],
     pattern: 'Subscription management',
@@ -825,6 +913,7 @@ export const exercises = [
   },
   {
     id: '087',
+    family: 'hero-metric',
     title: 'Compare annual plan costs',
     pattern: 'Paywalls',
     goal: 'Compare annual totals for monthly and yearly billing.',
@@ -834,6 +923,7 @@ export const exercises = [
   },
   {
     id: '088',
+    family: 'timeline-tracker',
     type: 'Settings & alerts',
     title: 'Manage a renewal from an alert',
     pattern: 'Notifications',
@@ -843,6 +933,7 @@ export const exercises = [
   },
   {
     id: '089',
+    family: 'playful-guide',
     title: 'Reactivate at a new rate',
     pattern: 'Subscription management',
     goal: 'Review the new tariff and retained data before restarting.',
@@ -851,6 +942,7 @@ export const exercises = [
   },
   {
     id: '090',
+    family: 'playful-guide',
     title: 'Continue past a feature paywall',
     pattern: 'Paywalls',
     goal: 'Find a usable free export at the point of need.',
@@ -859,6 +951,7 @@ export const exercises = [
   },
   {
     id: '091',
+    family: 'timeline-tracker',
     title: 'Reorder stops and recalculate arrival',
     pattern: 'Routes & itineraries',
     goal: 'Change the route and undo the last change.',
@@ -868,6 +961,7 @@ export const exercises = [
   },
   {
     id: '092',
+    family: 'timeline-tracker',
     title: 'Move a stay to available nights',
     also: ['Scheduling'],
     pattern: 'Bookings',
@@ -878,6 +972,7 @@ export const exercises = [
   },
   {
     id: '093',
+    family: 'timeline-tracker',
     title: 'Recover a tight connection',
     pattern: 'Routes & itineraries',
     goal: 'Add a delay and choose a feasible onward flight.',
@@ -887,6 +982,7 @@ export const exercises = [
   },
   {
     id: '094',
+    family: 'tactile-tool',
     type: 'Browse & decide',
     title: 'Keep selection between map and list',
     pattern: 'Map selection',
@@ -896,6 +992,7 @@ export const exercises = [
   },
   {
     id: '095',
+    family: 'tactile-tool',
     type: 'Browse & decide',
     title: 'Choose an entrance manually',
     pattern: 'Map selection',
@@ -905,6 +1002,7 @@ export const exercises = [
   },
   {
     id: '096',
+    family: 'tactile-tool',
     type: 'Browse & decide',
     title: 'Compare flights with baggage',
     pattern: 'Search & filters',
@@ -915,6 +1013,7 @@ export const exercises = [
   },
   {
     id: '097',
+    family: 'timeline-tracker',
     type: 'Transfer & checkout',
     title: 'Replace an expired leg',
     also: ['Wizards'],
@@ -926,6 +1025,7 @@ export const exercises = [
   },
   {
     id: '098',
+    family: 'timeline-tracker',
     title: 'Order a trip across time zones',
     pattern: 'Routes & itineraries',
     goal: 'Compare local clock times with the actual travel order.',
@@ -935,6 +1035,7 @@ export const exercises = [
   },
   {
     id: '099',
+    family: 'editorial-list',
     type: 'Browse & decide',
     title: 'Save a nearby event',
     also: ['Search & filters'],
@@ -946,6 +1047,7 @@ export const exercises = [
   },
   {
     id: '100',
+    family: 'hero-metric',
     type: 'Browse & decide',
     title: 'Read an offline forecast',
     pattern: 'Offline sync',
@@ -955,6 +1057,7 @@ export const exercises = [
   },
   {
     id: '101',
+    family: 'timeline-tracker',
     type: 'Browse & decide',
     title: 'Resume an interrupted episode download',
     also: ['Error recovery'],
@@ -966,6 +1069,7 @@ export const exercises = [
   },
   {
     id: '102',
+    family: 'editorial-list',
     type: 'Browse & decide',
     title: 'Reorder the play queue',
     pattern: 'Playback & queues',
@@ -976,6 +1080,7 @@ export const exercises = [
   },
   {
     id: '103',
+    family: 'tactile-tool',
     title: 'Record in segments',
     pattern: 'Camera & recording',
     goal: 'Pause, play back a segment and save a draft.',
@@ -984,6 +1089,7 @@ export const exercises = [
   },
   {
     id: '104',
+    family: 'atmosphere-media',
     title: 'Undo one photo adjustment',
     pattern: 'Image editing',
     goal: 'Compare the original and the edit, then undo a single adjustment.',
@@ -993,6 +1099,7 @@ export const exercises = [
   },
   {
     id: '105',
+    family: 'atmosphere-media',
     type: 'Browse & decide',
     title: 'Continue watching on another device',
     pattern: 'Playback & queues',
@@ -1003,6 +1110,7 @@ export const exercises = [
   },
   {
     id: '106',
+    family: 'tactile-tool',
     type: 'Settings & alerts',
     title: 'Balance speakers by room',
     pattern: 'Tuning & presets',
@@ -1013,6 +1121,7 @@ export const exercises = [
   },
   {
     id: '107',
+    family: 'tactile-tool',
     type: 'Read & annotate',
     title: 'Return to an audio bookmark',
     pattern: 'Playback & queues',
@@ -1023,6 +1132,7 @@ export const exercises = [
   },
   {
     id: '108',
+    family: 'visual-grid',
     title: 'Replace one collage image',
     pattern: 'Image editing',
     goal: 'Edit one tile while keeping the other crops.',
@@ -1032,6 +1142,7 @@ export const exercises = [
   },
   {
     id: '109',
+    family: 'tactile-tool',
     title: 'Trim a video clip',
     pattern: 'Image editing',
     goal: 'Adjust both ends and compare the resulting duration.',
@@ -1041,6 +1152,7 @@ export const exercises = [
   },
   {
     id: '110',
+    family: 'tactile-tool',
     title: 'Duplicate a musical bar',
     also: ['Playback & queues'],
     pattern: 'Tuning & presets',
@@ -1051,6 +1163,7 @@ export const exercises = [
   },
   {
     id: '111',
+    family: 'tactile-tool',
     title: 'Correct a timed transcript',
     pattern: 'Transcription',
     goal: 'Replay the uncertain word before correcting the transcript.',
@@ -1059,6 +1172,7 @@ export const exercises = [
   },
   {
     id: '112',
+    family: 'editorial-list',
     title: 'Inspect an answer citation',
     pattern: 'Reading & linking',
     goal: 'Open the source passage and return to the same question.',
@@ -1067,6 +1181,7 @@ export const exercises = [
   },
   {
     id: '113',
+    family: 'tactile-tool',
     type: 'Capture & create',
     title: 'Continue a voice turn in text',
     pattern: 'Transcription',
@@ -1076,6 +1191,7 @@ export const exercises = [
   },
   {
     id: '114',
+    family: 'editorial-list',
     type: 'Triage & review',
     title: 'Accept selected writing changes',
     pattern: 'Revision control',
@@ -1086,6 +1202,7 @@ export const exercises = [
   },
   {
     id: '115',
+    family: 'visual-grid',
     type: 'Capture & create',
     title: 'Regenerate a single image option',
     pattern: 'Image editing',
@@ -1095,6 +1212,7 @@ export const exercises = [
   },
   {
     id: '116',
+    family: 'editorial-list',
     title: 'Review incorrect answers by topic',
     pattern: 'Quizzes',
     goal: 'Filter mistakes by topic and retry just the missed questions.',
@@ -1104,6 +1222,7 @@ export const exercises = [
   },
   {
     id: '117',
+    family: 'editorial-list',
     title: 'Resume a calculation at the first error',
     pattern: 'Guided practice',
     goal: 'Inspect each step and correct the earliest mistake.',
@@ -1112,6 +1231,7 @@ export const exercises = [
   },
   {
     id: '118',
+    family: 'data-console',
     type: 'Triage & review',
     title: 'Resolve a duplicate workout',
     pattern: 'Revision control',
@@ -1122,6 +1242,7 @@ export const exercises = [
   },
   {
     id: '119',
+    family: 'hero-metric',
     type: 'Schedule & track',
     title: 'Adjust sleep across midnight',
     pattern: 'Analytics & trends',
@@ -1132,6 +1253,7 @@ export const exercises = [
   },
   {
     id: '120',
+    family: 'editorial-list',
     type: 'Schedule & track',
     title: 'Scale a recipe without losing progress',
     pattern: 'Checklists',

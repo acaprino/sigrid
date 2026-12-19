@@ -1,6 +1,6 @@
 // Preserve the exercise while changing preview device or theme. A deliberate restart remounts it.
 import { useState, type ComponentType } from 'react'
-import { Badge, Button, Column, Heading, ScrollArea, Separator, Split, Text } from '../../src/primitives'
+import { Badge, Button, Column, ScrollArea, Separator, Split, Text } from '../../src/primitives'
 import type { CaseId, Exercise } from './catalog'
 import * as access from './access'
 import * as setup from './setup'
@@ -151,7 +151,7 @@ export function ScenarioPreview({ exercise }: { exercise: Exercise }) {
   )
 }
 
-export default function Scenario({ exercise, headingId }: { exercise: Exercise; headingId?: string }) {
+export default function Scenario({ exercise }: { exercise: Exercise }) {
   const [run, restart] = useState(0)
   const Screen = screens[exercise.id as CaseId]
   return (
@@ -171,9 +171,9 @@ export default function Scenario({ exercise, headingId }: { exercise: Exercise; 
               Restart
             </Button>
           </Split>
-          <Heading size="section" level={2} id={headingId} tabIndex={-1}>
-            {exercise.title}
-          </Heading>
+          <Text as="p" variant="strong">
+            {exercise.goal}
+          </Text>
           <Text as="p" variant="note">
             Local simulation · Sample data
           </Text>

@@ -9,6 +9,11 @@ export const act = (label: string, run: () => void, disabled = false) => (
     {label}
   </Button>
 )
+export const destructive = (label: string, run: () => void, disabled = false) => (
+  <Button variant="destructive" disabled={disabled} onAction={run}>
+    {label}
+  </Button>
+)
 export const alt = (label: string, run: () => void, disabled = false) => (
   <Button variant="outline" disabled={disabled} onAction={run}>
     {label}

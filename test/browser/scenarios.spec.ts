@@ -4,6 +4,10 @@ import { test, expect, type Locator, type Page } from 'playwright/test'
 function exercise(page: Page, panel: Locator) {
   return {
     reload: () => page.reload(),
+    disabled: (name: string) => expect(panel.getByRole('button', { name, exact: true })).toBeDisabled(),
+    comboFocus: (name: string) => expect(panel.getByRole('combobox', { name, exact: true })).toBeFocused(),
+    preview: (label: string) => panel.getByText(label, { exact: true }),
+    dark: () => page.getByRole('button', { name: 'Dark mode', exact: true }).click(),
     absent: (name: string) => expect(panel.getByRole('button', { name, exact: true })).toHaveCount(0),
     enter: (name: string) => panel.getByRole('button', { name, exact: true }).press('Enter'),
     switch: (name: string) => panel.getByRole('switch', { name, exact: true }),
@@ -51,6 +55,8 @@ const checks: [string, (ui: Actions) => Promise<void>][] = [
   [
     '004',
     async (ui) => {
+      await ui.fill('Email address', '@')
+      await ui.disabled('Use demo password')
       await ui.fill('Email address', 'jo@example.test')
       await ui.click('Use an email link')
       await ui.click('Prepare sign-in link')
@@ -68,6 +74,9 @@ const checks: [string, (ui: Actions) => Promise<void>][] = [
   [
     '006',
     async (ui) => {
+      await ui.fill('Email', 'lea@@shop')
+      await ui.disabled('Create account')
+      await ui.fill('Email', 'andrea@example.test')
       await ui.click('Recover existing account')
       await ui.has('Account recovery started')
     },
@@ -106,7 +115,17 @@ const checks: [string, (ui: Actions) => Promise<void>][] = [
   [
     '011',
     async (ui) => {
+      await ui.click('Enable sensor')
+      await ui.has('Manual steps0')
+      await ui.has('Total450')
+      await ui.click('Restart')
       await ui.click('Enter steps manually')
+      await ui.fill('Steps today', '-850')
+      await ui.disabled('Save count')
+      await ui.absent('Enable sensor')
+      await ui.fill('Steps today', '3.5')
+      await ui.disabled('Save count')
+      await ui.fill('Steps today', '1250')
       await ui.click('Save count')
       await ui.click('Enable sensor')
       await ui.has('1700')
@@ -124,12 +143,14 @@ const checks: [string, (ui: Actions) => Promise<void>][] = [
     '013',
     async (ui) => {
       await ui.choose('Your role', 'Developer')
-      await ui.click('Continue setup')
+      await ui.enter('Continue setup')
+      await ui.comboFocus('Team size')
       await ui.choose('Team size', '11+')
       await ui.click('Pause setup')
       await ui.reload()
       await ui.has('Developer')
-      await ui.click('Resume setup')
+      await ui.enter('Resume setup')
+      await ui.comboFocus('Team size')
       await ui.click('Finish setup')
       await ui.has('Workspace ready · 11+')
       await ui.reload()
@@ -252,6 +273,9 @@ const checks: [string, (ui: Actions) => Promise<void>][] = [
     async (ui) => {
       await ui.click('Clear selected history')
       await ui.has('0 entries selected')
+      await ui.click('Undo clearing history')
+      await ui.has('2 entries selected')
+      await ui.has('10 min · Park')
     },
   ],
   [
@@ -309,7 +333,10 @@ const checks: [string, (ui: Actions) => Promise<void>][] = [
   [
     '035',
     async (ui) => {
+      await ui.dark()
+      await expect(ui.preview('Preview · Light')).toHaveAttribute('data-scheme', 'light')
       await ui.choose('Appearance', 'System')
+      await expect(ui.preview('Preview · Dark')).toHaveAttribute('data-scheme', 'dark')
       await ui.has('Active scheme · Dark')
     },
   ],
@@ -579,6 +606,9 @@ const checks: [string, (ui: Actions) => Promise<void>][] = [
     async (ui) => {
       await ui.click('Open original receipt')
       await ui.has('R-081')
+      await ui.fill('Purchase date', '2027-01-12')
+      await ui.click('Open original receipt')
+      await ui.has('R-122')
     },
   ],
   [
@@ -665,6 +695,9 @@ const checks: [string, (ui: Actions) => Promise<void>][] = [
   [
     '079',
     async (ui) => {
+      await ui.fill('Recipient', '@')
+      await ui.disabled('Review gift')
+      await ui.fill('Recipient', 'jo@example.test')
       await ui.click('Review gift')
       await ui.click('Edit gift')
       await ui.fill('Recipient', 'tom@example.test')
@@ -893,6 +926,10 @@ const checks: [string, (ui: Actions) => Promise<void>][] = [
       await ui.press('Position', 'Home')
       await ui.click('Jump to 42 s')
       await ui.has('At 42 seconds')
+      await ui.click('Play preview')
+      await ui.press('Position', 'End')
+      await ui.absent('Pause')
+      await ui.disabled('Play preview')
     },
   ],
   [

@@ -1,5 +1,6 @@
 // Local interactions for money scenarios 071–080.
 import { useState } from 'react'
+import { isEmailAddress } from '../../src/internal/email'
 import { Progress, Sparkline } from '../../src/primitives'
 import { act, alt, choose, field, area, check, range, note, status, facts, money } from './controls'
 
@@ -161,9 +162,9 @@ export function Case079() {
   const [step, set] = useState(0)
   return !step ? (
     <>
-      {field('Recipient', email, edit, 'email')}
+      {field('Recipient', email, edit, 'email', !isEmailAddress(email) ? 'Enter a valid email address.' : undefined)}
       {field('Delivery date', date, pick, 'date')}
-      {act('Review gift', () => set(1), !email.includes('@') || !date)}
+      {act('Review gift', () => set(1), !isEmailAddress(email) || !date)}
     </>
   ) : (
     <>

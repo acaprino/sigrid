@@ -157,10 +157,15 @@ export function Case069() {
   const first = date === '2027-01-08'
   return (
     <>
-      {field('Purchase date', date, (v) => {
-        pick(v)
-        set(false)
-      })}
+      {field(
+        'Purchase date',
+        date,
+        (v) => {
+          pick(v)
+          set(false)
+        },
+        'date',
+      )}
       {first || date === '2027-01-12' ? (
         <>
           {note(first ? 'Central Station' : 'Market Café')}

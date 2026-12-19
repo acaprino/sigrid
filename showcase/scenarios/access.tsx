@@ -1,7 +1,8 @@
 // Local interactions for access scenarios 001–010.
 import { useState } from 'react'
+import { isEmailAddress } from '../../src/internal/email'
 import { Column, Cluster } from '../../src/primitives'
-import { act, alt, choose, field, area, check, toggle, range, note, status, facts } from './controls'
+import { act, alt, destructive, choose, field, area, check, toggle, range, note, status, facts } from './controls'
 
 export function Case001() {
   const [step, set] = useState(0)
@@ -80,10 +81,10 @@ export function Case004() {
     status(method ? 'Sign-in link prepared for ' + email : 'Signed in as ' + email)
   ) : (
     <>
-      {field('Email address', email, edit, 'email')}
+      {field('Email address', email, edit, 'email', !isEmailAddress(email) ? 'Enter a valid email address.' : undefined)}
       {note(method ? 'No password needed.' : 'Sample password · ••••••••')}
       {alt(method ? 'Use a password' : 'Use an email link', () => set(!method))}
-      {act(method ? 'Prepare sign-in link' : 'Use demo password', () => finish(true), !email.includes('@'))}
+      {act(method ? 'Prepare sign-in link' : 'Use demo password', () => finish(true), !isEmailAddress(email))}
     </>
   )
 }
@@ -113,8 +114,14 @@ export function Case006() {
   ) : (
     <>
       {field('Name', name, edit)}
-      {field('Email', email, set, 'email', exists ? 'An account already uses this address.' : undefined)}
-      {act(exists ? 'Recover existing account' : 'Create account', () => done(true), !name.trim() || !email.includes('@'))}
+      {field(
+        'Email',
+        email,
+        set,
+        'email',
+        !isEmailAddress(email) ? 'Enter a valid email address.' : exists ? 'An account already uses this address.' : undefined,
+      )}
+      {act(exists ? 'Recover existing account' : 'Create account', () => done(true), !name.trim() || !isEmailAddress(email))}
     </>
   )
 }
@@ -210,7 +217,7 @@ export function Case010() {
     <>
       {facts({ Removed: 'Profile and drafts', Retained: 'Billing receipts' })}
       {note('This affects only the sample account.')}
-      {act('Confirm deletion', () => set(true))}
+      {destructive('Confirm deletion', () => set(true))}
     </>
   )
 }

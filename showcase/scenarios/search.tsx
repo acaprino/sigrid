@@ -1,7 +1,7 @@
 // Local interactions for search scenarios 021–030.
 import { useState, useEffect } from 'react'
 import { Text, Split, Separator, Skeleton } from '../../src/primitives'
-import { act, alt, choose, field, check, toggle, note, status, facts, reorder } from './controls'
+import { act, alt, destructive, choose, field, check, toggle, note, status, facts, reorder } from './controls'
 
 export function Case021() {
   const [query, set] = useState('Fjord')
@@ -132,13 +132,26 @@ export function Case027() {
 export function Case028() {
   const [period, set] = useState('Last hour')
   const [entries, save] = useState(['10 min · Park', '35 min · Bus', '8 hours · Train', '3 days · Lake'])
+  const [previous, remember] = useState<string[]>()
   const matches = entries.filter((n) => period === 'All time' || n.includes('min') || (period === 'Today' && n.includes('hours')))
   return (
     <>
       {choose('Period', ['Last hour', 'Today', 'All time'], period, set)}
       {note(entries.join(' / ') || 'History is empty')}
       {status(matches.length + ' entries selected')}
-      {act('Clear selected history', () => save(entries.filter((n) => !matches.includes(n))), !matches.length)}
+      {destructive(
+        'Clear selected history',
+        () => {
+          remember(entries)
+          save(entries.filter((n) => !matches.includes(n)))
+        },
+        !matches.length,
+      )}
+      {previous &&
+        alt('Undo clearing history', () => {
+          save(previous)
+          remember(undefined)
+        })}
     </>
   )
 }

@@ -57,7 +57,7 @@ type StageProps = {
   flow: FlowStudy
   index: number
   plates?: Specimen[] | undefined
-  stepCommitted: boolean
+  flowCommitted: boolean
   look: FlowLook
   device: 'phone' | 'desktop'
   headingId?: string | undefined
@@ -77,7 +77,7 @@ function StageInner({
   flow,
   index,
   plates,
-  stepCommitted,
+  flowCommitted,
   look,
   device,
   headingId,
@@ -94,18 +94,22 @@ function StageInner({
 }: StageProps) {
   const bridge = useInteractionBridge()
   const [notices, setNotices] = React.useState<ToastItem[]>([])
-  const [doneCount, setDoneCount] = React.useState(0)
   const nextToastId = React.useRef(0)
 
   const dismiss = React.useCallback((toastId: string) => {
     setNotices(list => list.filter(n => n.id !== toastId))
   }, [])
 
-  useInteractionUndo({
+  const { clear: clearUndo } = useInteractionUndo({
     onOffer: (entry) => setNotices(list => pushToast(list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } })),
     onConsumed: (entry) => dismiss(entry.id),
     onFailed: ({ id, label, undo }) => setNotices(list => pushToast(list, { id, kind: 'error', text: `Could not undo “${label}”.`, undo: { label: 'Retry', onClick: undo } })),
   })
+
+  // A revised response supersedes the confirmation and its Undo notice.
+  React.useLayoutEffect(() => {
+    if (flow.templates && !flowCommitted) clearUndo()
+  }, [flow.templates, flowCommitted, clearUndo])
 
   const notify = React.useCallback((text: string) => {
     nextToastId.current += 1
@@ -141,6 +145,7 @@ function StageInner({
 
   const plate = screen.layout === 'note' ? undefined : plates?.[index] ?? screen.specimen
   const isFinal = index === flow.screens.length - 1
+  const stepCommitted = isFinal && flowCommitted
   const isPermission = plate?.kind === 'permission'
   const permissionDecided = isPermission && plate.input.allowed !== undefined
   const law = stepLawFor(screen)
@@ -157,7 +162,7 @@ function StageInner({
     : basePrimaryLabel
 
   const isCaptureDisabled = screen.layout === 'capture' && !task.trim()
-  const isPrimaryDisabled = isCaptureDisabled || (isFinal && stepCommitted)
+  const isPrimaryDisabled = isCaptureDisabled || stepCommitted
   const progressPct = Math.round(((index + 1) / Math.max(1, flow.screens.length)) * 100)
 
   const handlePrimaryAction = () => {
@@ -170,7 +175,6 @@ function StageInner({
     }
     if (stepCommitted) return
     onInput({ committed: true })
-    setDoneCount(c => c + 1)
   }
 
   const primaryButton = (
@@ -182,17 +186,14 @@ function StageInner({
         isFinal
           ? {
               label: `${basePrimaryLabel} — done`,
-              run: () => {
-                onInput({ committed: false })
-                setDoneCount(c => Math.max(0, c - 1))
-              },
+              run: () => onInput({ committed: false }),
             }
           : undefined
       }
       onAction={handlePrimaryAction}
     >
-      {stepCommitted && isFinal ? 'Completed' : primaryLabel}
-      <Icon name={stepCommitted && isFinal ? 'check' : 'moveRight'} />
+      {stepCommitted ? 'Completed' : primaryLabel}
+      <Icon name={stepCommitted ? 'check' : 'moveRight'} />
     </Button>
   )
 
@@ -255,7 +256,7 @@ function StageInner({
                       <Icon name={categoryIcon} className="size-4 text-accent" />
                     )
                   }
-                  end={doneCount > 0 ? <Count cue="flow-done" value={doneCount} /> : <Badge variant="secondary">{THEME_LABELS[look.theme]}</Badge>}
+                  end={flowCommitted ? <Count cue="flow-done" value={1} /> : <Badge variant="secondary">{THEME_LABELS[look.theme]}</Badge>}
                 >
                   <Progress value={progressPct} countdown valueText={`Step ${index + 1} of ${flow.screens.length}`} aria-label="Flow progress" size="sm" />
                 </PageHead>
@@ -295,7 +296,7 @@ function StageInner({
                   <ToolbarBrand name={flow.reference} mark={<Icon name={categoryIcon} />} page={screen.title} />
                   <ToolbarSpacer />
                   <Badge variant="secondary">{THEME_LABELS[look.theme]}</Badge>
-                  {doneCount > 0 ? <Count cue="flow-done" value={doneCount} /> : null}
+                  {flowCommitted ? <Count cue="flow-done" value={1} /> : null}
                 </Toolbar>
               </TitleBar>
             }
@@ -413,7 +414,7 @@ export function FlowStage(props: StageProps) {
               <PortalContainerProvider container={layer}>
                 {props.flow.exercise ? (
                   <React.Suspense fallback={<Text role="status">Loading scenario…</Text>}>
-                    <Scenario exercise={props.flow.exercise} headingId={props.headingId} />
+                    <Scenario exercise={props.flow.exercise} />
                   </React.Suspense>
                 ) : <StageInner {...props} />}
               </PortalContainerProvider>
