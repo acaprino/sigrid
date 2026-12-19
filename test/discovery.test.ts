@@ -5,7 +5,9 @@ import { spawnSync } from 'node:child_process'
 import { expect, test } from 'vitest'
 import { DEMOS, destination } from '../showcase/catalog'
 import { discovery, studyInfo } from '../showcase/discovery'
-import { patterns, topics } from '../showcase/search-terms'
+import { interactions, patterns, topics } from '../showcase/search-terms'
+import { resolvePlates } from '../showcase/flow-responses'
+import { productStudies } from '../showcase/product-studies'
 import { studies } from '../showcase/flow-studies'
 import { root } from './helpers'
 
@@ -27,6 +29,27 @@ test('study and demo links cover the catalogue, never invent a reference for an 
   expect(studyInfo({ ...studies[0]!, id: 'flow-local-example', origin: 'Imported sequence' }).related).toEqual([])
 })
 
+test('patterns identify actual studies and leave unrelated flows out', () => {
+  const { flows } = discovery()
+  expect(flows.filter(f => !f.labels.length).map(f => f.flow.id)).toEqual([])
+  for (const tag of interactions) {
+    expect(flows.filter(f => f.labels.includes(tag.label)).map(f => f.flow.id).sort()).toEqual([...tag.studies].sort())
+  }
+  const surveys = flows.filter(f => f.labels.includes('Surveys')).map(f => f.flow.reference)
+  expect(surveys).toContain('Google Forms')
+  expect(surveys).not.toContain('Duolingo')
+  expect(surveys).not.toContain('StepsApp')
+})
+
+test('each product example carries a changed answer to the review', () => {
+  for (const { id, templates } of productStudies) {
+    const defaults = resolvePlates(templates)
+    const edited = resolvePlates(templates, { 0: { picked: 1 } })
+    expect(edited.at(-1)?.rows, id).not.toEqual(defaults.at(-1)?.rows)
+    expect(edited.at(-1)?.kind).toBe('pass')
+  }
+})
+
 test('the installed CLI returns ranked results with usable sources, routes and imports', () => {
   const run = (...args: string[]) => spawnSync(process.execPath, [root + 'bin/sigrid-catalog.mjs', '--search', ...args], { encoding: 'utf8' })
   const results = JSON.parse(run('Airbnb', 'prenotazione', '--json').stdout)
@@ -36,6 +59,10 @@ test('the installed CLI returns ranked results with usable sources, routes and i
   })
   expect(results).toContainEqual(expect.objectContaining({ id: 'date', importSnippet: expect.stringContaining('DateRangeField') }))
   expect(run('attivita', 'Todoist').stdout).toContain('flow-study-todoist')
+  for (const [query, id] of [
+    ['surveys', 'flow-google-forms'], ['on boardings', 'flow-slack'], ['questionari NPS', 'flow-surveymonkey'],
+    ['sondaggi', 'flow-telegram'], ['wizards', 'flow-firefox'], ['procedure guidate', 'flow-wordpress'],
+  ] as const) expect(run(query).stdout).toContain('#' + id)
   expect(run('bottom-sheet').stdout.split('\n')[0]).toContain('?view=primitives#sheet')
   expect(run('luminance distribution').stdout).toContain('Darkroom')
   expect(run('zzznosuchstudy', '--json')).toMatchObject({ status: 1, stdout: '[]\n' })

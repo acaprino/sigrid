@@ -187,10 +187,27 @@ export const patterns: Record<DemoId, string> = {
 // Keys are stable study routes. The demos are related building blocks, not claims about the source app's code.
 type Topic = readonly [task: string, ...related: [DemoId, ...DemoId[]]]
 export const topics: Readonly<Record<string, Topic>> = {
+  'flow-slack-poll': ['poll voting emoji reactions public vote votazione reazioni voto pubblico', 'emoji-picker', 'checkbox'],
+  'flow-typeform': ['outcome quiz conditional survey branching personalized recommendations ramificazione questionario consigli personalizzati', 'wizard', 'radio'],
+  'flow-google-quiz': ['quiz grading answer key feedback punteggio risposte spiegazione test', 'radio', 'description-rows'],
+  'flow-google-maps': ['edit rating update public review modifica recensione pubblica stelle', 'rating', 'input'],
+  'flow-github-recovery': ['2FA two factor authentication recovery backup accesso a due fattori recupero account', 'checkbox', 'wizard'],
+  'flow-google-forms': ['survey branching logic conditional questions skip logic sezioni condizionali ramificazione domande a risposta singola', 'wizard', 'radio', 'input'],
+  'flow-telegram': ['poll polls multiple answers anonymous visible votes votazione anonima voto risposte multiple', 'checkbox', 'input'],
+  'flow-contentsquare': ['in app feedback widget customer satisfaction comment commento soddisfazione cliente', 'radio', 'input'],
+  'flow-surveymonkey': ['NPS net promoter score recommendation scale scala punteggio raccomandazione', 'slider', 'input'],
+  'flow-slack': ['workspace signup sign up invite registration registrazione invito colleghi gruppo', 'auth-form', 'wizard'],
+  'flow-stripe-connect': ['merchant seller activation progressive requirements verifica venditore attivazione progressiva', 'steps', 'checkbox'],
+  'flow-apple-setup': ['iphone quick start device setup manual configurazione manuale avvio rapido telefono', 'wizard', 'radio'],
+  'flow-github-start': ['guided tour tutorial first pull request primo progetto esercitazione guidata', 'steps', 'input'],
+  'flow-firefox': ['import wizard bookmarks migration browser preferiti importa dati profilo', 'wizard', 'checkbox', 'radio'],
+  'flow-github-import': ['repository import visibility owner importa progetto visibilità accesso pubblico privato', 'wizard', 'radio', 'change-summary'],
+  'flow-wordpress': ['import migration author mapping credits importazione migrazione autori articoli', 'wizard', 'radio'],
+  'flow-move-ios': ['android iphone device pairing data migration transfer trasferimento dati tra telefoni abbinamento', 'wizard', 'checkbox'],
   'flow-copilot': ['demo onboarding budget planner primo accesso bilancio spese', 'wizard', 'category-bar', 'overview-strip'],
   'flow-stepsapp': ['motion permission step counter fitness consenso permessi contapassi', 'permission-request', 'progress'],
   'flow-pdfexpert': ['PDF editing paywall subscription free trial firma abbonamento prova gratuita', 'attachment-viewer', 'attachment-marks', 'wizard'],
-  'flow-lovable': ['AI onboarding workspace privacy consenso squadra configurazione iniziale', 'wizard', 'permission-request', 'prompt-template'],
+  'flow-lovable': ['AI onboarding workspace privacy ruolo team size dimensione squadra configurazione iniziale', 'wizard', 'radio', 'permission-request', 'prompt-template'],
   'flow-task': ['quick add todo list aggiungi attività elenco cose da fare annulla', 'item-rows', 'input', 'toasts'],
   'flow-listen': ['podcast queue resume playback coda ascolto riprendi episodio', 'audio-player', 'slider', 'item-rows'],
   'flow-reading': ['subscription pricing plans paywall upgrade abbonamento piani lettura', 'radio', 'description-rows', 'article'],
@@ -271,3 +288,139 @@ export const topics: Readonly<Record<string, Topic>> = {
   'flow-study-economist': ['data journalism article sources fonti dati articolo', 'article', 'bar-list'],
   'flow-study-substack': ['newsletter article thread comment discussione commenti iscrizione', 'article', 'input'],
 }
+
+// A study can show several patterns within one UX flow. Tag the actual task separately from its
+// building blocks so a shared radio button does not turn every quiz or checkout into a survey.
+type Interaction = { label: string; terms: string; studies: string[]; demos: DemoId[] }
+export const interactions: Interaction[] = [
+  {
+    label: 'Onboarding', terms: 'onboardings on boarding on boardings first run welcome first use primo accesso benvenuto configurazione iniziale',
+    studies: ['flow-copilot', 'flow-stepsapp', 'flow-lovable', 'flow-study-opal', 'flow-slack', 'flow-apple-setup', 'flow-stripe-connect', 'flow-github-start'],
+    demos: ['wizard', 'steps', 'swipe-pager', 'permission-request'],
+  },
+  {
+    label: 'Surveys', terms: 'survey questionnaire questionnaires profiling personalization sondaggio sondaggi questionario questionari profilazione personalizzazione',
+    studies: ['flow-lovable', 'flow-google-forms', 'flow-telegram', 'flow-contentsquare', 'flow-surveymonkey', 'flow-typeform', 'flow-slack-poll'], demos: ['wizard', 'radio', 'inquiry', 'checkbox', 'slider'],
+  },
+  {
+    label: 'Wizards', terms: 'wizard multi-step forms multi step form multistep guided setup procedura guidata procedure guidate modulo a più passaggi moduli a più passi',
+    studies: ['flow-copilot', 'flow-lovable', 'flow-pdfexpert', 'flow-study-patagonia', 'flow-google-forms', 'flow-slack', 'flow-apple-setup', 'flow-firefox', 'flow-wordpress', 'flow-github-import', 'flow-move-ios', 'flow-github-recovery', 'flow-typeform'],
+    demos: ['wizard', 'steps'],
+  },
+  {
+    label: 'Quizzes', terms: 'quiz knowledge check esercizio verifica apprendimento',
+    studies: ['flow-study-duolingo', 'flow-google-quiz', 'flow-typeform'], demos: ['radio', 'steps'],
+  },
+  {
+    label: 'Permissions', terms: 'permission prompts consent privacy permesso permessi consenso autorizzazioni',
+    studies: ['flow-stepsapp', 'flow-lovable'], demos: ['permission-request'],
+  },
+  {
+    label: 'Paywalls', terms: 'paywall upgrade subscription subscriptions pricing abbonamento abbonamenti piani tariffari',
+    studies: ['flow-pdfexpert', 'flow-reading'], demos: ['radio', 'description-rows'],
+  },
+  {
+    label: 'Free trials', terms: 'trial offer prova gratuita periodo di prova',
+    studies: ['flow-pdfexpert'], demos: ['wizard', 'steps'],
+  },
+  {
+    label: 'Checkout', terms: 'checkouts order review riepilogo ordine ordini acquisto',
+    studies: ['flow-study-doordash', 'flow-study-starbucks'], demos: ['description-rows', 'item-rows'],
+  },
+  {
+    label: 'Bookings', terms: 'booking reservation reservations prenotazione prenotazioni',
+    studies: ['flow-study-airbnb', 'flow-study-uber', 'flow-study-a24'], demos: ['date', 'schedule'],
+  },
+  {
+    label: 'Money transfers', terms: 'send money transfer bonifico bonifici trasferimento trasferimenti denaro',
+    studies: ['flow-study-monzo', 'flow-study-wise'], demos: ['description-rows', 'steps'],
+  },
+  {
+    label: 'Checklists', terms: 'checklist task list lista di controllo elenco verifiche',
+    studies: ['flow-study-github', 'flow-study-todoist', 'flow-study-twitch', 'flow-pdfexpert', 'flow-stripe-connect', 'flow-apple-setup'], demos: ['checkbox', 'item-rows'],
+  },
+  {
+    label: 'Ratings & reviews', terms: 'rating feedback review stars recensione recensioni valutazione valutazioni stelle',
+    studies: ['flow-study-letterboxd', 'flow-google-maps'], demos: ['rating', 'input'],
+  },
+  {
+    label: 'Routes & itineraries', terms: 'route itinerary navigation directions map trip percorso itinerario indicazioni tragitto viaggio',
+    studies: ['flow-study-flighty', 'flow-study-jr-east', 'flow-study-lufthansa', 'flow-study-guggenheim', 'flow-study-tate', 'flow-study-uber'], demos: ['steps', 'item-rows'],
+  },
+  {
+    label: 'Image editing', terms: 'photo comparison exposure filters ritocco confronto foto esposizione filtri',
+    studies: ['flow-study-darkroom', 'flow-study-vsco', 'flow-study-polaroid'], demos: ['image-compare', 'media-stage', 'slider'],
+  },
+  {
+    label: 'Analytics & trends', terms: 'analytics metrics trend chart dashboard grafici andamento metriche statistiche',
+    studies: ['flow-study-financial-times', 'flow-study-strava', 'flow-study-oura', 'flow-study-asics', 'flow-study-cloudflare', 'flow-study-revolut'], demos: ['statistical-charts', 'bar-list', 'overview-strip'],
+  },
+  {
+    label: 'Tuning & presets', terms: 'presets settings custom controls parameters regolazioni personalizzazione parametri impostazioni',
+    studies: ['flow-study-moog', 'flow-study-procreate', 'flow-study-canon', 'flow-study-ableton', 'flow-study-endel', 'flow-study-sonos'], demos: ['rotary-dial', 'ruler-slider', 'slider'],
+  },
+  {
+    label: 'Product selection', terms: 'product finder compare variants store pickup varianti scelta prodotto confronto ritiro negozio',
+    studies: ['flow-study-ikea', 'flow-study-hoka', 'flow-study-muji', 'flow-study-uniqlo', 'flow-study-aesop'], demos: ['media-grid', 'toggle-group', 'description-rows'],
+  },
+  {
+    label: 'Guided sessions', terms: 'session timer practice goal obiettivi pratica sessione guidata durata allenamento',
+    studies: ['flow-study-headspace', 'flow-study-calm', 'flow-study-gentler-streak', 'flow-study-rapha'], demos: ['wheel-picker', 'steps'],
+  },
+  {
+    label: 'Quick capture', terms: 'capture quick entry journal add task inserimento rapido diario appunti aggiunta attività',
+    studies: ['flow-task', 'flow-study-day-one', 'flow-study-bear'], demos: ['input', 'save-status', 'date'],
+  },
+  {
+    label: 'Browsing & saving', terms: 'browse collection bookmark library favorite save for later esplora catalogo raccolta salva preferiti segnalibri',
+    studies: ['flow-study-criterion', 'flow-study-bilibili', 'flow-study-moma', 'flow-study-penguin-classics', 'flow-study-readwise'], demos: ['media-grid', 'media-shelf', 'article'],
+  },
+  {
+    label: 'Scheduling', terms: 'schedule calendar availability time slots agenda orari calendario disponibilità appuntamenti pianificazione',
+    studies: ['flow-study-fantastical', 'flow-study-amie', 'flow-study-todoist', 'flow-study-opal'], demos: ['date', 'schedule'],
+  },
+  {
+    label: 'Publishing & handoff', terms: 'publish export share preview handoff pubblicazione esportazione condivisione consegna anteprima',
+    studies: ['flow-study-notion', 'flow-study-ia-writer', 'flow-study-figma', 'flow-study-screen-studio'], demos: ['change-summary', 'code-box', 'rich-text-editor'],
+  },
+  {
+    label: 'Reading & linking', terms: 'read article related links sources annotation lettura articoli collegamenti fonti annotazioni',
+    studies: ['flow-study-obsidian', 'flow-study-economist', 'flow-study-substack', 'flow-study-penguin-classics'], demos: ['article', 'graph', 'rich-text'],
+  },
+  {
+    label: 'Camera & recording', terms: 'camera capture recording viewfinder fotocamera registrazione inquadratura scatto',
+    studies: ['flow-study-halide', 'flow-study-canon', 'flow-study-screen-studio'], demos: ['media-stage', 'ruler-slider'],
+  },
+  {
+    label: 'Playback & queues', terms: 'player playlist queue listen resume audio playback riproduzione ascolto coda riprendi lettore',
+    studies: ['flow-study-spotify', 'flow-study-overcast', 'flow-study-sonos', 'flow-listen'], demos: ['audio-player', 'reorder', 'media-card'],
+  },
+  {
+    label: 'Offline downloads', terms: 'download offline quality library scarica contenuti senza rete qualità',
+    studies: ['flow-study-netflix'], demos: ['progress', 'media-shelf'],
+  },
+  {
+    label: 'Progress tracking', terms: 'tracker progress status timeline monitoring stato avanzamento monitoraggio fasi cronologia',
+    studies: ['flow-study-brompton', 'flow-study-shop', 'flow-study-vercel', 'flow-study-patagonia'], demos: ['tracker', 'steps', 'progress'],
+  },
+  {
+    label: 'Expense management', terms: 'expense split bill reimbursement receipts matching spese rimborsi ricevute riconciliazione divisione conto',
+    studies: ['flow-study-cash-app', 'flow-study-ramp', 'flow-study-brex', 'flow-study-mercury'], demos: ['extraction-review', 'decision-inbox', 'description-rows'],
+  },
+  {
+    label: 'Triage & approvals', terms: 'approval queue inbox decision priority approvazione coda decisioni priorità smistamento',
+    studies: ['flow-study-linear', 'flow-study-sentry', 'flow-study-brex', 'flow-study-github'], demos: ['decision-inbox', 'kanban', 'item-rows'],
+  },
+  {
+    label: 'Record inspection', terms: 'detail view event log record inspector logs dettaglio dati eventi registro ispezione',
+    studies: ['flow-study-stripe', 'flow-study-supabase', 'flow-study-sentry', 'flow-study-vercel'], demos: ['code-box', 'data-table', 'description-rows'],
+  },
+  {
+    label: 'Command search', terms: 'command palette keyboard shortcut launcher ricerca comandi scorciatoie tastiera',
+    studies: ['flow-study-raycast'], demos: ['command-palette', 'kbd'],
+  },
+  {
+    label: 'Puzzles', terms: 'puzzle game clue answer gioco enigma indizio soluzione',
+    studies: ['flow-study-nyt-games'], demos: ['input'],
+  },
+]

@@ -1,5 +1,6 @@
 // Source-linked UX flow studies for the showcase: 76 reviewed Stringers brand studies, 4 flagship Stringers
-// teardown flows (Copilot, StepsApp, PDF Expert, Lovable), and 3 guided flows — spanning mobile and desktop.
+// teardown flows (Copilot, StepsApp, PDF Expert, Lovable), 3 guided flows and original product studies.
+import { productStudies } from './product-studies'
 import { answer, byChoice, resolvePlates, type Specimen, type SpecimenTemplate } from './flow-responses'
 import { specimenStudies } from './flow-specimens-data'
 import { studyPhotos, type FlowArchetype, type FlowBenchmark, type FlowLook, type FlowPlatform } from './flow-look'
@@ -17,7 +18,7 @@ export type StudyScreen = {
 }
 
 export type FlowStudy = {
-  origin: 'Sigrid example' | 'Guided study' | 'Stringers teardown' | 'Imported sequence'
+  origin: 'Sigrid example' | 'Guided study' | 'Stringers teardown' | 'Imported sequence' | 'Product documentation'
   templates?: SpecimenTemplate[]
   category?: string
   platform: FlowPlatform
@@ -119,15 +120,17 @@ const rawFlagshipTeardowns: readonly Omit<FlowStudy, 'screens'>[] = [
   },
 ]
 
-const flagshipTeardowns: FlowStudy[] = rawFlagshipTeardowns.map(study => ({
-  ...study,
-  screens: resolvePlates(study.templates ?? []).map(specimen => ({
-    title: specimen.title,
-    layout: 'specimen',
-    detail: specimen.subtitle ?? '',
-    specimen,
-  })),
-}))
+function interactive(study: Omit<FlowStudy, 'screens'>): FlowStudy {
+  return {
+    ...study,
+    screens: resolvePlates(study.templates ?? []).map(specimen => ({
+      title: specimen.title,
+      layout: 'specimen',
+      detail: specimen.subtitle ?? '',
+      specimen,
+    })),
+  }
+}
 
 const guidedStudies: FlowStudy[] = [
   {
@@ -184,7 +187,7 @@ const guidedStudies: FlowStudy[] = [
   },
 ]
 
-const brandStudies: FlowStudy[] = specimenStudies.map(study => ({
+const brandStudies = specimenStudies.map(study => interactive({
   origin: 'Sigrid example',
   id: 'flow-study-' + study.slug,
   title: study.title,
@@ -196,12 +199,11 @@ const brandStudies: FlowStudy[] = specimenStudies.map(study => ({
   source: designSpecs + '/' + study.slug + '/DESIGN.md',
   note: study.note,
   templates: study.plates,
-  screens: resolvePlates(study.plates).map(specimen => ({
-    title: specimen.title,
-    layout: 'specimen',
-    detail: specimen.subtitle ?? '',
-    specimen,
-  })),
 }))
 
-export const studies: FlowStudy[] = [...flagshipTeardowns, ...brandStudies, ...guidedStudies]
+export const studies: FlowStudy[] = [
+  ...rawFlagshipTeardowns.map(interactive),
+  ...brandStudies,
+  ...guidedStudies,
+  ...productStudies.map(study => interactive({ ...study, origin: 'Product documentation' })),
+]

@@ -11,9 +11,9 @@ export const apps = STARTERS.filter((starter) => starter.kind === 'app').map((st
 // Keep the installed search independent of React, the showcase bundle and any browser storage.
 const { demos, flows } = discovery()
 export const searchEntries = [
-  ...flows.map(({ flow, related, keywords }) => ({
+  ...flows.map(({ flow, related, keywords, labels }) => ({
     kind: 'flow', view: 'ux-flows', id: flow.id, title: flow.title, app: flow.reference, source: flow.source,
-    flowType: flow.flowType, demos: related.map(d => d.id), screens: flow.screens.map(s => s.title), keywords,
+    flowType: flow.flowType, patterns: labels, demos: related.map(d => d.id), screens: flow.screens.map(s => s.title), keywords,
   })),
   ...demos.map(({ demo: d, flows, keywords }) => ({
     kind: 'demo', view: d.view, id: d.id, title: d.title, importSnippet: d.importSnippet,

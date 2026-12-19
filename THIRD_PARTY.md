@@ -42,6 +42,12 @@ prior written consent except through the official API or [MCP](https://screensde
 their limits for interactive research and internal analysis. Using agent access or its results to populate
 a public catalogue requires a separate written licence.
 
+## Product documentation for the showcase
+
+The [product guides](docs/component-provenance.md#product-documentation) describe interactions used
+as examples in the UX flow gallery. The studies are original simulations. They include no third-party
+code, recordings, screenshots or account connections. Product names identify their respective references.
+
 ## Kokonut UI design reference
 
 The [Kokonut UI repository at c167324](https://github.com/kokonut-labs/kokonutui/tree/c167324402ed74ef644d2bd66530a9c38ea744e6/components/kokonutui)

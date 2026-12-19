@@ -121,7 +121,7 @@ function Walkthrough({
     try { sessionStorage.setItem(resumeKey, JSON.stringify(saved)) } catch { /* Choices still work in memory. */ }
   }, [flow, inputs, resumeKey])
 
-  // Live Sigrid workbench state (starts from the study's Stringers-grounded look; user can remix live)
+  // Start with the study's look and let people remix it live.
   const narrow = useMedia(NARROW)
   const defaultDevice = !narrow && flow.platform === 'desktop' ? 'desktop' : 'phone'
   const [previewDevice, setDevice] = React.useState<'phone' | 'desktop'>()
@@ -273,12 +273,13 @@ function Walkthrough({
     </Column>
   )
 
-  const { related } = studyInfo(flow)
+  const { related, labels } = studyInfo(flow)
   const insightsSection = (
     <Column gap="sm">
       <Cluster gap="xs" align="center" wrap>
         <Badge tone="spot">{law.law}</Badge>
         <Badge variant="secondary">{flow.flowType}</Badge>
+        {labels.map(label => <Badge key={label} variant="secondary">{label}</Badge>)}
       </Cluster>
       <Text as="p" variant="soft">{law.detail}</Text>
       <Text as="p" variant="note">{flow.note}</Text>
@@ -304,7 +305,7 @@ function Walkthrough({
       <Cluster gap="sm" wrap>
         <Button variant="ghost" size="xs" edge="start" asChild>
           <a href={flow.source} target="_blank" rel="noopener noreferrer">
-            Stringers reference
+            {flow.origin === 'Product documentation' ? 'Product documentation' : 'Stringers reference'}
             <Icon name="external" />
           </a>
         </Button>
@@ -562,7 +563,14 @@ function Walkthrough({
           setTask={setTask}
           position={position}
           setPosition={setPosition}
-          onInput={input => setInputs(current => ({ ...current, [index]: { ...current[index], ...input } }))}
+          onInput={input => setInputs(current => {
+            const updated = { ...current, [index]: { ...current[index], ...input } }
+            // A different branch can put a different answer in the same position.
+            if (input.picked !== undefined && input.picked !== plates?.[index]?.input.picked && flow.templates?.[index + 1]?.branch) {
+              delete updated[index + 1]
+            }
+            return updated
+          })}
           onSelectStep={stepIdx => go('ux-flows', stepId(stepIdx))}
           onAdvance={() => go('ux-flows', next)}
           onBack={() => prev && go('ux-flows', prev)}

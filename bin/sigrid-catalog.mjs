@@ -93,6 +93,7 @@ if (searching) {
   const lines = hits.map(item => [
     `[${item.kind}] ${item.app ? item.app + ' · ' : ''}${item.title}  ${item.href}`,
     item.flowType && `  ${item.flowType} · Related demos: ${item.demos.join(', ')}`,
+    item.patterns?.length && `  Patterns: ${item.patterns.join(', ')}`,
     item.source && `  Reference: ${item.source}`,
     item.apps?.length && `  Related studies: ${item.apps.join(', ')}`,
     item.importSnippet && '  ' + item.importSnippet,

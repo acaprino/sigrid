@@ -520,6 +520,14 @@ function SpecimenBody({
       )
 
     case 'choice':
+      // Discrete rating scales use the same picked row as choice cards and the decision trail.
+      if (spec.slider) return (
+        <StepSliderControl
+          slider={spec.slider}
+          value={picked + spec.slider.min}
+          onChange={value => onInput({ picked: value - spec.slider!.min })}
+        />
+      )
       return (
         <Column gap="sm">
           <Text id={choiceGroupId} variant="caption">Select one option</Text>

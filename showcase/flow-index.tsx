@@ -8,6 +8,7 @@ import { THEME_LABELS, type FlowPlatform } from './flow-look'
 import { faces, families, materials, optionsOf, defaultTags } from './stringers'
 import type { FlowStudy, StudyScreen } from './flow-studies'
 import { screenText, studyInfo } from './discovery'
+import { interactions } from './search-terms'
 import { searchMatcher, searchText } from '../bin/discovery.mjs'
 
 const familyByKind: Record<string, string> = {
@@ -66,6 +67,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
   const [material, setMaterial] = React.useState('all')
   const [category, setCategory] = React.useState('')
   const [flowType, setFlowType] = React.useState('')
+  const [pattern, setPattern] = React.useState('all')
   const [page, setPage] = React.useState(0)
   const resultsGrid = React.useRef<HTMLDivElement>(null)
 
@@ -78,10 +80,11 @@ export function FlowIndex({ catalog, preview, hidden }: {
     const desktopFlows = catalog.filter(flow => flow.platform === 'desktop').length
     const entries = catalog.map((flow, order) => {
       const cat = categoryOf(flow)
-      const base = searchText([flow.title, flow.reference, cat, THEME_LABELS[flow.look.theme], studyInfo(flow).keywords].join(' '))
+      const { keywords, labels } = studyInfo(flow)
+      const base = searchText([flow.title, flow.reference, cat, THEME_LABELS[flow.look.theme], keywords].join(' '))
       const tags = flow.screens.map(s => tagsFor(flow, s))
       const screenKeywords = flow.screens.map(screenText)
-      return { flow, order, category: cat, base, tags, screenKeywords, allText: `${base} ${screenKeywords.join(' ')}` }
+      return { flow, order, category: cat, base, tags, labels, screenKeywords, allText: `${base} ${screenKeywords.join(' ')}` }
     })
     return { categories, flowTypes, totalScreens, mobileFlows, desktopFlows, entries }
   }, [catalog])
@@ -95,6 +98,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
       if (themeFilter && flow.look.theme !== themeFilter) continue
       if (category && category !== cat) continue
       if (flowType && flowType !== flow.flowType) continue
+      if (pattern !== 'all' && !entry.labels.includes(pattern)) continue
       const visual = (i: number) => {
         const tag = entry.tags[i]!
         return (family === 'all' || tag.families.includes(family)) && (material === 'all' || material === tag.material) && (face === 'all' || face === tag.face)
@@ -115,7 +119,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
     // Spread opening passes across studies so the gallery showcases varied themes, platforms, and screen archetypes.
     list.sort((a, b) => a.round - b.round)
     return list
-  }, [indexed, platform, themeFilter, category, flowType, mode, query, family, material, face])
+  }, [indexed, platform, themeFilter, category, flowType, pattern, mode, query, family, material, face])
 
   if (hidden) return null
 
@@ -133,6 +137,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
     setThemeFilter('')
     setCategory('')
     setFlowType('')
+    setPattern('all')
     setPage(0)
   }
 
@@ -169,7 +174,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
   return (
     <Page
       title="UX flow gallery"
-      lead={`${totalScreens} interactive screens across ${catalog.length} UX flows (${mobileFlows} mobile, ${desktopFlows} desktop). Built on Sigrid themes, OKLCH palettes, motion, and sound, grounded in Stringers studies.`}
+      lead={`${totalScreens} interactive screens across ${catalog.length} UX flows (${mobileFlows} mobile, ${desktopFlows} desktop). Explore Sigrid examples inspired by Stringers and product documentation. All actions are simulated.`}
       actions={
         <Button asChild>
           <a {...link('ux-flows', 'flow-intake')}>
@@ -223,6 +228,15 @@ export function FlowIndex({ catalog, preview, hidden }: {
               }}
             />
           </div>
+          <Select
+            aria-label="Filter by pattern"
+            value={pattern}
+            onValueChange={value => { setPattern(value); setPage(0) }}
+            options={[
+              { value: 'all', label: 'All patterns' },
+              ...interactions.map(({ label }) => ({ value: label, label })),
+            ]}
+          />
           <Select
             aria-label="Filter by UX flow"
             value={flowType || 'all'}

@@ -14,7 +14,7 @@ npm exec --no -- sigrid-catalog --search "Airbnb prenotazione" --json
 ```
 
 Each result gives a title and an `href` relative to the showcase root. A flow identifies the example app,
-reference URL, screen titles and related demo IDs. A demo lists related studies and its import snippet when
+reference URL, flow type, pattern labels, screen titles and related demo IDs. A demo lists related studies and its import snippet when
 available. Use `sigrid-catalog NAME` for the precise export and props. Browser-local imports stay in the gallery.
 Exit codes are 0 for matches, 1 for no match (an empty JSON array) and 2 for invalid arguments.
 

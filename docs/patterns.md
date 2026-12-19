@@ -19,7 +19,11 @@ can build with. Follow **Related UX flows** on a demo to explore those studies i
 Product names identify the [design references](component-provenance.md#showcase-flow-studies).
 The links suggest Sigrid building blocks for similar tasks. They make no claim about the software used by those products.
 
-In **UX flow gallery**, combine the search with the UX flow type, platform, category and visual filters.
+In **UX flow gallery**, combine the search with the pattern, UX flow type, platform, category and visual filters.
+Choose **Surveys** and search for `onboarding` to see Lovable's introductory questionnaire.
+Compare `surveys Telegram` with `sondaggi Slack` for two ways to vote, or try `wizards Firefox`.
+The [product studies](component-provenance.md#product-documentation) link to the documentation
+behind each simulated task. The controls and sample data belong to the Sigrid example.
 **Screens** matches a particular step within a study. **Flows** searches the whole sequence.
 The app editor's component search narrows the results to parts it can insert.
 For terminal and agent use, see [search the showcase](checks.md#search-the-showcase).

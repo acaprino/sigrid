@@ -30,6 +30,8 @@ export type FlowPlatform = 'mobile' | 'desktop'
 
 export type FlowArchetype =
   | 'Onboarding & permissions'
+  | 'Surveys & feedback'
+  | 'Setup & migration'
   | 'Transfer & checkout'
   | 'Triage & review'
   | 'Capture & create'
