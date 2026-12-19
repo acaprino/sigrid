@@ -10,7 +10,10 @@ const button = { left: 180, top: 450, width: 60, height: 22 }
 test('a scaled pill maps its corners and radius into panel coordinates', () => {
   const [start, end] = menuRevealFrames('pill-expand', phone, button, false, 390, 844)
   expect(start).toBe('inset(760px 150px 40px 120px round 22px)')
-  expect(end).toBe('inset(0px 0px 0px 0px round 0px)')
+  // Both ends stay rounded and the last arc clears the panel's corners.
+  const bounds = end?.match(/^inset\(-([\d.]+)px round ([\d.]+)px\)$/)
+  expect(Number(bounds?.[2])).toBeGreaterThan(0)
+  expect(Number(bounds?.[1])).toBeGreaterThanOrEqual(Number(bounds?.[2]))
 })
 
 test('the circle starts at the button centre and reaches the opposite corner', () => {

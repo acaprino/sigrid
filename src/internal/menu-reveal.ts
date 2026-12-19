@@ -39,7 +39,9 @@ export function menuRevealFrames(effect: FullscreenMenuTransition, box: Box, fro
     case 'liquid': return [wave(w, 0, 0), wave(w, h / 2, h / 2), wave(w, h, 0)]
     case 'pill-expand': return [
       `inset(${y}px ${w - x - width}px ${h - y - height}px ${x}px round ${height / 2}px)`,
-      'inset(0px 0px 0px 0px round 0px)',
+      // Keep both keyframes rounded so Chromium can composite the clip. Put the final
+      // radius outside the panel, leaving every pixel of its square corners visible.
+      'inset(-1px round 1px)',
     ]
   }
 }

@@ -109,6 +109,12 @@ test('FullscreenMenu entrances, interrupted motion and user settings', async ({ 
       const frame = await reveal()
       expect(frame?.clip, name).toContain(shape)
       expect(frame?.clip, name).not.toEqual(frame?.first)
+      // The panel has its own Close button. Don't morph the covered trigger's geometry.
+      // The normal opacity change on hover still belongs to the button.
+      const icon = page.locator('[data-menu-page] button[aria-label="Places"] svg')
+      expect(await icon.evaluate(el => el.getAnimations({ subtree: true }).some(a =>
+        (a.effect as KeyframeEffect).getKeyframes().some(k => k['transform'] !== undefined)
+      )), name).toBe(false)
       if (name === 'Pill expand') expect(frame?.first).toContain('round')
       if (name === 'Push back') {
         const pageScale = () => page.locator('[data-menu-page]').evaluate(el => getComputedStyle(el).scale)

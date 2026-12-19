@@ -84,7 +84,8 @@ export function FullscreenMenu(props: FullscreenMenuProps) {
         <Button ref={opener} data-toolbar-nav="" data-no-press-scale="" aria-label={label} disabled={!places.length}
           variant={pill ? 'outline' : 'ghost'} size={pill ? 'default' : 'icon'}
           shape={pill ? 'pill' : 'default'} className={cn(pill && 'max-w-full', className)}>
-          <MorphIcon name="menu" active={open} animated={animated} />
+          {/* The dialog covers this opener and provides its own close button. Keep the menu glyph still. */}
+          <MorphIcon name="menu" active={false} animated={false} />
           {pill && <span className="truncate">{label}</span>}
         </Button>
       </DialogTrigger>
