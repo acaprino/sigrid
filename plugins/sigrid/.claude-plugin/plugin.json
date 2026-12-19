@@ -1,6 +1,6 @@
 {
   "name": "sigrid",
-  "version": "0.0.58",
+  "version": "0.0.59",
   "optionalDependencies": [{ "name": "tauri-app-builder", "marketplace": "tauri-app-builder" }],
   "description": "Six skills to scaffold, build, theme, make native in Tauri, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue.",
   "icon": "./assets/icon.png",
