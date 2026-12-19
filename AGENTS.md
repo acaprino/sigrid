@@ -6,6 +6,10 @@ The app commands below expect a consuming project.
 
 ## Read before you write
 
+Start with [How to apply the rules](DESIGN.md#how-to-apply-the-rules) for the shared decisions
+across screens, themes, skills and generated interfaces. Use the installed package's R1–R15
+and public API. A sample or an older review cannot introduce a new design rule.
+
 1. Read the project's own instructions. In an existing app, work in the workspace that depends on Sigrid.
    Locate the installed version with `node -p "require.resolve('@acaprino/sigrid/package.json')"`.
    Use the `AGENTS.md`, types and examples beside that file, even when dependencies are hoisted or linked.
@@ -126,6 +130,11 @@ complete generic preset or `colorPalette` for a standalone palette. Preview a se
 `npm exec --no -- sigrid-colors '#00857a'`. Keep the palette, density, typography and shape in the theme.
 Do not override tokens, classes or styles in the app.
 
+Choose [typographic roles](docs/reference.md#typographic-roles-and-type-scales) before choosing faces.
+Use `Heading` for the visual role and its level for the outline, `Text` for body and supporting text,
+`Text numeric` for aligned values. Keep code separate. Let the theme set weights, spacing and case.
+Check wrapping and hierarchy with long labels, enlarged text, touch and both schemes.
+
 Pass the same scheme options to `applyKeptScheme` before paint and `useSchemeCommands` inside
 `CommandsProvider`. The command palette offers Light, Dark and System. Keep motion and sounds opt-in.
 Pass the language's words and locale to `WordsProvider` and update `document.documentElement.lang`.
@@ -235,21 +244,21 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 - Register shared actions with `useCommand` inside `CommandsProvider`. Connect buttons with `command`
   and use `onAction` for local work. Never pair either with `onClick`. Return the write's promise and
   reject, throw or return `false` on failure so feedback reflects the result.
-- Perform reversible actions immediately. Supply `undo` and connect `useInteractionUndo` to `Toasts` once,
-  including retry on failure. Use `ConfirmDialog` before an irreversible action.
+- Perform routine reversible actions immediately. Supply `undo` and connect `useInteractionUndo` to `Toasts` once,
+  including retry on failure. Ask once in `ConfirmDialog` before a sensitive or irreversible action.
 - Follow the [Motion Primitives + Sigrid shell protocol](docs/motion.md) (owner's rule of 2026-12-15).
   Use the control's own feedback first. For example, `NavDock` and `NavStrip` already move the selection mark.
   For a separate effect, use the tree-shakeable `@acaprino/sigrid/motion` entry. Never duplicate a built-in cue
   or write app keyframes, animation loops or bare `motion` wrappers.
-- Keep motion [ADHD-first](docs/motion.md#adhd-first-motion): it answers a decision, stays within its budget and never
-  runs by itself. Continuous effects are the `loop` movement. `MotionChoice` lets a person hold loops, pointer effects
+- Keep motion [ADHD-first](docs/motion.md#adhd-first-motion): it explains a change and stays within its budget.
+  Keep idle controls and skeletons still. Optional continuous decoration uses the `loop` movement. `MotionChoice` lets a person hold loops, pointer effects
   and signals from elsewhere with one switch each (`withCause` for an app's own Focus command).
 - Inherit `MotionProvider` by default. Where supported, `animated` overrides the provider's enable switch for
-  that part. The named movement, preset and system reduced-motion preference still apply. Rich (`premium`)
+  that part. Keep the user’s opt-out intact. The named movement, preset and system reduced-motion preference still apply. Rich (`premium`)
   includes bounce and stagger by default. Calm (`calm`) shortens transitions and defaults to neither effect.
   Minimal (`quiet`) keeps only essential feedback. Keep actions, focus and state updates immediate in every mode.
 - Keep micro-interactions opt-in. Use `Button morph` for async feedback, `hold` or `SlideToConfirm`
-  for deliberate gestures and `Button glass` only over media. Respect reduced motion and transparency.
+  for deliberate gestures with a visible consequence and `Button glass` only over media. Never stack a hold, slide and dialog for one decision. Respect reduced motion and transparency.
 - Point at something new with `Attention trigger={…}`: one pass of light when the trigger changes, around a
   control or inside the `Toolbar`, row or `Card` it lights. Never loop it or use it to decorate. Keep a still
   `Dot`, `Count` or `Badge` beside it. The theme chooses its form (`attention: 'sheen' | 'laser'`).

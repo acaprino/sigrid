@@ -261,7 +261,7 @@ export function AttachmentViewer({
   let body: ReactNode
   if (status.kind === 'loading') {
     body = (
-      // The words alone: a spinning icon would be a loop (the motion rules allow loops only for loading skeletons).
+      // A still status names the pending work even when motion is off.
       <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-sm text-ink-soft">
         {status.label}
       </div>

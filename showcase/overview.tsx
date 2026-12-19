@@ -163,7 +163,7 @@ export function Overview({
             <TrackCard
               icon="tasks"
               title="Rules &amp; ADHD flows"
-              meta={`R1–R14 · ${ADHD_FLOWS.length} flows`}
+              meta={`R1–R15 · ${ADHD_FLOWS.length} flows`}
               description="Invariants that never change across themes: one action, monotonic depth, still frames, and shame-free focus."
               view="adhd-flows"
             />

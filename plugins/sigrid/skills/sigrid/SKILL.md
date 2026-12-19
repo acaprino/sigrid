@@ -66,7 +66,11 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
    import every screen, never `React.lazy`. Draw the head, toolbar and regions on the first frame and put a
    `Loading` of still `Skeleton` shapes only where a value has not arrived. Keep the old values while they refresh.
 2. Follow `DESIGN.md` and the screen rules in `AGENTS.md` and `docs/screen-rules.md` when present.
-   Keep one primary action per region, one page heading and stable controls. Take every space from the
+   Use “How to apply the rules” in the installed `DESIGN.md`. Keep at most one solid primary action
+   per region, none in a menu. Keep shared controls stable. Use one page heading. Choose `Heading`
+   size by role, level by outline, `Text` for prose and `Text numeric` for aligned values. Let the
+   theme set weights and case. See “Typographic roles and type scales” in `docs/reference.md`.
+   Take every space from the
    scale (4, 8, 12, 16, 24, 32px through the `gap` of `Column`, `Cluster` and `Grid`) and keep three levels
    on a screen: inside a group, between siblings, between sections. Preserve the toolkit's focus,
    text selection, touch and keyboard behaviour. Keep the extra settings in closed `Disclosure` sections.
@@ -99,7 +103,7 @@ When asked for a popup, identify the trigger, how long the information matters a
 pause. Apply “Feedback and overlays” in the installed `docs/screen-rules.md`. Start with the change in place.
 Use `Tooltip` for a name, `Popover` for local controls, `Toasts` for a result with Undo when possible,
 and `Note` for a persistent banner. Use `Drawer` for navigation, a bottom `Sheet` for a short phone task,
-`Dialog` for focused work and `ConfirmDialog` once before an irreversible change.
+`Dialog` for focused work and `ConfirmDialog` once before a sensitive or irreversible change.
 
 For generated UI check the installed library's `prompt()`. Keep warnings visible in `Note`. When supported,
 `Popover(label, body)` opens optional text on demand. Leave outcomes and Undo to the app. In an agent turn,
@@ -139,7 +143,7 @@ handle hover, press and selection. Avoid wrapping rows in another moving backgro
 in the installed `docs/motion.md`.
 
 Inherit `MotionProvider` to respect the app's opt-in. Where supported, a local `animated` overrides that
-switch. Presets, individual movement settings and system reduced motion still apply. Keep action, focus
+switch. Preserve a saved opt-out. Presets, individual movement settings and system reduced motion still apply. Keep action, focus
 and announcements immediate, including when a transition is interrupted.
 
 For buttons use `morph` for async progress without

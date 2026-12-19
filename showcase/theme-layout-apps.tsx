@@ -301,7 +301,7 @@ type NoteDoc = { readonly id: string; readonly title: string; readonly folder: s
 const INITIAL_DOCS: readonly NoteDoc[] = [
   { id: 'lisbon', title: 'Field study · Lisbon', folder: 'pinned', color: 'amber', body: 'Check tram timings from Santa Apolónia and confirm studio visit on Thursday morning.' },
   { id: 'tokens', title: 'Surface notes', folder: 'all', color: 'blue', body: 'In the unified sheet frame, the active DocumentTab rises directly from the paper sheet with no seam.', dirty: true },
-  { id: 'sprint', title: 'Friday retro', folder: 'journal', body: 'Keep one primary button per screen and test narrow convergence at 390 px.' },
+  { id: 'sprint', title: 'Friday retro', folder: 'journal', body: 'Keep at most one primary button per region and test narrow convergence at 390 px.' },
 ]
 
 function FolioNotesInner({ scheme, onToggleScheme, desktop = true, place: controlled, onPlaceChange, animated = true }: BenchAppProps) {

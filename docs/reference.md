@@ -133,7 +133,7 @@ It changes production builds only, and nothing a person sees.
 |---|---|
 | `keep: ['card', /^tone-/]` | The app puts a class or a `data-slot` on an element from data it loads, so the name is not in its code. |
 | `unused: false` | Every rule must stay, for a page that receives markup the build cannot read. |
-| `defaultIcons: true` | The app mounts `IconProvider` around a part of itself only and draws the rest with Dreamdiver. |
+| `defaultIcons: true` | A preview tool needs to compare independently scoped packs. In an app keep a single pack at the root. |
 | `colorMix: false` | The app must keep Tailwind's flat colours for a browser without `color-mix()`. |
 | `selectors: false` | A tool that reads the built CSS needs Tailwind's own selectors. |
 
@@ -200,13 +200,13 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    `hueScale('blue', 'vivid', 'light')` gives the steps and the label that reads on the fill, `grayScale` the gray of
    a tint. A scale is for a board, a chart or a picker: the engine does not read its roles from it, and its steps are
    not classes. The corners are `ThemeDef.shape`:
-   `sharp` (2/4/6px) is the default, `soft` (4/6/10px, the corners before 2026-11-24) and `round` (6/10/14px) are
-   the choices; an app keeps the rounder look with `shape: 'soft'` on its theme, and `ThemeDef.radii` sets numbers
-   of its own. Four more looks are off unless a theme asks for them by name (2026-11-24): `keys: 'boxed'` draws key
-   hints as 20px caps with a hairline in place of plain text (R5), `controls: 'strong'` gives outline buttons the same
-   3:1 border as outline fields, `surfaces.<scheme>.input` states the control border
-   of a curated palette (the engine holds it at 3:1 on the chosen row too), and `Badge tone` (`success`, `warning`,
-   `danger`, `info`) draws a status as a label with a 6px dot. Three more, the same day: `tabs: 'bold'` marks the
+   `soft` (4/6/10px) is the Base default. Other choices are `square` (0/0/0), `sharp` (2/4/6px) and
+   `round` (6/10/14px). A theme can supply `radii`. Clear inherited radii when switching to a named shape.
+   A theme can request `keys: 'boxed'` to draw 20px key caps with a hairline (R5). The resting field
+   hairline (`surfaces.<scheme>.input`) holds 1.65:1 on paper and raised surfaces. With `controls: 'strong'`
+   it shares the 3:1 floor of `control-edge`, including on selected rows. Checkboxes, radios, switches
+   and sliders always use that stronger boundary. `Badge tone` (`success`, `warning`,
+   `danger`, `info`) draws a status as a label with a 6px dot. The option `tabs: 'bold'` marks the
    chosen view of a bar and the chosen item of a segment by weight 700 and the accent (a square line that grows from
    its middle; a track whose chosen item has an accent tint and border), `statusStrip: 'tall'` makes the status strip
    of `AppShell` 40px, `attention: 'laser'` draws the one pass of light of `Attention` as a thin incandescent line
@@ -273,8 +273,8 @@ versions and licences.
 
 ## Font System
 
-Instrument Sans is the shared interface default. The stylesheet uses weight 400 for body text and weight 500 for
-titles. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
+Instrument Sans is the Base interface default. Body text starts at 400, buttons at 500 and titles at 600.
+The [role table](#typographic-roles-and-type-scales) describes how themes change that hierarchy. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
 `styles.css` includes the bundled faces (`BUNDLED_FONT_IDS`): `instrument` (default), `plex` (IBM Plex Sans), `inter`
 (fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `figtree` (Figtree), `archivo` (Archivo), `source` (Source Sans 3), `serif` (Source Serif 4),
 `exo` (Exo 2), `chakra` (Chakra Petch), `mono` (JetBrains Mono), `jakarta` (Plus Jakarta Sans), `geist` (Geist),
@@ -292,8 +292,14 @@ Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherite
 
 ### Typographic roles and type scales
 
-Every title, overline, button and figure of the toolkit is one of nine typographic roles, each drawn by one utility
-and tuned by five variables (`--type-<role>-size`, `-leading`, `-tracking`, `-weight` and `-case`):
+In an app, choose the semantic part first. Use `Heading size` for visual rank and `level` for
+the document outline. Use `Text` for prose and metadata, `Text numeric` for a value aligned
+with other values and a code component for source. A title can be visually small and still be the
+page heading. Check long translated strings, enlarged text, truncation and the coarse-pointer sizes.
+Keep names, units and consequences readable without hover.
+
+The toolkit implements each role through a utility. The values below are Base fallbacks.
+The theme can set size, line height, tracking, weight and case through its type scale.
 
 | Role | Utility | Used by | Unset |
 |---|---|---|---|
@@ -312,8 +318,8 @@ and tuned by five variables (`--type-<role>-size`, `-leading`, `-tracking`, `-we
 Unset, a role falls back to the Sigrid scale (`--text-*`) and the titles' weight (`applyHeadingFont`). A theme
 retunes them all with its `typeScale` dial, which only writes variables: `default`, `dense` (13px card titles),
 `editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (700 titles
-for a phone) and `swiss` (one weight, the hierarchy from scale alone: every title at 400, 500 under 18px, tracking
-and interlinea that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
+for a phone) and `swiss` (titles at 400 from 18px up, card and dialog titles at 500, tracking
+and line height that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
 `swiss` with Geist at 400. Velina uses the same scale with Instrument Sans at 400 and IBM Plex Mono for amounts.
 
 ### What the base sets and what a theme may set
@@ -323,7 +329,7 @@ through a rule on a part:
 
 | What | The base | How a theme sets its own |
 |---|---|---|
-| Text sizes | `--text-2xs` to `--text-4xl` (12, 13, 14, 16, 18, 20, 24, 30, 40px), each with its line and tracking | not a theme's: the scale is the same in every theme |
+| Text sizes | `--text-2xs` to `--text-4xl` (12, 13, 14, 16, 18, 20, 24, 30, 40px), each with its line and tracking | Shared token scale. The theme can change which sizes roles use. Coarse pointers increase reading and field sizes. |
 | Typographic roles | the table above, `--type-<role>-size`, `-leading`, `-tracking`, `-weight`, `-case` | `typeScale` |
 | Faces | `--font-sans`, `--font-heading` and its weight, `--font-numeric`, `--font-mono` | `font`, `heading`, `numeric`, `monoFont` of the preset |
 | Space between things | 4, 8, 12, 16, 24, 32px (`gap` of `Column`, `Cluster`, `Grid`) | not a theme's |
@@ -531,7 +537,7 @@ where it went, or that a press was felt. See [choosing motion](motion.md#choosin
   reader's press; opened or closed by the app, it changes at once;
 - the `Inspector`, docked, slides in from the edge it stands at (the end, or the start beside the sidebar with
   `inspectorAt="sidebar"`) and out to it, and the page takes the room it leaves; the panel
-  of a tab the person changed to fades in;
+  of a tab changes immediately unless its keyboard movement has been enabled.
 - the hover background of a `Sidebar`, a `Rail` or a `NavList` follows the pointer from row to row, while the chosen
   row takes its tint at once, with nothing sliding to it; the hover background of an `ItemList` follows the pointer
   too, and `HoverFollow` gives the same to a list whose rows are the app's own (it gets the element that holds them
@@ -739,7 +745,7 @@ coupling to notices or platform APIs:
   directly to a registered command (syncing `disabled`, `aria-pressed`, async busy state, `confirmText` and keyboard/palette
   press pulses, and reporting unresolved ids in `.orphans()`). For local actions, `<Button onAction={fn} cue="..." undo={...} confirmText="Saved">`
   handles async busy locking, bridge events, undo offers and error recoil in one prop, and `hold` (`true` = 900 ms or custom ms)
-  turns destructive buttons into hold-to-confirm controls (pointer + Space/Enter) with a linear fill bar. `<Count cue="archive" />`
+  turns a button into a deliberate hold control (pointer + Space/Enter) with a linear fill bar. `<Count cue="archive" />`
   pulses calmly when its named cue fires (coalesced within `CUE_COOLDOWN_MS`, still under reduced motion). `FormField` recoils
   briefly when an error appears, `Checkbox` draws its stroke along its path when motion is enabled, and `Slider` and `SwipeDeck`
   emit `detent` events across steps and swipe thresholds.
@@ -1262,11 +1268,10 @@ that can go; otherwise the reason is said in words and the focus goes to «To» 
 
 Parts for common flows across apps.
 
-- `ConfirmDialog` (`/components`) is the question before an action that cannot be taken back: what will happen as
+- `ConfirmDialog` (`/components`) asks once before a sensitive or irreversible action. Give what will happen as
   its `title`, what is lost as its `description`, «Cancel» (which has the focus) and the one button that does it,
   named by its verb (`confirmLabel`). Red when it destroys something, the solid button with `destructive={false}`;
-  with `busy` it waits and the window stays. Only for what cannot be undone: what can is done at once and offers
-  Undo in a notice.
+  with `busy` it waits and the window stays. For routine reversible actions, offer Undo after success. See [feedback and overlays](screen-rules.md#feedback-and-overlays).
 - `Wizard` (`/assemblies`) is a path of steps taken one at a time: the path above (`Steps`), one question on the
   screen, «Back» and the one solid button at its foot. The app holds `current` and the answers; a step with
   `canContinue: false` keeps the person there; a step already done is a button of the path.
@@ -2063,7 +2068,7 @@ When a view or state changes, keep the content people use to orient themselves r
 the payee, amount and reference together from bill review to receipt. Ridge keeps the week in view while the person
 explores different days. See [layout patterns](patterns.md#keep-a-reference-across-views).
 
-- [DESIGN.md](../DESIGN.md) specifies R1–R14 and the base tokens. The base uses soft 4/6/10px corners and
+- [DESIGN.md](../DESIGN.md) specifies R1–R15 and the base tokens. The base uses soft 4/6/10px corners and
   Balanced tone. Presets can set different measures, typography and tone. Follow the [screen rules](screen-rules.md)
   when choosing controls and arranging surfaces.
 - `docs/patterns.md`: how to put the parts together into a whole screen (the frame and its regions, the title bar,

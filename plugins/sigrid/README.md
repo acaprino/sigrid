@@ -41,6 +41,9 @@ npm exec --no -- sigrid-catalog --search-icons "scontrino"
 npm exec --no -- sigrid-audit --help
 ```
 
+All six skills use “How to apply the rules” in the installed `DESIGN.md`. Start there for shared
+behaviour, theme defaults and the role of each guide. Follow the installed APIs for that version.
+
 For “add a popup”, follow “Feedback and overlays” in the installed `docs/screen-rules.md`. Specify what
 should appear, who opens it, how long it matters and whether the person must decide before continuing.
 

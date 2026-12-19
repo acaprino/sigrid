@@ -821,7 +821,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
         label: g.string({ description: 'Verb-first action label' }),
         intent: g.string({ description: 'Semantic intent identifier handled by the app' }),
         values: g.optional(g.record(g.value(), { description: 'Optional key-value payload' })),
-        primary: g.optional(g.boolean({ description: 'Mark as the one primary action of the view' })),
+        primary: g.optional(g.boolean({ description: 'Use at most once in a standalone panel. Omit in Chat' })),
         destructive: g.optional(g.boolean({ description: 'Irreversible destructive action (opens ConfirmDialog)' })),
         confirm: g.optional(g.string({ description: 'Confirmation question shown in ConfirmDialog before firing' })),
         confirmDescription: g.optional(g.string({ description: 'Consequence details inside ConfirmDialog' })),

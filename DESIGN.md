@@ -44,24 +44,24 @@ x-zsd:
       - "Owner rules R1-R14 through 2026-12-07 (BASE_THEME, 600 headings, glass default, hairline borders, 90-340ms motion), R15 on 2026-12-17 (the screen before its data)."
   preferences:
     must-use:
-      - "R1: chosen row uses calm selection tint, medium text, slim accent-mark bar; one tint per view."
+      - "R1: chosen row uses calm selection tint and medium text. Mark the current destination with place-mark. Use one tint per view."
       - "R2: one accent guides attention; spot marks today/unread."
-      - "R3: one primary action per region (solid button or BottomTabs action), none in menus. Name destructive actions and use the destructive variant."
-      - "R4: monotonic elevation, no nested cards (shadows, hairline, or top-hairline+drop by direction)."
+      - "R3: at most one solid primary action per region, including a BottomTabs action. None in menus. Name destructive actions and use the destructive variant."
+      - "R4: monotonic elevation, no nested raised cards. The theme supplies the edge, including any combined finish."
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
       - "R6: nav rows and menus carry a Sigrid icon or empty slot, weight-matched; iconless group headings omit the slot so titles align at 0px on the row content's edge."
-      - "R7: fixed sizes, weights, theme corners on 4px grid (Base 12-24px/400-600/4-6-10px); space from one scale (4-8-12-16-24-32px), three levels a screen."
+      - "R7: use typographic roles, theme corners and density. Base UI uses 12–24px, 400/500/600 and 4/6/10px corners. Use three spacing levels from 4/8/12/16/24/32px."
       - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
-      - "R9: accent text >=4.5:1 on page surfaces (step 12 if step 11 falls short)."
+      - "R9: accent text >=4.5:1 on page surfaces. Use the engine’s accent-text role."
       - "R10: user data colours appear as 8px dots."
-      - "R11: default Balanced; Calm/Balanced/Vivid shift accents, marks, charts via data-tone, never surfaces."
-      - "R12: toasts stack up to ten; Z outside text fields undoes in reverse order."
-      - "R13: settings/inspectors <=5 choices; rest in closed Disclosure."
+      - "R11: Base defaults to Balanced. A theme can set its starting tone. Calm/Balanced/Vivid shift accents, marks, charts via data-tone, never surfaces."
+      - "R12: offer Undo after routine reversible changes. Confirm sensitive or irreversible actions once. Toasts stack up to ten. Z outside text fields undoes in reverse order."
+      - "R13: up to five primary choices per group in settings and inspectors. Put secondary options in a closed Disclosure."
       - "R14: shared controls keep their place across views, especially on phones."
       - "R15: the screen before its data: a change of place draws the next screen's structure in the same frame (`Places`, no lazy screens), a place seen before comes back as it was left, and only values wait, in still skeletons of their size."
     must-avoid:
       - Side rails and accent bars on cards or fields.
-      - Border and shadow on the same element.
+      - App-added borders or shadows over a theme finish.
       - Sunken `surface-ground` fills or nested `Card` in raised cards.
       - Hand-rolled surface classes where Sigrid ships a component.
       - Key hints as boxes unless `keys` is boxed.
@@ -117,7 +117,6 @@ x-zsd:
       - src/internal/RemixIcons/index.tsx
     checks: design-check.config.json
   unresolved:
-    - "The 12-step Radix palettes are the role target; the engine computes roles in OKLCH, with no step names."
     - "Measurements at phone widths are not recorded."
   layout:
     content-max: 1152px
@@ -154,7 +153,7 @@ x-zsd:
     easing-move: "cubic-bezier(0.22,1,0.36,1)"
     spring-calm: "stiffness 460, damping 36, mass 0.9 (265ms)"
     spring-lively: "stiffness 520, damping 30, mass 0.9 (318ms)"
-    spring-bouncy: "stiffness 600, damping 26, mass 0.78 (318ms)"
+    spring-bouncy: "stiffness 580, damping 30, mass 0.8 (283ms)"
     tooltip-delay: 450ms
   icons:
     size-md: 16px
@@ -505,6 +504,25 @@ components:
 
 ## Overview
 
+### How to apply the rules
+
+Use the installed version. R1–R15 in `x-zsd.preferences.must-use` define the shared behaviour.
+Base values describe the starting look. A theme or density may change those values through the
+[documented dials](docs/reference.md#what-the-base-sets-and-what-a-theme-may-set). The app chooses
+the frame. The person's accessibility settings and saved choices apply across themes.
+
+| Decision | Where to look |
+|---|---|
+| Choose a control, feedback or the right moment to ask | [Screen rules](docs/screen-rules.md) and [AI and agent turns](docs/ai-documents.md#feedback-in-generated-interfaces) |
+| Choose type, spacing, colour or an edge | [Typographic roles](docs/reference.md#typographic-roles-and-type-scales) and [layout](#layout) |
+| Choose when a part moves | [Motion guide](docs/motion.md) and the installed movement registry |
+| Adapt one task across widths and input types | [Patterns](docs/patterns.md) and [phone layouts](docs/mobile.md) |
+| Review the result | [Design laws](docs/design-laws.md) for judgement and [checks](docs/checks.md) for measured coverage |
+
+Skills, starter instructions and examples apply these rules. Treat historical inventories, original
+ADR figures and external references as background. If a worked example differs, follow the current
+rule and look up the installed API before using it. Report any implementation gap.
+
 Shared design system for the owner's apps: Ark UI behaviour, Motion animations under the registry shell, `BASE_THEME` baseline, rules R1–R15 (`x-zsd.preferences`). Follow [interaction defaults](docs/patterns.md#familiar-interaction-defaults).
 
 ### Taxonomy
@@ -513,7 +531,7 @@ Sigrid is component-first: `ground` holds tokens (primitives in token-first syst
 
 ### Implementation
 
-Read `agents/catalog.json` and `docs/tokens.css` before a UI change; `npm run showcase` shows every state.
+Query the installed catalogue for the parts you use. In the toolkit repository, `npm run showcase` opens the examples.
 
 ### Themes
 
@@ -521,8 +539,8 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 
 | Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` | `meridian` | `brera` | `andante` | `velina` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` | `complementary` brass spot | `monochromatic` | `monochromatic` |
-| R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base | Base | Base | Base | Base |
+| R2 | Accent + selection | `complementary` | `complementary`, Vivid tone | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` | `complementary` brass spot | `monochromatic` | `monochromatic` |
+| R3 | ≤1 solid primary per region | Base | Base | Base | `BottomTabs` action / solid | Base | Base | Base | Base | Base |
 | R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation | Flat ruled cards | Flat with fine dividers | White panels on warm paper, hairlines |
 | R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, Plex Sans + Chakra Petch + JetBrains Mono | 26px, 0px, Plex Sans + Plex Mono | 44px, 8/11/18, Nunito + Figtree figures, Expressive | 36px, 6/8/10, Inter | 36px, 5/8/12, Geist + Geist Mono | 36px, 2/3/4, Source Sans 3 + Source Serif 4 titles and display figures | 36px, 4/6/10, system font and round checkboxes | 36px, 4/8/12, Instrument Sans + IBM Plex Mono |
 | Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 | `ease-in-out` 0.95 | `ease-out` 0.9 | `ease-out` 1 |
@@ -556,9 +574,11 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 - `body-sm`, `reading`: Metadata (`body-sm`), long prose (`Column width="prose"`).
 - `label-md`, `label-sm`, `code-sm`: Labels, badges, key hints, inline code (`font-mono`).
 
+Choose `Heading` by visual role and set its semantic level from the document outline. Keep one page heading. Use `Text` for prose, `Text numeric` for aligned values and the code role for source. See [the full role table](docs/reference.md#typographic-roles-and-type-scales).
+
 17 OFL families (`applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`). Weights 400–600 (700 bold tabs/`kinetic`); tabular counts.
 
-Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, interlinea, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian and Velina) sets titles at 400 from 18px up and smaller titles at 500. Line height and letter spacing tighten as titles grow. The title of a `Panel` (`type-panel`) and the heading of a column (`type-table-head`) are roles too.
+Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, line height, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian and Velina) sets titles at 400 from 18px up and smaller titles at 500. Line height and letter spacing tighten as titles grow. The title of a `Panel` (`type-panel`) and the heading of a column (`type-table-head`) are roles too.
 
 ## Layout
 
@@ -568,7 +588,7 @@ Room inside a surface is the theme's `room`, which writes variables only (`--car
 
 ### Responsive behavior
 
-`AppShell` switches drawer (`shell-drawer`), rail (`shell-sidebar`), full, inspector (`shell-inspector`). `md` phone sheets; `short-height` compact bars; coarse `touch-target`/`body-lg`.
+`AppShell` switches drawer (`shell-drawer`), rail (`shell-sidebar`), full, inspector (`shell-inspector`). These are container widths. `usePhone()` requires both a viewport below `md` and a coarse pointer. Coarse targets and text apply at any width. Short windows use compact bars.
 
 ## Elevation & Depth
 
@@ -619,7 +639,7 @@ Themes pick `square`, `sharp`, `soft`, `round` or `ThemeDef.radii`; concentric c
 `accent-link` for accent text; `accent-label` and `accent-spot` for today or unread.
 
 ### Selection
-`selection-row` with medium text (`accent-mark` bar in Base/`dreamdiver`).
+`selection-row` with medium text. Current destinations use `place-mark` or `sidebar-place-mark`.
 
 ### Description
 `description` under a title.
@@ -662,7 +682,7 @@ Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-
 
 ## Do's and Don'ts
 
-- Do keep one primary action per region (R3) and monotonic elevation (R4).
+- Do keep at most one solid primary action per region (R3) and monotonic elevation (R4).
 - Do use Sigrid components (`own-class`) and keep references clear.
 - Do add nav icons (R6) and keep shared controls still (R14).
 - Do draw the screen before its data (R15): hold the places in `Places`, import every screen, and let only the values wait in `Loading` skeletons.
@@ -679,6 +699,7 @@ Keep shared controls in place (R14). The selected item, current value and outcom
 Motion is opt-in through `MotionProvider` or a supported `animated` prop. `MotionChoice` offers Rich (`premium`),
 Calm (`calm`) and Minimal (`quiet`). The 90–340 ms tokens above are base timings. Springs, theme pace and individual
 settings shape playback. The system's reduced-motion preference takes priority.
+The spring numbers above describe `MOTION_SPRINGS`. Shared layout markers use the separate non-overshooting `MOTION_PHYSICS.calm` profile. Keep the first view and skeletons still.
 Use [Motion Primitives through Sigrid](docs/motion.md) for new effects.
 
 ## Iconography

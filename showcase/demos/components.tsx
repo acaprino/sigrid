@@ -1912,7 +1912,7 @@ const TREE_MANY: readonly TreeNode[] = Array.from({ length: 50 }, (_, folder): T
 /** An outline: no icons, and a count of what each part holds (R5). */
 export const TREE_OUTLINE: readonly TreeNode[] = [
   { id: 'intro', name: 'Introduction', children: [{ id: 'intro/why', name: 'Why a toolkit' }, { id: 'intro/how', name: 'How to read it' }] },
-  { id: 'rules', name: 'The rules', count: 14 },
+  { id: 'rules', name: 'The rules', count: 15 },
   { id: 'parts', name: 'The parts', count: 62 },
 ]
 

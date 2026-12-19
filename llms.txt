@@ -1,6 +1,6 @@
 # Sigrid UI
 
-> @acaprino/sigrid is a React 19 UI system for browsers and Tauri 2. Compose primitives, components and assemblies inside a responsive app frame. Keep one clear action per region and shared controls in stable positions.
+> @acaprino/sigrid is a React 19 UI system for browsers and Tauri 2. Compose primitives, components and assemblies inside a responsive app frame. Keep at most one solid primary action per region and shared controls in stable positions.
 
 For cover grids, tactile controls, display typography, gauges and image comparison, see
 [media layouts](docs/patterns.md#browsing-media), [instruments](docs/reference.md#cover-type-and-instruments)
@@ -10,6 +10,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 
 ## Start here
 
+- [How to apply the rules](DESIGN.md#how-to-apply-the-rules) for shared decisions, theme defaults and the scope of each guide
 - [Agent instructions](AGENTS.md) for existing apps, new apps and toolkit contributors
 - [Choose a part by its job](AGENTS.md#choose-a-part-by-its-job) for primitives, components, assemblies and layouts. Look up each import in the installed catalogue, including dedicated entries such as `/avatar-picker`, `/chart` and `/generative`.
 - [Quick start](README.md#quick-start) to scaffold an app with `sigrid-new` from a release
@@ -37,6 +38,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 ## Design and implementation
 
 - [Design specification](DESIGN.md) for R1–R15 and base tokens
+- [Typographic roles](docs/reference.md#typographic-roles-and-type-scales) for heading levels, body text, tabular figures and theme scales
 - [Screen rules](docs/screen-rules.md) for themes, actions, feedback, accessibility and ADHD-first flows
 - [Feedback and overlays](docs/screen-rules.md#feedback-and-overlays) for choosing among `Tooltip`, `Popover`, `Toasts`, `Note`, `Drawer`, `Sheet`, `Dialog` and `ConfirmDialog`. For [generated UI and agents](docs/ai-documents.md#feedback-in-generated-interfaces), separate optional details from requests for input, permission and confirmation.
 - [Actions, progress and navigation](docs/screen-rules.md#actions-progress-and-navigation) for touch cues, progress without colour, sidebar continuity and editor paste choices

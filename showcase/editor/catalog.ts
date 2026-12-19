@@ -762,7 +762,7 @@ export const CATALOG = {
     label: 'Button',
     icon: 'check',
     group: 'Actions',
-    about: 'An action. One solid button on a screen; the others are outline or plain.',
+    about: 'An action. At most one solid primary per region. Other actions use outline or ghost.',
     into: ['content', 'actions'],
     fields: {
       label: { kind: 'text', label: 'Label' },

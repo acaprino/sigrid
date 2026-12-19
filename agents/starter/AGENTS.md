@@ -11,10 +11,15 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 - Follow “Choose a part by its job” in the installed `AGENTS.md` and `docs/screen-rules.md`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
   Use the catalogue's import for each name, including dedicated entries such as `/chart`.
+- Apply the installed `DESIGN.md` section “How to apply the rules”. Use at most one solid primary
+  per region, none in menus. Keep one page heading. Choose `Heading` size by role and level by outline.
+  Use `Text` for prose and `Text numeric` for aligned figures. Check long labels and enlarged text
+  against the active theme’s type scale in `docs/reference.md`.
 - Follow the installed **Motion Primitives + Sigrid shell** guide in `docs/motion.md`. Use the control's
   built-in feedback first. For a separate effect use `@acaprino/sigrid/motion`. Never add custom keyframes,
   animation loops or external motion kits.
 - Inherit `MotionProvider` to respect the app's opt-in. A local `animated` overrides that switch where supported.
+  Preserve a saved opt-out.
   The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
 - For decorative backgrounds, check the installed `MaterialSurface` textures in `docs/motion.md`.
   `node-pulse` draws a fixed network. Use `GraphCanvas` for real nodes and edges.
@@ -25,7 +30,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 - Read “Feedback and overlays” in `docs/screen-rules.md`. Start in place. Name icons with `Tooltip`,
   open local options in `Popover`, report results through the starter's `Toasts` and keep problems in
   `Note`. Use `Drawer` for navigation, a bottom `Sheet` for short phone tasks and `Dialog` for focused work.
-  Offer Undo for reversible changes and ask once in `ConfirmDialog` before an irreversible one.
+  Offer Undo after routine reversible changes and ask once in `ConfirmDialog` before a sensitive or irreversible one.
 - For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
   Generate `Note` for a lasting condition and `Popover(label, body)` for optional details. The app owns
   success messages, Undo, permissions and sensitive confirmations.
@@ -38,7 +43,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the `gap` of `Column`, `Cluster` and `Grid`.
   Keep three levels on a screen (inside a group, between siblings, between sections) and more room above a large title.
 - Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
-  labels), never with the outer edge of a hover or selection highlight box.
+  labels). Ignore hover padding. Over visible bordered card grids, align to the card edge.
 - Keep the screen before its data (R15). Hold the places in `Places` (`src/App.tsx`), import every screen (no
   `React.lazy`), draw each screen's head, toolbar and regions at once and put a `Loading` of still `Skeleton` shapes
   only where a value has not arrived. Keep the old values in sight while they refresh. Never answer a pending load

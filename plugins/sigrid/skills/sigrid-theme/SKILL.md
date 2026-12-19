@@ -36,7 +36,11 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    for attention now and user-assigned colours for small `Dot` marks.
 3. Set density and fonts on the theme. A shape override belongs under `look`. To replace a preset's custom
    radii with the round scale use `look: { shape: 'round', radii: undefined }`. Use the toolkit's type roles
-   and bundled faces. Preserve `fonts.css` and `theme.css` when compiling Tailwind.
+   and bundled faces. See “How to apply the rules” in `DESIGN.md` and “Typographic roles and type
+   scales” in `docs/reference.md`. Keep the roles for body, headings, numeric values and code separate.
+   Base sizes and weights are defaults. Preserve the active scale, heading levels and numeric alignment
+   when changing faces. Check long labels, enlarged text and touch. Preserve `fonts.css` and `theme.css`
+   when compiling Tailwind.
 4. Apply the same options through `applyKeptScheme` before paint and `useSchemeCommands` inside
    `CommandsProvider`. Let the palette select Light, Dark or System. A theme carries no frame: `ThemeShell`
    takes the app's own `frame`, and changing the theme never changes the structure.

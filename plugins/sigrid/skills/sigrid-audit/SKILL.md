@@ -11,6 +11,11 @@ Use `npm exec --no -- sigrid-audit --help` to confirm the installed options. Rev
 `serve` command and backend before opening a page. Skip browser work if it could affect real data.
 Use an isolated test environment for any state changes.
 
+Separate measured failures from judgements under “How to apply the rules” in the installed
+`DESIGN.md`. Review the active type scale, heading levels, enlarged text and clipped labels
+against “Typographic roles and type scales” in `docs/reference.md`. A theme may change Base
+weights. Count primary actions by region, with none in menus. Mark unobserved states explicitly.
+
 ## Select one run
 
 Use the installed `docs/checks.md` for the command and report contract. Reuse results that already

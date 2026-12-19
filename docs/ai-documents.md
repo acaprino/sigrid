@@ -114,6 +114,13 @@ Missing handlers disable their controls. A single-choice inquiry keeps only the 
 
 ## Feedback in generated interfaces
 
+Follow the [shared rules](../DESIGN.md#how-to-apply-the-rules) in generated panels.
+Use the active library’s text variants, section titles and spacing steps. The host supplies
+typography, icon pack, motion, density and accessibility preferences. Avoid relying on colour,
+animation or a hover hint to convey meaning. Keep essential values and consequences visible.
+A standalone panel has at most one primary. An inline Chat panel leaves that role to the composer.
+A form submission counts toward the same limit. Give up to five primary choices per group.
+
 Apply the [same eight choices](screen-rules.md#feedback-and-overlays) in a panel and a conversation.
 The model describes the content. The person chooses when to see more. The app owns the action,
 the permissions and the result.

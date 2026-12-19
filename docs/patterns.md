@@ -72,8 +72,9 @@ Recommended:
 - Keep every control that is on every page in one place: the tools of the bar, the bar at the foot, a switch. A tool
   that a view lacks keeps its place, empty (`ToolbarButton absent`); what changes length sits next to a
   `ToolbarSpacer`. A two-state switch stays where it is in both states.
-- Keep one solid action in the window (R3). Where there is an action bar it is there, last; otherwise it is in the
-  toolbar, last before the window's buttons.
+- Keep at most one solid primary action in each region (R3). If the page needs one, place it last in
+  the action bar or toolbar, before the window buttons. A central `BottomTabs` action takes that place.
+  A dialog is a separate region. Menus have no solid primary.
 - Show the button that opens the sidebar only where the sidebar is a drawer (`useAppShell().sidebar === 'drawer'`).
 
 ## The shared controls stay where they are (R14)
@@ -988,7 +989,7 @@ Use the pattern that fits the task on both touch and desktop. Review the waiting
 | Swipe to dismiss | Use `Sheet` for a dismissible bottom panel. Keep its explicit close action and focus restoration for keyboard and assistive technology. |
 | Continuity between views | Use `SheetPile` for a sheet that grows into a page, `Lightbox` with an `origin` for a photo that grows from its thumbnail, and opt-in `origin` (`DOMRect` / `HTMLElement` / ref) on `Dialog`, `DialogContent`, `SheetContent` or `NavPages` for FLIP container-transform expansion from a tapped card or button (`screen-expand`). Destinations and focus behaviour work with motion disabled, reduced motion and without View Transitions support. See [Motion patterns](motion.md). |
 | Verification code autofill | Use `PinInput` (`@acaprino/sigrid/primitives`, Ark UI) when the code belongs in segmented cells (paste, SMS/device autofill, optional `mask`, and `errorKey` shake recoil), or one labelled `Input` with `type="text"` and `autoComplete="one-time-code"` (`inputMode="numeric"` for digits) when a single field reads cleaner. Support both paste and manual entry. |
-| Undo and intentional confirmation | Attach `undo` to a command or `Button onAction` when an action can be restored (`morph` and `confirmText` confirm in place without layout shift; `CopyButton confirmFill` confirms a copy in success green). With `useInteractionUndo`, show the action in `Toasts` on `onOffer`, dismiss it on `onConsumed` and show a retry using the same `entry.undo` on `onFailed`. For irreversible or high-stakes actions, use `Button hold` (with optional `holdText`), `SlideToConfirm` (1:1 slide-to-confirm track) or `ConfirmDialog`. Explain unavailable buttons with `Button disabled disabledReason="…"`, and fan 2–5 contextual quick actions with `SpeedDial`. See the [starter](../agents/starter/src/App.tsx). |
+| Undo and intentional confirmation | Attach `undo` to a command or `Button onAction` when an action can be restored (`morph` and `confirmText` confirm in place without layout shift; `CopyButton confirmFill` confirms a copy in success green). With `useInteractionUndo`, show the action in `Toasts` on `onOffer`, dismiss it on `onConsumed` and show a retry using the same `entry.undo` on `onFailed`. Ask once in `ConfirmDialog` for sensitive or irreversible decisions. For a deliberate gesture on an already explained task, choose `Button hold` or `SlideToConfirm`. Avoid stacking gates. See [feedback and overlays](screen-rules.md#feedback-and-overlays). Explain unavailable buttons with `Button disabled disabledReason="…"`, and fan 2–5 contextual quick actions with `SpeedDial`. See the [starter](../agents/starter/src/App.tsx). |
 | Balanced titles | Use `Heading` for short multi-line titles and let it balance the lines, including beside an icon. Keep body copy in its normal reading flow. |
 | Image previews | Give `Thumbnail` a small `previewSrc` for the same image, or pass `thumbnailPreviews` by attachment ID to `AttachmentsSection`. A decoded preview or neutral icon holds the space until the final image is ready. Both sources use validated JPEG or PNG data URLs, and the frame keeps the same size and outline. |
 

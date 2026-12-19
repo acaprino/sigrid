@@ -3015,7 +3015,7 @@
         {
          "name": "richOnly",
          "type": "true",
-         "doc": "Plays by default only in the `premium` (Rich) preset; off in `calm` and `quiet` unless turned on explicitly."
+         "doc": "Plays by default only in the `premium` (Rich) preset; opt in by name in Calm. Minimal still requires an essential movement."
         },
         {
          "name": "endless",
@@ -3067,7 +3067,7 @@
       "MOTION_RESIST": "How much of a drag past its end shows: past a threshold a row or a notice follows by this fraction (`rubberBand`); a page at the end of a path by `edge`.",
       "MOTION_SCALE": "The scales of what is itself pressed, stamped or cued. A surface that opens starts at `popupFrom` and leaves to `popupLeave`.",
       "MOTION_SPEED": "The limits of the speed of one movement, as a multiple of its own time.",
-      "MOTION_SPRINGS": "The three springs, for what changes place or size after a gesture. `calm` is critically damped (~0.3% overshoot) for magnetic aerospace-like detents; `lively` adds a tight tactile snap (~4.9% overshoot) for rare completions and turns; `bouncy` adds a bounded elastic settle (~4.8% overshoot, strictly inside the 2px switch inset and within 340 ms) for opt-in bouncy controls.",
+      "MOTION_SPRINGS": "The three springs, for what changes place or size after a gesture. `calm` is slightly underdamped (~0.3% overshoot). Shared layout markers use `MOTION_PHYSICS.calm` below for zero overshoot. `lively` adds a tight tactile snap (~4.9% overshoot) for rare completions and turns. `bouncy` adds a bounded elastic settle (~4.8% overshoot, strictly inside the 2px switch inset and within 340 ms) for opt-in bouncy controls.",
       "MOTION_TIMES": "The toolkit's times, in milliseconds: tight tactical steps for responsive feedback and calm moments.",
       "MOTION_TIMING": "The rest of the numbers a movement needs. `stagger`: rows that arrive together after a gesture come this many milliseconds apart, the first `max` of them. `follow`: what is inside a moving container settles this long after it. `busy`: a waiting button says so only after `showAfter`, keeps saying it at least `holdFor` once shown, and its ring goes round once every `turn`. `hold`: a press that confirms. `tooltip`: how long before a hint opens and how long it stays warm for the next one. `reject`: how far a refusal swings, in pixels, in a calm and in a lively preset. `gap`: how long the place of a removed row stays empty before the rows below close it (a list row, a quick list, a table row), so the eye sees what went. `popupItems`: the choices of a menu that opens come this many milliseconds apart, the first `max` of them; the gap is half the rows' own, so the last choice is there within a quarter of a second of the press. `attention`: how long the one pass of light of `Attention` takes to cross its part, by the form a theme asks for (`ThemeDef.attention`): the soft `sheen`, or the thin `laser` line, which is quicker. It is the one movement far longer than `peak`, because it is a thing to notice and not an answer to a gesture: it plays once and never loops.",
       "MOTION_TRAVEL": "How far a thing travels as it enters or leaves, in pixels on the 4px grid: the larger the surface, the longer the way, and always a small part of its own size. `swipe` is how far a page waits beside the one under the finger; `exit` how far a row goes as it leaves.",

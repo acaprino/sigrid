@@ -6,6 +6,14 @@
 
 ---
 
+## Current implementation
+
+This record preserves the original 2026-12-02 decision. Use the current
+[contrast roles](../DESIGN.md#colors) and [theme engine](../../src/theme-engine.ts) for implementation.
+Primary text on filled actions uses `PRIMARY_TEXT_WCAG` (4.5:1) with `LABEL_LC` (65).
+Essential marks, focus and `control-edge` use 3:1. The resting field hairline uses 1.65:1
+on paper and raised surfaces, rising to 3:1 with strong controls.
+
 ## 1. Context
 
 Two compounding flaws broke colours across light and dark schemes:

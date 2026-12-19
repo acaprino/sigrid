@@ -10,6 +10,11 @@ in `docs/patterns.md` and `docs/mobile.md` under the same package root. The work
 native side (`src-tauri/`) of one app. A native feel comes from behaviour. The look stays the app's theme on every
 system: use `sigrid-theme` for it and `sigrid` for screens, and write no CSS, class or per-system component.
 
+Use “How to apply the rules” in the installed `DESIGN.md`. Keep the theme's typographic roles
+and the person's motion settings on every platform. Use `docs/motion.md` for reduced motion.
+Read frame width for layout. A coarse pointer sets touch targets and text at any width.
+`usePhone()` requires both a narrow viewport and a coarse pointer.
+
 ## The native skeleton
 
 This skill wires the page and adds the toolkit's own plugin. The rest of the native side (`src-tauri`, its config and
@@ -65,7 +70,7 @@ A name the installed catalogue lacks is not in that version. Say so and use what
 
 Follow “Feedback and overlays” in `docs/screen-rules.md`. Keep `Drawer` for navigation and a bottom
 `Sheet` for a short phone task. Check Android Back dismisses only the top layer and leaves the task
-intact. Keep permission requests in `PermissionRequest` and irreversible decisions in `ConfirmDialog`.
+intact. Keep permission requests in `PermissionRequest` and sensitive or irreversible decisions in `ConfirmDialog`.
 
 On a phone, take three behaviours from the toolkit and write none of them in the app, where the installed catalogue
 has them (`sigrid-catalog ScrollArea ItemGroup PillBar`): pull to refresh is `ScrollArea onRefresh`, a list in groups

@@ -98,7 +98,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['agents/catalog.json', 'Query imports, props, functions, types and icon names with sigrid-catalog.'],
   ['agents/starter', 'The project written by sigrid-new, including the frame, palette, Undo and saved preferences.'],
   ['agents/examples', 'Follow a payment with SlideToConfirm and Button morph in wallet.tsx. See glass controls, pop toggles and SpeedDial in trails.tsx and farther.tsx, PIN feedback in signup.tsx and stable filters in errands.tsx.'],
-  ['DESIGN.md', 'Rules R1–R14 and the base design tokens.'],
+  ['DESIGN.md', 'Rules R1–R15 and the base design tokens.'],
   ['docs/screen-rules.md', <>Choose feedback by what needs attention. <See view="guidelines" id="guidelines-feedback">Compare eight patterns</See></>],
   ['docs/ai-documents.md', 'Agent Chat (ChainOfThought, live steering, HIL Inquiry & PermissionRequest), cited document review, standalone panels, fenced Chat prompts, allowed actions and host validation. Use /generative/core for the parser alone.'],
   ['docs/reference.md', 'Setup, public entries and theme options. Follow the links in the installed AGENTS.md for screen rules and checks.'],
@@ -127,7 +127,7 @@ const HOSTS = [
 const LOOK: readonly (readonly [string, React.ReactNode])[] = [
   ['Themes & palettes', <>Pick a generic theme (<Code>extendTheme</Code>) or a single-seed palette (<Code>colorPalette</Code>). The engine works out every token in light and dark and holds the contrast. <Code>sigrid-colors</Code> prints what a colour gives before it is chosen.</>],
   ['Light and dark', <>Three commands of the palette, the same in every app: <Code>applyKeptScheme</Code> in the entry file, <Code>useSchemeCommands</Code> inside <Code>CommandsProvider</Code>. No switch is drawn.</>],
-  ['Typography', <>Use the active theme’s type scale through <Code>Text</Code> and <Code>Heading</Code>. The fonts are <Code>applyFont</Code> and <Code>applyHeadingFont</Code>.</>],
+  ['Typography', <>Choose <Code>Heading</Code> size by role and level by outline. Use <Code>Text</Code> for prose and <Code>Text numeric</Code> for aligned values. The theme sets the type scale and faces.</>],
   ['Spacing and corners', <>A 4px grid through the layout parts (<Code>Column</Code>, <Code>Cluster</Code>, <Code>Grid</Code>); the density is <Code>applyDensity</Code>, the corners the theme’s <Code>shape</Code>.</>],
   ['Motion', <>Off until the person turns it on, kept between visits: <Code>useKeptMotion</Code>, <Code>MotionProvider</Code>, <Code>MotionChoice</Code>. Button morph and pop, Switch bouncy, SpeedDial and origin expansion follow the active preset and reduced-motion settings.</>],
   ['Sound', <>Off until the person turns it on: <Code>useKeptSound</Code>, <Code>InteractionSound</Code>, <Code>SoundSettings</Code>. Sounds answer what a command does; none is played by hand.</>],
@@ -256,7 +256,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
                       On v0.0.34, see <Code>bin/page-audit.d.mts</Code> for its types.
                     </Text>
                     <Text as="p" variant="soft">
-                      Review focus, hierarchy and continuity across views. See <See view="adhd-flows">ADHD in practice</See>, <See view="foundations" id="themes-colors">Themes &amp; Colors</See>, and <See view="guidelines">Rules R1–R14</See>.
+                      Review focus, hierarchy and continuity across views. See <See view="adhd-flows">ADHD in practice</See>, <See view="foundations" id="themes-colors">Themes &amp; Colors</See>, and <See view="guidelines">Rules R1–R15</See>.
                     </Text>
                   </Column>
                 </div>

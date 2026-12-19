@@ -1,6 +1,6 @@
 // Main toolbar, floating contextual inline toolbar, and dynamic right-click context menu for `RichTextEditor`.
 // Uses Sigrid's `Toolbar`, `ToolbarButton`, `DropdownMenu`, `Popover`, and pack-aware icons throughout so every button,
-// separator, menu row, and pressed state obeys R1–R14.
+// separator, menu row, and pressed state obeys R1–R15.
 import * as React from 'react'
 import { useEditorState, type Editor } from '@tiptap/react'
 import { Icon } from '../icons'

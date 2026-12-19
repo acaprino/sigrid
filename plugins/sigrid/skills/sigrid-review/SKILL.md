@@ -70,8 +70,11 @@ measurements after an interaction.
 - In a long sidebar, press a distant row briefly, release and go back. Reverse the pointer between
   unselected rows during a glide. Flag a second tint, an initial step the wrong way or a bounce past
   the target. See “Navigation rows” in `docs/motion.md`.
-- Check one primary action per region and the order of surfaces. Keep Home free of duplicate navigation,
+- Check at most one solid primary per region, none in menus, and the order of surfaces. Keep Home free of duplicate navigation,
   counts limited to actionable queues, and extra controls folded away. Keep underlined links in prose.
+- Use “How to apply the rules” in `DESIGN.md` and the role table in `docs/reference.md`. Check the
+  page heading and nested levels independently of size. Try long labels, larger text, numeric alignment,
+  coarse-pointer targets and both schemes. Judge the active theme's roles against its own scale.
 - Check that surfaces follow the chosen theme or palette. Use toolkit controls for opt-in interactions
   (`Button morph`, `hold`, `pop`, `glass` and `disabledReason`, `CopyButton confirmFill`, `Switch bouncy`,
   `SlideToConfirm`, `PinInput`, `SpeedDial`, `origin` and `Attention`). Flag custom blurs, spinners, classes
@@ -86,7 +89,7 @@ measurements after an interaction.
 - In a Tauri app, verify a single `<TauriNative />` at the root, zero white flash (`ready` / `useWindowReady`), browser-inert fallbacks when opened outside Tauri, and reuse of `@acaprino/sigrid/tauri` (`useNativeMenu`, `popupNativeMenu`, `useTaskbarProgress`, `useAppBadge`, `useSystemAccent`, `createNativeDialogs`, `createNativeShare`, `createNativeClipboard`) over custom IPC wrappers.
 - On AI chat and agent screens, verify `Chat` / `PromptInput` keeps `Stop` anchored in place while `busy` (`onQueue` and `onSteer`, R14), companion `AgentSteering` panels pass `composer={false}` so the screen keeps one composer and one solid action (R3), inline `Inquiry` and `PermissionRequest` cards use `outline`/`ghost` actions (>5 single choices compacting into `Select`) and settle into `bg-paper-2` receipts above resumed prose, and step-by-step traces use `ChainOfThought` or `AgentTrail` instead of custom accordions.
 - Review “Feedback and overlays” in `docs/screen-rules.md`. Flag a modal receipt, a problem lost when a
-  toast expires, a touch instruction hidden in a tooltip or a confirmation before a reversible action.
+  toast expires, a touch instruction hidden in a tooltip or a confirmation before a routine reversible action.
   Close the layer and check the opener still has focus. Check that Cancel leaves the work intact.
 - For model-generated UI, check `@acaprino/sigrid/generative`, fenced prompts in `Chat` and inline R3 behavior.
   A streamed explanation must wait for a press. Opening it should leave permissions and actions untouched.

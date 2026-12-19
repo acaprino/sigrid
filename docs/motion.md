@@ -4,6 +4,13 @@ Sigrid uses motion to show direction, respond to a gesture, or explain a change 
 `MotionProvider` or a component's `animated` prop. Settings are available through `MotionChoice` and can be saved
 with `useKeptMotion`. The operating system's reduced-motion preference takes priority over both.
 
+Motion starts off. A preset describes what can play once enabled. A colour tone or a theme's
+pace never enables playback. In an app, inherit the saved choice. A local `animated` prop can
+override the provider switch where supported, so avoid forcing it on over a person's opt-out.
+The registry checks `off` first. Minimal keeps only essential movements, even with an explicit
+`on`. Keyboard movements need a named opt-in in every preset. Rich-only effects can be opted
+into by name in Calm. Recheck the still state after changing the theme.
+
 ## Choosing motion
 
 1. Keep the first view steady. Use movement to follow a gesture, retain the identity of a selected item or show what changed in a visible value. Keep the target, focus, accessible name and new value available throughout.
@@ -18,8 +25,7 @@ with `useKeptMotion`. The operating system's reduced-motion preference takes pri
 | Minimal | `quiet` | Keeps essential feedback such as a press. Skips the fan spring, panel travel and rolling figures. |
 | Off or system reduction | No preset change | A direct drag still works. Changes settle immediately and the saved preference is preserved. |
 
-These times describe surface transitions. A movement can have its own timing, spring or speed. The app's pace
-multiplies the movement speed. Keyboard-intensive changes such as a tab panel switch start without travel.
+These times describe surface transitions. A movement can have its own timing, spring or speed. Theme pace and each movement’s speed setting multiply the base duration. A saved opt-out remains in force when the theme changes. Keyboard-intensive changes such as a tab panel switch start without travel.
 See the [technical reference](reference.md#motion) for persistence and the [screen rules](screen-rules.md) for interaction defaults.
 
 ## ADHD-first motion
@@ -35,13 +41,13 @@ so a new movement that breaks one fails a test.
    preference wins over all of them. With motion off or reduced, no part keeps a transition or animation time.
 2. **The action comes first.** The new state, the focus and the announcement happen on the gesture. The movement
    follows and can be interrupted. Nobody waits for an animation to finish before the next press.
-3. **A movement has a budget.** Nothing that answers a gesture lasts longer than 340 ms, or 190 ms in Calm. A
+3. **A movement has a budget.** At base pace and speed, a registered gesture response takes at most 340 ms in Rich or 190 ms in Calm. A
    movement met many times a day stays at 280 ms or less. What leaves is quicker than what arrives.
 4. **The keyboard is still.** A change swept from the keyboard many times a day (the command palette, a tab panel)
    starts without travel in every preset, until the person turns that movement on.
-5. **One thing moves, where the eye already is.** A surface grows from its trigger. Rows that arrive together come
+5. **One thing moves, where the eye already is.** At base pace and speed a surface grows from its trigger. Rows that arrive together come
    one after the other, the first six, and are all there within 350 ms (a menu's choices within 250 ms).
-6. **Nothing moves by itself.** A shimmer, a marquee, a trail or a living background is *continuous motion*, the
+6. **Keep idle controls and skeletons still.** A shimmer, a marquee, a trail or a living background is *continuous motion*, the
    `loop` movement: it plays in Rich, starts off in Calm and never plays in Minimal. A part that waits (the ring of
    a busy button) and a measure of the person's own gesture (the fill of a held press) are not decoration and stay.
 7. **A signal from elsewhere passes once.** A count pulses once and a light passes once (`Attention`), never in a

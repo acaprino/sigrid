@@ -1,5 +1,5 @@
 // The three guide views of the showcase: design principles, guidelines and layouts. They say
-// in words what DESIGN.md (the rules, R1 to R14), the README, docs/patterns.md and docs/mobile.md (each view's «On a
+// in words what DESIGN.md (the rules, R1 to R15), the README, docs/patterns.md and docs/mobile.md (each view's «On a
 // phone») say, and show each point with the
 // toolkit's own parts, so they follow the theme chosen in Look. Figures that live in code (densities, corner radii, the
 // frame's steps) are read from the exports, never copied: a copy would fall behind. The wording of the rules and the
@@ -8,7 +8,7 @@
 // The guide pages use the «sidebar and page» pattern in Layouts: one column of text no wider than 65
 // characters on a narrow window and the width the page gives on a wide one (`max-w-5xl`), with the examples allowed to be wider.
 import * as React from 'react'
-import { COLORS, DEFAULT_SHAPE, DENSITIES, COARSE, NARROW, SHORT, SHAPE_RADII, THEME_SHAPES, TOUCH_TARGET, cn, densityVariables, densityWith } from '../src/index'
+import { COLORS, DEFAULT_SHAPE, DENSITIES, COARSE, MOTION_PRESETS, MOTION_TIMES, MOTION_TIMING, NARROW, SHORT, SHAPE_RADII, THEME_SHAPES, TOUCH_TARGET, cn, densityVariables, densityWith } from '../src/index'
 import { Button, Card as SurfaceCard, Checkbox, Cluster, Column, Count, Dot, Icon, Input, Kbd, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { APP_SHELL_STEPS, NavItem, NavList, Toolbar, ToolbarButton } from '../src/layout'
@@ -53,10 +53,10 @@ function Lines({ items }: { items: readonly React.ReactNode[] }) {
 
 /** What the accent is for, as R2 lists it. */
 const ACCENT_USES: readonly (readonly [string, string])[] = [
-  ['Act here', 'The one solid action of the screen, and the buttons that add.'],
+  ['Act here', 'The primary action of a region and buttons that add.'],
   ['This is on', 'A checked box, a radio, a switch, a slider.'],
   ['You are here', 'The chosen row, with its short bar, and the icons of the main views.'],
-  ['Right now', 'Today, unread, and progress.'],
+  ['Right now', 'Progress uses the accent. Today and unread use the spot.'],
   ['The keyboard is here', 'The focus ring, on every control.'],
 ]
 
@@ -85,7 +85,7 @@ function AccentDemo() {
               <li className="flex items-center gap-3">
                 <Checkbox aria-label="Pay the waste tax" defaultChecked />
                 <span className="min-w-0 flex-1 truncate text-ink">Pay the waste tax</span>
-                <span className="text-accent">Today</span>
+                <span className="text-spot-ink">Today</span>
               </li>
               <li className="flex items-center gap-3">
                 <Checkbox aria-label="Call the plumber" />
@@ -114,21 +114,21 @@ const PRINCIPLES: readonly { icon: IconName; title: string; refs: string; text: 
   { icon: 'pin', title: 'Keep a reference as context changes', refs: 'Layout patterns', text: 'Keep the content people follow recognizable across a change. A week can stay in view as its daily plan changes. A payment can keep its payee and amount together from review to receipt.' },
   { icon: 'now', title: 'Show what matters first', refs: 'R2, R3', text: 'Use the palette’s accent for the main action. Keep other actions as outline or text buttons so the eye has one place to land.' },
   { icon: 'layers', title: 'Climb elevation, never invert it', refs: 'R4, Surfaces', text: 'Five monotonic levels from sunken chrome (paper-2) through page (paper) to raised cards, overlays and popovers. Cards stay clean raised surfaces separated inside by space or a hairline — never grey sunken trays or boxes inside boxes.' },
-  { icon: 'tasks', title: 'Keep state in sight', refs: 'R1, R5', text: 'The chosen row has a tint, stronger text and a short accent bar. What is on shows in the accent. Counts are tabular numbers, so they do not jump.' },
-  { icon: 'tag', title: 'Draw anchors, not decoration', refs: 'R6', text: "Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set, the same in every app. The icon and label read together when their visual weight is balanced. Sparkles, bolts and info icons as decoration are out." },
-  { icon: 'animations', title: 'Move physically, only on a gesture', refs: 'Motion', text: 'Short Fluent 2 tweens for fades and states, a calm spring for direct gestures (sheets, edge-swipe back, sliding pills) and a lively spring for rare moments up to 400 ms. No loops except loading skeletons; everything works with motion off.' },
+  { icon: 'tasks', title: 'Keep state in sight', refs: 'R1, R5', text: 'The chosen row has a tint, stronger text and a short place mark. What is on shows in the accent. Counts are tabular numbers, so they do not jump.' },
+  { icon: 'tag', title: 'Keep icons and labels aligned', refs: 'R6', text: "Use one official pack throughout the app. A navigation or menu row reserves the icon slot. An iconless heading starts at the edge of the row content. Check each drawing beside its label." },
+  { icon: 'animations', title: 'Show what changed', refs: 'Motion', text: 'Use built-in motion for gestures, changes of place and visible data. Respect the saved choice and system reduced motion. Keep idle controls and skeletons still. Show the result immediately, even with motion off.' },
   { icon: 'settings', title: 'Offer few choices first', refs: 'R11, R13', text: 'Each settings section shows its essential choices and keeps the rest under an Advanced fold, closed by default. Calm, Balanced and Vivid move all the accents at once.' },
-  { icon: 'check', title: 'Stay readable and reachable', refs: 'R8, R9, R12', text: 'Text keeps 4.5:1 and borders and rings 3:1 in every theme, with opaque pressed fill tokens on touchdown. The focus ring is 2px in the accent. With a finger every control is pressed on at least 44px: rows and fields are that tall, the other controls are drawn 36px with an area of 44px around them. Z undoes the newest action.' },
+  { icon: 'check', title: 'Stay readable and reachable', refs: 'R8, R9, R12', text: 'Text needs 4.5:1 contrast. Focus rings and essential control marks need 3:1. Touch targets are at least 44px even when the visible control is smaller. Offer Undo for reversible changes, with Z outside text fields.' },
 ]
 
 /** The idea on a phone (docs/mobile.md): the six principles with room for one thing, controls that never move, and the five native tests. */
 const PHONE_PRINCIPLES: readonly { icon: IconName; title: string; refs: string; text: string }[] = [
   { icon: 'column', title: 'The same app, in one column', refs: 'AppShell', text: 'Do not design a second app. The regions of the frame give way in a fixed order until one column is left: the inspector becomes a page, the sidebar a drawer, the words beside icons go. What the user learned on the wide window still holds.' },
-  { icon: 'now', title: 'One screen, one job', refs: 'R2, R3', text: 'One list, or one thing to read, with one solid action. Whatever else can be done waits in a menu. An eye that is easily pulled away has one place to land.' },
+  { icon: 'now', title: 'One screen, one job', refs: 'R2, R3', text: 'One list, or one thing to read, with at most one solid primary action. Whatever else can be done waits in a menu. An eye that is easily pulled away has one place to land.' },
   { icon: 'moveDown', title: 'Read at the head, act at the foot', refs: 'bottomBar, actions', text: 'The bar at the head says where the user is and the way back. The thumb reaches the foot: the views are tabs there, and so are the actions, the solid one last.' },
   { icon: 'tasks', title: 'State in sight, without a pointer', refs: 'R1, R5, R6', text: 'A finger has no hover, so nothing may live only under the pointer. The chosen row, the unread dot and the counts are always drawn. An icon nobody would guess keeps its word, since no hint will explain it.' },
-  { icon: 'undo', title: 'Undo, do not ask', refs: 'R12', text: 'A finger slips. An action that can be taken back is done at once, and the notice that says so carries Undo. Only what cannot be undone asks first.' },
-  { icon: 'check', title: 'What is read grows, nothing zooms', refs: 'R7', text: `With a finger the text of a row, a button and a paragraph steps up from 14px to 16px and the line under a title from 13px to 14px; labels, counts and titles keep their size. Every field is 16px too, so iOS never zooms, and every control and row is at least ${TOUCH_TARGET}px at every density.` },
+  { icon: 'undo', title: 'Make mistakes easy to undo', refs: 'R12', text: 'Offer Undo after routine reversible changes. Confirm sensitive or irreversible actions once, naming the item and the consequence.' },
+  { icon: 'check', title: 'What is read grows, nothing zooms', refs: 'R7', text: `With a finger the text of a row, a button and a paragraph steps up from 14px to 16px and the line under a title from 13px to 14px; labels, counts and titles keep their size. Every field is 16px too, so iOS never zooms, and every touch target is at least ${TOUCH_TARGET}px at every density.` },
   { icon: 'layout', title: 'Controls stay where they are', refs: 'absent, Page fit', text: 'From one page to the next, and between two states of one, the controls every page has never move: the bar at the foot, the tools of the bar, a two-state switch, which stays where it is in both states. A tool that a view lacks leaves its place empty. A control that jumps pulls the eye away.' },
   { icon: 'animations', title: 'Direct and native (the five tests)', refs: 'NavPages, Sheet, Tauri', text: 'Edge-swipe back and sheets track the thumb 1:1 and settle on a spring without jumping, tapping the active tab scrolls to top, every control reacts on touchdown with no callout or tap delay, and Tauri mobile wires haptics and hardware back.' },
 ]
@@ -260,7 +260,7 @@ export function PhilosophyView({
         </SurfaceCard>
       )
       takeaway = 'Fields and outline buttons wear a hairline border; raised cards wear a quiet shadow — never both on the same element (R4).'
-      footerLink = <See view="guidelines" id="guidelines-rules">Read all rules R1–R14</See>
+      footerLink = <See view="guidelines" id="guidelines-rules">Read all rules R1–R15</See>
       break
     case 'philosophy-focus':
       stage = (
@@ -359,7 +359,7 @@ export function PhilosophyView({
         </Column>
       )
       takeaway = 'Behaviour rests on Ark UI, form on Sigrid tokens, motion on one named registry, and colour on the OKLCH contrast engine.'
-      footerLink = <See view="guidelines">Open Rules R1–R14</See>
+      footerLink = <See view="guidelines">Open Rules R1–R15</See>
       break
   }
 
@@ -440,8 +440,8 @@ const SCREEN_CHECKS = [
     icon: 'now',
     title: 'Actions and controls',
     items: [
-      'Keep one solid primary action on each screen.',
-      'Can people keep working? Offer Undo for reversible changes, keep unresolved problems visible and ask before an irreversible action.',
+      'Count at most one solid primary per region, including a central BottomTabs action. Menus have none.',
+      'Can people keep working? Offer Undo for routine changes, keep problems visible and ask once before a sensitive or irreversible action.',
       'Use opt-in Button morph, hold, disabledReason, SlideToConfirm or SpeedDial when an action needs feedback, explanation or quick choices.',
       'Check that shared controls keep their position and size. Try pressing Next twice without moving the pointer.',
       'Follow one item across a view change. Can you still identify it and see what changed?',
@@ -452,7 +452,7 @@ const SCREEN_CHECKS = [
     icon: 'colors',
     title: 'Surfaces and colour',
     items: [
-      'Use borders on fields and shadows on raised surfaces — never both, and always with forced-colors border parity.',
+      'Keep the edge supplied by the theme and verify the fallback border in forced colours.',
       'Keep elevation monotonic: never place bg-paper-2 or a nested Card inside a raised card; use PreviewCard for gallery tiles.',
       'Use outline fields for standalone forms, soft (or FieldDefaults) for lighter mobile stacks, and FieldGroup (raised on pages, quiet flush inside Sheet/Dialog/Card) for dense metadata.',
       'Reserve accent bars for selected rows and compose screens with Sigrid components only (own-class).',
@@ -461,13 +461,13 @@ const SCREEN_CHECKS = [
   },
   {
     icon: 'animations',
-    title: 'Icons and motion',
+    title: 'Type, icons and motion',
     items: [
-      'Give navigation items and headings a Sigrid icon.',
-      'Use icons to identify destinations, actions or sections.',
+      'Check one page heading, nested levels, long labels and enlarged text with the active type scale.',
+      'Keep the icon slot on navigation and menu rows. Align iconless headings to the row content.',
       'Check the icon and label together at their rendered size in light and dark.',
       'Keep decorative icons and emoji out of the interface.',
-      'Avoid idle loops; reserve motion for gestures, live data and opt-in tactile cues (Button morph/pop, Switch bouncy, PinInput recoil, SpeedDial, origin expand) that settle calmly under reduced motion.',
+      'Check the same gesture in Rich, Calm, Minimal, off and system reduced motion. Focus and state update immediately. Skeletons stay still.',
     ],
   },
 ] as const
@@ -573,7 +573,7 @@ const FEEDBACK_PATTERNS = [
   ['Drawer', 'layouts', 'drawer', 'Reveal navigation from the side. Use an inspector for work beside a list.'],
   ['Sheet', 'primitives', 'sheet', 'On a phone, put a short choice in a bottom sheet with a visible close button.'],
   ['Dialog', 'components', 'overlays', 'Focus on one task in a modal when the rest of the page must wait.'],
-  ['ConfirmDialog', 'components', 'confirm', 'Before a permanent change, name the item and consequence. Make Cancel easy to reach.'],
+  ['ConfirmDialog', 'components', 'confirm', 'Before a sensitive or permanent change, name the item and consequence. Make Cancel easy to reach.'],
 ] as const
 
 type GuidelinesTab = 'rules' | 'checklist' | 'specs'
@@ -592,13 +592,13 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
   }, [activeHash])
 
   return (
-    <Page title="Rules R1–R14" lead={<>The design rules in <Code>DESIGN.md</Code>, R1 to R14, grouped into rules, screen checklists, and exact specifications.</>}>
+    <Page title="Rules R1–R15" lead={<>The design rules in <Code>DESIGN.md</Code>, R1 to R15, grouped into rules, screen checklists, and exact specifications.</>}>
       <Tabs<GuidelinesTab> value={tab} onValueChange={setTab} className="gap-6">
         <TabsList
           aria-label="Guidelines sections"
           className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
         >
-          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">The 14 rules</TabsTrigger>
+          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">The 15 rules</TabsTrigger>
           <TabsTrigger value="checklist" className="shrink-0 whitespace-nowrap">Checklist &amp; CI</TabsTrigger>
           <TabsTrigger value="specs" className="shrink-0 whitespace-nowrap">Specs &amp; touch</TabsTrigger>
         </TabsList>
@@ -620,7 +620,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
               </NavList>
             }
           >
-            The chosen row of a list or of the navigation has the selection tint, stronger text and a short accent bar. One selection tint for each view.
+            The chosen row of a list or of the navigation has the selection tint, stronger text and a short place mark. One selection tint for each view.
           </Rule>
           <Rule
             id="R2"
@@ -629,12 +629,12 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
               <Cluster gap="sm">
                 <Checkbox aria-label="Done" defaultChecked />
                 <Switch aria-label="On" defaultChecked />
-                <span className="text-sm text-accent">Today</span>
+                <span className="text-sm text-spot-ink">Today</span>
                 <span className="text-sm text-ink-mute">2 days</span>
               </Cluster>
             }
           >
-            The accent tells the eye where to look and what to click: the primary action, add actions, the current selection, what is on (checkbox, radio, switch, slider), the icons of the main views, progress, today and unread state, and focus. Everything else stays neutral, so the accent keeps its pull.
+            The accent marks the primary action, add actions, selected rows, checked controls, progress and focus. Use the spot for today, unread items and due dates. The palette may give both roles the same hue.
           </Rule>
           <Rule
             id="R3"
@@ -651,10 +651,10 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
               </Cluster>
             }
           >
-            Use one solid action per region. Choose the destructive variant for deletion and name what will be deleted.
+            Use at most one solid primary per region, including a central BottomTabs action. A dialog counts separately. Menus have none. Name destructive actions and use the destructive variant.
           </Rule>
           <Rule id="R11" title="Tone" see={<See view="foundations" id="palettes">See the three tones</See>}>
-            The default tone is Balanced: moderate saturation between accents and neutral surfaces. The settings offer Calm, Balanced and Vivid; each moves the accents, the selection and the data colours, never a surface, so the three read apart at a glance.
+            Base starts at Balanced. A theme can choose another starting tone. Balanced means moderate saturation between accents and neutral surfaces. The settings offer Calm, Balanced and Vivid; each moves the accents, the selection and the data colours, never a surface, so the three read apart at a glance.
           </Rule>
         </Rules>
       </Section>
@@ -662,7 +662,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
         <Rules>
           <Rule
             id="R4"
-            title="Border or shadow, monotonic elevation"
+            title="One finish per surface"
             bare
             example={
               <>
@@ -673,7 +673,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
               </>
             }
           >
-            Inputs and outline buttons use a border; raised surfaces use a shadow (with a 1px CanvasText border under forced-colors). Never both on one element. Elevation climbs monotonically from sunken chrome (paper-2) through page (paper) to raised cards, overlays and popovers: never place sunken grey fills or nested cards inside a raised card, and use PreviewCard for gallery tiles.
+            Fields and outline buttons use borders. Let the theme supply the edge of raised surfaces, including hairline and drop combinations. Keep the CanvasText border in forced colours. Elevation climbs monotonically from sunken chrome (paper-2) through page (paper) to raised cards, overlays and popovers: never place sunken grey fills or nested cards inside a raised card, and use PreviewCard for gallery tiles.
           </Rule>
           <Rule
             id="R5"
@@ -691,13 +691,13 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
               </>
             }
           >
-            Counts are tabular numbers, pills on a navigation row (accent on the chosen one). Key hints are plain 12px text, hidden at phone widths. A theme can ask for boxed keys: 20px caps with a hairline.
+            Use tabular counts on navigation rows only for actionable queues. Key hints are plain 12px text, hidden at phone widths. A theme can ask for boxed keys: 20px caps with a hairline.
           </Rule>
           <Rule id="R6" title="Icons are anchors" see={<See view="typography" id="typography">See the icon and label pairing in Typography</See>}>
-            Every navigation item, section heading, menu entry and settings group has an icon from the app's official Sigrid icon pack (Dreamdiver by default, or another pack chosen once via root IconProvider). An empty slot keeps the alignment. Use the shared stroke and match the icon's apparent weight to the label at its rendered size.
+            Choose one official icon pack at the root. Navigation and menu rows use its icon or reserve its slot. Iconless headings omit the slot and align with the leading row content. Check the icon and label together at their rendered size.
           </Rule>
           <Rule id="R7" title="One scale" see={<See view="foundations" id="tokens">See the tokens</See>}>
-            Radii default to soft 4/6/10px, with theme shapes square 0/0/0, sharp 2/4/6 or round 6/10/14. Round shapes only for avatars, dots and switches. A 4px grid, with every space between elements a step of one scale (4, 8, 12, 16, 24, 32px) and three levels on a screen, heights 36, 32 and 28px at normal density, icons 16 or 14px, weights 400, 500 and 600, text sizes from the tokens.
+            The theme sets corners and typographic roles. Choose heading size by role and level by document structure. Use numeric text for aligned values. Keep three levels of space on the 4, 8, 12, 16, 24, 32px scale. Density sets control heights and padding.
           </Rule>
           <Rule
             id="R10"
@@ -736,14 +736,18 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
             Accent text keeps 4.5:1 on both page surfaces in every theme.
           </Rule>
           <Rule id="R12" title="Undo" see={<See view="components" id="toasts">See Toasts</See>}>
-            Toasts stack up to ten. Z, outside a text field, undoes the newest action still undoable, and each further Z undoes the one before, in time order.
+            Offer Undo after a routine reversible change. Ask once before a sensitive or irreversible action. Toasts stack up to ten. Z, outside a text field, undoes the newest action still undoable, and each further Z undoes the one before, in time order.
           </Rule>
           <Rule id="R13" title="Advanced fold" see={<See view="layouts" id="patterns">See the layout patterns</See>}>
-            Every settings section shows only its essential choices; the rest sits under its own Advanced fold, closed by default.
+            Show up to five primary choices per group in settings and inspectors. Put secondary options in an initially closed Disclosure. Keep required facts in view.
           </Rule>
           <Rule id="R14" title="Controls keep their place" example={<StableDemo />} see={<See view="layouts" id="toolbar">See the Toolbar</See>}>
             Shared controls keep their position and size across pages and states, especially on a phone. A two-state switch stays at the start of its row. Leave space for a missing tool so its neighbours stay put.
             In the guided tour, only the lesson scrolls. You can press Next repeatedly without moving the pointer.
+          </Rule>
+          <Rule id="R15" title="The screen before its data" see={<See view="primitives" id="skeleton">See Skeleton and Loading</See>}>
+            Import each destination and keep it in <Code>Places</Code>. Draw its heading, tools and regions in the frame of the press.
+            Reserve missing values with still skeletons. Keep existing values during refresh. Return to the same draft, selection and scroll position.
           </Rule>
         </Rules>
       </Section>
@@ -827,13 +831,13 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
           <dl className="grid gap-x-8 @xl:grid-cols-2">
             {(
               [
-                ['Text', '12 to 16px in controls; 18, 20 and 24px for an app\'s titles; weights 400, 500 and 600.'],
+                ['Text', 'Base uses 14px body at 400, buttons at 500 and titles at 600. Theme roles set the final sizes, weights, spacing and case.'],
                 ['Corners', THEME_SHAPES.map((s) => `${s} ${SHAPE_RADII[s].join('/')}${s === DEFAULT_SHAPE ? ' (default)' : ''}`).join(', ') + '.'],
                 ['Icons', '16px in controls, 14px in dense rows; data dots 8px.'],
-                ['Contrast', 'Text 4.5:1; control borders and rings 3:1; in every theme.'],
+                ['Contrast', 'Text 4.5:1. Focus rings and essential marks 3:1. Field hairlines 1.65:1 or 3:1 with strong borders.'],
                 ['Focus ring', '2px wide, 2px offset, in the accent text colour.'],
-                ['Touch', `With a coarse pointer every control and row is at least ${TOUCH_TARGET}px and fields step up to 16px.`],
-                ['Motion', '100 to 400 ms; calm spring for direct gestures and sheet settle, lively spring for rare moments; tooltip 500 ms.'],
+                ['Touch', `With a coarse pointer every touch target is at least ${TOUCH_TARGET}px and fields step up to 16px.`],
+                ['Motion', `Base times at pace 1 are ${Object.values(MOTION_TIMES).join(', ')} ms. Calm caps the base scale at ${MOTION_PRESETS.calm.times.peak} ms. Tooltip delay is ${MOTION_TIMING.tooltip.open} ms.`],
                 ['Frame', `Inspector docked from ${APP_SHELL_STEPS.inspector}px, sidebar whole from ${APP_SHELL_STEPS.sidebar}px, a rail from ${APP_SHELL_STEPS.rail}px, a drawer under it.`],
               ] as const
             ).map(([term, text]) => (
@@ -966,11 +970,11 @@ const PHONE_ADVICE = [
   <>Let the frame take its height: AppShell is as tall as what is seen by itself. Add no <Code>h-dvh</Code>, <Code>h-screen</Code> or <Code>100vh</Code>, and do not switch the user&apos;s zoom off.</>,
   <>A screen worked through one item at a time is one screen: <Code>Page fit</Code>. The body gives way and scrolls inside itself, the head and the answers stay in sight, the document never scrolls.</>,
   <>Controls never change place between pages or states, above all on a phone: a two-state switch stays where it is in both states, and a tool that a view lacks keeps its place, empty (<Code>absent</Code>).</>,
-  'One solid action on the screen (R3). On a list it is the add button, last in the bar; on a page about one thing it is at the foot, last, with the quieter ones before it.',
+  'At most one solid primary per region (R3). On a list it is the add button, last in the bar; on a page about one thing it is at the foot, last, with the quieter ones before it.',
   "The bar at the head holds the app and the place, then at most three actions. The rest goes in one menu. The way back keeps its word: «‹ Today», not an arrow alone.",
   'A row is two lines at most. A press opens it; what else can be done to it is in its page or in a menu at its end. A swipe is a shortcut, never the only way.',
   'A short task (add, rename, pick) is a sheet from the foot: one field, a few quick choices, one solid button. A dialog is for a question that must be answered.',
-  'What can be undone is done at once, with Undo in the notice. Z has no key on a phone: the button in the notice is the way back.',
+  'Offer Undo after a routine reversible change. Z has no key on a phone: the button in the notice is the way back.',
   <>Leave the status and footer strips out. The frame tells the notices how tall its bottom bar is; a bar of the app&apos;s own sets <Code>--bottom-bar-room</Code>, or the notices cover it.</>,
   "A destructive action is never where the thumb rests: in the menu, last, after a separator.",
 ]
@@ -1066,7 +1070,7 @@ export function PracticesView({
             <Lines
               items={[
                 "Let the frame measure itself. Its steps follow the window, so a window half-snapped on a wide screen is laid out as a narrow one. Pass steps only when a region of the app has another width.",
-                'Keep one solid action in the window (R3). Where there is an action bar it is there, last; otherwise it is in the toolbar, last before the window\'s buttons.',
+                'Keep at most one solid primary action per region (R3). Where there is an action bar it is there, last; otherwise it is in the toolbar, last before the window\'s buttons.',
                 <>Show the button that opens the sidebar only where the sidebar is a drawer (<Code>useAppShell().sidebar === 'drawer'</Code>).</>,
               ]}
             />

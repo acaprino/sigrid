@@ -1,5 +1,5 @@
 // The showcase's two-tier navigation map:
-// - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Assemblies, Layouts),
+// - Tier 1 · Base (invariant engine): Rules (R1–R15 & ADHD flows), Parts (Primitives, Components, Assemblies, Layouts),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
 //   Kinetic, Ashfall, Meridian, Brera, Andante, Velina) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
@@ -91,7 +91,7 @@ export const TUTORIAL_CHAPTERS: readonly {
     title: 'Calm, gesture-driven motion',
     icon: 'animations',
     duration: '30 s',
-    summary: 'Nothing loops except loading skeletons. Pick a motion preset and interact with the controls to feel the difference.',
+    summary: 'Keep idle controls and skeletons still. Compare the same action across presets and with motion off.',
   },
   {
     id: 'tutorial-interaction',
@@ -129,9 +129,9 @@ export const PHILOSOPHY = {
 
 export const GUIDELINES = {
   id: 'guidelines',
-  label: 'Rules R1–R14',
+  label: 'Rules R1–R15',
   icon: 'tasks',
-  description: 'Rules R1 to R14, screen review checklist, and automated verification tools.',
+  description: 'Rules R1 to R15, screen review checklist, and automated verification tools.',
 } as const satisfies Chapter
 
 export const AGENTS_GUIDE = {

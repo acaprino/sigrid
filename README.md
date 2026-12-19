@@ -141,6 +141,7 @@ The editor includes its own toolkit build in the project ZIP, so components are 
 
 | Task | Guide |
 | --- | --- |
+| Apply R1–R15 across apps, agents and generated UI | [How to apply the rules](DESIGN.md#how-to-apply-the-rules) · [Typographic roles](docs/reference.md#typographic-roles-and-type-scales) |
 | Look up a component, prop, or import | [Component catalogue](agents/catalog.json) · [Examples](agents/examples) |
 | Compose desktop and mobile layouts | [Layout patterns](docs/patterns.md) · [Mobile layouts](docs/mobile.md) |
 | Build AI tools and review documents | [Prompts, citations and document review](docs/ai-documents.md) · [Document desk example](agents/examples/document-desk.tsx) |

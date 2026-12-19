@@ -53,7 +53,7 @@ export function Buttons({ animated }: { animated: boolean }) {
   const [slot, setSlot] = React.useState('')
   const [playing, setPlaying] = React.useState(false)
   return (
-    <Section id="button" title="Button" note="One solid primary action per screen (R3), with outline, secondary, ghost, link, destructive, async loading, and press-and-hold confirmation built in." example={
+    <Section id="button" title="Button" note="At most one solid primary action per region (R3), with outline, secondary, ghost, link, destructive, async loading, and press-and-hold confirmation built in." example={
         <Column gap="lg">
           <Column gap="sm">
             <Text variant="kicker">Interactive variants</Text>

@@ -27,9 +27,9 @@ views of the pickers, and the Rich Tree View's checkbox selection.
 
 ## How to read it
 
-MUI is a general library on Google's Material Design; Sigrid is an ADHD-first system with owner rules (R1 to R14 in
-[DESIGN.md](../DESIGN.md)). A gap is only worth closing when it passes those rules: one guiding accent, one solid
-primary per screen, user colours as 8px dots, no gradients, no looping motion, no decoration. Where MUI does something
+MUI is a general library on Google's Material Design; Sigrid is an ADHD-first system with owner rules (R1 to R15 in
+[DESIGN.md](../DESIGN.md)). A gap is only worth closing when it passes those rules: one guiding accent, at most one solid
+primary per region, user colours as 8px dots, no app-drawn gradients and no idle loops on controls. Where MUI does something
 the rules forbid, the row says so and the item is in [Left out on purpose](#left-out-on-purpose).
 
 Marks: **Even** (Sigrid already covers it), **Gap** (worth doing), **Owner** (it touches a rule or a past decision: the
