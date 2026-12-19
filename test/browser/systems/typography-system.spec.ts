@@ -477,9 +477,16 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
       }
     }
     await expect(textTruncate).toHaveAttribute('tabindex', '0')
-    // A changed value can fit without changing the box width or height.
+    // Switch between two loaded faces without resizing the pane or changing the text.
     const full = await textTruncate.textContent()
-    await textTruncate.evaluate(el => { el.textContent = 'Report' })
+    await textTruncate.evaluate(async el => {
+      await document.fonts.load('400 14px "IBM Plex Mono"')
+      el.textContent = 'initial-file-list-final.txt'
+    })
+    await expect(textTruncate).not.toHaveAttribute('tabindex', '0')
+    await textTruncate.evaluate(el => { el.style.fontFamily = '"IBM Plex Mono"' })
+    await expect(textTruncate).toHaveAttribute('tabindex', '0')
+    await textTruncate.evaluate(el => { el.style.fontFamily = '' })
     await expect(textTruncate).not.toHaveAttribute('tabindex', '0')
     await textTruncate.evaluate((el, text) => { el.textContent = text }, full)
     await expect(textTruncate).toHaveAttribute('tabindex', '0')
@@ -490,15 +497,24 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     expect(await textTruncate.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
     await page.keyboard.press('Tab')
     await expect(textTruncate).toHaveCSS('white-space', 'nowrap')
-    await expect(stage.getByTestId('heading-truncate').locator('span.truncate')).toBeFocused()
-    await primaryBtn.focus()
+    const title = stage.getByTestId('heading-truncate')
+    await expect(title).toBeFocused()
+    await expect(title).toHaveCSS('white-space', 'normal')
+    await page.keyboard.press('Tab')
+    await expect(primaryBtn).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(title).toBeFocused()
+    // A held press must still land on the action below when the title loses focus.
+    await primaryBtn.click({ delay: 100 })
+    await expect(telemetry).toContainText('confirmed:2')
+    await expect(title).toHaveCSS('white-space', 'nowrap')
     await setStageWidth(page, null)
     await expect(textTruncate).not.toHaveAttribute('tabindex', '0')
 
     await expectResponsiveSweep(page, stage, {
       containerWidths: [720, 360, 240],
       preserveState: async () => {
-        await expect(telemetry).toContainText('body:plex heading:serif numeric:plex-mono scale:editorial keys:boxed confirmed:1')
+        await expect(telemetry).toContainText('body:plex heading:serif numeric:plex-mono scale:editorial keys:boxed confirmed:2')
         expect((await readStyle(textBody)).fontFamily).toMatch(/IBM Plex Sans/)
         expect((await readStyle(h1)).fontFamily).toMatch(/Source Serif 4/)
         expect((await readStyle(textNumeric)).fontFamily).toMatch(/IBM Plex Mono/)
@@ -522,7 +538,7 @@ test.describe('Typography system on touch mobile', () => {
 
     await test.step('touch reveals the complete text and heading, and leaving restores the ellipsis', async () => {
       const value = stage.getByTestId('text-truncate')
-      const title = stage.getByTestId('heading-truncate').locator('span.truncate')
+      const title = stage.getByTestId('heading-truncate')
       for (const target of [value, title]) {
         await expect(target).toHaveAttribute('tabindex', '0')
         expect(await target.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
@@ -532,7 +548,8 @@ test.describe('Typography system on touch mobile', () => {
         await expectNoHorizontalOverflow(stage)
       }
       await expect(value).toHaveCSS('white-space', 'nowrap')
-      await h1.tap()
+      await stage.getByTestId('type-primary-btn').tap()
+      await expect(stage.getByTestId('typography-telemetry')).toContainText('confirmed:1')
       await expect(title).toHaveCSS('white-space', 'nowrap')
     })
 

@@ -618,8 +618,9 @@ const TONE: Record<BadgeTone, string> = { success: "text-success", warning: "tex
 // 45617020632): in the chosen row and in a row under the pointer (a table's, an `ItemRow`, a `Tree`'s) the word takes
 // the row's ink, which is measured there. The word still says the status.
 const TONE_ROW = "[:is([aria-current=true],[data-current],[data-slot=table-row]:hover,[data-slot=item-row]:hover,[data-slot=tree-row]:hover)_&]:text-inherit"
-// A block that gives way, also where its pile lines its parts up at the start (`max-w-full`).
-const TRUNCATE = "block max-w-full min-w-0 truncate"
+// Fit the words up to the available width, even in a start-aligned column.
+// A cached font swap then resizes a line that starts or stops overflowing (watchEllipsis).
+const TRUNCATE = "block w-fit max-w-full min-w-0 truncate"
 
 /** A line of text at the weight it carries: the text around it, muted, a caption or a kicker. */
 function Text({ variant = "body", as = "span", pre = false, truncate = false, mono = false, numeric = false, selectable, tone, srOnly = false, children, ...props }: TextProps) {

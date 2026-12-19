@@ -303,7 +303,7 @@ The theme can set size, line height, tracking, weight and case through its type 
 
 | Role | Utility | Used by | Unset |
 |---|---|---|---|
-| Display | `type-display` | `Metric size="lg"`, `ProgressRing size="lg"` | 40px, 600, tight |
+| Display | `type-display` | `Heading size="display"`, `Metric size="lg"`, `ProgressRing size="lg"` | 40px, 600, tight |
 | Title | `type-title` | `Heading size="page"`, `PageHead`, `NavPages`, `FocusCard` | 24px, titles' weight |
 | Heading | `type-heading` | `Heading size="section"`, `Wizard`, `AuthForm` | 20px, titles' weight |
 | Subheading | `type-subheading` | `Heading size="card"`, a level-2 `Section`, a prominent `ItemGroup` | 18px, titles' weight |
@@ -335,9 +335,11 @@ and line height that tighten as a title grows, 13px buttons, 12px spaced labels,
   Isolate mixed-direction names and numbers when needed and verify the order of digits and units.
   Use the locale’s punctuation in prose. Preserve literal characters in paths and code.
 - Use `Text truncate` or `Heading truncate` for secondary text when one line is necessary.
-  A clipped standalone value expands in place on tap or keyboard focus and shortens again on blur.
-  A value that fits adds no Tab stop. Keep the original value as the children. A custom `title`
-  is a supplementary hint only. Inside a control, the control owns the interaction and must
+  A clipped standalone value expands in place on tap or keyboard focus. A heading and its icon
+  share one focus target. Leaving the value folds it back up. When pressing the next action,
+  the row stays open until release so the action stays under the pointer. A value that fits
+  adds no Tab stop. Keep the original value as the children. A custom `title` is a supplementary
+  hint only. Inside a control, the control owns the interaction and must
   expose any important missing text in the destination or an accessible detail view.
 - Content, including inspector text, is selectable on the web and in native hosts. Controls,
   navigation bars and window drag regions keep their gestures. Use `Text selectable`,

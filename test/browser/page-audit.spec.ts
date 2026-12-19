@@ -18,6 +18,24 @@ test('the example apps pass on a computer', async ({ page }) => {
   await expect(page.locator('[data-slot="app-shell"]').first()).toBeVisible()
   expect(await found(page, false), 'Settings').toEqual([])
 
+  await test.step('the display specimens use the display step only for that role', async () => {
+    await page.goto('/?view=typography')
+    const display = page.locator('[data-type-sample]').first()
+    await expect(display).toHaveCSS('font-size', '40px')
+    expect(await found(page, false)).toEqual([])
+    await display.evaluate(el => {
+      const wrongRole = document.createElement('span')
+      wrongRole.style.fontSize = '40px'
+      wrongRole.textContent = 'Ordinary caption'
+      el.after(wrongRole)
+      el.style.fontSize = '41px'
+    })
+    expect((await found(page, false)).filter(f => f.rule === 'type-size')).toMatchObject([
+      { text: '41px', where: expect.stringContaining('Field notes') },
+      { text: '40px', where: expect.stringContaining('Ordinary caption') },
+    ])
+  })
+
   await test.step('the app fills the available width and keeps its viewport when the theme changes', async () => {
     await page.goto('/?view=theme-dreamdiver')
     const app = page.getByRole('group', { name: 'Daodan Studio live preview' })

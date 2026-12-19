@@ -34,7 +34,7 @@ export function watchHeading(node: HTMLElement | null) {
 }
 
 // A control owns its label, focus and press. Never insert a second stop inside it.
-const CONTROL = 'button,a[href],label,summary,input,select,textarea,[contenteditable=true],[role=button],[role=link],[role=menuitem],[role=option],[role=tab],[role=treeitem],[role=checkbox],[role=switch],[role=radio],[role=menuitemcheckbox],[role=menuitemradio]'
+const CONTROL = 'button,a[href],label,summary,input,select,textarea,[contenteditable]:not([contenteditable=false]),[role=button],[role=link],[role=menuitem],[role=option],[role=tab],[role=treeitem],[role=checkbox],[role=switch],[role=radio],[role=menuitemcheckbox],[role=menuitemradio]'
 
 /** Only clipped, standalone text needs a Tab stop. Focus (also from a tap) unwraps
  * the original text so it remains selectable, without a second accessible copy. */
@@ -48,8 +48,10 @@ export function watchEllipsis(node: HTMLElement | null) {
     if (initialTab === null) node.removeAttribute('tabindex')
     else node.setAttribute('tabindex', initialTab)
   }
+  const doc = node.ownerDocument
+  let press: AbortController | undefined
   const observer = new ResizeObserver(() => {
-    if (node.hasAttribute('data-reveal-text') && node.matches(':focus')) return
+    if (press || (node.hasAttribute('data-reveal-text') && node.matches(':focus'))) return
     const clipped = node.clientWidth > 0 && node.scrollWidth > node.clientWidth && !node.querySelector(CONTROL)
     if (node.hasAttribute('data-reveal-text') === clipped) return
     node.toggleAttribute('data-reveal-text', clipped)
@@ -67,13 +69,43 @@ export function watchEllipsis(node: HTMLElement | null) {
   observer.observe(node)
   const changes = new MutationObserver(refresh)
   changes.observe(node, { characterData: true, childList: true, subtree: true })
-  node.ownerDocument.fonts?.addEventListener('loadingdone', refresh)
-  node.addEventListener('blur', refresh)
+  // Blur happens between mouse down and up, including the mouse events of a tap.
+  // Keep the next target under the pointer until the browser has hit-tested the release.
+  // Tab and programmatic focus changes still fold the line immediately.
+  const release = () => {
+    press?.abort()
+    press = undefined
+    node.removeAttribute('data-reveal-press')
+    refresh()
+  }
+  const hold = (event: MouseEvent) => {
+    if (press || event.button !== 0 || event.composedPath().includes(node) || !node.hasAttribute('data-reveal-text')) return
+    press = new AbortController()
+    const options = { capture: true, signal: press.signal }
+    node.setAttribute('data-reveal-press', '')
+    doc.addEventListener('mouseup', release, options)
+    doc.addEventListener('pointercancel', release, options)
+    doc.addEventListener('dragstart', release, options)
+    doc.defaultView?.addEventListener('blur', release, { signal: press.signal })
+  }
+  const focus = () => doc.addEventListener('mousedown', hold, true)
+  const blur = () => {
+    doc.removeEventListener('mousedown', hold, true)
+    if (!press) refresh()
+  }
+  doc.fonts?.addEventListener('loadingdone', refresh)
+  node.addEventListener('focus', focus)
+  node.addEventListener('blur', blur)
+  if (node.matches(':focus')) focus()
   return () => {
+    press?.abort()
     observer.disconnect()
     changes.disconnect()
-    node.ownerDocument.fonts?.removeEventListener('loadingdone', refresh)
-    node.removeEventListener('blur', refresh)
+    doc.fonts?.removeEventListener('loadingdone', refresh)
+    doc.removeEventListener('mousedown', hold, true)
+    node.removeEventListener('focus', focus)
+    node.removeEventListener('blur', blur)
+    node.removeAttribute('data-reveal-press')
     if (ownsTab && node.hasAttribute('data-reveal-text')) restoreTab()
     node.removeAttribute('data-reveal-text')
   }

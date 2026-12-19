@@ -80,10 +80,31 @@ test('Article components, ReadingLayout and MarkdownBlocks behavior, resizing, R
 
     // PageTurn navigation updates telemetry when clicking Next page and Previous page.
     const turnNav = readingSection.getByRole('navigation', { name: 'More pages', exact: true })
+    // Re-rendering the article must not tighten a long heading for even one frame.
+    const title = article.locator('h2#one')
+    const original = await title.textContent()
+    await title.evaluate(el => { el.textContent = 'The notes, outstanding decisions and follow-up actions from the quarterly planning meeting for every project team' })
+    await expect.poll(() => title.evaluate(el => {
+      const style = getComputedStyle(el)
+      return parseFloat(style.lineHeight) / parseFloat(style.fontSize)
+    })).toBeGreaterThanOrEqual(1.399)
+    const trace = await title.evaluateHandle(el => {
+      const heights = new Set([el.clientHeight])
+      const resize = new ResizeObserver(() => heights.add(el.clientHeight))
+      resize.observe(el)
+      return () => {
+        resize.disconnect()
+        return [...heights]
+      }
+    })
     await turnNav.getByRole('button', { name: /Next page/ }).click()
     await expect(telemetry).toContainText('pages:next')
     await turnNav.getByRole('button', { name: /Introduction/ }).click()
     await expect(telemetry).toContainText('pages:next,previous')
+    await waitFrames(page, 3)
+    expect(await trace.evaluate(finish => finish())).toHaveLength(1)
+    await trace.dispose()
+    await title.evaluate((el, text) => { el.textContent = text }, original)
   })
 
   await test.step('ReadingLayout places aside beside article when wide and folds OnThisPage above text with complementary after it when narrow', async () => {

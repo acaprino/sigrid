@@ -141,7 +141,7 @@ h1, h2, h3, h4, h5, h6, [data-slot="prose"], [data-slot="text"] {
 
 /* The ellipsis is the affordance. A tap or Tab reveals the same content in place,
    and leaving the value restores the compact row. */
-[data-reveal-text]:focus {
+[data-reveal-text]:focus, [data-reveal-text][data-reveal-press] {
   white-space: normal;
   overflow-wrap: anywhere;
   text-overflow: clip;

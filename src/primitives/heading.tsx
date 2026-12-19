@@ -45,7 +45,7 @@ export type HeadingProps = Omit<LayoutAttributes, "title"> & {
 
 /** A title of a page, a section, a card or a group: one size for each, from the type scale. */
 function Heading({ size = "section", level, icon, truncate = false, children, ref, ...props }: HeadingProps) {
-  const titleRef = useMergedRef<HTMLHeadingElement>(ref, truncate ? (icon ? undefined : watchEllipsis) : watchHeading)
+  const titleRef = useMergedRef<HTMLHeadingElement>(ref, truncate ? watchEllipsis : watchHeading)
   const Tag = `h${level ?? LEVEL[size]}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
   // A class or a style passed in spite of the types is dropped.
   const { className: _class, style: _style, ...rest } = props as HeadingProps & { className?: unknown; style?: unknown }
@@ -58,14 +58,27 @@ function Heading({ size = "section", level, icon, truncate = false, children, re
       data-size={size}
       // Only a title that starts at its own edge and is shown whole: an icon is the edge of one, a cut one is clipped.
       data-hang={!icon && !truncate && typeof children === "string" ? hangOf(children) : undefined}
-      className={cn("min-w-0", SIZE[size], icon && "flex items-center gap-2", !truncate && "text-balance", truncate && !icon && "truncate", rest.tabIndex === -1 && FOCUS_TARGET)}
+      className={cn(
+        "min-w-0", SIZE[size],
+        truncate ? "w-fit max-w-full truncate" : "text-balance",
+        icon && (truncate ? "relative ps-6" : "flex items-center gap-2"),
+        rest.tabIndex === -1 && FOCUS_TARGET,
+      )}
     >
       {icon ? (
-        <span aria-hidden="true" data-slot="heading-icon" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute [&_svg]:size-4">
+        <span
+          aria-hidden="true"
+          data-slot="heading-icon"
+          className={cn(
+            "inline-flex size-4 shrink-0 items-center justify-center text-ink-mute [&_svg]:size-4",
+            // The heading owns the ellipsis and focus. Keep the icon on its first line when opened.
+            truncate && "absolute start-0 top-[0.5lh] -translate-y-1/2",
+          )}
+        >
           {icon}
         </span>
       ) : null}
-      {icon && truncate ? <span ref={watchEllipsis} className="min-w-0 truncate">{children}</span> : children}
+      {children}
     </Tag>
   )
 }

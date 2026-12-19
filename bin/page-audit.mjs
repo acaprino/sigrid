@@ -119,6 +119,7 @@ export function auditPage(options) {
   //                          contrast to measure
   const OWN_PARTS = {
     'article-title': { sizes: [30, 40] },
+    'display-sample': { sizes: [40] },
     // The display heading has two fluid sizes. Measure both at this viewport, including browser zoom.
     'display-heading': {
       sizes: [32, 36, 40, unit(lengthOf('font-size', 'clamp(2.25rem, 6vw, 3.5rem)')), unit(lengthOf('font-size', 'clamp(2.5rem, 8vw, 5rem)'))],
