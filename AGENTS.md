@@ -1,8 +1,28 @@
 # Sigrid for agents
 
 Use this guide for React 19 apps built with `@acaprino/sigrid`. Paths here start at the package root.
-**Working in the Sigrid repository itself?** Start with [Work on the toolkit itself](#work-on-the-toolkit-itself).
+**Working in the Sigrid repository itself?** Start with the [mandatory coherence review](#mandatory-coherence-review-for-every-sigrid-change) and [Work on the toolkit itself](#work-on-the-toolkit-itself).
 The app commands below expect a consuming project.
+
+## Mandatory coherence review for every Sigrid change
+
+Every change to the Sigrid toolkit **must preserve internal consistency**, including edits limited
+to instructions, principles, guidelines, agent skills, prompts, examples or documentation.
+
+1. **Before editing**, identify the decision being added, changed or removed and where it is defined.
+   For design decisions, follow [How to apply the rules](DESIGN.md#how-to-apply-the-rules).
+   Distinguish shared requirements from defaults, user preferences and exceptions. For example,
+   a theme can change heading weights, and system reduced motion takes priority over motion presets.
+2. **Update affected guidance and behaviour together.** Compare the decision with related rules and
+   every place that teaches, implements or checks it. Include agent instructions and skills, guides,
+   generative UI prompts, starter and editor output, catalogue, showcase, code and tests as applicable.
+   Define the rule once and link to it. Remove superseded advice and state the scope of any exception.
+3. **Before committing or handing off**, follow the same case through the affected instructions,
+   examples and implementation. They must lead to the same decision under the same conditions.
+   Read [Markdown manually](#markdown-documentation) and test changed executable behaviour.
+   Resolve contradictions in the same change. If the governing decision is unclear, cite both
+   sources and flag the decision that needs clarification. Briefly report what you checked and
+   any remaining gaps. Do not mark the change complete while affected sources disagree.
 
 ## Read before you write
 
@@ -324,6 +344,9 @@ writes, Undo, autosave, retries or simulated errors. Without isolation, inspect 
 states, then report the remaining gaps in the [review format](docs/design-laws.md#a-review-written-down).
 
 ## Work on the toolkit itself
+
+Apply the [mandatory coherence review](#mandatory-coherence-review-for-every-sigrid-change) to every edit.
+For toolkit capabilities, also follow [Cross-page coherence and completeness](#cross-page-coherence-and-completeness).
 
 When working in Sigrid's repository, use the [internal maintainer review guides](maintainers/README.md). Before drawing, tuning or extending any icon set, follow its pack technical specification sheet in [docs/icons/README.md](docs/icons/README.md) and the **no cross-pack fallback axiom**: every official pack maps all `ICON_NAMES` and `CHROME_GLYPH_NAMES` from its own set (never falling back to `DREAMDIVER_ICONS` or another pack — when an upstream set lacks an exact match, pick the semantically or graphically closest icon from that same upstream set).
 
