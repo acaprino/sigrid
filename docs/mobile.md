@@ -14,6 +14,9 @@ or in the browser's device mode, to see what follows the pointer itself.
 
 ## Choosing a touch control
 
+Keep secondary commands visible on touch and mixed-input devices. Check 44px targets, including the
+closed row. With [optional details](patterns.md#summaries-and-secondary-actions), narrow the pane while
+typing, rotate the device and verify that the same field retains focus and its value.
 At a width of 390px, two 8rem tracks and the standard gap fit inside a regular page.
 Choose `MediaGrid` for covers, `MediaShelf` for a horizontal row and `MediaStage` for tools around
 a viewfinder. Keep a visible subject between the two edges. Pair a value with its unit and let the person

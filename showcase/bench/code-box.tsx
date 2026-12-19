@@ -51,6 +51,7 @@ const INITIAL_EDITABLE_MD = [
 export default function CodeBoxBench() {
   const [lastCopied, setLastCopied] = React.useState('')
   const [copyCount, setCopyCount] = React.useState(0)
+  const [numbers, setNumbers] = React.useState(false)
   const [forceControlled, setForceControlled] = React.useState(false)
 
   // CodeView state
@@ -137,7 +138,8 @@ export default function CodeBoxBench() {
       {/* 3. Height-capped CodeBox (`maxHeight={160}`) with Show all / Show less. */}
       <Column gap="md" data-testid="codebox-capped-section">
         <Heading level={2}>Height-capped code box</Heading>
-        <CodeBox fileName="long.ts" code={LONG_CODE} maxHeight={160} onCopied={recordCopied} />
+        <CodeBox fileName="long.ts" code={LONG_CODE} maxHeight={160} onCopied={recordCopied} lineNumbers={numbers}
+          contextualActions actions={<Button variant="ghost" size="xs" aria-pressed={numbers} onClick={() => setNumbers(!numbers)}>Lines</Button>} />
       </Column>
 
       <Separator decorative />

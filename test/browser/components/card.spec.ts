@@ -367,6 +367,11 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     await settingRowSection.getByRole('button', { name: 'Export now', exact: true }).click()
     await expect(telemetry).toContainText('exports:1')
 
+    const cache = settingRowSection.getByRole('button', { name: 'Cache use 32 MB' })
+    await cache.press('Enter')
+    await expect(settingRowSection.getByText('12 files available offline')).toBeVisible()
+    await expect(telemetry).toContainText('advanced:0')
+    await settingRowSection.getByRole('button', { name: 'Cache use', exact: true }).press('Space')
     await settingRowSection.getByRole('button', { name: /Advanced storage options/ }).click()
     await expect(telemetry).toContainText('advanced:1')
 
@@ -518,7 +523,7 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     await setBenchState(page, { scheme: 'light', dir: 'rtl' })
     await expect(cardsSection.getByTestId('card-linked').locator('[data-slot="card-chevron"]')).toHaveCSS('rotate', '180deg')
     await expect(cardsSection.getByTestId('card-expandable').locator('[data-slot="card-chevron"]')).toHaveCSS('rotate', '90deg')
-    await expect(settingRowSection.locator('[data-icon="chevron"] svg')).toHaveCSS('rotate', '180deg')
+    await expect(settingRowSection.locator('button[data-slot="setting-row"] [data-icon="chevron"] svg')).toHaveCSS('rotate', '180deg')
     const mediaStart = cardsSection.getByTestId('card-media-start')
     const rtlCardBox = await requireBox(mediaStart)
     const rtlPicBox = await requireBox(mediaStart.locator('[data-slot="picture"]'))

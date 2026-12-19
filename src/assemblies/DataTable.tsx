@@ -87,6 +87,8 @@ export type DataColumn<Row> = {
   label?: string | undefined
   /** What a cell of the column shows. */
   cell: (row: Row) => React.ReactNode
+  /** For secondary actions only. Reveal on row hover or focus, always on touch. Excludes the tree label. */
+  contextualActions?: boolean | undefined
   /** The value the column sorts by: a text, a number, a date. Without it the column does not sort. */
   sortValue?: ((row: Row) => string | number | Date | null | undefined) | undefined
   /** `end`: a column of numbers, set at the end in tabular figures. */
@@ -855,6 +857,8 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
                   {caret}
                   {layout ? <span className="min-w-0 truncate">{column.cell(row)}</span> : column.cell(row)}
                 </div>
+              ) : column.contextualActions ? (
+                <div data-contextual-actions="group">{column.cell(row)}</div>
               ) : (
                 column.cell(row)
               )}

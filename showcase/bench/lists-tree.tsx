@@ -291,6 +291,7 @@ export default function ListsTreeBench() {
         <Heading level={2}>Item list and swipe row</Heading>
         <ItemGroup
           title="Active queue"
+          summary="1 unread"
           level={3}
           count={3}
           icon={<Dot color="blue" />}
@@ -317,6 +318,7 @@ export default function ListsTreeBench() {
               ]}
               current={selectedRow === 'brief'}
               onClick={() => setSelectedRow('brief')}
+              contextualActions
               actions={
                 <Button
                   variant="ghost"

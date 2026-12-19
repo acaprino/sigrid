@@ -15,8 +15,8 @@
 // crossed the rows between and lagged behind the click).
 import * as React from "react"
 import { cn } from "../lib/utils"
+import { rowActionAttrs } from "../lib/rows"
 import { FOCUS_RING_INSET } from "../lib/focus"
-import { ROW_CONTEXT_ACTIONS } from "../lib/rows"
 import { useMotion, type MotionImpl } from "../internal/motion"
 import { HoverFollow } from "../primitives/hover-follow"
 import { Icon } from "../icons"
@@ -139,8 +139,10 @@ type NavItemOwnProps = {
   description?: React.ReactNode
   /** Controls of the place (a button that adds to it, a menu), beside the row and outside it: the row is itself a button or a link. Not on the rail. */
   actions?: React.ReactNode
-  /** Reveal secondary actions on hover or focus. Expansion stays visible, as do touch actions. */
+  /** Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them. */
   contextualActions?: boolean | undefined
+  /** Represent a nonzero trailing Count with a dot and its accessible description on the rail. */
+  railIndicator?: boolean | undefined
   /**
    * How deep the place is: 0 (the default) a place of the navigation, 1 a place inside one (a project in an area), 2 a
    * place inside that (a project in a folder of an area). Each step moves the row in by one icon slot and its gap, so the
@@ -175,7 +177,7 @@ export type NavItemProps = NavItemOwnProps &
     | ({ href: string } & Omit<React.ComponentPropsWithRef<"a">, keyof NavItemOwnProps>)
   )
 
-function NavItem({ current = false, icon, end, description, actions, contextualActions, level = 0, expanded, items, onExpandedChange, expandLabel, drop, className, children, ...props }: NavItemProps) {
+function NavItem({ current = false, icon, end, description, actions, contextualActions, railIndicator, level = 0, expanded, items, onExpandedChange, expandLabel, drop, className, children, ...props }: NavItemProps) {
   const words = useWords()
   const tone = React.useContext(ToneContext)
   const rows = React.useContext(NavContext)
@@ -189,7 +191,7 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
   const hidden = query !== "" && name !== undefined && !name.toLowerCase().includes(query)
   // Keep the destination's name stable when a live count changes. The dot is its description on the rail.
   const countId = React.useId()
-  const count = rail && React.isValidElement<CountProps>(end) && end.type === Count ? end.props : null
+  const count = rail && railIndicator && React.isValidElement<CountProps>(end) && end.type === Count ? end.props : null
   const amount = count?.value
   const counted = amount != null && amount !== "" && (amount !== 0 || count?.showZero)
   const unit = counted && typeof count?.label === "function" ? count.label(amount) : count?.label
@@ -255,7 +257,7 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
         <div
           data-slot="nav-item-surface"
           data-current={current ? "" : undefined}
-          className={cn(SURFACE, (followed ? SURFACE_TONES_FOLLOWED : SURFACE_TONES)[tone], contextualActions && "group/row-actions")}
+          className={cn(SURFACE, (followed ? SURFACE_TONES_FOLLOWED : SURFACE_TONES)[tone])}
         >
           {row}
           <div data-slot="nav-item-actions" className="flex shrink-0 items-center gap-0.5 pe-1">
@@ -271,7 +273,7 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
                 {Turn ? <Turn open={expanded}><Icon name="chevron" className="size-3.5" /></Turn> : <Icon name="chevron" className={cn("size-3.5", expanded && "rotate-90")} />}
               </button>
             ) : null}
-            {contextualActions && actions ? <span className={cn("flex items-center gap-0.5", ROW_CONTEXT_ACTIONS)}>{actions}</span> : actions}
+            {contextualActions !== false && actions ? <span {...rowActionAttrs(contextualActions, "group")} className="flex items-center gap-0.5">{actions}</span> : actions}
           </div>
         </div>
       ) : rail && hint !== undefined ? (

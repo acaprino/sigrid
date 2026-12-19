@@ -306,6 +306,7 @@ export default function SidebarRailDrawerBench() {
             >
               <SidebarGroup label="Workspace" icon={<Icon name="inbox" />}>
                 <NavItem
+                  railIndicator
                   current={sidebarPlace === 'inbox'}
                   icon={<Icon name="inbox" />}
                   end={
@@ -434,6 +435,8 @@ export default function SidebarRailDrawerBench() {
         <Panel
           level={3}
           title="Release queue"
+          contextualActions
+          details={{ label: 'Build source', children: 'Main branch' }}
           subtitle={`${filteredJobs.length === 1 ? '1 item' : `${filteredJobs.length} items`} · ${panelFilter}`}
           actions={
             <Button

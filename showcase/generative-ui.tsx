@@ -71,7 +71,7 @@ const CHAT_INITIAL: readonly ChatMessage[] = [
       '',
       '```sigrid-ui',
       'root = Card([notice, services, actions], title="Build 0.53.0-rc2", badge="Degraded", badgeTone="warning")',
-      'notice = Note("Checkout worker latency above threshold", "p95 jumped from 110 ms to 430 ms over the last 15 minutes.", tone="warning")',
+      'notice = Note("Checkout worker latency above threshold", "p95 jumped from 110 ms to 430 ms over the last 15 minutes.", tone="warning", detailsLabel="Measurement window", details="Staging requests in eu-west, sampled once a minute.")',
       'services = DescriptionList([{ name: "Desktop updater", value: "Healthy (0.02%)" }, { name: "Checkout worker", value: "430 ms p95 (2.4% errors)" }, { name: "Artifact hash", value: "sha256:9f4c2a1b", code: true }])',
       'actions = Cluster([rollback, inspect], justify="end")',
       'inspect = Popover("Worker logs", "14:46 · Two checkout requests timed out. Both succeeded on the second attempt.")',

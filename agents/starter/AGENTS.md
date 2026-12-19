@@ -15,6 +15,9 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   per region, none in menus. Keep one page heading. Choose `Heading` size by role and level by outline.
   Use `Text` for prose and `Text numeric` for aligned figures. Check long labels and enlarged text
   against the active theme’s type scale in `docs/reference.md`.
+- Follow “Summaries and secondary actions” in the installed `docs/patterns.md`. Opt in per component.
+  Check “Row actions and summaries” in `docs/reference.md` before overriding the theme. Keep essential
+  actions visible with `contextualActions={false}`. Check focus and values after narrowing a pane.
 - Follow the installed **Motion Primitives + Sigrid shell** guide in `docs/motion.md`. Use the control's
   built-in feedback first. For a separate effect use `@acaprino/sigrid/motion`. Never add custom keyframes,
   animation loops or external motion kits.

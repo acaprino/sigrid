@@ -100,6 +100,7 @@ export function App() {
           <SettingRow label="Work" description="alex@studio-example.com" onClick={() => {}} />
           <SettingRow
             label="Notices of new mail"
+            details={{ label: 'Delivery', children: 'Only messages in the inbox trigger a notification.' }}
             control={<Switch aria-label="Notices of new mail" defaultChecked />}
           />
         </Column>
@@ -187,6 +188,7 @@ export function App() {
               <NavItem
                 current={screen === 'inbox'}
                 icon={<Icon name="inbox" />}
+                railIndicator
                 end={<Count value={2} label="items" reserve />}
                 onClick={() => go('inbox')}
               >

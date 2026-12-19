@@ -82,6 +82,11 @@ changing a bundle identifier, and before replacing native code the app already h
 
 ## Verify
 
+For opt-in details, resize a desktop pane and rotate a phone while editing. Verify focus, draft
+values and visible recovery. Check 44px secondary actions on touch and mixed-input devices.
+Use “Summaries and secondary actions” in the installed `docs/patterns.md` as the reference.
+Switch themes while editing. Respect the component's explicit visibility settings on every platform.
+
 Build the page and run the installed `docs/checks.md` commands, or `sigrid-audit` for a combined report. Open the
 app in a browser as well: every native part must do nothing there. On each system the app ships to, check the
 window bar active and inactive, maximized and full screen, the system's menu and shortcuts, the bars and the

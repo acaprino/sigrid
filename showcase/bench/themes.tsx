@@ -5,7 +5,7 @@ import {
   Badge, Button, Card, Cluster, Column, Heading, Icon, Input, Select, Switch, Table, TableBody, TableCell,
   TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Text,
 } from '../../src/primitives'
-import { FormField } from '../../src/components'
+import { CopyButton, Disclosure, FormField } from '../../src/components'
 import { NavItem, NavList } from '../../src/layout'
 
 const PRIORITIES = [
@@ -34,13 +34,20 @@ export default function ThemesBench() {
         <NavItem icon={<Icon name="home" />} current={activeNav === 'overview'} onClick={() => setActiveNav('overview')}>
           Overview
         </NavItem>
-        <NavItem icon={<Icon name="inbox" />} current={activeNav === 'inbox'} onClick={() => setActiveNav('inbox')}>
+        <NavItem actions={<CopyButton value="Inbox" label="Copy inbox name" />} icon={<Icon name="inbox" />} current={activeNav === 'inbox'} onClick={() => setActiveNav('inbox')}>
           Inbox
         </NavItem>
-        <NavItem icon={<Icon name="settings" />} current={activeNav === 'settings'} onClick={() => setActiveNav('settings')}>
+        <NavItem contextualActions={false} actions={<CopyButton value="Settings" label="Copy settings name" />} icon={<Icon name="settings" />} current={activeNav === 'settings'} onClick={() => setActiveNav('settings')}>
           Settings
         </NavItem>
       </NavList>
+
+      <Disclosure label="Delivery" summary="Daily" defaultOpen>
+        <Text>Every morning at nine</Text>
+      </Disclosure>
+      <Disclosure label="Archive" summary="30 days" summaryWhen="always" defaultOpen>
+        <Text>Keep the latest month</Text>
+      </Disclosure>
 
       <Card title="Project card" description="Representative surface for every theme preset." data-testid="theme-card">
         <Column gap="md">

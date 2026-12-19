@@ -185,6 +185,7 @@ import {
   OtherFields,
   OverflowLists,
   Permissions,
+  AdaptiveDetails,
   Pickers,
   SpeedDials,
   StatisticalCharts,
@@ -227,6 +228,7 @@ const TUTORIAL_STORAGE_KEY = 'sigrid.showcase.tutorial.v1'
 const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
 
 const SOUND_DEMOS = new Set<DemoId>([
+  'adaptive-details',
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
   'form-field', 'pickers', 'emoji-picker', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
@@ -592,6 +594,7 @@ function ShowcaseShellBody({
       case 'form-field': return <FormFields />
       case 'combobox': return <Comboboxes />
       case 'pickers': return <Pickers />
+      case 'adaptive-details': return <AdaptiveDetails scheme={scheme} />
       case 'searchable-select': return <SearchableSelectExample animated={animated} />
       case 'filter-bar': return <FilterBars animated={animated} />
       case 'file-drop': return <FileDrops />

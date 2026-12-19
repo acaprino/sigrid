@@ -31,6 +31,12 @@ when startup is safe. For a requested implementation, use a trusted development 
 
 ## Interpret the evidence
 
+For optional details and contextual actions, report the observed task impact. Verify access to
+prices, consent, error correction and retry with the fold closed. Test keyboard and touch directly.
+Follow “Summaries and secondary actions” in the installed `docs/patterns.md` before recommending a change.
+Record the active theme and any local overrides. Verify an Ashfall row with the keyboard and a Meridian
+summary with the panel open and closed.
+
 For a suspected part or import mismatch, consult the installed `AGENTS.md` and `docs/screen-rules.md`.
 Look up the exact symbol with `sigrid-catalog`. A component can ship under a dedicated entry
 such as `/chart` or `/generative`, and an older path may still resolve. Keep any manual recommendation about the

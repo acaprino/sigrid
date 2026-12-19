@@ -453,6 +453,7 @@ test('Board lanes, concentric cards, hover-reveal actions, keyboard reorder and 
     await expect(factsCard.locator('[data-slot="board-card-facts"]')).toContainText('A11y')
     await expect(factsCard.locator('[data-slot="board-card-facts"]')).toContainText('·')
     await expect(factsCard.locator('[data-slot="board-card-facts"]')).toContainText('Leo')
+    await expect(factsCard.locator('[data-slot="board-card-actions"]')).toHaveCSS('opacity', '1')
   })
 
   await test.step('fine-pointer card actions stay quiet at rest and reveal cleanly on hover, focus and open menu', async () => {

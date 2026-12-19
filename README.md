@@ -117,6 +117,10 @@ git clone https://github.com/acaprino/sigrid.git &&
 
 Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons, and interactive prototypes. Open the [visual editor](http://127.0.0.1:5180/builder.html) to compose a screen and export a React project. [For agents](http://127.0.0.1:5180/?view=agents) has prompts and installation commands for each supported host.
 
+[Compare row actions and summaries](http://127.0.0.1:5180/?view=components#adaptive-details) on one editable report.
+Try Base, Ashfall and Meridian, then keep both elements visible with a local override.
+The editor offers the same [theme defaults](docs/reference.md#row-actions-and-summaries) under **Rows and details**.
+
 Open [Atlante](http://127.0.0.1:5180/atlante.html) to try the **Meridian** theme in a full-window workspace.
 Move the pin, choose a grid size and start a scan on an illustrated map of Barcelona with simulated businesses.
 Use the button beside the app name to collapse the sidebar to icons. The button below the grid control shows or
@@ -144,6 +148,7 @@ The editor includes its own toolkit build in the project ZIP, so components are 
 | Apply R1–R15 across apps, agents and generated UI | [How to apply the rules](DESIGN.md#how-to-apply-the-rules) · [Typographic roles](docs/reference.md#typographic-roles-and-type-scales) |
 | Look up a component, prop, or import | [Component catalogue](agents/catalog.json) · [Examples](agents/examples) |
 | Compose desktop and mobile layouts | [Layout patterns](docs/patterns.md) · [Mobile layouts](docs/mobile.md) |
+| Choose optional details, summaries and row actions | [Component examples](docs/patterns.md#summaries-and-secondary-actions) · [Theme defaults and overrides](docs/reference.md#row-actions-and-summaries) |
 | Build AI tools and review documents | [Prompts, citations and document review](docs/ai-documents.md) · [Document desk example](agents/examples/document-desk.tsx) |
 | Configure the theme, motion, sound, or icons | [Technical reference](docs/reference.md) · [Motion presets](docs/motion.md#choosing-motion) · [Icon packs](docs/icons/README.md) |
 | Implement actions, Undo and accessible interactions | [Screen rules](docs/screen-rules.md) · [Motion](docs/motion.md) |

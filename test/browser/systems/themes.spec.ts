@@ -33,6 +33,10 @@ test('all 9 themes + base apply distinct tokens, preserve live state, and pass d
   await stage.getByRole('tab', { name: 'Metrics' }).click()
   await expect(stage.getByText('142 ms')).toBeVisible()
 
+  const inherited = stage.getByRole('button', { name: 'Copy inbox name' }).locator('..')
+  const visible = stage.getByRole('button', { name: 'Copy settings name' }).locator('..')
+  const delivery = stage.getByRole('button', { name: /^Delivery/ })
+  await page.mouse.move(0, 0)
   const measuredRadii = new Map<string, string>()
   const measuredFonts = new Map<string, string>()
 
@@ -40,6 +44,25 @@ test('all 9 themes + base apply distinct tokens, preserve live state, and pass d
     await test.step(`theme=${theme} light & dark desktop audit`, async () => {
       await setBenchState(page, { theme, scheme: 'light', dir: 'ltr' })
       await waitFrames(page, 2)
+
+      // A theme changes the presentation while the row stays open. Explicit props win.
+      await expect(inherited).toHaveCSS('opacity', theme === 'ashfall' ? '0' : '1')
+      await expect(visible).toHaveCSS('opacity', '1')
+      await expect(delivery).toHaveAttribute('aria-expanded', 'true')
+      await expect(delivery).toHaveAccessibleName(theme === 'meridian' ? 'Delivery' : 'Delivery Daily')
+      await expect(stage.getByRole('button', { name: 'Archive 30 days' })).toBeVisible()
+      if (theme === 'ashfall') {
+        await stage.getByRole('button', { name: 'Inbox', exact: true }).focus()
+        await expect(inherited).toHaveCSS('opacity', '1')
+        await titleInput.focus()
+        await expect(inherited).toHaveCSS('opacity', '0')
+      }
+      if (theme === 'meridian') {
+        await delivery.press('Enter')
+        await expect(delivery).toHaveAccessibleName('Delivery Daily')
+        await delivery.press('Space')
+        await expect(delivery).toHaveAccessibleName('Delivery')
+      }
 
       // Live state survives every theme swap.
       await expect(titleInput).toHaveValue('Preserved across all themes')
@@ -73,6 +96,35 @@ test('all 9 themes + base apply distinct tokens, preserve live state, and pass d
     await expectCleanAudit(page)
   }
 
+  await test.step('the comparison keeps one draft and applies overrides only to the sample', async () => {
+    await page.goto('/?view=components#adaptive-details')
+    const demo = page.locator('[data-showcase-example="adaptive-details"]')
+    const sample = demo.locator('[data-sample="adaptive-details"]')
+    const action = sample.getByRole('button', { name: 'Copy report title' }).locator('..')
+    const recipient = sample.getByRole('textbox', { name: 'Recipient' })
+    const toggle = demo.getByRole('switch', { name: 'Keep both visible' }).locator('..')
+    const panel = sample.getByRole('button', { name: /^Delivery/ })
+    await recipient.fill('editor@example.com')
+    await expect(panel).toHaveAccessibleName('Delivery editor@example.com')
+    await demo.getByText('Ashfall', { exact: true }).click()
+    await expect(action).toHaveCSS('opacity', '0')
+    await sample.getByText('Weekly report').hover()
+    await expect(action).toHaveCSS('opacity', '1')
+    await toggle.click()
+    await expect(action).toHaveCSS('opacity', '1')
+    await demo.getByText('Meridian', { exact: true }).click()
+    await expect(panel).toHaveAccessibleName('Delivery editor@example.com')
+    await toggle.click()
+    await expect(panel).toHaveAccessibleName('Delivery')
+    await panel.press('Enter')
+    await expect(panel).toHaveAccessibleName('Delivery editor@example.com')
+    await panel.press('Space')
+    await demo.getByText('Base', { exact: true }).click()
+    await expect(panel).toHaveAccessibleName('Delivery editor@example.com')
+    await expect(recipient).toHaveValue('editor@example.com')
+    await expect(action).toHaveCSS('opacity', '1')
+    await expectNoHorizontalOverflow(demo)
+  })
   assertNoErrors()
 })
 
@@ -87,6 +139,7 @@ test.describe('All 9 themes on touch mobile', () => {
         await setBenchState(page, { theme, scheme: 'light', dir: 'ltr' })
         await waitFrames(page, 2)
         await expectNoHorizontalOverflow(stage)
+        await expect(stage.getByRole('button', { name: 'Copy inbox name' }).locator('..')).toHaveCSS('opacity', '1')
         await expectCleanAudit(page, { touch: true })
 
         await setBenchState(page, { theme, scheme: 'dark', dir: 'ltr' })
@@ -96,6 +149,23 @@ test.describe('All 9 themes on touch mobile', () => {
       })
     }
 
+    await test.step('the comparison keeps touch actions visible', async () => {
+      await page.goto('/?view=components#adaptive-details')
+      const demo = page.locator('[data-showcase-example="adaptive-details"]')
+      await demo.getByText('Ashfall', { exact: true }).tap()
+      await expect(demo.getByRole('button', { name: 'Copy report title' }).locator('..')).toHaveCSS('opacity', '1')
+      await demo.getByText('Meridian', { exact: true }).tap()
+      const email = 'recipient.with.a.long.name@company.example.com'
+      await demo.getByRole('textbox', { name: 'Recipient' }).fill(email)
+      const delivery = demo.getByRole('button', { name: 'Delivery' })
+      await delivery.tap()
+      await expect(delivery).toHaveAccessibleName('Delivery ' + email)
+      await page.setViewportSize({ width: 320, height: 844 })
+      const label = delivery.locator('[data-slot="disclosure-label"]')
+      await expect(label).toBeVisible()
+      expect(await label.evaluate(el => el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true)
+      await expectNoHorizontalOverflow(demo)
+    })
     assertNoErrors()
   })
 })

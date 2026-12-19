@@ -197,6 +197,15 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    frame measures its own width and gives way by itself: do not write breakpoints for the sidebar or the inspector.
    It has two forms: with lines (the default) or `frame="sheet"` (Xiox's: the work area one sheet on the window's
    ground). Lay a region out inside with `Panel`.
+   Choose [summaries and secondary actions](docs/patterns.md#summaries-and-secondary-actions) per component.
+   Look up `Disclosure`, `FieldGroup` and the host in the installed catalogue. Use `details` for secondary
+   information, `collapseBelow` for a measured pane and `contextualActions` for optional commands. Keep
+   recovery and consent visible. Check focus across widths, a field error inside the fold and a touch device.
+   Check [theme defaults](docs/reference.md#row-actions-and-summaries) before adding local overrides.
+   Ashfall uses contextual row actions. Meridian shows disclosure and tool call summaries only while closed. Pin essential commands with
+   `contextualActions={false}` and keep a needed summary with `summaryWhen="always"`. Never branch on a preset name.
+   Check **Components → Row actions and summaries** and editor export with inherited and explicit values.
+   Keep inherited props unset when saving or generating an app.
    In a Tauri app (desktop and mobile), mount `<TauriNative />` (or `useTauriNative`) from `@acaprino/sigrid/tauri`
    once at the app root to automatically wire host markers and overscroll lock (`useNativeHost`), Android Back
    overlay dismissal and double-press root exit (`useBackNavigation`), auto-subscribed mobile interaction haptics

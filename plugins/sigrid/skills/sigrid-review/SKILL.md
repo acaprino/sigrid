@@ -31,6 +31,13 @@ with the installed `sigrid-catalog`. A supported compatibility import alone is n
 
 ## Check the implementation
 
+For each opt-in fold, compare its summary with the current values. Resize a pane with a focused
+editor, trigger validation while closed and verify that correction is possible. Check secondary
+commands on Tab, with a menu open and on touch. Consult “Summaries and secondary actions” in the
+installed `docs/patterns.md`. A visible secondary action is a supported default.
+Compare the active theme's `rowActions` and `summaryWhen` with explicit component props. Test that
+changing themes leaves the draft and open state intact.
+
 Follow the `sigrid-audit` skill and the installed `docs/checks.md` for one report. Reuse an existing report for the same revision and
 scope. Verify `own-class` and the actual pages covered. For a trusted running preview, use
 `--no-serve` if supported. Start a preview only after confirming its script and data are safe for review.

@@ -12,8 +12,11 @@ export const ROW_HIGHLIGHT = 'bg-selected/60 text-ink'
 /** `ROW_HIGHLIGHT` under the pointer and full selection wash on touchdown (`ItemRow`, `Tree`, a table's row). */
 export const ROW_HOVER = 'hover:bg-selected/60 hover:text-ink active:bg-selected active:text-selected-ink'
 
-/** Reserve the targets. Only a fine pointer with hover hides secondary actions. A menu keeps its trigger visible. */
-export const ROW_CONTEXT_ACTIONS = 'pointer-fine:opacity-0 pointer-fine:group-hover/row-actions:opacity-100 pointer-fine:group-focus-within/row-actions:opacity-100 pointer-fine:has-[[aria-expanded=true]]:opacity-100 any-pointer-coarse:opacity-100'
+/** CSS resolves the nearest theme without per-row subscriptions. Explicit props win in either direction. */
+export function rowActionAttrs(contextual: boolean | undefined, owner: 'parent' | 'group' = 'parent') {
+  if (contextual === false) return
+  return { 'data-contextual-actions': owner, 'data-inherit-actions': contextual === undefined ? '' : undefined }
+}
 
 /**
  * `ROW_HOVER` for a row of a list whose hover is one background that follows the pointer (`HoverFollow`, with motion

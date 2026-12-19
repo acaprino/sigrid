@@ -1157,6 +1157,16 @@
          "doc": "Optional navigation count presentation (`pill` or `plain`)."
         },
         {
+         "name": "rowActions",
+         "type": "ThemeRowActions",
+         "doc": "Default visibility of secondary commands on list, navigation and board rows."
+        },
+        {
+         "name": "summaryWhen",
+         "type": "ThemeSummaryWhen",
+         "doc": "Default summary visibility on Disclosure, ToolCall and ToolCallCard."
+        },
+        {
          "name": "surfaces",
          "type": "{ readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined; }",
          "doc": "Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast."
@@ -4066,8 +4076,16 @@
        "call": "(value: unknown) => value is ThemeRoom"
       },
       {
+       "name": "isThemeRowActions",
+       "call": "(value: unknown) => value is ThemeRowActions"
+      },
+      {
        "name": "isThemeShape",
        "call": "(value: unknown) => value is ThemeShape"
+      },
+      {
+       "name": "isThemeSummaryWhen",
+       "call": "(value: unknown) => value is ThemeSummaryWhen"
       },
       {
        "name": "isThemeTypeScale",
@@ -4327,6 +4345,16 @@
          "doc": "Navigation count style (`data-nav-counts`). Absent or `'pill'`: rounded pill badges; `'plain'`: quiet unboxed tabular numerals."
         },
         {
+         "name": "rowActions",
+         "type": "ThemeRowActions",
+         "doc": "Optional secondary row actions. A local contextualActions prop takes precedence."
+        },
+        {
+         "name": "summaryWhen",
+         "type": "ThemeSummaryWhen",
+         "doc": "Optional disclosure and tool summaries. A local summaryWhen prop takes precedence."
+        },
+        {
          "name": "material",
          "type": "\"solid\" | \"glass\" | \"clear\"",
          "doc": "What the page's ground is made of. Absent or `glass` (default): the window's own material (Windows' acrylic, which the host gives a transparent window) shows through the ground of the page and of the frame (the title bar, the bars, a sidebar in the content's colours); the work area, a sidebar with colours of its own and everything that opens over the page stay opaque unless the palette states its glass (`Surfaces.glass`). The toolkit draws no blur. The engine writes `data-material=\"glass\"` on the root and the ground as `--glass-ground`, as opaque as its text needs (see `glassGround` in theme-engine.ts). It is drawn only when the attribute is on the document's root, and opaque again under forced colours and where the person asked for less transparency. `solid`: every surface is opaque. `clear`: the page paints no ground at all (`html` and `body` are transparent), for a window of its own that is transparent and holds one part that has its own surface, such as a notice card that floats over the desktop. The engine writes `data-material=\"clear\"` and no variable; nothing else changes. A frame (`AppShell`) is not for it."
@@ -4436,7 +4464,9 @@
       "DEFAULT_NAV_COUNTS",
       "DEFAULT_NAV_MARK",
       "DEFAULT_ROOM",
+      "DEFAULT_ROW_ACTIONS",
       "DEFAULT_SHAPE",
+      "DEFAULT_SUMMARY_WHEN",
       "DEFAULT_TYPE_SCALE",
       "DISPLAY_FONT",
       "FontId",
@@ -4455,7 +4485,9 @@
       "THEME_NAV_COUNTS",
       "THEME_NAV_MARKS",
       "THEME_ROOMS",
+      "THEME_ROW_ACTIONS",
       "THEME_SHAPES",
+      "THEME_SUMMARY_MODES",
       "THEME_TYPE_SCALES",
       "ThemeCharts",
       "ThemeChrome",
@@ -4463,7 +4495,9 @@
       "ThemeNavCounts",
       "ThemeNavMark",
       "ThemeRoom",
+      "ThemeRowActions",
       "ThemeShape",
+      "ThemeSummaryWhen",
       "ThemeTypeScale"
      ],
      "alsoDocs": {
@@ -4485,6 +4519,8 @@
       "ThemeElevation": "How raised surfaces, edges and control surfaces are drawn (`ThemeDef.elevation`): - `layered` (default): machined control bevels and layered contact + ambient shadows. - `hairline`: crisp 1px `--color-line` edges with soft diffused light elevation and subtle top button highlight. - `soft`: top specular hairline with soft diffused card drop, flat solid buttons and inset outline hairlines. - `anodized`: inset 1px `--color-line` edges with anodized top rim, 45° machined card chamfers and phosphor dark primary edge. - `flat`: hard 1px `--color-line` edges everywhere with flat controls and compact float shadows.",
       "ThemeNavCounts": "Navigation queue count presentation (`ThemeDef.navCounts`): - `pill` (default): rounded badge pill (accent-filled on the current row). - `plain`: unboxed tabular numerals in muted ink (strengthening to row ink on the current row).",
       "ThemeNavMark": "Active navigation row indicator (`ThemeDef.navMark`): - `bar` (default): slim inner accent bar at the start of the active row (R1 classic). - `edge`: accent bar docked flush against the sidebar's outer start edge with an accent-tinted active icon. - `none`: clean selection pill with no side bar.",
+      "ThemeRowActions": "Resting visibility of secondary commands on navigation, list and board rows.",
+      "ThemeSummaryWhen": "When to display an optional disclosure or tool summary.",
       "ThemeRoom": "Inner room of pages, cards and panels (`ThemeDef.room`): `tight` (8px), `snug` (12px cards / 16px pages), `compact` (16px cards and pages), `regular` (default: 16px cards / 24px pages), or `airy` (24px cards / 32px wide pages).",
       "ThemeShape": "How round the corners of a theme are. The three nested levels (what sits inside a control, a control, what holds controls) move together, so a preset is a choice of character, not three free numbers: `square` 0/0/0px (no corner anywhere: a terminal, a trading desk), `sharp` 2/4/6px, `soft` 4/6/10px (the default), `round` 6/10/14px. A theme chooses its own with `ThemeDef.shape`.",
       "ThemeTypeScale": "Typographic hierarchy preset (`ThemeDef.typeScale`): it tunes the typographic roles every title, label, button and figure of the toolkit reads (`display`, `title`, `heading`, `subheading`, `headline`, `card`, `figure`, `label`, `button`: size, interlinea, tracking, weight and case, as `--type-<role>-*` variables in styles/theme.css): - `default`: Sigrid standard 7-step UI scale (12–24px, weights 400–600). - `dense`: compact 13px card titles for dense analytical panes. - `editorial`: tight `-0.02em` heading tracking, crisp 18px panel titles and muted table headers. - `telemetry`: tracked uppercase geometric headings and controls, 14px card titles, 12px uppercase labels and monospaced badges/keys/status bars. - `expressive`: mobile display hierarchy with weight 700 page/section/figure titles and uppercase labels. - `swiss`: one voice at one weight, the hierarchy carried by scale alone: every title at 400 (500 under 18px), tight tracking and interlinea that grow with the size, 13px quiet buttons, 12px spaced capital labels, figures at 400."
@@ -5030,6 +5066,16 @@
          "name": "navCounts",
          "type": "ThemeNavCounts",
          "doc": "Optional navigation count presentation (`pill` or `plain`)."
+        },
+        {
+         "name": "rowActions",
+         "type": "ThemeRowActions",
+         "doc": "Default visibility of secondary commands on list, navigation and board rows."
+        },
+        {
+         "name": "summaryWhen",
+         "type": "ThemeSummaryWhen",
+         "doc": "Default summary visibility on Disclosure, ToolCall and ToolCallCard."
         },
         {
          "name": "surfaces",
@@ -6561,8 +6607,10 @@
     "ThemePresetId",
     "ThemeRegionTints",
     "ThemeRoom",
+    "ThemeRowActions",
     "ThemeScheme",
     "ThemeShape",
+    "ThemeSummaryWhen",
     "ThemeTintRegion",
     "ThemeTypeScale",
     "TintMaterial",
@@ -13629,8 +13677,18 @@
         },
         {
          "name": "summaryWhen",
-         "type": "\"closed\" | \"always\"",
-         "doc": "Keep a saved choice at the end of the closed row, removing it while the controls are visible."
+         "type": "\"always\" | \"closed\"",
+         "doc": "Overrides look.summaryWhen. Use \"always\" to keep the summary visible or \"closed\" to hide it while open."
+        },
+        {
+         "name": "collapseBelow",
+         "type": "number",
+         "doc": "Offer the fold only below this width of the disclosure, in CSS pixels. Above it the content stays inline."
+        },
+        {
+         "name": "revealErrors",
+         "type": "boolean",
+         "doc": "Reveal invalid FieldRows and FormFields and keep the group open during correction."
         },
         {
          "name": "defaultOpen",
@@ -13669,8 +13727,12 @@
       }
      ],
      "also": [
+      "DisclosureDetails",
       "DisclosureProps"
-     ]
+     ],
+     "alsoDocs": {
+      "DisclosureDetails": "A text label and children with optional Disclosure props. Defaults to summaryWhen=\"closed\" and revealErrors. Use collapseBelow for a width threshold in CSS pixels. Keep the primary task and recovery outside this slot."
+     }
     },
     {
      "file": "src/components/document-search.tsx",
@@ -15187,6 +15249,11 @@
          "doc": "A sentence below the title."
         },
         {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional secondary information. Keep the primary task and any recovery action visible."
+        },
+        {
          "name": "action",
          "type": "React.ReactNode",
          "doc": "An action below the text (a button)."
@@ -15322,6 +15389,11 @@
          "name": "collapsible",
          "type": "boolean",
          "doc": "Fold optional rows under their label. A validation error reveals the fields until corrected."
+        },
+        {
+         "name": "collapseBelow",
+         "type": "number",
+         "doc": "In a collapsible group, show fields inline at this width and up, in CSS pixels."
         },
         {
          "name": "summary",
@@ -15579,6 +15651,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "Trailing actions at the end of the bar (sort, export). Avoid a second solid primary button (R3)."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
         },
         {
          "name": "appliedCount",
@@ -16629,6 +16706,16 @@
          "doc": "What is done to the whole group (a menu), at the end of its heading and outside the button that folds it."
         },
         {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "A fact about the rows, only while the group is closed."
+        },
+        {
          "name": "collapsible",
          "type": "boolean",
          "doc": "The heading folds and unfolds the group."
@@ -16781,7 +16868,7 @@
         {
          "name": "contextualActions",
          "type": "boolean",
-         "doc": "Reveal secondary actions on hover or focus, always showing them on touch. Reserves their room."
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
         },
         {
          "name": "below",
@@ -17351,7 +17438,7 @@
     },
     {
      "file": "src/components/message.tsx",
-     "about": "One turn of a conversation: what the user wrote is a quiet block at the end of the row, what was answered is plain\ntext on the page (the answer is the content, not a bubble), with Markdown when it is a string. Each message says who\nit is from before its text, for screen readers. Under it, in a place that never changes, the quiet actions the app\nasks for: copy, try again, good or bad answer, and the app's own. Nothing is revealed by the pointer: what can be\ndone is there for a finger and for the keyboard too.",
+     "about": "One turn of a conversation: what the user wrote is a quiet block at the end of the row, what was answered is plain\ntext on the page (the answer is the content, not a bubble), with Markdown when it is a string. Each message says who\nit is from before its text, for screen readers. Under it, in a place that never changes, the quiet actions the app\nasks for: copy, try again, good or bad answer, and the app's own. Only the optional custom actions can be contextual.",
      "components": [
       {
        "name": "Message",
@@ -17407,6 +17494,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "The app's own quiet actions, after the toolkit's: `Button variant=\"ghost\" size=\"icon-sm\"` with a `Tooltip`."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
         },
         {
          "name": "animated",
@@ -17688,6 +17780,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "The buttons that answer it («Retry», «Open the settings»), `outline` or `ghost`: the solid one only if it is the screen's one primary action (R3)."
+        },
+        {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional secondary information. Keep the primary task and any recovery action visible."
         }
        ],
        "passesOn": true
@@ -18305,6 +18402,11 @@
          "doc": "A few words on what it did, after the name («3 results», the file's path): muted, cut when the row is short."
         },
         {
+         "name": "summaryWhen",
+         "type": "\"always\" | \"closed\"",
+         "doc": "Overrides look.summaryWhen. Use \"always\" to keep the summary visible or \"closed\" to hide it while open."
+        },
+        {
          "name": "input",
          "type": "React.ReactNode",
          "doc": "What the tool was given. A string (JSON, a command) is shown as written, in a block that wraps."
@@ -18581,8 +18683,8 @@
         },
         {
          "name": "details",
-         "type": "{ label: string; children: ReactNode; }",
-         "doc": "Optional explanation or recovery steps. The status and retry remain visible when folded."
+         "type": "DisclosureDetails",
+         "doc": "Optional diagnostic details. The status and retry remain visible when folded."
         }
        ]
       }
@@ -18733,6 +18835,11 @@
        "name": "SettingRow",
        "doc": "One choice of a settings page: the name at the start, the control at the end.",
        "props": [
+        {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional secondary information. Keep the primary task and any recovery action visible."
+        },
         {
          "name": "label",
          "type": "React.ReactNode",
@@ -19277,6 +19384,11 @@
          "name": "summary",
          "type": "React.ReactNode",
          "doc": "Short human summary shown beside the name («3 results», file path or query)."
+        },
+        {
+         "name": "summaryWhen",
+         "type": "\"always\" | \"closed\"",
+         "doc": "Overrides look.summaryWhen. Use \"always\" to keep the summary visible or \"closed\" to hide it while open."
         },
         {
          "name": "icon",
@@ -19932,6 +20044,7 @@
     "DayStripProps",
     "DescriptionListProps",
     "DialogProps",
+    "DisclosureDetails",
     "DisclosureProps",
     "DocumentSearchProps",
     "DurationFieldProps",
@@ -20425,6 +20538,11 @@
        "name": "Inspector",
        "doc": "The details or the form of what is selected, at the end of the frame, or beside the sidebar where the frame asks for it (`inspectorAt`). It is not modal: the rest of the window keeps working beside it. Docked it is a column with a line at its inner edge (R4); in a frame under 1000px it is a raised panel over the end of the content, and in one under 620px (a phone) a page that covers the frame, with the way back at the start of its head and the buttons of its `footer` sharing the width. Closed, the content takes its room. A press outside it does not close it, and docked or as a panel opening it does not move the focus (a selection opened it, not a request: the person goes in with Tab, F6 or a press); as a page it covers the frame, which is inert while it is open, and the focus goes to its way back (or its title). Closed with the focus in it, it gives the focus back to what last had it outside, or to the content when that is gone or hidden; closed with the focus elsewhere, it moves nothing. It does the same when it is taken out of the page while open. When what had the focus in it is removed, the focus stays in it, on the inspector itself (it takes the focus, with the ring of a region: F6 lands there too when it holds no control).",
        "props": [
+        {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional secondary information. Keep the primary task and any recovery action visible."
+        },
         {
          "name": "title",
          "type": "string",
@@ -21430,7 +21548,12 @@
         {
          "name": "contextualActions",
          "type": "boolean",
-         "doc": "Reveal secondary actions on hover or focus. Expansion stays visible, as do touch actions."
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
+        },
+        {
+         "name": "railIndicator",
+         "type": "boolean",
+         "doc": "Represent a nonzero trailing Count with a dot and its accessible description on the rail."
         },
         {
          "name": "level",
@@ -21552,6 +21675,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "What the page shown offers, at the end of the head (a button or two, never the way back)."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
         },
         {
          "name": "headingLevel",
@@ -21819,9 +21947,19 @@
          "doc": "At the end of the header: the tools of the whole panel (a filter, a switch)."
         },
         {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
+        },
+        {
          "name": "tools",
          "type": "React.ReactNode",
          "doc": "A row under the header: a search, a «Fold all»."
+        },
+        {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional secondary information. Keep the primary task and any recovery action visible."
         },
         {
          "name": "footer",
@@ -22594,8 +22732,8 @@
         },
         {
          "name": "currentLabel",
-         "type": "string",
-         "doc": "Current place for custom row wrappers. Direct NavItems and fragments are read automatically."
+         "type": "string | boolean",
+         "doc": "When folded, show the current NavItem with true or supply a custom name. Rail menus infer it by default. Pass false to hide it."
         },
         {
          "name": "defaultOpen",
@@ -22606,6 +22744,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "What is done to the whole group (a button that adds a place to it, a menu), at the end of its heading and outside the button that opens and closes it. Not on the rail."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
         },
         {
          "name": "tint",
@@ -23289,6 +23432,11 @@
          "doc": "Optional actionable queue count shown in the sidebar, drawer, section strip and switcher (R5: unread, inbox, due — never static totals)."
         },
         {
+         "name": "railIndicator",
+         "type": "boolean",
+         "doc": "Keep a nonzero count as a described dot on the rail."
+        },
+        {
          "name": "countLabel",
          "type": "string | ((value: number | string) => string)",
          "doc": "What `count` counts, read after the number by screen readers: a word that holds for every number (`\"unread\"`), or a function of the value that gives the right form for it (`(n) => (n === 1 ? \"item\" : \"items\")`), as `Count`'s `label`."
@@ -23406,6 +23554,11 @@
          "name": "count",
          "type": "number",
          "doc": "Optional actionable queue count shown in the sidebar, drawer, section strip and switcher (R5: unread, inbox, due — never static totals)."
+        },
+        {
+         "name": "railIndicator",
+         "type": "boolean",
+         "doc": "Keep a nonzero count as a described dot on the rail."
         },
         {
          "name": "countLabel",
@@ -25528,7 +25681,12 @@
         {
          "name": "actions",
          "type": "React.ReactNode",
-         "doc": "At the end of the top line: what is done to the thing (a menu). Quiet at rest on fine pointers, shown on hover or focus."
+         "doc": "At the end of the top line: what is done to the thing (a menu)."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
         },
         {
          "name": "below",
@@ -25596,6 +25754,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "What is done to the column (a menu), at the end of its heading."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
         },
         {
          "name": "footer",
@@ -26951,6 +27114,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "At the start of the foot: what to do with the text (`Button variant=\"ghost\" size=\"sm\"`, a `CopyButton`)."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
         },
         {
          "name": "primary",
@@ -29443,6 +29611,11 @@
          "doc": "Optional trailing toolbar actions (for example, the screen's single solid `+ New event` button, R3)."
         },
         {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
+        },
+        {
          "name": "header",
          "type": "boolean",
          "doc": "`false`: no toolbar of its own (Today, the arrows, the title of the period, the views), and in Day view no head of the day's column. For a screen whose own head already says the date and moves it: a `PageHead` with a `DayStrip` over the hours of one day, on a phone. The app then shows one view and drives `date`. Default `true`."
@@ -31216,6 +31389,11 @@
          "type": "(row: Row) => React.ReactNode",
          "required": true,
          "doc": "What a cell of the column shows."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "For secondary actions only. Reveal on row hover or focus, always on touch. Excludes the tree label."
         },
         {
          "name": "sortValue",
@@ -33904,6 +34082,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "Optional quiet actions rendered in the header before `CopyButton`."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
         },
         {
          "name": "animated",

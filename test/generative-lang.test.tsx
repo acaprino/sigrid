@@ -208,6 +208,25 @@ describe('sigrid-ui streaming parser & schema resolver', () => {
 })
 
 describe('GenerativeSurface & generativePlugin React integration', () => {
+  test('optional list summaries and named note details keep the condition in view', async () => {
+    const code = [
+      'root = Column([notice, records])',
+      'notice = Note("Offline", detailsLabel="Last sync", details="Yesterday")',
+      'records = ItemList([{title: "May"}], title="History", collapsible=true, defaultOpen=false, summary="1 month")',
+    ].join('\n')
+    render(<GenerativeSurface code={code} />)
+    const details = await screen.findByRole('button', { name: 'Last sync' })
+    expect(screen.getByText('Offline').closest('[hidden]')).toBeNull()
+    expect(screen.getByText('Yesterday').closest('[hidden]')).not.toBeNull()
+    fireEvent.click(details)
+    expect(screen.getByText('Yesterday').closest('[hidden]')).toBeNull()
+    const history = screen.getByRole('button', { name: /History.*1 month/ })
+    expect(history.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(history)
+    expect(screen.getByText('May').closest('[hidden]')).toBeNull()
+    expect(screen.queryByText('1 month')).toBeNull()
+  })
+
   test('validates required Form fields after submit gesture and dispatches typed values', () => {
     const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
     const program = [

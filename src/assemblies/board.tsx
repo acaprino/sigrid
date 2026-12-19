@@ -13,6 +13,7 @@
 import * as React from "react"
 
 import { cn } from "../lib/utils"
+import { rowActionAttrs } from "../lib/rows"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING } from "../lib/focus"
 import { GripVertical } from "../internal/chrome-glyphs"
@@ -51,6 +52,8 @@ export type BoardColumn<T> = {
   empty?: React.ReactNode
   /** What is done to the column (a menu), at the end of its heading. */
   actions?: React.ReactNode
+  /** Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them. */
+  contextualActions?: boolean | undefined
   /** At the foot of the lane, under the last card: a field that adds a card to this column. */
   footer?: React.ReactNode
   /**
@@ -853,7 +856,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
         {col.count === undefined ? null : <Count value={col.count} showZero rolling={false} className="font-medium" />}
         {col.actions || headingDrag ? (
           <span className="ms-auto flex shrink-0 items-center gap-1">
-            {col.actions}
+            {col.contextualActions !== false && col.actions ? <span {...rowActionAttrs(col.contextualActions, "group")} className="flex items-center gap-1">{col.actions}</span> : col.actions}
             {headingDrag ? <GripVertical aria-hidden="true" data-slot="board-column-grip" className="size-3.5 shrink-0 text-ink-mute" /> : null}
           </span>
         ) : null}
@@ -893,8 +896,10 @@ export type BoardCardProps = {
   leading?: React.ReactNode
   /** Short facts under the title, as an `ItemRow`'s: those with `onClick` are controls, after the ones only read. */
   facts?: readonly ItemFact[] | undefined
-  /** At the end of the top line: what is done to the thing (a menu). Quiet at rest on fine pointers, shown on hover or focus. */
+  /** At the end of the top line: what is done to the thing (a menu). */
   actions?: React.ReactNode
+  /** Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them. */
+  contextualActions?: boolean | undefined
   /** Under the facts: the parts of the thing (its steps), a bar of how far it is, a button that moves it on. */
   below?: React.ReactNode
   /** At the foot of the card: assignee, due date, priority or progress aligned across start and end. */
@@ -905,12 +910,12 @@ const ABOVE = "relative z-10"
 const INTERACTIVE_ABOVE = "[&_:is(a,button,[role=button],input,select)]:relative [&_:is(a,button,[role=button],input,select)]:z-10"
 
 /** What a card of a `Board` shows: the same parts as a row of a list, laid out on a card. */
-function BoardCard({ eyebrow, title, titleLabel, description, onClick, done = false, control, leading, facts, actions, below, footer }: BoardCardProps) {
+function BoardCard({ eyebrow, title, titleLabel, description, onClick, done = false, control, leading, facts, actions, contextualActions, below, footer }: BoardCardProps) {
   const read = facts?.filter((fact) => !fact.onClick) ?? []
   const pressed = facts?.filter((fact) => fact.onClick) ?? []
   const titleStyle = cn("min-w-0 flex-1 text-start text-sm font-medium leading-5 wrap-break-word text-ink", done && "text-ink-mute line-through")
   const actionSlot = actions ? (
-    <span data-slot="board-card-actions" className={cn("-me-1 -my-1 flex shrink-0 items-center gap-1", ABOVE)}>
+    <span data-slot="board-card-actions" {...rowActionAttrs(contextualActions, "group")} className={cn("-me-1 -my-1 flex shrink-0 items-center gap-1", ABOVE)}>
       {actions}
     </span>
   ) : null

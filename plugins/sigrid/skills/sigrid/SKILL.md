@@ -58,6 +58,14 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
 
 ## Compose and connect
 
+Follow “Summaries and secondary actions” in the installed `docs/patterns.md`. Look up `Disclosure`,
+`FieldGroup` and the target component. Opt in locally to `details`, `summaryWhen="closed"`,
+`collapseBelow` or `contextualActions` where supported. Derive a summary from current values.
+Keep consent, required inputs, errors and recovery visible. Check focus across pane widths and on touch.
+Consult “Row actions and summaries” in the installed `docs/reference.md`. Where supported, leave the
+theme in control or explicitly keep a command visible with `contextualActions={false}` and a summary
+with `summaryWhen="always"`.
+
 1. Keep the existing frame. For explicit regions use `AppShell`, for a named frame use
    `ThemeShell frame`. The frame is the app's own and stays the same under every theme. Keep the same places and reference content across widths. Use `docs/mobile.md` for
    narrow layouts. Give each new route an address and add it to `sigrid-look.config.json`.

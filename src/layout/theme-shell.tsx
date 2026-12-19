@@ -77,6 +77,8 @@ export type ThemePlace = {
   readonly activeIcon?: IconName | React.ReactNode | undefined
   /** Optional actionable queue count shown in the sidebar, drawer, section strip and switcher (R5: unread, inbox, due — never static totals). */
   readonly count?: number | undefined
+  /** Keep a nonzero count as a described dot on the rail. */
+  readonly railIndicator?: boolean | undefined
   /**
    * What `count` counts, read after the number by screen readers: a word that holds for every number (`"unread"`), or
    * a function of the value that gives the right form for it (`(n) => (n === 1 ? "item" : "items")`), as `Count`'s `label`.
@@ -371,6 +373,7 @@ function ThemeShell({
       current={place === item.id}
       icon={renderPlaceIcon(item.icon)}
       disabled={item.disabled}
+      railIndicator={item.railIndicator}
       end={item.count !== undefined ? <Count value={item.count} label={item.countLabel} reserve /> : undefined}
       onClick={() => {
         if (isDrawerOpen) setDrawerOpen(false)
@@ -387,6 +390,7 @@ function ThemeShell({
       current={railPlace === item.id}
       icon={renderPlaceIcon(item.icon)}
       disabled={item.disabled}
+      railIndicator={item.railIndicator}
       end={item.count !== undefined ? <Count value={item.count} label={item.countLabel} reserve /> : undefined}
       onClick={() => {
         if (isDrawerOpen) setDrawerOpen(false)

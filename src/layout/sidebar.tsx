@@ -25,7 +25,7 @@ import * as React from "react"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
-import { GROUP_LABEL } from "../lib/rows"
+import { rowActionAttrs, GROUP_LABEL } from "../lib/rows"
 import { NARROW, useMedia } from "../internal/media"
 import { useMotion, useMotionAllowed, useMotionState } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
@@ -574,8 +574,8 @@ export type SidebarGroupProps = {
   collapsible?: boolean | undefined
   /** Group named rows behind a single searchable button in the rail. Requires a label. Default: one icon per row. */
   rail?: "items" | "menu" | undefined
-  /** Current place for custom row wrappers. Direct NavItems and fragments are read automatically. */
-  currentLabel?: string | undefined
+  /** When folded, show the current NavItem with true or supply a custom name. Rail menus infer it by default. Pass false to hide it. */
+  currentLabel?: string | boolean | undefined
   /** A group that opens and closes: open at first (the default) or closed. */
   defaultOpen?: boolean | undefined
   /**
@@ -583,6 +583,8 @@ export type SidebarGroupProps = {
    * the button that opens and closes it. Not on the rail.
    */
   actions?: React.ReactNode
+  /** Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them. */
+  contextualActions?: boolean | undefined
   /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   className?: string | undefined
@@ -603,14 +605,16 @@ function currentPlace(children: React.ReactNode): string | undefined {
 }
 
 /** A group of places. Search temporarily opens the matching groups without changing saved expansion. */
-function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, rail: railMode, currentLabel, actions, tint, className, children }: SidebarGroupProps) {
+function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, rail: railMode, currentLabel = railMode === "menu", actions, contextualActions, tint, className, children }: SidebarGroupProps) {
   const { rail, query, animated } = React.useContext(SidebarContext)
   const { motion, allowed } = useMotionState(collapsible ? animated : false)
   const [open, setOpen] = React.useState(defaultOpen)
   const rows = React.useContext(NavContext)
   const folded = rail && railMode === "menu" && !!label
   const shown = !label || !collapsible || open || rail || query !== "" || !!rows.results
-  const current = folded || !shown ? currentLabel ?? currentPlace(children) : undefined
+  const current = currentLabel && (folded || !shown)
+    ? typeof currentLabel === "string" ? currentLabel : currentPlace(children)
+    : undefined
   // The rows glide open and shut after a press on the heading; a search or the rail opens them at once.
   const reveal = useReveal(shown)
   const list = React.useRef<HTMLUListElement>(null)
@@ -675,7 +679,7 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ra
             </div>
           )}
           {rows.results || actions === undefined || actions === null || actions === false ? null : (
-            <div data-slot="sidebar-group-actions" className="flex shrink-0 items-center gap-0.5 text-sidebar-mute">
+            <div data-slot="sidebar-group-actions" {...rowActionAttrs(contextualActions)} className="flex shrink-0 items-center gap-0.5 text-sidebar-mute">
               {actions}
             </div>
           )}

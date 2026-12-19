@@ -416,18 +416,23 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
 
     await page.keyboard.press('Tab')
     await expect(briefAction).toBeFocused()
+    await expect(briefAction.locator('..')).toHaveCSS('opacity', '1')
     await page.keyboard.press('Enter')
     await expect(telemetry).toContainText('rowAct:2')
 
     // Collapsible ItemGroup hides and restores its rows cleanly.
+    const summary = groupToggle.locator('[data-slot="item-group-summary"]')
+    await expect(summary).toHaveCount(0)
     await groupToggle.click()
     await expect(groupToggle).toHaveAttribute('aria-expanded', 'false')
     await expect(itemGroup.locator('[data-slot="item-group-rows"]')).toBeHidden()
+    await expect(summary).toHaveText('1 unread')
     await expect(telemetry).toContainText('groupOpen:false')
 
     await groupToggle.click()
     await expect(groupToggle).toHaveAttribute('aria-expanded', 'true')
     await expect(queueList).toBeVisible()
+    await expect(summary).toHaveCount(0)
     await expect(telemetry).toContainText('groupOpen:true')
 
     // SwipeRow: sub-threshold drag previews the rail without arming and bounces back without firing onAction.

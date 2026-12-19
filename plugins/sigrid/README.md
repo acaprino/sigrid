@@ -44,6 +44,10 @@ npm exec --no -- sigrid-audit --help
 All six skills use “How to apply the rules” in the installed `DESIGN.md`. Start there for shared
 behaviour, theme defaults and the role of each guide. Follow the installed APIs for that version.
 
+For collapsible details and secondary actions, use “Summaries and secondary actions” in
+`docs/patterns.md` and “Row actions and summaries” in `docs/reference.md`. Ashfall and Meridian
+set different defaults. Check explicit component choices before suggesting a change.
+
 For “add a popup”, follow “Feedback and overlays” in the installed `docs/screen-rules.md`. Specify what
 should appear, who opens it, how long it matters and whether the person must decide before continuing.
 

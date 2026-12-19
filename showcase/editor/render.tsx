@@ -103,7 +103,7 @@ export function Frame({ name, settings, screen, host, narrow, bar, tabs, status,
       aria-label="Places"
       open={menu}
       onOpenChange={onMenu}
-      search={settings.sidebarSearch ? 'adaptive' : undefined}
+      search={settings.sidebarSearch ? (settings.sidebarRailSearch ? 'adaptive' : true) : undefined}
       animated={animated}
       footer={settings.account ? <SidebarRow leading={<Avatar name={settings.account} size="xs" decorative />}>{settings.account}</SidebarRow> : undefined}
     >

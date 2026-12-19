@@ -151,6 +151,28 @@ test('DataTable, DataTableColumnsMenu and Table behavior, resizing, RTL and adap
   // Strictly one h1 per bench page.
   await expect(stage.locator('h1')).toHaveCount(1)
 
+  await test.step('only the contextual column recedes and a pressed command stays visible', async () => {
+    const quick = defaultSection.getByRole('table', { name: 'Quick access' })
+    const pin = quick.getByRole('button', { name: 'Pin Report' })
+    const actions = pin.locator('..')
+    await page.mouse.move(0, 0)
+    await expect(actions).toHaveCSS('opacity', '0')
+    await quick.getByText('Report', { exact: true }).hover()
+    await expect(actions).toHaveCSS('opacity', '1')
+    await page.mouse.move(0, 0)
+    await pin.focus()
+    await expect(actions).toHaveCSS('opacity', '1')
+    await pin.press('Space')
+    await defaultTable.getByRole('button', { name: 'Sort by Name' }).focus()
+    await expect(actions).toHaveCSS('opacity', '1')
+    await pin.press('Space')
+    await defaultTable.getByRole('button', { name: 'Sort by Name' }).focus()
+    await expect(actions).toHaveCSS('opacity', '0')
+    await page.emulateMedia({ forcedColors: 'active' })
+    await expect(actions).toHaveCSS('opacity', '1')
+    await page.emulateMedia({ forcedColors: 'none' })
+  })
+
   await test.step('default auto layout omits colgroup and handles, and sorting cycles asc -> desc -> none with FLIP animation on and off', async () => {
     // No widths and not resizable: table is laid out by content with no `<colgroup>` and no resize separators.
     await expect(defaultTable.locator('colgroup')).toHaveCount(0)
@@ -642,6 +664,11 @@ test.describe('DataTable and Table on touch mobile', () => {
     const pinnedTable = pinnedSection.getByRole('table', { name: 'Pinned selectable files', exact: true })
     const pinnedContainer = pinnedSection.locator('[data-slot="table-container"]')
     const primitiveContainer = stage.getByTestId('primitive-table-section').locator('[data-slot="table-container"]')
+
+    const pin = stage.getByRole('button', { name: 'Pin Report' })
+    await expect(pin.locator('..')).toHaveCSS('opacity', '1')
+    await pin.tap()
+    await expect(pin).toHaveAttribute('aria-pressed', 'true')
 
     // Tap sort button on Default files: unsorted -> ascending -> descending.
     const sortName = defaultTable.getByRole('button', { name: 'Sort by Name', exact: true })

@@ -430,6 +430,7 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(inboxItem.locator('[data-slot="nav-item-indicator"]')).toBeVisible()
     await expect(inboxItem).toHaveAccessibleName('Inbox')
     await expect(inboxItem).toHaveAccessibleDescription('4 unread messages')
+    await expect(tasksItem.locator('[data-slot="nav-item-indicator"]')).toHaveCount(0)
     const library = sidebar.locator('[data-slot="sidebar-group-trigger"]')
     await expect(library).toHaveAccessibleName('Library · Specs')
     await library.click()
@@ -535,6 +536,13 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
 
     // Header action button filters queue items and updates subtitle.
     const failingToggle = panel.getByRole('button', { name: 'Failing only', exact: true })
+    const panelActions = panel.locator('[data-slot="panel-actions"]')
+    await expect(panelActions).toHaveCSS('opacity', '0')
+    await failingToggle.focus()
+    await expect(panelActions).toHaveCSS('opacity', '1')
+    await panel.getByRole('button', { name: 'Build source' }).press('Enter')
+    await expect(panel.getByText('Main branch')).toBeVisible()
+    await expect(panelActions).toHaveCSS('opacity', '0')
     await expect(failingToggle).toHaveAttribute('aria-pressed', 'false')
     await failingToggle.click()
     await expect(failingToggle).toHaveAttribute('aria-pressed', 'true')

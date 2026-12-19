@@ -235,6 +235,7 @@ export function KanbanExample({ animated }: { animated: boolean }) {
             title={task.title}
             description={task.note}
             done={column === 'done'}
+            contextualActions
             actions={moveAction?.(task.title)}
             footer={
               <>

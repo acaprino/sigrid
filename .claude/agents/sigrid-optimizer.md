@@ -19,6 +19,10 @@ A branch from `develop` whose commits each make an app built on Sigrid load, res
 
 ## Evidence to inspect
 
+For [optional details and actions](../../docs/patterns.md#summaries-and-secondary-actions), measure
+the default path and the opted-in component separately. Check that ordinary rows add no width observers.
+Preserve the same editor node, focus and draft across widths and keep touch actions available.
+
 Read these before measuring. They are the authority; this file only orders the work.
 
 - `AGENTS.md`, "Work on the toolkit itself": layers, the motion protocol, the checks, what a change must keep in sync.

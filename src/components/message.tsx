@@ -1,8 +1,7 @@
 // One turn of a conversation: what the user wrote is a quiet block at the end of the row, what was answered is plain
 // text on the page (the answer is the content, not a bubble), with Markdown when it is a string. Each message says who
 // it is from before its text, for screen readers. Under it, in a place that never changes, the quiet actions the app
-// asks for: copy, try again, good or bad answer, and the app's own. Nothing is revealed by the pointer: what can be
-// done is there for a finger and for the keyboard too.
+// asks for: copy, try again, good or bad answer, and the app's own. Only the optional custom actions can be contextual.
 import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
 import { Icon } from "../icons"
@@ -37,6 +36,8 @@ export type MessageProps = {
   onVote?: ((vote: MessageVote | null) => void) | undefined
   /** The app's own quiet actions, after the toolkit's: `Button variant="ghost" size="icon-sm"` with a `Tooltip`. */
   actions?: React.ReactNode
+  /** Show secondary actions on hover and keyboard focus. Touch devices keep them visible. */
+  contextualActions?: boolean | undefined
   /** The hints of its buttons enter with a movement. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
   className?: string | undefined
@@ -71,7 +72,7 @@ export function ResponseFeedback({ value: vote, onValueChange: onVote, animated 
 }
 
 /** One turn of a conversation. */
-function Message({ from, name, avatar, children, time, copyText, onRetry, vote, onVote, actions, animated, className }: MessageProps) {
+function Message({ from, name, avatar, children, time, copyText, onRetry, vote, onVote, actions, contextualActions, animated, className }: MessageProps) {
   const words = useWords().chat
   const motion = useMotion(animated)
   const bodyRef = React.useRef<HTMLDivElement>(null)
@@ -128,7 +129,7 @@ function Message({ from, name, avatar, children, time, copyText, onRetry, vote, 
               </Tooltip>
             ) : null}
             {votes ? <ResponseFeedback value={vote} onValueChange={onVote} animated={animated} /> : null}
-            {actions}
+            {contextualActions && actions ? <span data-contextual-actions="group" className="flex items-center gap-1">{actions}</span> : actions}
           </div>
         ) : null}
       </div>

@@ -363,7 +363,7 @@ chrome are `--text-2xs`.
 ## Themes
 
 A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
-look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, `navMark`, `navCounts`, corners, surfaces, controls, keys, tabs,
+look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, `navMark`, `navCounts`, [`rowActions` and `summaryWhen`](#row-actions-and-summaries), corners, surfaces, controls, keys, tabs,
 statusStrip, attention, the colours of code `syntax`), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
 sound pack and motion feel. A theme carries no navigation frame: that is the app's own (`FrameDef`). Zero CSS rules or core components
 branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
@@ -469,6 +469,58 @@ The [app root](../agents/starter/src/App.tsx) connects the remaining choices.
   Keep the person's motion and sound choices across visits.
 - `ThemeShell` takes the app's `frame` and never reads the theme. The starter explicitly composes
   `AppShell` regions. Review the icon import when changing presets.
+
+### Row actions and summaries
+
+The theme can set two independent presentation defaults. A component prop takes priority. A
+theme change keeps the same fields, values and open panels. The app supplies any extra content.
+See [Summaries and secondary actions](patterns.md#summaries-and-secondary-actions) for placement.
+
+| Theme setting | Base and other presets | Built-in override | Local choice |
+| --- | --- | --- | --- |
+| `look.rowActions` | `'visible'` | Ashfall uses `'contextual'` | `contextualActions={true}` or `contextualActions={false}` |
+| `look.summaryWhen` | `'always'` | Meridian uses `'closed'` | `summaryWhen="closed"` or `summaryWhen="always"` |
+
+The first setting applies to custom actions in `NavItem`, `SidebarGroup`, `ItemRow`, `ItemGroup`,
+`BoardCard` and `BoardColumn`. Touch, mixed input and forced colours keep commands visible.
+Opt in locally with `contextualActions` on `Panel`, `NavPages` alongside Back, `FilterBar`, `Message`,
+`CodeBox`, `Dictation`, `Schedule` or a `DataColumn` containing only secondary buttons.
+The second applies to summaries supplied to `Disclosure`, `ToolCall` and `ToolCallCard`. The
+dedicated `details` slot uses a closed summary by default. Override it inside the slot.
+
+```tsx
+const workspace = extendTheme('ashfall', {
+  look: { rowActions: 'visible', summaryWhen: 'closed' },
+})
+applyThemePreset(document.documentElement, workspace, { scheme: 'light' })
+```
+
+Keep an individual row command and a summary visible across every theme.
+
+```tsx
+<Column gap="md">
+  <ItemList aria-label="Files">
+    <ItemRow title="Report" contextualActions={false} actions={download} />
+  </ItemList>
+  <Disclosure label="Delivery" summary={time} summaryWhen="always">{options}</Disclosure>
+</Column>
+```
+
+In the editor, **Rows and details** shows the active preset's defaults for **Row actions** and
+**Show summaries**. An explicit choice survives a preset change. Select **Theme default** to
+follow the preset again. On a list, enable **Copy button on each row** to choose a local setting.
+On a disclosure, enter a **Summary** and choose **Show summary**. The exported app leaves
+inherited props unset and preserves explicit choices, including `contextualActions={false}`.
+For a sidebar group with a rail menu the current place is shown by default. The editor can
+suppress it with `currentLabel={false}`.
+
+Compare the same editable report in **Components → Row actions and summaries**
+(`?view=components#adaptive-details`).
+
+With `colorPalette`, pass `rowActions` and `summaryWhen` directly. The engine copies
+`data-row-actions` and `data-summary-when` into secondary windows and clears the previous
+values when the theme changes. Keep rail search, count indicators, validation and width
+thresholds with the component.
 
 ### Profiles
 
@@ -1403,9 +1455,12 @@ the row up to `end`, the actions that stay buttons of their own beside it (a bel
 height, padding and inks, and every prop it does not know, with its `ref`, goes to the button, so it is the child of a
 `DropdownMenuTrigger asChild` as a `Button` is, and the menu is anchored to it. `end` holds buttons and popovers, not
 a `DropdownMenu`: beside the button, it is still drawn in the account's `DropdownMenu` tree, and Ark would make that
-menu a submenu of the account's. On the rail it is the avatar alone, with the name as its hint; the rest of the foot is
-not shown there. `SidebarRow` stays the line that is not a button (a switch of the view, the name of
-the list with its actions). The menu it opens starts with a `DropdownMenuHeader`: who it is (`leading`, `title`,
+menu a submenu of the account's. The rail shows the account avatar with the name as its hint.
+A `SidebarRow` in the footer can supply one compact control through `rail`. Use `railHeader` for a workspace
+switcher above the groups. See [A collection on a narrow rail](patterns.md#a-collection-on-a-narrow-rail)
+for grouped menus, adaptive search and count indicators.
+
+The account menu starts with a `DropdownMenuHeader`: who it is (`leading`, `title`,
 `lines`), in the body's size and normal case, not an item and never focused, and the name of the menu for screen
 readers (its title labels the menu, its lines describe it). `DropdownMenuLabel` stays the small capitals over a group
 of items.

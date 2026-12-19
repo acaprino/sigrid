@@ -114,6 +114,11 @@ Missing handlers disable their controls. A single-choice inquiry keeps only the 
 
 ## Feedback in generated interfaces
 
+Keep the condition and next action visible. A generated `Note` accepts `detailsLabel` and `details`
+together for a secondary explanation. A titled `ItemList` can opt in to `collapsible=true`,
+`defaultOpen=false` and a short `summary` for historical records. Keep approvals and errors in sight.
+In React, use `summaryWhen="closed"` on `ToolCall` or `ToolCallCard` to avoid repeating the open
+result. See [Summaries and secondary actions](patterns.md#summaries-and-secondary-actions).
 Follow the [shared rules](../DESIGN.md#how-to-apply-the-rules) in generated panels.
 Use the active library’s text variants, section titles and spacing steps. The host supplies
 typography, icon pack, motion, density and accessibility preferences. Avoid relying on colour,

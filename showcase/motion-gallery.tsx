@@ -52,6 +52,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'slide-to-confirm': ['press', 'detent', 'rubber', 'reject', 'colour', 'stamp'],
   'speed-dial': ['speed-dial', 'icon-morph', 'press'],
   pickers: ['popup', 'reveal', 'pulse'],
+  'adaptive-details': ['reveal', 'pulse'],
   swatches: ['colour', 'press', 'detent'],
   'color-fan': ['color-fan', 'press'],
   date: ['popup', 'press', 'note'],

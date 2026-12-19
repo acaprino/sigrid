@@ -244,6 +244,11 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   inspectors inside page content, and place `<Count>` badges on sidebar rows **only for actionable queues** (unread,
   inbox, due) — never for static catalog/section totals (R5). Keep every `Inspector` and settings panel to 4–5
   essential choices upfront and fold secondary controls into closed `Disclosure` sections (R13).
+  Opt in per group to a short summary of the saved choice. Only show secondary details inline where the
+  choice limit still holds. Follow [Summaries and secondary actions](patterns.md#summaries-and-secondary-actions)
+  for responsive details, field errors and optional commands.
+  [Theme defaults](reference.md#row-actions-and-summaries) affect presentation only. Keep an essential
+  row command visible with `contextualActions={false}` across every theme.
 - One protagonist on a screen: the figure or the title the screen is about, at the display size, first in the
   content, with everything else at the size of a row. A screen of parts that are each correct and all the same size
   (a title, three cards, two buttons) has nowhere for the eye to stop, and on a phone it is the first thing a person

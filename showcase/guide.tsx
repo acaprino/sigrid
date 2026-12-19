@@ -738,8 +738,11 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
           <Rule id="R12" title="Undo" see={<See view="components" id="toasts">See Toasts</See>}>
             Offer Undo after a routine reversible change. Ask once before a sensitive or irreversible action. Toasts stack up to ten. Z, outside a text field, undoes the newest action still undoable, and each further Z undoes the one before, in time order.
           </Rule>
-          <Rule id="R13" title="Advanced fold" see={<See view="layouts" id="patterns">See the layout patterns</See>}>
-            Show up to five primary choices per group in settings and inspectors. Put secondary options in an initially closed Disclosure. Keep required facts in view.
+          <Rule id="R13" title="Advanced fold" see={<See view="components" id="adaptive-details">Compare theme defaults</See>}>
+            Show up to five primary choices per group in settings and inspectors. Use a named <Code>Disclosure</Code> for secondary choices.
+            Keep required facts and recovery in view. <Code>collapseBelow</Code> follows the pane width.
+            Meridian shows summaries on disclosures and tool calls only while closed. Ashfall reveals secondary row actions on hover or focus and keeps them visible on touchscreens.
+            Set <Code>summaryWhen="always"</Code> or <Code>{'contextualActions={false}'}</Code> to keep them visible.
           </Rule>
           <Rule id="R14" title="Controls keep their place" example={<StableDemo />} see={<See view="layouts" id="toolbar">See the Toolbar</See>}>
             Shared controls keep their position and size across pages and states, especially on a phone. A two-state switch stays at the start of its row. Leave space for a missing tool so its neighbours stay put.

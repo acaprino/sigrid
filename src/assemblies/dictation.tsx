@@ -64,6 +64,8 @@ export type DictationProps = {
   placeholder?: string | undefined
   /** At the start of the foot: what to do with the text (`Button variant="ghost" size="sm"`, a `CopyButton`). */
   actions?: React.ReactNode
+  /** Show secondary actions on hover and keyboard focus. Touch devices keep them visible. */
+  contextualActions?: boolean | undefined
   /** The button is the screen's one solid action (R3). Absent: `outline`. */
   primary?: boolean | undefined
   disabled?: boolean | undefined
@@ -88,7 +90,7 @@ function haloOf(levels: readonly number[]): number {
 }
 
 /** The words as they are spoken, with the microphone, the voice as a wave and the time. */
-function Dictation({ listening, busy, autoFocus = false, onStart, onStop, text, interim = "", levels = NO_LEVELS, elapsed, error, label, placeholder, actions, primary = false, disabled = false, animated, color, className }: DictationProps) {
+function Dictation({ listening, busy, autoFocus = false, onStart, onStop, text, interim = "", levels = NO_LEVELS, elapsed, error, label, placeholder, actions, contextualActions, primary = false, disabled = false, animated, color, className }: DictationProps) {
   const words = useWords().dictation
   const moving = useMotionAllowed(animated)
   const box = React.useRef<HTMLDivElement>(null)
@@ -156,7 +158,7 @@ function Dictation({ listening, busy, autoFocus = false, onStart, onStop, text, 
         {error === undefined || error === "" ? null : <Note tone="error" title={error} />}
       </div>
       <div data-slot="dictation-foot" className="flex min-w-0 items-center gap-2 px-4 py-3">
-        <div data-slot="dictation-actions" className="flex min-w-0 flex-1 items-center gap-1">
+        <div data-slot="dictation-actions" data-contextual-actions={contextualActions ? "parent" : undefined} className="flex min-w-0 flex-1 items-center gap-1">
           {actions}
         </div>
         {/* Busy, it is the Button's own wait: `aria-busy`, a press does nothing, and it keeps the focus it had. */}

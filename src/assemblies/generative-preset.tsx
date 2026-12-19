@@ -51,6 +51,9 @@ function GenerativeItemListBlock({
   title,
   label,
   divided,
+  collapsible,
+  summary,
+  defaultOpen,
   defaultIntent,
   items,
   insideSurface,
@@ -59,6 +62,9 @@ function GenerativeItemListBlock({
   readonly title?: string | undefined
   readonly label?: string | undefined
   readonly divided?: boolean | undefined
+  readonly collapsible?: boolean | undefined
+  readonly summary?: string | undefined
+  readonly defaultOpen?: boolean | undefined
   readonly defaultIntent?: string | undefined
   readonly items: readonly {
     readonly id?: string | undefined
@@ -111,9 +117,9 @@ function GenerativeItemListBlock({
     )
   })
 
-  if (title && !insideSurface) {
+  if (title && (!insideSurface || collapsible)) {
     return (
-      <ItemGroup title={title} variant="raised" animated={helpers.animated}>
+      <ItemGroup title={title} variant={insideSurface ? "quiet" : "raised"} collapsible={collapsible} summary={summary} defaultOpen={defaultOpen} animated={helpers.animated}>
         <ItemList aria-label={listLabel} divided={divided ?? true} animated={helpers.animated}>
           {rows}
         </ItemList>
@@ -421,6 +427,8 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
         title: g.string({ description: 'Short summary headline' }),
         body: g.optional(g.string({ description: 'Supporting explanation' })),
         tone: g.optional(g.enum(NOTE_TONES, { default: 'info' })),
+        detailsLabel: g.optional(g.string({ description: 'Name of the optional detail row' })),
+        details: g.optional(g.string({ description: 'Secondary explanation. Supply detailsLabel and keep errors and next steps visible.' })),
         items: g.optional(g.array(g.string(), { max: 12, description: 'Optional bullet details' })),
         actionLabel: g.optional(g.string({ description: 'Optional verb button label' })),
         actionIntent: g.optional(g.string({ description: 'Action intent fired when button is pressed' })),
@@ -429,6 +437,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
         <Note
           tone={(props.tone ?? 'info') as NoteTone}
           announce={false}
+          details={props.detailsLabel?.trim() && props.details?.trim() ? { label: props.detailsLabel, children: props.details, animated: helpers.animated } : undefined}
           title={props.title}
           items={props.items}
           actions={
@@ -547,6 +556,9 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
           { max: 50 },
         ),
         title: g.optional(g.string({ description: 'Optional group heading above the list' })),
+        collapsible: g.optional(g.boolean({ description: 'Let readers fold a titled list of secondary records' })),
+        summary: g.optional(g.string({ description: 'Short fact shown while the list is closed' })),
+        defaultOpen: g.optional(g.boolean({ description: 'Start a collapsible list open, true by default' })),
         label: g.optional(g.string({ description: 'Accessible list label' })),
         divided: g.optional(g.boolean()),
         intent: g.optional(g.string({ description: 'Default intent fired when any row is pressed' })),
@@ -556,6 +568,9 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
           title={props.title}
           label={props.label}
           divided={props.divided}
+          collapsible={props.collapsible}
+          summary={props.summary}
+          defaultOpen={props.defaultOpen}
           defaultIntent={props.intent}
           items={props.items}
           insideSurface={helpers.insideSurface}

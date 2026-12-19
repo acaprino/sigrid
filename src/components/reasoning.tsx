@@ -175,6 +175,8 @@ export type ToolCallProps = {
   status?: ToolCallStatus | undefined
   /** A few words on what it did, after the name («3 results», the file's path): muted, cut when the row is short. */
   summary?: React.ReactNode
+  /** Overrides look.summaryWhen. Use "always" to keep the summary visible or "closed" to hide it while open. */
+  summaryWhen?: "always" | "closed" | undefined
   /** What the tool was given. A string (JSON, a command) is shown as written, in a block that wraps. */
   input?: React.ReactNode
   /** What it gave back, or why it failed. A string is shown as written. */
@@ -212,7 +214,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 }
 
 /** A tool an assistant used: its name and its state, and behind the row what it was given and what it gave back. */
-function ToolCall({ name, status = "success", summary, input, output, defaultOpen = false, animated, className }: ToolCallProps) {
+function ToolCall({ name, status = "success", summary, summaryWhen, input, output, defaultOpen = false, animated, className }: ToolCallProps) {
   const words = useWords().chat
   const state = STATES[Object.prototype.hasOwnProperty.call(STATES, status) ? status : "pending"]
   const opens = !isEmptyNode(input) || !isEmptyNode(output)
@@ -230,7 +232,7 @@ function ToolCall({ name, status = "success", summary, input, output, defaultOpe
   return (
     <div data-slot="tool-call" data-status={status} className={cn("min-w-0", className)}>
       {opens ? (
-        <Disclosure label={label} summary={summary} defaultOpen={defaultOpen} animated={animated}>
+        <Disclosure label={label} summary={summary} summaryWhen={summaryWhen} defaultOpen={defaultOpen} animated={animated}>
           <div data-slot="tool-call-panel" className="flex flex-col gap-3">
             {isEmptyNode(input) ? null : <Block title={words.toolInput}>{input}</Block>}
             {isEmptyNode(output) ? null : <Block title={words.toolOutput}>{output}</Block>}

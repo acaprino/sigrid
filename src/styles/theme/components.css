@@ -1533,10 +1533,33 @@
     box-shadow: var(--elevation-sm);
   }
 }
-@media (hover: hover) and (pointer: fine) {
-  [data-slot="board-item"]:not(:hover, :focus-within, :has([aria-expanded="true"])) [data-slot="board-card-actions"] {
-    opacity: 0;
+/* Reset at each theme boundary, including nested previews. These dials never toggle a panel or change its content. */
+[data-theme] {
+  --row-action-opacity: 1;
+  --open-summary-display: inline;
+  --open-tool-name-width: 50%;
+}
+[data-row-actions="contextual"] { --row-action-opacity: 0; }
+[data-summary-when="closed"] {
+  --open-summary-display: none;
+  --open-tool-name-width: 100%;
+}
+[data-open-summary] { display: var(--open-summary-display, inline); }
+[data-slot="tool-call-card-main"]:has(> [data-open-summary]) > [data-slot="tool-call-card-name"] {
+  max-width: var(--open-tool-name-width, 50%);
+}
+
+/* Only opted-in action slots recede. Keep their hit areas and tab order. The owner is the immediate parent
+   or, for actions beside built-in controls and in table cells, the grandparent. */
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (forced-colors: none) {
+  [data-contextual-actions] { --action-opacity: 0; }
+  [data-inherit-actions] { --action-opacity: var(--row-action-opacity, 1); }
+  :is(:not(:hover, :focus-within) > [data-contextual-actions="parent"],
+      :not(:hover, :focus-within) > * > [data-contextual-actions="group"]):not(:has([aria-expanded="true"], [aria-busy="true"], [aria-pressed="true"], [data-variant="default"], [data-variant="destructive"])) {
+    opacity: var(--action-opacity);
   }
+}
+@media (hover: hover) and (pointer: fine) {
   [data-slot="board-column"]:not(:hover, :focus-within) [data-slot="board-column-grip"] {
     opacity: 0;
   }

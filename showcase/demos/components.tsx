@@ -3,7 +3,7 @@ import * as React from 'react'
 import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
 import {
-  applyTheme, BACKDROP, BASE_THEME, cn, COLOR_HARMONIES, COLORS, EmojiProvider, harmonyColors, isColorHarmony, TAG_COLOR, TAG_HUES,
+  applyTheme, applyThemePreset, BACKDROP, BASE_THEME, cn, COLOR_HARMONIES, COLORS, EmojiProvider, harmonyColors, isColorHarmony, TAG_COLOR, TAG_HUES, type ThemeScheme,
   TAG_PILL, type ColorHarmony, type EmojiPack, type EmojiPackId, useLocale, useWords,
 } from '../../src/index'
 import {
@@ -17,7 +17,7 @@ import {
   DurationField, EmojiPicker, EmojiPickerCategories, EmojiPickerColor, EmojiPickerContent, EmojiPickerFooter,
   EmojiPickerHeader, EmojiPickerList, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSets, EmojiPickerSkinTone,
   EmojiPickerTrigger, EmojiPickerValue, Empty, FieldDefaults, FieldGroup, FieldRow, FileDrop, FilterBar, FilterPopover, formatInquiryAnswer, FormField,
-  InlineMarkdown, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, Inquiry, ItemList, ItemRow, Lightbox,
+  InlineMarkdown, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, Inquiry, ItemGroup, ItemList, ItemRow, Lightbox,
   MarkdownBlocks, Message, Note, OverflowList, PermissionRequest, PromptInput, rangePicks, Reasoning,
   SearchableSelect, SearchField, SettingRow, SpeedDial, Steps, Suggestions, SwipeRow, Toasts, ToolCall, Tracker, Tree,
   applySkinTone, createEmojiSet, createIconSet, searchPickerItems, useEmojiPicker,
@@ -248,7 +248,7 @@ export function FormFields() {
                 </ToggleGroup>
               </FieldRow>
             </FieldGroup>
-            <FieldGroup label="Details" collapsible defaultOpen summary={[...labels, notes.trim()].filter(Boolean).join(' · ') || 'No labels or notes'}>
+            <FieldGroup label="Details" collapsible collapseBelow={520} defaultOpen summary={[...labels, notes.trim()].filter(Boolean).join(' · ') || 'No labels or notes'}>
               <FieldRow label="Labels" icon={<Icon name="tag" />} layout="stack">
                 <ChipsInput value={labels} onChange={setLabels} placeholder="Add a label" suggestions={['Design', 'Mobile', 'Accessibility', 'Release']} />
               </FieldRow>
@@ -363,7 +363,64 @@ export function OverflowLists() {
   )
 }
 
+const DETAIL_THEMES = {
+  base: 'The copy button and the delivery summary stay visible.',
+  ashfall: 'Hover over the report or tab to its copy button. On touchscreens it stays visible.',
+  meridian: 'Close Delivery to see the recipient. Reopen it to edit the address.',
+}
+
+export function AdaptiveDetails({ scheme }: { scheme: ThemeScheme }) {
+  const [theme, setTheme] = React.useState<keyof typeof DETAIL_THEMES>('base')
+  const [visible, setVisible] = React.useState(false)
+  const [recipient, setRecipient] = React.useState('studio@example.com')
+  const sample = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    const el = sample.current
+    if (!el) return
+    if (theme === 'base') {
+      applyThemePreset(el, null)
+      applyTheme(el, { theme: BASE_THEME, scheme })
+    } else applyThemePreset(el, theme, { scheme })
+  }, [scheme, theme])
+
+  return (
+    <Section id="adaptive-details" title="Row actions and summaries" unframed
+      note="Edit the recipient and switch themes. Your draft stays in place. Keep both the copy button and the summary visible to override the theme.">
+      <div className="flex min-w-0 flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-1 basis-64 flex-col gap-4">
+          <ToggleGroup aria-label="Preview theme" value={theme} onValueChange={setTheme} fill>
+            <ToggleGroupItem value="base">Base</ToggleGroupItem>
+            <ToggleGroupItem value="ashfall">Ashfall</ToggleGroupItem>
+            <ToggleGroupItem value="meridian">Meridian</ToggleGroupItem>
+          </ToggleGroup>
+          <Switch checked={visible} onCheckedChange={setVisible}>Keep both visible</Switch>
+          <Text variant="note" aria-live="polite">{visible
+            ? 'The row uses contextualActions={false} and Delivery uses summaryWhen="always".'
+            : DETAIL_THEMES[theme]}</Text>
+        </div>
+        <div ref={sample} data-sample="adaptive-details" className="min-w-0 grow basis-80 rounded-lg border border-line bg-paper p-4 text-ink">
+          <Column gap="md">
+            <ItemList aria-label="Scheduled reports">
+              <ItemRow title="Weekly report" description="Mondays at 09:00" leading={<Icon name="file" />} plain
+                actions={<CopyButton value="Weekly report" label="Copy report title" />}
+                contextualActions={visible ? false : undefined} />
+            </ItemList>
+            <Disclosure label="Delivery" defaultOpen summary={recipient.trim() || 'No recipient'} summaryWhen={visible ? 'always' : undefined}>
+              <FormField label="Recipient">
+                <Input type="email" value={recipient} onChange={event => setRecipient(event.target.value)} />
+              </FormField>
+            </Disclosure>
+          </Column>
+        </div>
+      </div>
+      <See view="components" id="pickers">Try responsive details</See>
+    </Section>
+  )
+}
+
 export function Pickers() {
+  const [wide, setWide] = React.useState(false)
+  const [instructions, setInstructions] = React.useState('Leave at reception')
   const [query, setQuery] = React.useState('invoice')
   const [site, setSite] = React.useState('example.com')
   const [shown, setShown] = React.useState(false)
@@ -449,6 +506,19 @@ export function Pickers() {
           <span />
         </Disclosure>
       </Row>
+      <Row label="details by pane width">
+        <div className="flex w-full min-w-0 flex-col gap-3">
+          <SettingRow label="Wide pane" description="Change the width while keeping your draft."
+            control={<Switch aria-label="Wide pane" checked={wide} onCheckedChange={setWide} />} />
+          <div className={wide ? 'w-full max-w-xl' : 'w-full max-w-xs'}>
+            <Disclosure label="Delivery" summary={instructions.trim() || 'No instructions'} summaryWhen="closed" collapseBelow={400}>
+              <FormField label="Instructions">
+                <Input value={instructions} onChange={event => setInstructions(event.target.value)} />
+              </FormField>
+            </Disclosure>
+          </div>
+        </div>
+      </Row>
       <Row label="labels with suggestions">
         <div className="flex w-80 flex-col gap-2">
           <label htmlFor="suggested-labels" className="text-sm font-medium">
@@ -481,7 +551,8 @@ export function DescriptionRows({ animated }: { animated: boolean }) {
         <div className="w-full max-w-md">
           <Column>
             <SettingRow label="Scheme" control={<ToggleGroup aria-label="Scheme" value={when} onValueChange={setWhen} animated={animated}><ToggleGroupItem value="today">Light</ToggleGroupItem><ToggleGroupItem value="dark">Dark</ToggleGroupItem></ToggleGroup>} />
-            <SettingRow label="Reminders" description="A notice at 9:00 for what is due" control={<Switch aria-label="Reminders" checked={reminders} onCheckedChange={setReminders} animated={animated} />} />
+            <SettingRow label="Reminders" description="A notice at 9:00 for what is due"
+              details={{ label: 'Delivery', summary: reminders ? 'On this device' : 'Off', children: <Text variant="note">Reminders use this device’s local time zone.</Text> }} control={<Switch aria-label="Reminders" checked={reminders} onCheckedChange={setReminders} animated={animated} />} />
             <SettingRow label="Advanced" onClick={() => {}} />
           </Column>
         </div>
@@ -497,6 +568,16 @@ export function ItemRows({ animated }: { animated: boolean }) {
     <Section id="item-rows" title="ItemRow, ItemList and SwipeRow" note="A chevron marks rows that open. A checkbox beside a row has its own tab stop. Facts wrap on narrow screens. Use SwipeRow to add the same swipe gestures to a custom row.">
       <Row label="rows with checkboxes">
         <div data-sample="item-row-control" className="w-full max-w-md">{rows}</div>
+      </Row>
+      <Row label="summary when closed">
+        <div className="w-full max-w-md">
+          <ItemGroup title="Recently opened" collapsible defaultOpen={false} summary="2 files" animated={animated}>
+            <ItemList aria-label="Recently opened">
+              <ItemRow title="Meeting notes" description="Today" plain />
+              <ItemRow title="Budget" description="Yesterday" plain />
+            </ItemList>
+          </ItemGroup>
+        </div>
       </Row>
       <Row label="Restore a row while it leaves">
         <SwipeRowsDemo animated={animated} />
@@ -538,7 +619,8 @@ export function Empties() {
           <Empty title="Nothing here yet" description="Items you move to this folder appear here." action={<Button variant="outline">New item</Button>} className="w-72 rounded-lg border border-line p-6" />
         </Cell>
         <Cell label="icon">
-          <Empty icon={<Icon name="inbox" />} title="No new messages" description="You have read everything." className="w-72 rounded-lg border border-line p-6" data-sample="empty-icon" />
+          <Empty icon={<Icon name="inbox" />} title="No new messages" description="You have read everything."
+            details={{ label: 'Sync details', children: 'Checked the inbox and shared folders.' }} className="w-72 rounded-lg border border-line p-6" data-sample="empty-icon" />
         </Cell>
       </Row>
     </Section>
@@ -651,7 +733,9 @@ export function Notes() {
           <Note tone="warning" title="Three links lead outside the project">
             They are drawn as dashed lines and are not followed.
           </Note>
-          <Note tone="error" title="Could not reach the server" actions={<Button variant="outline">Retry</Button>}>
+          <Note tone="error" title="Could not reach the server"
+            details={{ label: 'Connection details', summary: 'Timeout', children: 'The server did not respond within 30 seconds.' }}
+            actions={<Button variant="outline">Retry</Button>}>
             The map was drawn before these files were read.
           </Note>
         </div>
@@ -2066,7 +2150,7 @@ export function ConversationParts({ animated }: { animated?: boolean | undefined
                     {index === 1 ? (
                       <>
                         <Reasoning seconds={4} animated={animated}>The user asks for what is late. I compare each due date with today and keep the ones before it.</Reasoning>
-                        <ToolCall name="Search tasks" summary="2 results" input={'{ "due": "before:today", "done": false }'} output={'[{ "title": "Send the invoice" }, { "title": "Book the room" }]'} animated={animated} />
+                        <ToolCall name="Search tasks" summary="2 results" summaryWhen="closed" input={'{ "due": "before:today", "done": false }'} output={'[{ "title": "Send the invoice" }, { "title": "Book the room" }]'} animated={animated} />
                         <MarkdownBlocks text={turn.text} />
                       </>
                     ) : (

@@ -100,6 +100,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['agents/examples', 'Follow a payment with SlideToConfirm and Button morph in wallet.tsx. See glass controls, pop toggles and SpeedDial in trails.tsx and farther.tsx, PIN feedback in signup.tsx and stable filters in errands.tsx.'],
   ['DESIGN.md', 'Rules R1–R15 and the base design tokens.'],
   ['docs/screen-rules.md', <>Choose feedback by what needs attention. <See view="guidelines" id="guidelines-feedback">Compare eight patterns</See></>],
+  ['docs/patterns.md', <>Compare <See view="components" id="adaptive-details">theme defaults and overrides</See> and try <See view="components" id="pickers">responsive details</See>. Test keyboard focus, touch and validation.</>],
   ['docs/ai-documents.md', 'Agent Chat (ChainOfThought, live steering, HIL Inquiry & PermissionRequest), cited document review, standalone panels, fenced Chat prompts, allowed actions and host validation. Use /generative/core for the parser alone.'],
   ['docs/reference.md', 'Setup, public entries and theme options. Follow the links in the installed AGENTS.md for screen rules and checks.'],
 ]
@@ -107,7 +108,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
 const SKILLS: readonly (readonly [string, React.ReactNode])[] = [
   ['sigrid-new-app', 'Start a project or mockup in a new or empty folder.'],
   ['sigrid', 'Build or change screens using the installed catalogue and examples.'],
-  ['sigrid-theme', 'Choose colours, density, typography, icons, motion, sound and language.'],
+  ['sigrid-theme', 'Choose colours, density, typography, row actions, summaries, icons, motion, sound and language.'],
   ['sigrid-native', 'Wrap the app in Tauri: the window, the system bars, the menus and the share sheet of each system.'],
   ['sigrid-review', 'Review a task at phone and desktop widths and rank usability findings.'],
   ['sigrid-audit', 'Report source, colour, layout, flow and browser results, including skipped checks.'],

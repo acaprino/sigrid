@@ -210,6 +210,7 @@ export default function BoardBench() {
                 ) : undefined
               }
               onClick={() => setOpened(task.id)}
+              contextualActions
               actions={moveAction?.(task.title)}
               footer={
                 <>

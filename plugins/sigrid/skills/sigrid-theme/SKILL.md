@@ -71,6 +71,14 @@ The `shader` prop requests WebGL 2. Keep motion opt-in and verify the static fal
 
 ## Verify
 
+Use “Row actions and summaries” in the installed `docs/reference.md`. Ashfall sets
+`look.rowActions` to `contextual` and Meridian sets `look.summaryWhen` to `closed`.
+Use `extendTheme` for app defaults. Explicit component props take priority. Preserve omitted
+values through export. In the showcase compare **Components → Row actions and summaries** and
+the editor's **Rows and details** controls, including **Theme default**. Switch themes over an
+open editor and verify the draft, focus and open state. Check both directions, keyboard focus,
+forced colours and touch. Keep fold thresholds and content local to the component.
+
 Build the app. Follow the installed `docs/checks.md` or `sigrid-audit` for a combined report.
 Review `themesChecked` for actual seed coverage. Verify rendered text, frame, glyphs, focus and selection
 in both schemes at phone and desktop widths. Compare a linked card with a summary before hover.

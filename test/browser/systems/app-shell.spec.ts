@@ -223,6 +223,11 @@ test('ThemeShell and AppShell adapt continuously across desktop, tablet and phon
     await stage.getByRole('button', { name: 'Show inspector' }).click()
     await expect(stage.locator('[data-slot="inspector"]')).toBeVisible()
 
+    const inspector = stage.locator('[data-slot="inspector"]')
+    await expect(inspector.getByText('Local project')).toBeHidden()
+    await inspector.getByRole('button', { name: 'Workspace source' }).press('Enter')
+    await expect(inspector.getByText('Local project')).toBeVisible()
+
     // Select a place & pick sidebarExtra item + edit draft text.
     await stage.locator('[data-slot="sidebar"]').getByRole('button', { name: /Inbox/ }).click()
     await expect(telemetry).toContainText('place:inbox')

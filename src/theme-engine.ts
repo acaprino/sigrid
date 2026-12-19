@@ -11,7 +11,7 @@
  * light or the dark one, whichever reads better on it, and the accent as text stays a separate, readable tone.
  */
 import { COLORS } from './colors'
-import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isColorHarmony, isThemeCharts, isThemeChrome, isThemeElevation, isThemeNavCounts, isThemeNavMark, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef, SYNTAX_ROLES } from './theme-catalog'
+import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_ROW_ACTIONS, DEFAULT_SUMMARY_WHEN, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isColorHarmony, isThemeCharts, isThemeChrome, isThemeElevation, isThemeNavCounts, isThemeNavMark, isThemeRowActions, isThemeSummaryWhen, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef, SYNTAX_ROLES } from './theme-catalog'
 
 export interface Oklch {
   readonly L: number
@@ -1369,6 +1369,8 @@ function computeTokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   if (isThemeCharts(theme.charts) && theme.charts !== 'grid') attributes['data-charts'] = theme.charts
   if (isThemeNavMark(theme.navMark) && theme.navMark !== 'bar') attributes['data-nav-mark'] = theme.navMark
   if (isThemeNavCounts(theme.navCounts) && theme.navCounts !== 'pill') attributes['data-nav-counts'] = theme.navCounts
+  if (isThemeRowActions(theme.rowActions) && theme.rowActions !== DEFAULT_ROW_ACTIONS) attributes['data-row-actions'] = theme.rowActions
+  if (isThemeSummaryWhen(theme.summaryWhen) && theme.summaryWhen !== DEFAULT_SUMMARY_WHEN) attributes['data-summary-when'] = theme.summaryWhen
   const shape = shapeOf(theme, scheme)
   // Subtle inset edge whenever a filled button sits under 3:1 against its surfaces (luminous fills on light paper, or
   // rare saturated red/magenta on lighter-charcoal dark cards like Nord/Everforest) so the button stays crisply framed

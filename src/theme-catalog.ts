@@ -141,6 +141,22 @@ export function isThemeNavCounts(value: unknown): value is ThemeNavCounts {
   return (THEME_NAV_COUNTS as readonly unknown[]).includes(value)
 }
 
+/** Resting visibility of secondary commands on navigation, list and board rows. */
+export type ThemeRowActions = 'visible' | 'contextual'
+export const THEME_ROW_ACTIONS = ['visible', 'contextual'] as const satisfies readonly ThemeRowActions[]
+export const DEFAULT_ROW_ACTIONS: ThemeRowActions = 'visible'
+export function isThemeRowActions(value: unknown): value is ThemeRowActions {
+  return (THEME_ROW_ACTIONS as readonly unknown[]).includes(value)
+}
+
+/** When to display an optional disclosure or tool summary. */
+export type ThemeSummaryWhen = 'always' | 'closed'
+export const THEME_SUMMARY_MODES = ['always', 'closed'] as const satisfies readonly ThemeSummaryWhen[]
+export const DEFAULT_SUMMARY_WHEN: ThemeSummaryWhen = 'always'
+export function isThemeSummaryWhen(value: unknown): value is ThemeSummaryWhen {
+  return (THEME_SUMMARY_MODES as readonly unknown[]).includes(value)
+}
+
 /**
  * The four classical colour-wheel harmonies supported by the theme engine.
  * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected`, `selected-ink`)
@@ -280,6 +296,10 @@ export interface ThemeDef {
   readonly navMark?: ThemeNavMark | undefined
   /** Navigation count style (`data-nav-counts`). Absent or `'pill'`: rounded pill badges; `'plain'`: quiet unboxed tabular numerals. */
   readonly navCounts?: ThemeNavCounts | undefined
+  /** Optional secondary row actions. A local contextualActions prop takes precedence. */
+  readonly rowActions?: ThemeRowActions | undefined
+  /** Optional disclosure and tool summaries. A local summaryWhen prop takes precedence. */
+  readonly summaryWhen?: ThemeSummaryWhen | undefined
   /**
    * What the page's ground is made of. Absent or `glass` (default): the window's own material (Windows' acrylic, which
    * the host gives a transparent window) shows through the ground of the page and of the frame (the title bar, the bars,

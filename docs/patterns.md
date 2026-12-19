@@ -507,7 +507,7 @@ return (
   <Sidebar aria-label="Library" search="adaptive" header={spaces} railHeader={spaces}
     collapsed={collapsed} onCollapsedChange={setCollapsed} open={open} onOpenChange={setOpen}>
     <SidebarGroup>
-      <NavItem icon={<Icon name="inbox" />} current={page === 'inbox'}
+      <NavItem railIndicator icon={<Icon name="inbox" />} current={page === 'inbox'}
         end={<Count value={unread} label="unread" />} onClick={() => visit('inbox')}>Inbox</NavItem>
     </SidebarGroup>
     <SidebarGroup label="Reports" icon={<Icon name="folder" />} collapsible rail="menu">
@@ -520,11 +520,13 @@ return (
 )
 ```
 
-A closed heading names the active row. Use `currentLabel` if a custom component wraps the rows.
+A rail menu names the active row by default. Set `currentLabel={false}` to omit the name, or
+`currentLabel` on an ordinary collapsible group to opt in. Pass a string for custom row wrappers.
 For nested places pass the child rows to `NavItem.items` along with `expanded` and `onExpandedChange`.
 Search can then find children of a closed folder. Clearing the query restores its state, and visiting
-a result opens its ancestors. The rail shows a dot for a visible `Count` and includes its value in the
-row's accessible description and hint. Supply a named button in `SidebarRow.rail` for a task that must
+a result opens its ancestors. Opt in with `NavItem railIndicator` or `railIndicator: true` on a
+`ThemeShell` place to keep a visible `Count` as a dot with an accessible description and hint.
+Supply a named button in `SidebarRow.rail` for a task that must
 remain available above the account, such as opening drafts.
 
 Keep workspace selection and drafts above the navigation. The same controlled `WorkspaceSwitcher`
@@ -534,15 +536,51 @@ See the [report example](../showcase/demos/layouts.tsx).
 
 ### Summaries and secondary actions
 
-- Give `Disclosure` a `summary` and `summaryWhen="closed"` to show a fact only while its controls are folded.
-  A labelled `FieldGroup collapsible` does this for optional fields. It keeps values mounted and reopens
-  for a `FieldRow` or `FormField` error. It stays open after correction so typing can continue.
-- In `FilterBar`, use `quickSummary` for a short account of active quick filters. Below 40rem of bar
-  width the summary opens the controls. Search, rules and clearing the filters remain available.
-- Use `contextualActions` on `NavItem` or `ItemRow` for secondary commands. Their space stays reserved.
-  Hover or keyboard focus reveals them. Touch keeps them visible. Keep essential commands visible at all times.
-- `SaveStatus.details` can explain a failed save under a named disclosure. The status and retry button
-  remain in reach. Use the existing priority and overflow controls in `Toolbar` for page-level commands.
+Choose each behaviour separately where it saves a visit or makes a row easier to scan.
+Keep the primary action, required fields, prices, consequences, permissions, errors and recovery in view. Keep at most five main choices per settings group (R13).
+
+| Need | Opt in at the point of use |
+| --- | --- |
+| Show the current choice on a folded row | Give `Disclosure`, `ToolCall` or `ToolCallCard` a `summary` and `summaryWhen="closed"`. Use `"always"` to keep it visible when open. A labelled `FieldGroup collapsible` or `ItemGroup collapsible` shows its optional `summary` only when closed. Derive it from current values. |
+| Keep a short explanation beside its subject | Add `details` to `SettingRow`, `Note`, `Empty`, `SaveStatus`, `Panel` or `Inspector`. It takes a plain text `label`, `children` and the optional `Disclosure` settings. Its summary is closed-only by default. Keep the switch, retry button or next step outside it. |
+| Fit a narrow pane without duplicating controls | Set `collapseBelow` on `Disclosure`, a collapsible `FieldGroup` or `details`. At or above that many CSS pixels of its own width the panel stays inline. Pick a threshold by measuring the content. Use this only where the inline view still fits the choice budget. |
+| Keep quick filters together | Supply `FilterBar.quickSummary`. Below 40rem of bar width the summary opens the controls. Search, rules and clearing the filters stay available. |
+
+```tsx
+<SettingRow label="Daily digest" control={<Switch aria-label="Daily digest" checked={enabled} onCheckedChange={setEnabled} />}
+  details={{
+    label: 'Delivery time',
+    summary: time,
+    collapseBelow: 460,
+    children: <FormField label="Local time"><Input type="time" value={time} onChange={event => setTime(event.target.value)} /></FormField>,
+  }}
+/>
+```
+
+The same controls stay mounted across widths. Resizing preserves a focused editor and the reader's
+narrow open state. `onOpenChange` reports a user toggle. Supply `open` for app control or `defaultOpen`
+for initial state. `Disclosure revealErrors` opens for an invalid `FieldRow` or `FormField` and prevents
+folding during correction. Collapsible field groups and `details` include this protection. Limit nesting
+to two levels. Use a single disclosure for related controls.
+
+Use `contextualActions` only for secondary commands such as pin or copy. Apply it on `NavItem`,
+`SidebarGroup`, `ItemRow`, `ItemGroup`, `Panel`, `NavPages` alongside Back, `FilterBar`, `Message`,
+`CodeBox`, `BoardCard`, `Dictation`, `Schedule` or an individual board column. It affects custom
+`actions`. Built-in controls stay available. In a `DataTable`, opt in on a `DataColumn` containing
+only secondary buttons. The first tree column keeps its label and expander visible. For a page toolbar,
+use its priority and overflow controls.
+
+Reserve the targets in the layout. With a fine pointer and hover, the row or heading reveals its
+commands on hover or keyboard focus. Open menus, pressed toggles, busy controls and solid primary
+or destructive buttons keep their slot visible. Touch, mixed input and forced colours show all
+commands at rest. Test Tab, Escape, touch and long translated labels in both directions.
+
+Ashfall opts navigation, list and board rows into contextual actions. Set `contextualActions={false}`
+on a row whose commands must always be visible. Meridian shows supplied disclosure and tool summaries
+only while folded. Use `summaryWhen="always"` for a summary that should stay visible.
+[Theme defaults](reference.md#row-actions-and-summaries) apply only to the hosts listed there.
+The `details` slot shows its summary only while closed unless overridden. The app chooses which
+fields to fold and supplies the content, threshold and validation rules.
 
 ## Five screens to start from
 

@@ -657,6 +657,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace
                         wrapTitle
                         title={t.title}
                         meta={<Text variant="note" numeric>{t.due}</Text>}
+                        actions={<CopyButton value={t.title} label={'Copia titolo · ' + t.title} size="icon-sm" />}
                         done={t.done}
                         control={<Checkbox checked={t.done} onCheckedChange={() => toggleTaskDone(t.id)} aria-label={t.title} />}
                         onClick={() => { setSelectedTaskId(t.id); setPlace('records') }}

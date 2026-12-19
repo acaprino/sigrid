@@ -32,6 +32,12 @@ available, report what is missing and avoid recreating the starter from memory.
 
 ## Wire the first screen
 
+Start with visible actions and the shortest working form. Add optional details per component
+as described in “Summaries and secondary actions” in the installed `docs/patterns.md`.
+Choose rail search, grouped menus and count indicators separately. Keep primary commands in view.
+Check the chosen theme's `rowActions` and `summaryWhen` in “Row actions and summaries” in the installed
+`docs/reference.md`. Use a component override for a single exception.
+
 After installation, locate the toolkit from the new app with
 `node -p "require.resolve('@acaprino/sigrid/package.json')"`. Read the generated `AGENTS.md` and the
 toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run dev` to try the app.

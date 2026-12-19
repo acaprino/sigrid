@@ -510,7 +510,7 @@ export function SidebarSample({ animated }: { animated: boolean }) {
   const content = [draft.charts && 'Charts', draft.notes && 'Notes'].filter(Boolean).join(', ') || 'Text only'
   const workspace = <WorkspaceSwitcher aria-label="Workspace" workspaces={SAMPLE_WORKSPACES} value={space} onValueChange={setSpace} animated={animated} />
   const row = (id: string, icon: React.ComponentProps<typeof Icon>['name'], label: string, count?: number) => (
-    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
+    <NavItem key={id} railIndicator current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
       {label}
     </NavItem>
   )
@@ -971,7 +971,9 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
           </>,
         )}
         inspector={
-          <Inspector title="Details" open={details} onOpenChange={setDetails} animated={animated} footer={<Button variant="outline" size="sm">Archive</Button>}>
+          <Inspector title="Details" open={details} onOpenChange={setDetails} animated={animated}
+            details={{ label: 'Message source', summary: 'Inbox', children: <Text variant="note">Received in the shared project mailbox.</Text> }}
+            footer={<Button variant="outline" size="sm">Archive</Button>}>
             <p className="font-medium text-ink">{mail[chosen]![0]}</p>
             <p className="mt-1 text-ink-mute">
               {mail[chosen]![1]}, {mail[chosen]![2]}

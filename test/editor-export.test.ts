@@ -16,6 +16,7 @@ import { CATALOG, KINDS, type FieldSpec, type Kind, type Region } from '../showc
 import { appSource, exportFiles, zip } from '../showcase/editor/codegen'
 import { isEl, isExpr } from '../showcase/editor/ir'
 import { planOf } from '../showcase/editor/plan'
+import { behaviourOf, readDials } from '../showcase/editor/dials'
 import { ENTRY_NAMES } from '../showcase/editor/entries'
 import { STARTERS, make, readApp, screen, type AppModel, type Node } from '../showcase/editor/model'
 import { root } from './helpers'
@@ -30,6 +31,8 @@ function variants(kind: Kind): Node[] {
       { intent: "batch's review", action: 'go:other' },
     ] }),
   )
+  if (kind === 'Disclosure') out.push(make(kind, { label: 'Delivery', summary: 'Reception', collapseBelow: 440 }))
+  if (kind === 'Setting') out.push(make(kind, { detailsLabel: 'Delivery', detailsBody: 'Local time zone' }))
   if (kind === 'Choice') out.push(make(kind, { options: [{ label: 'Desk', tags: 'Dense, Square, Dense' }] }))
   for (const [field, spec] of Object.entries(CATALOG[kind].fields) as [string, FieldSpec][]) {
     if (spec.kind === 'choice' || spec.kind === 'select') for (const [value] of spec.options) out.push(make(kind, { [field]: value }))
@@ -244,6 +247,48 @@ test('generative surfaces migrate saved intents and route each allowed event in 
   expect(notices).toEqual(['Sent', 'Saved'])
   expect(surface.props['actions']).toMatchObject({ $json: { save: {}, send: { confirm: { title: 'Send it?' } } } })
   expect(appSource(app)).toContain("if (event.intent === 'send') return say('Sent')")
+})
+
+test('the editor keeps rail search, count indicators and optional details independent through export', () => {
+  const app = STARTERS.find(starter => starter.id === 'mail')!.make()
+  const enabled = { ...app, settings: { ...app.settings, sidebarSearch: true, sidebarRailSearch: true } }
+  const overrides = { rowActions: 'visible', summaryWhen: 'closed' }
+  const look = { ...app.look, themePreset: 'ashfall', dials: { look: overrides } }
+  const restored = readApp(JSON.parse(JSON.stringify({ ...enabled, look })))!
+  expect(restored.look.dials?.look).toEqual(overrides)
+  expect(behaviourOf({ ...restored.look.dials, look: { ...restored.look.dials?.look, material: 'glass' } })).toEqual({ look: overrides })
+  expect(behaviourOf(readDials({ look: { rowActions: 'inherit', summaryWhen: 'inherit' } }))).toBeUndefined()
+  const main = exportFiles(restored, { version: '0.0.0' }).find(file => file.path === 'src/main.tsx')!.text
+  expect(main).toContain("rowActions: 'visible'")
+  expect(main).toContain("summaryWhen: 'closed'")
+  const source = appSource(restored)
+  expect(source).toContain('search="adaptive"')
+  expect(source).toContain('railIndicator')
+  expect(source).toContain('Only messages in the inbox trigger a notification.')
+  const basic = appSource({ ...app, settings: { ...app.settings, sidebarSearch: true } })
+  const report = (rowActions?: string, summaryWhen?: string) => {
+    const example = screen('Report', 'file', { content: [
+      make('List', { copyTitle: true, rowActions }),
+      make('Disclosure', { label: 'Delivery', summary: 'Monday', summaryWhen, items: [make('Text')] }),
+    ] })
+    const model = { ...app, shared: { ...app.shared, nav: [
+      make('NavGroup', { label: 'Reports', railMenu: true, hideCurrent: true, items: [make('NavItem')] }),
+    ] }, screens: [example], start: example.id }
+    return appSource(readApp(JSON.parse(JSON.stringify(model)))!)
+  }
+  const inherited = report()
+  expect(inherited).toContain('<CopyButton')
+  expect(inherited).toContain('currentLabel={false}')
+  expect(inherited).toContain('summary="Monday"')
+  expect(inherited).not.toMatch(/contextualActions|summaryWhen/)
+  const pinned = report('visible', 'always')
+  expect(pinned).toContain('contextualActions={false}')
+  expect(pinned).toContain('summaryWhen="always"')
+  const compact = report('contextual', 'closed')
+  expect(compact).toMatch(/contextualActions[ >\n]/)
+  expect(compact).toContain('summaryWhen="closed"')
+  expect(basic).not.toContain('search="adaptive"')
+  expect(basic).toMatch(/<Sidebar[^>]+ search[ >\n]/)
 })
 
 test('a name with a line break stays inside its comment, and what is not a yes is a no', () => {

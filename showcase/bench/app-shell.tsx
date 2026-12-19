@@ -119,7 +119,8 @@ export default function AppShellBench() {
       }
       inspector={
         inspectorOpen ? (
-          <Inspector open={inspectorOpen} onOpenChange={setInspectorOpen} title="Details">
+          <Inspector open={inspectorOpen} onOpenChange={setInspectorOpen} title="Details"
+            details={{ label: 'Workspace source', children: 'Local project' }}>
             <Column gap="sm">
               <Text>Active place: {place}</Text>
               <Text variant="muted">Extra pick: {extraPicked}</Text>
