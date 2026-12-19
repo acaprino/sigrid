@@ -94,6 +94,14 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'TableCell', 'TableHead', 'TableHeader', 'TableRow', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Text',
     'TextList', 'Textarea', 'Thumbnail', 'ToggleGroup', 'ToggleGroupItem', 'Tooltip', 'TOOLTIP_DELAY_MS', 'Waveform',
   ],
+  '@acaprino/sigrid/shaders': [
+    'ShaderArtwork', 'aftertouch', 'amberHalo', 'autumn', 'blueHour', 'bluePlasma', 'bluePlasmaCircle',
+    'bluePlasmaWave', 'cinderScreen', 'contourDrift', 'copperTrails', 'daybreak', 'dotRipple', 'dotWave', 'dusk',
+    'emberFold', 'emberGlow', 'fibra', 'flutedGlass', 'frostedFigure', 'irisFold', 'jade', 'jadeTide',
+    'lattice', 'lightLeaks', 'lunarGrid', 'moltenGlass', 'nebula', 'nightAtlas', 'nocturne', 'nodePulse',
+    'phosphor', 'porcelain', 'prismBalance', 'redGrasp', 'reededMoss', 'rubyLens', 'signalRain', 'silkCurrent', 'silverLeaf',
+    'solarArc', 'solarPillar', 'spectrum', 'tidalType', 'ultraviolet', 'windowLight',
+  ],
   '@acaprino/sigrid/avatar-picker': ['AvatarPicker', 'GeneratedAvatar', 'avatarSeed'],
   '@acaprino/sigrid/components': [
     'AttachmentMarks', 'AudioPlayer', 'AvatarGroup', 'BarList', 'CategoryBar', 'CONVERSATION_NEAR_PX', 'CardCarousel', 'ColorFan', 'ColorPicker',
@@ -145,6 +153,11 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
 
 /** The types the code export names, which no module holds when it runs, and the part each comes with. */
 const TYPE_WITH: Readonly<Record<string, string>> = {
+  ShaderArtworkProps: 'ShaderArtwork',
+  ShaderPreset: 'ShaderArtwork',
+  ShaderTuning: 'ShaderArtwork',
+  ShaderControl: 'ShaderArtwork',
+  ShaderAdjustments: 'ShaderArtwork',
   AvatarValue: 'AvatarPicker',
   AvatarPickerProps: 'AvatarPicker',
   MorphIconName: 'MorphIcon',

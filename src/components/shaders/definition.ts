@@ -1,29 +1,6 @@
-// One pass for a light study, or a filter sampling a fitted image. Only the local WGSL catalog supplies code.
-import { useMemo } from 'react'
-import { CustomShader, ImageTexture, Shader } from 'shaders/react'
+// One procedural pass or a filter sampling a fitted image, with the same lighting and grading.
 import { defineShader, wgsl } from 'shaders/std'
-
-// A named multiplier starts at 100%. Counts use their own starting value and limits.
-export type Control = string | readonly [label: string, initial: number, min: number, max: number]
-export type Study = {
-  name: string
-  controls: Record<string, Control>
-  motion: Record<string, string>
-  grain?: number
-  paint?: string
-  filter?: string
-  contain?: boolean
-}
-export type Tuning = {
-  values: Record<string, number>
-  shadows: string
-  highlights: string
-  speed: number
-  playback: 'Forward' | 'Reverse' | 'Bounce'
-  path: 'Original' | 'Slide' | 'Rise' | 'Orbit' | 'Swing' | 'Pulse' | 'Spin'
-  travel: number
-}
-export type Adjustments = { strength: number; zoom: number; panX: number; panY: number }
+import type { ShaderPreset } from './artwork'
 
 const lighting = `
   let seconds = select(time, 2.5 * sin(time * 0.4), fxBounce > 0.5) + fxTime;
@@ -63,7 +40,7 @@ const finish = `
   let rgb = mix(lo, hi, clamp(graded + filmNoise, vec3f(0), vec3f(1)));
 `
 
-function shader({ name, paint = '', filter = relight, controls, motion, grain = 0.037 }: Study, withPhoto: boolean) {
+function shader({ name, paint = '', filter = relight, controls, motion, grain = 0.037 }: ShaderPreset, withPhoto: boolean) {
   const params = Object.entries({ ...controls, ...motion }).map(([key, spec]) => [key, { default: typeof spec === 'string' ? 1 : spec[1] }])
   const base = {
     name: 'Sigrid' + name.replace(/ /g, '') + (withPhoto ? 'Photo' : ''),
@@ -144,46 +121,17 @@ function shader({ name, paint = '', filter = relight, controls, motion, grain = 
   })
 }
 
-function channels(hex: string) {
-  const n = parseInt(hex.slice(1), 16)
-  return [n >> 16, (n >> 8) & 255, n & 255].map((c) => c / 255)
-}
+// Cache immutable definitions only. Uniforms, textures, clocks and devices belong to each canvas.
+type Definition = ReturnType<typeof shader>
+const paintings = new WeakMap<ShaderPreset, Definition>()
+const filters = new WeakMap<ShaderPreset, Definition>()
 
-export default function ShaderArtwork({ preset, photo, settings, tuning, speed = tuning.speed, spot, onUnavailable }: {
-  preset: Study
-  tuning: Tuning
-  photo?: string
-  settings?: Adjustments
-  speed?: number
-  spot?: { x: number; y: number }
-  onUnavailable?: () => void
-}) {
-  const { playback, path, travel } = tuning
-  const withPhoto = Boolean(photo)
-  const definition = useMemo(() => withPhoto || preset.paint ? shader(preset, withPhoto) : null, [preset, withPhoto])
-  if (!definition) return null
-  const [lowR, lowG, lowB] = channels(tuning.shadows)
-  const [highR, highG, highB] = channels(tuning.highlights)
-  return (
-    <Shader disableTelemetry colorSpace="srgb" onUnavailable={onUnavailable} style={{ width: '100%', height: '100%' }}>
-      <CustomShader
-        src={definition}
-        {...tuning.values}
-        {...settings}
-        speed={playback === 'Reverse' ? -speed : speed}
-        fxBounce={playback === 'Bounce' ? 1 : 0}
-        fxSlide={path === 'Slide' ? travel : 0}
-        fxRise={path === 'Rise' ? travel : 0}
-        fxOrbit={path === 'Orbit' ? travel : 0}
-        fxSwing={path === 'Swing' ? travel : 0}
-        fxPulse={path === 'Pulse' ? travel : 0}
-        fxSpin={path === 'Spin' ? travel : 0}
-        spotX={spot?.x ?? -1}
-        spotY={spot?.y ?? -1}
-        {...{ lowR, lowG, lowB, highR, highG, highB }}
-      >
-        {photo && <ImageTexture url={photo} objectFit={preset.contain ? 'contain' : 'cover'} />}
-      </CustomShader>
-    </Shader>
-  )
+export function definitionFor(preset: ShaderPreset, withPhoto: boolean) {
+  const cache = withPhoto ? filters : paintings
+  let definition = cache.get(preset)
+  if (!definition) {
+    definition = shader(preset, withPhoto)
+    cache.set(preset, definition)
+  }
+  return definition
 }

@@ -7,10 +7,10 @@ import {
   Button, Cluster, Column, Icon, Select, Slider, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup,
   ToggleGroupItem,
 } from '../../src/primitives'
-import type { Control, Tuning } from './artwork'
+import type { ShaderControl as Control, ShaderPreset, ShaderTuning } from '../../src/shaders'
 import { defaults, type usePhoto } from './photo'
-import type { Scene } from './scenes'
 
+export type Tuning = ShaderTuning & { maxFps?: 30 | 60 }
 type Photo = ReturnType<typeof usePhoto>
 type Range = { label: string; initial: number; min: number; max: number; step: number; unit?: string }
 const percent = (label: string, initial = 1, min = 0, max = 2): Range => ({ label, initial, min, max, step: 0.01, unit: '%' })
@@ -34,16 +34,16 @@ function range(spec: Control): Range {
   return { label, initial, min, max, step: 1 }
 }
 
-function effects(preset: Scene): Record<string, Range> {
+function effects(preset: ShaderPreset): Record<string, Range> {
   const values = Object.entries(preset.controls).map(([key, spec]) => [key, range(spec)])
   return Object.fromEntries(values)
 }
 
-function movements(preset: Scene): Record<string, Range> {
+function movements(preset: ShaderPreset): Record<string, Range> {
   return Object.fromEntries(Object.entries(preset.motion).map(([key, label]) => [key, percent(label)]))
 }
 
-export function initialTuning(preset: Scene): Tuning {
+export function initialTuning(preset: ShaderPreset): Tuning {
   const params = { ...effects(preset), ...movements(preset), ...colors, ...framing }
   const values = Object.fromEntries(Object.entries(params).map(([key, spec]) => [key, spec.initial]))
   values.fxGrain = preset.grain ?? 0.037
@@ -74,17 +74,21 @@ function Dial({ spec, value, onChange, disabled }: {
 const grid = 'grid min-w-0 grid-cols-2 gap-x-6 gap-y-4 [&>:last-child]:col-span-full @3xl/showcase:grid-cols-1'
 const slot = 'grid min-h-11 items-center pointer-coarse:min-h-18 @max-[22rem]/showcase:min-h-[calc(2lh+1.5rem)] @max-[22rem]/showcase:pointer-coarse:min-h-[calc(2lh+3rem)]'
 
-export function Settings({ preset, photo, tuning, change, reset, modified, shape }: {
-  preset: Scene; photo: Photo; tuning: Tuning; change: (next: Tuning) => void
-  reset: () => void; modified: boolean; shape: ReactNode
-}) {
-  const [tab, setTab] = useState(photo.url ? 'Photo' : 'Effect')
+export function ResetNotice() {
   const [notices, setNotices] = useState<ToastItem[]>([])
   const dismiss = (id: string) => setNotices((items) => items.filter((item) => item.id !== id))
   useInteractionUndo({
     onOffer: ({ id, label, hint, undo }) => setNotices([{ id, text: label, undo: { hint, onClick: undo } }]),
     onConsumed: ({ id }) => dismiss(id),
   })
+  return <Toasts items={notices} durationMs={5000} onDismiss={dismiss} />
+}
+
+export function Settings({ preset, photo, tuning, change, reset, modified, shape }: {
+  preset: ShaderPreset; photo: Photo; tuning: Tuning; change: (next: Tuning) => void
+  reset: () => void; modified: boolean; shape: ReactNode
+}) {
+  const [tab, setTab] = useState(photo.url ? 'Photo' : 'Effect')
   function dials(fields: Record<string, Range>) {
     return Object.entries(fields).map(([key, spec]) => (
       <Dial
@@ -117,6 +121,13 @@ export function Settings({ preset, photo, tuning, change, reset, modified, shape
         <TabsContent value="Motion">
           <div className={grid}>
             {dials(movements(preset))}
+            <div className={slot}>
+              <ToggleGroup aria-label="Frame rate limit" fill value={String(tuning.maxFps ?? 60)}
+                onValueChange={(value) => change({ ...tuning, maxFps: value === '30' ? 30 : 60 })}>
+                <ToggleGroupItem value="30">30 fps</ToggleGroupItem>
+                <ToggleGroupItem value="60">60 fps</ToggleGroupItem>
+              </ToggleGroup>
+            </div>
             <div className={slot}>
               <Select
                 aria-label="Motion path"
@@ -186,7 +197,7 @@ export function Settings({ preset, photo, tuning, change, reset, modified, shape
           </Button>
         )}
       </Cluster>
-      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} />
+      <ResetNotice />
     </Column>
   )
 }

@@ -145,7 +145,7 @@ export const SHADERS = {
   id: 'shaders',
   label: 'Shaders',
   icon: 'image',
-  description: 'Animated WebGPU effects for your photos. Fluted glass, Frosted figure, Ember glow, Fibra, Night atlas, Node pulse, Dot ripple, Nebula, Blue plasma, gradients, particles and landscapes. Foto, grafo a nodi, vetro rigato, sfumature, onda, Unicorn.',
+  description: 'ShaderArtwork · 43 Sigrid WebGPU backgrounds and photo effects. Web apps, Iris fold, Porcelain, Silk current, Daybreak, Lunar grid. Pixel art, ASCII, Bayer dither, halftone, Fluted glass, Frosted figure, Ember glow, Fibra, Night atlas, Node pulse, Dot ripple, Nebula, Blue plasma, gradients, particles and landscapes. Foto, grafo a nodi, vetro rigato, sfumature, onda, Unicorn.',
 } as const satisfies Chapter
 
 /** Tier 1 · Rules & principles (capped at 5 items in the sidebar). */

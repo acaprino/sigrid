@@ -376,6 +376,8 @@ export const CATALOG = {
     fields: { label: labelField, value: readingField }, fresh: { label: 'Listening', value: 50 },
     build: p => h('VoiceOrb', { label: text(p.label) || 'Voice', level: number(p.value) / 100 }),
   },
+  // The editor exports self-contained textures here. WebGPU studies need an optional peer and
+  // an app-supplied poster or photo, so the Shaders gallery provides their code and asset export.
   MaterialSurface: {
     label: 'Material surface', group: 'Layout', into: ['content'], icon: 'image', about: 'A static texture or a WebGL backdrop with a still fallback.',
     fields: { texture: { kind: 'choice', label: 'Texture', options: [['mesh', 'Mesh'], ['silk', 'Silk'], ['paper', 'Paper'], ['ember-glow', 'Ember glow'], ['fibra', 'Fibra'], ['node-pulse', 'Node pulse']] },

@@ -1,7 +1,7 @@
 // Keep the chosen photograph in this tab. The gallery URL and copied code never include its contents.
 import { useEffect, useRef, useState } from 'react'
 import { Button, Icon } from '../../src/primitives'
-import type { Adjustments } from './artwork'
+import type { ShaderAdjustments as Adjustments } from '../../src/shaders'
 
 export const defaults: Adjustments = { strength: 1, zoom: 1, panX: 0.5, panY: 0.5 }
 const formats = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
@@ -85,7 +85,19 @@ export function PhotoPicker({ photo }: { photo: ReturnType<typeof usePhoto> }) {
   )
 }
 
-export async function saveFrame(canvas: HTMLCanvasElement, name: string) {
+export async function saveFrame(panel: HTMLElement | null, name: string, setError: (message: string) => void) {
+  try {
+    const canvas = panel?.querySelector('canvas')
+    if (!canvas) throw new Error('Waiting for renderer')
+    await downloadPNG(canvas, name)
+    setError('')
+  } catch (error) {
+    setError('Could not save this frame. Wait for the preview and try again.')
+    throw error
+  }
+}
+
+async function downloadPNG(canvas: HTMLCanvasElement, name: string) {
   const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve))
   if (!png) throw new Error('Empty frame')
   const url = URL.createObjectURL(png)

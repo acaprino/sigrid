@@ -25,7 +25,7 @@ export default defineConfig({
   // The example apps written by hand (showcase/written) import the package as an app does: here its entries are the source.
   resolve: {
     alias: [
-      ...['primitives', 'components', 'layout', 'assemblies', 'reorder', 'widget-grid', 'chart', 'motion', 'generative/core', 'generative'].map((entry) => ({ find: `@acaprino/sigrid/${entry}`, replacement: fileURLToPath(new URL(`../src/${entry}.ts`, import.meta.url)) })),
+      ...['primitives', 'components', 'layout', 'assemblies', 'reorder', 'widget-grid', 'shaders', 'chart', 'motion', 'generative/core', 'generative'].map((entry) => ({ find: `@acaprino/sigrid/${entry}`, replacement: fileURLToPath(new URL(`../src/${entry}.ts`, import.meta.url)) })),
       { find: /^@acaprino\/sigrid\/(icons-[\w-]+)$/, replacement: fileURLToPath(new URL('../src/$1.ts', import.meta.url)) },
       { find: '@acaprino/sigrid/tauri', replacement: fileURLToPath(new URL('../tauri/index.ts', import.meta.url)) },
       { find: '@acaprino/sigrid/shell', replacement: fileURLToPath(new URL('../shell/index.ts', import.meta.url)) },

@@ -34433,6 +34433,267 @@
    ]
   },
   {
+   "import": "@acaprino/sigrid/shaders",
+   "files": [
+    {
+     "file": "src/components/shaders/artwork.tsx",
+     "about": "The React boundary for a Sigrid study. No WebGPU code runs on import or on the server.",
+     "components": [
+      {
+       "name": "ShaderArtwork",
+       "doc": "Fill a sized parent with an original Sigrid study. Needs the optional shaders peer for live rendering.",
+       "props": [
+        {
+         "name": "preset",
+         "type": "ShaderPreset",
+         "required": true,
+         "doc": "A named Sigrid study. Keep the preset stable and make edits through tuning."
+        },
+        {
+         "name": "tuning",
+         "type": "Partial<ShaderTuning>",
+         "doc": "Optional six-digit shadow and highlight colours, effect controls, composition and playback."
+        },
+        {
+         "name": "photo",
+         "type": "string",
+         "doc": "Supply a local image URL for a filter or to light a photo with a procedural study."
+        },
+        {
+         "name": "settings",
+         "type": "Partial<ShaderAdjustments>"
+        },
+        {
+         "name": "poster",
+         "type": "string | false",
+         "doc": "Static fallback. Defaults to the source photo. Pass false when the parent already shows a still."
+        },
+        {
+         "name": "paused",
+         "type": "boolean",
+         "doc": "Hold the current frame. Control changes still repaint it."
+        },
+        {
+         "name": "maxFps",
+         "type": "number",
+         "doc": "Optional rendering cap in frames per second, from 10 to 60. Leaves playback speed and detail intact."
+        },
+        {
+         "name": "spot",
+         "type": "{ x: number; y: number; }",
+         "doc": "Normalised pointer coordinates for Dot ripple."
+        },
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "doc": "Content above the backdrop, such as a card title or a sign-in form."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Omit for a decorative background."
+        },
+        {
+         "name": "onReady",
+         "type": "(() => void)"
+        },
+        {
+         "name": "onUnavailable",
+         "type": "(() => void)"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ShaderAdjustments",
+       "fields": [
+        {
+         "name": "strength",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "zoom",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "panX",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "panY",
+         "type": "number",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ShaderPreset",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "controls",
+         "type": "Record<string, ShaderControl>",
+         "required": true
+        },
+        {
+         "name": "motion",
+         "type": "Record<string, string>",
+         "required": true
+        },
+        {
+         "name": "posterPosition",
+         "type": "string",
+         "doc": "Focal point for a cropped still, in CSS object-position coordinates."
+        },
+        {
+         "name": "grain",
+         "type": "number"
+        },
+        {
+         "name": "paint",
+         "type": "string"
+        },
+        {
+         "name": "filter",
+         "type": "string"
+        },
+        {
+         "name": "contain",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "ShaderTuning",
+       "fields": [
+        {
+         "name": "values",
+         "type": "Record<string, number>",
+         "required": true
+        },
+        {
+         "name": "shadows",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "highlights",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "speed",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "playback",
+         "type": "\"Forward\" | \"Reverse\" | \"Bounce\"",
+         "required": true
+        },
+        {
+         "name": "path",
+         "type": "\"Original\" | \"Slide\" | \"Rise\" | \"Orbit\" | \"Swing\" | \"Pulse\" | \"Spin\"",
+         "required": true
+        },
+        {
+         "name": "travel",
+         "type": "number",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ShaderArtworkProps",
+      "ShaderControl"
+     ]
+    },
+    {
+     "file": "src/components/shaders/backgrounds.ts",
+     "about": "Web app backgrounds. The main shapes live at the edge, leaving space for a heading or form.",
+     "also": [
+      "daybreak",
+      "irisFold",
+      "lunarGrid",
+      "porcelain",
+      "silkCurrent"
+     ],
+     "alsoDocs": {
+      "irisFold": "Ink and layered blue light for a sign-in screen or a dark workspace.",
+      "porcelain": "Frosted white sheets with ice-blue edges for dashboards with dark text.",
+      "silkCurrent": "Fine mint threads along the foot of an analytics or monitoring screen.",
+      "daybreak": "A soft apricot sky and reflected sunlight for a light welcome screen.",
+      "lunarGrid": "A cool, dotted horizon on graphite for a project or developer workspace."
+     }
+    },
+    {
+     "file": "src/components/shaders/plasma.ts",
+     "about": "Two overlapping fields of light share the same plasma motion and photographic refraction.",
+     "also": [
+      "bluePlasma",
+      "bluePlasmaCircle",
+      "bluePlasmaWave"
+     ]
+    },
+    {
+     "file": "src/components/shaders/presets.ts",
+     "about": "Original Sigrid studies. Each named export contains one study and no gallery assets.",
+     "also": [
+      "aftertouch",
+      "amberHalo",
+      "autumn",
+      "blueHour",
+      "cinderScreen",
+      "contourDrift",
+      "copperTrails",
+      "dotRipple",
+      "dotWave",
+      "dusk",
+      "emberFold",
+      "emberGlow",
+      "fibra",
+      "flutedGlass",
+      "frostedFigure",
+      "jade",
+      "jadeTide",
+      "lattice",
+      "lightLeaks",
+      "moltenGlass",
+      "nebula",
+      "nightAtlas",
+      "nocturne",
+      "nodePulse",
+      "phosphor",
+      "prismBalance",
+      "redGrasp",
+      "reededMoss",
+      "rubyLens",
+      "signalRain",
+      "silverLeaf",
+      "solarArc",
+      "solarPillar",
+      "spectrum",
+      "tidalType",
+      "ultraviolet",
+      "windowLight"
+     ]
+    }
+   ],
+   "typeOnly": [
+    "ShaderArtworkProps",
+    "ShaderControl"
+   ]
+  },
+  {
    "import": "@acaprino/sigrid/chart",
    "files": [
     {

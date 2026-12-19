@@ -45,6 +45,7 @@ export const BENCH_PARTS = {
   'nav-controls': () => import('./nav-controls'),
   'tactile-controls': () => import('./tactile-controls'),
   media: () => import('./media'),
+  'shader-artwork': () => import('./shader-artwork'),
   'lists-tree': () => import('./lists-tree'),
   charts: () => import('./charts'),
   'data-bars': () => import('./data-bars'),

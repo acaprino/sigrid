@@ -28,22 +28,36 @@ informed the distinction between an app's task, layout and theme. The following 
 
 ## Shader gallery
 
-The [showcase gallery](../showcase/shaders/index.tsx) integrates the React renderer and
+The [Sigrid shaders entry](../src/shaders.ts) and [showcase gallery](../showcase/shaders/index.tsx)
+share a [renderer](../src/components/shaders/renderer.ts) integrating the public WebGPU core and
 [custom WGSL interface](https://shaders.com/docs/guide/custom-shaders) from
 [Shaders 5.0.1](https://www.npmjs.com/package/shaders/v/5.0.1). Sigrid's
-[`ShaderArtwork`](../showcase/shaders/artwork.tsx) renders the selected
-[study](../showcase/shaders/scenes.ts) as a procedural painting or a WGSL effect sampling
+[`ShaderArtwork`](../src/components/shaders/artwork.tsx) renders the selected
+[study](../src/components/shaders/presets.ts) as a procedural painting or a WGSL effect sampling
 an `ImageTexture`. The [photo controls](../showcase/shaders/photo.tsx) use a local object URL
 for the visitor's image. Each WebP preview is a rendered frame of the corresponding study.
+Iris fold, Porcelain, Silk current, Daybreak and Lunar grid are original
+[Sigrid web app backgrounds](../src/components/shaders/backgrounds.ts). Their posters come from
+the default frame of each shader.
+
+The [library presets](../showcase/shaders/recipes.ts) use the built-in React components and
+`shaders/react/codegen` from that same MIT release. Their [stills](../showcase/shaders/library/)
+are renders of these presets. The photo presets use the credited `portrait.jpg` below.
+The [Pryzm gallery](https://pryzm.design/gallery) inspired the material controls, and
+[ASCII Magic’s pixel editor](https://www.ascii-magic.com/styles/pixel-art) inspired the original/effect comparison.
+Both are visual references from [Suraj’s carousel](https://www.instagram.com/p/Dg2mV0TCMlO/).
+The [Screen preview](../showcase/shaders/stage.tsx) uses a fictional journal and original layouts
+for its reader statistics card, project header, login and onboarding.
+No third-party editor code, service or gallery artwork is embedded.
 
 **Node pulse** is an original Sigrid design inspired by the contours and moving light in Night atlas.
-The [route and links](../src/internal/node-pulse.ts) drive the [WebGPU study](../showcase/shaders/scenes.ts),
+The [route and links](../src/internal/node-pulse.ts) drive the [WebGPU study](../src/components/shaders/presets.ts),
 the [WebGL 2 texture](../src/internal/surface-shaders.ts) and its [static SVG](../src/primitives/material-surface.tsx).
 The [preview](../showcase/shaders/node-pulse.webp) is a frame from the study.
 
 The [WebGL 2 textures](../src/internal/surface-shaders.ts) in [`MaterialSurface`](../src/primitives/material-surface.tsx)
 adapt two shaders from Phazly at `14451bf919795357b7636916a27f257d79914914`.
-The gallery also includes [WGSL adaptations](../showcase/shaders/scenes.ts) with editable parameters.
+The gallery also includes [WGSL adaptations](../src/components/shaders/presets.ts) with editable parameters.
 
 | Source | Adaptation |
 |---|---|
@@ -56,7 +70,7 @@ inspired Nebula's illuminated clouds. Sigrid uses both images as visual referenc
 The table identifies the owner's local posters by filename or unique prefix. No author or URL
 metadata was available. Two identical copies of the green poster inspired separate studies.
 The owner identified the diffuse X in
-the FOCUS poster as the basis for [Blue plasma](../showcase/shaders/plasma.ts). The circle
+the FOCUS poster as the basis for [Blue plasma](../src/components/shaders/plasma.ts). The circle
 and wave are original variations of that light treatment.
 
 Red grasp, Frosted figure and Aftertouch each apply an original shader to a bundled

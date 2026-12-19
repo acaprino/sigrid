@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   resolve: {
     alias: [
-      ...['primitives', 'components', 'layout', 'assemblies', 'reorder', 'widget-grid', 'chart', 'motion', 'generative/core', 'generative'].map((entry) => ({
+      ...['primitives', 'components', 'layout', 'assemblies', 'reorder', 'widget-grid', 'shaders', 'chart', 'motion', 'generative/core', 'generative'].map((entry) => ({
         find: `@acaprino/sigrid/${entry}`,
         replacement: fileURLToPath(new URL(`./src/${entry}.ts`, import.meta.url)),
       })),

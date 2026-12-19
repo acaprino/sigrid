@@ -63,7 +63,6 @@ import { Code, Go, LookSearch, Page, Section, SectionTools, See, showcaseHref } 
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { DemoSound } from './demo-sound'
 import { SoundSetsSection } from './sound-sets'
-import ShaderGallery from './shaders'
 import { FormatSample, MenuSample, PlacesSample, SelectionSample, TrailSample } from './demos/navigation'
 import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
@@ -218,6 +217,29 @@ import {
 } from './demos/layouts'
 import type { PalettePick } from './theme-address'
 import type { StagedThemeLook, ThemeExample } from './theme-page'
+
+// A direct link needs its first poster as soon as the chunk resolves. Suspense can hold the
+// loading page for an extra 300 ms. Preserve keyboard focus if the navigation focused that page.
+type ShaderModule = typeof import('./shaders')
+function ShaderGallery(props: React.ComponentProps<ShaderModule['default']>) {
+  const [chapter, setChapter] = React.useState<ShaderModule>()
+  const [failed, setFailed] = React.useState(false)
+  const restoreFocus = React.useRef(false)
+  React.useEffect(() => {
+    let current = true
+    void import('./shaders').then((module) => {
+      if (!current) return
+      restoreFocus.current = document.activeElement?.id === 'showcase-title'
+      setChapter(module)
+    }, () => { if (current) setFailed(true) })
+    return () => { current = false }
+  }, [])
+  React.useLayoutEffect(() => {
+    if (chapter && restoreFocus.current) document.getElementById('showcase-title')?.focus({ preventScroll: true })
+  }, [chapter])
+  if (!chapter) return <Page title="Shaders"><Text role="status">{failed ? 'Could not load shaders. Reload the page to retry.' : 'Loading shaders…'}</Text></Page>
+  return <chapter.default {...props} />
+}
 
 const IconNavigator = React.lazy(() => import('./icon-navigator'))
 const TutorialView = React.lazy(() => import('./tutorial'))

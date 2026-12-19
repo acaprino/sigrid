@@ -78,6 +78,10 @@
       "types": "./dist/mermaid.d.ts",
       "import": "./dist/mermaid.js"
     },
+    "./shaders": {
+      "types": "./dist/shaders.d.ts",
+      "import": "./dist/shaders.js"
+    },
     "./chart": {
       "types": "./dist/chart.d.ts",
       "import": "./dist/chart.js"
@@ -258,13 +262,17 @@
     "@tauri-apps/api": "^2.0.0",
     "mermaid": "^12.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "shaders": "5.0.1"
   },
   "peerDependenciesMeta": {
     "@tauri-apps/api": {
       "optional": true
     },
     "mermaid": {
+      "optional": true
+    },
+    "shaders": {
       "optional": true
     }
   },

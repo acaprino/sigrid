@@ -169,7 +169,73 @@ Ember glow, Fibra and Node pulse are continuous motion. They hold a single frame
 Their animation pauses offscreen and in hidden tabs. In the showcase, use **Primitives → MaterialSurface**
 for the toolkit versions and **Shaders** for editable WebGPU studies with photo controls.
 
-In **Shaders → Node pulse**, adjust node size, link width, glow, trail length and pulse speed.
+### Using a Sigrid study in an app
+
+Install the optional peer with `npm install shaders@5.0.1`. The 43 studies in **Shaders → Studies** are
+named exports from `@acaprino/sigrid/shaders`. **Copy React code** imports the selected preset and
+includes your edits. For a procedural background, **Save preset WebP** downloads its original still.
+Serve it at the copied path, or supply your own poster to match a custom crop or colour treatment.
+
+```tsx
+import type { ReactNode } from 'react'
+import { ShaderArtwork, irisFold } from '@acaprino/sigrid/shaders'
+
+export function SignInPage({ children }: { children: ReactNode }) {
+  return (
+    <main className="min-h-svh">
+      <ShaderArtwork preset={irisFold} poster="/shader-iris-fold.webp" maxFps={30}>
+        <div className="grid min-h-svh items-center p-6">
+          <div className="w-full max-w-sm rounded-lg bg-paper p-6 text-ink">{children}</div>
+        </div>
+      </ShaderArtwork>
+    </main>
+  )
+}
+```
+
+Place the sign-in form inside `SignInPage`. For a card or a section, use the same `ShaderArtwork`
+inside the clipped surface. The content can set its height. An empty background needs a sized parent.
+The backdrop sits behind the content and ignores pointer events. Leave off `aria-label` for decoration.
+For a meaningful image,
+set it to a description of the result. For a photo treatment, pass `photo` with an image URL the app
+can load. Red grasp, Frosted figure and Aftertouch require a photo. Other studies can light one.
+The gallery's stock photographs stay in the showcase. Use only trusted preset definitions.
+
+The renderer loads on first visibility. The app's motion preference, system reduced motion,
+**Live values** and **Continuous motion** govern playback. An unedited procedural study with a
+poster needs no renderer when motion is off. Edited studies and photos can still draw a single frame.
+The poster or original photo stays behind the canvas if WebGPU is unavailable. Use `paused` to hold
+the current frame. The **Motion** tab offers a 30 or 60 fps cap. A lower cap reduces the number of
+frames drawn per second while preserving the animation speed, colour and resolution.
+
+### Choosing a shader for a screen
+
+In **Shaders → Studies**, choose **Web apps** in the preset strip to jump to five original backgrounds.
+Try `irisFold` beside a sign-in form, `porcelain` behind a light card, `silkCurrent` across a section,
+`daybreak` on a welcome screen and `lunarGrid` behind a dark dashboard. Porcelain and Daybreak suit
+dark text. The other three leave room for light text. Check the contrast again after editing.
+
+Switch from **Artwork** to **Screen** and choose **Journal cover**, **Card**, **Section**, **Login**
+or **Onboarding**. Use **Full screen** to check the crop. These layouts illustrate the available space.
+The canvas fits the selected surface. The exported PNG contains just the artwork at that size.
+
+- **Backgrounds** uses stock React components from `shaders@5.0.1`. Fluted glass and Light leaks
+  suit a wide cover. Nebula and Blue plasma reinterpret the original studies with different geometry.
+- **Studies → Use preset frame** starts from the original WebP. Choose **Save source WebP** and
+  serve it beside the page that uses the copied code. Raise **Wave strength** to add library motion.
+  The still preserves the composition. The original timing and photo edits stay in **Studies**.
+- **Photo effects** applies Pixel art, ASCII, Dither or Halftone to a sample or a file in this tab.
+  Choose **Original** to compare. Dither starts with a 2 × 2 Bayer matrix and offers 4 × 4 and 8 × 8.
+  In the copied code, replace `./photo.jpg` with the URL of the image the app will serve.
+
+For **Backgrounds** and **Photo effects**, **Copy React code** imports only from `shaders/react`.
+Install that package in the consuming app, give the parent a height and provide a still behind the canvas
+for browsers without WebGPU. The gallery freezes motion when the system requests it. Follow the
+[app’s motion settings](#choosing-motion) when setting speed in production. Without WebGPU the gallery
+shows a preset still or the original upload and updates the copied settings. **Save preset WebP**
+downloads the unmodified preset in that case. Live processing and PNG export require WebGPU.
+
+In **Shaders → Studies → Node pulse**, adjust node size, link width, glow, trail length and pulse speed.
 The `MaterialSurface` texture uses a fixed design and inherits the app’s motion preference.
 Use the static SVG by omitting `shader`. Children appear directly on the network. Give text a solid
 surface and check controls against the brightest part of the animation.

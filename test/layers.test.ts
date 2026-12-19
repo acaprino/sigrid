@@ -62,6 +62,7 @@ const SUBPATH_LEVELS: Readonly<Record<string, (typeof LEVELS)[number]>> = {
   code: 'assemblies',
   markdown: 'assemblies',
   mermaid: 'components',
+  shaders: 'components',
   chart: 'components',
   motion: 'components',
   generative: 'assemblies',
@@ -129,7 +130,7 @@ describe('the layers of the source', () => {
   })
 
   test('the main entry and the entries of the levels reach none of the heavy libraries or optional icon packs by a static import', () => {
-    const HEAVY = /^(@tanstack\/|@dnd-kit\/|@tiptap\/|@xyflow\/|@dagrejs\/|@xterm\/|dockview($|-|\/)|@codemirror\/|@lezer\/|recharts($|\/)|motion($|\/))/
+    const HEAVY = /^(@tanstack\/|@dnd-kit\/|@tiptap\/|@xyflow\/|@dagrejs\/|@xterm\/|dockview($|-|\/)|@codemirror\/|@lezer\/|recharts($|\/)|shaders($|\/)|motion($|\/))/
     const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?!dreamdiver\.)[\w-]+\.ts|emojis-[\w-]+\.ts|icon-variants\/|internal\/(?:(?!DreamdiverIcons\/)\w+Icons\/|emoji-packs\/))/
     const seen = new Set<string>()
     const found: string[] = []
