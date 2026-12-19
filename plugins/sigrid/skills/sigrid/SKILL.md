@@ -110,7 +110,7 @@ a custom toolbar, look up `pasteFormat` and `EMAIL_EDITOR_TOOLBAR` in the instal
 When asked for a popup, identify the trigger, how long the information matters and whether work must
 pause. Apply “Feedback and overlays” in the installed `docs/screen-rules.md`. Start with the change in place.
 Use `Tooltip` for a name, `Popover` for local controls, `Toasts` for a result with Undo when possible,
-and `Note` for a persistent banner. Use `Drawer` for navigation, a bottom `Sheet` for a short phone task,
+and `Note` for a persistent banner. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for a short phone task,
 `Dialog` for focused work and `ConfirmDialog` once before a sensitive or irreversible change.
 
 For generated UI check the installed library's `prompt()`. Keep warnings visible in `Note`. When supported,

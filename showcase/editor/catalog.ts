@@ -8,6 +8,7 @@
 // `own-class` on (test/editor-export.test.ts). The only class names here are those of `box`, the box the canvas draws
 // around a component to drag it by, which is the editor's and is never exported; they are whole words, never put
 // together from pieces, as the stylesheet of the showcase is made by reading the source for them.
+import { MENU_LAYOUTS, MENU_TRANSITIONS } from '../fullscreen-options'
 import type { IconName } from '../../src/primitives'
 import { ICON_NAMES } from '../../src/primitives'
 import { call, equals, flag, h, handler, json, list, lit, name, not, number, oneOf, slug, text, type Call, type Child, type El, type Expr, type Val } from './ir'
@@ -172,14 +173,24 @@ function buildGenerativeSurface(p: Props, ctx: BuildCtx): Child {
   return last ? h('Column', { gap: 'sm' }, surface, h('Text', { variant: 'note', mono: true }, last.value)) : surface
 }
 
-function placeControl(tag: 'NavStrip' | 'NavDock' | 'PlaceSwitcher', label: string, icon: IconName, region: Region, about: string): Def {
+function placeControl(tag: 'NavStrip' | 'NavDock' | 'PlaceSwitcher' | 'FullscreenMenu', label: string, icon: IconName, region: Region, about: string): Def {
   return {
     label, icon, group: 'Navigation', about, into: [region],
-    fields: { label: { kind: 'text', label: 'Navigation name' } },
-    fresh: { label: 'Places' },
-    box: () => tag === 'PlaceSwitcher' ? 'flex min-w-0 items-center' : 'flex min-w-0 flex-1 items-center',
+    fields: {
+      label: { kind: 'text', label: 'Navigation name' },
+      ...(tag === 'FullscreenMenu' ? {
+        layout: { kind: 'choice', label: 'Layout', options: MENU_LAYOUTS },
+        transition: { kind: 'select', label: 'Entrance', options: MENU_TRANSITIONS },
+      } as const : {}),
+    },
+    fresh: tag === 'FullscreenMenu' ? { label: 'Places', layout: 'list', transition: 'circle-reveal' } : { label: 'Places' },
+    box: () => tag === 'PlaceSwitcher' || tag === 'FullscreenMenu' ? 'flex min-w-0 items-center' : 'flex min-w-0 flex-1 items-center',
     build: (p, ctx) => h(tag, {
       'aria-label': text(p['label']) || 'Places', value: name('screen'), onValueChange: GO_SCREEN,
+      ...(tag === 'FullscreenMenu' ? {
+        layout: oneOf(p['layout'], MENU_LAYOUTS.map(([id]) => id)),
+        transition: oneOf(p['transition'], MENU_TRANSITIONS.map(([id]) => id)),
+      } : {}),
       places: json(ctx.screens.map((screen) => ({ id: screen.id, label: screen.name, icon: screen.icon }))),
     }),
   }
@@ -402,6 +413,7 @@ export const CATALOG = {
 
   // The model has flat screens. Hierarchies, visit histories and live selections are app state,
   // so Breadcrumbs, HistoryButtons and SelectionToolbar belong in the exported app.
+  FullscreenMenu: placeControl('FullscreenMenu', 'Full-screen menu', 'sidebarOpen', 'bar', 'Open all screens as a list, titles or a grid.'),
   PlaceSwitcher: placeControl('PlaceSwitcher', 'Place switcher', 'chevronDown', 'bar', 'Open the list of screens from the current screen name.'),
   NavStrip: placeControl('NavStrip', 'Section strip', 'column', 'tabs', 'Screen names and icons in a scrolling row below the title bar.'),
   NavDock: placeControl('NavDock', 'Navigation dock', 'moveDown', 'bottom', 'A centred dock at the foot for up to five screens.'),

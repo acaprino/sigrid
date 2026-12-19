@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 import type { TraceSpan } from '../src/assemblies'
 import { ChainOfThought, Conversation, Inquiry, PermissionRequest, Suggestions, formatInquiryAnswer } from '../src/components'
-import { formatToolDuration, formatToolPayload, tokenizeJson } from '../src/internal/tool-call-model'
+import { formatToolDuration, formatToolPayload, nextToolTick, tokenizeJson } from '../src/internal/tool-call-model'
 import { formatTrailDuration, windowSubsteps } from '../src/internal/agent-trail-model'
 import { canAssignForward, handoffsForColumn, previewHandoffItems, resolveAgentTask } from '../src/internal/agent-handoff-model'
 import {
@@ -25,6 +25,14 @@ import {
 } from '../src/internal/trace-waterfall-model'
 
 describe('Agent workflow pure models', () => {
+  test('the stopwatch wakes exactly when the displayed duration changes', () => {
+    for (const ms of [0, 187, 59_999, 60_000, 120_345, 3_599_999, 3_600_000, 86_399_999, 86_400_000]) {
+      const next = ms + nextToolTick(ms)
+      expect(formatToolDuration(next - 1, true)).toBe(formatToolDuration(ms, true))
+      expect(formatToolDuration(next, true)).not.toBe(formatToolDuration(ms, true))
+    }
+  })
+
   test('pure models handle durations, JSON tokens, substep windowing, forward relay rules and waterfall rollups', () => {
     // tool-call-model
     expect(formatToolDuration(420, false)).toBe('420ms')

@@ -647,60 +647,78 @@
     background-color: transparent;
     border-color: transparent;
   }
+  /* Two stationary windows show opposite halves of a full-size capsule. Moving the
+     ends together keeps the stroke and corners intact without measuring the label. */
   & > [data-slot="button-morph-surface"] {
     position: absolute;
-    inset-block: 0;
-    inset-inline: 0;
+    inset: 0;
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    background-color: var(--color-primary);
+    & > span {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      clip-path: inset(0 50% 0 0);
+      --morph-direction: 1;
+    }
+    & > span:last-child {
+      clip-path: inset(0 0 0 50%);
+      --morph-direction: -1;
+    }
+    & > span::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-color: var(--color-primary);
+    }
   }
   @media (hover: hover) {
-    &[data-variant="default"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+    &[data-variant="default"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
       background-color: var(--color-accent-hover);
     }
   }
-  &[data-variant="default"]:active:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+  &[data-variant="default"]:active:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
     background-color: var(--color-accent-active);
   }
-  &[data-variant="destructive"] > [data-slot="button-morph-surface"] {
+  &[data-variant="destructive"] > [data-slot="button-morph-surface"] > span::before {
     background-color: var(--color-destructive);
   }
   @media (hover: hover) {
-    &[data-variant="destructive"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+    &[data-variant="destructive"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
       background-color: var(--color-destructive-hover);
     }
   }
-  &[data-variant="outline"] > [data-slot="button-morph-surface"] {
+  &[data-variant="outline"] > [data-slot="button-morph-surface"] > span::before {
     background-color: var(--color-raised);
     border: 1px solid var(--color-line);
   }
   @media (hover: hover) {
-    &[data-variant="outline"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+    &[data-variant="outline"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
       background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
     }
   }
-  &[data-variant="secondary"] > [data-slot="button-morph-surface"] {
+  &[data-variant="secondary"] > [data-slot="button-morph-surface"] > span::before {
     background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
   }
-  &[data-variant="ghost"] > [data-slot="button-morph-surface"] {
+  &[data-variant="ghost"] > [data-slot="button-morph-surface"] > span::before {
     background-color: transparent;
   }
   @media (hover: hover) {
-    &[data-variant="ghost"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+    &[data-variant="ghost"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
       background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
     }
   }
-  &[data-morph-state="busy"] > [data-slot="button-morph-surface"],
-  &[data-morph-state="done"]:not([data-morph-has-text]) > [data-slot="button-morph-surface"] {
-    inset-inline: max(0px, calc((100% - var(--morph-size)) / 2));
+  &[data-morph-state="busy"] > [data-slot="button-morph-surface"] > span::before,
+  &[data-morph-state="done"]:not([data-morph-has-text]) > [data-slot="button-morph-surface"] > span::before {
+    translate: calc(var(--morph-direction) * max(0px, (100% - var(--morph-size)) / 2));
     border-radius: 9999px;
   }
   &[data-morph-state="done"] {
     color: var(--color-success-foreground);
-    & > [data-slot="button-morph-surface"] {
+    & > [data-slot="button-morph-surface"] > span::before {
       background-color: var(--color-success);
       border-color: transparent;
       box-shadow: none;
@@ -964,8 +982,8 @@
 [data-slot="morph-icon"] [data-line="bot"] {
   transform-origin: 12px 18px;
 }
-[data-slot="morph-icon"] [data-line="cross"] {
-  transform-origin: 12px 12px;
+[data-slot="morph-icon"][data-name="plus"] {
+  transform-origin: center;
 }
 [data-slot="morph-icon"][data-name="menu"][data-active] [data-line="top"] {
   transform: translateY(6px) rotate(45deg);
@@ -977,8 +995,8 @@
 [data-slot="morph-icon"][data-name="menu"][data-active] [data-line="bot"] {
   transform: translateY(-6px) rotate(-45deg);
 }
-[data-slot="morph-icon"][data-name="plus"][data-active] [data-line="cross"] {
-  transform: rotate(45deg);
+[data-slot="morph-icon"][data-name="plus"][data-active] {
+  rotate: 45deg;
 }
 [data-glyph-cap="butt"] [data-slot="morph-icon"] {
   stroke-linecap: butt;

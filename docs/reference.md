@@ -713,6 +713,10 @@ See [Motion patterns](motion.md) for the controls, settings, and verification of
 - `NavDock`, `NavStrip` and `PlaceSwitcher` share `FramePlace[]`, `value` and `onValueChange`. The
   [frame presets](patterns.md#picking-a-frame-frameshell) are `canvas`, `sections` and `studio` respectively.
   `NavStrip` uses the existing navigation landmark inside `AppShell tabs` and supplies its own elsewhere.
+- [`FullscreenMenu`](patterns.md#full-screen-navigation) shares the same places, selection and
+  reselection callbacks. It works independently of the frame preset. Choose a `layout` and a
+  `transition`. Its `trigger` is an icon by default or a labelled pill for `pill-expand`.
+  Pass `trigger="icon"` or `trigger="pill"` to choose the opener independently.
 - `Breadcrumbs` takes an ordered path and calls `onNavigate` with an ancestor id. When the activated
   control disappears, the new current item receives focus unless the app has already moved it.
   `HistoryButtons` in a toolbar takes visit labels and calls `onNavigate` with a zero-based visit index.
@@ -1554,7 +1558,7 @@ list below goes by what a part is for, and names parts of every level):
   `ResponseBranches`, `ResponseFeedback`, `TokenAlternatives`, `Citation`, `CitedAnswer`, `SourceList`,
   `SourceExcerpt`, `DocumentSearch`, `TextDiff`, `ExtractionField`, `RedactionPreview` and `redactText`.
 - `/layout`: `AppShell`, `FrameShell`, `ThemeShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
-  `DrawerButton`, `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`, `Breadcrumbs`, `HistoryButtons`,
+  `DrawerButton`, `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`, `FullscreenMenu`, `Breadcrumbs`, `HistoryButtons`,
   `Menubar`, `AppMenu`, `ToolRail`, `Ribbon`, `SelectionToolbar`, `Panel`, `ContentSplit`, `SplitPane`, `MultiPane` (`solveMultiPane`).
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `ResponseStream`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,

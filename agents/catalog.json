@@ -3319,6 +3319,12 @@
          "doc": "A box easing from `from` to `to` pixels tall in `ms` on the calm spring (a wizard's next step, a palette's page), clipped by `overflow` meanwhile; at rest it keeps no size of its own and `onDone` is told. Returns what stops it."
         },
         {
+         "name": "revealMenu",
+         "type": "(panel: HTMLElement, frames: string[], page?: HTMLElement | null) => (() => void)",
+         "required": true,
+         "doc": "A full-window variant of screen-expand. Clip the one live panel so labels keep their size. The page only recedes during push-back, while the incoming panel still leaves it visible."
+        },
+        {
          "name": "expandFrom",
          "type": "(surface: HTMLElement, origin: HTMLElement) => () => void",
          "required": true,
@@ -16175,6 +16181,11 @@
          "doc": "The drawing in the tile (an `Icon`)."
         },
         {
+         "name": "current",
+         "type": "boolean",
+         "doc": "Mark the current page when the hub is used as navigation."
+        },
+        {
          "name": "disabled",
          "type": "boolean",
          "doc": "Not reachable now: dimmed, and it takes no press."
@@ -20178,6 +20189,13 @@
      }
     },
     {
+     "file": "src/internal/menu-reveal.ts",
+     "about": "Keyframes for a single surface. The text, focus targets and tab order never need visual copies.\nInsets and circles use percentages where possible so they also work in a scaled phone preview.",
+     "also": [
+      "FullscreenMenuTransition"
+     ]
+    },
+    {
      "file": "src/layout/action-bars.tsx",
      "about": "Action bars for three working contexts: a vertical tool palette, a tabbed ribbon and a temporary selection.\nToolbarButton, ToolbarMenu and ToolbarSplitButton keep their usual actions, states and hints in each.",
      "components": [
@@ -21215,6 +21233,90 @@
      ]
     },
     {
+     "file": "src/layout/fullscreen-menu.tsx",
+     "about": "A full-window chooser for the same places as a dock or switcher. The trigger belongs to the app's\nbar. The dialog owns focus and dismissal, and the navigation stays usable with no motion engine.",
+     "components": [
+      {
+       "name": "FullscreenMenu",
+       "doc": "Full-window navigation with an icon or pill opener and one accessible destination per place.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "places",
+         "type": "readonly ThemePlace[]",
+         "required": true,
+         "doc": "The same ordered destinations as FrameShell, with stable ids."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "onReselect",
+         "type": "((id: string) => void)"
+        },
+        {
+         "name": "scrollTopOnReselect",
+         "type": "boolean",
+         "doc": "Pressing the current place scrolls its AppShell content back to the top by default."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Optional controlled visibility. Otherwise the button manages it."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "layout",
+         "type": "FullscreenMenuLayout",
+         "doc": "Rows with counts (default), prominent titles, or equal-weight hub tiles."
+        },
+        {
+         "name": "transition",
+         "type": "FullscreenMenuTransition",
+         "doc": "Entrance of the surface, independent of the layout. Defaults to circle-reveal."
+        },
+        {
+         "name": "trigger",
+         "type": "\"icon\" | \"pill\"",
+         "doc": "A compact menu icon or a labelled pill. Defaults to pill for pill-expand."
+        },
+        {
+         "name": "pageRef",
+         "type": "React.RefObject<HTMLElement | null>",
+         "doc": "The page that recedes on push-back. In AppShell the body is found automatically."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Inherits the motion provider. The system preference and screen-expand switch take priority."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "FullscreenMenuLayout",
+      "FullscreenMenuProps"
+     ]
+    },
+    {
      "file": "src/layout/menubar.tsx",
      "about": "A persistent bar of desktop menus, with one Tab stop and coordinated pointer and arrow-key navigation. Uses\nSigrid's DropdownMenu for each popup and follows the WAI-ARIA Menu and Menubar pattern illustrated by Ariakit.",
      "components": [
@@ -22127,7 +22229,7 @@
     },
     {
      "file": "src/layout/place-navigation.tsx",
-     "about": "Three controlled ways to reach the same places as a FrameShell. A compact switcher for the title bar,\na horizontal index with descriptions and queue counts, or a centred dock at the foot of the window.",
+     "about": "Shared selection and three compact ways to reach the same places as a FrameShell. A compact switcher for the title bar,\na horizontal index with descriptions and queue counts, or a centred dock at the foot of the window.",
      "components": [
       {
        "name": "NavDock",
@@ -23425,7 +23527,7 @@
         {
          "name": "activeIcon",
          "type": "React.ReactNode",
-         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip` or `PlaceSwitcher`."
+         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip`, `FullscreenMenu` or `PlaceSwitcher`."
         },
         {
          "name": "count",
@@ -23549,7 +23651,7 @@
         {
          "name": "activeIcon",
          "type": "React.ReactNode",
-         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip` or `PlaceSwitcher`."
+         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip`, `FullscreenMenu` or `PlaceSwitcher`."
         },
         {
          "name": "count",
@@ -24378,6 +24480,9 @@
     "DrawerButtonProps",
     "DrawerProps",
     "FrameShellProps",
+    "FullscreenMenuLayout",
+    "FullscreenMenuProps",
+    "FullscreenMenuTransition",
     "HistoryButtonsProps",
     "InspectorProps",
     "MenubarProps",
@@ -36511,6 +36616,85 @@
      ]
     },
     {
+     "file": "src/components/motion/dialog-parts.tsx",
+     "about": "Native dialog controls share the dialog context without importing the animation engine.\nAdapted from Motion Primitives (MIT) with Sigrid's focus, typography and icon rules.",
+     "components": [
+      {
+       "name": "MotionDialogClose",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogDescription",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogHeader",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogTitle",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogTrigger",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    {
      "file": "src/components/motion/layout.tsx",
      "about": "Layout, group and scroll motion primitives (`AnimatedBackground`, `AnimatedGroup`, `InView`, `TransitionPanel`,\n`InfiniteSlider`, `ScrollProgress`) adapted from Motion Primitives (MIT) under Sigrid's configurability shell.",
      "components": [
@@ -37076,23 +37260,6 @@
        ]
       },
       {
-       "name": "MotionDialogClose",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode"
-        },
-        {
-         "name": "className",
-         "type": "string"
-        },
-        {
-         "name": "disabled",
-         "type": "boolean"
-        }
-       ]
-      },
-      {
        "name": "MotionDialogContent",
        "props": [
         {
@@ -37107,62 +37274,6 @@
         {
          "name": "container",
          "type": "HTMLElement | null"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogDescription",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogHeader",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogTitle",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogTrigger",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
         }
        ]
       }

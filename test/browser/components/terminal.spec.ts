@@ -100,12 +100,16 @@ test('Terminal, OverviewStrip, motion displays, MaterialSurface, VoiceOrb and Fr
     await expect(xtermScreen).toBeVisible()
     await expect(xtermTextarea).toHaveAttribute('aria-label', 'Workspace shell')
     await expect(xtermRows).toContainText('sigrid$ ready')
+    const accessibleRows = terminalRoot.locator('.xterm-accessibility-tree [role="listitem"]')
+    await expect(accessibleRows).toHaveCount(await readMetric(telemetry, 'termRows'))
+    await expect(terminalRoot.locator('.xterm-accessibility-tree')).toContainText('sigrid$ ready')
 
     // Imperative `ref.write(...)` renders visible text and fires its completion callback.
     const writesBefore = await readMetric(telemetry, 'termWrites')
     await terminalSection.getByRole('button', { name: 'Write line', exact: true }).click()
     await expect.poll(() => readMetric(telemetry, 'termWrites')).toBeGreaterThan(writesBefore)
     await expect(xtermRows).toContainText('probe-output-1')
+    await expect(terminalRoot.locator('.xterm-accessibility-tree')).toContainText('probe-output-1')
 
     // Clicking the terminal focuses xterm's helper textarea and routes real keyboard input to `onData`.
     await xtermScreen.click()
@@ -511,6 +515,7 @@ test('Terminal, OverviewStrip, motion displays, MaterialSurface, VoiceOrb and Fr
     expect(colsByWidth[1]!).toBeGreaterThan(colsByWidth[2]!)
     expect(colsByWidth[2]!).toBeGreaterThan(0)
     expect(await readMetric(telemetry, 'termResizes')).toBeGreaterThan(resizesBefore)
+    await expect(terminalRoot.locator('.xterm-accessibility-tree [role="listitem"]')).toHaveCount(await readMetric(telemetry, 'termRows'))
 
     expect(frameWByWidth[0]!).toBeGreaterThan(frameWByWidth[1]!)
     expect(frameWByWidth[1]!).toBeGreaterThan(frameWByWidth[2]!)

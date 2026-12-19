@@ -10,6 +10,7 @@ import {
   expectTouchTargets,
   getInteractionEvents,
   openBench,
+  pressWithoutMotion,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -195,17 +196,20 @@ test('SpeedDial and HoverCard behavior, keyboard, animated motion, edge position
     expect(events.some((e) => e.kind === 'commit' && e.tone === 'commit' && e.label === 'Voice note')).toBe(true)
 
     await setBenchState(page, { motion: 'off' })
-    await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(quickRoot).not.toHaveAttribute('data-motion', '')
 
     // With nothing moving the menu is taken away in the same frame it closes: it never waits while leaving.
-    await quickTrigger.click()
+    await pressWithoutMotion(quickTrigger)
+    await expect(morph).toHaveCSS('rotate', '45deg')
     await expect(quickMenu).toBeVisible()
     await expect(quickMenu.locator('[data-slot="speed-dial-item"][style*="opacity"]')).toHaveCount(0)
     watching = watchDial(quickRoot)
     await page.keyboard.press('Escape')
     await expect(quickMenu).toHaveCount(0)
     expect((await watching).filter((frame) => frame.expanded === 'false' && frame.menu)).toEqual([])
+    await expect(morph).toHaveCSS('rotate', 'none')
+    await expect(quickTrigger).toBeFocused()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
   })
 
   await test.step('HoverCard opens on hover after delay, survives trigger-to-card pointer bridge, runs interactive button & link, supports keyboard disclosure, Escape and edge positioning', async () => {

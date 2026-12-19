@@ -266,7 +266,7 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 
 - Choose the [least interruption that works](docs/screen-rules.md#feedback-and-overlays). Start in place.
   Use `Tooltip` for a name, `Popover` for local options, `Toasts` for a result and `Note` for a condition
-  that persists. Use `Drawer` for navigation, a bottom `Sheet` for a short phone task and `Dialog` for a
+  that persists. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for a short phone task and `Dialog` for a
   focused task. Keep the person's place and return focus when the layer closes.
 - Follow [Actions, progress and navigation](docs/screen-rules.md#actions-progress-and-navigation).
   Check actions before hover, intermediate states with colour and motion removed, and the same destination

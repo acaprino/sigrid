@@ -1,7 +1,7 @@
 // Standalone component demos in the showcase's Components view for every navigation form:
 // `Rail`, `Drawer`, `ToolbarTabs`, `BottomTabs`, `HubGrid`, `NavPages`, `PillBar`, `SheetPile`,
 // `SwipePager`, `OnThisPage`, `CommandPalette` and `ToolbarPager`.
-// Each lives on its own section so every form named in Practices («Navigation: which form» and «Ten ways to move
+// Each lives on its own section so every form named in Practices («Navigation: which form» and «Eleven ways to move
 // around») can be tried directly as an independent component.
 import * as React from 'react'
 import { PortalContainerProvider } from '../src/index'

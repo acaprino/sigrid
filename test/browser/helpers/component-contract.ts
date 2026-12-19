@@ -9,6 +9,24 @@ export type BenchDir = 'ltr' | 'rtl'
 export type BenchMotion = 'off' | 'calm' | 'premium'
 export type { AuditOptions }
 
+/** Exercise a real press with motion off, including the release spring that could outlive a click. */
+export async function pressWithoutMotion(trigger: Locator) {
+  const page = trigger.page()
+  await trigger.hover()
+  const moving = () => trigger.evaluate(el => el.getAnimations({ subtree: true })
+    .filter(a => a.playState === 'running' && a.timeline === document.timeline)
+    .map(a => a.effect?.getTiming().duration))
+  await page.mouse.down()
+  try {
+    await page.waitForTimeout(80)
+    expect(await moving()).toEqual([])
+  } finally {
+    await page.mouse.up()
+  }
+  await waitFrames(page, 2)
+  expect(await moving()).toEqual([])
+}
+
 export type BenchSoundPatch = {
   enabled?: boolean
   pack?: string

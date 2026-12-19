@@ -9,7 +9,7 @@ import * as React from 'react'
 import { Icon, isIconName, type IconName } from '../icons'
 import { useMotionAllowed } from '../internal/motion'
 import { useReveal } from '../internal/reveal'
-import { formatToolDuration, formatToolPayload, tokenizeJson, type JsonTokenKind } from '../internal/tool-call-model'
+import { formatToolDuration, formatToolPayload, nextToolTick, tokenizeJson, type JsonTokenKind } from '../internal/tool-call-model'
 import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
 import { cn, isEmptyNode } from '../lib/utils'
@@ -105,21 +105,38 @@ function useStopwatch(running: boolean, startedAt: number | undefined, accumulat
       return
     }
     if (!accumulate) baseRef.current = 0
-    const origin = startedAt ?? Date.now()
+    const origin = startedAt !== undefined && Number.isFinite(startedAt) ? startedAt : Date.now()
     startRef.current = accumulate && startRef.current !== null ? Math.min(startRef.current, origin) : origin
+    let timer: ReturnType<typeof setTimeout>
     const tick = () => {
-      const origin = startRef.current ?? Date.now()
-      setMs(baseRef.current + Math.max(0, Date.now() - origin))
+      const elapsed = baseRef.current + Math.max(0, Date.now() - (startRef.current ?? origin))
+      setMs(elapsed)
+      timer = setTimeout(tick, nextToolTick(elapsed))
     }
     tick()
-    const timer = setInterval(tick, 100)
-    return () => clearInterval(timer)
+    return () => clearTimeout(timer)
   }, [running, startedAt, accumulate])
 
   return ms
 }
 
-// The live clock updates every 100 ms, while even a large tokenized payload usually stays unchanged.
+// Only the label subscribes to the clock. A group can span several runs.
+function ToolDuration({ running, startedAt, duration, group = false }: {
+  running: boolean
+  startedAt: number | undefined
+  duration: number | undefined
+  group?: boolean
+}) {
+  const locale = useLocale()
+  const measured = useStopwatch(running, startedAt, group)
+  const ms = running ? (measured ?? 0) : (duration ?? measured)
+  if (ms === null) return null
+  const text = formatToolDuration(ms, running, locale)
+  return group ? (
+    <span data-slot="tool-call-group-time" dir="ltr" className="font-numeric text-ink-mute tabular-nums">· {text}</span>
+  ) : <span dir="ltr">{text}</span>
+}
+
 const CodeSection = React.memo(function CodeSection({
   label,
   copyLabel,
@@ -233,7 +250,6 @@ function ToolCallCard({
   className,
 }: ToolCallCardProps) {
   const words = useWords().toolCall
-  const locale = useLocale()
   const id = React.useId()
   const motionAllowed = useMotionAllowed(animated)
   const [openState, setOpenState] = React.useState(() => defaultOpen ?? (openOnError && status === 'error'))
@@ -261,9 +277,6 @@ function ToolCallCard({
       }
     }
   }
-
-  const measured = useStopwatch(status === 'running', startedAt, false)
-  const elapsedMs = status === 'running' ? (measured ?? 0) : (duration ?? measured)
 
   const announcement =
     status === 'running'
@@ -330,9 +343,9 @@ function ToolCallCard({
           {status === 'error' ? <Icon name="error" aria-hidden="true" className="size-3.5 text-destructive" /> : null}
           {status === 'error' ? (
             <span className="font-medium text-destructive">{words.failed}</span>
-          ) : elapsedMs !== null ? (
-            <span dir="ltr">{formatToolDuration(elapsedMs, status === 'running', locale)}</span>
-          ) : null}
+          ) : (
+            <ToolDuration running={status === 'running'} startedAt={startedAt} duration={duration} />
+          )}
         </span>
 
         <span data-slot="tool-call-card-chevron" aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute">
@@ -449,12 +462,10 @@ function ToolCallGroup({
         : min,
     undefined,
   )
-  const measured = useStopwatch(running, earliestStart, true)
   const summed =
     calls.length > 0 && calls.every((call) => call.duration !== undefined)
       ? calls.reduce((total, call) => total + (call.duration ?? 0), 0)
-      : null
-  const totalMs = running ? measured : (duration ?? summed ?? measured)
+      : undefined
 
   const formattedCount = React.useMemo(() => new Intl.NumberFormat(locale).format(calls.length), [locale, calls.length])
   const title = running ? (runningLabel ?? words.usingTools)
@@ -512,11 +523,7 @@ function ToolCallGroup({
               · {words.failedCount(failed)}
             </span>
           ) : null}
-          {totalMs !== null ? (
-            <span data-slot="tool-call-group-time" dir="ltr" className="font-numeric text-ink-mute tabular-nums">
-              · {formatToolDuration(totalMs, running, locale)}
-            </span>
-          ) : null}
+          <ToolDuration group running={running} startedAt={earliestStart} duration={duration ?? summed} />
         </span>
 
         <span data-slot="tool-call-group-chevron" aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute">

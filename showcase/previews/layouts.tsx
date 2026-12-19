@@ -1,7 +1,7 @@
 // Compact thumbnails of the shell parts and navigation controls in their resting states.
 import type { ReactNode } from 'react'
 import {
-  AppMenu, Breadcrumbs, HistoryButtons, NavDock, NavStrip, PlaceSwitcher, Ribbon, SelectionToolbar, ToolbarMenu, ToolbarSplitButton, ToolRail,
+  AppMenu, Breadcrumbs, HistoryButtons, FullscreenMenu, NavDock, NavStrip, PlaceSwitcher, Ribbon, SelectionToolbar, ToolbarMenu, ToolbarSplitButton, ToolRail,
   AppShellContext, BottomTab, BottomTabs, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
   NavItem, NavList, NavPages, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup,
   MultiPane, ThemeShell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer, WorkspaceSwitcher,
@@ -39,6 +39,7 @@ export const layoutPreviews = {
   'tool-rail': <Cluster align="center"><ToolRail aria-label="Formatting">{marks}<ToolbarMenu label="Text size" icon={<Icon name="more" />} iconOnly><DropdownMenuItem>Large</DropdownMenuItem></ToolbarMenu></ToolRail>{message}</Cluster>,
   ribbon: <Ribbon aria-label="Text tools" value="format" onValueChange={noop} tabs={[{ id: 'format', label: 'Format', tools: marks }, { id: 'size', label: 'Size', tools: null }]} />,
   'selection-toolbar': <SelectionToolbar aria-label="Files" summary="2 selected" clearLabel="Clear selection" onClear={noop}><ToolbarButton label="Pin" icon={<Icon name="pin" />} /></SelectionToolbar>,
+  'fullscreen-menu': <FullscreenMenu {...nav} trigger="pill" animated={false} />,
   'nav-dock': <NavDock {...nav} />,
   'nav-strip': <NavStrip {...nav} places={nav.places.slice(0, 2)} />,
   'place-switcher': <Toolbar aria-label="Studio"><PlaceSwitcher {...nav} /></Toolbar>,

@@ -1,13 +1,13 @@
-// Ten ways to move around an app on a phone, each shown live in a frame as wide as one and built only with the
+// Eleven ways to move around an app on a phone, each shown live in a frame as wide as one and built only with the
 // toolkit's parts: tabs at the foot, the drawer, tabs at the top, a sheet from the foot, a hub, pages turned by a
 // swipe, a stack of pages, a dock, a section strip and a switcher. The picker above the frame chooses the pattern; under it the table says when each one fits
-// and which parts make it (docs/patterns.md, «Ten ways to move around»). The overlays of the frame (the drawer, the
+// and which parts make it (docs/patterns.md, «Eleven ways to move around»). The overlays of the frame (the drawer, the
 // sheet) mount into a layer of the frame, so they open inside it.
 import * as React from 'react'
 import { PortalContainerProvider } from '../src/index'
 import { Button, Card, Column, Count, Heading, Icon, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { HubGrid, ItemList, ItemRow, SettingRow, SwipePager } from '../src/components'
-import { AppShell, NavDock, NavStrip, PlaceSwitcher, DrawerButton, NavItem, NavPages, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab, ToolbarTabs, type NavPage } from '../src/layout'
+import { AppShell, FullscreenMenu, NavDock, NavStrip, PlaceSwitcher, DrawerButton, NavItem, NavPages, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab, ToolbarTabs, type NavPage } from '../src/layout'
 import { Section, See } from './parts'
 
 const PATTERNS = [
@@ -20,6 +20,7 @@ const PATTERNS = [
   { id: 'stack', name: 'Stack', componentId: 'nav-pages', componentName: 'NavPages', line: 'Go a level deeper, then step back.', when: 'Places inside places: settings, a mailbox and its message, a folder and its files.', not: 'More than three levels: flatten, or search.', parts: 'NavPages; SettingRow or ItemRow as the rows that go deeper' },
   { id: 'dock', name: 'Navigation dock', componentId: 'nav-dock', componentName: 'NavDock', line: 'Keep a small set together.', when: 'Two to five frequent destinations near the thumb.', not: 'Queues that need counts or long names.', parts: 'NavDock in AppShell bottomBar' },
   { id: 'strip', name: 'Section strip', componentId: 'nav-strip', componentName: 'NavStrip', line: 'Browse sections horizontally.', when: 'Related sections with summaries or counts.', not: 'A deep hierarchy.', parts: 'NavStrip in AppShell tabs' },
+  { id: 'fullscreen', name: 'Full-screen menu', componentId: 'fullscreen-menu', componentName: 'FullscreenMenu', line: 'Browse all places together.', when: 'The current screen needs the full width between visits.', not: 'Constant switching between a few destinations.', parts: 'FullscreenMenu in a Toolbar or PageHead' },
   { id: 'switcher', name: 'Place switcher', componentId: 'place-switcher', componentName: 'PlaceSwitcher', line: 'One place in view at a time.', when: 'Occasional switches in a busy workspace.', not: 'Frequent switching between two places.', parts: 'PlaceSwitcher in a Toolbar' },
 ] as const
 /** Where the places of an app live on each kind of window: the same words as docs/patterns.md, «Choosing how to move around». */
@@ -28,6 +29,7 @@ const WHERE: readonly (readonly [string, string, string])[] = [
   ['Six places or more, places with counts, places the person makes', 'Sidebar (a rail by itself when the width is short)', 'The drawer (Sidebar with open, DrawerButton)'],
   ['A short set at the foot', 'NavDock', 'NavDock or BottomTabs'],
   ['Sections with summaries', 'NavStrip under the title bar', 'NavStrip with horizontal scrolling'],
+  ['Browse every destination', 'FullscreenMenu in the toolbar', 'FullscreenMenu in the head'],
   ['Occasional switches', 'PlaceSwitcher in the toolbar', 'PlaceSwitcher in the head'],
   ['Many small parts, each opened, used and left', 'A Sidebar of the parts, or a HubGrid as the first page', 'HubGrid as the home'],
   ['Things opened, closed and kept side by side', 'DocumentTabs in the one top row; Dock when groups are split', 'One thing at a time, and a list to choose it from'],
@@ -112,11 +114,11 @@ export function NavPatterns({ animated }: { animated: boolean }) {
 
   const navigation = { 'aria-label': 'Places', places: pattern === 'dock' ? FOOT : PLACES, value: place, onValueChange: setPlace }
   const shell =
-    pattern === 'dock' || pattern === 'strip' || pattern === 'switcher' ? (
+    pattern === 'dock' || pattern === 'strip' || pattern === 'switcher' || pattern === 'fullscreen' ? (
       <AppShell
         className="h-full"
         contentLabel={placeLabel}
-        titleBar={pattern === 'switcher' ? <TitleBar><Toolbar aria-label="Shop"><ToolbarBrand name="Shop" /><PlaceSwitcher {...navigation} /></Toolbar></TitleBar> : bar('Shop', placeLabel)}
+        titleBar={pattern === 'fullscreen' ? <TitleBar><Toolbar aria-label="Shop"><FullscreenMenu {...navigation} /><ToolbarBrand name="Shop" page={placeLabel} /></Toolbar></TitleBar> : pattern === 'switcher' ? <TitleBar><Toolbar aria-label="Shop"><ToolbarBrand name="Shop" /><PlaceSwitcher {...navigation} /></Toolbar></TitleBar> : bar('Shop', placeLabel)}
         tabs={pattern === 'strip' ? <NavStrip {...navigation} /> : undefined}
         bottomBar={pattern === 'dock' ? <NavDock {...navigation} /> : undefined}
       >
@@ -248,7 +250,7 @@ export function NavPatterns({ animated }: { animated: boolean }) {
     )
 
   return (
-    <Section id="practices-nav-patterns" icon="structure" title="Ten ways to move around" note="Try each pattern in a phone frame. For primary navigation, choose tabs at the foot, a drawer, a hub, a dock, a strip or a switcher.">
+    <Section id="practices-nav-patterns" icon="structure" title="Eleven ways to move around" note="Try each pattern in a phone frame. For primary navigation, choose tabs at the foot, a drawer, a hub, a dock, a strip, a switcher or a full-screen menu.">
       <div className="max-w-4xl overflow-x-auto">
         <table data-sample="nav-places" className="w-full text-sm">
           <caption className="sr-only">Where the places of an app live</caption>

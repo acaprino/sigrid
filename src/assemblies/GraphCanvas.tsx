@@ -1351,7 +1351,7 @@ function SideHandle({ direction }: { direction: 'right' | 'down' }) {
 }
 
 /** A thing on the canvas in the tree mode: an item of the tree. */
-const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
+const Thing = /* @__PURE__ */ React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
   const words = useWords().graph
   const { node, direction, editable, steps, onDrawn } = data
   const has = data.children > 0
@@ -1431,7 +1431,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
  * button inside another would not be reached. The box around them (`data-thing`) is where the keys pressed on any of
  * them find their thing.
  */
-const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
+const Point = /* @__PURE__ */ React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
   const words = useWords().graph
   const described = React.useId()
   const { node, direction, editable, steps, onDrawn } = data
@@ -1603,7 +1603,7 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
  * arrow of every list that opens, turned down. What it holds is drawn by React Flow beside it, not inside it, so the
  * frame is a group that owns those things for screen readers (`aria-owns`), named by its name and how many they are.
  */
-const Frame = React.memo(function Frame({ data }: NodeProps<Node<Drawn>>) {
+const Frame = /* @__PURE__ */ React.memo(function Frame({ data }: NodeProps<Node<Drawn>>) {
   const words = useWords().graph
   const described = React.useId()
   const { node, direction, editable, steps, onDrawn } = data
@@ -1721,7 +1721,7 @@ function Light({ path, style, at }: { path: string; style: React.CSSProperties |
  * A line from side to side with no other beside it: React Flow's own smoothstep path, drawn here (under its name,
  * `smoothstep`) so the light of the path can run along it.
  */
-const Step = React.memo(function Step({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ light?: Lit }, 'smoothstep'>>) {
+const Step = /* @__PURE__ */ React.memo(function Step({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ light?: Lit }, 'smoothstep'>>) {
   const [path, labelX, labelY] = getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })
   return (
     <>
@@ -1746,7 +1746,7 @@ const Step = React.memo(function Step({ id, sourceX, sourceY, targetX, targetY, 
   )
 })
 
-const Route = React.memo(function Route({ id, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ points: Points; light?: Lit }, 'route'>>) {
+const Route = /* @__PURE__ */ React.memo(function Route({ id, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ points: Points; light?: Lit }, 'route'>>) {
   const points: Points = data?.points ?? []
   const path = points.map((at, index) => `${index === 0 ? 'M' : 'L'}${at.x},${at.y}`).join(' ')
   const middle = middleOf(points)
@@ -1781,7 +1781,7 @@ const Route = React.memo(function Route({ id, data, style, markerStart, markerEn
  * side) has its ends moved opposite ways and goes further out the further out it is, so the lines nest. What React Flow
  * hands a line besides is drawn by its `BaseEdge`, as on the other lines. It reads nothing of React Flow's state.
  */
-const Apart = React.memo(function Apart({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ offset: number; light?: Lit }, 'apart'>>) {
+const Apart = /* @__PURE__ */ React.memo(function Apart({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ offset: number; light?: Lit }, 'apart'>>) {
   const [path, labelX, labelY] = apartPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition }, data?.offset ?? 0)
   return (
     <>

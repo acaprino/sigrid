@@ -233,6 +233,9 @@ export function MotionNavigation({ animated }: { animated: boolean }) {
         <PagesDemo />
         <See view="layouts" id="composition-panes">List to detail at narrow widths</See>
       </Row>
+      <Row label="full-screen navigation">
+        <See view="layouts" id="fullscreen-menu">Try all six entrances with Screen expansion</See>
+      </Row>
       <Row label="drawers">
         <DrawerDemo animated={animated} />
       </Row>

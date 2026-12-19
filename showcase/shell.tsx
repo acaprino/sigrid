@@ -70,6 +70,7 @@ import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
 import { FlowGallery } from './flow-gallery'
 import { PhoneLayouts } from './phone'
+import { FullscreenMenuSample } from './fullscreen-menu'
 import { NavPatterns } from './nav-patterns'
 import {
   BottomTabsSample,
@@ -651,6 +652,7 @@ function ShowcaseShellBody({
       case 'sidebar': return <SidebarSample animated={animated} />
       case 'sidebar-controls': return <SidebarControls animated={animated} />
       case 'rail': return <RailSample animated={animated} />
+      case 'fullscreen-menu': return <FullscreenMenuSample animated={animated} />
       case 'drawer': return <DrawerSample animated={animated} />
       case 'toolbar': return <Toolbars animated={animated} />
       case 'menubar': return <MenubarExample animated={animated} />

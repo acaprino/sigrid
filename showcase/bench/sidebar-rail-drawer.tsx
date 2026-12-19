@@ -130,7 +130,7 @@ export default function SidebarRailDrawerBench() {
         </Text>
       </Column>
 
-      {/* 1. DrawerButton (always + animated), standalone MorphIcon (plus), and modal Drawer */}
+      {/* 1. DrawerButton and standalone MorphIcon inherit the motion settings. */}
       <Column gap="md" data-testid="drawer-section">
         <Heading level={2}>Drawer button and morph icon</Heading>
         <Column gap="sm">
@@ -139,12 +139,11 @@ export default function SidebarRailDrawerBench() {
               always
               open={drawerOpen}
               onOpen={() => setDrawerOpen((open) => !open)}
-              animated
             />
             <ToolbarBrand name="Studio" page={DRAWER_LABELS[drawerPlace]} />
           </Toolbar>
           <Cluster gap="sm" align="center" data-testid="morph-standalone-wrap">
-            <MorphIcon name="plus" active={drawerOpen} animated />
+            <MorphIcon name="plus" active={drawerOpen} />
             <Text variant="note">
               Drawer state: {drawerOpen ? 'open' : 'closed'} · Place: {DRAWER_LABELS[drawerPlace]}
             </Text>
@@ -156,7 +155,6 @@ export default function SidebarRailDrawerBench() {
           open={drawerOpen}
           onOpenChange={setDrawerOpen}
           search
-          animated
           header={
             <SidebarRow
               leading={<Icon name="layers" />}

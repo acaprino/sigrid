@@ -684,6 +684,7 @@ do not change, only the part that shows them. Choose in this order, and stop at 
    | Two to five places of the same weight | `ToolbarTabs` in the title bar, right after the app | Tabs at the foot (`bottomBar`) |
    | A short set at the foot | `NavDock` | `NavDock` or `BottomTabs` |
    | Sections with summaries | `NavStrip` under the title bar | `NavStrip` with horizontal scrolling |
+   | Browse all destinations together | `FullscreenMenu` in the toolbar | `FullscreenMenu` in the head |
    | Occasional switches | `PlaceSwitcher` in the toolbar | `PlaceSwitcher` in the head |
    | Six places or more, places with counts, places the person makes | `Sidebar` (a rail by itself when the width is short) | The drawer (`Sidebar` with `open`, `DrawerButton`) |
    | Many small parts, each opened, used and left | A `Sidebar` of the parts, or a `HubGrid` as the first page | `HubGrid` as the home |
@@ -708,11 +709,11 @@ R1); a shared control keeps its place (R14); every gesture and every key has a b
 leads. What an app never does: two parts that list the same places (a sidebar and tabs, tabs at the foot and a
 drawer); places hidden behind a gesture alone; a modal over the list the person was choosing from.
 
-## Ten ways to move around
+## Eleven ways to move around
 
-Choose one home for the app's primary places. Tabs at the foot, a drawer, a hub, a dock, a strip or a switcher
+Choose one home for the app's primary places. Tabs at the foot, a drawer, a hub, a dock, a strip, a switcher or a full-screen menu
 can each serve that purpose. The other four patterns work within a place. Try them in the showcase under
-Layouts → Mobile & nav → Ten ways to move around.
+Layouts → Mobile & nav → Eleven ways to move around.
 
 | Pattern | Use it for | Not for | Built with |
 |---|---|---|---|
@@ -721,13 +722,14 @@ Layouts → Mobile & nav → Ten ways to move around.
 | **Hub.** One home that leads to every part | Many small parts of equal weight, each opened, used and left: a wallet, a bank, a set of tools | An app with one main list (start on the list); more than twelve tiles (group them under headings) | `HubGrid`; each place a page of a `NavPages` |
 | **Navigation dock** | Two to five frequent destinations with short labels | Long labels or queues with counts | `NavDock` in `AppShell bottomBar` |
 | **Section strip** | Comparing sections by summary or count | A deep hierarchy | `NavStrip` in `AppShell tabs` |
+| **Full-screen menu** | Browse all destinations together while keeping the page clear between visits | Frequent switching between a few places | `FullscreenMenu` in a toolbar or the head of the page |
 | **Place switcher** | Occasional switches in a busy workspace | Repeatedly moving between two sections | `PlaceSwitcher` in `Toolbar` |
 | **Tabs at the top.** Other views of the same page | Two to four views of one set of things: for you, charts, all; list, board | The primary places of the app | `ToggleGroup fill` (up to four); `Tabs` for panels; `ToolbarTabs` in `AppShell tabs` |
 | **Sheet from the foot.** Make a pick, keep the page | A choice or a short form that belongs to what is behind it: a ride on a map, a new task on a list (grabber handle, spring settle, optional `snapPoints`) | A task of several steps, or a text to read: that is a page | `Sheet`, `SheetContent side="bottom"`, an `ItemList` of choices, one solid action; with `modal={false}` and `disablePointerDismissal` the page behind stays in use (a map under the choice) |
 | **Pages by a swipe.** The swipe itself is the way on | Things looked at whole, one a screen, in an order that matters little: clips, cards, a walk-through | Things compared or searched: a list shows many at once | `SwipePager` (up and down, one page a screen); `SwipeDeck` when each card is a decision. A sideways swipe between the steps of one flow is another thing: `useSwipePages`, behind a `PillBar` (pass its `area` to the bar's `swipe` too, so a swipe across the pills turns the page as well) |
 | **Stack.** Go a level deeper, then step back | Places inside places: settings, a mailbox and its message, a folder and its files (1:1 leading-edge swipe back with spring settle) | More than three levels: flatten, or search | `NavPages`, with `SettingRow` or `ItemRow` as the rows that go deeper |
 
-All ten patterns follow the same rules.
+All eleven patterns follow the same rules.
 
 - **A gesture is never the only way.** Every swipe has a button that does the same and never moves (R14): the two
   arrows of a `SwipePager`, the way back of a `NavPages`, the × of a sheet. A key does it too (the arrows and Page
@@ -743,6 +745,27 @@ All ten patterns follow the same rules.
 - **Motion says the direction.** With motion enabled, `NavPages` brings a deeper page from the inline end
   and returns from the start. A bottom sheet rises from the foot and returns there. Keep the same destination,
   focus and way back when the transition is skipped.
+
+### Full-screen navigation
+
+Use `FullscreenMenu` from `@acaprino/sigrid/layout` as the one route chooser. Put it in a
+`Toolbar`, in `PageHead start` or at the foot for a labelled pill. Reuse the same places and
+selection as the screens. The button opens a labelled dialog containing a navigation landmark.
+
+```tsx
+<FullscreenMenu aria-label="Places" places={places} value={place} onValueChange={go}
+  layout="grid" transition="pill-expand" />
+```
+
+Choose the arrangement for the content. The default `list` shows rows with optional queue counts.
+Use `big-type` for a few short names in the theme's title role. Choose `grid` for equal-weight
+destinations with icons and short labels, without counts. All three show the current page and
+skip disabled places. Selecting a place closes the panel. Escape or Close returns to the opener.
+Pass `open` and `onOpenChange` together if another part of the app controls visibility.
+
+Choose the [entrance](motion.md#transitions-by-component) separately. The Showcase under
+Layouts → FullscreenMenu offers eight examples and lets you combine all three layouts with
+each of the six entrances. The editor exports the same choices from a full-screen menu in the bar.
 
 ## The settings of how it moves and sounds
 
