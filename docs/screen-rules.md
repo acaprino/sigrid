@@ -4,6 +4,7 @@ Start with [AGENTS.md](../AGENTS.md). Use this guide for the details of the scre
 File paths in code spans start at the installed package root.
 
 - [Choosing parts](#choosing-parts)
+- [Feedback and overlays](#feedback-and-overlays)
 - [Theme, type, icons, motion and language](#the-look-of-an-app)
 - [Commands and Undo](#commands-and-undo)
 - [Actions, progress and navigation](#actions-progress-and-navigation)
@@ -34,6 +35,35 @@ Choose the frame and navigation separately under **Layouts**. Run
 `npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker` to see the imports for the installed
 version. A single optional entry can contain parts with different jobs. For example, `/code` supplies
 both the `CodeBox` component and the `CodeView` assembly.
+
+## Feedback and overlays
+
+When a brief says “add a popup”, identify what the person needs to know or do and whether they can
+keep working. Start with **no interruption**. A switch already shows its state. A field error belongs
+beside the field. If that is enough, stop there. Otherwise choose by purpose, duration and consequence.
+
+| What the person needs | Pattern | Sigrid implementation |
+|---|---|---|
+| Recognize an icon | Tooltip | `Tooltip` on hover and focus repeats the button's accessible name. Keep essential text visible without hover. |
+| See details or change a local setting | Popover | `Popover` with `PopoverTrigger` and `PopoverContent` opens beside its control on request. For filters, look up `FilterPopover` first. |
+| Know an action finished and keep working | Toast | Use the existing `Toasts` region after success. Set `durationMs` and `onDismiss` for automatic dismissal. Offer [Undo](#commands-and-undo) for a reversible change. Avoid repeating a receipt the control already gives. |
+| Recover from a continuing problem | Banner | Place a `Note` near the affected work. Keep it until the cause clears and offer Retry when possible. A transient message can be missed. |
+| Reach destinations from the side | Drawer | Let `AppShell` adapt its sidebar or use `Drawer` for navigation. Use `Inspector` to work alongside a list and `Dialog drawer` for a modal side task. |
+| Make a short choice on a phone | Bottom sheet | Pickers such as `Select` adapt automatically. For a separate task use `Sheet` with `SheetContent side="bottom"`, a title and a visible close control. |
+| Finish one task before returning | Modal | Use a titled `Dialog` for focused input. Give multi-step work its own page. |
+| Decide before committing a permanent change | Confirmation dialog | Use `ConfirmDialog` once. Name the item, explain the consequence and use a specific verb such as “Delete file”. Keep Cancel safe. |
+
+These are choices of behaviour, independent of elevation (R4). A narrow display can change how
+details open without changing what the action does. Use the [phone defaults](mobile.md) and
+[navigation patterns](patterns.md#choosing-how-to-move-around). Look up actual imports in the installed catalogue.
+
+**Review by doing.** Archive a file, undo the move and simulate a failed retry with sample data.
+Check that the result appears once, focus stays with the work and the failure survives long enough to act.
+For a permanent deletion, cancel first and check that nothing ran. Close each layer with its visible
+control where provided, Escape or Android Back. Return focus to the opener or a logical successor if it is gone.
+
+In [generated interfaces and agent turns](ai-documents.md#feedback-in-generated-interfaces), distinguish
+an explanation, a missing answer, a request for permission and a commitment. Each has a different owner.
 
 ## The look of an app
 

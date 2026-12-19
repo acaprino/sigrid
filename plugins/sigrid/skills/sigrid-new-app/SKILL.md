@@ -44,7 +44,11 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   `npm exec --no -- sigrid-catalog Textarea PromptInput Chat Inquiry ChainOfThought` (or `GenerativeSurface generativePlugin`
   from `@acaprino/sigrid/generative` when an AI assistant streams structured UI) and use the installed import for each
   part you need. Mockups can use local sample data.
+- Follow “Feedback and overlays” in `docs/screen-rules.md` from the first working flow. Reuse the starter's
+  `Toasts` for Undo. Keep a failed save beside the work in `Note` with a retry. Reserve `ConfirmDialog` for
+  a commitment such as permanent deletion. Verify that cancelling leaves the draft intact.
 - For AI panels follow `docs/ai-documents.md`. Pair Chat with `SIGRID_GENERATIVE.prompt({ mode: 'fenced' })`.
+  Use `Popover(label, body)` for optional text if listed in the prompt. Leave essential facts visible.
   Start read-only and connect only approved intents through `actions` and `onAction`.
 - Keep motion off by default. Share `MOTION` from `src/look.ts` between `applyKeptMotion` before paint,
   `useKeptMotion` in the app and the settings screen. Let controls inherit `MotionProvider` and check

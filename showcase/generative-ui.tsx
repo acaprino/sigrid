@@ -24,10 +24,11 @@ const CHART_LIBRARY = extendGenerativeLibrary(
 )
 
 const STREAM_LINES = [
-  'root = Column([kpis, trend, approval])',
+  'root = Column([kpis, basis, trend, approval])',
   'kpis = Grid([m1, m2], columns=2)',
   'm1 = Metric("Net revenue", "€24,800", delta="+14.2%", direction="up", caption="vs last month", sparkline=[16, 18, 17, 21, 23, 25])',
   'm2 = Metric("Pending payouts", "3", delta="Due Friday", direction="flat", caption="Studio & print partners")',
+  'basis = Popover("How is revenue calculated?", "Paid invoices minus refunds and processing fees. Pending payouts are listed separately.")',
   'trend = Card([chart], title="Quarterly breakdown", badge="Q4")',
   'chart = BarChart(label="Quarterly revenue", xKey="quarter", height=180, data=[{ quarter: "Q1", eur: 16200 }, { quarter: "Q2", eur: 19400 }, { quarter: "Q3", eur: 21700 }, { quarter: "Q4", eur: 24800 }], series=[{ key: "eur", label: "Revenue (€)" }])',
   'approval = Card([form], title="Release payout batch", description="Simulation only. No transfers or emails will be sent.")',
@@ -73,7 +74,7 @@ const CHAT_INITIAL: readonly ChatMessage[] = [
       'notice = Note("Checkout worker latency above threshold", "p95 jumped from 110 ms to 430 ms over the last 15 minutes.", tone="warning")',
       'services = DescriptionList([{ name: "Desktop updater", value: "Healthy (0.02%)" }, { name: "Checkout worker", value: "430 ms p95 (2.4% errors)" }, { name: "Artifact hash", value: "sha256:9f4c2a1b", code: true }])',
       'actions = Cluster([rollback, inspect], justify="end")',
-      'inspect = Button("Inspect logs", "logs.open", values={ service: "checkout" })',
+      'inspect = Popover("Worker logs", "14:46 · Two checkout requests timed out. Both succeeded on the second attempt.")',
       'rollback = Button("Roll back to 0.52.4", "release.rollback", destructive=true, confirm="Roll back staging to 0.52.4?", confirmDescription="Active staging sessions will reconnect to 0.52.4 within 15 seconds.")',
       '```',
     ].join('\n'),
@@ -215,7 +216,6 @@ function ChatFenceDemo({ animated }: { animated: boolean }) {
       generativePlugin({
         animated,
         actions: {
-          'logs.open': { validate: ({ service }) => service === 'checkout' },
           'release.rollback': {
             confirm: { title: 'Simulate rolling staging back to 0.52.4?', confirmLabel: 'Simulate rollback' },
           },
@@ -260,7 +260,7 @@ export function GenerativeUIShowcase({ animated }: { animated: boolean }) {
       example={<LiveStreamingDemo animated={animated} />}
       note="Replay the model’s output or step through one line at a time. Sigrid resolves each reference as it arrives. When the program is complete, try a simulated payout and inspect the event the app receives."
     >
-      <Row label="A staging report in Chat with a simulated rollback">
+      <Row label="Chat keeps the warning visible. Worker logs open on demand. Only the simulated rollback asks for confirmation.">
         <ChatFenceDemo animated={animated} />
       </Row>
       <Row label="Automatic layout corrections">

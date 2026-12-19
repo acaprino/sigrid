@@ -35,6 +35,7 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Pick an app example by task | [Example index](llms.txt) and [starter](agents/starter/src/App.tsx) |
 | Build an AI interface, cite sources or review extracted text | [AI tools and document review](docs/ai-documents.md) and [Document desk](agents/examples/document-desk.tsx) |
 | Compose screens, lists and navigation | [Patterns](docs/patterns.md), [phone layouts](docs/mobile.md) and [interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
+| Choose a “popup”, report a result or ask for a decision | [Feedback and overlays](docs/screen-rules.md#feedback-and-overlays) and [generated interfaces](docs/ai-documents.md#feedback-in-generated-interfaces) |
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
 | Show a change in state, location or data | [Motion by component](docs/motion.md#transitions-by-component) and [saved preferences](agents/starter/src/Settings.tsx) |
 | Review an interface | [Design rules R1–R15](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
@@ -198,6 +199,9 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
    `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
    Define allowed intents, validation and confirmations in `actions`. Recheck permissions in the host.
+   Keep essential facts in view with `Note`. Use `Popover(label, body)` for optional text on request.
+   The host reports real outcomes and offers Undo. For agent questions use `Inquiry` and for access use
+   `PermissionRequest` in the conversation. These are host components outside the generated program.
    Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
@@ -221,6 +225,10 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 
 ## Interaction philosophy (for developers and coding agents)
 
+- Choose the [least interruption that works](docs/screen-rules.md#feedback-and-overlays). Start in place.
+  Use `Tooltip` for a name, `Popover` for local options, `Toasts` for a result and `Note` for a condition
+  that persists. Use `Drawer` for navigation, a bottom `Sheet` for a short phone task and `Dialog` for a
+  focused task. Keep the person's place and return focus when the layer closes.
 - Follow [Actions, progress and navigation](docs/screen-rules.md#actions-progress-and-navigation).
   Check actions before hover, intermediate states with colour and motion removed, and the same destination
   through sidebar, rail and drawer. For formatted input use the editor's **Paste format** menu.

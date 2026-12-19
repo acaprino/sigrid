@@ -601,8 +601,9 @@ do not change, only the part that shows them. Choose in this order, and stop at 
    the one before and after without going back to the list.
 4. **Other views of the same things?** `ToggleGroup` (up to four) or `ToolbarTabs` under the bar (`AppShell tabs`),
    on both. Never a second row of places.
-5. **Something short that belongs to this page?** A `Popover` or a `Dialog` on a computer, a `Sheet` from the foot on
-   a phone. A task of several steps is a page (`Wizard`, `Steps`), on both.
+5. **Something short that belongs to this page?** Open local options beside the trigger in a `Popover`.
+   Reserve a `Dialog` for a task that needs focus. On a phone, use a bottom `Sheet` for a short task.
+   A task of several steps is a page (`Wizard`, `Steps`), on both. See [feedback and overlays](screen-rules.md#feedback-and-overlays).
 6. **Everything else is reached by name.** The `CommandPalette` lists every place and every action with its key
    (Ctrl+K), and a `ToolbarSearch` finds things. On a computer they are the fast way; they never replace the places
    in sight.

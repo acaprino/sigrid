@@ -82,6 +82,12 @@ export function generativePrompt<Out>(
       '- Never nest a `Card` inside another `Card`: group inside cards with `Column`, `Section`, or `Separator`.',
       '- Keep at most 5 primary choices visible at once.',
       '- Write concise, concrete labels and verb-first action buttons (never "OK" or "Yes").',
+      '- Keep the task in place. Show essential information inline. Let the reader open optional details.',
+      '- Use only the listed components. The app chooses navigation, sheets and modal dialogs from allowed intents.',
+      '- Leave completion messages, Undo and permission requests to the host. Never claim an action succeeded before the host reports it.',
+      ...(library.parts.has('Button') || library.parts.has('Form')
+        ? ['- Reserve confirmation for irreversible or sensitive actions. Omit confirm and destructive for routine reversible changes.']
+        : []),
     ].join('\n'),
   )
 

@@ -56,11 +56,16 @@ A name the installed catalogue lacks is not in that version. Say so and use what
 7. Grant only what the app calls. Copy the groups it uses from `TAURI_PERMISSIONS` into the window's capability,
    and register the Tauri plugin each group names.
 8. Add a close guard, file drop, deep links, notifications or the updater only when the task asks for them. Send
-   failures to one `onError` and show them through the app's `Toasts`. When an AI agent generates interactive UI inside
+   failures to one `onError`. Keep unresolved failures in `Note` and use `Toasts` for passing results.
+   When an AI agent generates interactive UI inside
    a Tauri WebView, render it declaratively through `@acaprino/sigrid/generative` (`GenerativeSurface` or
    `generativePlugin`). Set `actions` with explicit intent names, payload checks and host-owned confirmation text.
    Map each allowed intent to a fixed command. Recheck authorization and payloads in Rust. Never dispatch
    a model-supplied command name or rely on the model to set `destructive`.
+
+Follow “Feedback and overlays” in `docs/screen-rules.md`. Keep `Drawer` for navigation and a bottom
+`Sheet` for a short phone task. Check Android Back dismisses only the top layer and leaves the task
+intact. Keep permission requests in `PermissionRequest` and irreversible decisions in `ConfirmDialog`.
 
 On a phone, take three behaviours from the toolkit and write none of them in the app, where the installed catalogue
 has them (`sigrid-catalog ScrollArea ItemGroup PillBar`): pull to refresh is `ScrollArea onRefresh`, a list in groups

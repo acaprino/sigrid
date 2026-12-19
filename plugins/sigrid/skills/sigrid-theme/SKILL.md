@@ -72,4 +72,7 @@ Review `themesChecked` for actual seed coverage. Verify rendered text, frame, gl
 in both schemes at phone and desktop widths. Compare a linked card with a summary before hover.
 Check that step symbols and partial progress remain legible with forced colours and motion off.
 Change the theme with a place selected in the sidebar and verify the same place is still current.
+Apply “Feedback and overlays” in `docs/screen-rules.md` across themes. The task determines the component.
+Verify that a `Note` still explains the issue without colour and that the focus ring and Cancel remain
+visible in `ConfirmDialog`. A theme change must never turn a notice into a modal.
 See “Actions, progress and navigation” in the installed `docs/screen-rules.md`. Report unverified states.

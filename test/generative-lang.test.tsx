@@ -155,11 +155,31 @@ describe('sigrid-ui streaming parser & schema resolver', () => {
     expect(prompt).toContain('```sigrid-ui')
     expect(prompt).toContain('StatusBanner(message: string, level?="low" | "high")')
     expect(prompt).toContain('Use EUR for currency.')
-    expect(SIGRID_GENERATIVE.partList).toHaveLength(26)
+    expect(SIGRID_GENERATIVE.partList).toHaveLength(27)
+    expect(base.prompt()).not.toContain('Popover(')
+    for (const instructions of [SIGRID_GENERATIVE.prompt(), prompt]) {
+      expect(instructions).toContain('Popover(label: string, body: string)')
+      expect(instructions).toContain('Leave completion messages, Undo and permission requests to the host')
+      expect(instructions).toContain('irreversible or sensitive actions')
+    }
     const example = prompt.split('\n').filter(line => line.startsWith('   ')).join('\n')
     expect(resolveGenerativeTree(example, SIGRID_GENERATIVE)).toMatchObject({
       root: { part: 'Column' }, diagnostics: [], hasPending: false,
     })
+  })
+
+  test('optional detail accepts only text and gives the model no way to open a layer or dispatch', () => {
+    const example = 'root = Column([warning, details])\nwarning = Note("Offline", tone="warning")\ndetails = Popover("Last sync", "Yesterday")'
+    expect(resolveGenerativeTree(example, SIGRID_GENERATIVE)).toMatchObject({
+      root: { part: 'Column', props: { children: [{ part: 'Note' }, { part: 'Popover' }] } },
+      diagnostics: [], hasPending: false,
+    })
+    for (const call of [
+      'Popover("More", "Info", open=true)', 'Popover("More", "Info", intent="send")',
+      'Popover("More", Button("Send", "send"))', 'Toast("Sent")', 'ConfirmDialog("Send?")',
+    ]) {
+      expect(resolveGenerativeTree('root = ' + call, SIGRID_GENERATIVE).diagnostics.length, call).toBeGreaterThan(0)
+    }
   })
 
   test('reports incomplete programs, duplicate fields and nested forms through layout references', () => {

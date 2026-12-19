@@ -362,6 +362,9 @@ What opens over the page:
   of the page. The first press asks it in a `Dialog` with the two answers, and the app remembers the answer: the
   next presses act at once.
 - A hint (`Tooltip`) never opens under a finger: it holds no information that is nowhere else (it never did).
+- For [feedback and overlays](screen-rules.md#feedback-and-overlays), keep the same information and decision
+  across widths. The generated `Popover(label, body)` opens a bottom sheet on a phone. Keep its close button
+  reachable without a swipe. A warning that needs attention stays visible in a `Note`.
 
 Let a drag follow the finger. A sheet enters from its own edge. A new selection, a saved change or a progress
 update can give brief feedback in place. Keep the next tap target steady and leave the result visible. Use the

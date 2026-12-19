@@ -112,6 +112,36 @@ For a streamed response, use [ResponseStream](reference.md#a-conversation-with-a
 Wire `onAnswerInquiry`, `onAllowPermission` and `onDenyPermission` for the decisions the app supports.
 Missing handlers disable their controls. A single-choice inquiry keeps only the first valid default.
 
+## Feedback in generated interfaces
+
+Apply the [same eight choices](screen-rules.md#feedback-and-overlays) in a panel and a conversation.
+The model describes the content. The person chooses when to see more. The app owns the action,
+the permissions and the result.
+
+| What changed | Who shows it |
+|---|---|
+| An icon needs a name | The host supplies the accessible name and `Tooltip`. Use visible labels in generated controls. |
+| A reader might want the calculation | Generate `Popover(label, body)`. A press opens plain text beside the button or in a bottom `Sheet` on a phone. It accepts no nested controls, intent or opening flag. |
+| A condition affects the task | Generate an inline `Note` for the reported state. Keep essential consequences visible. The host tracks live problems and removes its banner when the cause clears. |
+| A write finished | The host updates the item after success. Use `Toasts` for a receipt or Undo when useful. Never announce success merely because the stream ended. |
+| A task needs navigation or focused input | Use a permitted intent. The app chooses `Drawer` for navigation, `Sheet` for a short phone task or `Dialog` for focused work. Keep ordinary inputs in the generated `Form`. |
+| The agent lacks an answer or access | The host adds an inline `Inquiry` for the answer or `PermissionRequest` for the requested scope. Keep the decision with the turn. |
+| A person initiates a sensitive or permanent operation | The app sets `actions[intent].confirm` with trusted wording. `GenerativeSurface` opens one `ConfirmDialog` before dispatch. The host still checks permissions. |
+
+For example, the warning and consequence below remain visible even if the person never opens the
+details. The explanation works without `onAction`. The button below the warning requires a handler.
+
+```sigrid-ui
+root = Column([warning, details, retry])
+warning = Note("Upload paused", "The draft is saved on this device only.", tone="warning")
+details = Popover("Upload details", "The connection dropped after 3 of 5 files.")
+retry = Button("Retry upload", "upload.retry")
+```
+
+In the default preset, `Popover` is a text-only binding. It stays closed during streaming. The
+React components `Toasts`, `Drawer`, `Sheet`, `Dialog` and `ConfirmDialog` live outside the model's
+vocabulary. Generate the prompt from the active library to see what the installed version supports.
+
 ## Stream interactive interfaces (`@acaprino/sigrid/generative`)
 
 Choose the output format before sending the system prompt. For a panel on its own, use
@@ -129,8 +159,8 @@ note = TextField("note", "Note", required=true)
 ```
 ````
 
-Pass the same action rules to both renderers. In this example the host owns the confirmation and the
-save operation. The model can ask for `draft.save` and supply the note. It cannot pick the destination.
+Pass the same action rules to both renderers. In this example, assume the app keeps earlier revisions so the person can
+keep writing. The app chooses the destination and can offer Undo after the save succeeds.
 
 ```tsx
 import { Chat, type ChatProps } from '@acaprino/sigrid/assemblies'
@@ -138,7 +168,7 @@ import {
   GenerativeSurface, SIGRID_GENERATIVE, generativePlugin, type GenerativeActionOptions,
 } from '@acaprino/sigrid/generative'
 
-const instructions = 'Use only draft.save with one required text field named note (1–500 characters).'
+const instructions = 'Use only draft.save with one required text field named note (1–500 characters). Saving is reversible. Omit confirm and destructive.'
 export const chatPrompt = SIGRID_GENERATIVE.prompt({ mode: 'fenced', instructions })
 export const panelPrompt = SIGRID_GENERATIVE.prompt({ instructions })
 
@@ -147,12 +177,11 @@ function draftActions(save: (note: string) => Promise<void>): GenerativeActionOp
     actions: {
       'draft.save': {
         validate: ({ note }) => typeof note === 'string' && note.trim().length > 0 && note.length <= 500,
-        confirm: { title: 'Save this draft?', confirmLabel: 'Save draft', destructive: false },
       },
     },
-    onAction: ({ intent, confirmed, values }) => {
+    onAction: ({ intent, values }) => {
       const note = values['note']
-      if (intent !== 'draft.save' || !confirmed || typeof note !== 'string') throw new Error('Invalid draft')
+      if (intent !== 'draft.save' || typeof note !== 'string') throw new Error('Invalid draft')
       return save(note.trim())
     },
   }
@@ -166,6 +195,27 @@ export function DraftChat({ save, ...chat }: DraftHost & ChatProps) {
 
 export function DraftPanel({ save, code, streaming }: DraftHost & { code: string, streaming: boolean }) {
   return <GenerativeSurface code={code} streaming={streaming} {...draftActions(save)} />
+}
+```
+
+For permanent deletion, bind the decision to the exact draft the app is showing. Derive the
+title from trusted data. Recheck the ID and permission in the host when the action runs.
+
+```ts
+import type { GenerativeActions } from '@acaprino/sigrid/generative'
+
+function deleteDraftActions(draft: { id: string, title: string }): GenerativeActions {
+  return {
+    'draft.delete': {
+      validate: values => values['id'] === draft.id,
+      confirm: {
+        title: `Delete “${draft.title}” permanently?`,
+        description: 'This also removes all earlier revisions.',
+        confirmLabel: 'Delete draft',
+        destructive: true,
+      },
+    },
+  }
 }
 ```
 
@@ -191,8 +241,9 @@ program clears old fields and dialogs. Give distinct messages distinct React key
   builders from `@acaprino/sigrid/generative/core`. This entry has no React or DOM dependency.
   Parsing checks syntax. Resolution requires your part library and checks references and props.
 
-Try **Assemblies → GenerativeSurface → Replay stream**. Step through the payout example and inspect
-the simulated event. In the Visual Builder, map each allowed intent to an action. Turn on **Show last
+Try **Assemblies → GenerativeSurface → Replay stream**. Open the revenue explanation and check that
+no intent fired. In Chat, open Worker logs, then cancel the simulated rollback. Only a confirmed rollback
+produces an event. In the Visual Builder, map each allowed intent to an action. Turn on **Show last
 intent and values** only with sample data. The Builder migrates the former shared action to the explicit intents in a valid saved program.
 Bind new intents separately.
 

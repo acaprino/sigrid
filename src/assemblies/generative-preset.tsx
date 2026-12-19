@@ -7,14 +7,17 @@ import {
   type AnyGenerativePart, type GenFieldSchema, type GenerativeLibrary, type GenerativePartSpec,
   type GenerativeRenderHelpers, type GenShape,
 } from '../internal/generative-lang'
+import { usePhone } from '../internal/media'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
 import { Badge, type BadgeTone } from '../primitives/badge'
 import { Button } from '../primitives/button'
 import { Card } from '../primitives/card'
 import { Cluster, Column, Grid, Section, Split, Text, type Space } from '../primitives/layout'
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '../primitives/popover'
 import { Select } from '../primitives/select'
 import { Separator } from '../primitives/separator'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '../primitives/sheet'
 import { Sparkbars, type SparklineTone } from '../primitives/sparkline'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../primitives/table'
 import { BarList, type BarListItem, type BarListSortOrder } from '../components/bar-list'
@@ -164,6 +167,43 @@ function SuggestionSelect({ items, onSelect, animated }: {
       onValueChange={onSelect}
       animated={animated}
     />
+  )
+}
+
+// The program supplies only text. A press opens the explanation even in a read-only panel.
+function GenerativePopover({ label, body, streaming, animated }: {
+  label: string
+  body: string
+  streaming: boolean
+  animated?: boolean | undefined
+}) {
+  const phone = usePhone()
+  if (!label.trim() || !body.trim()) return <Text>{body.trim() || label}</Text>
+  const trigger = (
+    <Button variant="outline" size="sm" className="max-w-full self-start" disabled={streaming} animated={animated}>
+      <Text truncate>{label}</Text>
+    </Button>
+  )
+  return phone ? (
+    <Sheet>
+      <SheetTrigger asChild>{trigger}</SheetTrigger>
+      <SheetContent side="bottom" animated={animated}>
+        <SheetHeader className="wrap-anywhere">
+          <SheetTitle>{label}</SheetTitle>
+          <SheetDescription>{body}</SheetDescription>
+        </SheetHeader>
+      </SheetContent>
+    </Sheet>
+  ) : (
+    <Popover>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      <PopoverContent align="start" animated={animated}>
+        <PopoverHeader className="wrap-anywhere">
+          <PopoverTitle>{label}</PopoverTitle>
+          <PopoverDescription>{body}</PopoverDescription>
+        </PopoverHeader>
+      </PopoverContent>
+    </Popover>
   )
 }
 
@@ -362,8 +402,19 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
     }),
 
     defineReactPart({
+      name: 'Popover',
+      description: 'Optional plain-text explanation opened by the reader. Use a short label. Keep essential facts, warnings and decisions visible inline.',
+      role: 'content',
+      positional: ['label', 'body'],
+      props: { label: g.string(), body: g.string() },
+      render: ({ props, helpers }) => (
+        <GenerativePopover {...props} streaming={helpers.streaming} animated={helpers.animated} />
+      ),
+    }),
+
+    defineReactPart({
       name: 'Note',
-      description: 'Inline status callout banner (info, success, warning, or error) with optional follow-up action.',
+      description: 'Persistent inline banner for a current condition, with an optional follow-up action. Leave transient receipts to the host.',
       role: 'content',
       positional: ['title', 'body'],
       props: {
@@ -1026,7 +1077,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
   ]
 }
 
-/** Built-in library of 26 Sigrid parts. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts. */
+/** Built-in Sigrid parts include Note for persistent conditions and Popover for optional explanations. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts. */
 export const SIGRID_GENERATIVE: GenerativeLibrary<React.ReactNode> = /* @__PURE__ */ createGenerativeLibrary({
   parts: CORE_GENERATIVE_PARTS,
 })

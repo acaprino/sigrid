@@ -38102,7 +38102,7 @@
       "SIGRID_GENERATIVE"
      ],
      "alsoDocs": {
-      "SIGRID_GENERATIVE": "Built-in library of 26 Sigrid parts. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts."
+      "SIGRID_GENERATIVE": "Built-in Sigrid parts include Note for persistent conditions and Popover for optional explanations. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts."
      }
     },
     {

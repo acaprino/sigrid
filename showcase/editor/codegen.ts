@@ -546,7 +546,13 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   \`thoughtSteps\`, \`steer\`, \`onQueue\`, \`onSteer\`, \`inquiries\` and \`permissions\`), \`ChainOfThought\`, \`Inquiry\`,
   \`PermissionRequest\`, \`AgentTrail\` and \`AgentSteering\` (\`composer={false}\` beside \`Chat\`) rather than custom
   accordions or inline form cards (\`docs/ai-documents.md\`).
+- Read “Feedback and overlays” in \`docs/screen-rules.md\`. Start in place. Name icons with \`Tooltip\`,
+  open local options in \`Popover\`, report results through \`Toasts\` and keep problems in \`Note\`.
+  Use \`Drawer\` for navigation, a bottom \`Sheet\` for short phone tasks and \`Dialog\` for focused work.
+  Offer Undo for reversible changes and ask once in \`ConfirmDialog\` before an irreversible one.
 - For model-generated interfaces use \`@acaprino/sigrid/generative\` and \`docs/ai-documents.md\`.
+  Generate \`Note\` for a lasting condition and \`Popover(label, body)\` for optional details. The app owns
+  success messages, Undo, permissions and sensitive confirmations.
   Use \`SIGRID_GENERATIVE.prompt()\` with \`GenerativeSurface\` and \`.prompt({ mode: 'fenced' })\` with
   \`generativePlugin({ actions, onAction })\` in \`Chat\`. Keep standalone actions disabled until streaming ends.
   Define allowed intents, validation and confirmations in \`actions\`. Recheck permissions in the host.

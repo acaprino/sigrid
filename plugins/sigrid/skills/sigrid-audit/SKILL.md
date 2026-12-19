@@ -55,6 +55,9 @@ the fallback when WebGL 2 is unavailable. Follow `docs/motion.md`. Record which 
 manually. A static scan cannot establish contrast throughout a moving background.
 
 On older releases such as v0.0.34, a zero exit status can conceal skipped or empty checks.
+Report “Feedback and overlays” in `docs/screen-rules.md` as a manual interaction check. A clean static
+scan cannot decide whether a task needs a modal. Record whether a passing receipt steals focus, a
+failed action stays visible and a cancelled confirmation sends nothing. Use isolated sample data.
 For generated UI inspect a partial stream, a completed panel and a failed action using test data.
 Check that unrecognized intents are blocked, sensitive confirmation comes from the app and rejected
 actions preserve input. Record untested host permissions separately. Never exercise live side effects.

@@ -93,6 +93,18 @@ For actions, progress and navigation, use the installed `docs/screen-rules.md`. 
 sidebar changes form. Give waiting and partial progress distinct shapes or values. In an editor with
 a custom toolbar, look up `pasteFormat` and `EMAIL_EDITOR_TOOLBAR` in the installed version.
 
+## Choose feedback and overlays
+
+When asked for a popup, identify the trigger, how long the information matters and whether work must
+pause. Apply “Feedback and overlays” in the installed `docs/screen-rules.md`. Start with the change in place.
+Use `Tooltip` for a name, `Popover` for local controls, `Toasts` for a result with Undo when possible,
+and `Note` for a persistent banner. Use `Drawer` for navigation, a bottom `Sheet` for a short phone task,
+`Dialog` for focused work and `ConfirmDialog` once before an irreversible change.
+
+For generated UI check the installed library's `prompt()`. Keep warnings visible in `Note`. When supported,
+`Popover(label, body)` opens optional text on demand. Leave outcomes and Undo to the app. In an agent turn,
+use `Inquiry` for missing input and `PermissionRequest` for access. Keep both in the conversation.
+
 ## Choose a background or a graph
 
 For a decorative network, run `npm exec --no -- sigrid-catalog MaterialSurface GraphCanvas`.

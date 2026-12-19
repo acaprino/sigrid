@@ -40,6 +40,10 @@ of the suite look like the suite is somewhere else, and no law may be used to ta
 - **Keep the surface clear.** Window glass comes from the theme's `material`. `Thumbnail` can blur a preview inside
   its frame. `Button glass` adds contrast over media and falls back to opaque fills under
   `prefers-reduced-transparency` and `forced-colors`. Avoid decorative gradients and neon glows on controls.
+- **Spend attention where a decision is needed.** Try the same file three ways. Move it and keep working
+  with Undo available. Lose the connection and keep the problem beside the file until it clears. Delete
+  it permanently and see its name and the consequence before committing. Use the
+  [feedback and overlay guide](screen-rules.md#feedback-and-overlays) to review the choice.
 - **Show what changed.** Follow the same item from list to detail, the selection to its new place or the digits
   that changed in a figure. Keep the rest of the task still. A brief cue can draw attention to a new result.
   Leave the result visible after the cue ends. Check the same interaction with motion off and with the system's

@@ -282,8 +282,13 @@ export function PhilosophyView({
           </div>
         </SurfaceCard>
       )
-      takeaway = 'Essential choices stay visible; secondary options sit in a closed Advanced fold (R13) and Z undoes the newest action (R12).'
-      footerLink = <See view="adhd-flows" id="adhd-calm-focus">Try Focus shield live</See>
+      takeaway = 'Interrupt only when the task needs a decision. After a move, offer Undo. If the move fails, keep the error beside the file. Before permanent deletion, ask once.'
+      footerLink = (
+        <>
+          <See view="guidelines" id="guidelines-feedback">Choose feedback and overlays</See>
+          <See view="adhd-flows" id="adhd-calm-focus">Try Focus shield live</See>
+        </>
+      )
       break
     case 'philosophy-phone':
       stage = (
@@ -436,7 +441,8 @@ const SCREEN_CHECKS = [
     title: 'Actions and controls',
     items: [
       'Keep one solid primary action on each screen.',
-      'Offer Undo for reversible actions; use opt-in Button morph, hold, disabledReason, SlideToConfirm or SpeedDial when an action needs friction, explanation or quick fan-out.',
+      'Can people keep working? Offer Undo for reversible changes, keep unresolved problems visible and ask before an irreversible action.',
+      'Use opt-in Button morph, hold, disabledReason, SlideToConfirm or SpeedDial when an action needs feedback, explanation or quick choices.',
       'Check that shared controls keep their position and size. Try pressing Next twice without moving the pointer.',
       'Follow one item across a view change. Can you still identify it and see what changed?',
       'Write key hints as plain text unless the theme asks for boxed keys.',
@@ -558,6 +564,17 @@ const CHECKS: readonly (readonly [string, string])[] = [
   ['npm run design:check', 'Check the toolkit sources against the design rules in the Sigrid repository.'],
   ['npm test', 'Run the toolkit’s Vitest regressions and Playwright interactions in the built showcase.'],
 ]
+
+const FEEDBACK_PATTERNS = [
+  ['Tooltip', 'primitives', 'popover', 'Repeat an icon’s name on hover or focus. Keep essential instructions visible on touch.'],
+  ['Popover', 'primitives', 'popover', 'Open a short explanation or local controls beside the button that requested them.'],
+  ['Toasts', 'components', 'toasts', 'Report a completed action without moving focus. Offer Undo for a reversible change.'],
+  ['Note', 'components', 'note', 'Keep a banner beside a problem until it clears. Offer Retry when available.'],
+  ['Drawer', 'layouts', 'drawer', 'Reveal navigation from the side. Use an inspector for work beside a list.'],
+  ['Sheet', 'primitives', 'sheet', 'On a phone, put a short choice in a bottom sheet with a visible close button.'],
+  ['Dialog', 'components', 'overlays', 'Focus on one task in a modal when the rest of the page must wait.'],
+  ['ConfirmDialog', 'components', 'confirm', 'Before a permanent change, name the item and consequence. Make Cancel easy to reach.'],
+] as const
 
 type GuidelinesTab = 'rules' | 'checklist' | 'specs'
 
@@ -729,6 +746,17 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
             In the guided tour, only the lesson scrolls. You can press Next repeatedly without moving the pointer.
           </Rule>
         </Rules>
+      </Section>
+      <Section id="guidelines-feedback" icon="layers" title="Choose feedback and overlays" note="Start with the change in place. If the result is already clear, leave focus where it is.">
+        <dl className="@container max-w-3xl">
+          {FEEDBACK_PATTERNS.map(([part, view, id, use]) => (
+            <div key={part} className="grid items-center gap-1 border-t border-line py-3 first:border-t-0 @xl:grid-cols-[10rem_minmax(0,1fr)] @xl:gap-4">
+              <dt><See view={view} id={id}>{part}</See></dt>
+              <dd className="text-sm text-ink-soft">{use}</dd>
+            </div>
+          ))}
+        </dl>
+        <Cluster><See view="assemblies" id="generative-ui">Try feedback in GenerativeSurface</See></Cluster>
       </Section>
             </>
           ) : null}

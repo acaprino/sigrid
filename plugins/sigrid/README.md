@@ -41,6 +41,9 @@ npm exec --no -- sigrid-catalog --search-icons "scontrino"
 npm exec --no -- sigrid-audit --help
 ```
 
+For “add a popup”, follow “Feedback and overlays” in the installed `docs/screen-rules.md`. Specify what
+should appear, who opens it, how long it matters and whether the person must decide before continuing.
+
 For streaming UI, see `docs/ai-documents.md`. Use `SIGRID_GENERATIVE.prompt()` for standalone panels and
 `.prompt({ mode: 'fenced' })` in Chat. Define allowed intents, validation and confirmations in the app.
 The `/generative/core` entry supports parsing without React.

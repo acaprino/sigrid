@@ -639,6 +639,11 @@ Themes pick `square`, `sharp`, `soft`, `round` or `ThemeDef.radii`; concentric c
 ### Overlay and backdrop
 `overlay-card` (`L3`), `menu` (`L4`), `backdrop` below desktop title bars.
 
+Use the [least interruption the task needs](docs/screen-rules.md#feedback-and-overlays).
+If a change is clear in place, keep focus there. Offer details on request, keep unresolved problems
+visible and pause for a decision only when proceeding depends on it. This is a design judgement
+across themes, reviewed by following the task.
+
 ### Tooltip
 `tooltip` for icon-only names or brief feedback.
 

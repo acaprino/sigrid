@@ -1578,7 +1578,7 @@ export const CATALOG = {
       showEvent: { kind: 'toggle', label: 'Show last intent and values' },
     },
     fresh: {
-      code: 'root = Column([kpis, actions])\nkpis = Grid([m1, m2], columns=2)\nm1 = Metric("Net revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Open invoices", "4", delta="Due Friday", direction="flat")\nactions = Cluster([approve])\napprove = Button("Approve batch", "batch.approve", primary=true)',
+      code: 'root = Column([kpis, actions])\nkpis = Grid([m1, m2], columns=2)\nm1 = Metric("Net revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Open invoices", "4", delta="Due Friday", direction="flat")\nactions = Cluster([basis, approve])\nbasis = Popover("Net revenue", "Paid invoices minus refunds and processing fees.")\napprove = Button("Approve batch", "batch.approve", primary=true)',
       inline: false,
       routes: [{ intent: 'batch.approve', confirm: 'Approve this batch?', action: 'say', said: 'Batch approved' }],
       showEvent: false,

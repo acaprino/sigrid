@@ -85,7 +85,11 @@ measurements after an interaction.
 - In isolation, try Undo and a simulated failed write. A rejection must leave the work recoverable and a failed undo must be retryable.
 - In a Tauri app, verify a single `<TauriNative />` at the root, zero white flash (`ready` / `useWindowReady`), browser-inert fallbacks when opened outside Tauri, and reuse of `@acaprino/sigrid/tauri` (`useNativeMenu`, `popupNativeMenu`, `useTaskbarProgress`, `useAppBadge`, `useSystemAccent`, `createNativeDialogs`, `createNativeShare`, `createNativeClipboard`) over custom IPC wrappers.
 - On AI chat and agent screens, verify `Chat` / `PromptInput` keeps `Stop` anchored in place while `busy` (`onQueue` and `onSteer`, R14), companion `AgentSteering` panels pass `composer={false}` so the screen keeps one composer and one solid action (R3), inline `Inquiry` and `PermissionRequest` cards use `outline`/`ghost` actions (>5 single choices compacting into `Select`) and settle into `bg-paper-2` receipts above resumed prose, and step-by-step traces use `ChainOfThought` or `AgentTrail` instead of custom accordions.
+- Review “Feedback and overlays” in `docs/screen-rules.md`. Flag a modal receipt, a problem lost when a
+  toast expires, a touch instruction hidden in a tooltip or a confirmation before a reversible action.
+  Close the layer and check the opener still has focus. Check that Cancel leaves the work intact.
 - For model-generated UI, check `@acaprino/sigrid/generative`, fenced prompts in `Chat` and inline R3 behavior.
+  A streamed explanation must wait for a press. Opening it should leave permissions and actions untouched.
   Try an incomplete form, an interrupted fence, an unknown intent and a rejected promise. Check that the host
   validates values and requires confirmation for sensitive intents even when the model omits `destructive`.
 

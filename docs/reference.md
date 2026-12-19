@@ -1863,9 +1863,10 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
 
   - `./generative` exports `GenerativeSurface` and `generativePlugin` for `sigrid-ui` fences in `Chat`,
     `MarkdownBlocks` and `MarkdownDocument`. Use `SIGRID_GENERATIVE.prompt()` for a standalone program
-    and `SIGRID_GENERATIVE.prompt({ mode: 'fenced' })` for Markdown. The preset has **22 parts**.
+    and `SIGRID_GENERATIVE.prompt({ mode: 'fenced' })` for Markdown. The preset has **27 parts**.
     - Layout and surfaces include `Column`, `Cluster`, `Split`, `Grid`, `Section`, `Separator` and `Card`.
-    - Content includes `Text`, `Badge`, `Note`, `Metric`, `DescriptionList`, `ItemList`, `Steps` and `Table`.
+    - Content includes `Text`, `Badge`, `Note`, `Popover`, `Metric`, `DescriptionList`, `ItemList`, `Steps`, `Table`,
+      `Sparkbars`, `BarList`, `CategoryBar` and `Tracker`. See [feedback in generated interfaces](ai-documents.md#feedback-in-generated-interfaces).
     - Inputs and actions include `Form`, `TextField`, `ChoiceField`, `SwitchField`, `CheckboxField`,
       `Button` and `Suggestions`.
     - `createGenerativeCharts` accepts `BarChart`, `LineChart`, `PieChart` and `RadialGauge` from `/chart`.
