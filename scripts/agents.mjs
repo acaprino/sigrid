@@ -320,11 +320,12 @@ async function examples() {
     outExtension: { '.js': '.mjs' },
     logLevel: 'silent',
   })
-  const { apps } = await import(`${pathToFileURL(`${out}editor.mjs`).href}?${Date.now()}`)
-  return apps.map((app) => ({
+  const { apps, searchEntries } = await import(`${pathToFileURL(`${out}editor.mjs`).href}?${Date.now()}`)
+  const index = { path: 'agents/discovery.json', text: '[\n' + searchEntries.map(entry => JSON.stringify(entry)).join(',\n') + '\n]\n' }
+  return [index, ...apps.map((app) => ({
     path: `agents/examples/${app.id}.tsx`,
     text: `// ${app.name}: ${app.about}\n// A whole app in the toolkit's frame, written by the app editor of the showcase (scripts/agents.mjs). It is \`src/App.tsx\`\n// of the project the editor exports; where it runs and its window come from \`@acaprino/sigrid/tauri\`.\n${app.source}`,
-  }))
+  }))]
 }
 
 /**

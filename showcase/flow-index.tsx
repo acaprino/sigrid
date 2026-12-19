@@ -7,6 +7,8 @@ import { Page, useShowcaseLinks } from './parts'
 import { THEME_LABELS, type FlowPlatform } from './flow-look'
 import { faces, families, materials, optionsOf, defaultTags } from './stringers'
 import type { FlowStudy, StudyScreen } from './flow-studies'
+import { screenText, studyInfo } from './discovery'
+import { searchMatcher, searchText } from '../bin/discovery.mjs'
 
 const familyByKind: Record<string, string> = {
   collection: 'visual-grid', photo: 'atmosphere-media', cover: 'atmosphere-media', player: 'atmosphere-media',
@@ -63,49 +65,36 @@ export function FlowIndex({ catalog, preview, hidden }: {
   const [face, setFace] = React.useState('all')
   const [material, setMaterial] = React.useState('all')
   const [category, setCategory] = React.useState('')
+  const [flowType, setFlowType] = React.useState('')
   const [page, setPage] = React.useState(0)
   const resultsGrid = React.useRef<HTMLDivElement>(null)
 
   const indexed = React.useMemo(() => {
     const categoryOf = (flow: FlowStudy) => flow.category ?? 'Imported'
     const categories = [...new Set(catalog.map(categoryOf))].sort()
+    const flowTypes = [...new Set(catalog.map(flow => flow.flowType))].sort()
     const totalScreens = catalog.reduce((sum, flow) => sum + flow.screens.length, 0)
     const mobileFlows = catalog.filter(flow => flow.platform === 'mobile').length
     const desktopFlows = catalog.filter(flow => flow.platform === 'desktop').length
     const entries = catalog.map((flow, order) => {
       const cat = categoryOf(flow)
-      const base = [
-        flow.title,
-        flow.reference,
-        cat,
-        flow.platform,
-        flow.flowType,
-        flow.look.theme,
-        THEME_LABELS[flow.look.theme],
-        flow.look.scheme,
-        flow.origin,
-        flow.look.design?.name,
-      ].join(' ').toLowerCase()
+      const base = searchText([flow.title, flow.reference, cat, THEME_LABELS[flow.look.theme], studyInfo(flow).keywords].join(' '))
       const tags = flow.screens.map(s => tagsFor(flow, s))
-      const screenKeywords = flow.screens.map(s =>
-        [s.title, s.detail, s.specimen?.kind, s.specimen?.subtitle, ...(s.specimen?.rows.flat() ?? s.items ?? [])]
-          .join(' ')
-          .toLowerCase(),
-      )
+      const screenKeywords = flow.screens.map(screenText)
       return { flow, order, category: cat, base, tags, screenKeywords, allText: `${base} ${screenKeywords.join(' ')}` }
     })
-    return { categories, totalScreens, mobileFlows, desktopFlows, entries }
+    return { categories, flowTypes, totalScreens, mobileFlows, desktopFlows, entries }
   }, [catalog])
 
   const results = React.useMemo(() => {
-    const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
-    const matches = (value: string) => terms.every(term => value.includes(term))
+    const matches = searchMatcher(query)
     const list: { flow: FlowStudy; index: number; round: number }[] = []
     for (const entry of indexed.entries) {
       const { flow, order, category: cat, base, screenKeywords, allText } = entry
       if (platform !== 'all' && flow.platform !== platform) continue
       if (themeFilter && flow.look.theme !== themeFilter) continue
       if (category && category !== cat) continue
+      if (flowType && flowType !== flow.flowType) continue
       const visual = (i: number) => {
         const tag = entry.tags[i]!
         return (family === 'all' || tag.families.includes(family)) && (material === 'all' || material === tag.material) && (face === 'all' || face === tag.face)
@@ -126,7 +115,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
     // Spread opening passes across studies so the gallery showcases varied themes, platforms, and screen archetypes.
     list.sort((a, b) => a.round - b.round)
     return list
-  }, [indexed, platform, themeFilter, category, mode, query, family, material, face])
+  }, [indexed, platform, themeFilter, category, flowType, mode, query, family, material, face])
 
   if (hidden) return null
 
@@ -143,6 +132,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
     setPlatform('all')
     setThemeFilter('')
     setCategory('')
+    setFlowType('')
     setPage(0)
   }
 
@@ -225,7 +215,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
             <Input
               type="search"
               aria-label="Search gallery"
-              placeholder="Search app, screen, theme or task…"
+              placeholder="App, pattern, UX flow, screen or theme…"
               value={query}
               onChange={event => {
                 setQuery(event.target.value)
@@ -233,6 +223,18 @@ export function FlowIndex({ catalog, preview, hidden }: {
               }}
             />
           </div>
+          <Select
+            aria-label="Filter by UX flow"
+            value={flowType || 'all'}
+            onValueChange={value => {
+              setFlowType(value === 'all' ? '' : value)
+              setPage(0)
+            }}
+            options={[
+              { value: 'all', label: 'All UX flows' },
+              ...indexed.flowTypes.map(name => ({ value: name, label: name })),
+            ]}
+          />
           <Select
             aria-label="Filter by theme"
             value={themeFilter || 'all'}
@@ -285,7 +287,8 @@ export function FlowIndex({ catalog, preview, hidden }: {
                   flow.origin === 'Imported sequence' ? undefined : flow.reference,
                   deviceLabel,
                   flow.origin,
-        flow.look.design?.name,
+                  flow.flowType,
+                  flow.look.design?.name,
                   caption,
                 ]
                   .filter(Boolean)

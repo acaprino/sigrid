@@ -33,6 +33,15 @@ The system font stack in [`@doist/reactist` 37.4.0](https://cdn.jsdelivr.net/npm
 
 The showcase cites the [Stringers repository](https://github.com/komako-workshop/stringers/tree/c43a644a4865fd52ee4da3d54de94d18b4e6ad80) and links to the original studies. Its repository code is MIT. Stringers retains its hosted teardowns and datasets. The reconstructions use original Sigrid code and sample content.
 
+## ScreensDesign research
+
+The [ScreensDesign library](https://screensdesign.com/library) is a [design reference](docs/component-provenance.md#screensdesign-research).
+Sigrid ships no ScreensDesign recordings, screenshots or datasets. Under the
+[terms effective 12 August 2026](https://screensdesign.com/terms/) (§§6–7), automated access requires
+prior written consent except through the official API or [MCP](https://screensdesign.com/mcp/) within
+their limits for interactive research and internal analysis. Using agent access or its results to populate
+a public catalogue requires a separate written licence.
+
 ## Kokonut UI design reference
 
 The [Kokonut UI repository at c167324](https://github.com/kokonut-labs/kokonutui/tree/c167324402ed74ef644d2bd66530a9c38ea744e6/components/kokonutui)

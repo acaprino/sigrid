@@ -10,6 +10,20 @@ The app editor of the showcase (`/builder.html`) is these patterns as a tool: an
 regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
 source.
 
+## Finding a pattern
+
+Open **Search** in the showcase with Ctrl+K, Cmd+K or `/`. Try a pattern (`bottom sheet`),
+a task (`riproduzione audio`) or a product (`Spotify`). Combine terms such as `Airbnb prenotazione`.
+Open a study to see the sequence and its source. **Related Sigrid patterns** links to demos you
+can build with. Follow **Related UX flows** on a demo to explore those studies in reverse.
+Product names identify the [design references](component-provenance.md#showcase-flow-studies).
+The links suggest Sigrid building blocks for similar tasks. They make no claim about the software used by those products.
+
+In **UX flow gallery**, combine the search with the UX flow type, platform, category and visual filters.
+**Screens** matches a particular step within a study. **Flows** searches the whole sequence.
+The app editor's component search narrows the results to parts it can insert.
+For terminal and agent use, see [search the showcase](checks.md#search-the-showcase).
+
 ## Browsing media
 
 Use `Grid min="xs" maxColumns={3}` for 8rem tracks and up to three columns. Use `Picture fit="contain"`
@@ -22,7 +36,10 @@ The app supplies any map, camera feed and permission handling. Use `Button glass
 
 ## Importing studies
 
-In the showcase, open **UX flow gallery → Import a flow**. Paste a screen table from FLOW.md or one
+In the showcase, open **UX flow gallery → Import a flow**. Use a source URL from `stringers.io` or
+the [Stringers repository](https://github.com/komako-workshop/stringers).
+[ScreensDesign](component-provenance.md#screensdesign-research) is a reference for research only.
+Paste a screen table from FLOW.md or one
 `Title | Detail` per line. Select the table, review each model and leave unknown screens as notes.
 Each option uses its own line. A plan uses `Name | Terms | Action`. Append milestones such as
 `| Today · free | Day 7 · first charge` to show a timeline for just that plan. Write `{{1}}` in a later model's

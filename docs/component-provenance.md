@@ -26,6 +26,15 @@ informed the distinction between an app's task, layout and theme. The following 
 | [Motion index](https://stringers.io/motion/index.tsv) | Interaction ideas for rating, radial actions, text changes, card turns, particles, level and dot displays. The WebGL silk, static textures and movement code in `src/components` are original. |
 | [Flow index](https://stringers.io/flows/index.tsv) and [PDF Expert](https://stringers.io/flows/pdfexpert/) | The study sequence and conditional offer in `showcase/flow-studies.ts` and the input format in `showcase/flow-intake.tsx`. Simulated decisions only. |
 
+## ScreensDesign research
+
+The [ScreensDesign library](https://screensdesign.com/library) and its [flow index](https://screensdesign.com/explore/flows/)
+help identify mobile tasks to compare with the [UX flow gallery](../showcase/flow-studies.ts).
+For example, [document scanning](https://screensdesign.com/explore/flows/scanning-documents/) covers
+capture and correction before the PDF review illustrated by the PDF Expert study. The public index has
+no version identifier. Sigrid uses it for research only. The [study importer](../showcase/flow-intake.tsx)
+accepts Stringers sources. See the [terms for research use](../THIRD_PARTY.md#screensdesign-research).
+
 ## Shader gallery
 
 The [Sigrid shaders entry](../src/shaders.ts) and [showcase gallery](../showcase/shaders/index.tsx)

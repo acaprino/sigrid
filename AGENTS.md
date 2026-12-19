@@ -41,11 +41,14 @@ and public API. A sample or an older review cannot introduce a new design rule.
 
 ```bash
 npm exec --no -- sigrid-catalog Button useCommand ToastItem
+npm exec --no -- sigrid-catalog --search "Airbnb prenotazione" --json
 npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker
 npm exec --no -- sigrid-catalog --search-icons "scontrino" --category finance
 npm exec --no -- sigrid-catalog --packs
 ```
 
+Use [`--search`](docs/checks.md#search-the-showcase) for patterns, UX flows and app references in English or Italian.
+Use a related demo to find candidate controls, then check exact names and props.
 `--json` returns structured results. For a partial name, inspect `found: false` and `near` before choosing
 an exact export. Use `import type` for results with `kind: "type"`. When reading the JSON catalogue
 directly, `typeOnly` identifies the types among `also` and `fromLibraries` in each entry.
@@ -368,6 +371,8 @@ Sigrid copied, adapted, integrated or drew inspiration from it. Keep licences an
 
 Keep task routing here, detailed screen guidance in `docs/screen-rules.md` and the CLI contract in
 `docs/checks.md`. Link those guides from `llms.txt`, the six plugin skills and the app instructions.
+Keep pattern aliases and study-to-demo links in `showcase/search-terms.ts` alongside changes to demos
+and studies. Run `npm run agents` to refresh the packaged search index. App names and sources come from the studies.
 Keep the showcase's copyable commands compatible with the release they install. The starter and editor export have
 different file layouts. Maintain their instructions in `agents/starter/AGENTS.md` and `showcase/editor/codegen.ts`
 respectively. The example sources live in `showcase/editor/` and `showcase/written/`. Regenerate the catalogue

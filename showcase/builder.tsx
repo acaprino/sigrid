@@ -659,7 +659,7 @@ function Editor() {
                 </div>
                 {/* Both stay mounted: the list of components is what a drag starts from, whatever is in sight. */}
                 <div className={cn('editor-palette min-h-0 flex-1 overflow-y-auto px-2 pt-1 pb-4', side !== 'add' && 'hidden')}>
-                  <SearchField aria-label="Find a component" placeholder="Find a component" value={find} onValueChange={setFind} />
+                  <SearchField aria-label="Find a component" placeholder="Component, pattern, flow or app" value={find} onValueChange={setFind} />
                   <p className="px-2 pt-2 pb-1 text-xs text-sidebar-mute">Drag a component into a region of the frame. A region takes only what belongs there.</p>
                   <Puck.Components />
                 </div>

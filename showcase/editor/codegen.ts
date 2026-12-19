@@ -572,7 +572,8 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   \`useNativeMenu\`, \`popupNativeMenu\`, \`useTaskbarProgress\`, \`useAppBadge\`, \`useSystemAccent\`,
   \`createNativeDialogs\`, \`createNativeShare\`, \`createNativeClipboard\`, \`SIGRID_PLUGIN\` and
   \`TAURI_PERMISSIONS\` in \`sigrid-catalog\`. Write no CSS for the native feel: the parts answer the host themselves.
-- Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
+- Find patterns, UX flows and example apps with \`npm exec --no -- sigrid-catalog --search "Spotify coda"\`.
+  Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
   Follow “Choose a part by its job” in the installed \`AGENTS.md\` and \`docs/screen-rules.md\`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
   Use the catalogue's import for each name, including dedicated entries such as \`/chart\`.

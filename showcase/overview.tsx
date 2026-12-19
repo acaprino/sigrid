@@ -18,6 +18,8 @@ import {
   type IconName,
 } from '../src/primitives'
 import { Empty, PreviewCard, SearchField } from '../src/components'
+import { searchMatcher } from '../bin/discovery.mjs'
+import { discovery } from './discovery'
 import {
   ADHD_FLOWS,
   DEMO_GROUPS,
@@ -219,7 +221,8 @@ export function CatalogGroups({
   onClear?: () => void
 }) {
   const link = useShowcaseLinks()
-  const needle = query.trim().toLowerCase()
+  const needle = query.trim()
+  const matches = searchMatcher(needle)
   const allGroups = DEMO_GROUPS[view] ?? []
   const scopedGroups = !needle && groupFilter !== 'all'
     ? allGroups.filter((group) => group.label === groupFilter)
@@ -229,9 +232,7 @@ export function CatalogGroups({
     .map((group) => ({
       ...group,
       items: needle
-        ? group.items.filter((item) =>
-            `${item.title} ${item.description} ${item.id} ${item.keywords ?? ''}`.toLowerCase().includes(needle),
-          )
+        ? group.items.filter(item => matches(discovery().byId.get(item.id)!.text))
         : group.items,
     }))
     .filter((group) => group.items.length > 0)
@@ -306,7 +307,7 @@ export function ChapterIndex({ view, animated = false }: { view: ViewId; animate
             value={query}
             onValueChange={setQuery}
             aria-label={`Filter ${chapter.label}`}
-            placeholder={`Filter ${chapter.label.toLowerCase()}…`}
+            placeholder="Name, pattern, flow or app…"
             className="w-full sm:w-64"
           />
         ) : undefined

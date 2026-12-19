@@ -46,6 +46,7 @@ import {
 import { Disclosure, Note } from '../src/components'
 import { Go, Page, See, useShowcaseLinks } from './parts'
 import { FlowIndex, screenAddress } from './flow-index'
+import { studyInfo } from './discovery'
 import { FlowIntake, readImports, type StudyStorage } from './flow-intake'
 import {
   MOTION_PRESET_LABELS,
@@ -272,6 +273,7 @@ function Walkthrough({
     </Column>
   )
 
+  const { related } = studyInfo(flow)
   const insightsSection = (
     <Column gap="sm">
       <Cluster gap="xs" align="center" wrap>
@@ -280,6 +282,14 @@ function Walkthrough({
       </Cluster>
       <Text as="p" variant="soft">{law.detail}</Text>
       <Text as="p" variant="note">{flow.note}</Text>
+      {related.length > 0 && (
+        <Cluster gap="sm" wrap>
+          <Text variant="note">Related Sigrid patterns</Text>
+          {related.map(demo => (
+            <See key={demo.id} view={demo.view} id={demo.id}>{demo.title}</See>
+          ))}
+        </Cluster>
+      )}
 
       {flow.benchmark ? (
         <Note

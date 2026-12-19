@@ -6,7 +6,8 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 
 ## Before editing
 
-- Look up imports and props with `npm exec --no -- sigrid-catalog Button useCommand ToastItem`.
+- Find patterns, UX flows and example apps with `npm exec --no -- sigrid-catalog --search "Spotify coda"`.
+  Look up imports and props with `npm exec --no -- sigrid-catalog Button useCommand ToastItem`.
   Find an icon by meaning with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`.
 - Follow “Choose a part by its job” in the installed `AGENTS.md` and `docs/screen-rules.md`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
