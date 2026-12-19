@@ -268,24 +268,33 @@ export const copperTrails: ShaderPreset = {
 }
 
 export const frostedFigure: ShaderPreset = {
-  name: 'Frosted figure', grain: 0.11,
+  name: 'Frosted figure', grain: 0.008,
   controls: { fxFrost: 'Frost', fxBlurRadius: 'Blur radius', fxSheen: 'Sheen', fxCrystals: 'Crystals' },
   motion: { moveFocusPulse: 'Focus pulse', moveLightSweep: 'Light sweep' },
   filter: `
-      let grains = vec2f(noise(pixel), noise(pixel + 21.0));
-      let baseUV = sourceUV + 0.022 * fxFrost * grains / zoom;
-      let angle = grains.x * 6.283;
-      let softness = 0.032 + 0.046 * smoothstep(-0.15, 0.28, p.y) + 0.009 * moveFocusPulse * sin(t);
+      // The pane has the same finish everywhere. Its microscopic relief stays fixed to the glass.
+      let relief = vec2f(noise(pixel + 11.0), noise(pixel + 53.0)) + vec2f(noise(pixel + 107.0), noise(pixel + 221.0));
+      let uvScale = min(1.0, aspect) / (frame * zoom);
+      let offset = fxCrystals * relief * min(1.65 * px, 0.0035);
+      let centre = sourceUV + offset * uvScale;
+      let spread = 0.0145 * fxBlurRadius * (1.0 + 0.09 * moveFocusPulse * sin(t));
+      let radius = spread * uvScale;
+      // Opposite pairs keep the blur centred and cancel residual shifts on smooth gradients.
+      let angle = 3.14159 * fract(52.982 * fract(dot(pixel, vec2f(0.06711056, 0.00583715))));
+      var ray = vec2f(cos(angle), sin(angle));
       var haze = vec3f(0.0);
-      for (var i = 0; i < 21; i++) {
-        let a = 2.39996 * f32(i) + angle;
-        let r = sqrt((f32(i) + 0.5) / 21.0);
-        let sampleUV = baseUV + r * vec2f(cos(a), sin(a) * aspect) * softness * fxBlurRadius / zoom;
-        haze += textureSampleLevel(childTexture, childSampler, sampleUV, 0.0).rgb;
+      for (var i = 0; i < 8; i++) {
+        let r = (f32(i) + 0.5) / 8.0;
+        let delta = ray * radius * (1.22 - 0.22 * r) * r;
+        haze += textureSampleLevel(childTexture, childSampler, centre + delta, 0.0).rgb;
+        haze += textureSampleLevel(childTexture, childSampler, centre - delta, 0.0).rgb;
+        ray = mat2x2f(0.36237, 0.93203, -0.93203, 0.36237) * ray;
       }
-      let glass = pow(haze / 21.0, vec3f(1.0 / 2.2));
-      let sheen = 0.088 * fxSheen * glow(p - vec2f(0.16 * moveLightSweep * sin(t), -0.215), vec2f(0.3, 0.5));
-      let processed = glass * vec3f(0.87, 0.92, 0.975) + vec3f(sheen + 0.035) - 0.19 * fxCrystals * pow(abs(grains.y * 2.0), 41.0 / fxCrystals);
+      let glass = pow(haze / 16.0, vec3f(1.0 / 2.2));
+      let light = dot(glass, vec3f(0.2126, 0.7152, 0.0722));
+      let glint = dot(relief, rotate(vec2f(0.8, -0.6), moveLightSweep * sin(t)));
+      let satin = mix(glass, vec3f(0.78, 0.85, 0.89), 0.095 * fxFrost);
+      let processed = satin + fxSheen * (0.085 * light * (1.0 - glass) + 0.015 * fxCrystals * glint);
     `,
 }
 

@@ -10,7 +10,10 @@ const formats = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 export function stillPhoto(name: string, values: Record<string, number>): { blur?: number; overlay?: string } {
   switch (name) {
     case 'Frosted figure':
-      return { blur: 8 * (values.fxBlurRadius ?? 1) }
+      return {
+        blur: 3 * (values.fxBlurRadius ?? 1),
+        overlay: `rgb(199 217 227 / ${0.095 * (values.fxFrost ?? 1)})`,
+      }
     case 'Red grasp':
       return { overlay: 'repeating-linear-gradient(90deg, #ed10205c 0, transparent 6%), radial-gradient(#ff142b88, transparent 65%)' }
     case 'Aftertouch':

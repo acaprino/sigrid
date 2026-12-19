@@ -142,12 +142,14 @@ function Preview({ panel, preset, photo, tuning, paused, active, onReady, onUnav
         >
           <img alt="" draggable={false} fetchPriority="high" src={photo.url ?? preset.poster}
             style={still ? {
-              filter: still.blur ? `blur(${still.blur * strength}px)` : undefined,
               transform: `scale(${zoom})`, transformOrigin: `${panX * 100}% ${panY * 100}%`,
             } : { objectPosition: photo.url ? undefined : preset.preset.posterPosition }}
             className={photo.url ? 'block max-h-[100cqh] max-w-full' : 'absolute inset-0 size-full object-cover'} />
           {still?.overlay && <span aria-hidden="true" className="pointer-events-none absolute inset-0"
-            style={{ background: still.overlay, opacity: strength }} />}
+            style={{
+              background: still.overlay, opacity: strength,
+              backdropFilter: still.blur ? `blur(${still.blur}px)` : undefined,
+            }} />}
           {active && (
             <div className="pointer-events-none absolute inset-0">
               <ShaderArtwork
