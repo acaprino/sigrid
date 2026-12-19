@@ -46,6 +46,10 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   Use “How to apply the rules” in the installed `DESIGN.md`. The app owns the frame.
   Follow `sigrid-theme` for the icon pack and type scale. Choose heading size by role and
   level by outline. Keep one page heading, at most one solid primary per region and none in menus.
+  Follow “Reading and copying text” in the installed `docs/reference.md`. Use natural case,
+  `Text numeric` for amounts and `Text mono` for identifiers. Keep essential values visible.
+  Test a long translation and filename in a narrow pane at 200% text. Check copying and
+  access to the full value without hover.
 - Replace the sample steps in `src/App.tsx`. Keep the providers, palette, Undo and saved preferences.
   Follow `sigrid` to choose a primitive for one control, a component for a local need or an assembly
   for a whole task. Keep the starter layout unless the task needs a different frame. For example, run

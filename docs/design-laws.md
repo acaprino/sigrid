@@ -131,7 +131,8 @@ corrections by itself, so an app writes nothing for them and none is undone by h
   stroke and owns corrections to the drawing. See [Iconography](../DESIGN.md#iconography).
 - **A title's lines.** Base titles use tighter lines as they grow (18px on 24, 20px on 24, 24px on 28). The theme’s [type scale](reference.md#typographic-roles-and-type-scales) sets the actual rhythm. A title’s weight
   carries it, and a title of two lines set as loose as the body reads as two titles. A title of several lines is
-  balanced, so no word is left alone on the last one.
+  balanced. From the third line, [the reading rules](reference.md#reading-and-copying-text) give
+  wrapped titles more space. Check that long identifiers fit and shortened names remain available without hover.
 - **Groups.** The room before a group is clearly more than the room inside it (the theme’s `--sidebar-gap` between groups,
   2px between rows inside a `SidebarGroup`), so a group is told by its space before its label is read.
 - **One edge for headings and rows (0px, never the hover box).** A group title or section heading shares the exact

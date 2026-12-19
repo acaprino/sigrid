@@ -10,6 +10,7 @@
 /** The rules of the audit, in the order they are reported, and what each one asks. */
 export const RULES = {
   'type-size': 'Text uses the base R7 scale (12, 13, 14, 16, 18, 20, 24px) or the active theme’s typeScale (R7)',
+  'type-leading': 'A heading wrapping onto three or more lines has line height of at least 1.4 (R7)',
   'type-weight': 'Text uses 400, 500 or 600, or 700 and 800 where the active theme or role declares them (R7)',
   spacing: 'Padding and gaps are steps of the space scale (2, 4, 8, 12, 16, 24, 32, 48, 64px) or, for padding, the density of a control (R7)',
   radius: "A corner is one of the theme's radii, concentric to one, or round (R7)",
@@ -39,7 +40,7 @@ export const RULES = {
  */
 export function auditPage(options) {
   const { rules = {}, ignore = [], touch = false } = options ?? {}
-  const ALL = ['type-size', 'type-weight', 'spacing', 'radius', 'inline-style', 'contrast', 'clipped-text', 'target-size', 'overlap', 'overflow', 'clipped-content', 'one-primary', 'surface-order', 'group-align', 'reduced-motion']
+  const ALL = ['type-size', 'type-leading', 'type-weight', 'spacing', 'radius', 'inline-style', 'contrast', 'clipped-text', 'target-size', 'overlap', 'overflow', 'clipped-content', 'one-primary', 'surface-order', 'group-align', 'reduced-motion']
   const on = (rule) => rules[rule] !== 'off'
   const findings = []
   const seen = new Set()
@@ -118,6 +119,7 @@ export function auditPage(options) {
   //                          contrast to measure
   const OWN_PARTS = {
     'article-title': { sizes: [30, 40] },
+    'display-sample': { sizes: [40] },
     // The display heading has two fluid sizes. Measure both at this viewport, including browser zoom.
     'display-heading': {
       sizes: [32, 36, 40, unit(lengthOf('font-size', 'clamp(2.25rem, 6vw, 3.5rem)')), unit(lengthOf('font-size', 'clamp(2.5rem, 8vw, 5rem)'))],
@@ -457,6 +459,28 @@ export function auditPage(options) {
     const box = el.getBoundingClientRect()
     const said = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim() !== '')
 
+    // Count distinct lines of ink, not inline fragments (bidi, <em>, icons) or the
+    // height of a padded container. Only inspect headings whose leading is tight.
+    if (on('type-leading') && el.matches('h1,h2,h3,h4,h5,h6,[role="heading"]') && !clamp(style) && !ellipsis(style)) {
+      const line = parseFloat(style.lineHeight)
+      const size = parseFloat(style.fontSize)
+      if (line > 0 && line + 0.02 < 1.4 * size && el.clientHeight > 2.5 * line) {
+        const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        const rows = []
+        const step = line * (box.height / el.offsetHeight || 1)
+        for (let word = words.nextNode(); word && rows.length < 3; word = words.nextNode()) {
+          if (!word.textContent.trim()) continue
+          lines.selectNodeContents(word)
+          for (const rect of lines.getClientRects()) {
+            const middle = rect.top + rect.height / 2
+            if (rect.width && rect.height && rows.every(y => Math.abs(middle - y) > step * 0.6)) rows.push(middle)
+            if (rows.length >= 3) break
+          }
+        }
+        if (rows.length >= 3) report('type-leading', el, String(round(line / size)), 'A heading spans at least three lines. Use Heading with room to wrap and at least 1.4 line height.')
+      }
+    }
+
     if (said) {
       const scaleSteps = TYPE_SCALE_STEPS[typeScaleOf(el)]
       const size = unit(parseFloat(style.fontSize))
@@ -518,7 +542,7 @@ export function auditPage(options) {
           textCut.add(el)
           const { w, h } = sizeOf(worst.holder)
           report('clipped-text', el, `${Math.round(text.right - text.left)}×${Math.round(text.bottom - text.top)}px of text in ${Math.round(w)}×${Math.round(h)}px`, worst.hides
-            ? 'Text cut by a box that hides what overflows it: let it wrap where its part has the room, or end it with an ellipsis (`Text truncate`) so the cut is seen.'
+            ? 'Text cut by a box that hides what overflows it: let it wrap where its part has the room, or use `Text truncate` and verify the full value on touch and keyboard.'
             : 'A label larger than its control, drawn over its edges: give the control the room its label needs (a wider place, a shorter label), and leave its height to the toolkit.')
         }
       }

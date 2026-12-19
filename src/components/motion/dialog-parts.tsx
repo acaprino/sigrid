@@ -3,6 +3,7 @@
 import { createContext, useContext, type ReactNode, type RefObject } from 'react'
 import type { Transition, Variants } from 'motion/react'
 import { Icon } from '../../icons'
+import { watchHeading } from '../../internal/typography'
 import { FOCUS_RING } from '../../lib/focus'
 import { cn } from '../../lib/utils'
 
@@ -48,7 +49,7 @@ export function MotionDialogHeader({ children, className }: { children: ReactNod
 export function MotionDialogTitle({ children, className }: { children: ReactNode; className?: string | undefined }) {
   const { ids } = useMotionDialogCtx()
   return (
-    <h2 id={ids.title} className={cn('type-card text-ink', className)}>
+    <h2 ref={watchHeading} id={ids.title} className={cn('type-card text-ink', className)}>
       {children}
     </h2>
   )

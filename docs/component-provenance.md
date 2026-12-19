@@ -14,6 +14,14 @@ Sigrid's own navigation controls, dialog and `screen-expand` movement in `src/la
 The [Motion Primitives Morphing Dialog](https://github.com/ibelick/motion-primitives/blob/120f64f6ca60348e251f929e9c81f11ccbe45eda/components/core/morphing-dialog.tsx)
 informed the transition from a trigger to a surface. No new code or assets were imported from these sources.
 
+## Typography
+
+The [Better Typography skill](https://github.com/frankie323/Skills/blob/main/skills/better-typography/SKILL.md)
+(Git blob `e7c3f213d84640f29c5247a7fc51b0cc332b59e8`) informed the review of visual rank, multiline
+leading, long words, truncation and selection. Sigrid implements these behaviours in
+`src/internal/typography.ts`, `src/styles/theme/{typography,base,surfaces}.css`, `Heading` and `Text`.
+The `type-leading` audit is in `bin/page-audit.mjs`. The implementation is original.
+
 ## Adaptive sidebar
 
 The [Morph UI sidebar reel](https://www.instagram.com/reel/Dg5JrGth3UF/) inspired the grouping of places,

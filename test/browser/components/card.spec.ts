@@ -310,7 +310,7 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
 
     await expect(startValues.nth(0)).not.toHaveAttribute('class', /text-end/)
     await expect(startValues.nth(0)).not.toHaveAttribute('data-selectable', /.*/)
-    await expect(startValues.nth(0)).toHaveCSS('user-select', 'none')
+    await expect(startValues.nth(0)).toHaveCSS('user-select', 'text')
 
     await expect(startValues.nth(1)).toHaveAttribute('data-selectable', '')
     await expect(startValues.nth(1)).toHaveCSS('user-select', 'text')

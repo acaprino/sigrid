@@ -10,6 +10,7 @@
 // field; a failure the server reports (`error`) is a note above the fields. While the app works (`busy`) the button
 // waits in its place. The form knows no server: it gives the app what was written and the app answers.
 import * as React from 'react'
+import { watchHeading } from '../internal/typography'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
 import { isEmailAddress } from '../internal/email'
@@ -128,7 +129,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       <div data-slot="auth-form" data-mode={mode} role="status" className={cn('flex w-full max-w-sm min-w-0 flex-col gap-4', className)}>
         <div className="flex flex-col gap-1">
           {/* The link was sent: the end of the path, its one moment (`peak`), only when it arrives after the form. */}
-          <Title data-peak={sentTo !== first.sentTo ? '' : undefined} className="self-start type-heading text-ink">{words.sentTitle}</Title>
+          <Title ref={watchHeading} data-peak={sentTo !== first.sentTo ? '' : undefined} className="self-start type-heading text-ink">{words.sentTitle}</Title>
           <p className="text-sm text-ink-soft wrap-anywhere">{words.sentText(sentTo)}</p>
         </div>
         {onModeChange ? (
@@ -154,7 +155,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       }}
     >
       <div className="flex flex-col gap-1">
-        <Title id={`${id}-title`} className="type-heading text-ink">
+        <Title ref={watchHeading} id={`${id}-title`} className="type-heading text-ink">
           {heading}
         </Title>
         {description ? <p className="text-sm text-ink-mute">{description}</p> : null}

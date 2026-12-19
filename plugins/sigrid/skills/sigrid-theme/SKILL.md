@@ -39,8 +39,11 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    and bundled faces. See “How to apply the rules” in `DESIGN.md` and “Typographic roles and type
    scales” in `docs/reference.md`. Keep the roles for body, headings, numeric values and code separate.
    Base sizes and weights are defaults. Preserve the active scale, heading levels and numeric alignment
-   when changing faces. Check long labels, enlarged text and touch. Preserve `fonts.css` and `theme.css`
-   when compiling Tailwind.
+   when changing faces. Follow “Reading and copying text” in `docs/reference.md`.
+   Check that page, section, card and small titles descend visually, including on the expressive
+   scale. Verify actual font loading, weights and italics. Compare equal-length amounts with
+   different digits. Test a three-line heading at 200% and fields with a coarse pointer.
+   Preserve `fonts.css` and `theme.css` when compiling Tailwind.
 4. Apply the same options through `applyKeptScheme` before paint and `useSchemeCommands` inside
    `CommandsProvider`. Let the palette select Light, Dark or System. A theme carries no frame: `ThemeShell`
    takes the app's own `frame`, and changing the theme never changes the structure.

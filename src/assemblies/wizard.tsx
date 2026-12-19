@@ -9,6 +9,8 @@
 // When the step changes, its title takes the focus. With motion on, the step enters from its side of the path
 // and the body eases to its new height. When the host bounds the wizard, the body scrolls above fixed actions.
 import * as React from 'react'
+import { useMergedRef } from '../lib/refs'
+import { watchHeading } from '../internal/typography'
 import { cn } from '../lib/utils'
 import { FOCUS_TARGET } from '../internal/focus-target'
 import { moveMs, onMotionChange, useMotionState } from '../internal/motion'
@@ -66,6 +68,7 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
   const stepId = step?.id
   const last = at === steps.length - 1
   const title = React.useRef<HTMLHeadingElement>(null)
+  const headingRef = useMergedRef<HTMLHeadingElement>(title, watchHeading)
   const viewport = React.useRef<HTMLDivElement>(null)
   const frame = React.useRef<HTMLDivElement>(null)
   const body = React.useRef<HTMLDivElement>(null)
@@ -144,7 +147,7 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
               <div key={step.id} data-slot="wizard-body" data-reveal={from ? 'page' : undefined} data-from={from} className="flex min-w-0 flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   {/* The section title takes the focus when the step changes. */}
-                  <h2 ref={title} tabIndex={-1} data-slot="wizard-title" className={cn("min-w-0 type-heading text-ink", FOCUS_TARGET)}>
+                  <h2 ref={headingRef} tabIndex={-1} data-slot="wizard-title" className={cn("min-w-0 type-heading text-ink", FOCUS_TARGET)}>
                     {step.title ?? step.label}
                   </h2>
                   {step.description ? <p className="text-sm text-ink-mute">{step.description}</p> : null}

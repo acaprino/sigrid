@@ -19,6 +19,7 @@ import { usePortalContainer } from "../internal/portal-container"
 import { useMotionAllowed } from "../internal/motion"
 import { useContainerExpand } from "../internal/container-expand"
 import { useMergedRef } from "../lib/refs"
+import { watchHeading } from "../internal/typography"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 
 type FocusConfig = {
@@ -437,11 +438,13 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function DialogTitle({
+  ref,
   className,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
+      ref={useMergedRef<HTMLHeadingElement>(ref, watchHeading)}
       data-slot="dialog-title"
       className={cn("type-headline", FOCUS_TARGET, className)}
       {...props}

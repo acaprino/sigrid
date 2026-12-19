@@ -28,6 +28,7 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
 
     await setStageWidth(page, 220)
     const inlineText = stage.getByTestId('size-inline').locator('[data-slot="text"]')
+    await expect(inlineText).not.toHaveAttribute('tabindex', '0')
     const inlineOverflow = await inlineText.evaluate((el) => el.scrollWidth > el.clientWidth)
     expect(inlineOverflow).toBe(true)
     await expectNoHorizontalOverflow(stage)

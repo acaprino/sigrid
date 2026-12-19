@@ -9,6 +9,8 @@
 // The page comes in from the side it lies on (deeper from the end, back from the start), only where motion is on.
 import * as React from "react"
 
+import { useMergedRef } from "../lib/refs"
+import { watchHeading } from "../internal/typography"
 import { cn } from "../lib/utils"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { GROUP_LABEL } from "../lib/rows"
@@ -76,6 +78,7 @@ function NavPages({ pages, onBack, origin, animated, children, actions, contextu
   const allowed = useMotionAllowed(animated)
   const titleId = React.useId()
   const title = React.useRef<HTMLHeadingElement>(null)
+  const headingRef = useMergedRef<HTMLHeadingElement>(title, watchHeading)
   const surface = React.useRef<HTMLDivElement>(null)
   const settleTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const swipe = React.useRef<EdgeSwipe | null>(null)
@@ -263,7 +266,7 @@ function NavPages({ pages, onBack, origin, animated, children, actions, contextu
               </ol>
             </nav>
           ) : null}
-          <Title ref={title} id={titleId} tabIndex={-1} data-slot="nav-pages-title" className={cn("type-title text-balance text-ink", FOCUS_TARGET)}>
+          <Title ref={headingRef} id={titleId} tabIndex={-1} data-slot="nav-pages-title" className={cn("type-title text-balance text-ink", FOCUS_TARGET)}>
             {top.title}
           </Title>
         </header>

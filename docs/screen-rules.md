@@ -208,15 +208,9 @@ timers or animations by hand:
   on touch so iOS WKWebView never zooms; full-screen and desktop shells lock document overscroll while keeping
   `overscroll-held` on inner panes. A pane keeps the wheel only while it has more than it shows: a short list, tree,
   table or pane in a page that scrolls lets the wheel go on to the page. Only overlays keep `overscroll-contain`.
-- **Text selection (web vs native shells)**: chrome (`TitleBar`, `Sidebar`, `Toolbar`, `StatusBar`, `Footer`,
-  `BottomTabs`) and interactive controls (`Button`, `Tabs`, `Select`, `Tree`, `Checkbox`, `RadioGroup`, `Switch`, menus)
-  stay non-selectable everywhere. In a browser tab (`AppShell` without `desktop` or `html[data-native-host]`), the work
-  area (`app-shell-content`) and `inspector-body` stay selectable like a web page. In a native desktop or mobile shell
-  (`AppShell desktop` or `html[data-native-host]`), the whole frame stays native-like (`user-select: none`) except
-  text-bearing components (`input`, `textarea`, `RichTextField`, `CodeView`, `Prose`, `MarkdownBlocks`, `Message`,
-  `ResponseStream`, `Transcript`, `Dictation`, `Reasoning`) and explicit opt-ins: `<Text selectable>`, `<Text mono>`, `<Column selectable>`,
-  and `DescriptionList` items with `code` or `selectable` (pass `selectable={false}` to opt out explicitly, even on the
-  web). Never write custom `user-select` CSS or classes in an app.
+- **Text selection and truncation** follow [Reading and copying text](reference.md#reading-and-copying-text)
+  across web and native hosts. Keep content copyable and protect the window drag region.
+  Check shortened values with touch and keyboard. Leave selection CSS to the toolkit.
 - **Inspectable by agents and tests (`window.__sigridInteractions`)**: while mounted, the bridge retains the last fifty
   events (`events()`) and unresolved command/cue bindings (`orphans()`), so Playwright and coding agents can assert
   keyboard → command → undo/cue chains directly.

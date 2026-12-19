@@ -26,6 +26,7 @@ import { lockDocumentOverscroll } from "../internal/overscroll"
 import { useInteraction } from "../internal/interaction"
 import { moves, useMotionAllowed } from "../internal/motion"
 import { MOTION_RESIST, rubberBand } from "../internal/motion-registry"
+import { watchEllipsis, watchHeading } from "../internal/typography"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import type { BadgeTone } from "./badge"
@@ -304,7 +305,7 @@ function Section({ title, level = 2, icon, end, hairline = false, gap = "sm", ch
             {icon}
           </span>
         ) : null}
-        <Heading id={id} className={cn("min-w-0 flex-1 truncate text-ink", level === 2 ? "type-subheading" : "type-headline")}>
+        <Heading ref={watchHeading} id={id} className={cn("min-w-0 flex-1 text-balance text-ink", level === 2 ? "type-subheading" : "type-headline")}>
           {title}
         </Heading>
         {end}
@@ -577,7 +578,8 @@ export type TextProps = LayoutAttributes & {
   /** Keep the text's line breaks and spaces and wrap its long words: the output of a tool, a path, a message as it came. */
   pre?: boolean | undefined
   /**
-   * One line, cut with an ellipsis where its place ends (a name, a path in a row): it never widens its row. The whole
+   * One line with an ellipsis. Focus or tap a clipped standalone value to read it in place. Inside a control,
+   * expose the full value through the control. The whole
    * text is its hint (`title`) when it is plain words; give a `title` for another hint (the path of a file shown by
    * its name) or when it holds parts. It is a block that gives way: in a row beside other parts, in a `Cell grow` or
    * in a `TableCell grow`.
@@ -616,8 +618,9 @@ const TONE: Record<BadgeTone, string> = { success: "text-success", warning: "tex
 // 45617020632): in the chosen row and in a row under the pointer (a table's, an `ItemRow`, a `Tree`'s) the word takes
 // the row's ink, which is measured there. The word still says the status.
 const TONE_ROW = "[:is([aria-current=true],[data-current],[data-slot=table-row]:hover,[data-slot=item-row]:hover,[data-slot=tree-row]:hover)_&]:text-inherit"
-// A block that gives way, also where its pile lines its parts up at the start (`max-w-full`).
-const TRUNCATE = "block max-w-full min-w-0 truncate"
+// Fit the words up to the available width, even in a start-aligned column.
+// A cached font swap then resizes a line that starts or stops overflowing (watchEllipsis).
+const TRUNCATE = "block w-fit max-w-full min-w-0 truncate"
 
 /** A line of text at the weight it carries: the text around it, muted, a caption or a kicker. */
 function Text({ variant = "body", as = "span", pre = false, truncate = false, mono = false, numeric = false, selectable, tone, srOnly = false, children, ...props }: TextProps) {
@@ -628,6 +631,7 @@ function Text({ variant = "body", as = "span", pre = false, truncate = false, mo
   return (
     <Tag
       {...rest}
+      {...(truncate && !srOnly && { ref: watchEllipsis })}
       title={rest.title ?? whole}
       data-slot="text"
       data-variant={variant}

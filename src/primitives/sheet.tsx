@@ -16,6 +16,7 @@ import { useInteraction } from "../internal/interaction"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { BACKDROP, coverToastsFoot, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
 import { useMergedRef } from "../lib/refs"
+import { watchHeading } from "../internal/typography"
 import { useScrollEdges } from "../internal/scroll-edges"
 import { layerOrder, PresentOverlayPortal } from "../internal/portal"
 
@@ -565,8 +566,8 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />
 }
 
-function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
-  return <SheetPrimitive.Title data-slot="sheet-title" className={cn("type-headline text-foreground", FOCUS_TARGET, className)} {...props} />
+function SheetTitle({ ref, className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
+  return <SheetPrimitive.Title ref={useMergedRef<HTMLHeadingElement>(ref, watchHeading)} data-slot="sheet-title" className={cn("type-headline text-foreground", FOCUS_TARGET, className)} {...props} />
 }
 
 function SheetDescription({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Description>) {

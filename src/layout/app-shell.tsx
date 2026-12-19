@@ -19,11 +19,8 @@
 //   the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.
 // The steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own
 // (`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).
-// In a browser tab, chrome stays unselectable while the content area and inspector body stay selectable.
-// With `desktop` (or `html[data-native-host]`), the frame is the window of a native program and not a web page:
-// - the whole shell stays non-selectable with the arrow cursor, leaving selection only on text-bearing components
-//   (fields, editors, prose, markdown, messages, transcripts, dictation, reasoning) and explicit opt-ins (`Text selectable`,
-//   `Text mono`, `Column selectable`, `DescriptionList` items with `code`/`selectable`, or `data-selectable`, theme.css);
+// Content and inspector text stay selectable across hosts. Controls and draggable chrome keep the arrow.
+// With `desktop`, the frame is the window of a native program:
 // - what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over
 //   it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount
 //   into a layer that starts under the bar.
@@ -85,6 +82,8 @@ import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
+import { useMergedRef } from "../lib/refs"
+import { watchHeading } from "../internal/typography"
 import { cycleRegions, SURFACES, visible } from "../internal/region-focus"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
@@ -210,8 +209,7 @@ export type AppShellProps = {
    */
   bottomBar?: React.ReactNode
   /**
-   * The frame is the window of a program: overlays open under the title bar and selection stays native-like
-   * (disabled across the shell except in fields, editors, prose/markdown/messages and `data-selectable`).
+   * The frame is the window of a program. Overlays open under the title bar. Content stays selectable.
    * Leave it off for a page in a browser tab.
    */
   desktop?: boolean | undefined
@@ -1012,6 +1010,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
   })
   // Taken out of the page.
   React.useLayoutEffect(() => giveBack, [giveBack])
+  const headingRef = useMergedRef<HTMLHeadingElement>(onOpenChange ? undefined : (entry as React.RefObject<HTMLHeadingElement | null>), watchHeading)
   const heading = page ? (
     // A page: the way back first, where a phone's own pages have it, then the name of what is shown.
     <div data-slot="inspector-header" data-page="" className="flex min-h-(--row-height) shrink-0 items-center gap-1 border-b border-line ps-1 pe-4">
@@ -1020,11 +1019,11 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
           <Icon name="back" className="rtl:-scale-x-100" />
         </Button>
       ) : null}
-      <h2 ref={onOpenChange ? undefined : (entry as React.RefObject<HTMLHeadingElement | null>)} tabIndex={onOpenChange ? undefined : -1} className={cn("min-w-0 flex-1 truncate type-headline text-ink", FOCUS_TARGET, !onOpenChange && "ps-3")}>{title}</h2>
+      <h2 ref={headingRef} tabIndex={onOpenChange ? undefined : -1} className={cn("min-w-0 flex-1 text-balance type-headline text-ink", FOCUS_TARGET, !onOpenChange && "ps-3")}>{title}</h2>
     </div>
   ) : (
     <div data-slot="inspector-header" className="flex min-h-(--row-height) shrink-0 items-center gap-2 border-b border-line ps-4 pe-2">
-      <h2 className="min-w-0 flex-1 truncate text-sm font-heading text-ink">{title}</h2>
+      <h2 ref={watchHeading} className="min-w-0 flex-1 text-balance text-sm font-heading text-ink">{title}</h2>
       {onOpenChange ? (
         <Button variant="ghost" size="icon-xs" data-slot="inspector-close" aria-label={words.common.close} onClick={() => onOpenChange(false)} className={QUIET_ICON}>
           <Icon name="close" />

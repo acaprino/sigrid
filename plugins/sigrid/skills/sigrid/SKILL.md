@@ -77,7 +77,9 @@ with `summaryWhen="always"`.
    Use “How to apply the rules” in the installed `DESIGN.md`. Keep at most one solid primary action
    per region, none in a menu. Keep shared controls stable. Use one page heading. Choose `Heading`
    size by role, level by outline, `Text` for prose and `Text numeric` for aligned values. Let the
-   theme set weights and case. See “Typographic roles and type scales” in `docs/reference.md`.
+   theme set weights and case. Follow “Reading and copying text” in `docs/reference.md`.
+   Let titles wrap. Put long passages in `Prose` with `Column width="prose"` or `ReadingLayout`.
+   Keep identifiers copyable. If a control shortens a label, show the full value in its details.
    Take every space from the
    scale (4, 8, 12, 16, 24, 32px through the `gap` of `Column`, `Cluster` and `Grid`) and keep three levels
    on a screen: inside a group, between siblings, between sections. Preserve the toolkit's focus,
@@ -168,7 +170,8 @@ theme's form, never a loop, beside a still `Dot`, `Count` or `Badge`.
 Run the app's build and tests. Follow its generated instructions or the installed `docs/checks.md`.
 Use `sigrid-audit` for one report covering the source and changed pages. Keep `own-class` enabled.
 
-Try the changed task at 390px and desktop width, in light and dark. Follow one item across the transition.
+Try the changed task at 390px and desktop width, in light and dark. Try a long filename,
+200% text and a changing amount. Recover shortened text by touch and keyboard. Follow one item across the transition.
 For motion changes, repeat the action in Rich, Calm, Minimal, off and system reduced motion.
 Check R14 by pressing Next twice without moving the pointer. Compare shared controls' positions and sizes
 after going back and opening details, as described in `docs/checks.md`.

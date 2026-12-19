@@ -13,8 +13,8 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   Use the catalogue's import for each name, including dedicated entries such as `/chart`.
 - Apply the installed `DESIGN.md` section “How to apply the rules”. Use at most one solid primary
   per region, none in menus. Keep one page heading. Choose `Heading` size by role and level by outline.
-  Use `Text` for prose and `Text numeric` for aligned figures. Check long labels and enlarged text
-  against the active theme’s type scale in `docs/reference.md`.
+  Use `Text` for prose and `Text numeric` for aligned figures. Follow “Reading and copying text” in
+  `docs/reference.md`. Test a long filename at 200% text and recover shortened values by touch and keyboard.
 - Follow “Summaries and secondary actions” in the installed `docs/patterns.md`. Opt in per component.
   Check “Row actions and summaries” in `docs/reference.md` before overriding the theme. Keep essential
   actions visible with `contextualActions={false}`. Check focus and values after narrowing a pane.

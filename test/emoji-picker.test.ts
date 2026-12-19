@@ -148,6 +148,14 @@ describe('emoji-picker-model', () => {
     expect(searchPickerItems(emojis, tonedThumbsUp)[0]?.shortcode).toBe('thumbs_up')
     expect(findPickerItem(emojis, tonedThumbsUp)?.shortcode).toBe('thumbs_up')
 
+    // Match short prefixes only at word boundaries. A substring must rank
+    // below a later word prefix, even when it came first in the source array.
+    const labels = ['Score', 'Blue corn', 'Corn', 'Acorn']
+    const custom: EmojiPickerItem[] = labels.map(label => ({ id: label, kind: 'custom', value: label, label, category: 'test' }))
+    expect(searchPickerItems(custom, 'co').map(item => item.label)).toEqual(['Corn', 'Blue corn'])
+    expect(searchPickerItems(custom, 'cor').map(item => item.label)).toEqual(['Corn', 'Blue corn', 'Score', 'Acorn'])
+    expect(searchPickerItems(custom, 'constructor')).toEqual([])
+
     // Limit option caps inline autocomplete candidates
     expect(searchPickerItems(emojis, 'face', { limit: 5 })).toHaveLength(5)
 

@@ -18,6 +18,24 @@ test('the example apps pass on a computer', async ({ page }) => {
   await expect(page.locator('[data-slot="app-shell"]').first()).toBeVisible()
   expect(await found(page, false), 'Settings').toEqual([])
 
+  await test.step('the display specimens use the display step only for that role', async () => {
+    await page.goto('/?view=typography')
+    const display = page.locator('[data-type-sample]').first()
+    await expect(display).toHaveCSS('font-size', '40px')
+    expect(await found(page, false)).toEqual([])
+    await display.evaluate(el => {
+      const wrongRole = document.createElement('span')
+      wrongRole.style.fontSize = '40px'
+      wrongRole.textContent = 'Ordinary caption'
+      el.after(wrongRole)
+      el.style.fontSize = '41px'
+    })
+    expect((await found(page, false)).filter(f => f.rule === 'type-size')).toMatchObject([
+      { text: '41px', where: expect.stringContaining('Field notes') },
+      { text: '40px', where: expect.stringContaining('Ordinary caption') },
+    ])
+  })
+
   await test.step('the app fills the available width and keeps its viewport when the theme changes', async () => {
     await page.goto('/?view=theme-dreamdiver')
     const app = page.getByRole('group', { name: 'Daodan Studio live preview' })
@@ -109,6 +127,7 @@ test.describe('on a phone', () => {
       const sheet = document.createElement('style')
       sheet.textContent = [
         '.off-size { font-size: 15px }',
+        '.off-leading { font-size: 20px; line-height: 1.2 }',
         '.off-weight { font-weight: 700 }',
         // 6px is on the old 2px half step and off the scale of space.
         '.off-space { padding: 6px }',
@@ -129,6 +148,8 @@ test.describe('on a phone', () => {
       const host = document.createElement('div')
       host.innerHTML = [
         '<p class="off-size">Fifteen</p>',
+        '<h2 class="off-leading">First<br>Second<br>Third</h2>',
+        '<h2 class="off-leading">Short <em>two</em><br>lines</h2>',
         '<p class="off-weight">Bold</p>',
         '<div class="off-space"><span>Six</span></div>',
         '<div class="off-corner"></div>',
@@ -148,7 +169,8 @@ test.describe('on a phone', () => {
       handles['__sigridSurfaces'] = { conflicts: () => [{ kind: 'nested-card', card: node, offender: host }] }
     })
     const after = await found(page, true)
-    expect([...new Set(after.map((finding) => finding.rule))].sort()).toEqual(['clipped-content', 'clipped-text', 'contrast', 'group-align', 'inline-style', 'one-primary', 'overflow', 'overlap', 'radius', 'spacing', 'surface-order', 'target-size', 'type-size', 'type-weight'])
+    expect([...new Set(after.map((finding) => finding.rule))].sort()).toEqual(['clipped-content', 'clipped-text', 'contrast', 'group-align', 'inline-style', 'one-primary', 'overflow', 'overlap', 'radius', 'spacing', 'surface-order', 'target-size', 'type-leading', 'type-size', 'type-weight'])
+    expect(after.filter(f => f.rule === 'type-leading')).toMatchObject([{ text: '1.2', where: expect.stringContaining('First') }])
     expect(after.find((finding) => finding.rule === 'type-size')).toMatchObject({ text: '15px', where: expect.stringContaining('«Fifteen»') })
     expect(after.find((finding) => finding.rule === 'spacing' && finding.where.includes('«Six»'))).toMatchObject({ text: 'padding-top: 6px' })
     expect(after.find((finding) => finding.rule === 'group-align')).toMatchObject({ text: '12px before row content', where: expect.stringContaining('«OffGroup»') })

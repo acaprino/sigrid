@@ -14,6 +14,10 @@ Use “How to apply the rules” in the installed `DESIGN.md`. Keep the theme's 
 and the person's motion settings on every platform. Use `docs/motion.md` for reduced motion.
 Read frame width for layout. A coarse pointer sets touch targets and text at any width.
 `usePhone()` requires both a narrow viewport and a coarse pointer.
+Follow “Reading and copying text” in the installed `docs/reference.md`. Test copying a name or
+ID from content and the inspector. Preserve window dragging and control gestures. Avoid global
+selection overrides. Try a shortened name by touch and keyboard and check 16px fields on touch
+at default zoom. Distinguish device tests from browser emulation.
 
 ## The native skeleton
 

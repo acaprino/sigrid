@@ -130,3 +130,24 @@
 [data-font="system"] {
   --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
 }
+
+/* Split paths and identifiers only when a whole word would escape the line. */
+h1, h2, h3, h4, h5, h6, [data-slot="prose"], [data-slot="text"] {
+  overflow-wrap: anywhere;
+}
+[data-long-heading] {
+  line-height: 1.4;
+}
+
+/* The ellipsis is the affordance. A tap or Tab reveals the same content in place,
+   and leaving the value restores the compact row. */
+[data-reveal-text]:focus, [data-reveal-text][data-reveal-press] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  line-height: 1.5;
+}
+[data-reveal-text]:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}

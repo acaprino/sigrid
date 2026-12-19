@@ -16,6 +16,14 @@ Separate measured failures from judgements under “How to apply the rules” in
 against “Typographic roles and type scales” in `docs/reference.md`. A theme may change Base
 weights. Count primary actions by region, with none in menus. Mark unobserved states explicitly.
 
+Follow “Reading and copying text” in `docs/reference.md`. Where available, `type-leading` measures
+tight headings spanning at least three lines. Record the viewport, active scale and failing text.
+A clean `clipped-text` result alone says nothing about recovering an ellipsis. Verify the full
+value with touch and keyboard. Change the font without resizing the pane and check the Tab order
+as the value starts and stops fitting. Repeat the check if the row becomes a link or returns
+to plain text. Press the next action once and record any missed press.
+Check copyability, numeric stability and visual rank at 200% text. Report manual evidence separately.
+
 ## Select one run
 
 Use the installed `docs/checks.md` for the command and report contract. Reuse results that already

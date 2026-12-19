@@ -82,6 +82,12 @@ measurements after an interaction.
 - Use “How to apply the rules” in `DESIGN.md` and the role table in `docs/reference.md`. Check the
   page heading and nested levels independently of size. Try long labels, larger text, numeric alignment,
   coarse-pointer targets and both schemes. Judge the active theme's roles against its own scale.
+  Follow “Reading and copying text” in `docs/reference.md`. Check visual rank within a section,
+  then resize a three-line title back to one line. Try an unbroken filename at 200% text.
+  Recover clipped values by touch and Tab. Check that a heading with an icon has one focus target.
+  Press the action below the expanded text once and verify it fires. Inside a control, check its
+  destination for the full value and verify the label adds no second stop. If a link becomes
+  plain text, try Tab again without reloading. Try selecting and copying inspector text.
 - Check that surfaces follow the chosen theme or palette. Use toolkit controls for opt-in interactions
   (`Button morph`, `hold`, `pop`, `glass` and `disabledReason`, `CopyButton confirmFill`, `Switch bouncy`,
   `SlideToConfirm`, `PinInput`, `SpeedDial`, `origin` and `Attention`). Flag custom blurs, spinners, classes

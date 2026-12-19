@@ -1,7 +1,7 @@
 // The types of bin/page-audit.mjs, for a Playwright test of an app written in TypeScript.
 
 /** A rule of the audit of a page as drawn. */
-export type AuditRule = 'type-size' | 'type-weight' | 'spacing' | 'radius' | 'inline-style' | 'contrast' | 'clipped-text' | 'target-size' | 'overlap' | 'overflow' | 'clipped-content' | 'one-primary' | 'surface-order' | 'group-align' | 'reduced-motion' | 'place-blank' | 'place-late' | 'place-shift' | 'place-kept'
+export type AuditRule = 'type-size' | 'type-leading' | 'type-weight' | 'spacing' | 'radius' | 'inline-style' | 'contrast' | 'clipped-text' | 'target-size' | 'overlap' | 'overflow' | 'clipped-content' | 'one-primary' | 'surface-order' | 'group-align' | 'reduced-motion' | 'place-blank' | 'place-late' | 'place-shift' | 'place-kept'
 
 /** What the audit found: the rule, where (the element, what it says, the part around it), the value, what to do. */
 export type AuditFinding = {
