@@ -48,6 +48,7 @@ npm exec --no -- sigrid-catalog --packs
 ```
 
 Use [`--search`](docs/checks.md#search-the-showcase) for patterns, UX flows and app references in English or Italian.
+A `scenario` result is a local exercise. Its optional `relatedStudy` points to a product reference for comparison.
 Use a related demo to find candidate controls, then check exact names and props.
 `--json` returns structured results. For a partial name, inspect `found: false` and `near` before choosing
 an exact export. Use `import type` for results with `kind: "type"`. When reading the JSON catalogue
@@ -372,7 +373,10 @@ Sigrid copied, adapted, integrated or drew inspiration from it. Keep licences an
 Keep task routing here, detailed screen guidance in `docs/screen-rules.md` and the CLI contract in
 `docs/checks.md`. Link those guides from `llms.txt`, the six plugin skills and the app instructions.
 Keep pattern aliases and study-to-demo links in `showcase/search-terms.ts` alongside changes to demos
-and studies. Run `npm run agents` to refresh the packaged search index. App names and sources come from the studies.
+and studies. Define each original scenario's task, Italian title, patterns, demo and optional study in
+`showcase/scenarios/catalog.ts`. Register its interactive example in `showcase/scenarios/stage.tsx` and
+exercise its outcome in `test/browser/scenarios.spec.ts`. App names and sources come from the studies.
+Run `npm run agents` to refresh the packaged search index.
 Keep the showcase's copyable commands compatible with the release they install. The starter and editor export have
 different file layouts. Maintain their instructions in `agents/starter/AGENTS.md` and `showcase/editor/codegen.ts`
 respectively. The example sources live in `showcase/editor/` and `showcase/written/`. Regenerate the catalogue

@@ -11,11 +11,17 @@ offline by pattern, UX task, screen title and app name. English and Italian term
 ```bash
 npm exec --no -- sigrid-catalog --search "bottom sheet"
 npm exec --no -- sigrid-catalog --search "Airbnb prenotazione" --json
+npm exec --no -- sigrid-catalog --search "Stripe pagamento fallito" --json
 ```
 
 Each result gives a title and an `href` relative to the showcase root. A flow identifies the example app,
 reference URL, flow type, pattern labels, screen titles and related demo IDs. A demo lists related studies and its import snippet when
-available. Use `sigrid-catalog NAME` for the precise export and props. Browser-local imports stay in the gallery.
+available. Both can list IDs under `scenarios`. Use `sigrid-catalog NAME` for the precise export and props.
+
+A result with `kind: "scenario"` opens a local exercise. For example, the Stripe search above finds
+`?view=ux-flows#case-071`. Its `relatedStudy` field identifies `flow-study-stripe` for comparison.
+Read that study's `source` to check the original reference. An independent scenario omits `app`,
+`relatedStudy` and `source`. Browser-local imports stay in the gallery.
 Exit codes are 0 for matches, 1 for no match (an empty JSON array) and 2 for invalid arguments.
 
 ## Before running a review

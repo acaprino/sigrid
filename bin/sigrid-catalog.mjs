@@ -18,7 +18,7 @@ import { createIconIndex, searchIcons } from './icon-search.mjs'
 import { searchMatcher, searchText } from './discovery.mjs'
 
 const USE = `sigrid-catalog NAME [NAME ...] [--json]               a component, a function or a type of @acaprino/sigrid, or a word to search
-sigrid-catalog --search QUERY [--json]                find patterns, UX flows and example apps (EN/IT)
+sigrid-catalog --search QUERY [--json]                find patterns, UX flows, scenarios and example apps (EN/IT)
 sigrid-catalog --icons                                 the names Icon draws
 sigrid-catalog --categories [--json]                   icon theme areas and counts
 sigrid-catalog --packs [--json]                        official icon packs and import entries
@@ -95,6 +95,8 @@ if (searching) {
     item.flowType && `  ${item.flowType} · Related demos: ${item.demos.join(', ')}`,
     item.patterns?.length && `  Patterns: ${item.patterns.join(', ')}`,
     item.source && `  Reference: ${item.source}`,
+    item.relatedStudy && `  Related study: ?view=ux-flows#${item.relatedStudy}`,
+    item.scenarios?.length && `  Related scenarios: ${item.scenarios.join(', ')}`,
     item.apps?.length && `  Related studies: ${item.apps.join(', ')}`,
     item.importSnippet && '  ' + item.importSnippet,
   ].filter(Boolean).join('\n'))

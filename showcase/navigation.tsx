@@ -120,7 +120,7 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
           if (route.fromHistory) document.getElementById('theme-picker')?.focus({ preventScroll: true })
         } else heading?.focus({ preventScroll: true })
       }
-      if (findDemo(id) || findThemeChapter(route.view) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-') || id.startsWith('flow-')) {
+      if (findDemo(id) || findThemeChapter(route.view) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-') || id.startsWith('flow-') || id.startsWith('case-')) {
         document.getElementById('showcase-content')?.closest('main')?.scrollTo(0, 0)
       } else if (target) {
         target.scrollIntoView({ block: 'start' })
@@ -437,7 +437,7 @@ export function ShowcaseCommands({
           key={flow.id}
           id={`showcase.study.${flow.id}`}
           label={`${flow.reference} · ${flow.title}`}
-          group="UX flows"
+          group={flow.exercise ? 'Scenarios' : 'UX flows'}
           icon={<Icon name="layers" />}
           checked={view === 'ux-flows' && id.split('/')[0] === flow.id}
           keywords={paletteTerms}

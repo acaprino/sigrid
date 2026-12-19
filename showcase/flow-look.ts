@@ -29,6 +29,8 @@ import { touchDensity } from './phone'
 export type FlowPlatform = 'mobile' | 'desktop'
 
 export type FlowArchetype =
+  | 'Sign-in & identity'
+  | 'Settings & alerts'
   | 'Onboarding & permissions'
   | 'Surveys & feedback'
   | 'Setup & migration'
@@ -131,6 +133,17 @@ export const CATEGORY_ICONS: Readonly<Record<string, IconName>> = {
   'Travel & places': 'compass',
   'Plan & write': 'notebook',
   Money: 'wallet',
+  'Access & identity': 'security',
+  'First use': 'checkCircle',
+  'Finding content': 'search',
+  'Preferences & alerts': 'settings',
+  'Documents & camera': 'camera',
+  Teamwork: 'comment',
+  Shopping: 'shoppingBag',
+  Subscriptions: 'wallet',
+  'Trips & places': 'map',
+  Media: 'headphones',
+  'Learning & daily life': 'library',
   'Developer tools': 'terminal',
   Create: 'penTool',
   'Read & learn': 'library',

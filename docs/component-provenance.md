@@ -367,6 +367,16 @@ The [screen library](../showcase/flow-specimens-data.ts) contains 76 original fo
 
 The [UX flow gallery](../showcase/flow-studies.ts) also includes four Stringers flow teardown studies ([Copilot](https://stringers.io/flows/copilot/), [StepsApp](https://stringers.io/flows/stepsapppedometer/), [PDF Expert](https://stringers.io/flows/pdfexpert/), and [Lovable](https://stringers.io/flows/lovable/)) plus three guided studies drawing on Stringers’ [Things 3](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/things-3/DESIGN.md), [Pocket Casts](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/pocket-casts/DESIGN.md), and [Bookly](https://stringers.io/en/flows/bookly/) studies alongside the [Stringers flow reference](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/skills/stringers/references/flows.md). Sigrid supplies the implementation, example content, and interactive flows. [Source notice](../THIRD_PARTY.md#stringers-showcase-reference).
 
+### Original scenarios
+
+The [scenario catalogue](../showcase/scenarios/catalog.ts) defines 120 original interactive exercises
+in 12 areas. The [stage](../showcase/scenarios/stage.tsx) renders Sigrid controls, local sample data
+and existing showcase pictures. The scenarios add 120 screens to the 397 in the 100 studies.
+In 59 cases a related study provides an app to compare with the exercise. The product name identifies
+that study only. The other 61 exercises stand alone. Sigrid supplies all example states and outcomes.
+The [ScreensDesign reference](#screensdesign-research) informed the choice of tasks. No recordings,
+screen captures or third-party datasets were imported.
+
 ### Product documentation
 
 The [product studies](../showcase/product-studies.ts) illustrate specific interactions documented by

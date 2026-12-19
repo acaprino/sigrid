@@ -34,6 +34,7 @@ import { FlowPreviewThumbnail } from './flow-thumbnail'
 import type { FlowStudy } from './flow-studies'
 
 export { FlowPreviewThumbnail, stepLawFor }
+const Scenario = React.lazy(() => import('./scenarios/stage'))
 
 const WINDOW_HEIGHT = { '--app-height': '100%' } as React.CSSProperties
 
@@ -410,7 +411,11 @@ export function FlowStage(props: StageProps) {
           <CommandsProvider palette={false} keysIn="[data-flow-stage]">
             <PreviewIcons id={iconPack}>
               <PortalContainerProvider container={layer}>
-                <StageInner {...props} />
+                {props.flow.exercise ? (
+                  <React.Suspense fallback={<Text role="status">Loading scenario…</Text>}>
+                    <Scenario exercise={props.flow.exercise} headingId={props.headingId} />
+                  </React.Suspense>
+                ) : <StageInner {...props} />}
               </PortalContainerProvider>
               <div
                 ref={setLayer}

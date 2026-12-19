@@ -95,12 +95,15 @@ point the agent to `node_modules/@acaprino/sigrid/AGENTS.md`. In a workspace, ru
 `node -p "require.resolve('@acaprino/sigrid/package.json')"` to locate the installed copy.
 
 Search the showcase with Ctrl+K (Cmd+K on Mac) by pattern, UX flow or app name.
+In **UX flow gallery**, browse 100 studies under **Flows** or try 120 interactive examples
+under **Scenarios**. Search for `case-013` to pause a setup and resume it after a reload.
 In an app workspace, use the [same examples and related demos](docs/patterns.md#finding-a-pattern)
 to find a starting point, then look up its imports and icons.
 
 ```bash
 npm exec --no -- sigrid-catalog Button useCommand ToastItem
 npm exec --no -- sigrid-catalog --search "Spotify coda"
+npm exec --no -- sigrid-catalog --search "Stripe pagamento fallito" --json
 npm exec --no -- sigrid-catalog --search-icons "scontrino"
 ```
 

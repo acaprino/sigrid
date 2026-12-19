@@ -24,7 +24,19 @@ Choose **Surveys** and search for `onboarding` to see Lovable's introductory que
 Compare `surveys Telegram` with `sondaggi Slack` for two ways to vote, or try `wizards Firefox`.
 The [product studies](component-provenance.md#product-documentation) link to the documentation
 behind each simulated task. The controls and sample data belong to the Sigrid example.
-**Screens** matches a particular step within a study. **Flows** searches the whole sequence.
+**Screens** searches individual steps and scenarios. **Flows** searches the 100 complete studies.
+
+Choose **Scenarios** for 120 interactive tasks in 12 areas. Try `onboarding Lovable` to change roles in
+a questionnaire, `case-013` to pause a wizard or `Stripe pagamento fallito` to recover a payment.
+In the last example, select **Pending**, check the status, then select **Failed** and check again.
+**Retry once** appears only after the failure. **Restart** restores the starting state.
+
+Use **Related study** to compare a scenario with its reference and **Related scenarios** to return.
+The 59 linked exercises use the study for context. The other 61 stand alone. All use local sample
+data. Payments, permissions, capture and messaging are simulated. The audio previews use generated
+tones or an available local speech voice. Pausing case 013 remembers the selected role and team size
+in this tab until completion or restart when session storage is available.
+
 The app editor's component search narrows the results to parts it can insert.
 For terminal and agent use, see [search the showcase](checks.md#search-the-showcase).
 

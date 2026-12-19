@@ -8,7 +8,6 @@ import { THEME_LABELS, type FlowPlatform } from './flow-look'
 import { faces, families, materials, optionsOf, defaultTags } from './stringers'
 import type { FlowStudy, StudyScreen } from './flow-studies'
 import { screenText, studyInfo } from './discovery'
-import { interactions } from './search-terms'
 import { searchMatcher, searchText } from '../bin/discovery.mjs'
 
 const familyByKind: Record<string, string> = {
@@ -58,7 +57,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
   hidden: boolean
 }) {
   const link = useShowcaseLinks()
-  const [mode, setMode] = React.useState<'screens' | 'flows'>('screens')
+  const [mode, setMode] = React.useState<'screens' | 'flows' | 'scenarios'>('screens')
   const [platform, setPlatform] = React.useState<'all' | FlowPlatform>('all')
   const [themeFilter, setThemeFilter] = React.useState<'' | ThemePresetId>('')
   const [query, setQuery] = React.useState('')
@@ -76,8 +75,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
     const categories = [...new Set(catalog.map(categoryOf))].sort()
     const flowTypes = [...new Set(catalog.map(flow => flow.flowType))].sort()
     const totalScreens = catalog.reduce((sum, flow) => sum + flow.screens.length, 0)
-    const mobileFlows = catalog.filter(flow => flow.platform === 'mobile').length
-    const desktopFlows = catalog.filter(flow => flow.platform === 'desktop').length
+    const scenarios = catalog.filter(flow => flow.exercise).length
     const entries = catalog.map((flow, order) => {
       const cat = categoryOf(flow)
       const { keywords, labels } = studyInfo(flow)
@@ -86,7 +84,8 @@ export function FlowIndex({ catalog, preview, hidden }: {
       const screenKeywords = flow.screens.map(screenText)
       return { flow, order, category: cat, base, tags, labels, screenKeywords, allText: `${base} ${screenKeywords.join(' ')}` }
     })
-    return { categories, flowTypes, totalScreens, mobileFlows, desktopFlows, entries }
+    const patterns = [...new Set(entries.flatMap(e => e.labels))].sort()
+    return { categories, flowTypes, totalScreens, scenarios, entries, patterns }
   }, [catalog])
 
   const results = React.useMemo(() => {
@@ -94,6 +93,8 @@ export function FlowIndex({ catalog, preview, hidden }: {
     const list: { flow: FlowStudy; index: number; round: number }[] = []
     for (const entry of indexed.entries) {
       const { flow, order, category: cat, base, screenKeywords, allText } = entry
+      if (mode === 'scenarios' && !flow.exercise) continue
+      if (mode === 'flows' && flow.exercise) continue
       if (platform !== 'all' && flow.platform !== platform) continue
       if (themeFilter && flow.look.theme !== themeFilter) continue
       if (category && category !== cat) continue
@@ -123,7 +124,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
 
   if (hidden) return null
 
-  const { categories, totalScreens, mobileFlows, desktopFlows } = indexed
+  const { categories, totalScreens, scenarios } = indexed
   const last = Math.max(0, Math.ceil(results.length / pageSize) - 1)
   const current = Math.min(page, last)
   const offset = current * pageSize
@@ -174,7 +175,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
   return (
     <Page
       title="UX flow gallery"
-      lead={`${totalScreens} interactive screens across ${catalog.length} UX flows (${mobileFlows} mobile, ${desktopFlows} desktop). Explore Sigrid examples inspired by Stringers and product documentation. All actions are simulated.`}
+      lead={`${totalScreens} interactive screens across ${catalog.length - scenarios} UX flows and ${scenarios} scenarios. Try decisions and recovery paths with local sample data.`}
       actions={
         <Button asChild>
           <a {...link('ux-flows', 'flow-intake')}>
@@ -187,7 +188,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
       <Column gap="lg">
         <Cluster gap="sm" wrap align="center">
           <div className="flex items-center gap-1" role="group" aria-label="Gallery view">
-            {(['screens', 'flows'] as const).map(value => (
+            {(['screens', 'flows', 'scenarios'] as const).map(value => (
               <Button
                 key={value}
                 size="sm"
@@ -198,7 +199,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
                   setPage(0)
                 }}
               >
-                {value === 'screens' ? 'Screens' : 'Flows'}
+                {value === 'screens' ? 'Screens' : value === 'flows' ? 'Flows' : 'Scenarios'}
               </Button>
             ))}
           </div>
@@ -234,7 +235,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
             onValueChange={value => { setPattern(value); setPage(0) }}
             options={[
               { value: 'all', label: 'All patterns' },
-              ...interactions.map(({ label }) => ({ value: label, label })),
+              ...indexed.patterns.map(label => ({ value: label, label })),
             ]}
           />
           <Select
@@ -293,14 +294,14 @@ export function FlowIndex({ catalog, preview, hidden }: {
               {results.slice(offset, offset + pageSize).map(({ flow, index }) => {
                 const target = screenAddress(flow, index)
                 const caption =
-                  mode === 'flows'
+                  flow.exercise ? flow.category : mode === 'flows'
                     ? `${flow.screens.length} screens`
                     : `Screen ${index + 1} of ${flow.screens.length}`
                 const deviceLabel = flow.platform === 'desktop' ? 'Desktop' : 'Mobile'
                 const meta = [
                   flow.origin === 'Imported sequence' ? undefined : flow.reference,
                   deviceLabel,
-                  flow.origin,
+                  flow.exercise?.pattern ?? flow.origin,
                   flow.flowType,
                   flow.look.design?.name,
                   caption,

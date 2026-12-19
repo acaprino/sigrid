@@ -289,6 +289,38 @@ export const topics: Readonly<Record<string, Topic>> = {
   'flow-study-substack': ['newsletter article thread comment discussione commenti iscrizione', 'article', 'input'],
 }
 
+// Additional patterns used by the interactive scenarios.
+export const scenarioTerms: Record<string, string> = {
+  'Account recovery': 'recupero account credenziali ripristino accesso',
+  'Error recovery': 'gestione errori errore nuovo tentativo riprova retry',
+  'Session recovery': 'sessione scaduta ripresa recupero bozza',
+  Authentication: 'autenticazione login accesso credenziali',
+  Invitations: 'inviti invito membri ruoli gruppo',
+  'International forms': 'moduli internazionali paesi indirizzi',
+  Privacy: 'riservatezza dati personali consenso',
+  'Destructive actions': 'azioni distruttive eliminazione cancellazione conferma',
+  'Search & filters': 'ricerca filtri risultati ordinamento',
+  'Loading states': 'caricamento attesa scheletro skeleton',
+  Reordering: 'riordino ordinamento trascinamento drag and drop',
+  Undo: 'annulla annullamento ripristino',
+  Notifications: 'notifiche avvisi canali',
+  Preferences: 'preferenze impostazioni personalizzazione',
+  Accessibility: 'accessibilità leggibilità dimensioni testo',
+  'Document capture': 'scansione documenti acquisizione scanner OCR',
+  'Import recovery': 'importazione file riprova duplicati',
+  'Revision control': 'revisioni versioni confronto modifiche conflitti',
+  'Export recovery': 'esportazione file ripresa riprova',
+  Sharing: 'condivisione link accesso permessi',
+  'Task management': 'gestione attività assegnazione kanban',
+  'Offline sync': 'sincronizzazione senza rete offline',
+  'Payment recovery': 'errore pagamento pagamenti ritenta transazione',
+  Purchases: 'acquisto acquisti comprare',
+  'Subscription management': 'gestione abbonamento abbonamenti rinnovo piano',
+  'Map selection': 'selezione mappa luogo posizione',
+  Transcription: 'trascrizione dettatura voce testo',
+  'Guided practice': 'esercizio guidato passaggi correzione',
+}
+
 // A study can show several patterns within one UX flow. Tag the actual task separately from its
 // building blocks so a shared radio button does not turn every quiz or checkout into a survey.
 type Interaction = { label: string; terms: string; studies: string[]; demos: DemoId[] }

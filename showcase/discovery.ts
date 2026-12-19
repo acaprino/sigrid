@@ -3,9 +3,11 @@
 import { searchText } from '../bin/discovery.mjs'
 import { DEMOS, findDemo, type DemoEntry, type DemoId } from './catalog'
 import { studies, type FlowStudy, type StudyScreen } from './flow-studies'
-import { interactions, patterns, topics } from './search-terms'
+import { interactions, patterns, scenarioTerms, topics } from './search-terms'
 
 const flowTerms: Record<FlowStudy['flowType'], string> = {
+  'Sign-in & identity': 'accesso identità account',
+  'Settings & alerts': 'impostazioni avvisi notifiche',
   'Onboarding & permissions': 'primo accesso autorizzazioni permessi',
   'Surveys & feedback': 'sondaggi questionari risposte',
   'Setup & migration': 'configurazione migrazione importazione',
@@ -19,6 +21,17 @@ const flowTerms: Record<FlowStudy['flowType'], string> = {
 }
 
 export function studyInfo(flow: FlowStudy) {
+  if (flow.exercise) {
+    const { pattern, italian, demo, goal } = flow.exercise
+    const part = findDemo(demo)!
+    const labels = [pattern, ...(flow.exercise.also ?? [])]
+    const synonyms = labels.map(label => scenarioTerms[label] ?? interactions.find(tag => tag.label === label)?.terms).join(' ')
+    return {
+      related: [part], labels,
+      keywords: [italian, ...labels, synonyms, goal, flow.id, 'caso ' + flow.exercise.id, 'scenario scenari', flow.flowType, flowTerms[flow.flowType], flow.category,
+        flow.platform, flow.origin, flow.look.theme, flow.look.scheme, demo, part.title, patterns[demo]].join(' '),
+    }
+  }
   const [task, ...ids] = topics[flow.id] ?? ['']
   const related = ids.map(id => findDemo(id)!)
   const tags = interactions.filter(tag => tag.studies.includes(flow.id))
@@ -41,7 +54,7 @@ function demoInfo(demo: DemoEntry, flows: FlowStudy[]) {
   const keywords = [
     patterns[demo.id], demo.id, demo.group, demo.description, demo.keywords,
     ...interactions.filter(tag => tag.demos.includes(demo.id)).map(tag => tag.label + ' ' + tag.terms),
-    ...flows.map(flow => [flow.reference, flow.title, flow.flowType, topics[flow.id]?.[0]].join(' ')),
+    ...flows.map(flow => [flow.reference, flow.title, flow.flowType, topics[flow.id]?.[0], flow.exercise?.italian].join(' ')),
   ].join(' ')
   return { demo, flows, keywords, text: searchText(demo.title + ' ' + keywords) }
 }

@@ -14,9 +14,9 @@ import { root } from './helpers'
 test('study and demo links cover the catalogue, never invent a reference for an import', () => {
   const { demos, flows } = discovery()
   expect(Object.keys(patterns).sort()).toEqual(DEMOS.map(d => d.id).sort())
-  expect(Object.keys(topics).sort()).toEqual(studies.map(f => f.id).sort())
+  expect(Object.keys(topics).sort()).toEqual(studies.filter(f => !f.exercise).map(f => f.id).sort())
   for (const { flow, related } of flows) {
-    expect(flow.source).toMatch(/^https:\/\//)
+    if (!flow.exercise) expect(flow.source).toMatch(/^https:\/\//)
     expect(related.length).toBeGreaterThan(0)
     expect(new Set(related).size).toBe(related.length)
     for (const demo of related) {
@@ -33,12 +33,27 @@ test('patterns identify actual studies and leave unrelated flows out', () => {
   const { flows } = discovery()
   expect(flows.filter(f => !f.labels.length).map(f => f.flow.id)).toEqual([])
   for (const tag of interactions) {
-    expect(flows.filter(f => f.labels.includes(tag.label)).map(f => f.flow.id).sort()).toEqual([...tag.studies].sort())
+    expect(flows.filter(f => !f.flow.exercise && f.labels.includes(tag.label)).map(f => f.flow.id).sort()).toEqual([...tag.studies].sort())
   }
   const surveys = flows.filter(f => f.labels.includes('Surveys')).map(f => f.flow.reference)
   expect(surveys).toContain('Google Forms')
   expect(surveys).not.toContain('Duolingo')
   expect(surveys).not.toContain('StepsApp')
+})
+
+test('all 120 scenarios have a unique route, a pattern and a live demo, with a related study only where applicable', () => {
+  const { flows } = discovery()
+  const cases = flows.filter(({ flow }) => flow.exercise)
+  expect(cases.map(({ flow }) => flow.id)).toEqual(Array.from({ length: 120 }, (_, i) => 'case-' + String(i + 1).padStart(3, '0')))
+  expect(cases.filter(({ flow }) => flow.exercise?.parent)).toHaveLength(59)
+  for (const { flow, labels, keywords, related } of cases) {
+    const example = flow.exercise!
+    expect(destination(null, flow.id)).toEqual({ view: 'ux-flows', id: flow.id })
+    expect(labels).toContain(example.pattern)
+    expect(keywords).toContain(example.italian)
+    expect(related.map(d => d.id)).toContain(example.demo)
+    if (example.parent) expect(flows.some(f => f.flow.id === example.parent && !f.flow.exercise)).toBe(true)
+  }
 })
 
 test('each product example carries a changed answer to the review', () => {
@@ -52,15 +67,22 @@ test('each product example carries a changed answer to the review', () => {
 
 test('the installed CLI returns ranked results with usable sources, routes and imports', () => {
   const run = (...args: string[]) => spawnSync(process.execPath, [root + 'bin/sigrid-catalog.mjs', '--search', ...args], { encoding: 'utf8' })
+  expect(JSON.parse(run('pagamento fallito', 'Stripe', '--json').stdout)[0]).toMatchObject({
+    kind: 'scenario', id: 'case-071', app: 'Stripe', relatedStudy: 'flow-study-stripe', href: '?view=ux-flows#case-071',
+  })
   const results = JSON.parse(run('Airbnb', 'prenotazione', '--json').stdout)
   expect(results[0]).toMatchObject({
     kind: 'flow', app: 'Airbnb', href: '?view=ux-flows#flow-study-airbnb',
     source: expect.stringContaining('/airbnb/DESIGN.md'), demos: expect.arrayContaining(['date']),
   })
   expect(results).toContainEqual(expect.objectContaining({ id: 'date', importSnippet: expect.stringContaining('DateRangeField') }))
+  const stripe = JSON.parse(run('Stripe', '--json').stdout)
+  expect(stripe).toContainEqual(expect.objectContaining({ id: 'flow-study-stripe', scenarios: expect.arrayContaining(['case-071']) }))
+  expect(stripe).toContainEqual(expect.objectContaining({ id: 'note', scenarios: expect.arrayContaining(['case-071']) }))
   expect(run('attivita', 'Todoist').stdout).toContain('flow-study-todoist')
   for (const [query, id] of [
     ['surveys', 'flow-google-forms'], ['on boardings', 'flow-slack'], ['questionari NPS', 'flow-surveymonkey'],
+    ['caso 071', 'case-071'], ['scansione documenti', 'case-041'], ['onboardings Lovable', 'case-016'],
     ['sondaggi', 'flow-telegram'], ['wizards', 'flow-firefox'], ['procedure guidate', 'flow-wordpress'],
   ] as const) expect(run(query).stdout).toContain('#' + id)
   expect(run('bottom-sheet').stdout.split('\n')[0]).toContain('?view=primitives#sheet')

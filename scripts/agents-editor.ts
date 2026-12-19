@@ -12,12 +12,16 @@ export const apps = STARTERS.filter((starter) => starter.kind === 'app').map((st
 const { demos, flows } = discovery()
 export const searchEntries = [
   ...flows.map(({ flow, related, keywords, labels }) => ({
-    kind: 'flow', view: 'ux-flows', id: flow.id, title: flow.title, app: flow.reference, source: flow.source,
+    kind: flow.exercise ? 'scenario' : 'flow', view: 'ux-flows', id: flow.id, title: flow.title,
+    app: flow.exercise ? flows.find(f => f.flow.id === flow.exercise?.parent)?.flow.reference : flow.reference,
+    source: flow.source || undefined, relatedStudy: flow.exercise?.parent,
+    scenarios: flow.exercise ? undefined : flows.filter(f => f.flow.exercise?.parent === flow.id).map(f => f.flow.id),
     flowType: flow.flowType, patterns: labels, demos: related.map(d => d.id), screens: flow.screens.map(s => s.title), keywords,
   })),
   ...demos.map(({ demo: d, flows, keywords }) => ({
     kind: 'demo', view: d.view, id: d.id, title: d.title, importSnippet: d.importSnippet,
-    apps: flows.map(f => f.reference), keywords,
+    apps: flows.filter(f => !f.exercise).map(f => f.reference),
+    scenarios: flows.filter(f => f.exercise).map(f => f.id), keywords,
   })),
   ...VIEWS.map(v => {
     const theme = THEME_CHAPTERS.find(t => t.id === v.id)

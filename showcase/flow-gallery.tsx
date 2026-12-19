@@ -221,7 +221,16 @@ function Walkthrough({
     }))
   }
 
-  const sequenceSection = (
+  const parent = flow.exercise?.parent && studies.find(item => item.id === flow.exercise?.parent)
+  const exercises = studies.filter(item => item.exercise?.parent === flow.id)
+  const sequenceSection = flow.exercise ? (
+    <Column gap="sm">
+      <Heading size="small" level={2}>Try this scenario</Heading>
+      <Text as="p">{flow.note}</Text>
+      {parent && <See view="ux-flows" id={parent.id}>Related study · {parent.reference}</See>}
+      <See back view="ux-flows">Back to gallery</See>
+    </Column>
+  ) : (
     <Column gap="lg">
       {trail.length > 0 ? (
         <Column gap="sm">
@@ -277,12 +286,17 @@ function Walkthrough({
   const insightsSection = (
     <Column gap="sm">
       <Cluster gap="xs" align="center" wrap>
-        <Badge tone="spot">{law.law}</Badge>
+        {!flow.exercise && <Badge tone="spot">{law.law}</Badge>}
         <Badge variant="secondary">{flow.flowType}</Badge>
         {labels.map(label => <Badge key={label} variant="secondary">{label}</Badge>)}
       </Cluster>
-      <Text as="p" variant="soft">{law.detail}</Text>
-      <Text as="p" variant="note">{flow.note}</Text>
+      {flow.exercise ? <Text as="p" variant="note">Original Sigrid exercise. Sample actions stay on this device.</Text> :
+        <><Text as="p" variant="soft">{law.detail}</Text>
+        <Text as="p" variant="note">{flow.note}</Text></>}
+      {exercises.length > 0 && <Column gap="xs" align="start">
+        <Text variant="note">Related scenarios</Text>
+        {exercises.map(item => <See key={item.id} view="ux-flows" id={item.id}>{item.title}</See>)}
+      </Column>}
       {related.length > 0 && (
         <Cluster gap="sm" wrap>
           <Text variant="note">Related Sigrid patterns</Text>
@@ -303,12 +317,12 @@ function Walkthrough({
       ) : null}
 
       <Cluster gap="sm" wrap>
-        <Button variant="ghost" size="xs" edge="start" asChild>
+        {flow.source && <Button variant="ghost" size="xs" edge="start" asChild>
           <a href={flow.source} target="_blank" rel="noopener noreferrer">
             {flow.origin === 'Product documentation' ? 'Product documentation' : 'Stringers reference'}
             <Icon name="external" />
           </a>
-        </Button>
+        </Button>}
         {screen.original ? (
           <Button variant="ghost" size="xs" edge="start" asChild>
             <a href={screen.original} target="_blank" rel="noopener noreferrer">
