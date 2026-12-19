@@ -73,6 +73,7 @@
 //   `--bottom-bar-room` on the root, so the notices sit above it;
 // - under 500px of height (`short:`, a phone lying down) the bottom bar is 44px and its views put the word beside the
 //   icon, so the bar does not eat the screen.
+import { OptionalDetails, type DisclosureDetails } from "../components/disclosure"
 import * as React from "react"
 import { useRevealAfterMount } from "../internal/reveal"
 import { motionMs } from "../internal/motion"
@@ -332,14 +333,15 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       const place = before.dataset.place
       const name = before.querySelector('[data-slot="nav-item-label"]')?.textContent
       const options = frame.querySelectorAll<HTMLElement>(
-        '[data-slot="sidebar"] [data-slot="nav-item"], [data-slot="rail-nav"] [data-slot="nav-item"], [data-slot="bottom-tabs"] [data-place], [data-slot="sidebar"] input[type="search"], [data-sidebar-trigger], [data-slot="sidebar-toggle"], [data-slot="sidebar-collapse"]',
+        '[data-slot="sidebar"] [data-slot="nav-item"], [data-slot="rail-nav"] [data-slot="nav-item"], [data-slot="bottom-tabs"] [data-place], [data-slot="sidebar"] input[type="search"], [data-slot="sidebar-search-trigger"], [data-slot="sidebar"] [data-slot="workspace-switcher"], [data-slot="rail-header"] [data-slot="workspace-switcher"], [data-sidebar-trigger], [data-slot="sidebar-toggle"], [data-slot="sidebar-collapse"]',
       )
       const rows = Array.from(options).filter(row => row.closest('[data-slot="app-shell"]') === frame &&
         !row.closest('[hidden], [inert], :disabled, [aria-disabled="true"]') && row.getClientRects().length)
       const same = rows.filter(row => place !== undefined ? row.dataset.place === place
         : name ? !row.dataset.place && row.querySelector('[data-slot="nav-item-label"]')?.textContent === name
         : before.hasAttribute("data-sidebar-trigger") ? row.matches('[data-slot="sidebar-toggle"], [data-slot="sidebar-collapse"]')
-        : before.matches('input[type="search"]') && row.matches('input[type="search"]'))
+        : before.dataset.slot === "workspace-switcher" ? row.dataset.slot === "workspace-switcher"
+        : before.matches('input[type="search"], [data-slot="sidebar-search-trigger"]') && row.matches('input[type="search"], [data-slot="sidebar-search-trigger"]'))
       const next = (same.length === 1 ? same[0] : null) ?? rows.find(row => row.hasAttribute("data-sidebar-trigger"))
         ?? rows.find(row => row.getAttribute("aria-current") === "page")
       next?.focus()
@@ -822,6 +824,8 @@ const INSPECTOR_MAX_WIDTH = 520
 const SHELL_MIN_CONTENT = 240
 
 export type InspectorProps = {
+  /** Optional secondary information. Keep the primary task and any recovery action visible. */
+  details?: DisclosureDetails | undefined
   /** What it shows («Details»): its heading and its name for screen readers. */
   title: string
   open: boolean
@@ -899,8 +903,8 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
   // What it showed while open is what it shows on its way out: an app that closes it because nothing is chosen any
   // more hands it nothing to show (no title, no body), and it must not empty while it slides. Kept for the time of
   // the slide (`LEAVE_MS`), then it is the app's again; opened again before that, it is the app's at once.
-  const kept = React.useRef<Pick<InspectorProps, "title" | "footer" | "children"> | null>(null)
-  if (open) kept.current = { title: given.title, footer: given.footer, children: given.children }
+  const kept = React.useRef<Pick<InspectorProps, "title" | "footer" | "children" | "details"> | null>(null)
+  if (open) kept.current = { title: given.title, footer: given.footer, children: given.children, details: given.details }
   const [, forget] = React.useReducer((count: number) => count + 1, 0)
   React.useEffect(() => {
     if (open || kept.current === null) return
@@ -910,7 +914,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
     }, motionMs(LEAVE_MS))
     return () => clearTimeout(timer)
   }, [open])
-  const { title, footer, children } = open ? given : (kept.current ?? given)
+  const { title, footer, children, details } = open ? given : (kept.current ?? given)
   const words = useWords()
   const content = React.useContext(ContentContext)
   // The focus, the same way in both forms, kept in three facts:
@@ -1032,6 +1036,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
     <>
       <div data-slot="inspector-body" className="relative min-h-0 flex-1 overflow-y-auto overscroll-held p-4 scroll-py-1 text-sm">
         {children}
+        {details ? <OptionalDetails details={details} className="mt-2" /> : null}
       </div>
       {footer ? (
         <div data-slot="inspector-footer" className={cn("flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-2", page && FOOT_OF_A_PHONE)}>

@@ -7,7 +7,7 @@ import type { IconPackId, IconSettings } from '../../src/index'
 import { ICON_OPTIONS, effectiveIconSettings, isIconPackId, readIconVariant } from '../icon-pack-imports'
 import { IconStyleFields } from '../preview-icons'
 import { DesignPicker } from '../stringers'
-import { DialFields, readDials, type Dials } from './dials'
+import { BehaviourFields, behaviourOf, DialFields, readDials, type Dials } from './dials'
 import { BASE_THEME, COLORS, COLOR_NAMES, DEFAULT_SHAPE, DENSITIES, DENSITY_LIMITS, FONTS, SYSTEM_FONT, THEME_PRESETS, THEME_SHAPES, TONE_PRESETS, accentSuggestions, applyDensity, applyFont, applyTheme, applyThemePreset, cn, colorPalette, densityWith, extendTheme, isThemePresetId, pageTint, presetTone, themePresetById, toneHasEffect, type AccentSuggestionHarmony, type DensityDef, type FontId, type ThemePresetId, type ThemeScheme, type ThemeShape, type TonePreset, isFontId, densityOf } from '../../src/index'
 import { Select, Slider, Switch, ToggleGroup, ToggleGroupItem } from '../../src/primitives'
 import { readThemePresetId } from '../../src/theme-presets'
@@ -191,12 +191,15 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
           onValueChange={(v) => {
             if (isThemePresetId(v)) {
               const preset = themePresetById(v)
-              onLook({ iconPack: undefined, iconVariant: undefined, iconSettings: undefined, themePreset: v, dials: undefined, font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
+              onLook({ iconPack: undefined, iconVariant: undefined, iconSettings: undefined, themePreset: v, dials: behaviourOf(look.dials), font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
             } else {
-              onLook({ iconPack: undefined, iconVariant: undefined, iconSettings: undefined, themePreset: null, dials: undefined })
+              onLook({ iconPack: undefined, iconVariant: undefined, iconSettings: undefined, themePreset: null, dials: behaviourOf(look.dials) })
             }
           }}
         />
+      </Group>
+      <Group label="Rows and details">
+        <BehaviourFields value={look.dials} preset={look.themePreset ? themePresetById(look.themePreset).look : undefined} onChange={dials => onLook({ dials })} />
       </Group>
       <Group label="Icons">
         <Select aria-label="Icon set" options={ICON_OPTIONS} value={iconPack} onValueChange={value => {

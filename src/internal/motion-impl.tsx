@@ -799,7 +799,8 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
       under = row
       setBox(measure(row))
     }
-    // Rows came or went, or the list changed size, under a still pointer: the background stays on its row.
+    // Rows came or went, a row stopped being one (it became the chosen one), or the list changed size, under a still
+    // pointer: the background stays on its row, or leaves at once the row that no longer is one.
     const follow = () => {
       if (!under) return
       if (!under.isConnected || !container.contains(under)) return leave()
@@ -822,7 +823,8 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
     container.addEventListener('pointerleave', leave)
     page.addEventListener('scroll', scrolled, true)
     const rows = typeof MutationObserver === 'function' ? new MutationObserver(follow) : null
-    rows?.observe(container, { childList: true, subtree: true })
+    // A row stops being one without moving (`aria-current` set on it): the attributes the selector names are heard too.
+    rows?.observe(container, { childList: true, subtree: true, attributeFilter: Array.from(selector.matchAll(/\[\s*([\w-]+)/g), (match) => match[1]!) })
     const size = typeof ResizeObserver === 'function' ? new ResizeObserver(follow) : null
     size?.observe(container)
     return () => {

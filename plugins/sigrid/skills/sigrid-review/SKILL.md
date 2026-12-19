@@ -31,6 +31,13 @@ with the installed `sigrid-catalog`. A supported compatibility import alone is n
 
 ## Check the implementation
 
+For each opt-in fold, compare its summary with the current values. Resize a pane with a focused
+editor, trigger validation while closed and verify that correction is possible. Check secondary
+commands on Tab, with a menu open and on touch. Consult “Summaries and secondary actions” in the
+installed `docs/patterns.md`. A visible secondary action is a supported default.
+Compare the active theme's `rowActions` and `summaryWhen` with explicit component props. Test that
+changing themes leaves the draft and open state intact.
+
 Follow the `sigrid-audit` skill and the installed `docs/checks.md` for one report. Reuse an existing report for the same revision and
 scope. Verify `own-class` and the actual pages covered. For a trusted running preview, use
 `--no-serve` if supported. Start a preview only after confirming its script and data are safe for review.
@@ -70,8 +77,11 @@ measurements after an interaction.
 - In a long sidebar, press a distant row briefly, release and go back. Reverse the pointer between
   unselected rows during a glide. Flag a second tint, an initial step the wrong way or a bounce past
   the target. See “Navigation rows” in `docs/motion.md`.
-- Check one primary action per region and the order of surfaces. Keep Home free of duplicate navigation,
+- Check at most one solid primary per region, none in menus, and the order of surfaces. Keep Home free of duplicate navigation,
   counts limited to actionable queues, and extra controls folded away. Keep underlined links in prose.
+- Use “How to apply the rules” in `DESIGN.md` and the role table in `docs/reference.md`. Check the
+  page heading and nested levels independently of size. Try long labels, larger text, numeric alignment,
+  coarse-pointer targets and both schemes. Judge the active theme's roles against its own scale.
 - Check that surfaces follow the chosen theme or palette. Use toolkit controls for opt-in interactions
   (`Button morph`, `hold`, `pop`, `glass` and `disabledReason`, `CopyButton confirmFill`, `Switch bouncy`,
   `SlideToConfirm`, `PinInput`, `SpeedDial`, `origin` and `Attention`). Flag custom blurs, spinners, classes
@@ -85,7 +95,11 @@ measurements after an interaction.
 - In isolation, try Undo and a simulated failed write. A rejection must leave the work recoverable and a failed undo must be retryable.
 - In a Tauri app, verify a single `<TauriNative />` at the root, zero white flash (`ready` / `useWindowReady`), browser-inert fallbacks when opened outside Tauri, and reuse of `@acaprino/sigrid/tauri` (`useNativeMenu`, `popupNativeMenu`, `useTaskbarProgress`, `useAppBadge`, `useSystemAccent`, `createNativeDialogs`, `createNativeShare`, `createNativeClipboard`) over custom IPC wrappers.
 - On AI chat and agent screens, verify `Chat` / `PromptInput` keeps `Stop` anchored in place while `busy` (`onQueue` and `onSteer`, R14), companion `AgentSteering` panels pass `composer={false}` so the screen keeps one composer and one solid action (R3), inline `Inquiry` and `PermissionRequest` cards use `outline`/`ghost` actions (>5 single choices compacting into `Select`) and settle into `bg-paper-2` receipts above resumed prose, and step-by-step traces use `ChainOfThought` or `AgentTrail` instead of custom accordions.
+- Review “Feedback and overlays” in `docs/screen-rules.md`. Flag a modal receipt, a problem lost when a
+  toast expires, a touch instruction hidden in a tooltip or a confirmation before a routine reversible action.
+  Close the layer and check the opener still has focus. Check that Cancel leaves the work intact.
 - For model-generated UI, check `@acaprino/sigrid/generative`, fenced prompts in `Chat` and inline R3 behavior.
+  A streamed explanation must wait for a press. Opening it should leave permissions and actions untouched.
   Try an incomplete form, an interrupted fence, an unknown intent and a rejected promise. Check that the host
   validates values and requires confirmation for sensitive intents even when the model omits `destructive`.
 

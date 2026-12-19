@@ -206,6 +206,7 @@ export default function FeedbackStatusBench() {
         <Empty
           icon={<Icon name="inbox" />}
           title="No audit reports yet"
+          details={{ label: 'Scan scope', summary: '2 folders', summaryWhen: 'always', collapseBelow: 300, children: 'Projects and Archives' }}
           description="Run a workspace scan to generate your first compliance report."
           action={
             <Button onClick={() => setEmptyActions((n) => n + 1)}>
@@ -214,7 +215,7 @@ export default function FeedbackStatusBench() {
           }
         />
         <Column gap="sm" data-testid="notes-group">
-          <Note data-testid="note-info" tone="info" title="Scheduled maintenance">
+          <Note data-testid="note-info" tone="info" title="Scheduled maintenance" details={{ label: "Affected services", children: "Full-text search" }}>
             Search indexes rebuild automatically tonight at 02:00 UTC.
           </Note>
           <Note data-testid="note-success" tone="success" title="Backup verified">
@@ -244,7 +245,8 @@ export default function FeedbackStatusBench() {
       {/* 2. SaveStatus: all states ('saved' | 'saving' | 'unsaved' | 'failed') + custom offline label + retry callback. */}
       <Column gap="md" data-testid="save-status-section">
         <Heading level={2}>Save status</Heading>
-        <SaveStatus state={saveState} label={saveLabel} onRetry={handleSaveRetry} />
+        <SaveStatus state={saveState} label={saveLabel} onRetry={handleSaveRetry}
+          details={saveState === 'failed' ? { label: 'Failure details', children: 'The server is offline.' } : undefined} />
         <Cluster gap="sm" wrap>
           {SAVE_MODES.map((mode) => (
             <Button
@@ -362,6 +364,7 @@ export default function FeedbackStatusBench() {
           <ToolCallCard
             name="search_docs"
             summary="3 matches"
+            summaryWhen="closed"
             icon="search"
             status="success"
             duration={420}

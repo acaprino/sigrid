@@ -379,6 +379,7 @@ function OwnSyntaxBox({ animated }: { animated: boolean }) {
 }
 
 export function CodeBoxes({ animated = false }: { animated?: boolean }) {
+  const [numbers, setNumbers] = React.useState(false)
   return (
     <Section
       id="code-box"
@@ -434,12 +435,14 @@ export function CodeBoxes({ animated = false }: { animated?: boolean }) {
       <Row label="a theme's own colours of code (look.syntax)">
         <OwnSyntaxBox animated={animated} />
       </Row>
-      <Row label="expandable maxHeight">
+      <Row label="height limit and contextual line numbers">
         <div data-sample="code-box-capped" className="w-full max-w-3xl">
           <CodeBox
             fileName="src/pipeline.ts"
             code={BOX_LONG}
-            lineNumbers
+            lineNumbers={numbers}
+            contextualActions
+            actions={<Button variant="ghost" size="xs" aria-pressed={numbers} onClick={() => setNumbers(!numbers)}>Lines</Button>}
             maxHeight={180}
             animated={animated}
           />

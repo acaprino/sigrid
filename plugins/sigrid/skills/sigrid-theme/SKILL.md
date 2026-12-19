@@ -36,7 +36,11 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    for attention now and user-assigned colours for small `Dot` marks.
 3. Set density and fonts on the theme. A shape override belongs under `look`. To replace a preset's custom
    radii with the round scale use `look: { shape: 'round', radii: undefined }`. Use the toolkit's type roles
-   and bundled faces. Preserve `fonts.css` and `theme.css` when compiling Tailwind.
+   and bundled faces. See “How to apply the rules” in `DESIGN.md` and “Typographic roles and type
+   scales” in `docs/reference.md`. Keep the roles for body, headings, numeric values and code separate.
+   Base sizes and weights are defaults. Preserve the active scale, heading levels and numeric alignment
+   when changing faces. Check long labels, enlarged text and touch. Preserve `fonts.css` and `theme.css`
+   when compiling Tailwind.
 4. Apply the same options through `applyKeptScheme` before paint and `useSchemeCommands` inside
    `CommandsProvider`. Let the palette select Light, Dark or System. A theme carries no frame: `ThemeShell`
    takes the app's own `frame`, and changing the theme never changes the structure.
@@ -67,9 +71,20 @@ The `shader` prop requests WebGL 2. Keep motion opt-in and verify the static fal
 
 ## Verify
 
+Use “Row actions and summaries” in the installed `docs/reference.md`. Ashfall sets
+`look.rowActions` to `contextual` and Meridian sets `look.summaryWhen` to `closed`.
+Use `extendTheme` for app defaults. Explicit component props take priority. Preserve omitted
+values through export. In the showcase compare **Components → Row actions and summaries** and
+the editor's **Rows and details** controls, including **Theme default**. Switch themes over an
+open editor and verify the draft, focus and open state. Check both directions, keyboard focus,
+forced colours and touch. Keep fold thresholds and content local to the component.
+
 Build the app. Follow the installed `docs/checks.md` or `sigrid-audit` for a combined report.
 Review `themesChecked` for actual seed coverage. Verify rendered text, frame, glyphs, focus and selection
 in both schemes at phone and desktop widths. Compare a linked card with a summary before hover.
 Check that step symbols and partial progress remain legible with forced colours and motion off.
 Change the theme with a place selected in the sidebar and verify the same place is still current.
+Apply “Feedback and overlays” in `docs/screen-rules.md` across themes. The task determines the component.
+Verify that a `Note` still explains the issue without colour and that the focus ring and Cancel remain
+visible in `ConfirmDialog`. A theme change must never turn a notice into a modal.
 See “Actions, progress and navigation” in the installed `docs/screen-rules.md`. Report unverified states.

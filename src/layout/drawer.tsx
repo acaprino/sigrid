@@ -26,7 +26,7 @@ export type DrawerProps = {
   footer?: React.ReactNode
   /** A search box at the top that filters the rows as the user types. */
   search?: boolean | undefined
-  /** The drawer slides in, group arrows turn and the selection tint slides (off by default, never with prefers-reduced-motion). */
+  /** The drawer slides in, group arrows turn and one hover background glides between the rows (off by default, never with prefers-reduced-motion). The selection tint never moves. */
   animated?: boolean | undefined
   /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined

@@ -103,6 +103,8 @@ export type CodeBoxProps = {
   onExpandedChange?: ((expanded: boolean) => void) | undefined
   /** Optional quiet actions rendered in the header before `CopyButton`. */
   actions?: React.ReactNode
+  /** Show secondary actions on hover and keyboard focus. Touch devices keep them visible. */
+  contextualActions?: boolean | undefined
   /** Follows motion preferences (`MotionProvider` when omitted). */
   animated?: boolean | undefined
   /** Accessible name of the scrollable code region (`title`, `fileName`, or `words.code.label` by default). */
@@ -310,6 +312,7 @@ function CodeBox(props: CodeBoxProps) {
     defaultExpanded = false,
     onExpandedChange,
     actions,
+    contextualActions,
     animated,
     'aria-label': ariaLabel,
     className,
@@ -487,7 +490,7 @@ function CodeBox(props: CodeBoxProps) {
                 {languageLabel}
               </span>
             ) : null}
-            {actions}
+            {contextualActions && actions ? <span data-contextual-actions="group" className="flex items-center gap-2">{actions}</span> : actions}
             {wrapToggle ? (
               <Button
                 data-slot="code-box-wrap"

@@ -72,8 +72,9 @@ Recommended:
 - Keep every control that is on every page in one place: the tools of the bar, the bar at the foot, a switch. A tool
   that a view lacks keeps its place, empty (`ToolbarButton absent`); what changes length sits next to a
   `ToolbarSpacer`. A two-state switch stays where it is in both states.
-- Keep one solid action in the window (R3). Where there is an action bar it is there, last; otherwise it is in the
-  toolbar, last before the window's buttons.
+- Keep at most one solid primary action in each region (R3). If the page needs one, place it last in
+  the action bar or toolbar, before the window buttons. A central `BottomTabs` action takes that place.
+  A dialog is a separate region. Menus have no solid primary.
 - Show the button that opens the sidebar only where the sidebar is a drawer (`useAppShell().sidebar === 'drawer'`).
 
 ## The shared controls stay where they are (R14)
@@ -488,6 +489,99 @@ keyboard hints footer (`↑↓`, `↵`, `Backspace`, `Esc`) hides automatically 
 Recommended: every row has an icon (R6) so the rail needs no second design; the rows used most are the first group; a
 count is a pill at the end of the row (R5).
 
+### A collection on a narrow rail
+
+Leave frequent places in their own rows. For a collection whose items would all use the same icon,
+set `rail="menu"` on a named `SidebarGroup`. Its folder opens a searchable list, with the current row
+in view. Type to filter, use the arrows to move, Enter to visit and Escape to return to the folder.
+The collection filter lasts for that opening. With `search="adaptive"` on `Sidebar` or
+`sidebarSearch="adaptive"` on `FrameShell`, a separate search button on the rail uses the column's
+saved query across groups. The boolean search option keeps the column-only control.
+
+```tsx
+const spaces = (
+  <WorkspaceSwitcher aria-label="Workspace" workspaces={workspaces}
+    value={workspace} onValueChange={setWorkspace} />
+)
+return (
+  <Sidebar aria-label="Library" search="adaptive" header={spaces} railHeader={spaces}
+    collapsed={collapsed} onCollapsedChange={setCollapsed} open={open} onOpenChange={setOpen}>
+    <SidebarGroup>
+      <NavItem railIndicator icon={<Icon name="inbox" />} current={page === 'inbox'}
+        end={<Count value={unread} label="unread" />} onClick={() => visit('inbox')}>Inbox</NavItem>
+    </SidebarGroup>
+    <SidebarGroup label="Reports" icon={<Icon name="folder" />} collapsible rail="menu">
+      {reports.map(report => (
+        <NavItem key={report.id} icon={<Icon name="file" />} current={page === report.id}
+          onClick={() => visit(report.id)}>{report.title}</NavItem>
+      ))}
+    </SidebarGroup>
+  </Sidebar>
+)
+```
+
+A rail menu names the active row by default. Set `currentLabel={false}` to omit the name, or
+`currentLabel` on an ordinary collapsible group to opt in. Pass a string for custom row wrappers.
+For nested places pass the child rows to `NavItem.items` along with `expanded` and `onExpandedChange`.
+Search can then find children of a closed folder. Clearing the query restores its state, and visiting
+a result opens its ancestors. Opt in with `NavItem railIndicator` or `railIndicator: true` on a
+`ThemeShell` place to keep a visible `Count` as a dot with an accessible description and hint.
+Supply a named button in `SidebarRow.rail` for a task that must
+remain available above the account, such as opening drafts.
+
+Keep workspace selection and drafts above the navigation. The same controlled `WorkspaceSwitcher`
+can sit in a drawer header or toolbar. Key drafts by workspace and document so that opening a different
+space or switching the inspector between docked and overlay modes preserves edits.
+See the [report example](../showcase/demos/layouts.tsx).
+
+### Summaries and secondary actions
+
+Choose each behaviour separately where it saves a visit or makes a row easier to scan.
+Keep the primary action, required fields, prices, consequences, permissions, errors and recovery in view. Keep at most five main choices per settings group (R13).
+
+| Need | Opt in at the point of use |
+| --- | --- |
+| Show the current choice on a folded row | Give `Disclosure`, `ToolCall` or `ToolCallCard` a `summary` and `summaryWhen="closed"`. Use `"always"` to keep it visible when open. A labelled `FieldGroup collapsible` or `ItemGroup collapsible` shows its optional `summary` only when closed. Derive it from current values. |
+| Keep a short explanation beside its subject | Add `details` to `SettingRow`, `Note`, `Empty`, `SaveStatus`, `Panel` or `Inspector`. It takes a plain text `label`, `children` and the optional `Disclosure` settings. Its summary is closed-only by default. Keep the switch, retry button or next step outside it. |
+| Fit a narrow pane without duplicating controls | Set `collapseBelow` on `Disclosure`, a collapsible `FieldGroup` or `details`. At or above that many CSS pixels of its own width the panel stays inline. Pick a threshold by measuring the content. Use this only where the inline view still fits the choice budget. |
+| Keep quick filters together | Supply `FilterBar.quickSummary`. Below 40rem of bar width the summary opens the controls. Search, rules and clearing the filters stay available. |
+
+```tsx
+<SettingRow label="Daily digest" control={<Switch aria-label="Daily digest" checked={enabled} onCheckedChange={setEnabled} />}
+  details={{
+    label: 'Delivery time',
+    summary: time,
+    collapseBelow: 460,
+    children: <FormField label="Local time"><Input type="time" value={time} onChange={event => setTime(event.target.value)} /></FormField>,
+  }}
+/>
+```
+
+The same controls stay mounted across widths. Resizing preserves a focused editor and the reader's
+narrow open state. `onOpenChange` reports a user toggle. Supply `open` for app control or `defaultOpen`
+for initial state. `Disclosure revealErrors` opens for an invalid `FieldRow` or `FormField` and prevents
+folding during correction. Collapsible field groups and `details` include this protection. Limit nesting
+to two levels. Use a single disclosure for related controls.
+
+Use `contextualActions` only for secondary commands such as pin or copy. Apply it on `NavItem`,
+`SidebarGroup`, `ItemRow`, `ItemGroup`, `Panel`, `NavPages` alongside Back, `FilterBar`, `Message`,
+`CodeBox`, `BoardCard`, `Dictation`, `Schedule` or an individual board column. It affects custom
+`actions`. Built-in controls stay available. In a `DataTable`, opt in on a `DataColumn` containing
+only secondary buttons. The first tree column keeps its label and expander visible. For a page toolbar,
+use its priority and overflow controls.
+
+Reserve the targets in the layout. With a fine pointer and hover, the row or heading reveals its
+commands on hover or keyboard focus. Open menus, pressed toggles, busy controls and solid primary
+or destructive buttons keep their slot visible. Touch, mixed input and forced colours show all
+commands at rest. Test Tab, Escape, touch and long translated labels in both directions.
+
+Ashfall opts navigation, list and board rows into contextual actions. Set `contextualActions={false}`
+on a row whose commands must always be visible. Meridian shows supplied disclosure and tool summaries
+only while folded. Use `summaryWhen="always"` for a summary that should stay visible.
+[Theme defaults](reference.md#row-actions-and-summaries) apply only to the hosts listed there.
+The `details` slot shows its summary only while closed unless overridden. The app chooses which
+fields to fold and supplies the content, threshold and validation rules.
+
 ## Five screens to start from
 
 **List and detail.** For things to read and act on: mail, tasks, files. The sidebar says where, the content is the
@@ -557,7 +651,9 @@ button, unless it can fail. Each section shows its essential choices and keeps t
 
 **Board.** Use `Board` and `BoardCard` from `@acaprino/sigrid/assemblies` for work that moves through stages. The app
 owns the columns and their card order. `onItemReorder(key, columnId, beforeKey)` gives the insertion point for a move
-within or between columns. A null `beforeKey` appends the card. Render `moveAction(cardTitle)` in the card's actions so
+within or between columns. A null `beforeKey` appends the card. When the move is saved elsewhere, return a promise
+that settles once `columns` holds the outcome: the card stays where it was let go meanwhile, and a rejected promise
+puts it back. Render `moveAction(cardTitle)` in the card's actions so
 the same moves are available from the keyboard and on touch. On a narrow window people swipe between columns or
 choose one from the chips. If the screen also has a list view, put the view switch in the toolbar.
 
@@ -599,8 +695,9 @@ do not change, only the part that shows them. Choose in this order, and stop at 
    the one before and after without going back to the list.
 4. **Other views of the same things?** `ToggleGroup` (up to four) or `ToolbarTabs` under the bar (`AppShell tabs`),
    on both. Never a second row of places.
-5. **Something short that belongs to this page?** A `Popover` or a `Dialog` on a computer, a `Sheet` from the foot on
-   a phone. A task of several steps is a page (`Wizard`, `Steps`), on both.
+5. **Something short that belongs to this page?** Open local options beside the trigger in a `Popover`.
+   Reserve a `Dialog` for a task that needs focus. On a phone, use a bottom `Sheet` for a short task.
+   A task of several steps is a page (`Wizard`, `Steps`), on both. See [feedback and overlays](screen-rules.md#feedback-and-overlays).
 6. **Everything else is reached by name.** The `CommandPalette` lists every place and every action with its key
    (Ctrl+K), and a `ToolbarSearch` finds things. On a computer they are the fast way; they never replace the places
    in sight.
@@ -985,7 +1082,7 @@ Use the pattern that fits the task on both touch and desktop. Review the waiting
 | Swipe to dismiss | Use `Sheet` for a dismissible bottom panel. Keep its explicit close action and focus restoration for keyboard and assistive technology. |
 | Continuity between views | Use `SheetPile` for a sheet that grows into a page, `Lightbox` with an `origin` for a photo that grows from its thumbnail, and opt-in `origin` (`DOMRect` / `HTMLElement` / ref) on `Dialog`, `DialogContent`, `SheetContent` or `NavPages` for FLIP container-transform expansion from a tapped card or button (`screen-expand`). Destinations and focus behaviour work with motion disabled, reduced motion and without View Transitions support. See [Motion patterns](motion.md). |
 | Verification code autofill | Use `PinInput` (`@acaprino/sigrid/primitives`, Ark UI) when the code belongs in segmented cells (paste, SMS/device autofill, optional `mask`, and `errorKey` shake recoil), or one labelled `Input` with `type="text"` and `autoComplete="one-time-code"` (`inputMode="numeric"` for digits) when a single field reads cleaner. Support both paste and manual entry. |
-| Undo and intentional confirmation | Attach `undo` to a command or `Button onAction` when an action can be restored (`morph` and `confirmText` confirm in place without layout shift; `CopyButton confirmFill` confirms a copy in success green). With `useInteractionUndo`, show the action in `Toasts` on `onOffer`, dismiss it on `onConsumed` and show a retry using the same `entry.undo` on `onFailed`. For irreversible or high-stakes actions, use `Button hold` (with optional `holdText`), `SlideToConfirm` (1:1 slide-to-confirm track) or `ConfirmDialog`. Explain unavailable buttons with `Button disabled disabledReason="…"`, and fan 2–5 contextual quick actions with `SpeedDial`. See the [starter](../agents/starter/src/App.tsx). |
+| Undo and intentional confirmation | Attach `undo` to a command or `Button onAction` when an action can be restored (`morph` and `confirmText` confirm in place without layout shift; `CopyButton confirmFill` confirms a copy in success green). With `useInteractionUndo`, show the action in `Toasts` on `onOffer`, dismiss it on `onConsumed` and show a retry using the same `entry.undo` on `onFailed`. Ask once in `ConfirmDialog` for sensitive or irreversible decisions. For a deliberate gesture on an already explained task, choose `Button hold` or `SlideToConfirm`. Avoid stacking gates. See [feedback and overlays](screen-rules.md#feedback-and-overlays). Explain unavailable buttons with `Button disabled disabledReason="…"`, and fan 2–5 contextual quick actions with `SpeedDial`. See the [starter](../agents/starter/src/App.tsx). |
 | Balanced titles | Use `Heading` for short multi-line titles and let it balance the lines, including beside an icon. Keep body copy in its normal reading flow. |
 | Image previews | Give `Thumbnail` a small `previewSrc` for the same image, or pass `thumbnailPreviews` by attachment ID to `AttachmentsSection`. A decoded preview or neutral icon holds the space until the final image is ready. Both sources use validated JPEG or PNG data URLs, and the frame keeps the same size and outline. |
 

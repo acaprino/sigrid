@@ -67,6 +67,24 @@ test('a live ribbon survives group edits and the editor ships the same tools in 
 
   await save('Update')
   await editor.goto('/builder.html')
+  await test.step('the editor separates preset defaults from explicit overrides', async () => {
+    await editor.getByText('Look', { exact: true }).click()
+    const field = (name: string) => editor.getByRole('combobox', { name, exact: true })
+    const choose = async (label: string, value: string) => {
+      await field(label).click()
+      await editor.getByRole('option', { name: value, exact: true }).click()
+    }
+    await choose('Theme', 'Ashfall')
+    await expect(field('Row actions')).toContainText('Theme default · On hover or focus')
+    await choose('Row actions', 'Always visible')
+    await choose('Theme', 'Meridian')
+    await expect(field('Row actions')).toHaveText('Always visible')
+    await expect(field('Show summaries')).toContainText('Theme default · Only when closed')
+    await choose('Show summaries', 'Always')
+    await choose('Theme', 'Ashfall')
+    await expect(field('Show summaries')).toHaveText('Always')
+    await choose('Show summaries', 'Theme default · Always')
+  })
   await editor.getByRole('button', { name: 'Export the app as source' }).click()
   const button = editor.getByRole('button', { name: 'Download the project' })
   await editor.route('**/sigrid.tgz', (route) => route.fulfill({ status: 503 }), { times: 1 })
@@ -75,6 +93,9 @@ test('a live ribbon survives group edits and the editor ships the same tools in 
   const pending = editor.waitForEvent('download')
   await button.click()
   const files = readZipEntries(readFileSync(await (await pending).path()))
+  const main = files['studio/src/main.tsx']!.toString()
+  expect(main).toContain("rowActions: 'visible'")
+  expect(main).not.toContain('summaryWhen')
   const dir = info.outputPath('studio')
   mkdirSync(join(dir, 'src'), { recursive: true })
   for (const path of ['src/main.tsx', 'src/App.tsx', 'src/app.css', 'tsconfig.json', 'package.json', 'sigrid.tgz']) {

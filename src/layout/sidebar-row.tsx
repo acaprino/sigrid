@@ -3,17 +3,19 @@
 // (their padding, at every density) and keeps their height, 44px with a finger; its words take the sidebar's ink and
 // are cut with an ellipsis; the actions on the whole sidebar (a new folder, close all) sit at its end. It is not a
 // button: what can be pressed in it is the controls it holds. The account as one button across the row, which opens its
-// menu, is a `SidebarAccount` (sidebar-account.tsx). On the rail the sidebar's foot keeps only a `SidebarAccount`, as its
-// avatar: a `SidebarRow` there draws nothing, as before.
+// menu, is a `SidebarAccount` (sidebar-account.tsx). The rail shows its avatar and any explicit compact
+// controls supplied by SidebarRow.
 import * as React from "react"
 
 /**
  * Said by a `Sidebar` to what is in its foot, and by a `Rail` to its own: the sidebar is shrunk to its rail, as wide as
- * an icon. A `SidebarRow` then draws nothing, and a `SidebarAccount` is its avatar alone.
+ * an icon. A `SidebarRow` shows only its optional rail control, and a `SidebarAccount` is its avatar alone.
  */
 export const SidebarEdgeContext = React.createContext<boolean>(false)
 
 export type SidebarRowProps = {
+  /** One compact, accessible control to keep at the foot of the rail. Omit to hide the row there. */
+  rail?: React.ReactNode
   /** Before the words: an avatar, a check box, an icon. */
   leading?: React.ReactNode
   /** At the end: the actions on the whole sidebar, small quiet buttons with their name. */
@@ -23,9 +25,9 @@ export type SidebarRowProps = {
 }
 
 /** A row of the sidebar's head or foot: a switch of the view, the name of the list with its actions. */
-function SidebarRow({ leading, end, children }: SidebarRowProps) {
+function SidebarRow({ leading, end, rail: compact, children }: SidebarRowProps) {
   const rail = React.useContext(SidebarEdgeContext)
-  if (rail) return null
+  if (rail) return compact ? <div data-slot="sidebar-row-compact" className="flex items-center justify-center">{compact}</div> : null
   return (
     <div data-slot="sidebar-row" className="flex min-h-(--control-xs) min-w-0 items-center gap-2 px-(--row-pad) py-1 text-sm text-sidebar-ink pointer-coarse:min-h-11">
       {leading ? <span className="flex shrink-0 items-center">{leading}</span> : null}

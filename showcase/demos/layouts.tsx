@@ -13,12 +13,12 @@ import {
   Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
   type SelectOption, type SheetWidth,
 } from '../../src/primitives'
-import { DescriptionList, Disclosure, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
+import { DescriptionList, Disclosure, Empty, FieldGroup, FieldRow, FormField, ItemList, ItemRow, Note, SaveStatus, SearchField, SettingRow } from '../../src/components'
 import {
   AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
   FrameShell, Inspector, MultiPane, NavItem, NavList, Panel, Places, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
-  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type FramePlace,
+  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, WorkspaceSwitcher, type FramePlace,
 } from '../../src/layout'
 import { CommandPalette, useCommandKey, type SchemeChoice } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
@@ -201,6 +201,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const [query, setQuery] = React.useState('')
   const [selectedId, setSelectedId] = React.useState<string>(AMBIENT_SAMPLE_ROWS[0].id)
+  const [notes, setNotes] = React.useState<Record<string, string>>({})
   const [detailsOpen, setDetailsOpen] = React.useState(() => viewport === '1440')
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
   const stageRef = React.useRef<HTMLDivElement>(null)
@@ -290,7 +291,9 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
       >
         <Panel title={selected.title} subtitle={selected.project}>
           <Column gap="md" pad="lg">
-            <Text variant="soft">{selected.note}</Text>
+            <FormField label="Note">
+                        <Input value={notes[selected.id] ?? selected.note} onChange={(event) => setNotes({ ...notes, [selected.id]: event.target.value })} />
+                      </FormField>
             <Text mono>place.measure = &quot;full&quot; · place.ground = &quot;paper&quot;</Text>
           </Column>
         </Panel>
@@ -394,7 +397,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
                 frame={frameId}
                 brand={frame.nav === 'rail-sidebar' ? { name: 'Workspace', mark: <Icon name="layers" /> } : 'Workspace'}
                 search={frame.searchBar === 'inset' ? { label: 'Search tasks', value: query, onValueChange: setQuery } : undefined}
-                sidebarSearch={frame.nav === 'rail-sidebar'}
+                sidebarSearch={frame.nav === 'rail-sidebar' || frame.nav === 'sidebar' ? 'adaptive' : false}
                 menusLabel="Workspace menu"
                 menus={[
                   { id: 'go', label: 'Go to', icon: 'folder', items: places.map((item) => <DropdownMenuItem key={item.id} onSelect={() => setPlace(item.id)}>{item.label}</DropdownMenuItem>) },
@@ -407,7 +410,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
                 onDrawerOpenChange={setDrawerOpen}
                 sidebarExtraLabel="Workspace projects"
                 sidebarExtra={
-                  <SidebarGroup label="Projects" icon={<Icon name="folder" />} collapsible>
+                  <SidebarGroup label="Projects" icon={<Icon name="folder" />} collapsible rail="menu">
                     {AMBIENT_SAMPLE_PROJECTS.map((item) => (
                       <NavItem key={item.id} current={place === item.id} icon={<Dot color={item.color} />} onClick={() => { setPlace(item.id); setDrawerOpen(false) }}>
                         {item.label}
@@ -463,22 +466,56 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
   )
 }
 
-/** The sidebar in a frame, as an app would hold it: wide or a rail on a wide window, a drawer behind «Menu» on a narrow one. */
+const SAMPLE_WORKSPACES = [
+  { id: 'studio', label: 'Studio Venti', icon: <Icon name="layers" /> },
+  { id: 'personal', label: 'Personal', icon: <Icon name="account" /> },
+]
+type ReportDraft = { name: string; format: string; charts: boolean; notes: boolean }
+
+/** Drafts and the current report belong to the space, independent of how the navigation is laid out. */
 export function SidebarSample({ animated }: { animated: boolean }) {
-  const [place, setPlace] = React.useState('all')
+  const [space, setSpace] = React.useState('studio')
+  const [places, setPlaces] = React.useState<Record<string, string>>({ studio: 'Report 23', personal: 'Report 1' })
+  const place = places[space] ?? 'All reports'
+  const setPlace = (name: string) => setPlaces({ ...places, [space]: name })
   const [collapsed, setCollapsed] = React.useState(false)
   const [headCollapsed, setHeadCollapsed] = React.useState(false)
   const [open, setOpen] = React.useState(false)
   const [headOpen, setHeadOpen] = React.useState(false)
-  // The page names the place by the label of its row, not by its id.
-  const LABELS: Record<string, string> = { all: 'All', notifications: 'Notifications', colors: 'Colors', layout: 'Layout', font: 'Font', account: 'Profile', settings: 'Settings' }
+  const [drafts, setDrafts] = React.useState<Record<string, ReportDraft>>({})
+  const [saved, setSaved] = React.useState<Record<string, ReportDraft>>({})
+  const id = space + '/' + place
+  const draft = drafts[id] ?? saved[id] ?? { name: place, format: 'PDF', charts: true, notes: false }
+  const edit = (patch: Partial<ReportDraft>) => setDrafts({ ...drafts, [id]: { ...draft, ...patch } })
+  const save = () => {
+    setSaved({ ...saved, [id]: draft })
+    const next = { ...drafts }
+    delete next[id]
+    setDrafts(next)
+  }
+  const reports = Array.from({ length: space === 'studio' ? 33 : 5 }, (_, i) => 'Report ' + (i + 1))
+  const pending = reports.filter(name => drafts[space + '/' + name])
+  const [pins, setPins] = React.useState<Record<string, boolean>>({ 'studio/Report 23': true, 'studio/Report 8': true })
+  const pinned = reports.filter(name => pins[space + '/' + name])
+  const list = place === 'Drafts' ? pending : place === 'Pinned' ? pinned : reports
+  const pin = (name: string) => {
+    const key = space + '/' + name
+    return (
+      <Button variant="ghost" size="icon-sm" aria-label={'Pin ' + name} aria-pressed={!!pins[key]}
+        onClick={() => setPins({ ...pins, [key]: !pins[key] })}>
+        <Icon name="pin" />
+      </Button>
+    )
+  }
+  const content = [draft.charts && 'Charts', draft.notes && 'Notes'].filter(Boolean).join(', ') || 'Text only'
+  const workspace = <WorkspaceSwitcher aria-label="Workspace" workspaces={SAMPLE_WORKSPACES} value={space} onValueChange={setSpace} animated={animated} />
   const row = (id: string, icon: React.ComponentProps<typeof Icon>['name'], label: string, count?: number) => (
-    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
+    <NavItem key={id} railIndicator current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
       {label}
     </NavItem>
   )
   return (
-    <Section id="sidebar" title="Sidebar" note="The navigation as groups of rows on the sidebar surface. The button at the foot (or, with toggle head, at the end of the header's row: the second sample, which with collapseOnBlur also shrinks back by itself once the focus or a press goes outside it) shrinks it to a rail of icons, each with its name as a hint; a group with an arrow opens and closes; the search box hides the rows that do not hold the text. The account at the foot (SidebarAccount) is one row as wide as the foot up to the bell, and opens its menu, headed by who is signed in (DropdownMenuHeader); on the rail it is the avatar alone. Below 860px it is a drawer: «Menu» opens it and choosing a row closes it.">
+    <Section id="sidebar" title="Sidebar" note="Close Reports to keep the current title in the heading. Collapse the sidebar to search the collection from one folder. Edit a report, switch workspaces and come back to the same draft. Saves last for this demo session.">
       <Row label="in an app">
         <div data-sample="sidebar" className="flex h-112 w-full max-w-3xl overflow-hidden rounded-lg border border-line bg-paper">
           <Sidebar
@@ -487,31 +524,69 @@ export function SidebarSample({ animated }: { animated: boolean }) {
             onCollapsedChange={setCollapsed}
             open={open}
             onOpenChange={setOpen}
-            search
+            toggle="head-start"
+            search="adaptive"
             animated={animated}
-            header={<p className="px-(--row-pad) py-1 text-sm font-semibold text-sidebar-ink">Sample app</p>}
-            footer={<AccountMenu name="Ada Lovelace" handle="ada" email="ada.lovelace@analytical-engine.example" animated={animated} />}
+            header={workspace}
+            railHeader={workspace}
+            footer={
+              <>
+                {pending.length > 0 && (
+                  <SidebarRow leading={<Icon name="file" />} end={<Count value={pending.length} label="drafts" />}
+                    rail={<Button variant="ghost" size="icon-sm" aria-label="Open drafts" onClick={() => setPlace('Drafts')}><Icon name="file" /></Button>}>
+                    <Button variant="ghost" size="sm" onClick={() => { setPlace('Drafts'); setOpen(false) }}>Drafts</Button>
+                  </SidebarRow>
+                )}
+                <AccountMenu name="Ada Lovelace" handle="ada" email="ada.lovelace@analytical-engine.example" animated={animated} />
+              </>
+            }
           >
-            <SidebarGroup label="Favorites" icon={<Icon name="tag" />}>
-              {row('all', 'all', 'All', 3)}
-              {row('notifications', 'notifications', 'Notifications', 12)}
+            <SidebarGroup>
+              {row('All reports', 'all', 'All reports', reports.length)}
+              {row('Pinned', 'pin', 'Pinned', pinned.length)}
             </SidebarGroup>
-            <SidebarGroup label="Look" icon={<Icon name="appearance" />} collapsible>
-              {row('colors', 'colors', 'Colors')}
-              {row('layout', 'layout', 'Layout')}
-              {row('font', 'font', 'Font')}
-            </SidebarGroup>
-            <SidebarGroup label="Account" icon={<Icon name="account" />} collapsible defaultOpen={false}>
-              {row('account', 'account', 'Profile')}
-              {row('settings', 'settings', 'Settings')}
+            <SidebarGroup label="Reports" icon={<Icon name="folder" />} collapsible rail="menu" defaultOpen={false}>
+              {reports.map(name => (
+                <NavItem key={name} current={place === name} icon={<Icon name="file" />} onClick={() => setPlace(name)}
+                  contextualActions actions={pin(name)}>{name}</NavItem>
+              ))}
             </SidebarGroup>
           </Sidebar>
-          <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
             <Button variant="outline" size="sm" className="self-start md:hidden" data-sample="sidebar-open" onClick={() => setOpen(true)}>
               Menu
             </Button>
-            <p className="text-base font-semibold text-ink">{LABELS[place] ?? place}</p>
-            <p className="text-sm text-ink-soft">The page of the place chosen in the sidebar.</p>
+            <div className="flex items-center justify-between gap-2">
+              <Heading level={3} size="page">{place}</Heading>
+              {reports.includes(place) ? pin(place) : null}
+            </div>
+            {reports.includes(place) ? (
+              <>
+                <FormField label="File name" error={draft.name.trim() ? undefined : 'Enter a file name'}>
+                  <Input value={draft.name} onChange={event => edit({ name: event.target.value })} />
+                </FormField>
+                <ToggleGroup aria-label="Export format" value={draft.format} onValueChange={format => format && edit({ format })} animated={animated}>
+                  <ToggleGroupItem value="PDF">PDF</ToggleGroupItem>
+                  <ToggleGroupItem value="HTML">HTML</ToggleGroupItem>
+                </ToggleGroup>
+                <FieldGroup label="Content" variant="quiet" collapsible summary={content}>
+                  <FieldRow label="Charts"><Switch checked={draft.charts} onCheckedChange={charts => edit({ charts })} /></FieldRow>
+                  <FieldRow label="Notes"><Switch checked={draft.notes} onCheckedChange={notes => edit({ notes })} /></FieldRow>
+                </FieldGroup>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+                  <SaveStatus state={drafts[id] ? 'unsaved' : 'saved'} />
+                  <Button disabled={!drafts[id] || !draft.name.trim()} onClick={save}>Save</Button>
+                </div>
+              </>
+            ) : list.length ? (
+              <ItemList aria-label={place} divided>
+                {list.map(name => (
+                  <ItemRow key={name} title={name} onClick={() => setPlace(name)} contextualActions actions={pin(name)} />
+                ))}
+              </ItemList>
+            ) : (
+              <Text variant="soft">Pin a report to keep it here.</Text>
+            )}
           </div>
         </div>
       </Row>
@@ -896,7 +971,9 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
           </>,
         )}
         inspector={
-          <Inspector title="Details" open={details} onOpenChange={setDetails} animated={animated} footer={<Button variant="outline" size="sm">Archive</Button>}>
+          <Inspector title="Details" open={details} onOpenChange={setDetails} animated={animated}
+            details={{ label: 'Message source', summary: 'Inbox', children: <Text variant="note">Received in the shared project mailbox.</Text> }}
+            footer={<Button variant="outline" size="sm">Archive</Button>}>
             <p className="font-medium text-ink">{mail[chosen]![0]}</p>
             <p className="mt-1 text-ink-mute">
               {mail[chosen]![1]}, {mail[chosen]![2]}
@@ -1455,8 +1532,9 @@ export function KeptPlaces() {
 }
 
 export function SidebarControls({ animated }: { animated: boolean }) {
+  const [space, setSpace] = React.useState('studio')
   return (
-    <Section id="sidebar-controls" title="SidebarRow, SidebarAccount and DrawerButton" note="Use SidebarRow for content and actions in the sidebar’s header or footer, and SidebarAccount for the account: one button across the row, which opens its menu, with its own actions beside it. DrawerButton opens the same navigation on narrower screens.">
+    <Section id="sidebar-controls" title="SidebarRow, SidebarAccount and DrawerButton" note="WorkspaceSwitcher keeps the same choice in the toolbar and the sidebar. SidebarRow lines up actions with navigation. SidebarAccount opens the account menu and keeps independent actions beside it. DrawerButton opens navigation on narrower screens.">
       <Row label="sidebar controls">
         <div className="w-64">
           <Column gap="xs">
@@ -1471,7 +1549,7 @@ export function SidebarControls({ animated }: { animated: boolean }) {
               <AppShellContext.Provider value={{ sidebar: 'drawer', inspector: 'drawer' }}>
                 <DrawerButton onOpen={() => {}} animated={animated} />
               </AppShellContext.Provider>
-              <ToolbarBrand name="Tasks" page="Today" />
+              <WorkspaceSwitcher aria-label="Workspace" workspaces={SAMPLE_WORKSPACES} value={space} onValueChange={setSpace} animated={animated} />
             </Toolbar>
           </Column>
         </div>

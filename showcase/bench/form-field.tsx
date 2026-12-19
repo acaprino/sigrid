@@ -64,6 +64,7 @@ export default function FormFieldBench() {
   const [filtersOn, setFiltersOn] = React.useState(true)
   const [searchIn, setSearchIn] = React.useState('name')
   const [findDisabled, setFindDisabled] = React.useState(false)
+  const [exportError, setExportError] = React.useState(false)
 
   return (
     <Column gap="lg">
@@ -263,6 +264,14 @@ export default function FormFieldBench() {
             </Button>
           </Cluster>
         </Column>
+      </Column>
+      <Column gap="sm">
+        <FieldGroup collapsible variant="quiet" label="Export details" summary="PDF">
+          <FieldRow label="File name" error={exportError ? 'Check the file name' : undefined}>
+            <Input defaultValue="Report" />
+          </FieldRow>
+        </FieldGroup>
+        <Button variant="outline" onClick={() => setExportError(!exportError)}>Toggle export error</Button>
       </Column>
     </Column>
   )

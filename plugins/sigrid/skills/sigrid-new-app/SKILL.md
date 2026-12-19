@@ -32,19 +32,31 @@ available, report what is missing and avoid recreating the starter from memory.
 
 ## Wire the first screen
 
+Start with visible actions and the shortest working form. Add optional details per component
+as described in “Summaries and secondary actions” in the installed `docs/patterns.md`.
+Choose rail search, grouped menus and count indicators separately. Keep primary commands in view.
+Check the chosen theme's `rowActions` and `summaryWhen` in “Row actions and summaries” in the installed
+`docs/reference.md`. Use a component override for a single exception.
+
 After installation, locate the toolkit from the new app with
 `node -p "require.resolve('@acaprino/sigrid/package.json')"`. Read the generated `AGENTS.md` and the
 toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run dev` to try the app.
 
 - Set the theme and brand seed in `src/look.ts`. Preview it with `npm exec --no -- sigrid-colors '#00857a'`.
-  Follow `sigrid-theme` for the icon pack and frame.
+  Use “How to apply the rules” in the installed `DESIGN.md`. The app owns the frame.
+  Follow `sigrid-theme` for the icon pack and type scale. Choose heading size by role and
+  level by outline. Keep one page heading, at most one solid primary per region and none in menus.
 - Replace the sample steps in `src/App.tsx`. Keep the providers, palette, Undo and saved preferences.
   Follow `sigrid` to choose a primitive for one control, a component for a local need or an assembly
   for a whole task. Keep the starter layout unless the task needs a different frame. For example, run
   `npm exec --no -- sigrid-catalog Textarea PromptInput Chat Inquiry ChainOfThought` (or `GenerativeSurface generativePlugin`
   from `@acaprino/sigrid/generative` when an AI assistant streams structured UI) and use the installed import for each
   part you need. Mockups can use local sample data.
+- Follow “Feedback and overlays” in `docs/screen-rules.md` from the first working flow. Reuse the starter's
+  `Toasts` for Undo. Keep a failed save beside the work in `Note` with a retry. Reserve `ConfirmDialog` for
+  a sensitive or irreversible commitment such as permanent deletion. Verify that cancelling leaves the draft intact.
 - For AI panels follow `docs/ai-documents.md`. Pair Chat with `SIGRID_GENERATIVE.prompt({ mode: 'fenced' })`.
+  Use `Popover(label, body)` for optional text if listed in the prompt. Leave essential facts visible.
   Start read-only and connect only approved intents through `actions` and `onAction`.
 - Keep motion off by default. Share `MOTION` from `src/look.ts` between `applyKeptMotion` before paint,
   `useKeptMotion` in the app and the settings screen. Let controls inherit `MotionProvider` and check

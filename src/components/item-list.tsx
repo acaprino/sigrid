@@ -25,7 +25,7 @@ import * as React from "react"
 import { clsx } from "clsx"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
-import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
+import { rowActionAttrs, GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
 import { ChevronRight } from "../internal/chrome-glyphs"
 import { usePinchCancel } from "../internal/gesture-target"
 import { settleGroup } from "../internal/group-settle"
@@ -300,6 +300,8 @@ export type ItemRowProps = {
    * keeps them too: a thing that cannot be opened (an event not yet begun) still has what is done to it («Join»).
    */
   actions?: React.ReactNode
+  /** Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them. */
+  contextualActions?: boolean | undefined
   /**
    * Under the row, in the same list item: the parts of the thing that are rows themselves (the steps of a task, the
    * files of a folder, as an `ItemList` of their own). They are not swiped with the row and are not part of its button.
@@ -601,7 +603,7 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
   setTimeout(() => badge.remove(), 0)
 }
 
-function ItemRow({ title, wrapTitle = false, wrapDescription = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
+function ItemRow({ title, wrapTitle = false, wrapDescription = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, contextualActions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
   const data = dataOf(rest)
   // The facts that are controls leave the row's button: a button holds no button.
   let read: readonly ItemFact[] | undefined
@@ -762,7 +764,7 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
   // The actions close the row, after a control at its end: each keeps its own size, a step in from the row's edge (a row
   // that is a button has its own 12px before them; a `plain` one has the list item's).
   const acts = hasActions ? (
-    <span data-slot="item-row-actions" className={clsx("flex shrink-0 items-center gap-1", !plain && "pe-2")}>
+    <span data-slot="item-row-actions" {...rowActionAttrs(contextualActions)} className={clsx("flex shrink-0 items-center gap-1", !plain && "pe-2")}>
       {actions}
     </span>
   ) : null
@@ -956,6 +958,10 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
   count?: number | string | undefined
   /** What is done to the whole group (a menu), at the end of its heading and outside the button that folds it. */
   actions?: React.ReactNode
+  /** Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them. */
+  contextualActions?: boolean | undefined
+  /** A fact about the rows, only while the group is closed. */
+  summary?: React.ReactNode
   /** The heading folds and unfolds the group. */
   collapsible?: boolean | undefined
   /** A group that folds: open at first (the default) or folded, when the group keeps its own state. */
@@ -990,7 +996,7 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
  * unfolds the rows (a button with `aria-expanded` that names them), and the arrow turns where motion is on. The
  * attributes and handlers the app gives (a `data-*`, the handlers of a drop) go on the group's own element.
  */
-function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, settle = false, prominent = false, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, variant, children, ...rest }: ItemGroupProps) {
+function ItemGroup({ title, level = 2, icon, count, actions, contextualActions, summary, sticky = false, settle = false, prominent = false, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, variant, children, ...rest }: ItemGroupProps) {
   const rowsRef = React.useRef<HTMLDivElement>(null)
   const groupRef = React.useRef<HTMLElement>(null)
   const glide = useMotionAllowed(animated)
@@ -1028,6 +1034,9 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, set
       ) : null}
       <span className="min-w-0 truncate">{title}</span>
       {count === undefined ? null : prominent ? <span data-slot="item-group-count" className="ms-auto ps-2 text-xs font-normal text-ink-mute"><Count value={count} animated={animated} showZero className="text-xs" /></span> : <Count value={count} animated={animated} />}
+      {!shown && summary != null && summary !== false ? (
+        <span data-slot="item-group-summary" className="ms-auto max-w-1/2 truncate text-2xs font-normal tracking-normal text-ink-mute normal-case">{summary}</span>
+      ) : null}
     </>
   )
   return (
@@ -1052,7 +1061,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, set
           )}
         </Heading>
         {actions === undefined || actions === null || actions === false ? null : (
-          <span data-slot="item-group-actions" className={cn("flex shrink-0 items-center gap-1", !flush && raised ? "pe-3" : "pe-2")}>
+          <span data-slot="item-group-actions" {...rowActionAttrs(contextualActions)} className={cn("flex shrink-0 items-center gap-1", !flush && raised ? "pe-3" : "pe-2")}>
             {actions}
           </span>
         )}

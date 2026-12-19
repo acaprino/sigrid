@@ -12,6 +12,12 @@ export const ROW_HIGHLIGHT = 'bg-selected/60 text-ink'
 /** `ROW_HIGHLIGHT` under the pointer and full selection wash on touchdown (`ItemRow`, `Tree`, a table's row). */
 export const ROW_HOVER = 'hover:bg-selected/60 hover:text-ink active:bg-selected active:text-selected-ink'
 
+/** CSS resolves the nearest theme without per-row subscriptions. Explicit props win in either direction. */
+export function rowActionAttrs(contextual: boolean | undefined, owner: 'parent' | 'group' = 'parent') {
+  if (contextual === false) return
+  return { 'data-contextual-actions': owner, 'data-inherit-actions': contextual === undefined ? '' : undefined }
+}
+
 /**
  * `ROW_HOVER` for a row of a list whose hover is one background that follows the pointer (`HoverFollow`, with motion
  * on): the row keeps the stronger text, leaves hover fill to that background, and still answers instantly on touchdown.

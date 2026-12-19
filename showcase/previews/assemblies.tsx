@@ -57,8 +57,7 @@ export const assemblyPreviews = {
   'generative-ui': (
     <GenerativeSurface
       animated={false}
-      code={'root = Column([m, b])\nm = Metric("Net revenue", "€24,800", delta="+14%", direction="up")\nb = Button("Release payout", "payout.release", primary=true)'}
-      onAction={noAction}
+      code={'root = Column([m, basis])\nm = Metric("Net revenue", "€24,800", delta="+14%", direction="up")\nbasis = Popover("Revenue details", "Paid invoices minus refunds and processing fees.")'}
     />
   ),
   'document-assistant': <DocumentAssistant sources={passages.slice(0, 1)} defaultQuestion="budget" />,

@@ -113,7 +113,7 @@ export function FootnoteRef({ id, number }: FootnoteRefProps) {
   const words = useWords().article
   return (
     <sup data-slot="footnote-ref" className="ms-0.5 text-2xs leading-none">
-      <a id={markId(id)} href={`#${noteId(id)}`} aria-label={words.mark(number)} className={cn('inline-flex rounded-sm px-0.5 font-medium text-accent no-underline! touch-area hover:underline!', FOCUS_RING)}>
+      <a id={markId(id)} href={`#${noteId(id)}`} aria-label={words.mark(number)} className={cn('inline-flex leading-normal rounded-sm px-0.5 font-medium text-accent no-underline! touch-area hover:underline!', FOCUS_RING)}>
         {number}
       </a>
     </sup>

@@ -63,7 +63,6 @@ import { Code, Go, LookSearch, Page, Section, SectionTools, See, showcaseHref } 
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { DemoSound } from './demo-sound'
 import { SoundSetsSection } from './sound-sets'
-import ShaderGallery from './shaders'
 import { FormatSample, MenuSample, PlacesSample, SelectionSample, TrailSample } from './demos/navigation'
 import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
@@ -185,6 +184,7 @@ import {
   OtherFields,
   OverflowLists,
   Permissions,
+  AdaptiveDetails,
   Pickers,
   SpeedDials,
   StatisticalCharts,
@@ -218,6 +218,29 @@ import {
 import type { PalettePick } from './theme-address'
 import type { StagedThemeLook, ThemeExample } from './theme-page'
 
+// A direct link needs its first poster as soon as the chunk resolves. Suspense can hold the
+// loading page for an extra 300 ms. Preserve keyboard focus if the navigation focused that page.
+type ShaderModule = typeof import('./shaders')
+function ShaderGallery(props: React.ComponentProps<ShaderModule['default']>) {
+  const [chapter, setChapter] = React.useState<ShaderModule>()
+  const [failed, setFailed] = React.useState(false)
+  const restoreFocus = React.useRef(false)
+  React.useEffect(() => {
+    let current = true
+    void import('./shaders').then((module) => {
+      if (!current) return
+      restoreFocus.current = document.activeElement?.id === 'showcase-title'
+      setChapter(module)
+    }, () => { if (current) setFailed(true) })
+    return () => { current = false }
+  }, [])
+  React.useLayoutEffect(() => {
+    if (chapter && restoreFocus.current) document.getElementById('showcase-title')?.focus({ preventScroll: true })
+  }, [chapter])
+  if (!chapter) return <Page title="Shaders"><Text role="status">{failed ? 'Could not load shaders. Reload the page to retry.' : 'Loading shaders…'}</Text></Page>
+  return <chapter.default {...props} />
+}
+
 const IconNavigator = React.lazy(() => import('./icon-navigator'))
 const TutorialView = React.lazy(() => import('./tutorial'))
 const AdhdFlowsView = React.lazy(() => import('./adhd-flows'))
@@ -227,6 +250,7 @@ const TUTORIAL_STORAGE_KEY = 'sigrid.showcase.tutorial.v1'
 const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
 
 const SOUND_DEMOS = new Set<DemoId>([
+  'adaptive-details',
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
   'form-field', 'pickers', 'emoji-picker', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
@@ -592,6 +616,7 @@ function ShowcaseShellBody({
       case 'form-field': return <FormFields />
       case 'combobox': return <Comboboxes />
       case 'pickers': return <Pickers />
+      case 'adaptive-details': return <AdaptiveDetails scheme={scheme} />
       case 'searchable-select': return <SearchableSelectExample animated={animated} />
       case 'filter-bar': return <FilterBars animated={animated} />
       case 'file-drop': return <FileDrops />

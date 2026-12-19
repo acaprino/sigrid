@@ -118,6 +118,17 @@ test('Layouts chapter includes all 20 patterns, deep-links to test apps, and com
 
   await page.goto('/?view=layouts#compose')
   const frame = page.locator('[data-sample="composed-frame"]')
+  await test.step('the copied frame includes the adaptive search and the grouped rail menu', async () => {
+    await page.getByRole('radio', { name: /^Rail \+ sidebar/ }).click()
+    const projects = frame.getByRole('navigation', { name: 'Projects' })
+    await expect(projects.getByRole('button', { name: 'Projects', exact: true })).toHaveAttribute('aria-expanded', 'true')
+    const toggle = page.getByRole('button', { name: 'The code of this frame' })
+    await toggle.click()
+    const code = page.locator('[data-sample="composed-code"]')
+    await expect(code).toContainText('search="adaptive"')
+    await expect(code).toContainText('<SidebarGroup label="Projects" collapsible rail="menu">')
+    await toggle.click()
+  })
   await page.getByRole('radio', { name: /^Labelled keys/ }).click()
   await expect(frame.getByRole('toolbar', { name: 'Places' })).toBeVisible()
   await page.getByRole('switch', { name: 'Menu bar in title bar' }).locator('..').click()

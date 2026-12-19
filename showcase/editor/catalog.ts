@@ -376,6 +376,8 @@ export const CATALOG = {
     fields: { label: labelField, value: readingField }, fresh: { label: 'Listening', value: 50 },
     build: p => h('VoiceOrb', { label: text(p.label) || 'Voice', level: number(p.value) / 100 }),
   },
+  // The editor exports self-contained textures here. WebGPU studies need an optional peer and
+  // an app-supplied poster or photo, so the Shaders gallery provides their code and asset export.
   MaterialSurface: {
     label: 'Material surface', group: 'Layout', into: ['content'], icon: 'image', about: 'A static texture or a WebGL backdrop with a still fallback.',
     fields: { texture: { kind: 'choice', label: 'Texture', options: [['mesh', 'Mesh'], ['silk', 'Silk'], ['paper', 'Paper'], ['ember-glow', 'Ember glow'], ['fibra', 'Fibra'], ['node-pulse', 'Node pulse']] },
@@ -500,6 +502,28 @@ export const CATALOG = {
       )
     },
   },
+  WorkspaceSwitcher: {
+    label: 'Workspace switcher',
+    icon: 'layers',
+    group: 'Navigation',
+    about: 'Choose the active workspace without changing screens.',
+    into: ['bar'],
+    fields: {
+      label: { kind: 'text', label: 'Accessible name' },
+      values: { kind: 'area', label: 'One workspace per line' },
+    },
+    fresh: { label: 'Workspace', values: 'Studio Venti\nPersonal' },
+    box: () => 'flex min-w-0 items-center',
+    build: (p, ctx) => {
+      const labels = new Set(text(p['values']).split('\n').map(line => line.trim()).filter(Boolean))
+      const workspaces = Array.from(labels, label => ({ id: label, label }))
+      const active = ctx.state('workspace', workspaces[0]?.id ?? '')
+      return h('WorkspaceSwitcher', {
+        'aria-label': text(p['label']) || 'Workspace', workspaces: json(workspaces),
+        value: active.value, onValueChange: active.set,
+      })
+    },
+  },
   BarSearch: {
     label: 'Search',
     icon: 'search',
@@ -604,18 +628,27 @@ export const CATALOG = {
     label: 'Group of places',
     icon: 'structure',
     group: 'Navigation',
-    about: 'A group of rows of the sidebar, with a heading or without one.',
+    about: 'Group related places under a heading. A named group can fold into one searchable menu on the rail.',
     into: ['sidebar'],
     fields: {
       label: { kind: 'text', label: 'Heading', placeholder: 'No heading' },
       icon: { kind: 'icon', label: 'Icon of the heading', only: (p) => text(p['label']) !== '' },
       collapsible: { kind: 'toggle', label: 'The heading opens and closes it', only: (p) => text(p['label']) !== '' },
+      currentLabel: { kind: 'toggle', label: 'Show current place when closed', only: (p) => !!text(p['label']) && flag(p['collapsible']) && !flag(p['railMenu']) },
+      hideCurrent: { kind: 'toggle', label: 'Hide current place on the closed group and rail', only: (p) => !!text(p['label']) && flag(p['railMenu']) },
+      railMenu: { kind: 'toggle', label: 'One searchable menu on the rail', only: (p) => text(p['label']) !== '' },
       items: { kind: 'slot', label: 'Places', takes: 'group' },
     },
     fresh: { label: '', icon: 'tag', collapsible: false, items: [] },
     build: (p, ctx) => {
       const label = text(p['label'])
-      return h('SidebarGroup', { label: label || undefined, icon: label ? icon(p['icon']) : undefined, collapsible: label && flag(p['collapsible']) ? true : undefined }, ctx.spread('items', 'flex flex-col gap-0.5'))
+      const menu = !!label && flag(p['railMenu'])
+      const folds = !!label && flag(p['collapsible'])
+      return h('SidebarGroup', {
+        label: label || undefined, icon: label ? icon(p['icon']) : undefined,
+        collapsible: folds || undefined, rail: menu ? 'menu' : undefined,
+        currentLabel: menu ? (flag(p['hideCurrent']) ? false : undefined) : (folds && flag(p['currentLabel'])) || undefined,
+      }, ctx.spread('items', 'flex flex-col gap-0.5'))
     },
   },
   NavItem: {
@@ -628,16 +661,45 @@ export const CATALOG = {
       label: { kind: 'text', label: 'Name' },
       icon: { kind: 'icon', label: 'Icon' },
       count: { kind: 'number', label: 'Count', min: 0 },
+      railIndicator: { kind: 'toggle', label: 'Keep a dot on the rail', only: (p) => number(p['count']) > 0 },
       action: { kind: 'action', label: 'Goes to' },
     },
     fresh: { label: 'Inbox', icon: 'inbox', count: 0, action: 'none' },
     build: (p, ctx) => {
       const count = number(p['count'])
-      return h('NavItem', { current: ctx.current(p['action']), icon: icon(p['icon']), end: count > 0 ? h('Count', { value: count, label: count === 1 ? 'item' : 'items', reserve: true }) : undefined, onClick: handler(ctx.act(p['action'])) }, text(p['label'], 'Place'))
+      return h('NavItem', { current: ctx.current(p['action']), icon: icon(p['icon']), railIndicator: count > 0 && flag(p['railIndicator']) ? true : undefined, end: count > 0 ? h('Count', { value: count, label: count === 1 ? 'item' : 'items', reserve: true }) : undefined, onClick: handler(ctx.act(p['action'])) }, text(p['label'], 'Place'))
     },
   },
 
   /* ——— Layout ——— */
+  Disclosure: {
+    label: 'Disclosure',
+    icon: 'chevron',
+    group: 'Layout',
+    about: 'Optional details under a named row. Leave prices, required inputs and recovery actions visible.',
+    into: ['content'],
+    fields: {
+      label: { kind: 'text', label: 'Heading' },
+      summary: { kind: 'text', label: 'Summary' },
+      summaryWhen: {
+        kind: 'select', label: 'Show summary', only: p => !!text(p['summary']).trim(),
+        options: [['theme', 'Theme default'], ['always', 'Always'], ['closed', 'Only when closed']],
+      },
+      collapseBelow: { kind: 'number', label: 'Show inline from this width (px, 0 to always fold)', min: 0 },
+      defaultOpen: { kind: 'toggle', label: 'Open at the start' },
+      items: { kind: 'slot', label: 'Details', takes: 'content' },
+    },
+    fresh: { label: 'More options', summaryWhen: 'theme', items: [] },
+    build: (p, ctx) => {
+      const summary = text(p['summary']).trim()
+      const mode = oneOf(p['summaryWhen'], ['theme', 'always', 'closed'] as const)
+      const width = number(p['collapseBelow'])
+      return h('Disclosure', {
+        label: text(p['label']) || 'More options', summary: summary || undefined, summaryWhen: summary && mode !== 'theme' ? mode : undefined,
+        collapseBelow: width > 0 ? width : undefined, defaultOpen: flag(p['defaultOpen']) || undefined, revealErrors: true,
+      }, ctx.box('items', 'Column', { gap: 'sm' }))
+    },
+  },
   Stack: {
     label: 'Column',
     icon: 'column',
@@ -762,7 +824,7 @@ export const CATALOG = {
     label: 'Button',
     icon: 'check',
     group: 'Actions',
-    about: 'An action. One solid button on a screen; the others are outline or plain.',
+    about: 'An action. At most one solid primary per region. Other actions use outline or ghost.',
     into: ['content', 'actions'],
     fields: {
       label: { kind: 'text', label: 'Label' },
@@ -995,6 +1057,8 @@ export const CATALOG = {
     fields: {
       label: { kind: 'text', label: 'Name' },
       about: { kind: 'text', label: 'Line under it' },
+      detailsLabel: { kind: 'text', label: 'Optional details heading' },
+      detailsBody: { kind: 'text', label: 'Details', only: (p) => !!text(p['detailsLabel']) },
       control: { kind: 'choice', label: 'Control', options: [['switch', 'A switch'], ['segment', 'A few choices'], ['more', 'Opens more']] },
       on: { kind: 'toggle', label: 'On at the start', only: (p) => (p['control'] ?? 'switch') === 'switch' },
       bouncy: { kind: 'toggle', label: 'Bouncy spring (Rich motion)', only: (p) => (p['control'] ?? 'switch') === 'switch' },
@@ -1004,17 +1068,20 @@ export const CATALOG = {
     fresh: { label: 'Reminders', about: '', control: 'switch', on: true, bouncy: false, options: [{ label: 'Light' }, { label: 'Dark' }], action: 'none' },
     build: (p, ctx) => {
       const label = text(p['label'], 'Setting')
+      const heading = text(p['detailsLabel']).trim()
+      const body = text(p['detailsBody']).trim()
+      const details = heading && body ? json({ label: heading, children: body }) : undefined
       const about = text(p['about'])
       const control = oneOf(p['control'], ['switch', 'segment', 'more'] as const)
       const description = about || undefined
       // A row that opens more is a button as a whole; it does something only where its action does.
-      if (control === 'more') return h('SettingRow', { label, description, onClick: handler(ctx.act(p['action'])) ?? NOTHING })
+      if (control === 'more') return h('SettingRow', { label, description, details, onClick: handler(ctx.act(p['action'])) ?? NOTHING })
       if (control === 'segment') {
         const options = named(p['options'])
         const chosen = ctx.state('setting', options[0]?.value ?? '')
-        return h('SettingRow', { label, description, control: h('ToggleGroup', { 'aria-label': label, value: chosen.value, onValueChange: chosen.set }, options.map((option) => h('ToggleGroupItem', { value: option.value }, option.label))) })
+        return h('SettingRow', { label, description, details, control: h('ToggleGroup', { 'aria-label': label, value: chosen.value, onValueChange: chosen.set }, options.map((option) => h('ToggleGroupItem', { value: option.value }, option.label))) })
       }
-      return h('SettingRow', { label, description, control: h('Switch', { 'aria-label': label, defaultChecked: flag(p['on']) ? true : undefined, bouncy: flag(p['bouncy']) ? true : undefined }) })
+      return h('SettingRow', { label, description, details, control: h('Switch', { 'aria-label': label, defaultChecked: flag(p['on']) ? true : undefined, bouncy: flag(p['bouncy']) ? true : undefined }) })
     },
   },
   PinCode: {
@@ -1062,6 +1129,11 @@ export const CATALOG = {
         fresh: { title: 'A new row', line: '', fact: '', unread: false },
       },
       chosen: { kind: 'toggle', label: 'A press chooses the row' },
+      copyTitle: { kind: 'toggle', label: 'Copy button on each row' },
+      rowActions: {
+        kind: 'select', label: 'Row actions', only: p => flag(p['copyTitle']),
+        options: [['theme', 'Theme default'], ['visible', 'Always visible'], ['contextual', 'On hover or focus']],
+      },
       action: ACTION,
     },
     fresh: {
@@ -1077,6 +1149,8 @@ export const CATALOG = {
     build: (p, ctx) => {
       const rows = list(p['rows'])
       const dots = rows.some((row) => flag(row['unread']))
+      const copy = flag(p['copyTitle'])
+      const actions = oneOf(p['rowActions'], ['theme', 'visible', 'contextual'] as const)
       const row = flag(p['chosen']) ? ctx.state('row', 0) : null
       const press = ctx.act(p['action'])
       return h(
@@ -1088,6 +1162,8 @@ export const CATALOG = {
             description: text(r['line']) || undefined,
             meta: text(r['fact']) || undefined,
             unread: dots ? flag(r['unread']) : undefined,
+            actions: copy ? h('CopyButton', { value: text(r['title'], 'Row'), label: 'Copy ' + text(r['title'], 'Row') }) : undefined,
+            contextualActions: copy && actions !== 'theme' ? actions === 'contextual' : undefined,
             current: row ? equals(row.name, at) : undefined,
             onClick: handler(row ? call(row.setter, at) : undefined, press),
           }),
@@ -1578,7 +1654,7 @@ export const CATALOG = {
       showEvent: { kind: 'toggle', label: 'Show last intent and values' },
     },
     fresh: {
-      code: 'root = Column([kpis, actions])\nkpis = Grid([m1, m2], columns=2)\nm1 = Metric("Net revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Open invoices", "4", delta="Due Friday", direction="flat")\nactions = Cluster([approve])\napprove = Button("Approve batch", "batch.approve", primary=true)',
+      code: 'root = Column([kpis, actions])\nkpis = Grid([m1, m2], columns=2)\nm1 = Metric("Net revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Open invoices", "4", delta="Due Friday", direction="flat")\nactions = Cluster([basis, approve])\nbasis = Popover("Net revenue", "Paid invoices minus refunds and processing fees.")\napprove = Button("Approve batch", "batch.approve", primary=true)',
       inline: false,
       routes: [{ intent: 'batch.approve', confirm: 'Approve this batch?', action: 'say', said: 'Batch approved' }],
       showEvent: false,

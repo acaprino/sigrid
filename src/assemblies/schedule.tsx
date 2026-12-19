@@ -162,6 +162,8 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
   /** Optional trailing toolbar actions (for example, the screen's single solid `+ New event` button, R3). */
   actions?: React.ReactNode
+  /** Show secondary actions on hover and keyboard focus. Touch devices keep them visible. */
+  contextualActions?: boolean | undefined
   /**
    * `false`: no toolbar of its own (Today, the arrows, the title of the period, the views), and in Day view no head
    * of the day's column. For a screen whose own head already says the date and moves it: a `PageHead` with a
@@ -241,6 +243,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   onEventDoneChange,
   renderEvent,
   actions,
+  contextualActions,
   header = true,
   headingLevel = 2,
   weekStart: ownWeekStart,
@@ -513,7 +516,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
             </ToggleGroup>
           ) : null}
           {actions ? (
-            <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
+            <div data-contextual-actions={contextualActions ? "parent" : undefined} className="ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
               {actions}
             </div>
           ) : null}

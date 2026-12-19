@@ -210,7 +210,7 @@ function frameSource(plan: Plan): El {
     topActions: unified && plan.shared.bar.length > 0 ? h('Toolbar', { 'aria-label': plan.name }, plan.shared.bar) : undefined,
     tabs: region(s.tabs, tabs),
     status: plan.screens.some((screen) => screen.status) ? raw('status[screen]') : undefined,
-    sidebar: region(s.sidebar, h('Sidebar', { 'aria-label': 'Places', open: name('menu'), onOpenChange: name('setMenu'), search: s.sidebarSearch ? true : undefined, footer: account }, plan.shared.nav)),
+    sidebar: region(s.sidebar, h('Sidebar', { 'aria-label': 'Places', open: name('menu'), onOpenChange: name('setMenu'), search: s.sidebarSearch ? (s.sidebarRailSearch ? 'adaptive' : true) : undefined, footer: account }, plan.shared.nav)),
     inspector: plan.uses.details ? raw('inspector[screen]') : undefined,
     actions: plan.screens.some((screen) => screen.actions) ? raw('actions[screen]') : undefined,
     footer: region(s.foot, h('Fragment', null, plan.shared.foot)),
@@ -535,10 +535,15 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   and preserve the identifying reference when an item moves from a list to its detail view.
 - Set the look and providers in \`src/main.tsx\`. Keep \`src/app.css\` limited to the exported setup.
   Compose Sigrid parts without custom classes, inline styles or other UI libraries.
+- Apply the installed \`DESIGN.md\` section “How to apply the rules”. Use at most one solid primary
+  per region, none in menus. Keep one page heading. Choose \`Heading\` size by role and level by outline.
+  Use \`Text\` for prose and \`Text numeric\` for aligned figures. Check long labels and enlarged text
+  against the active theme’s type scale in \`docs/reference.md\`.
 - Follow the installed **Motion Primitives + Sigrid shell** guide in \`docs/motion.md\`. Use the control's
   built-in feedback first. For a separate effect use \`@acaprino/sigrid/motion\`. Never add custom keyframes,
   animation loops or external motion kits.
 - Inherit \`MotionProvider\` to respect the app's opt-in. A local \`animated\` overrides that switch where supported.
+  Preserve a saved opt-out.
   The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
 - For decorative backgrounds, check the installed \`MaterialSurface\` textures in \`docs/motion.md\`.
   \`node-pulse\` draws a fixed network. Use \`GraphCanvas\` for real nodes and edges.
@@ -546,7 +551,13 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   \`thoughtSteps\`, \`steer\`, \`onQueue\`, \`onSteer\`, \`inquiries\` and \`permissions\`), \`ChainOfThought\`, \`Inquiry\`,
   \`PermissionRequest\`, \`AgentTrail\` and \`AgentSteering\` (\`composer={false}\` beside \`Chat\`) rather than custom
   accordions or inline form cards (\`docs/ai-documents.md\`).
+- Read “Feedback and overlays” in \`docs/screen-rules.md\`. Start in place. Name icons with \`Tooltip\`,
+  open local options in \`Popover\`, report results through \`Toasts\` and keep problems in \`Note\`.
+  Use \`Drawer\` for navigation, a bottom \`Sheet\` for short phone tasks and \`Dialog\` for focused work.
+  Offer Undo after routine reversible changes and ask once in \`ConfirmDialog\` before a sensitive or irreversible one.
 - For model-generated interfaces use \`@acaprino/sigrid/generative\` and \`docs/ai-documents.md\`.
+  Generate \`Note\` for a lasting condition and \`Popover(label, body)\` for optional details. The app owns
+  success messages, Undo, permissions and sensitive confirmations.
   Use \`SIGRID_GENERATIVE.prompt()\` with \`GenerativeSurface\` and \`.prompt({ mode: 'fenced' })\` with
   \`generativePlugin({ actions, onAction })\` in \`Chat\`. Keep standalone actions disabled until streaming ends.
   Define allowed intents, validation and confirmations in \`actions\`. Recheck permissions in the host.
@@ -554,7 +565,7 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the \`gap\` of \`Column\`, \`Cluster\` and \`Grid\`.
   Keep three levels on a screen: inside a group, between siblings, between sections.
 - Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
-  labels), never with the outer edge of a hover or selection highlight box.
+  labels). Ignore hover padding. Over visible bordered card grids, align to the card edge.
 - \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
 - For a Tauri desktop or mobile build, keep one \`<TauriNative />\` from \`@acaprino/sigrid/tauri\` at the root
   (opt-in \`ready\`, \`nativeMenu\`, \`windowTheme\`, \`plugin\`) and look up \`useWindowState\`, \`useWindowReady\`,

@@ -71,17 +71,27 @@ export function generativePrompt<Out>(
         : []),
       '2. Every binding is `name = Component(positional..., key=value)`. Strings use double quotes `"..."`; arrays use `[...]`; objects use `{ key: value }`.',
       '3. Define each referenced binding exactly once. Never emit HTML, CSS classes, or executable code.',
-      '4. Never nest forms. Use only intents the application provides. Mark irreversible actions destructive.',
+      '4. Never nest forms. Use only intents the application provides.',
     ].join('\n'),
   )
 
   sections.push(
     [
       '## Sigrid design & ADHD rules',
-      '- Keep at most ONE primary action per view; leave secondary actions neutral.',
+      mode === 'fenced'
+        ? '- In Chat, leave the primary action to the composer. Keep generated actions secondary.'
+        : '- Use at most one primary action in this region, including form submission. Read-only content needs none.',
+      '- Use the listed text roles and spacing steps. The host controls typography, icons, colours and motion.',
+      '- Keep labels and units visible. Explain status in words so it stays clear without colour or motion.',
       '- Never nest a `Card` inside another `Card`: group inside cards with `Column`, `Section`, or `Separator`.',
-      '- Keep at most 5 primary choices visible at once.',
+      '- Show at most five primary choices per group.',
       '- Write concise, concrete labels and verb-first action buttons (never "OK" or "Yes").',
+      '- Keep the task in place. Show essential information inline. Let the reader open optional details.',
+      '- Use only the listed components. The app chooses navigation, sheets and modal dialogs from allowed intents.',
+      '- Leave completion messages, Undo and permission requests to the host. Never claim an action succeeded before the host reports it.',
+      ...(library.parts.has('Button') || library.parts.has('Form')
+        ? ['- Reserve confirmation for irreversible or sensitive actions. Mark destructive operations as destructive. Omit confirm and destructive for routine reversible changes.']
+        : []),
     ].join('\n'),
   )
 

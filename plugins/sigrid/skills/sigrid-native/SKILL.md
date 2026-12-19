@@ -10,6 +10,11 @@ in `docs/patterns.md` and `docs/mobile.md` under the same package root. The work
 native side (`src-tauri/`) of one app. A native feel comes from behaviour. The look stays the app's theme on every
 system: use `sigrid-theme` for it and `sigrid` for screens, and write no CSS, class or per-system component.
 
+Use “How to apply the rules” in the installed `DESIGN.md`. Keep the theme's typographic roles
+and the person's motion settings on every platform. Use `docs/motion.md` for reduced motion.
+Read frame width for layout. A coarse pointer sets touch targets and text at any width.
+`usePhone()` requires both a narrow viewport and a coarse pointer.
+
 ## The native skeleton
 
 This skill wires the page and adds the toolkit's own plugin. The rest of the native side (`src-tauri`, its config and
@@ -56,11 +61,16 @@ A name the installed catalogue lacks is not in that version. Say so and use what
 7. Grant only what the app calls. Copy the groups it uses from `TAURI_PERMISSIONS` into the window's capability,
    and register the Tauri plugin each group names.
 8. Add a close guard, file drop, deep links, notifications or the updater only when the task asks for them. Send
-   failures to one `onError` and show them through the app's `Toasts`. When an AI agent generates interactive UI inside
+   failures to one `onError`. Keep unresolved failures in `Note` and use `Toasts` for passing results.
+   When an AI agent generates interactive UI inside
    a Tauri WebView, render it declaratively through `@acaprino/sigrid/generative` (`GenerativeSurface` or
    `generativePlugin`). Set `actions` with explicit intent names, payload checks and host-owned confirmation text.
    Map each allowed intent to a fixed command. Recheck authorization and payloads in Rust. Never dispatch
    a model-supplied command name or rely on the model to set `destructive`.
+
+Follow “Feedback and overlays” in `docs/screen-rules.md`. Keep `Drawer` for navigation and a bottom
+`Sheet` for a short phone task. Check Android Back dismisses only the top layer and leaves the task
+intact. Keep permission requests in `PermissionRequest` and sensitive or irreversible decisions in `ConfirmDialog`.
 
 On a phone, take three behaviours from the toolkit and write none of them in the app, where the installed catalogue
 has them (`sigrid-catalog ScrollArea ItemGroup PillBar`): pull to refresh is `ScrollArea onRefresh`, a list in groups
@@ -71,6 +81,11 @@ Editing `src-tauri` and installing the dependencies the task names is in scope. 
 changing a bundle identifier, and before replacing native code the app already has.
 
 ## Verify
+
+For opt-in details, resize a desktop pane and rotate a phone while editing. Verify focus, draft
+values and visible recovery. Check 44px secondary actions on touch and mixed-input devices.
+Use “Summaries and secondary actions” in the installed `docs/patterns.md` as the reference.
+Switch themes while editing. Respect the component's explicit visibility settings on every platform.
 
 Build the page and run the installed `docs/checks.md` commands, or `sigrid-audit` for a combined report. Open the
 app in a browser as well: every native part must do nothing there. On each system the app ships to, check the

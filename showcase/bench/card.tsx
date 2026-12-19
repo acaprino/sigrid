@@ -293,6 +293,7 @@ export default function CardBench() {
         />
         <SettingRow
           label="Advanced storage options"
+          details={{ label: 'Cache use', summary: '32 MB', children: '12 files available offline' }}
           description="Inspect local cache limits and offline retention"
           onClick={() => setAdvancedClicks((n) => n + 1)}
         />

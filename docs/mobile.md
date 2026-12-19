@@ -14,6 +14,9 @@ or in the browser's device mode, to see what follows the pointer itself.
 
 ## Choosing a touch control
 
+Keep secondary commands visible on touch and mixed-input devices. Check 44px targets, including the
+closed row. With [optional details](patterns.md#summaries-and-secondary-actions), narrow the pane while
+typing, rotate the device and verify that the same field retains focus and its value.
 At a width of 390px, two 8rem tracks and the standard gap fit inside a regular page.
 Choose `MediaGrid` for covers, `MediaShelf` for a horizontal row and `MediaStage` for tools around
 a viewfinder. Keep a visible subject between the two edges. Pair a value with its unit and let the person
@@ -22,22 +25,22 @@ edge and in its opening direction. Its actions remain available through the trig
 
 ## The idea
 
-Sigrid is ADHD first: calm surfaces, one accent, one clear action at a time (`DESIGN.md`, R1 to R14). A phone does not
+Sigrid is ADHD first: calm surfaces, one accent, one clear action at a time (`DESIGN.md`, R1 to R15). A phone does not
 change that. It makes it stricter, because there is room for one thing.
 
 1. **The same app, in one column.** Do not design a second app. The regions of the frame give way in a fixed order
    until one column is left: the inspector becomes a page, the sidebar a drawer, the words beside icons go. What the
    user learned on the wide window still holds. When a detail pane becomes a page, use the selected item's name
    as its heading. In Ridge, choosing a day keeps the week strip in the screen head while the walk below changes.
-2. **One screen, one job.** One list, or one thing to read, with one solid action (R3). Whatever else can be done waits
+2. **One screen, one job.** One list, or one thing to read, with at most one solid primary action per region (R3). Whatever else can be done waits
    in a menu. An eye that is easily pulled away has one place to land.
 3. **Read at the head, act at the foot.** The bar at the head says where the user is and the way back. The thumb
    reaches the foot: the views are tabs there, and so are the actions, the solid one last.
 4. **State in sight, without a pointer.** A finger has no hover, so nothing may live only under the pointer. The chosen
-   row, the unread dot and the counts are always drawn (R1, R5). An icon nobody would guess keeps its word, since no
+   row, the unread dot and actionable queue counts stay visible (R1, R5). An icon nobody would guess keeps its word, since no
    hint will explain it.
-5. **Undo, do not ask.** A finger slips. An action that can be taken back is done at once, and the notice that says so
-   carries Undo (R12). Only what cannot be undone asks first.
+5. **Offer Undo.** A finger slips. Offer Undo for routine reversible changes after success (R12).
+   Ask once before a sensitive or irreversible action. See [feedback and overlays](screen-rules.md#feedback-and-overlays).
 6. **What is read grows, nothing shrinks.** With a finger the text of a row, a button, a menu and a paragraph steps up
    from 14px to 16px, and the line under a title from 13px to 14px: a phone is held further than a mouse is worked,
    and a row at 14px reads as a desktop page made small. Labels, counts, the words of the tabs and the titles keep
@@ -92,7 +95,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | Actions at the foot | Under 620px the buttons of `AppShell`'s `actions` and of an `Inspector`'s `footer` share the width of the frame, the solid one last | `AppShell`, `Inspector` |
 | A card of a feed | Its picture runs to its edges (`media`, over the rest or at the start for the whole height), its head is drawn by the card (`title` 16px semibold, `description` 12px, `end`), its text keeps the sizes of a pointer (14px, 13px), and with `onClick` or `href` the whole card is one press named by its title | `Card`, `Picture` |
 | The ground of a feed | `ground="quiet"` puts the content on the sunken ground, where raised cards stand out by their fill | `AppShell` |
-| The head of a screen | Where the frame is narrow the screen begins with its own name: an `h1` of 24px, semibold at least, a quiet line under it, one or two actions at the end of the title's line, and under them what belongs to the whole screen. No mark of the app, no breadcrumb and no hairline; it is the frame's title bar for F6 | `PageHead` |
+| The head of a screen | Where the frame is narrow the screen begins with its own name: a page title in the theme’s `type-title` role (Base 24px, 600), a quiet line under it, one or two actions at the end of the title's line, and under them what belongs to the whole screen. No mark of the app, no breadcrumb and no hairline; it is the frame's title bar for F6 | `PageHead` |
 | The days of a week | Seven pills share the width in equal parts (45px each at 390px, 36px at 320px) and are 44px tall at least: the short name of the day (13px semibold) and a figure of that day under it (12px, five characters at most). The chosen day is filled in the primary colour, today carries a dot. Its text keeps these sizes with a finger | `DayStrip` |
 | Views at the foot | The icon of a tab is 20px over its 12px word (16px beside it on a short window) | `BottomTabs`, `ToolbarTab` |
 | Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, spring on release when motion is on, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
@@ -296,11 +299,11 @@ The first screen:
 
 Actions:
 
-- One solid action on the screen (R3). On a list it is the add button, last in the bar. On a page about one thing it
+- At most one solid primary action per region (R3). On a list it is the add button, last in the bar. On a page about one thing it
   is at the foot (`AppShell`'s `actions`, an `Inspector`'s `footer`), last, with the quieter ones before it. In a
   frame under 620px the buttons at the foot share its width, so each is as wide as a thumb: keep them to two or three.
 - A destructive action is never where the thumb rests: in the menu, last, after a separator.
-- What can be undone is done at once with Undo in the notice. Z has no key on a phone, so the button in the notice is
+- After a routine reversible change, offer Undo in the notice. Z has no key on a phone, so the button in the notice is
   the way back: do not rely on the key alone.
 
 Lists and rows:
@@ -362,6 +365,9 @@ What opens over the page:
   of the page. The first press asks it in a `Dialog` with the two answers, and the app remembers the answer: the
   next presses act at once.
 - A hint (`Tooltip`) never opens under a finger: it holds no information that is nowhere else (it never did).
+- For [feedback and overlays](screen-rules.md#feedback-and-overlays), keep the same information and decision
+  across widths. The generated `Popover(label, body)` opens a bottom sheet on a phone. Keep its close button
+  reachable without a swipe. A warning that needs attention stays visible in a `Note`.
 
 Let a drag follow the finger. A sheet enters from its own edge. A new selection, a saved change or a progress
 update can give brief feedback in place. Keep the next tap target steady and leave the result visible. Use the
@@ -469,7 +475,7 @@ tab move between them. Beside the phone, the conditions to try the screen that f
 tall, the text at 100, 130 or 160%, the keyboard open, the phone lying down.
 
 **List.** The first screen: what there is to do, in one column (`ItemList`, `ItemRow`). The views are tabs at the
-foot; the one solid action (add) is last in the bar. Today is in the accent (R2). An empty list says so and names the
+foot; the one solid action (add) is last in the bar. The spot marks today (R2). An empty list says so and names the
 way to add (`Empty`).
 
 The ten ways to move around an app on a phone, when each fits and the parts that make it, are in
@@ -641,7 +647,7 @@ return <TaskRow task={task} swipe={phone ? { end: archive } : undefined} />
   are in sight, and only the body scrolls.
 - Go from page to page and from state to state: the bar at the foot, the tools of the head and every switch stay
   where they were.
-- Every screen has one solid action, and it can be reached with the thumb or is last in the bar.
+- Each region has at most one solid primary action. When present, it is within thumb reach or last in the bar.
 - Look at each screen for a second and look away: say what it was about. If the answer is a list of parts of the
   same size, the screen has no protagonist. Make one thing the largest, or take parts away.
 - On a feed of cards: every card has its picture or none has, the titles are the largest text in their cards, and the

@@ -16,7 +16,7 @@ export { COPIED_MS, CopyButton, type CopyButtonProps } from './components/copy-b
 export { DateField, DateRangeField, DateTimeField, dayPicks, pastRangePicks, rangePicks, type DateFieldProps, type DatePick, type DateRange, type DateRangeFieldProps, type DateRangePick, type DateTimeFieldProps } from './components/DateField'
 export { DescriptionList, type DescriptionItem, type DescriptionListProps } from './components/description-list'
 export { Dialog, type DialogProps } from './components/Dialog'
-export { Disclosure, type DisclosureProps } from './components/disclosure'
+export { Disclosure, type DisclosureProps, type DisclosureDetails } from './components/disclosure'
 export { DurationField, type DurationFieldProps, type DurationParts } from './components/DurationField'
 export { Empty, type EmptyProps } from './components/empty'
 export { FieldDefaults, FieldGroup, FieldRow, type FieldDefaultsProps, type FieldGroupProps, type FieldRowProps } from './components/field-group'

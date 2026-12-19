@@ -231,7 +231,7 @@ function SeedStep({
       <StepExtras
         code={code}
         codeTitle="View theme setup code"
-        takeaway="Surfaces stay pure neutral gray; only primary actions, selection, and focus take your brand hue."
+        takeaway="Base surfaces start neutral. Your palette guides actions, selection and focus. Use the spot for today and unread items."
         footerLink={<See view="foundations" id="themes-colors">Open Themes &amp; Colors</See>}
         animated={animated}
       />
@@ -663,7 +663,7 @@ function TypographyStep({ animated }: { animated: boolean }) {
       <StepExtras
         code={code}
         codeTitle="View font & IconProvider code"
-        takeaway="Interface text uses 7 fixed sizes (12–24px) and 3 weights (400/500/600), stepping up to 16px on touch phones."
+        takeaway="Choose roles first. Base body, buttons and titles use weights 400, 500 and 600. Theme scales and coarse-pointer sizes adapt those defaults."
         footerLink={
           <>
             <See view="foundations" id="typography">Typography reference</See>
@@ -1020,7 +1020,7 @@ function InteractionStep({
       <StepExtras
         code={code}
         codeTitle="View Undo & cue code"
-        takeaway="Reversible actions skip confirmation dialogs and stack up to 10 Undo entries reachable with Z (R12)."
+        takeaway="Offer Undo for routine reversible changes. Z outside text fields unwinds up to ten entries. Confirm sensitive or irreversible changes once (R12)."
         footerLink={<See view="components" id="toasts">See Toasts &amp; Undo</See>}
         animated={animated}
       />

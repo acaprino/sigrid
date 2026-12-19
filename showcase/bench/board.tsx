@@ -87,6 +87,16 @@ export default function BoardBench() {
   const [addedCount, setAddedCount] = React.useState(0)
 
   const moveItem = (key: string, columnId: string, beforeKey: string | null) => {
+    // What a test asks of an app that saves elsewhere (`data-board-answer` on the page): a refusal, or an answer that
+    // comes when the test sends `board-answer` to the window.
+    const answer = document.documentElement.dataset.boardAnswer
+    if (answer === 'refused') return new Promise<void>((_, refuse) => window.setTimeout(() => refuse(new Error('refused')), 80))
+    if (answer === 'late') return new Promise<void>((done) => window.addEventListener('board-answer', () => { placeItem(key, columnId, beforeKey); done() }, { once: true }))
+    placeItem(key, columnId, beforeKey)
+    return undefined
+  }
+
+  const placeItem = (key: string, columnId: string, beforeKey: string | null) => {
     setColumns((current) => {
       const source = current.find((col) => col.items.some((item) => item.id === key))
       const item = source?.items.find((entry) => entry.id === key)
@@ -168,6 +178,7 @@ export default function BoardBench() {
         }))}
         getKey={(task) => task.id}
         onItemReorder={moveItem}
+        itemData={(task) => ({ 'application/x-bench-task': task.key })}
         onColumnMove={moveColumn}
         renderItem={(task, { column, moveAction }) =>
           task.legacyFacts ? (
@@ -199,6 +210,7 @@ export default function BoardBench() {
                 ) : undefined
               }
               onClick={() => setOpened(task.id)}
+              contextualActions
               actions={moveAction?.(task.title)}
               footer={
                 <>

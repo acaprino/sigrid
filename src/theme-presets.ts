@@ -16,7 +16,7 @@ import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './interna
 import { INTERACTION_SOUND_PACKS, type InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { InteractionSoundMap } from './internal/interaction-sound'
 import { applyThemeRegionTints, DEFAULT_THEME_TINTS, type ThemeRegionTints } from './internal/tint'
-import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
+import { DEFAULT_ROW_ACTIONS, DEFAULT_SUMMARY_WHEN, type ColorHarmony, type FontId, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
 import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { applyDisplayType, type DisplayType, applyFont, applyHeadingFont, applyNumericFont, applyTheme, type HeadingWeight } from './themes'
 
@@ -361,6 +361,7 @@ export const ASHFALL_THEME: ThemePreset = {
     typeScale: 'editorial',
     chrome: 'quiet',
     navCounts: 'plain',
+    rowActions: 'contextual',
     surfaces: {
       // design-check-ignore-next-line color-value: pure white light surface ladder for Ashfall
       light: { paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#e4e6ea', ink: '#18191c', mute: '#636873' },
@@ -418,6 +419,7 @@ export const MERIDIAN_THEME: ThemePreset = {
     charts: 'minimal',
     navMark: 'edge',
     navCounts: 'plain',
+    summaryWhen: 'closed',
     surfaces: {
       // design-check-ignore-next-line color-value: Meridian's cool porcelain panels and white work surfaces
       light: { paper: '#fafbfd', sidebar: '#eff2f6', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dfe4eb', ink: '#141c2b', mute: '#5d687a' },
@@ -900,7 +902,7 @@ export interface ApplyThemePresetOptions extends Omit<ThemeSpecPick, 'theme'> {
   readonly iconSettings?: IconSettings | null | undefined
 }
 
-const LOOK_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-nav-mark', 'data-nav-counts'] as const
+const LOOK_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-nav-mark', 'data-nav-counts', 'data-row-actions', 'data-summary-when'] as const
 
 function syncLookDialAttributes(el: HTMLElement, look: ThemeLook | null): void {
   const pairs: readonly (readonly [typeof LOOK_DIAL_ATTRIBUTES[number], string | undefined, string])[] = [
@@ -911,6 +913,8 @@ function syncLookDialAttributes(el: HTMLElement, look: ThemeLook | null): void {
     ['data-charts', look?.charts, 'grid'],
     ['data-nav-mark', look?.navMark, 'bar'],
     ['data-nav-counts', look?.navCounts, 'pill'],
+    ['data-row-actions', look?.rowActions, DEFAULT_ROW_ACTIONS],
+    ['data-summary-when', look?.summaryWhen, DEFAULT_SUMMARY_WHEN],
   ]
   for (const [attr, value, fallback] of pairs) {
     if (value && value !== fallback) el.setAttribute(attr, value)

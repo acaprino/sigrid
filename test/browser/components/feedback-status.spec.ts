@@ -164,6 +164,17 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await expect(empty.locator('[data-slot="empty-description"]')).toContainText('Run a workspace scan')
 
     const createBtn = empty.getByRole('button', { name: 'Create report', exact: true })
+    const scope = empty.getByText('Projects and Archives')
+    await expect(scope).toBeVisible()
+    await expect(empty.locator('[data-slot="disclosure-heading"]')).toContainText('2 folders')
+    await setStageWidth(page, 240)
+    await expect(scope).toBeHidden()
+    await expect(createBtn).toBeVisible()
+    const reveal = empty.getByRole('button', { name: 'Scan scope 2 folders' })
+    await reveal.press('Enter')
+    await expect(scope).toBeVisible()
+    await expect(reveal).toHaveAccessibleName('Scan scope 2 folders')
+    await setStageWidth(page, null)
     await expect(createBtn).toHaveAttribute('data-variant', 'default')
     await createBtn.click()
     await expect(telemetry).toContainText('empty:1')
@@ -179,6 +190,12 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await expect(noteInfo.locator('[data-slot="note-title"]')).toContainText('Information:')
     await expect(noteInfo.locator('[data-slot="note-description"]')).toContainText('Search indexes rebuild')
 
+    const services = noteInfo.getByRole('button', { name: 'Affected services' })
+    await expect(noteInfo.getByText('Full-text search')).toBeHidden()
+    await services.press('Enter')
+    await expect(noteInfo.getByText('Full-text search')).toBeVisible()
+    await services.press('Space')
+    await expect(noteSuccess.locator('[data-slot="disclosure"]')).toHaveCount(0)
     await expect(noteSuccess).toHaveAttribute('data-tone', 'success')
     await expect(noteSuccess).not.toHaveAttribute('role', 'alert')
     await expect(noteSuccess.locator('[data-slot="note-title"]')).toContainText('Success:')
@@ -235,6 +252,11 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await expect(liveStatus).toHaveText('Could not save')
     await expect(liveStatus).toHaveAttribute('class', /text-destructive/)
     const retryBtn = saveRoot.getByRole('button', { name: 'Retry', exact: true })
+    const details = saveRoot.getByRole('button', { name: 'Failure details' })
+    await details.press('Enter')
+    await expect(saveRoot.getByText('The server is offline.')).toBeVisible()
+    await details.click()
+    await expect(saveRoot.getByText('The server is offline.')).toBeHidden()
     await expect(retryBtn).toBeVisible()
 
     // Clicking Retry invokes `onRetry`, recovers to `Saved`, removes Retry, and restores focus to `role="status"`.
@@ -244,6 +266,7 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await expect(liveStatus).toHaveText('Saved')
     await expect(liveStatus).toBeFocused()
     await expect(retryBtn).toHaveCount(0)
+    await expect(details).toHaveCount(0)
   })
 
   await test.step('Steps horizontal & vertical orientations cover done/current/upcoming/running/error/skipped/disabled, navigation and retry', async () => {
@@ -367,6 +390,8 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     const standaloneHead = standaloneCard.locator('[data-slot="tool-call-card-head"]')
     const standaloneBody = standaloneCard.locator('[data-slot="tool-call-card-body"]')
 
+    const cardSummary = standaloneCard.locator('[data-slot="tool-call-card-summary"]')
+    await expect(cardSummary).toHaveText('3 matches')
     await expect(standaloneCard).toHaveAttribute('data-status', 'success')
     await expect(standaloneHead).toHaveAttribute('aria-expanded', 'false')
     await expect(standaloneBody).toBeHidden()
@@ -374,6 +399,7 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await standaloneHead.click()
     await expect(standaloneHead).toHaveAttribute('aria-expanded', 'true')
     await expect(standaloneBody).toBeVisible()
+    await expect(cardSummary).toHaveCount(0)
     await expect(standaloneBody).toContainText('"query"')
     await expect(standaloneBody).toContainText('"steps rtl"')
     await expect(standaloneBody).toContainText('"count"')

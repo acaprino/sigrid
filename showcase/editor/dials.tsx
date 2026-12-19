@@ -1,16 +1,16 @@
 // Validated per-role type and surface choices shared by the canvas and the generated app.
 import { useState } from 'react'
-import { CANONICAL_TINT_SHADES, COLOR_HARMONIES, PALETTE_ROLES, THEME_TINT_REGIONS, TINT_MATERIALS,
-  type FontId, type ThemeTintRegion, FONTS, SYSTEM_FONT, THEME_TYPE_SCALES, THEME_ELEVATIONS, THEME_CHROMES, THEME_ROOMS, THEME_CHARTS, THEME_NAV_MARKS, THEME_NAV_COUNTS,
+import { DEFAULT_ROW_ACTIONS, DEFAULT_SUMMARY_WHEN, CANONICAL_TINT_SHADES, COLOR_HARMONIES, PALETTE_ROLES, THEME_TINT_REGIONS, TINT_MATERIALS,
+  type FontId, type ThemeTintRegion, FONTS, SYSTEM_FONT, THEME_TYPE_SCALES, THEME_ELEVATIONS, THEME_CHROMES, THEME_ROOMS, THEME_CHARTS, THEME_NAV_MARKS, THEME_NAV_COUNTS, THEME_ROW_ACTIONS, THEME_SUMMARY_MODES,
   isFontId, type DisplayType, type HeadingWeight, type ThemeLook, type ThemePreset } from '../../src/index'
 import { Column, Select, Switch, Text } from '../../src/primitives'
 
 const choices = {
   material: ['solid', 'glass', 'clear'], typeScale: THEME_TYPE_SCALES, elevation: THEME_ELEVATIONS,
-  chrome: THEME_CHROMES, room: THEME_ROOMS, charts: THEME_CHARTS, navMark: THEME_NAV_MARKS, navCounts: THEME_NAV_COUNTS, attention: ['sheen', 'laser'],
+  chrome: THEME_CHROMES, room: THEME_ROOMS, charts: THEME_CHARTS, navMark: THEME_NAV_MARKS, navCounts: THEME_NAV_COUNTS, rowActions: THEME_ROW_ACTIONS, summaryWhen: THEME_SUMMARY_MODES, attention: ['sheen', 'laser'],
 } as const
 const tints = [...CANONICAL_TINT_SHADES, ...PALETTE_ROLES, ...TINT_MATERIALS]
-const labels = { material: 'Surface', typeScale: 'Type scale', elevation: 'Elevation', chrome: 'Controls', room: 'Room', charts: 'Charts', navMark: 'Nav mark', navCounts: 'Nav counts', attention: 'Attention' }
+const labels = { material: 'Surface', typeScale: 'Type scale', elevation: 'Elevation', chrome: 'Controls', room: 'Room', charts: 'Charts', navMark: 'Nav mark', navCounts: 'Nav counts', rowActions: 'Row actions', summaryWhen: 'Show summaries', attention: 'Attention' }
 const keys = Object.keys(choices) as (keyof typeof choices)[]
 type Surface = Pick<ThemeLook, keyof typeof choices>
 export type Dials = {
@@ -67,6 +67,28 @@ function Dial({ label, options, value, onChange }: { label: string; options: rea
   </Column>
 }
 
+const behaviourKeys = ['rowActions', 'summaryWhen'] as const
+const behaviourLabels = { visible: 'Always visible', contextual: 'On hover or focus', always: 'Always', closed: 'Only when closed' }
+
+// These are user choices. Carry only the explicit values when a different preset replaces the visual dials.
+export function behaviourOf(dials?: Dials): Dials | undefined {
+  return readDials({ look: { rowActions: dials?.look?.rowActions, summaryWhen: dials?.look?.summaryWhen } })
+}
+
+export function BehaviourFields({ value, preset, onChange }: { value?: Dials; preset?: ThemeLook | undefined; onChange: (value?: Dials) => void }) {
+  const defaults = { rowActions: preset?.rowActions ?? DEFAULT_ROW_ACTIONS, summaryWhen: preset?.summaryWhen ?? DEFAULT_SUMMARY_WHEN }
+  return <Column gap="sm">
+    {behaviourKeys.map(key => <Column key={key} gap="xs">
+      <Text variant="caption">{labels[key]}</Text>
+      <Select aria-label={labels[key]}
+        options={[{ value: 'inherit', label: 'Theme default · ' + behaviourLabels[defaults[key]] },
+          ...choices[key].map(v => ({ value: v, label: behaviourLabels[v] }))]}
+        value={value?.look?.[key] ?? 'inherit'}
+        onValueChange={v => onChange(readDials({ ...value, look: { ...value?.look, [key]: v } }))} />
+    </Column>)}
+  </Column>
+}
+
 export function DialFields({ value = {}, onChange }: { value?: Dials; onChange: (value?: Dials) => void }) {
   const { heading, numeric, display, look } = value
   const [region, setRegion] = useState<ThemeTintRegion>('sidebar')
@@ -107,7 +129,7 @@ export function DialFields({ value = {}, onChange }: { value?: Dials; onChange: 
     </Column></details>
     <details><summary className="mb-2 cursor-pointer text-sm">Surface and layout</summary>
     <Column gap="sm">
-    {keys.map(k => <Dial key={k} label={labels[k]} options={choices[k]} value={look?.[k]} onChange={v => set('look', { ...look, [k]: v })} />)}
+    {keys.filter(k => !behaviourKeys.some(key => key === k)).map(k => <Dial key={k} label={labels[k]} options={choices[k]} value={look?.[k]} onChange={v => set('look', { ...look, [k]: v })} />)}
     </Column></details>
   </Column>
 }

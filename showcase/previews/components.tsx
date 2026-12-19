@@ -7,7 +7,7 @@ import { ToolbarPager } from '../../src/layout'
 import { Heatmap, LineChart, Treemap } from '../../src/chart'
 import {
   ArticleHeader, AttachmentMarks, AvatarGroup, BarList, CardCarousel, CategoryBar, ChainOfThought, ChangeSummary, ChipsInput, CitedAnswer, ColorFan, ColorPicker,
-  DateField, DateRangeField, DescriptionList, DocumentSearch, DurationField, EmojiPicker, Empty, ExtractionField, FileDrop,
+  CopyButton, DateField, DateRangeField, DescriptionList, Disclosure, DocumentSearch, DurationField, EmojiPicker, Empty, ExtractionField, FileDrop,
   FilterBar, FormField, HubGrid, Inquiry, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
   OverflowList, PermissionRequest, RedactionPreview, ResponseBranches, SaveStatus, SearchField, SettingRow,
   SpeedDial, Steps, SwipePager, TextDiff, Toasts, TokenAlternatives, ToolCallCard, ToolCallGroup, Tracker, Tree,
@@ -284,6 +284,17 @@ export const componentPreviews = {
       </ItemList>
     </Column>
   ),
+  'adaptive-details': (
+    <Column gap="sm">
+      <ItemList aria-label="Scheduled reports" animated={false}>
+        <ItemRow title="Weekly report" leading={<Icon name="file" />} plain
+          actions={<CopyButton value="Weekly report" label="Copy report title" />} />
+      </ItemList>
+      <Disclosure label="Delivery" summary="studio@example.com" summaryWhen="closed">
+        <Text>Every Monday at 09:00</Text>
+      </Disclosure>
+    </Column>
+  ),
   'searchable-select': <ProjectPicker />,
   'filter-bar': (
     <FilterBar
@@ -396,7 +407,7 @@ export const componentPreviews = {
   'description-rows': (
     <Column gap="sm">
       <DescriptionList items={[{ name: 'Owner', value: 'Rae Chen' }, { name: 'Updated', value: 'Today' }]} />
-      <SettingRow label="Daily digest" control={<Switch aria-label="Daily digest" defaultChecked />} />
+      <SettingRow label="Daily digest" details={{ label: 'Delivery', summary: '09:00', children: 'In your local time zone.' }} control={<Switch aria-label="Daily digest" defaultChecked />} />
     </Column>
   ),
   'overflow-list': (

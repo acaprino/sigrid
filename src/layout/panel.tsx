@@ -6,6 +6,7 @@
 // Every part is optional but the title. The panel paints nothing: it lies on the surface of the region that holds it
 // (the page, or the sheet of `AppShell frame="sheet"`), and only the foot has a line above it (R4). It is a region
 // named by its title, so a screen reader can jump to it.
+import { OptionalDetails, type DisclosureDetails } from "../components/disclosure"
 import * as React from "react"
 import { FOOT_TOASTS_ROOM } from "../internal/overlay"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
@@ -18,8 +19,12 @@ export type PanelProps = {
   subtitle?: React.ReactNode
   /** At the end of the header: the tools of the whole panel (a filter, a switch). */
   actions?: React.ReactNode
+  /** Show secondary actions on hover and keyboard focus. Touch devices keep them visible. */
+  contextualActions?: boolean | undefined
   /** A row under the header: a search, a «Fold all». */
   tools?: React.ReactNode
+  /** Optional secondary information. Keep the primary task and any recovery action visible. */
+  details?: DisclosureDetails | undefined
   /** Under the body, always in sight: the actions on what the panel holds, the primary one last. */
   footer?: React.ReactNode
   /** Hide the visible header row when an outer `PageHead` already titles the view (keeps `title` as the region's `aria-label`). */
@@ -34,7 +39,7 @@ export type PanelProps = {
 }
 
 /** A titled region with a header, a row of tools, a body that scrolls and a foot that stays. */
-function Panel({ title, subtitle, actions, tools, footer, hideHeader = false, level = 2, tint, className, children }: PanelProps) {
+function Panel({ title, subtitle, actions, contextualActions, tools, details, footer, hideHeader = false, level = 2, tint, className, children }: PanelProps) {
   const id = React.useId()
   const Heading = level === 3 ? "h3" : "h2"
   return (
@@ -58,7 +63,7 @@ function Panel({ title, subtitle, actions, tools, footer, hideHeader = false, le
             <span aria-hidden="true" className="flex-1" />
           )}
           {actions ? (
-            <div data-slot="panel-actions" className="ms-auto flex min-w-0 flex-wrap items-center gap-2">
+            <div data-slot="panel-actions" data-contextual-actions={contextualActions ? "parent" : undefined} className="ms-auto flex min-w-0 flex-wrap items-center gap-2">
               {actions}
             </div>
           ) : null}
@@ -72,6 +77,7 @@ function Panel({ title, subtitle, actions, tools, footer, hideHeader = false, le
         </div>
       ) : null}
       <div data-slot="panel-body" className="relative min-h-0 flex-1 overflow-y-auto overscroll-held">
+        {details ? <OptionalDetails details={details} className="px-(--panel-pad) pb-2" /> : null}
         {children}
       </div>
       {footer ? (

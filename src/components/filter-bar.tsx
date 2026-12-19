@@ -79,10 +79,14 @@ export type FilterBarProps = {
   search?: FilterBarSearch | undefined
   /** Always-visible quick controls beside the search (tabs, selects, date range). */
   quick?: React.ReactNode
+  /** Below 40rem, fold the quick filters behind their current summary. Controls keep their values. */
+  quickSummary?: string | undefined
   /** Advanced filter trigger (typically `FilterPopover`). */
   filters?: React.ReactNode
   /** Trailing actions at the end of the bar (sort, export). Avoid a second solid primary button (R3). */
   actions?: React.ReactNode
+  /** Show secondary actions on hover and keyboard focus. Touch devices keep them visible. */
+  contextualActions?: boolean | undefined
   /** How many filters are active: when greater than zero and `onClearAll` is given, shows «Clear filters». */
   appliedCount?: number | undefined
   /** Clears all active filters at once. */
@@ -91,7 +95,7 @@ export type FilterBarProps = {
 }
 
 /** A wrapping filter bar: search, quick controls, structured filters, clear-all and trailing actions. */
-export function FilterBar({ search, quick, filters, actions, appliedCount = 0, onClearAll, className }: FilterBarProps) {
+export function FilterBar({ search, quick, quickSummary, filters, actions, contextualActions, appliedCount = 0, onClearAll, className }: FilterBarProps) {
   const words = useWords()
   return (
     <div data-slot="filter-bar" className={cn("@container/filter-bar flex min-w-0 flex-wrap items-center justify-between gap-2", className)}>
@@ -105,7 +109,7 @@ export function FilterBar({ search, quick, filters, actions, appliedCount = 0, o
             className="w-full @[40rem]/filter-bar:w-64"
           />
         ) : null}
-        {quick}
+        {quick && quickSummary ? <QuickFilters summary={quickSummary}>{quick}</QuickFilters> : quick}
         {filters}
         {appliedCount > 0 && onClearAll ? (
           <Button variant="ghost" onClick={onClearAll} data-slot="filter-bar-clear">
@@ -114,8 +118,25 @@ export function FilterBar({ search, quick, filters, actions, appliedCount = 0, o
           </Button>
         ) : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? <div data-contextual-actions={contextualActions ? "parent" : undefined} className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
+  )
+}
+
+function QuickFilters({ summary, children }: { summary: string; children: React.ReactNode }) {
+  const [open, setOpen] = React.useState(false)
+  const id = React.useId()
+  return (
+    <>
+      <Button variant="outline" aria-controls={id} aria-expanded={open} className="min-w-0 max-w-full @[40rem]/filter-bar:hidden"
+        onClick={() => setOpen(!open)}>
+        <span className="truncate">{summary}</span>
+        <Icon name="chevron" className={cn("size-3.5", open && "rotate-90")} />
+      </Button>
+      <div id={id} data-slot="filter-quick" className={cn("min-w-0 flex-wrap items-center gap-2 @[40rem]/filter-bar:contents", open ? "flex" : "hidden")}>
+        {children}
+      </div>
+    </>
   )
 }
 

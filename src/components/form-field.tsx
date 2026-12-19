@@ -9,7 +9,7 @@
 import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
 import type { FieldVariant } from "../lib/field"
-import { FieldRowContext, useFieldRow, type FieldContextValue } from "../internal/field-group"
+import { FieldRowContext, useFieldProblem, useFieldRow, type FieldContextValue } from "../internal/field-group"
 import { useInteractionBridge } from "../internal/interaction"
 import { useMotionAllowed } from "../internal/motion"
 
@@ -65,6 +65,7 @@ function FormField({ label, help, error: given, errorKey, required, id, animated
   const own = React.useId()
   const controlId = id ?? children.props.id ?? own
   const hasError = shown(error)
+  useFieldProblem(hasError)
   const hasHelp = !hasError && shown(help)
   const labelId = `${controlId}-label`
   const noteId = `${controlId}-note`

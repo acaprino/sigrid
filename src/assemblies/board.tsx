@@ -1,22 +1,26 @@
 // A board: the columns of one flow side by side (to do, doing, done; the sections of a project), each a lane of cards
 // the person carries between or within columns. The app holds the columns and their cards and updates them when
 // the board requests a move. What a card shows is the app's (`renderItem`), laid out with `BoardCard`.
-// The cards are dragged with the pointer (the browser's own drag, so a card can also be dropped outside the board, on a
-// place of the sidebar, with the data `itemData` adds). With positional reordering, `moveAction` gives the card a menu
-// for keyboard and touch. A column the app marks `movable` is dragged by its
-// heading to another place. Files and links dropped from outside reach `onExternalDrop`, with the column and the card
-// under the pointer. In a narrow window or a compact frame, one column fills most of the board and the next peeks in.
+// A card is taken with the pointer and a copy of it follows the pointer on every frame; the lane under it lights up
+// and, with positional reordering, a line shows where the card would go. Near the left or right edge the board scrolls
+// by itself, and Escape puts the card back. Let go in a lane, the card is in its place at once and the cards around it
+// slide to theirs. A card can also be dropped outside the board, on a place of the sidebar:
+// the place hears the browser's drag events, with the data `itemData` adds. With positional reordering, `moveAction`
+// gives the card a menu for keyboard and touch. A column the app marks `movable` is dragged by its heading to another
+// place (the browser's own drag). Files and links dropped from outside reach `onExternalDrop`, with the column and the
+// card under the pointer. In a narrow window or a compact frame, one column fills most of the board and the next peeks in.
 // The chips name the columns and take the person to one with a tap.
 import * as React from "react"
 
 import { cn } from "../lib/utils"
+import { rowActionAttrs } from "../lib/rows"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING } from "../lib/focus"
 import { GripVertical } from "../internal/chrome-glyphs"
 import { COARSE, NARROW, useMedia } from "../internal/media"
 import { motionCurve, moveMs, useMotion, type MotionImpl } from "../internal/motion"
-import { showBoardDragPreview } from "../internal/board-drag-preview"
-import { useEdgeAutoScroll } from "../internal/edge-scroll"
+import { carryBoardCard, holdBoardCard, type CarriedCard, type HeldCard } from "../internal/board-drag-preview"
+import { followEdges, useEdgeAutoScroll } from "../internal/edge-scroll"
 import { useWords } from "../words"
 import { Count } from "../primitives/count"
 import { Dot, type DotProps } from "../primitives/dot"
@@ -48,6 +52,8 @@ export type BoardColumn<T> = {
   empty?: React.ReactNode
   /** What is done to the column (a menu), at the end of its heading. */
   actions?: React.ReactNode
+  /** Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them. */
+  contextualActions?: boolean | undefined
   /** At the foot of the lane, under the last card: a field that adds a card to this column. */
   footer?: React.ReactNode
   /**
@@ -76,10 +82,14 @@ export type BoardProps<T> = {
   getKey: (item: T) => string
   /** What a card shows (a `BoardCard`). */
   renderItem: (item: T, state: BoardItemState) => React.ReactNode
-  /** A card dropped on a column. Used when `onItemReorder` is absent. */
-  onItemMove?: ((key: string, columnId: string) => void) | undefined
-  /** A positional move within or between columns. Insert before `beforeKey` or append when it is null. Enables the move menu. */
-  onItemReorder?: ((key: string, columnId: string, beforeKey: string | null) => void) | undefined
+  /** A card dropped on a column. Used when `onItemReorder` is absent. It may return a promise, as `onItemReorder` does. */
+  onItemMove?: ((key: string, columnId: string) => void | Promise<unknown>) | undefined
+  /**
+   * A positional move within or between columns. Insert before `beforeKey` or append when it is null. Enables the move menu.
+   * An app that saves elsewhere returns a promise: a card let go with the pointer stays where it was let go until the
+   * promise settles, then the board draws what `columns` says. Settle it once `columns` holds the outcome; reject it to refuse.
+   */
+  onItemReorder?: ((key: string, columnId: string, beforeKey: string | null) => void | Promise<unknown>) | undefined
   /** The data a dragged card also carries, by type: what a place outside the board reads when the card is dropped on it. */
   itemData?: ((item: T) => Readonly<Record<string, string>>) | undefined
   /** A movable column dropped on another: it goes before it (on its start half) or after it; `beforeId` null is the end. */
@@ -107,26 +117,84 @@ const COMPACT_BOARD_WIDTH = 640
 
 type ItemDestination = { column: string; beforeKey: string | null }
 
+/** A card let go while the app's answer is awaited: it is drawn in `column`, before `beforeKey` or last. */
+type HeldPlace = { key: string; column: string; beforeKey: string | null }
+
+/** `columns` with the card of `place` drawn where it was let go, wherever the app's data still has it. */
+function withPlace<T>(columns: readonly BoardColumn<T>[], place: HeldPlace, getKey: (item: T) => string): readonly BoardColumn<T>[] {
+  const is = (item: T) => getKey(item) === place.key
+  const card = columns.find((col) => !col.dropOnly && col.items.some(is))?.items.find(is)
+  if (card === undefined || !columns.some((col) => col.id === place.column)) return columns
+  return columns.map((col) => {
+    if (col.dropOnly || (col.id !== place.column && !col.items.some(is))) return col
+    const rest = col.items.filter((item) => !is(item))
+    if (col.id !== place.column) return { ...col, items: rest }
+    const at = place.beforeKey === null ? -1 : rest.findIndex((item) => getKey(item) === place.beforeKey)
+    return { ...col, items: at < 0 ? [...rest, card] : [...rest.slice(0, at), card, ...rest.slice(at)] }
+  })
+}
+
+/** A refusal is the app's to tell the person: to the board a rejected promise is an answer, not an error. */
+const heard = (answer: void | Promise<unknown>) => {
+  if (answer instanceof Promise) answer.catch(() => {})
+}
+
+/** A card in the hand: its copy, what the places outside hear, where the pointer is and what is under it. */
+type HeldItem = {
+  key: string
+  card: HeldCard | null
+  carried: CarriedCard | null
+  /** Stops following the pointer and scrolling near the edges. */
+  stop: () => void
+  x: number
+  y: number
+  aim: ItemDestination | "outside" | null
+}
+
+/** A press on a card that moves this far takes the card: under it, it is still a press. */
+const TAKE_PX = 4
+const LANES = '[data-slot="board-column"], [data-slot="board-drop-column"]'
+
 const BoardPlacements = React.createContext<ReadonlyMap<string, string> | null>(null)
 
-/** An outgoing card stays for a real removal only. Card moves paint a single copy in the destination, which lands. */
-function AnimatedBoardItem({ motion, column, itemKey, arrived, children }: {
+/**
+ * A card of a lane, with motion on. Taken away for good, it fades and its room closes up (`rowExit`). Moved to another
+ * lane it is drawn once, there: here only its room closes, so the cards under it rise instead of jumping. Arrived from
+ * the menu it lands (`card-land`); let go with the pointer it is in its place at once. When the order of the lane
+ * changes (`order`), the cards that stay slide to their new places (`reorder`).
+ */
+function AnimatedBoardItem({ motion, column, itemKey, arrived, order, children }: {
   motion: MotionImpl
   column: string
   itemKey: string
   arrived: boolean
+  order: string
   children: React.ReactNode
 }) {
   const liveColumn = React.useContext(BoardPlacements)?.get(itemKey)
   const [land] = React.useState(arrived)
+  const item = React.useRef<HTMLLIElement>(null)
+  const room = React.useRef<number | null>(null)
   const exit = motion.rowExit()
-  const landing = land ? { initial: { y: -motion.TRAVEL_PX.card }, animate: { y: 0 }, transition: { ...exit.transition, y: { duration: moveMs("card-land") / 1000, ease: [...motionCurve("enter")] } } } : {}
+  const landing = land ? { initial: { y: -motion.TRAVEL_PX.card }, animate: { y: 0 } } : {}
+  const slide = motion.glide("reorder")
+  // Each movement keeps its own time: the room that closes, the card that lands, the cards that slide.
+  const transition = {
+    ...exit.transition,
+    ...(land ? { y: { duration: moveMs("card-land") / 1000, ease: [...motionCurve("enter")] } } : null),
+    layout: slide.transition,
+  }
   return (
     <motion.Leaving>
       {(leaving) => {
-        if (liveColumn !== undefined && liveColumn !== column) return null
+        // Once it is only a room that closes it stays one, also if the card comes back to this lane meanwhile.
+        if (room.current !== null || (liveColumn !== undefined && liveColumn !== column)) {
+          // The room the card took, measured once while it is still drawn here.
+          room.current ??= item.current?.getBoundingClientRect().height ?? 0
+          return <motion.m.li ref={item} {...exit} aria-hidden="true" style={{ height: room.current }} className="overflow-hidden" />
+        }
         return (
-          <motion.m.li {...exit} {...landing} inert={leaving} className={leaving ? "overflow-hidden" : undefined}>
+          <motion.m.li ref={item} {...exit} {...landing} layout={slide.layout} layoutDependency={order} transition={transition} inert={leaving} className={leaving ? "overflow-hidden" : undefined}>
             {children}
           </motion.m.li>
         )
@@ -135,23 +203,50 @@ function AnimatedBoardItem({ motion, column, itemKey, arrived, children }: {
   )
 }
 
-function insertionAt(e: React.DragEvent<HTMLElement>): string | null {
-  const cards = e.currentTarget.querySelectorAll<HTMLElement>(
+/** The card of the lane a card let go at `clientY` would go before, or null for the end. */
+function insertionIn(lane: HTMLElement, clientY: number): string | null {
+  const cards = lane.querySelectorAll<HTMLElement>(
     ':scope > [data-slot="board-items"] > ul > li:not([inert]) > [data-slot="board-item"]',
   )
   for (const card of cards) {
     const box = card.getBoundingClientRect()
-    if (e.clientY < box.top + box.height / 2) return card.dataset.itemKey ?? null
+    if (clientY < box.top + box.height / 2) return card.dataset.itemKey ?? null
   }
   return null
 }
 
+const insertionAt = (e: React.DragEvent<HTMLElement>) => insertionIn(e.currentTarget, e.clientY)
+
+/**
+ * The press that carried a card must not also press what is under the pointer when the button comes up. `letGo`: it
+ * has come up now, so the press to ignore is the one the browser sends next; otherwise it is still down (Escape).
+ */
+function ignoreNextPress(view: Window, letGo: boolean): void {
+  const armed = new AbortController()
+  const on = { capture: true, signal: armed.signal }
+  const disarm = () => view.setTimeout(() => armed.abort(), 0)
+  view.addEventListener("click", (e) => {
+    armed.abort()
+    e.preventDefault()
+    e.stopPropagation()
+  }, on)
+  // A new press, or a key (Enter on a button is a press too), is not the one to ignore.
+  view.addEventListener("pointerdown", () => armed.abort(), on)
+  view.addEventListener("keydown", () => armed.abort(), on)
+  if (letGo) disarm()
+  else view.addEventListener("pointerup", disarm, on)
+}
+
 /** The columns of one flow side by side, each a lane of cards carried from one to another. */
-function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove, onItemReorder, itemData, onColumnMove, onExternalDrop, after, column: heldColumn, onColumnChange, headingLevel = 3, animated }: BoardProps<T>) {
+function Board<T>({ "aria-label": label, columns: given, getKey, renderItem, onItemMove, onItemReorder, itemData, onColumnMove, onExternalDrop, after, column: heldColumn, onColumnChange, headingLevel = 3, animated }: BoardProps<T>) {
   const words = useWords()
+  // The cards whose move the app has not answered yet: each stays where it was let go.
+  const [places, setPlaces] = React.useState<readonly HeldPlace[]>([])
+  const columns = places.reduce((shown, place) => withPlace(shown, place, getKey), given)
   const narrowWindow = useMedia(NARROW)
   const coarse = useMedia(COARSE)
   const motion = useMotion(animated)
+  const root = React.useRef<HTMLDivElement>(null)
   const row = React.useRef<HTMLDivElement>(null)
   const [compact, setCompact] = React.useState(false)
   const narrow = narrowWindow || compact
@@ -179,18 +274,31 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
     menu: HTMLElement | null
   } | null>(null)
   const dragKey = React.useRef<string | null>(null)
-  const dragTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  const clearDragPreview = React.useRef<(() => void) | null>(null)
+  const drag = React.useRef<HeldItem | null>(null)
   const scrollSelection = React.useRef<string | undefined>(undefined)
   const real = columns.filter((c) => !c.dropOnly)
   const placements = new Map<string, string>()
-  for (const col of real) for (const item of col.items) placements.set(getKey(item), col.id)
+  // The order of each lane: its cards slide when it changes, and only then.
+  const orders = new Map<string, string>()
+  for (const col of real) {
+    for (const item of col.items) placements.set(getKey(item), col.id)
+    orders.set(col.id, col.items.map(getKey).join("\n"))
+  }
   // Where each card was at the last drawing: a card found in another column has just arrived there, and lands.
   const placed = React.useRef(new Map<string, string>())
+  const drawnOrders = React.useRef(orders)
+  // The card just let go with the pointer: in the drawing that follows it neither lands nor slides.
+  const dropped = React.useRef<string | null>(null)
+  // How many times each card has come to a lane. A card that comes back while the room it left still closes is drawn
+  // anew, so nothing of that closing stays on it.
+  const visits = React.useRef(new Map<string, number>())
   React.useLayoutEffect(() => {
     const before = placed.current
+    for (const [key, lane] of placements) if ((before.get(key) ?? lane) !== lane) visits.current.set(key, (visits.current.get(key) ?? 0) + 1)
     placed.current = placements
-    if (dragKey.current !== null && before.has(dragKey.current) && !placements.has(dragKey.current)) endItemDrag()
+    drawnOrders.current = orders
+    dropped.current = null
+    if (dragKey.current !== null && before.has(dragKey.current) && !placements.has(dragKey.current)) putItemBack()
   })
   useEdgeAutoScroll(row)
   const [own, setOwn] = React.useState(real[0]?.id ?? "")
@@ -199,21 +307,28 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
   const [held, setHeld] = React.useState<string | null>(null)
   const [mark, setMark] = React.useState<{ id: string; side: "before" | "after" } | null>(null)
   const [itemMark, setItemMark] = React.useState<ItemDestination | null>(null)
+  // The lane under a held card.
+  const [aimed, setAimed] = React.useState<string | null>(null)
   const movable = columns.filter((c) => c.movable && !c.dropOnly)
   const dragging = held !== null
 
   const endItemDrag = () => {
-    clearDragPreview.current?.()
-    clearDragPreview.current = null
-    if (dragTimer.current !== null) clearTimeout(dragTimer.current)
-    dragTimer.current = null
+    const state = drag.current
+    drag.current = null
+    state?.stop()
+    state?.card?.remove()
     dragKey.current = null
     setHeld(null)
     setItemMark(null)
+    setAimed(null)
+    return state
   }
   React.useEffect(() => () => {
-    clearDragPreview.current?.()
-    if (dragTimer.current !== null) clearTimeout(dragTimer.current)
+    const state = drag.current
+    drag.current = null
+    state?.stop()
+    state?.card?.remove()
+    state?.carried?.end(state.x, state.y, false)
   }, [])
 
   const show = (id: string) => {
@@ -298,11 +413,159 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
 
   const markItem = (col: BoardColumn<T>, beforeKey: string | null) => {
     const key = dragKey.current
-    if (key === null || !changesPlacement(key, col, beforeKey)) {
-      if (itemMark) setItemMark(null)
+    const next = key !== null && changesPlacement(key, col, beforeKey) ? { column: col.id, beforeKey } : null
+    setItemMark((now) => (now?.column === next?.column && now?.beforeKey === next?.beforeKey ? now : next))
+  }
+
+  // Where the held card is and what is under it: its copy is put there at once, and React draws again only when the
+  // lane or the place in it changes.
+  const aimAt = (x: number, y: number) => {
+    const state = drag.current
+    const box = row.current
+    if (!state || !box) return
+    state.x = x
+    state.y = y
+    state.card?.move(x, y)
+    const under = box.ownerDocument.elementFromPoint(x, y)
+    const lane = under?.closest<HTMLElement>(LANES)
+    const col = lane && box.contains(lane) ? columns.find((c) => c.id === lane.dataset.columnId) : undefined
+    if (lane && col) {
+      state.carried?.over(null, x, y)
+      const beforeKey = onItemReorder ? insertionIn(lane, y) : null
+      state.aim = { column: col.id, beforeKey }
+      setAimed(col.id)
+      if (onItemReorder) markItem(col, beforeKey)
       return
     }
-    if (itemMark?.column !== col.id || itemMark.beforeKey !== beforeKey) setItemMark({ column: col.id, beforeKey })
+    // Outside the board: a place of the app (a row of the sidebar) hears the card pass and says whether it takes it.
+    const place = under && !root.current?.contains(under) ? under : null
+    state.carried?.over(place, x, y)
+    state.aim = place ? "outside" : null
+    setAimed(null)
+    setItemMark(null)
+  }
+  const putItem = () => {
+    const state = endItemDrag()
+    if (!state) return
+    const destination = state.aim
+    state.carried?.end(state.x, state.y, destination === "outside")
+    if (destination === null || destination === "outside") return
+    const col = columns.find((c) => c.id === destination.column)
+    if (!col) return
+    dropped.current = state.key
+    const answer = onItemReorder
+      ? changesPlacement(state.key, col, destination.beforeKey) ? onItemReorder(state.key, col.id, destination.beforeKey) : undefined
+      : onItemMove?.(state.key, col.id)
+    if (!(answer instanceof Promise)) return
+    // The app saves elsewhere: until it answers, the card stays where it was let go. Then `columns` says where it is.
+    const place: HeldPlace = { key: state.key, column: col.id, beforeKey: destination.beforeKey }
+    setPlaces((held) => [...held.filter((other) => other.key !== place.key), place])
+    const settled = () => setPlaces((held) => held.filter((other) => other !== place))
+    answer.then(settled, settled)
+  }
+  const putItemBack = () => {
+    const state = endItemDrag()
+    state?.carried?.end(state.x, state.y, false)
+  }
+
+  /** The card is in the hand: `x`, `y` is where it was pressed, the point it is held by. */
+  const takeItem = (key: string, node: HTMLElement, x: number, y: number) => {
+    const box = row.current
+    const view = node.ownerDocument.defaultView
+    if (!box || !view || drag.current) return
+    const item = columns.flatMap((c) => c.items).find((entry) => getKey(entry) === key)
+    const data: Record<string, string> = {}
+    for (const [type, value] of Object.entries(item === undefined ? {} : itemData?.(item) ?? {})) {
+      if (type.toLowerCase() !== BOARD_COLUMN_TYPE) data[type] = value
+    }
+    data[BOARD_ITEM_TYPE] = key
+
+    // The pointer is followed on the window, before any part of the page: the card ends here whatever the page does
+    // with the events, and a scroll under a still pointer (the board near its edge, a long lane) says again what is
+    // under it.
+    const heard = new AbortController()
+    const on = { capture: true, signal: heard.signal }
+    view.addEventListener("pointermove", (e) => {
+      if (!e.isPrimary) return
+      // No button is down any more: the letting go was lost (outside the window), so the card goes back.
+      if (e.buttons === 0) live.current.putItemBack()
+      else live.current.aimAt(e.clientX, e.clientY)
+    }, on)
+    view.addEventListener("pointerup", (e) => {
+      if (!e.isPrimary) return
+      ignoreNextPress(view, true)
+      live.current.aimAt(e.clientX, e.clientY)
+      live.current.putItem()
+    }, on)
+    view.addEventListener("pointercancel", () => live.current.putItemBack(), on)
+    view.addEventListener("visibilitychange", () => live.current.putItemBack(), on)
+    view.addEventListener("scroll", () => {
+      if (drag.current) live.current.aimAt(drag.current.x, drag.current.y)
+    }, on)
+    view.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return
+      // Escape puts the card back and nothing else: marked before an overlay hears it, the overlay stays open.
+      e.preventDefault()
+      ignoreNextPress(view, false)
+      live.current.putItemBack()
+    }, on)
+    // The browser's own drag (of a link or a picture in the card) and a selection of text would take the pointer away.
+    view.addEventListener("dragstart", (e) => {
+      if (e.isTrusted) e.preventDefault()
+    }, on)
+    view.addEventListener("selectstart", (e) => e.preventDefault(), on)
+    const stopEdges = followEdges(box, () => drag.current, (at) => {
+      const list = box.ownerDocument.elementFromPoint(at.x, at.y)?.closest<HTMLElement>('[data-slot="board-items"]')
+      return list && box.contains(list) ? list : null
+    })
+
+    // The copy is made before the card dims: dimmed first, the copy would be dimmed too.
+    drag.current = {
+      key,
+      card: holdBoardCard(node, x, y),
+      carried: carryBoardCard(node, data, x, y),
+      stop: () => {
+        heard.abort()
+        stopEdges()
+      },
+      x,
+      y,
+      aim: null,
+    }
+    dragKey.current = key
+    setHeld(key)
+  }
+  // What follows the pointer outlives the drawing that started it: it calls the functions of the latest one.
+  const live = React.useRef({ aimAt, putItem, putItemBack, takeItem })
+  React.useLayoutEffect(() => {
+    live.current = { aimAt, putItem, putItemBack, takeItem }
+  })
+
+  /** A press on a card: it takes the card once it has moved, and until then it is a press like any other. */
+  const pressItem = (key: string) => (e: React.PointerEvent<HTMLDivElement>) => {
+    // A finger scrolls the board: its way to move a card is the menu.
+    if (!e.isPrimary || e.button !== 0 || e.pointerType === "touch" || drag.current) return
+    const node = e.currentTarget
+    const view = node.ownerDocument.defaultView
+    if (!view) return
+    const x = e.clientX
+    const y = e.clientY
+    const pressed = new AbortController()
+    const on = { capture: true, signal: pressed.signal }
+    view.addEventListener("pointermove", (move) => {
+      if (!move.isPrimary) return
+      // No button is down any more: the press ended where the page did not hear it.
+      if (move.buttons === 0) return pressed.abort()
+      if (Math.hypot(move.clientX - x, move.clientY - y) < TAKE_PX) return
+      pressed.abort()
+      if (!node.isConnected) return
+      live.current.takeItem(key, node, x, y)
+      live.current.aimAt(move.clientX, move.clientY)
+    }, on)
+    view.addEventListener("pointerup", () => pressed.abort(), on)
+    view.addEventListener("pointercancel", () => pressed.abort(), on)
+    // The browser's own drag of a link or a picture in the card would end the press before the card is taken.
+    view.addEventListener("dragstart", (native) => native.preventDefault(), on)
   }
 
   const sideOf = (e: React.DragEvent<HTMLElement>): "before" | "after" => {
@@ -350,9 +613,9 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
       if (!key) return
       if (onItemReorder) {
         const beforeKey = insertionAt(e)
-        if (changesPlacement(key, col, beforeKey)) onItemReorder(key, col.id, beforeKey)
+        if (changesPlacement(key, col, beforeKey)) heard(onItemReorder(key, col.id, beforeKey))
       } else {
-        onItemMove?.(key, col.id)
+        heard(onItemMove?.(key, col.id))
       }
       return
     }
@@ -377,7 +640,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
           key, column: column.id, from: col.id, dropOnly: column.dropOnly === true, button,
           menu: menuId ? button?.ownerDocument.getElementById(menuId) ?? null : null,
         }
-        onItemReorder(key, column.id, beforeKey)
+        heard(onItemReorder(key, column.id, beforeKey))
       }
       const destinations = columns.filter((column) => column.id !== col.id)
       if (destinations.length === 0 && previous === undefined && next === undefined) return null
@@ -419,23 +682,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
         data-item-key={key}
         data-held={isHeld ? "" : undefined}
         data-insert={insert}
-        draggable={canDrag || undefined}
-        onDragStart={
-          canDrag
-            ? (e) => {
-                for (const [type, value] of Object.entries(itemData?.(item) ?? {})) {
-                  if (type.toLowerCase() !== BOARD_COLUMN_TYPE) e.dataTransfer.setData(type, value)
-                }
-                e.dataTransfer.setData(BOARD_ITEM_TYPE, key)
-                e.dataTransfer.effectAllowed = "move"
-                clearDragPreview.current?.()
-                clearDragPreview.current = showBoardDragPreview(e.currentTarget, e.dataTransfer, e.clientX, e.clientY)
-                // After the browser has taken the card's picture: dimmed before, the picture would be dimmed too.
-                dragKey.current = key
-                dragTimer.current = setTimeout(() => setHeld(key), 0)
-              }
-            : undefined
-        }
+        onPointerDown={canDrag ? pressItem(key) : undefined}
         onDrop={(e) => {
           const types = typesOf(e)
           if (types.includes(BOARD_ITEM_TYPE) || types.includes(BOARD_COLUMN_TYPE) || !onExternalDrop) return
@@ -444,8 +691,9 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
           onExternalDrop({ column: col.id, item: key }, e.dataTransfer)
         }}
         className={cn(
-          "relative isolate rounded-md bg-raised shadow-xs data-held:opacity-35 data-held:shadow-none data-held:ring-1 data-held:ring-line data-held:ring-inset has-[[data-slot=board-card-title]:active]:bg-selected",
-          canDrag && "cursor-grab active:cursor-grabbing active:shadow-xs",
+          // A held card stays pressed until it is let go: the pressed tint is for a press, not for the card left behind.
+          "relative isolate rounded-md bg-raised shadow-xs data-held:opacity-35 data-held:shadow-none data-held:ring-1 data-held:ring-line data-held:ring-inset not-data-held:has-[[data-slot=board-card-title]:active]:bg-selected",
+          canDrag && "cursor-grab select-none active:cursor-grabbing active:shadow-xs",
           "data-insert:before:pointer-events-none data-insert:before:absolute data-insert:before:inset-x-0 data-insert:before:h-0.5 data-insert:before:rounded-full data-insert:before:bg-accent-mark",
           "data-[insert=before]:before:-top-1 data-[insert=after]:before:-bottom-1",
           motion && "motion-safe:transition-[box-shadow,opacity,background-color] motion-safe:duration-(--motion-t-card-land)",
@@ -455,15 +703,26 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
       </div>
     )
   }
-  /** The cards of a lane: with motion on, a card taken away fades and its room closes up (`ROW_EXIT`). */
+  /** The cards of a lane. With motion on they are `AnimatedBoardItem`s. */
   const cards = (col: BoardColumn<T>) =>
     motion ? (
       <BoardPlacements.Provider value={placements}>
         <motion.Presence>
           {col.items.map((item, index) => {
             const key = getKey(item)
+            const still = dropped.current === key
+            const order = orders.get(col.id) ?? ""
+            const arrived = (placed.current.get(key) ?? col.id) !== col.id
             return (
-              <AnimatedBoardItem key={key} itemKey={key} column={col.id} arrived={(placed.current.get(key) ?? col.id) !== col.id} motion={motion}>
+              <AnimatedBoardItem
+                key={`${(visits.current.get(key) ?? 0) + (arrived ? 1 : 0)}:${key}`}
+                itemKey={key}
+                column={col.id}
+                arrived={arrived && !still}
+                // Motion measures a card only when this changes: the card just let go keeps the order it had.
+                order={still ? drawnOrders.current.get(col.id) ?? order : order}
+                motion={motion}
+              >
                 {surface(item, col, index)}
               </AnimatedBoardItem>
             )
@@ -475,7 +734,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
     )
 
   return (
-    <div data-slot="board" data-dragging={dragging ? "" : undefined} className="flex min-h-0 w-full min-w-0 max-w-full flex-1 flex-col">
+    <div ref={root} data-slot="board" data-dragging={dragging ? "" : undefined} className="flex min-h-0 w-full min-w-0 max-w-full flex-1 flex-col">
       {narrow && real.length > 1 ? (
         <div data-slot="board-chips" className="pb-3">
           <ChipStrip aria-label={words.board.columns} surface="sheet" animated={false} items={real.map((c) => ({ value: c.id, label: c.title, color: c.color, pressed: c.id === shown }))} onToggle={goTo} />
@@ -486,10 +745,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
         role="group"
         aria-label={label}
         onScroll={onScroll}
-        onDragEnd={() => {
-          endItemDrag()
-          setMark(null)
-        }}
+        onDragEnd={() => setMark(null)}
         data-scroll-x=""
         data-scroll-shade="x"
         className={cn("flex min-h-0 flex-1 items-stretch gap-3 overflow-x-auto overscroll-x-contain px-0.5 pt-0.5 pb-2 scroll-px-0.5", !dragging && "pointer-coarse:snap-x pointer-coarse:snap-mandatory")}
@@ -500,8 +756,9 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
               key={col.id}
               aria-label={col.title}
               data-slot="board-drop-column"
+              data-column-id={col.id}
               data-lit={dragging ? "" : undefined}
-              data-item-target={itemMark?.column === col.id ? "" : undefined}
+              data-item-target={aimed === col.id ? "" : undefined}
               onDragOver={over(col)}
               onDragLeave={leave(col.id)}
               onDrop={drop(col)}
@@ -515,7 +772,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
               col={col}
               narrow={narrow}
               mark={mark?.id === col.id ? mark.side : undefined}
-              itemTarget={itemMark?.column === col.id && col.items.length === 0}
+              itemTarget={aimed === col.id}
               laneRef={(el) => {
                 if (el) lanes.current.set(col.id, el)
                 else lanes.current.delete(col.id)
@@ -599,7 +856,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
         {col.count === undefined ? null : <Count value={col.count} showZero rolling={false} className="font-medium" />}
         {col.actions || headingDrag ? (
           <span className="ms-auto flex shrink-0 items-center gap-1">
-            {col.actions}
+            {col.contextualActions !== false && col.actions ? <span {...rowActionAttrs(col.contextualActions, "group")} className="flex items-center gap-1">{col.actions}</span> : col.actions}
             {headingDrag ? <GripVertical aria-hidden="true" data-slot="board-column-grip" className="size-3.5 shrink-0 text-ink-mute" /> : null}
           </span>
         ) : null}
@@ -639,8 +896,10 @@ export type BoardCardProps = {
   leading?: React.ReactNode
   /** Short facts under the title, as an `ItemRow`'s: those with `onClick` are controls, after the ones only read. */
   facts?: readonly ItemFact[] | undefined
-  /** At the end of the top line: what is done to the thing (a menu). Quiet at rest on fine pointers, shown on hover or focus. */
+  /** At the end of the top line: what is done to the thing (a menu). */
   actions?: React.ReactNode
+  /** Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them. */
+  contextualActions?: boolean | undefined
   /** Under the facts: the parts of the thing (its steps), a bar of how far it is, a button that moves it on. */
   below?: React.ReactNode
   /** At the foot of the card: assignee, due date, priority or progress aligned across start and end. */
@@ -651,12 +910,12 @@ const ABOVE = "relative z-10"
 const INTERACTIVE_ABOVE = "[&_:is(a,button,[role=button],input,select)]:relative [&_:is(a,button,[role=button],input,select)]:z-10"
 
 /** What a card of a `Board` shows: the same parts as a row of a list, laid out on a card. */
-function BoardCard({ eyebrow, title, titleLabel, description, onClick, done = false, control, leading, facts, actions, below, footer }: BoardCardProps) {
+function BoardCard({ eyebrow, title, titleLabel, description, onClick, done = false, control, leading, facts, actions, contextualActions, below, footer }: BoardCardProps) {
   const read = facts?.filter((fact) => !fact.onClick) ?? []
   const pressed = facts?.filter((fact) => fact.onClick) ?? []
   const titleStyle = cn("min-w-0 flex-1 text-start text-sm font-medium leading-5 wrap-break-word text-ink", done && "text-ink-mute line-through")
   const actionSlot = actions ? (
-    <span data-slot="board-card-actions" className={cn("-me-1 -my-1 flex shrink-0 items-center gap-1", ABOVE)}>
+    <span data-slot="board-card-actions" {...rowActionAttrs(contextualActions, "group")} className={cn("-me-1 -my-1 flex shrink-0 items-center gap-1", ABOVE)}>
       {actions}
     </span>
   ) : null

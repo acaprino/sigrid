@@ -811,9 +811,11 @@ published npm toolkit has no runtime dependency on it.
 
 ## Showcase shaders
 
-The [Shaders gallery](showcase/shaders/index.tsx) uses [`shaders` 5.0.1](https://www.npmjs.com/package/shaders/v/5.0.1)
-as a development dependency. Its React renderer and shader tools load for animation or photo processing.
-The npm toolkit has no runtime dependency on them.
+The optional [Sigrid shaders entry](src/shaders.ts) uses [`shaders` 5.0.1](https://www.npmjs.com/package/shaders/v/5.0.1)
+as an optional peer. Apps using this entry install the peer. The [renderer](src/components/shaders/renderer.ts)
+loads the core WebGPU engine, `ImageTexture` and WGSL helpers on demand. The [gallery](showcase/shaders/index.tsx)
+also uses this exact development dependency for stock React presets and their code generator.
+Sample photos, previews and video stay in the showcase.
 
 | Package | Licence | Copyright |
 |---|---|---|
@@ -831,7 +833,7 @@ at up to 1440 × 1440 pixels. The corresponding WebP previews include the effect
 | Study | File | Original | Photographer |
 |---|---|---|---|
 | Red grasp | `grip.jpg` | [Close-up of Hand](https://www.pexels.com/photo/close-up-of-hand-18782640/) | Anastasiya Badun |
-| Frosted figure | `portrait.jpg` | [Close-up Shot of a Man Wearing Black Shirt on White Background](https://www.pexels.com/photo/close-up-shot-of-a-man-wearing-black-shirt-on-white-background-15014092/) | Casey Bebernes |
+| Frosted figure and the library photo effects | `portrait.jpg` | [Close-up Shot of a Man Wearing Black Shirt on White Background](https://www.pexels.com/photo/close-up-shot-of-a-man-wearing-black-shirt-on-white-background-15014092/) | Casey Bebernes |
 | Aftertouch | `palm.jpg` | [Person's Left Palm on Black Background](https://www.pexels.com/photo/persons-left-palm-on-black-background-3667652/) | KEHN HERMANO |
 
 ## Showcase photographs

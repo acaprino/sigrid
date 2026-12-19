@@ -332,7 +332,15 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(next.locator(cue)).toHaveCount(0)
     await expect(history.getByRole('button', { name: /Next sync|Sync log/ })).toHaveCount(0)
     expect(await next.evaluate((el: HTMLElement) => [el.tagName, el.tabIndex])).toEqual(['DIV', -1])
-    await expect(history.getByRole('button', { name: 'Open log', exact: true })).toBeVisible()
+    const log = history.getByRole('button', { name: 'Open log', exact: true })
+    const actions = history.locator('[data-slot="item-row-actions"]').filter({ hasText: 'Open log' })
+    await page.mouse.move(0, 0)
+    await expect(actions).toHaveCSS('opacity', '0')
+    await history.getByText('Sync log', { exact: true }).hover()
+    await expect(actions).toHaveCSS('opacity', '1')
+    await log.focus()
+    await page.mouse.move(0, 0)
+    await expect(actions).toHaveCSS('opacity', '1')
     // A row whose press goes away once used (its action done) keeps the keys, read now, in either form of row.
     for (const title of ['Sync alert', 'Backup alert']) {
       const alert = history.getByRole('button', { name: new RegExp(`^${title}`) })
@@ -408,18 +416,23 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
 
     await page.keyboard.press('Tab')
     await expect(briefAction).toBeFocused()
+    await expect(briefAction.locator('..')).toHaveCSS('opacity', '1')
     await page.keyboard.press('Enter')
     await expect(telemetry).toContainText('rowAct:2')
 
     // Collapsible ItemGroup hides and restores its rows cleanly.
+    const summary = groupToggle.locator('[data-slot="item-group-summary"]')
+    await expect(summary).toHaveCount(0)
     await groupToggle.click()
     await expect(groupToggle).toHaveAttribute('aria-expanded', 'false')
     await expect(itemGroup.locator('[data-slot="item-group-rows"]')).toBeHidden()
+    await expect(summary).toHaveText('1 unread')
     await expect(telemetry).toContainText('groupOpen:false')
 
     await groupToggle.click()
     await expect(groupToggle).toHaveAttribute('aria-expanded', 'true')
     await expect(queueList).toBeVisible()
+    await expect(summary).toHaveCount(0)
     await expect(telemetry).toContainText('groupOpen:true')
 
     // SwipeRow: sub-threshold drag previews the rail without arming and bounces back without firing onAction.

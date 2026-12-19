@@ -24,13 +24,14 @@ const BENCH_LIBRARY = extendGenerativeLibrary(
 
 const STREAM_CHUNKS: readonly string[] = [
   'root = Column([summary, reviewForm])\nsummary = Grid([m1, m2], columns=2)\nm1 = Metric("Revenue", "€18,400", delta="+12%", direction="up")',
-  'root = Column([summary, reviewForm])\nsummary = Grid([m1, m2], columns=2)\nm1 = Metric("Revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Invoices", "4", delta="Due Friday", direction="flat")\nreviewForm = Card([chart, form, dangerRow], title="Batch payout")\nform = Form([noteField], intent="payout.approve", submit="Approve payout")',
+  'root = Column([summary, reviewForm])\nsummary = Grid([m1, m2], columns=2)\nm1 = Metric("Revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Invoices", "4", delta="Due Friday", direction="flat")\nreviewForm = Card([chart, details, form, dangerRow], title="Batch payout")\ndetails = Popover("Settlement times", "All times are local.")\nform = Form([noteField], intent="payout.approve", submit="Approve payout")',
   [
     'root = Column([summary, reviewForm])',
     'summary = Grid([m1, m2], columns=2)',
     'm1 = Metric("Revenue", "€18,400", delta="+12%", direction="up")',
     'm2 = Metric("Invoices", "4", delta="Due Friday", direction="flat")',
-    'reviewForm = Card([chart, form, dangerRow], title="Batch payout", badge="Ready")',
+    'reviewForm = Card([chart, details, form, dangerRow], title="Batch payout", badge="Ready")',
+    'details = Popover("Settlement times", "All times are local.")',
     'chart = BarChart(label="Monthly volume", xKey="month", height=160, data=[{ month: "Jan", total: 12400 }, { month: "Feb", total: 15200 }, { month: "Mar", total: 18400 }], series=[{ key: "total", label: "Total (€)" }])',
     'form = Form([noteField, windowField, notifyField], intent="payout.approve", submit="Approve payout")',
     'noteField = TextField("reference", "Audit reference", placeholder="INV-2026", required=true)',
@@ -69,7 +70,8 @@ const CHAT_MESSAGES: readonly ChatMessage[] = [
       '```sigrid-ui',
       'root = Card([facts, quick], title="Release 0.53.0", badge="Verified", badgeTone="success")',
       'facts = DescriptionList([{ name: "Windows x64", value: "Passed" }, { name: "macOS universal", value: "Passed" }])',
-      'quick = Cluster([promote])',
+      'quick = Cluster([details, promote])',
+      'details = Popover("Build details", "Tests ran on two platforms.")',
       'promote = Button("Promote to stable", "release.promote", primary=true)',
       '```',
     ].join('\n'),

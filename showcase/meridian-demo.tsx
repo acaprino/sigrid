@@ -3,7 +3,7 @@ import * as React from 'react'
 import { ComparisonCopy, useExampleState } from './example-state'
 import { ITALIAN_WORDS, WordsProvider, type ApplyThemePresetOptions, type ThemePresetId, type ThemeScheme } from '../src/index'
 import { Badge, Button, Cluster, Column, Heading, Icon, Separator, Spacer, Split, Switch, Text, Tooltip } from '../src/primitives'
-import { ItemList, ItemRow } from '../src/components'
+import { Disclosure, ItemList, ItemRow } from '../src/components'
 import { AppShell, MultiPane, NavItem, Sidebar, SidebarGroup, useAppShell, type MultiPaneColumn } from '../src/layout'
 import { CityMap } from './atlante/Map'
 import { Configuration } from './atlante/Config'
@@ -197,7 +197,9 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
           <Separator />
           <Heading size="small">Informazioni sulla demo</Heading>
           <Text variant="soft">La mappa di Barcellona è schematica. Le attività e i contatti sono simulati. La scansione funziona in locale.</Text>
-          <Text variant="soft">Cronologia e preferiti restano disponibili fino a quando ricarichi la pagina.</Text>
+          <Disclosure label="Cronologia e preferiti" summary="Questa sessione">
+            <Text variant="soft">Cronologia e preferiti restano disponibili fino a quando ricarichi la pagina.</Text>
+          </Disclosure>
         </>
       ) : (
         <>

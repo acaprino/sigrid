@@ -70,6 +70,16 @@ const BASE_COLUMNS: readonly DataColumn<FileEntry>[] = [
   { id: 'size', header: 'Size', cell: (file) => file.size, align: 'end' },
 ]
 
+function PinFile({ name }: { name: string }) {
+  const [pinned, setPinned] = React.useState(false)
+  return <Button variant="ghost" size="sm" aria-label={'Pin ' + name} aria-pressed={pinned} onClick={() => setPinned(!pinned)}>Pin</Button>
+}
+
+const PIN_ACTIONS: readonly DataColumn<FileEntry>[] = [
+  { ...BASE_COLUMNS[0]!, minWidth: 100 },
+  { id: 'actions', header: 'Actions', contextualActions: true, cell: file => <PinFile name={file.name} /> },
+]
+
 const FIXED_WIDTHS: ColumnWidths = { name: 300, kind: 100, size: 80 }
 const PRESET_RESIZE_WIDTHS: ColumnWidths = { kind: 100, size: 70 }
 
@@ -202,6 +212,8 @@ export default function DataTableBench() {
           onSortChange={setSort}
           animated={animatedSort}
         />
+        <Heading level={3}>Quick access</Heading>
+        <DataTable aria-label="Quick access" columns={PIN_ACTIONS} rows={BASE_FILES} rowId={file => file.id} />
       </Column>
 
       <Separator decorative />

@@ -43,6 +43,8 @@ export type NavPagesProps = {
   children?: React.ReactNode
   /** What the page shown offers, at the end of the head (a button or two, never the way back). */
   actions?: React.ReactNode
+  /** Show secondary actions on hover and keyboard focus. Touch devices keep them visible. */
+  contextualActions?: boolean | undefined
   /**
    * The level of the title's heading: 1 (the default) where the stack is the screen, 2 or deeper where it is drawn
    * inside a page that already has its own first heading, so the page keeps one `h1`.
@@ -67,7 +69,7 @@ type EdgeSwipe = {
 }
 
 /** A stack of pages: go a level deeper, then step back with 1:1 edge-swipe tracking and spring settle. */
-function NavPages({ pages, onBack, origin, animated, children, actions, headingLevel = 1, className }: NavPagesProps) {
+function NavPages({ pages, onBack, origin, animated, children, actions, contextualActions, headingLevel = 1, className }: NavPagesProps) {
   const Title = `h${headingLevel}` as const
   const words = useWords()
   const interaction = useInteraction()
@@ -245,7 +247,7 @@ function NavPages({ pages, onBack, origin, animated, children, actions, headingL
               </Button>
             ) : null}
             <span className="min-w-0 flex-1" />
-            {actions}
+            {parent && contextualActions && actions ? <span data-contextual-actions="parent" className="flex items-center gap-2">{actions}</span> : actions}
           </div>
           {pages.length > 1 ? (
             <nav aria-label={words.navPages.trail} data-slot="nav-pages-trail">

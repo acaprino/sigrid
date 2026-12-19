@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 import {
   AppMenu, Breadcrumbs, HistoryButtons, NavDock, NavStrip, PlaceSwitcher, Ribbon, SelectionToolbar, ToolbarMenu, ToolbarSplitButton, ToolRail,
   AppShellContext, BottomTab, BottomTabs, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
-  NavItem, NavList, NavPages, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup, SidebarRow,
-  MultiPane, ThemeShell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
+  NavItem, NavList, NavPages, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup,
+  MultiPane, ThemeShell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer, WorkspaceSwitcher,
   ToolbarTab, ToolbarTabs, WindowControls,
 } from '../../src/layout'
 import { Button, Card, Cluster, Column, Count, DropdownMenuItem, Heading, Icon, Text } from '../../src/primitives'
@@ -111,7 +111,7 @@ export const layoutPreviews = {
   ),
   'sidebar-controls': (
     <div className="w-full overflow-hidden rounded-lg bg-sidebar-paper">
-      <SidebarRow leading={<Icon name="mail" />}>Inbox</SidebarRow>
+      <WorkspaceSwitcher aria-label="Workspace" workspaces={[{ id: 'studio', label: 'Studio' }, { id: 'home', label: 'Personal' }]} value="studio" onValueChange={noop} />
       <SidebarAccount name="Ada Moretti" description="ada.moretti@example.com" />
       <Toolbar aria-label="Files navigation">
         <DrawerButton always onOpen={noop} />

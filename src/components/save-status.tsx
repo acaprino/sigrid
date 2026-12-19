@@ -1,5 +1,6 @@
 // A persistent save indicator beside a document, including a retry action when writing fails.
 import { useRef, useState, type MouseEvent } from 'react'
+import { OptionalDetails, type DisclosureDetails } from './disclosure'
 import { Button } from '../primitives/button'
 import { FOCUS_TARGET } from '../internal/focus-target'
 import { useChangedSinceMount } from '../internal/reveal'
@@ -12,9 +13,11 @@ export type SaveStatusProps = {
   label?: string
   /** Write the current draft again after a failure. The app supplies the actual write state. */
   onRetry?: () => void | Promise<void>
+  /** Optional diagnostic details. The status and retry remain visible when folded. */
+  details?: DisclosureDetails | undefined
 }
 
-export function SaveStatus({ state, label, onRetry }: SaveStatusProps) {
+export function SaveStatus({ state, label, onRetry, details }: SaveStatusProps) {
   const words = useWords().saveStatus
   const changed = useChangedSinceMount(state)
   const [retrying, setRetrying] = useState(false)
@@ -37,6 +40,7 @@ export function SaveStatus({ state, label, onRetry }: SaveStatusProps) {
         <span key={state} data-reveal={changed ? 'label' : undefined}>{label ?? words[state]}</span>
       </span>
       {onRetry && (state === 'failed' || retrying) && <Button variant="outline" size="sm" onAction={retry}>{words.retry}</Button>}
+      {details ? <OptionalDetails details={details} className="w-full" /> : null}
     </div>
   )
 }

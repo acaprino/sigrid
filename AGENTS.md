@@ -1,10 +1,34 @@
 # Sigrid for agents
 
 Use this guide for React 19 apps built with `@acaprino/sigrid`. Paths here start at the package root.
-**Working in the Sigrid repository itself?** Start with [Work on the toolkit itself](#work-on-the-toolkit-itself).
+**Working in the Sigrid repository itself?** Start with the [mandatory coherence review](#mandatory-coherence-review-for-every-sigrid-change) and [Work on the toolkit itself](#work-on-the-toolkit-itself).
 The app commands below expect a consuming project.
 
+## Mandatory coherence review for every Sigrid change
+
+Every change to the Sigrid toolkit **must preserve internal consistency**, including edits limited
+to instructions, principles, guidelines, agent skills, prompts, examples or documentation.
+
+1. **Before editing**, identify the decision being added, changed or removed and where it is defined.
+   For design decisions, follow [How to apply the rules](DESIGN.md#how-to-apply-the-rules).
+   Distinguish shared requirements from defaults, user preferences and exceptions. For example,
+   a theme can change heading weights, and system reduced motion takes priority over motion presets.
+2. **Update affected guidance and behaviour together.** Compare the decision with related rules and
+   every place that teaches, implements or checks it. Include agent instructions and skills, guides,
+   generative UI prompts, starter and editor output, catalogue, showcase, code and tests as applicable.
+   Define the rule once and link to it. Remove superseded advice and state the scope of any exception.
+3. **Before committing or handing off**, follow the same case through the affected instructions,
+   examples and implementation. They must lead to the same decision under the same conditions.
+   Read [Markdown manually](#markdown-documentation) and test changed executable behaviour.
+   Resolve contradictions in the same change. If the governing decision is unclear, cite both
+   sources and flag the decision that needs clarification. Briefly report what you checked and
+   any remaining gaps. Do not mark the change complete while affected sources disagree.
+
 ## Read before you write
+
+Start with [How to apply the rules](DESIGN.md#how-to-apply-the-rules) for the shared decisions
+across screens, themes, skills and generated interfaces. Use the installed package's R1–R15
+and public API. A sample or an older review cannot introduce a new design rule.
 
 1. Read the project's own instructions. In an existing app, work in the workspace that depends on Sigrid.
    Locate the installed version with `node -p "require.resolve('@acaprino/sigrid/package.json')"`.
@@ -35,6 +59,7 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Pick an app example by task | [Example index](llms.txt) and [starter](agents/starter/src/App.tsx) |
 | Build an AI interface, cite sources or review extracted text | [AI tools and document review](docs/ai-documents.md) and [Document desk](agents/examples/document-desk.tsx) |
 | Compose screens, lists and navigation | [Patterns](docs/patterns.md), [phone layouts](docs/mobile.md) and [interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
+| Choose a “popup”, report a result or ask for a decision | [Feedback and overlays](docs/screen-rules.md#feedback-and-overlays) and [generated interfaces](docs/ai-documents.md#feedback-in-generated-interfaces) |
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
 | Show a change in state, location or data | [Motion by component](docs/motion.md#transitions-by-component) and [saved preferences](agents/starter/src/Settings.tsx) |
 | Review an interface | [Design rules R1–R15](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
@@ -125,6 +150,11 @@ complete generic preset or `colorPalette` for a standalone palette. Preview a se
 `npm exec --no -- sigrid-colors '#00857a'`. Keep the palette, density, typography and shape in the theme.
 Do not override tokens, classes or styles in the app.
 
+Choose [typographic roles](docs/reference.md#typographic-roles-and-type-scales) before choosing faces.
+Use `Heading` for the visual role and its level for the outline, `Text` for body and supporting text,
+`Text numeric` for aligned values. Keep code separate. Let the theme set weights, spacing and case.
+Check wrapping and hierarchy with long labels, enlarged text, touch and both schemes.
+
 Pass the same scheme options to `applyKeptScheme` before paint and `useSchemeCommands` inside
 `CommandsProvider`. The command palette offers Light, Dark and System. Keep motion and sounds opt-in.
 Pass the language's words and locale to `WordsProvider` and update `document.documentElement.lang`.
@@ -167,6 +197,15 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    frame measures its own width and gives way by itself: do not write breakpoints for the sidebar or the inspector.
    It has two forms: with lines (the default) or `frame="sheet"` (Xiox's: the work area one sheet on the window's
    ground). Lay a region out inside with `Panel`.
+   Choose [summaries and secondary actions](docs/patterns.md#summaries-and-secondary-actions) per component.
+   Look up `Disclosure`, `FieldGroup` and the host in the installed catalogue. Use `details` for secondary
+   information, `collapseBelow` for a measured pane and `contextualActions` for optional commands. Keep
+   recovery and consent visible. Check focus across widths, a field error inside the fold and a touch device.
+   Check [theme defaults](docs/reference.md#row-actions-and-summaries) before adding local overrides.
+   Ashfall uses contextual row actions. Meridian shows disclosure and tool call summaries only while closed. Pin essential commands with
+   `contextualActions={false}` and keep a needed summary with `summaryWhen="always"`. Never branch on a preset name.
+   Check **Components → Row actions and summaries** and editor export with inherited and explicit values.
+   Keep inherited props unset when saving or generating an app.
    In a Tauri app (desktop and mobile), mount `<TauriNative />` (or `useTauriNative`) from `@acaprino/sigrid/tauri`
    once at the app root to automatically wire host markers and overscroll lock (`useNativeHost`), Android Back
    overlay dismissal and double-press root exit (`useBackNavigation`), auto-subscribed mobile interaction haptics
@@ -198,6 +237,9 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
    `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
    Define allowed intents, validation and confirmations in `actions`. Recheck permissions in the host.
+   Keep essential facts in view with `Note`. Use `Popover(label, body)` for optional text on request.
+   The host reports real outcomes and offers Undo. For agent questions use `Inquiry` and for access use
+   `PermissionRequest` in the conversation. These are host components outside the generated program.
    Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
@@ -221,27 +263,31 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 
 ## Interaction philosophy (for developers and coding agents)
 
+- Choose the [least interruption that works](docs/screen-rules.md#feedback-and-overlays). Start in place.
+  Use `Tooltip` for a name, `Popover` for local options, `Toasts` for a result and `Note` for a condition
+  that persists. Use `Drawer` for navigation, a bottom `Sheet` for a short phone task and `Dialog` for a
+  focused task. Keep the person's place and return focus when the layer closes.
 - Follow [Actions, progress and navigation](docs/screen-rules.md#actions-progress-and-navigation).
   Check actions before hover, intermediate states with colour and motion removed, and the same destination
   through sidebar, rail and drawer. For formatted input use the editor's **Paste format** menu.
 - Register shared actions with `useCommand` inside `CommandsProvider`. Connect buttons with `command`
   and use `onAction` for local work. Never pair either with `onClick`. Return the write's promise and
   reject, throw or return `false` on failure so feedback reflects the result.
-- Perform reversible actions immediately. Supply `undo` and connect `useInteractionUndo` to `Toasts` once,
-  including retry on failure. Use `ConfirmDialog` before an irreversible action.
+- Perform routine reversible actions immediately. Supply `undo` and connect `useInteractionUndo` to `Toasts` once,
+  including retry on failure. Ask once in `ConfirmDialog` before a sensitive or irreversible action.
 - Follow the [Motion Primitives + Sigrid shell protocol](docs/motion.md) (owner's rule of 2026-12-15).
   Use the control's own feedback first. For example, `NavDock` and `NavStrip` already move the selection mark.
   For a separate effect, use the tree-shakeable `@acaprino/sigrid/motion` entry. Never duplicate a built-in cue
   or write app keyframes, animation loops or bare `motion` wrappers.
-- Keep motion [ADHD-first](docs/motion.md#adhd-first-motion): it answers a decision, stays within its budget and never
-  runs by itself. Continuous effects are the `loop` movement. `MotionChoice` lets a person hold loops, pointer effects
+- Keep motion [ADHD-first](docs/motion.md#adhd-first-motion): it explains a change and stays within its budget.
+  Keep idle controls and skeletons still. Optional continuous decoration uses the `loop` movement. `MotionChoice` lets a person hold loops, pointer effects
   and signals from elsewhere with one switch each (`withCause` for an app's own Focus command).
 - Inherit `MotionProvider` by default. Where supported, `animated` overrides the provider's enable switch for
-  that part. The named movement, preset and system reduced-motion preference still apply. Rich (`premium`)
+  that part. Keep the user’s opt-out intact. The named movement, preset and system reduced-motion preference still apply. Rich (`premium`)
   includes bounce and stagger by default. Calm (`calm`) shortens transitions and defaults to neither effect.
   Minimal (`quiet`) keeps only essential feedback. Keep actions, focus and state updates immediate in every mode.
 - Keep micro-interactions opt-in. Use `Button morph` for async feedback, `hold` or `SlideToConfirm`
-  for deliberate gestures and `Button glass` only over media. Respect reduced motion and transparency.
+  for deliberate gestures with a visible consequence and `Button glass` only over media. Never stack a hold, slide and dialog for one decision. Respect reduced motion and transparency.
 - Point at something new with `Attention trigger={…}`: one pass of light when the trigger changes, around a
   control or inside the `Toolbar`, row or `Card` it lights. Never loop it or use it to decorate. Keep a still
   `Dot`, `Count` or `Badge` beside it. The theme chooses its form (`attention: 'sheen' | 'laser'`).
@@ -307,6 +353,9 @@ writes, Undo, autosave, retries or simulated errors. Without isolation, inspect 
 states, then report the remaining gaps in the [review format](docs/design-laws.md#a-review-written-down).
 
 ## Work on the toolkit itself
+
+Apply the [mandatory coherence review](#mandatory-coherence-review-for-every-sigrid-change) to every edit.
+For toolkit capabilities, also follow [Cross-page coherence and completeness](#cross-page-coherence-and-completeness).
 
 When working in Sigrid's repository, use the [internal maintainer review guides](maintainers/README.md). Before drawing, tuning or extending any icon set, follow its pack technical specification sheet in [docs/icons/README.md](docs/icons/README.md) and the **no cross-pack fallback axiom**: every official pack maps all `ICON_NAMES` and `CHROME_GLYPH_NAMES` from its own set (never falling back to `DREAMDIVER_ICONS` or another pack — when an upstream set lacks an exact match, pick the semantically or graphically closest icon from that same upstream set).
 
@@ -376,9 +425,11 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
        (`ChoiceCards`, `ToolbarTabs`, `BottomTabs`) so later `position: relative` siblings never paint over backward
        travel.
      - *[Navigation rows](docs/motion.md#navigation-rows).* Keep `HoverFollow` off pressed and current rows,
-       including rows with actions. Only `Highlight` travels on selection. A reversal starts at the visible
-       position without momentum towards the old target. [Trace both directions](maintainers/testing.md#navigation-marks)
-       when changing either movement, the shared row or its container.
+       including rows with actions. Nothing travels on selection: the chosen row draws its own tint and bar in the
+       frame it becomes current, with no `Highlight` (and, with the hover glide, no colour easing). A hover
+       reversal starts at the visible position without momentum towards the old target.
+       [Trace both](maintainers/testing.md#navigation-marks)
+       when changing the hover glide, the selection, the shared row or its container.
      - *Bounded physics and pure React updaters:* keep unbounded-travel markers (`Highlight`, `HoverFollow`,
        `AnimatedBackground`, `Turn`) critically damped (`calm`, ζ >= 1, zero overshoot), keep contained elastic thumbs
        (`Switch bouncy`) strictly inside their track inset (`travel * overshoot < inset`), and never invoke parent

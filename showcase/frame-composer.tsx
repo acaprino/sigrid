@@ -326,7 +326,8 @@ function Body({ place, content, phone, solid, onOpen }: { place: string; content
       <Panel title="Queue" subtitle="5"><List label="Queue" onOpen={onOpen} /></Panel>
     ) : (
       <SplitPane startLabel="Queue" endLabel="Selected task" label="Resize the queue" defaultSize={300} start={<Panel title="Queue" subtitle="5"><List label="Queue" /></Panel>}>
-        <Panel title="Compare the electricity offers" subtitle="Today">
+        <Panel title="Compare the electricity offers" subtitle="Today"
+          details={{ label: 'Sources', summary: '2 documents', collapseBelow: 440, children: <Text variant="note">April invoice and May renewal offer</Text> }}>
           <Column gap="md" pad="lg"><Text variant="soft">Fixed against market price, before Friday.</Text></Column>
         </Panel>
       </SplitPane>
@@ -448,8 +449,8 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
       ? (
         <div className="flex h-full shrink-0">
           <Rail aria-label="Spaces" animated={animated} className="border-e border-sidebar-ink/12">{rows}</Rail>
-          <Sidebar aria-label="Projects" search header={framelessHead} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}>
-            <SidebarGroup label="Projects">
+          <Sidebar aria-label="Projects" search="adaptive" header={framelessHead} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}>
+            <SidebarGroup label="Projects" collapsible rail="menu">
               <NavItem current icon={<Icon name="folder" />} onClick={noop}>Electricity contract</NavItem>
               <NavItem icon={<Icon name="folder" />} onClick={noop}>Kitchen renovation</NavItem>
             </SidebarGroup>
@@ -531,7 +532,7 @@ const CONTENT_CODE: Record<Content, string> = {
   figure: '<Column pad="lg" width="page"><ProgressRing size="lg" … />{metrics}</Column>',
   reading: '<ReadingLayout header={<ArticleHeader … />} index={<OnThisPage … />}><Prose size="lg">…</Prose></ReadingLayout>',
   columns: '<MultiPane columns={columns} drawer={drawerId} onDrawerChange={setDrawerId} onVisibleColumnsChange={setVisible} />',
-  panels: '<SplitPane start={<Panel title="Queue">…</Panel>} …><Panel title="…">…</Panel></SplitPane>',
+  panels: '<SplitPane start={<Panel title="Queue">…</Panel>} …><Panel title="…" details={{ label: "Sources", summary: "2 documents", collapseBelow: 440, children: sources }}>…</Panel></SplitPane>',
   stage: '<Cluster pad="lg" align="start" wrap={false}><ToolRail aria-label="Tools">{tools}</ToolRail><Cell grow>{cards}</Cell></Cluster>',
 }
 
@@ -560,7 +561,16 @@ function codeOf(spec: Spec): string {
     if (spec.nav === 'tabs-under') props.push('tabs={<Toolbar aria-label="Views">{tabs}</Toolbar>}')
     if (spec.nav === 'keys') props.push('tabs={<Toolbar aria-label="Places" size="sm">{stackedKeys}</Toolbar>}')
     if (spec.nav === 'sidebar') props.push('sidebar={<Sidebar aria-label="Places">{places}</Sidebar>}')
-    if (spec.nav === 'rail-sidebar') props.push('sidebar={<div className="flex h-full shrink-0"><Rail aria-label="Spaces">{spaces}</Rail><Sidebar aria-label="Projects" search>{projects}</Sidebar></div>}')
+    if (spec.nav === 'rail-sidebar') props.push(`sidebar={
+    <div className="flex h-full shrink-0">
+      <Rail aria-label="Spaces">{spaces}</Rail>
+      <Sidebar aria-label="Projects" search="adaptive" resizable={false} open={drawer} onOpenChange={setDrawer}>
+        <SidebarGroup label="Projects" collapsible rail="menu">
+          {projects}
+        </SidebarGroup>
+      </Sidebar>
+    </div>
+  }`)
     if (spec.nav === 'rail') props.push(spec.form === 'unified' ? 'sidebarCollapsed' : '', 'sidebar={<Sidebar aria-label="Places" collapsed>{places}</Sidebar>}')
   }
   if (spec.status) props.push('status={<Text variant="note">{summary}</Text>}')

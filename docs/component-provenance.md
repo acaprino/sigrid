@@ -4,6 +4,13 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Adaptive sidebar
+
+The [Morph UI sidebar reel](https://www.instagram.com/reel/Dg5JrGth3UF/) inspired the grouping of places,
+compact workspace choice and contextual actions. The post has no versioned release. Sigrid implements
+these behaviours in `src/layout/sidebar.tsx`, `workspace-switcher.tsx` and `nav-list.tsx` with its existing
+popover, radio menu and navigation primitives. No source code or visual assets were imported.
+
 ## Stringers studies and controls
 
 The [Stringers design guide](https://github.com/komako-workshop/stringers/blob/00db918e6065574dca19ae48a9d73e42f53c8655/skills/stringers/references/design.md)
@@ -21,22 +28,36 @@ informed the distinction between an app's task, layout and theme. The following 
 
 ## Shader gallery
 
-The [showcase gallery](../showcase/shaders/index.tsx) integrates the React renderer and
+The [Sigrid shaders entry](../src/shaders.ts) and [showcase gallery](../showcase/shaders/index.tsx)
+share a [renderer](../src/components/shaders/renderer.ts) integrating the public WebGPU core and
 [custom WGSL interface](https://shaders.com/docs/guide/custom-shaders) from
 [Shaders 5.0.1](https://www.npmjs.com/package/shaders/v/5.0.1). Sigrid's
-[`ShaderArtwork`](../showcase/shaders/artwork.tsx) renders the selected
-[study](../showcase/shaders/scenes.ts) as a procedural painting or a WGSL effect sampling
+[`ShaderArtwork`](../src/components/shaders/artwork.tsx) renders the selected
+[study](../src/components/shaders/presets.ts) as a procedural painting or a WGSL effect sampling
 an `ImageTexture`. The [photo controls](../showcase/shaders/photo.tsx) use a local object URL
 for the visitor's image. Each WebP preview is a rendered frame of the corresponding study.
+Iris fold, Porcelain, Silk current, Daybreak and Lunar grid are original
+[Sigrid web app backgrounds](../src/components/shaders/backgrounds.ts). Their posters come from
+the default frame of each shader.
+
+The [library presets](../showcase/shaders/recipes.ts) use the built-in React components and
+`shaders/react/codegen` from that same MIT release. Their [stills](../showcase/shaders/library/)
+are renders of these presets. The photo presets use the credited `portrait.jpg` below.
+The [Pryzm gallery](https://pryzm.design/gallery) inspired the material controls, and
+[ASCII Magic’s pixel editor](https://www.ascii-magic.com/styles/pixel-art) inspired the original/effect comparison.
+Both are visual references from [Suraj’s carousel](https://www.instagram.com/p/Dg2mV0TCMlO/).
+The [Screen preview](../showcase/shaders/stage.tsx) uses a fictional journal and original layouts
+for its reader statistics card, project header, login and onboarding.
+No third-party editor code, service or gallery artwork is embedded.
 
 **Node pulse** is an original Sigrid design inspired by the contours and moving light in Night atlas.
-The [route and links](../src/internal/node-pulse.ts) drive the [WebGPU study](../showcase/shaders/scenes.ts),
+The [route and links](../src/internal/node-pulse.ts) drive the [WebGPU study](../src/components/shaders/presets.ts),
 the [WebGL 2 texture](../src/internal/surface-shaders.ts) and its [static SVG](../src/primitives/material-surface.tsx).
 The [preview](../showcase/shaders/node-pulse.webp) is a frame from the study.
 
 The [WebGL 2 textures](../src/internal/surface-shaders.ts) in [`MaterialSurface`](../src/primitives/material-surface.tsx)
 adapt two shaders from Phazly at `14451bf919795357b7636916a27f257d79914914`.
-The gallery also includes [WGSL adaptations](../showcase/shaders/scenes.ts) with editable parameters.
+The gallery also includes [WGSL adaptations](../src/components/shaders/presets.ts) with editable parameters.
 
 | Source | Adaptation |
 |---|---|
@@ -49,7 +70,7 @@ inspired Nebula's illuminated clouds. Sigrid uses both images as visual referenc
 The table identifies the owner's local posters by filename or unique prefix. No author or URL
 metadata was available. Two identical copies of the green poster inspired separate studies.
 The owner identified the diffuse X in
-the FOCUS poster as the basis for [Blue plasma](../showcase/shaders/plasma.ts). The circle
+the FOCUS poster as the basis for [Blue plasma](../src/components/shaders/plasma.ts). The circle
 and wave are original variations of that light treatment.
 
 Red grasp, Frosted figure and Aftertouch each apply an original shader to a bundled
@@ -473,6 +494,11 @@ The [icon notice](../THIRD_PARTY.md#icons) records [Lucide](https://github.com/l
 | **ReUI**, [Kanban Board blocks](https://reui.io/blocks/application/kanban-board) and **Atlassian Jira** boards, studied on 2026-12-15 | [`Board` and `BoardCard`](../src/assemblies/board.tsx) · [components.css](../src/styles/theme/components.css) | Design inspiration for whisper-quiet hairline-framed lanes, concentric card radii, crisp sentence-case column headers with counts, hover-revealed card controls on fine pointers, calm empty-lane targets and structured three-zone ticket cards (`eyebrow`, `title`/`description`, `footer`). No code, styles or copy were taken; implemented natively in Sigrid's tokens, R1-R14 rules, native drag-and-drop and accessibility. |
 | **Thesys OpenUI**, [OpenUI Lang](https://github.com/thesysdev/openui) (MIT), studied on 2026-12-17 | [`generative-lang`](../src/internal/generative-lang.ts) · [`GenerativeSurface` and `generativePlugin`](../src/assemblies/generative-ui.tsx) · [`./generative`](../src/generative.ts) | Design inspiration for top-down line-oriented variable bindings (`root = Column([summary, actions])`), forward-reference progressive streaming, typed part/library builders (`defineGenerativePart`, `createGenerativeLibrary`) and automatic system-prompt generation (`library.prompt()`). Zero code, dependencies (`zod`) or UI widgets were taken; implemented from scratch in Sigrid with R3/R4/ADHD structural normalization, `ConfirmDialog` Tauri action gating and `MarkdownPlugin` (`sigrid-ui`) integration. |
 | **AI SDK Agents**, [HIL Inquire Text Input](https://www.aisdkagents.com/patterns/ai-human-in-the-loop-inquire-text) and [HIL Inquire Multiple Choice](https://www.aisdkagents.com/patterns/ai-human-in-the-loop-inquire-multiple-choice), studied on 2026-12-17 | [`Inquiry`](../src/components/inquiry.tsx) · [`ChainOfThought`](../src/components/reasoning.tsx) · [`PromptInput`](../src/components/prompt-input.tsx) · [`Chat`](../src/assemblies/chat.tsx) | Interaction inspiration for mid-loop human-in-the-loop agent pauses (open-ended text prompts with context hints and structured single/multiple-choice prompts that feed user context back to resume the agent turn) alongside step-by-step Chain of Thought and in-flight steering. Zero external code or dependencies were taken; implemented natively by composing Sigrid's `Input`, `Textarea`, `RadioGroup`, `Checkbox`, `Select`, `Suggestions`, `Disclosure`, `Steps`, `PermissionRequest`, `AgentTrail` and `ResponseStream` chips under R1–R14 and bilingual English/Italian words. |
+
+Amish Gadhia ([@ux.amish, “Stop telling AI to ‘add a popup’”](https://www.instagram.com/p/Dg7S_J8Fnys/),
+part 3, 13 December 2026) inspired the eight-way choice in [Feedback and overlays](screen-rules.md#feedback-and-overlays)
+and the [model guidance](../src/internal/generative-prompt.ts). The [generative preset](../src/assemblies/generative-preset.tsx)
+composes Sigrid's existing `Popover` and `Sheet`. The source supplied design guidance only.
 
 For a future entry, record the upstream project, component or symbol, revision or release where available, a direct source link, the Sigrid path or symbol, and the part that was copied, translated or used as inspiration. Cite the decision or commit when the relationship is historical. Keep copyright and licence notices in [`THIRD_PARTY.md`](../THIRD_PARTY.md).
 

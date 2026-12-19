@@ -212,6 +212,10 @@ export default function DisclosureControlsBench() {
           </Column>
         </Disclosure>
 
+        <Disclosure label="Delivery note" summary="Optional" summaryWhen="closed" collapseBelow={480}>
+          <Input aria-label="Instructions" />
+        </Disclosure>
+
         <Disclosure animated label="Initial overview" summary="Open by default" defaultOpen>
           <Text variant="note">Visible immediately on first render without pressing the trigger.</Text>
         </Disclosure>
@@ -362,6 +366,7 @@ export default function DisclosureControlsBench() {
       <Column gap="md" data-testid="filter-section">
         <Heading level={2}>Filter bar and popover</Heading>
         <FilterBar
+          quickSummary={quickStatus === 'all' ? 'Any status' : quickStatus}
           search={{
             value: filterQuery,
             onChange: setFilterQuery,

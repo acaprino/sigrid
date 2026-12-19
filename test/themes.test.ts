@@ -583,6 +583,28 @@ test('FRAME_PRESETS, frameById, and extendFrame cover all structural layout topo
   expect(frameById('spaces')).toMatchObject({ id: 'spaces', shell: 'line', top: 'none', nav: 'rail-sidebar', statusBar: false, ground: 'paper', measure: 'full' })
 })
 
+test('row actions and summaries follow a theme, propagate to portals and allow independent overrides', () => {
+  const host = document.createElement('div')
+  const portal = document.createElement('div')
+  const read = (el: HTMLElement) => [el.getAttribute('data-row-actions'), el.getAttribute('data-summary-when')]
+  applyThemePreset(host, ASHFALL_THEME, { scheme: 'light' })
+  expect(read(host)).toEqual(['contextual', null])
+  copyTheme(host, portal)
+  expect(read(portal)).toEqual(['contextual', null])
+  applyThemePreset(host, MERIDIAN_THEME, { scheme: 'dark' })
+  expect(read(host)).toEqual([null, 'closed'])
+  copyTheme(host, portal)
+  expect(read(portal)).toEqual([null, 'closed'])
+  applyThemePreset(host, extendTheme(ASHFALL_THEME, { look: { rowActions: 'visible', summaryWhen: 'closed' } }))
+  expect(read(host)).toEqual([null, 'closed'])
+  applyThemePreset(host, extendTheme(MERIDIAN_THEME, { look: { rowActions: 'contextual', summaryWhen: 'always' } }))
+  expect(read(host)).toEqual(['contextual', null])
+  applyThemePreset(host, null)
+  expect(read(host)).toEqual([null, null])
+  const pick = colorPalette({ id: 'quiet', label: 'Quiet', color: '#086bff', rowActions: 'contextual', summaryWhen: 'closed' })
+  expect(tokensFor(pick, 'light').attributes).toMatchObject({ 'data-row-actions': 'contextual', 'data-summary-when': 'closed' })
+})
+
 test('generic navMark and navCounts dials emit, copy, and clear theme attributes across presets and custom palettes', () => {
   expect(THEME_NAV_MARKS).toEqual(['bar', 'edge', 'none'])
   expect(THEME_NAV_COUNTS).toEqual(['pill', 'plain'])

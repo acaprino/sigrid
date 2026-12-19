@@ -58,6 +58,14 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
 
 ## Compose and connect
 
+Follow “Summaries and secondary actions” in the installed `docs/patterns.md`. Look up `Disclosure`,
+`FieldGroup` and the target component. Opt in locally to `details`, `summaryWhen="closed"`,
+`collapseBelow` or `contextualActions` where supported. Derive a summary from current values.
+Keep consent, required inputs, errors and recovery visible. Check focus across pane widths and on touch.
+Consult “Row actions and summaries” in the installed `docs/reference.md`. Where supported, leave the
+theme in control or explicitly keep a command visible with `contextualActions={false}` and a summary
+with `summaryWhen="always"`.
+
 1. Keep the existing frame. For explicit regions use `AppShell`, for a named frame use
    `ThemeShell frame`. The frame is the app's own and stays the same under every theme. Keep the same places and reference content across widths. Use `docs/mobile.md` for
    narrow layouts. Give each new route an address and add it to `sigrid-look.config.json`.
@@ -66,7 +74,11 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
    import every screen, never `React.lazy`. Draw the head, toolbar and regions on the first frame and put a
    `Loading` of still `Skeleton` shapes only where a value has not arrived. Keep the old values while they refresh.
 2. Follow `DESIGN.md` and the screen rules in `AGENTS.md` and `docs/screen-rules.md` when present.
-   Keep one primary action per region, one page heading and stable controls. Take every space from the
+   Use “How to apply the rules” in the installed `DESIGN.md`. Keep at most one solid primary action
+   per region, none in a menu. Keep shared controls stable. Use one page heading. Choose `Heading`
+   size by role, level by outline, `Text` for prose and `Text numeric` for aligned values. Let the
+   theme set weights and case. See “Typographic roles and type scales” in `docs/reference.md`.
+   Take every space from the
    scale (4, 8, 12, 16, 24, 32px through the `gap` of `Column`, `Cluster` and `Grid`) and keep three levels
    on a screen: inside a group, between siblings, between sections. Preserve the toolkit's focus,
    text selection, touch and keyboard behaviour. Keep the extra settings in closed `Disclosure` sections.
@@ -92,6 +104,18 @@ For actions, progress and navigation, use the installed `docs/screen-rules.md`. 
 `ItemRow plain`. Let actionable cards and rows supply their own cue. Keep a single route ID when the
 sidebar changes form. Give waiting and partial progress distinct shapes or values. In an editor with
 a custom toolbar, look up `pasteFormat` and `EMAIL_EDITOR_TOOLBAR` in the installed version.
+
+## Choose feedback and overlays
+
+When asked for a popup, identify the trigger, how long the information matters and whether work must
+pause. Apply “Feedback and overlays” in the installed `docs/screen-rules.md`. Start with the change in place.
+Use `Tooltip` for a name, `Popover` for local controls, `Toasts` for a result with Undo when possible,
+and `Note` for a persistent banner. Use `Drawer` for navigation, a bottom `Sheet` for a short phone task,
+`Dialog` for focused work and `ConfirmDialog` once before a sensitive or irreversible change.
+
+For generated UI check the installed library's `prompt()`. Keep warnings visible in `Note`. When supported,
+`Popover(label, body)` opens optional text on demand. Leave outcomes and Undo to the app. In an agent turn,
+use `Inquiry` for missing input and `PermissionRequest` for access. Keep both in the conversation.
 
 ## Choose a background or a graph
 
@@ -127,7 +151,7 @@ handle hover, press and selection. Avoid wrapping rows in another moving backgro
 in the installed `docs/motion.md`.
 
 Inherit `MotionProvider` to respect the app's opt-in. Where supported, a local `animated` overrides that
-switch. Presets, individual movement settings and system reduced motion still apply. Keep action, focus
+switch. Preserve a saved opt-out. Presets, individual movement settings and system reduced motion still apply. Keep action, focus
 and announcements immediate, including when a transition is interrupted.
 
 For buttons use `morph` for async progress without

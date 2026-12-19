@@ -45,7 +45,8 @@ export function SaveExample() {
         setDraft(currentDraft.current)
         if (cancel.current === null) setState('unsaved')
       }} /></FormField>
-      <SaveStatus state={state} onRetry={() => save()} />
+      <SaveStatus state={state} onRetry={() => save()}
+        details={state === 'failed' ? { label: 'Save details', children: 'Your title is still in the field. Retry before leaving this page.' } : undefined} />
       <Cluster><Button variant="outline" loading={state === 'saving'} onAction={() => save()}>Save</Button>
         <Button variant="ghost" disabled={state === 'saving'} onAction={() => save(true)}>Simulate save error</Button></Cluster>
     </Column>

@@ -4,6 +4,13 @@ Sigrid uses motion to show direction, respond to a gesture, or explain a change 
 `MotionProvider` or a component's `animated` prop. Settings are available through `MotionChoice` and can be saved
 with `useKeptMotion`. The operating system's reduced-motion preference takes priority over both.
 
+Motion starts off. A preset describes what can play once enabled. A colour tone or a theme's
+pace never enables playback. In an app, inherit the saved choice. A local `animated` prop can
+override the provider switch where supported, so avoid forcing it on over a person's opt-out.
+The registry checks `off` first. Minimal keeps only essential movements, even with an explicit
+`on`. Keyboard movements need a named opt-in in every preset. Rich-only effects can be opted
+into by name in Calm. Recheck the still state after changing the theme.
+
 ## Choosing motion
 
 1. Keep the first view steady. Use movement to follow a gesture, retain the identity of a selected item or show what changed in a visible value. Keep the target, focus, accessible name and new value available throughout.
@@ -18,8 +25,7 @@ with `useKeptMotion`. The operating system's reduced-motion preference takes pri
 | Minimal | `quiet` | Keeps essential feedback such as a press. Skips the fan spring, panel travel and rolling figures. |
 | Off or system reduction | No preset change | A direct drag still works. Changes settle immediately and the saved preference is preserved. |
 
-These times describe surface transitions. A movement can have its own timing, spring or speed. The app's pace
-multiplies the movement speed. Keyboard-intensive changes such as a tab panel switch start without travel.
+These times describe surface transitions. A movement can have its own timing, spring or speed. Theme pace and each movement’s speed setting multiply the base duration. A saved opt-out remains in force when the theme changes. Keyboard-intensive changes such as a tab panel switch start without travel.
 See the [technical reference](reference.md#motion) for persistence and the [screen rules](screen-rules.md) for interaction defaults.
 
 ## ADHD-first motion
@@ -35,13 +41,13 @@ so a new movement that breaks one fails a test.
    preference wins over all of them. With motion off or reduced, no part keeps a transition or animation time.
 2. **The action comes first.** The new state, the focus and the announcement happen on the gesture. The movement
    follows and can be interrupted. Nobody waits for an animation to finish before the next press.
-3. **A movement has a budget.** Nothing that answers a gesture lasts longer than 340 ms, or 190 ms in Calm. A
+3. **A movement has a budget.** At base pace and speed, a registered gesture response takes at most 340 ms in Rich or 190 ms in Calm. A
    movement met many times a day stays at 280 ms or less. What leaves is quicker than what arrives.
 4. **The keyboard is still.** A change swept from the keyboard many times a day (the command palette, a tab panel)
    starts without travel in every preset, until the person turns that movement on.
-5. **One thing moves, where the eye already is.** A surface grows from its trigger. Rows that arrive together come
+5. **One thing moves, where the eye already is.** At base pace and speed a surface grows from its trigger. Rows that arrive together come
    one after the other, the first six, and are all there within 350 ms (a menu's choices within 250 ms).
-6. **Nothing moves by itself.** A shimmer, a marquee, a trail or a living background is *continuous motion*, the
+6. **Keep idle controls and skeletons still.** A shimmer, a marquee, a trail or a living background is *continuous motion*, the
    `loop` movement: it plays in Rich, starts off in Calm and never plays in Minimal. A part that waits (the ring of
    a busy button) and a measure of the person's own gesture (the fill of a held press) are not decoration and stay.
 7. **A signal from elsewhere passes once.** A count pulses once and a light passes once (`Attention`), never in a
@@ -163,7 +169,73 @@ Ember glow, Fibra and Node pulse are continuous motion. They hold a single frame
 Their animation pauses offscreen and in hidden tabs. In the showcase, use **Primitives → MaterialSurface**
 for the toolkit versions and **Shaders** for editable WebGPU studies with photo controls.
 
-In **Shaders → Node pulse**, adjust node size, link width, glow, trail length and pulse speed.
+### Using a Sigrid study in an app
+
+Install the optional peer with `npm install shaders@5.0.1`. The 43 studies in **Shaders → Studies** are
+named exports from `@acaprino/sigrid/shaders`. **Copy React code** imports the selected preset and
+includes your edits. For a procedural background, **Save preset WebP** downloads its original still.
+Serve it at the copied path, or supply your own poster to match a custom crop or colour treatment.
+
+```tsx
+import type { ReactNode } from 'react'
+import { ShaderArtwork, irisFold } from '@acaprino/sigrid/shaders'
+
+export function SignInPage({ children }: { children: ReactNode }) {
+  return (
+    <main className="min-h-svh">
+      <ShaderArtwork preset={irisFold} poster="/shader-iris-fold.webp" maxFps={30}>
+        <div className="grid min-h-svh items-center p-6">
+          <div className="w-full max-w-sm rounded-lg bg-paper p-6 text-ink">{children}</div>
+        </div>
+      </ShaderArtwork>
+    </main>
+  )
+}
+```
+
+Place the sign-in form inside `SignInPage`. For a card or a section, use the same `ShaderArtwork`
+inside the clipped surface. The content can set its height. An empty background needs a sized parent.
+The backdrop sits behind the content and ignores pointer events. Leave off `aria-label` for decoration.
+For a meaningful image,
+set it to a description of the result. For a photo treatment, pass `photo` with an image URL the app
+can load. Red grasp, Frosted figure and Aftertouch require a photo. Other studies can light one.
+The gallery's stock photographs stay in the showcase. Use only trusted preset definitions.
+
+The renderer loads on first visibility. The app's motion preference, system reduced motion,
+**Live values** and **Continuous motion** govern playback. An unedited procedural study with a
+poster needs no renderer when motion is off. Edited studies and photos can still draw a single frame.
+The poster or original photo stays behind the canvas if WebGPU is unavailable. Use `paused` to hold
+the current frame. The **Motion** tab offers a 30 or 60 fps cap. A lower cap reduces the number of
+frames drawn per second while preserving the animation speed, colour and resolution.
+
+### Choosing a shader for a screen
+
+In **Shaders → Studies**, choose **Web apps** in the preset strip to jump to five original backgrounds.
+Try `irisFold` beside a sign-in form, `porcelain` behind a light card, `silkCurrent` across a section,
+`daybreak` on a welcome screen and `lunarGrid` behind a dark dashboard. Porcelain and Daybreak suit
+dark text. The other three leave room for light text. Check the contrast again after editing.
+
+Switch from **Artwork** to **Screen** and choose **Journal cover**, **Card**, **Section**, **Login**
+or **Onboarding**. Use **Full screen** to check the crop. These layouts illustrate the available space.
+The canvas fits the selected surface. The exported PNG contains just the artwork at that size.
+
+- **Backgrounds** uses stock React components from `shaders@5.0.1`. Fluted glass and Light leaks
+  suit a wide cover. Nebula and Blue plasma reinterpret the original studies with different geometry.
+- **Studies → Use preset frame** starts from the original WebP. Choose **Save source WebP** and
+  serve it beside the page that uses the copied code. Raise **Wave strength** to add library motion.
+  The still preserves the composition. The original timing and photo edits stay in **Studies**.
+- **Photo effects** applies Pixel art, ASCII, Dither or Halftone to a sample or a file in this tab.
+  Choose **Original** to compare. Dither starts with a 2 × 2 Bayer matrix and offers 4 × 4 and 8 × 8.
+  In the copied code, replace `./photo.jpg` with the URL of the image the app will serve.
+
+For **Backgrounds** and **Photo effects**, **Copy React code** imports only from `shaders/react`.
+Install that package in the consuming app, give the parent a height and provide a still behind the canvas
+for browsers without WebGPU. The gallery freezes motion when the system requests it. Follow the
+[app’s motion settings](#choosing-motion) when setting speed in production. Without WebGPU the gallery
+shows a preset still or the original upload and updates the copied settings. **Save preset WebP**
+downloads the unmodified preset in that case. Live processing and PNG export require WebGPU.
+
+In **Shaders → Studies → Node pulse**, adjust node size, link width, glow, trail length and pulse speed.
 The `MaterialSurface` texture uses a fixed design and inherits the app’s motion preference.
 Use the static SVG by omitting `shader`. Children appear directly on the network. Give text a solid
 surface and check controls against the brightest part of the animation.
@@ -239,12 +311,14 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `Select`, `DropdownMenu`, `SearchableSelect` | As the list opens, its first six choices arrive 16 ms apart, each fading in and coming down 4 px over 140 ms. Later choices arrive with the sixth, so the whole list is there within about 240 ms. It closes all at once and faster, with the surface. Rich only by default: it needs both the `popup-items` movement and `effects.stagger`. A choice that mounts later (a filtered list while typing), a submenu, a `Menubar` menu (`staggerItems={false}` on `DropdownMenuContent`) and a phone picker that becomes a sheet stay still. | `popup-items`, `popup`, stagger |
 | `Combobox`, `ChipsInput`, `SearchableSelect`, `EmojiPicker`, `ColorPicker`, date fields | The popup follows the resolved anchor. A phone picker that becomes a sheet enters from the bottom without scaling. | `popup` |
 | `Calendar`, `SaveStatus` | The date range or status label changes inside its existing control or live region. | `note` |
+| [Optional details](patterns.md#summaries-and-secondary-actions) | User presses use the built-in disclosure. Crossing `collapseBelow` or revealing a field error updates the panel immediately. Contextual actions reserve their space even when motion is off. | `reveal` |
 | `Slider`, `RulerSlider`, `Rating`, `ImageCompare`, `ColorPicker` | The grip or preview mark grows while the pointer is active. The value follows the pointer directly. | `detent` |
 | `RotaryDial`, `WheelPicker`, `DayStrip`, `Swatches` | A press compresses the readout or choice. The selected day or colour settles into place. | `press`, `colour`, `pop`, `detent` |
 | `ToolbarTabs`, `BottomTabs` | The line under the chosen view slides from the old view to the new one on the calm spring (the chunk's `Highlight`, as the tint of `Tabs` does). The arrows only move the focus, so the line stays still until Enter or Space chooses a view. Before the chunk has loaded, with motion off or reduced, the line is under the new view at once. It is one element in every state, so a theme that hides it (`BottomTabs` `pill`) hides it moving or still. | `tab-pill` |
-| `Sidebar`, `Rail`, `Drawer`, `NavList` | [Navigation rows](#navigation-rows) share one selection mark. Hover gives way to the press and stays off the current row. A folder arrow follows expansion. | `hover-follow`, `tab-pill`, `reveal` |
+| `Sidebar`, `Rail`, `Drawer`, `NavList` | [Navigation rows](#navigation-rows) share one hover tint that glides under the pointer. The chosen row takes its tint at once, and nothing travels to it. Hover gives way to the press and stays off the current row. A folder arrow follows expansion. | `hover-follow`, `reveal` |
+| `SidebarGroup rail="menu"`, `Sidebar search="adaptive"`, `WorkspaceSwitcher` | Rail collections and search use `Popover`. The workspace choice uses a radio `DropdownMenu`. The closed heading keeps a static indication of the active place. | `popup` |
 | `NavDock`, `NavStrip`, `ToolbarButton` | Each navigation has its own moving selection mark. Toolbar commands respond to the press. | `tab-pill`, `press` |
-| `Disclosure`, `Reasoning`, `ChainOfThought`, `Tree`, `ItemGroup`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall` | Opening a group reveals its contents in place; `Reasoning` and `ChainOfThought` auto-open while `busy` and fold when settled unless toggled by the reader, stamping completed `Steps` marks once. | `reveal`, `stamp` |
+| `Disclosure`, `FieldGroup collapsible`, `SaveStatus.details`, `Reasoning`, `ChainOfThought`, `Tree`, `ItemGroup`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall` | Opening a group reveals its contents in place; `Reasoning` and `ChainOfThought` auto-open while `busy` and fold when settled unless toggled by the reader, stamping completed `Steps` marks once. | `reveal`, `stamp` |
 | `ItemGroup settle`, `AppShell` under a `PillBar` | A touch scroll at rest within 24px of the start of a group settles on it with the browser's own smooth scroll, and jumps there with motion off or reduced. The content of a frame fades out before a floating bar by its own scroll position, never by a timer. | The glide: the provider's enable switch and reduced motion, with no named movement and no switch of its own (as the frame's scroll to the top). The fade: the system's reduced motion only |
 | `PermissionRequest`, `Inquiry` | Inline human-in-the-loop cards added after first paint arrive on the surface spring (`animateChatArrival`); answering, skipping or re-opening via «Change» morphs the card's height between the form and settled status receipt while sliding/unblurring the stage and stamping + drawing the check or minus mark once (`morphDecisionStage` in the lazy chunk). | `note`, `stamp`, `busy`, `popup` |
 | `ChangeSummary` | Rows there at first paint are still. A row added after it fades in on the enter curve (the chunk's `arrive`); before the chunk has loaded, at once. A removed row goes at once. | `row-enter` |
@@ -258,6 +332,7 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `ThemeShell` places on a phone (`BottomTabs`) | A place chosen on the tabs or by a sideways swipe comes 56 px in from its side and fades in (the chunk's `enterPage`; before the chunk has loaded, at once); a finger that takes it meanwhile has it at once. What the finger lets go of settles back on the calm spring (the chunk's `settle`; before the chunk has loaded, at once). | `swipe-page`, `nav-page` |
 | `ItemList` | Rows added after the first paint fade and come down 4 px, one after the other. A removed keyed row fades toward the side it was swiped to (or 12 px to the left), holds its empty room for `exitHoldMs`, then closes up. Undo can restore the same keyed row while it is still leaving. The restored row starts from its current visible geometry. Each row is a `ListRow` in Motion's `AnimatePresence` (the lazy chunk); until the list has taken the chunk (`useSteadyMotion`), changes are immediate. Rows of a list with a missing key come in together. | `row-enter`, `row-exit`, `row-close`, `row-restore` |
 | `ReorderList` | The dragged row follows the pointer. The other rows settle where the drop will put them. Keyboard reordering and cancellation use the same order. | `reorder` |
+| `Board` | A card taken with the pointer follows it on every frame, with no animation. Let go in a lane, it is in its place in that frame: the cards around it slide to theirs, and in the lane it left its room closes up. A card moved from its menu comes down 8 px into its place. A card taken away fades and its room closes up. | `reorder`, `row-close`, `card-land`, `row-exit` |
 | `WidgetGrid` | A lifted cell rises along Z as its shadow fades in, leans toward the drag (at most 7°) and follows the pointer directly. On release it springs home carrying the throw. Neighbours that make room spring from where they were drawn, nearer ones first, and a resized cell's surface settles to its new size while its content cross-fades. Each cell's transform channels are Motion values on the registry's `grid`, `lift` and `tilt` springs: the `reorder` switch, its speed, the pace, the bounce switch, Calm and Minimal govern them. Calm settles without overshoot or stagger. With Minimal, motion off or reduced, cells are in place at once. | `reorder`, stagger |
 | `DataTable` | With `animated` (and without `virtual`), changing the sort glides visible rows from their prior positions to their new rows using interruptible FLIP geometry. | `table-sort` |
 | `Lightbox` | A visible source thumbnail can expand into the same image. The source must still be visible and match the current image for the reverse transition. | `media-expand` |
@@ -272,20 +347,23 @@ to count through intermediate values. The user’s motion settings and reduced m
 
 ### Navigation rows
 
-Set `current` on the chosen `NavItem`. The navigation already provides both the hover tint and the
-selection mark. Adding another `HoverFollow` or `AnimatedBackground` can make a single click look like
-two movements, even when each spring settles smoothly.
+Set `current` on the chosen `NavItem`. The navigation already provides the hover tint, and the chosen
+row draws its own selection: its tint and its bar are on it in the frame it becomes current. A row is
+chosen many times a day, so nothing travels or fades to it (the owner's choice of 2026-12-18: a mark that
+slid from row to row crossed the rows between and lagged behind the click). Do not add another
+`HoverFollow`, an `AnimatedBackground` or a `Highlight` to the rows: a click would move again.
 
 1. **Hover.** Only unselected rows take the hover tint. A row and its trailing controls share one surface.
    If the pointer reverses during a glide, start from the visible position and discard momentum towards the old target.
 2. **Press.** Hide the hover tint immediately. Give the pressed row a lighter, stationary tint and leave
-   the selection mark in place. Keep the row's size and hit area steady.
-3. **Selection.** On activation, update the current page immediately. Only the selection mark travels to
-   the chosen row. Remove its hover tint without a fade, even if the pointer stays still. With motion off
-   or reduced, show the selection in place immediately.
+   the current row as it is. Keep the row's size and hit area steady.
+3. **Selection.** On activation, update the current page immediately. The chosen row shows its whole tint
+   and its bar in the next frame, and the row left loses them in that frame, however far apart the two are
+   and whatever the list does around them. Remove the hover tint without a fade, even if the pointer stays
+   still. Motion off or reduced shows the same.
 
-In the showcase, try two distant rows in both directions. Turn **Hover glide** and **Tab mark** off
-one at a time to isolate each movement, then turn both back on and repeat the first click without reloading.
+In the showcase, try two distant rows in both directions and a row with controls. Turn **Hover glide**
+off to see the rows without it, then turn it back on and repeat the first click without reloading.
 The **Sidebar** movement controls the panel itself.
 
 ## Wiring examples

@@ -3,16 +3,16 @@
 How a screen made with the toolkit is designed and reviewed: twenty laws of how people use an interface, in the order
 they are applied, each with what the toolkit already does for it and what is left to the app. The laws are Jon
 Yablonski's Laws of UX, with progressive disclosure, recognition over recall and the default effect; the procedure
-follows Charles Liu's `charles-design-laws` (MIT). `DESIGN.md` holds the rules of the look (R1 to R14), which a
-program checks; these are about the use of a screen, and are checked by reading it and by using it.
+follows Charles Liu's `charles-design-laws` (MIT). [DESIGN.md](../DESIGN.md#how-to-apply-the-rules) defines R1–R15.
+Use these laws to judge the task within those rules. [Checks](checks.md) cover a subset of the rules.
 
 ## What is Sigrid's own
 
 The laws are everybody's: a screen that follows them is clear, and looks like no one in particular. What makes an app
 of the suite look like the suite is somewhere else, and no law may be used to take it away.
 
-- **The sheet on the window's ground.** The title bar and the sidebar are the window; the work is one sheet laid on
-  it, with a corner (`AppShell frame="sheet"`, Xiox's). No box inside the sheet repeats it.
+- **The app owns its frame.** Keep the same frame across themes. When the app chooses
+  `AppShell frame="sheet"`, the work sits on one sheet over the window ground. Avoid a second sheet inside it.
 - **Ink first, one accent.** The gray theme's accent is the ink itself. An app has one accent, and it says where the
   person is and what to press, nothing else (R2).
 - **The chosen row.** A tint, stronger text and a short bar at its start (R1). Never a filled block of the accent,
@@ -22,12 +22,11 @@ of the suite look like the suite is somewhere else, and no law may be used to ta
   or a common scale across periods. A reference can move on screen and still serve its purpose if its relationship
   to the content stays clear. In Pocket Ledger the payee, amount and reference identify the same payment before and
   after confirmation. In Ridge the week stays visible while the selected day's walk changes.
-- **Lines and space, not boxes — and monotonic elevation (R4).** A group is told first by the space around it, then by
+- **Group with space and preserve elevation (R4).** A group is told first by the space around it, then by
   a hairline (`Separator`). Elevation climbs strictly in one direction: sunken chrome (`paper-2`: sidebar, Kanban lanes,
   segment track, code blocks) → page (`paper`) → raised cards (`raised`: `Card`, `PreviewCard`, `Metric`) → modal
-  overlays (`overlay`) → floating popovers (`popover`). A `Card` is always one clean raised surface (`bg-raised` with
-  `shadow-xs`, never a sunken grey box): never punch a `bg-paper-2` hole into a raised card or stack a `Card` inside
-  another `Card`. In light mode (`bright` ladder), `paper` (`L 0.988`) lifts gently to `raised` (`L 1.000`, 1.03:1 plus
+  overlays (`overlay`) → floating popovers (`popover`). A raised `Card` uses the theme’s finish. Use flat sections
+  inside it. Avoid nesting cards or a sunken `bg-paper-2` tray. In light mode (`bright` ladder), `paper` (`L 0.988`) lifts gently to `raised` (`L 1.000`, 1.03:1 plus
   layered shadow); dropping `paper-2` (`L 0.964`, or `L 0.935` on standard themes) inside `raised` creates a 3× steeper
   depression that reads as a wireframe placeholder. Enforced at runtime (`window.__sigridSurfaces`) and statically
   (`sigrid-check` `surface-nesting`). Every elevated shadow surface keeps a `1px solid CanvasText` fallback under
@@ -40,6 +39,10 @@ of the suite look like the suite is somewhere else, and no law may be used to ta
 - **Keep the surface clear.** Window glass comes from the theme's `material`. `Thumbnail` can blur a preview inside
   its frame. `Button glass` adds contrast over media and falls back to opaque fills under
   `prefers-reduced-transparency` and `forced-colors`. Avoid decorative gradients and neon glows on controls.
+- **Spend attention where a decision is needed.** Try the same file three ways. Move it and keep working
+  with Undo available. Lose the connection and keep the problem beside the file until it clears. Delete
+  it permanently and see its name and the consequence before committing. Use the
+  [feedback and overlay guide](screen-rules.md#feedback-and-overlays) to review the choice.
 - **Show what changed.** Follow the same item from list to detail, the selection to its new place or the digits
   that changed in a figure. Keep the rest of the task still. A brief cue can draw attention to a new result.
   Leave the result visible after the cue ends. Check the same interaction with motion off and with the system's
@@ -51,7 +54,7 @@ of the suite look like the suite is somewhere else, and no law may be used to ta
   the top. Touch fields stay at 16px so iOS never zooms.
 
 A change that makes a screen clearer and keeps these is right. A change that makes it look like another product's
-toolkit (a pill-shaped button, a coloured shadow, a second accent, a badge above every title) is wrong even when a law
+toolkit (an app-drawn pill button, an added shadow, a second guiding accent, a badge above every title) is wrong even when a law
 seems to allow it.
 
 ## The procedure
@@ -75,21 +78,21 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 
 | Step | Law | The toolkit does | The app does |
 |---|---|---|---|
-| 2 | Pareto: most use comes from few features | The `actions` region is read to its end, where the main action goes (`docs/patterns.md`); `OverflowList` cuts from the end | Ranks its actions by use; the top one is the solid button, the rest shrink into a menu |
+| 2 | Pareto: most use comes from few features | The `actions` region is read to its end, where the main action goes (`docs/patterns.md`); `OverflowList` cuts from the end | Ranks its actions by use; gives the primary action, if any, the solid button and moves infrequent actions into a menu |
 | 2 | Occam: fewer parts are easier | No decoration to add: no eyebrow, no illustration in `Empty`, no caption under a heading | Covers each element in turn: if every task still works, it goes. A key shown on a control in sight is not repeated at the foot |
 | 2 | Progressive disclosure | `Disclosure`: one row that opens in place and keeps what was written; `Inspector` for the details of one thing | Keeps in view what most people need on most visits; never hides a price, a required field or what a delete removes |
 | 2 | Cognitive load | Units inside the field (`InputGroupText`); `Count`, `Badge` and `Steps` say their fact in words | Names, not codes. An icon alone only where everyone reads it the same way; otherwise the word. One task per screen |
 | 2 | Prägnanz: the simplest form is read first | One edge per surface (R4), one radius per size (R7), one icon set, flat fills | Draws nothing of its own |
 | 3 | Tesler: the app carries what it can | `DateField`, `DurationField`, `Combobox`, `Select`: controls that hold the format | Fills in what it knows, shown and editable. Asks only what it cannot know |
 | 3 | Default effect | A component chooses nothing by itself: the value is the app's | Preselects what is best for most people; never what costs, shares or signs up; nothing where a wrong guess hurts |
-| 3 | Recognition over recall | `CommandPalette` lists the commands before a letter is typed; `Combobox` and `ChipsInput` suggest; `ToolbarTitle` says where the person is | Puts recents first. Up to five choices are a `RadioGroup` or a `ToggleGroup`, never a closed `Select`. Never makes people carry a value from one screen to the next |
+| 3 | Recognition over recall | `CommandPalette` lists the commands before a letter is typed; `Combobox` and `ChipsInput` suggest; `ToolbarTitle` says where the person is | Puts recents first. Prefer visible options for up to five short alternatives. Use a picker for compact or longer sets. Never makes people carry a value from one screen to the next |
 | 3 | Paradox of the active user: nobody reads the manual | `Empty` says what to do first and offers it; `FormField`'s `help` sits by its control; `Tooltip` names an icon | No tour before the first action |
 | 3 | Parkinson: a task fills the time it is given | `Input` passes `autocomplete` to the field | Sets `autocomplete` on every field the system can fill; says how long a long task takes |
-| 4 | Proximity | `FormField` (8px from a label to its control), `SidebarGroup` (2px between rows, 20px before a group), `Conversation` (12px between the parts of one answer, 24px around a turn), `Section`, the `gap` steps of `Column` and `Cluster` | Leaves between two groups at least twice the gap inside one; keeps three levels of space on a screen (inside a group, between siblings, between sections), one step each, so rhythm reads at a glance |
+| 4 | Proximity | `FormField` (8px from a label to its control), `SidebarGroup` (2px between rows, theme spacing between groups), `Conversation` (12px between the parts of one answer, 24px around a turn), `Section`, the `gap` steps of `Column` and `Cluster` | Leaves between two groups at least twice the gap inside one; keeps three levels of space on a screen (inside a group, between siblings, between sections), one step each, so rhythm reads at a glance |
 | 4 | Common region | `Panel`, the sheet, `Card`, `PreviewCard`, `ToolbarGroup`, `Inspector` | One region, one group, monotonic elevation. Never a box inside a box inside a box, and never a sunken `paper-2` tray inside a raised card (`window.__sigridSurfaces`) |
 | 4 | Uniform connectedness | `Steps` joins its dots with a line filled up to the current one | Draws no line between unrelated things |
-| 4 | Similarity | One look per role: the `Button` variants, `link` underlined at rest like a link in a text, `destructive` for a delete only | Uses one variant for one role on a screen: `outline` for the second action, `ghost` for the third |
-| 5 | Von Restorff: the odd one is seen | One solid button per view (R3); the accent kept for it and for where the person is (R2) | Has exactly one solid action per view, a dialog over it included. While the app is made, a region that shows two solid buttons says so in the console (`window.__sigridPrimaryActions`) |
+| 4 | Similarity | One look per role: the `Button` variants, `link` underlined at rest like a link in a text, `destructive` for a destructive action | Uses one variant for one role on a screen: `outline` for the second action, `ghost` for the third |
+| 5 | Von Restorff: the odd one is seen | At most one solid primary per region (R3). The development guard reports conflicts in `window.__sigridPrimaryActions` | Count a dialog separately from the page behind it. Count the `BottomTabs` action in its page. Leave menus and read-only views without a solid primary |
 | 5 | Serial position: first and last are remembered | The `actions` region ends on the main action; the sidebar opens on the main views | Orders by hand with the two most used at the ends; a list sorted by its data keeps its sort |
 | 6 | Goal gradient | `Steps`, `Progress`, `ProgressSegments`, `ProgressRing` | Shows how far along and what is left on every step; counts work already done |
 | 6 | Zeigarnik: the unfinished stays in mind | `Steps` keeps done, current and to come apart; `OverflowList` says «+2» | Saves as people go; opens where they stopped; takes a finished list away |
@@ -103,12 +106,11 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
   before its word, and a row without one keeps the slot so the words stay in one column. A group or section heading
   without an icon omits that slot so its title starts directly on the row icons' vertical edge (0px). An icon never
   stands alone where its meaning is not common to everyone.
-- **A notice at the end of an action (R12).** Peak-end asks never to end on a notice that fades. One action that can
-  be taken back is done at once and says so in a notice with Undo, which is faster than asking first. A task of
+- **A notice at the end of an action (R12).** Peak-end asks never to end on a notice that fades. A routine reversible change
+  offers Undo after success. Confirm a sensitive or irreversible decision once. A task of
   several steps is a different thing and ends on its result.
-- **The accent on the chosen row and on what is unread (R2).** Von Restorff asks for one thing that stands out. The
-  solid button is that one; the tint of the chosen row is quieter than it and says where the person is, which is the
-  other thing a person with little attention to spare must not lose.
+- **The accent and spot have different jobs (R2).** Von Restorff asks for one thing that stands out. The
+  solid action uses the accent. The quieter selection tint locates the person. The spot marks today and unread items.
 
 ## What the eye corrects
 
@@ -127,11 +129,11 @@ corrections by itself, so an app writes nothing for them and none is undone by h
 - **The weight of an icon.** An icon and its label read as one element when their visual weight is balanced. At the
   rendered size, compare the density of the drawing with the strokes of the letters. Sigrid supplies the shared
   stroke and owns corrections to the drawing. See [Iconography](../DESIGN.md#iconography).
-- **A title's lines.** The larger a title, the closer its lines (18px on 24, 20px on 24, 24px on 28): its weight
+- **A title's lines.** Base titles use tighter lines as they grow (18px on 24, 20px on 24, 24px on 28). The theme’s [type scale](reference.md#typographic-roles-and-type-scales) sets the actual rhythm. A title’s weight
   carries it, and a title of two lines set as loose as the body reads as two titles. A title of several lines is
   balanced, so no word is left alone on the last one.
-- **Groups.** The room before a group is clearly more than the room inside it (`SidebarGroup`: 20px before a group,
-  2px between its rows), so a group is told by its space before its label is read.
+- **Groups.** The room before a group is clearly more than the room inside it (the theme’s `--sidebar-gap` between groups,
+  2px between rows inside a `SidebarGroup`), so a group is told by its space before its label is read.
 - **One edge for headings and rows (0px, never the hover box).** A group title or section heading shares the exact
   inline-start edge (0px offset) of the visible row content below it — the column of leading icons or check/radio
   indicators when rows carry them, or the first letter of the labels when iconless — never the outer edge of an
@@ -154,7 +156,7 @@ corrections by itself, so an app writes nothing for them and none is undone by h
   sibling items (12 or 16px) and one between sections (24 or 32px). A screen uses one step per level, so spatial
   hierarchy reads without measuring; the measures inside controls do not count as levels.
 - **Multiples of 8 between groups.** The grid stays 4px: control heights (36, 32 and 28px at normal density) and the
-  44px a finger presses are not rounded, and 4 and 12px stay for what sits inside a group. The levels that separate
+  44px a finger presses are not rounded, and 4 and 12px stay for content within a group, including sibling items. The levels that separate
   groups and sections are multiples of 8 (8, 16, 24, 32px), so the rhythm the eye reads across a screen is an 8px
   one.
 - **More space around large text.** Give page titles (`Heading size="page"`), hero figures (`Metric size="lg"`) and

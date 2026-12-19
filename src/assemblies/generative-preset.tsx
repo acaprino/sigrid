@@ -7,14 +7,17 @@ import {
   type AnyGenerativePart, type GenFieldSchema, type GenerativeLibrary, type GenerativePartSpec,
   type GenerativeRenderHelpers, type GenShape,
 } from '../internal/generative-lang'
+import { usePhone } from '../internal/media'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
 import { Badge, type BadgeTone } from '../primitives/badge'
 import { Button } from '../primitives/button'
 import { Card } from '../primitives/card'
 import { Cluster, Column, Grid, Section, Split, Text, type Space } from '../primitives/layout'
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '../primitives/popover'
 import { Select } from '../primitives/select'
 import { Separator } from '../primitives/separator'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '../primitives/sheet'
 import { Sparkbars, type SparklineTone } from '../primitives/sparkline'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../primitives/table'
 import { BarList, type BarListItem, type BarListSortOrder } from '../components/bar-list'
@@ -48,6 +51,9 @@ function GenerativeItemListBlock({
   title,
   label,
   divided,
+  collapsible,
+  summary,
+  defaultOpen,
   defaultIntent,
   items,
   insideSurface,
@@ -56,6 +62,9 @@ function GenerativeItemListBlock({
   readonly title?: string | undefined
   readonly label?: string | undefined
   readonly divided?: boolean | undefined
+  readonly collapsible?: boolean | undefined
+  readonly summary?: string | undefined
+  readonly defaultOpen?: boolean | undefined
   readonly defaultIntent?: string | undefined
   readonly items: readonly {
     readonly id?: string | undefined
@@ -108,9 +117,9 @@ function GenerativeItemListBlock({
     )
   })
 
-  if (title && !insideSurface) {
+  if (title && (!insideSurface || collapsible)) {
     return (
-      <ItemGroup title={title} variant="raised" animated={helpers.animated}>
+      <ItemGroup title={title} variant={insideSurface ? "quiet" : "raised"} collapsible={collapsible} summary={summary} defaultOpen={defaultOpen} animated={helpers.animated}>
         <ItemList aria-label={listLabel} divided={divided ?? true} animated={helpers.animated}>
           {rows}
         </ItemList>
@@ -164,6 +173,43 @@ function SuggestionSelect({ items, onSelect, animated }: {
       onValueChange={onSelect}
       animated={animated}
     />
+  )
+}
+
+// The program supplies only text. A press opens the explanation even in a read-only panel.
+function GenerativePopover({ label, body, streaming, animated }: {
+  label: string
+  body: string
+  streaming: boolean
+  animated?: boolean | undefined
+}) {
+  const phone = usePhone()
+  if (!label.trim() || !body.trim()) return <Text>{body.trim() || label}</Text>
+  const trigger = (
+    <Button variant="outline" size="sm" className="max-w-full self-start" disabled={streaming} animated={animated}>
+      <Text truncate>{label}</Text>
+    </Button>
+  )
+  return phone ? (
+    <Sheet>
+      <SheetTrigger asChild>{trigger}</SheetTrigger>
+      <SheetContent side="bottom" animated={animated}>
+        <SheetHeader className="wrap-anywhere">
+          <SheetTitle>{label}</SheetTitle>
+          <SheetDescription>{body}</SheetDescription>
+        </SheetHeader>
+      </SheetContent>
+    </Sheet>
+  ) : (
+    <Popover>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      <PopoverContent align="start" animated={animated}>
+        <PopoverHeader className="wrap-anywhere">
+          <PopoverTitle>{label}</PopoverTitle>
+          <PopoverDescription>{body}</PopoverDescription>
+        </PopoverHeader>
+      </PopoverContent>
+    </Popover>
   )
 }
 
@@ -362,14 +408,27 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
     }),
 
     defineReactPart({
+      name: 'Popover',
+      description: 'Optional plain-text explanation opened by the reader. Use a short label. Keep essential facts, warnings and decisions visible inline.',
+      role: 'content',
+      positional: ['label', 'body'],
+      props: { label: g.string(), body: g.string() },
+      render: ({ props, helpers }) => (
+        <GenerativePopover {...props} streaming={helpers.streaming} animated={helpers.animated} />
+      ),
+    }),
+
+    defineReactPart({
       name: 'Note',
-      description: 'Inline status callout banner (info, success, warning, or error) with optional follow-up action.',
+      description: 'Persistent inline banner for a current condition, with an optional follow-up action. Leave transient receipts to the host.',
       role: 'content',
       positional: ['title', 'body'],
       props: {
         title: g.string({ description: 'Short summary headline' }),
         body: g.optional(g.string({ description: 'Supporting explanation' })),
         tone: g.optional(g.enum(NOTE_TONES, { default: 'info' })),
+        detailsLabel: g.optional(g.string({ description: 'Name of the optional detail row' })),
+        details: g.optional(g.string({ description: 'Secondary explanation. Supply detailsLabel and keep errors and next steps visible.' })),
         items: g.optional(g.array(g.string(), { max: 12, description: 'Optional bullet details' })),
         actionLabel: g.optional(g.string({ description: 'Optional verb button label' })),
         actionIntent: g.optional(g.string({ description: 'Action intent fired when button is pressed' })),
@@ -378,6 +437,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
         <Note
           tone={(props.tone ?? 'info') as NoteTone}
           announce={false}
+          details={props.detailsLabel?.trim() && props.details?.trim() ? { label: props.detailsLabel, children: props.details, animated: helpers.animated } : undefined}
           title={props.title}
           items={props.items}
           actions={
@@ -496,6 +556,9 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
           { max: 50 },
         ),
         title: g.optional(g.string({ description: 'Optional group heading above the list' })),
+        collapsible: g.optional(g.boolean({ description: 'Let readers fold a titled list of secondary records' })),
+        summary: g.optional(g.string({ description: 'Short fact shown while the list is closed' })),
+        defaultOpen: g.optional(g.boolean({ description: 'Start a collapsible list open, true by default' })),
         label: g.optional(g.string({ description: 'Accessible list label' })),
         divided: g.optional(g.boolean()),
         intent: g.optional(g.string({ description: 'Default intent fired when any row is pressed' })),
@@ -505,6 +568,9 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
           title={props.title}
           label={props.label}
           divided={props.divided}
+          collapsible={props.collapsible}
+          summary={props.summary}
+          defaultOpen={props.defaultOpen}
           defaultIntent={props.intent}
           items={props.items}
           insideSurface={helpers.insideSurface}
@@ -770,7 +836,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
         label: g.string({ description: 'Verb-first action label' }),
         intent: g.string({ description: 'Semantic intent identifier handled by the app' }),
         values: g.optional(g.record(g.value(), { description: 'Optional key-value payload' })),
-        primary: g.optional(g.boolean({ description: 'Mark as the one primary action of the view' })),
+        primary: g.optional(g.boolean({ description: 'Use at most once in a standalone panel. Omit in Chat' })),
         destructive: g.optional(g.boolean({ description: 'Irreversible destructive action (opens ConfirmDialog)' })),
         confirm: g.optional(g.string({ description: 'Confirmation question shown in ConfirmDialog before firing' })),
         confirmDescription: g.optional(g.string({ description: 'Consequence details inside ConfirmDialog' })),
@@ -1026,7 +1092,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
   ]
 }
 
-/** Built-in library of 26 Sigrid parts. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts. */
+/** Built-in Sigrid parts include Note for persistent conditions and Popover for optional explanations. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts. */
 export const SIGRID_GENERATIVE: GenerativeLibrary<React.ReactNode> = /* @__PURE__ */ createGenerativeLibrary({
   parts: CORE_GENERATIVE_PARTS,
 })

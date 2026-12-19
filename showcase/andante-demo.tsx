@@ -195,7 +195,7 @@ function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChan
         {project && <Cluster><Button variant="ghost" edge="start" onAction={() => setProject('')}><Icon name="clearFilter" />Tutti i progetti</Button></Cluster>}
         {visible.length === 0 && <Empty title="Nessuna attività" description={project ? 'Prova a mostrare tutti i progetti.' : 'Le attività di questa sezione appariranno qui.'} />}
         {Object.entries(groups).map(([name, items]) => (
-          <ItemGroup key={name} title={name} level={3} flush prominent collapsible animated={animated}>
+          <ItemGroup key={name} title={name} level={3} flush prominent collapsible summary={items.length === 1 ? '1 attività' : items.length + ' attività'} animated={animated}>
             <ItemList aria-label={name} flush divided animated={animated}>
               {items.map((task) => (
                 <TaskRow key={task.id} task={task} animated={animated} onEdit={() => setDraft(task)}

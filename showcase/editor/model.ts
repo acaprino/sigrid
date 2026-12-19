@@ -44,6 +44,7 @@ export type Settings = {
   barSize: 'default' | 'compact'
   sidebar: Vis
   sidebarSearch: boolean
+  sidebarRailSearch?: boolean
   /** The name at the foot of the sidebar, with its avatar. Empty: nothing there. */
   account: string
   tabs: Vis
@@ -197,7 +198,7 @@ function mail(): AppModel {
           label: 'Folders',
           icon: 'inbox',
           items: [
-            make('NavItem', { label: 'Inbox', icon: 'inbox', count: 2, action: 'go:inbox' }),
+            make('NavItem', { label: 'Inbox', icon: 'inbox', count: 2, railIndicator: true, action: 'go:inbox' }),
             make('NavItem', { label: 'Snoozed', icon: 'clock' }),
             make('NavItem', { label: 'Drafts', icon: 'rename' }),
             make('NavItem', { label: 'Sent', icon: 'send' }),
@@ -223,7 +224,7 @@ function mail(): AppModel {
         ],
         actions: [make('Button', { label: 'Archive', variant: 'outline', action: 'say', said: 'Archived' }), make('Button', { label: 'Reply', action: 'say', said: 'A reply would open here' })],
       }),
-      screen('Settings', 'settings', { width: 'prose', content: [make('Heading', { text: 'Accounts', level: 'section' }), make('Stack', { gap: 'none', items: [make('Setting', { label: 'Work', about: 'alex@studio-example.com', control: 'more' }), make('Setting', { label: 'Notices of new mail' })] })] }),
+      screen('Settings', 'settings', { width: 'prose', content: [make('Heading', { text: 'Accounts', level: 'section' }), make('Stack', { gap: 'none', items: [make('Setting', { label: 'Work', about: 'alex@studio-example.com', control: 'more' }), make('Setting', { label: 'Notices of new mail', detailsLabel: 'Delivery', detailsBody: 'Only messages in the inbox trigger a notification.' })] })] }),
     ],
   }
 }
@@ -667,6 +668,7 @@ export function readApp(value: unknown): AppModel | null {
       barSize: settings['barSize'] === 'compact' ? 'compact' : 'default',
       sidebar: oneOf(settings['sidebar'], VIS),
       sidebarSearch: flag(settings['sidebarSearch']),
+      sidebarRailSearch: flag(settings['sidebarRailSearch']),
       account: text(settings['account']),
       tabs: oneOf(settings['tabs'], VIS),
       bottom: oneOf(settings['bottom'], VIS),

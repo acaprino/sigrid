@@ -6,6 +6,12 @@
 
 ---
 
+## Current implementation
+
+This decision describes the sheet option. Apps choose their frame independently of the theme.
+See [layout patterns](../patterns.md) and [the current R1–R15 rules](../../DESIGN.md#how-to-apply-the-rules)
+for implementation. The references below describe the decision at the time.
+
 ## 1. Context & Intent
 
 Sigrid currently provides `AppShell` (`src/layout/app-shell.tsx`) with two visual frames (`frame="line"` and `frame="sheet"`), both sharing a **stacked** top geometry: a full-width `TitleBar` above the `Sidebar` and work area (`app-shell-work`), with `ToolbarTabs` for fixed app views.

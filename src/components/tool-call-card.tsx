@@ -25,6 +25,8 @@ export type ToolCallCardProps = {
   name: string
   /** Short human summary shown beside the name («3 results», file path or query). */
   summary?: React.ReactNode
+  /** Overrides look.summaryWhen. Use "always" to keep the summary visible or "closed" to hide it while open. */
+  summaryWhen?: "always" | "closed" | undefined
   /** Leading 16px icon: a Sigrid `IconName` or custom node. Defaults to `wrench`. */
   icon?: IconName | React.ReactNode | undefined
   /** Current execution status. */
@@ -213,6 +215,7 @@ const CodeSection = React.memo(function CodeSection({
 function ToolCallCard({
   name,
   summary,
+  summaryWhen,
   icon,
   status,
   args,
@@ -235,6 +238,7 @@ function ToolCallCard({
   const motionAllowed = useMotionAllowed(animated)
   const [openState, setOpenState] = React.useState(() => defaultOpen ?? (openOnError && status === 'error'))
   const open = openProp ?? openState
+  const showSummary = !isEmptyNode(summary) && (summaryWhen !== "closed" || !open)
   const reveal = useReveal(open)
 
   const setOpen = (next: boolean) => {
@@ -303,12 +307,13 @@ function ToolCallCard({
         </span>
 
         <span data-slot="tool-call-card-main" className="flex min-w-0 flex-1 items-baseline gap-2">
-          <code data-slot="tool-call-card-name" title={name} className={cn('shrink truncate font-mono text-2xs font-medium text-ink', !isEmptyNode(summary) && 'max-w-1/2')}>
+          <code data-slot="tool-call-card-name" title={name} className={cn('shrink truncate font-mono text-2xs font-medium text-ink', showSummary && 'max-w-1/2')}>
             {name}
           </code>
-          {!isEmptyNode(summary) ? (
+          {showSummary ? (
             <span
               data-slot="tool-call-card-summary"
+              data-open-summary={open && summaryWhen === undefined ? '' : undefined}
               dir="auto"
               title={typeof summary === 'string' ? summary : undefined}
               className="min-w-0 flex-1 truncate text-xs text-ink-soft"

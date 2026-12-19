@@ -252,6 +252,29 @@ test('Disclosure, SearchField, CopyButton, FileDrop, FilterBar and FilterPopover
     await expect(telemetry).toContainText('discDisabled:0')
   })
 
+  await test.step('the same editor stays mounted and focused across changes of container width', async () => {
+    const field = stage.getByRole('textbox', { name: 'Instructions' })
+    const trigger = stage.getByRole('button', { name: /Delivery note/ })
+    await setStageWidth(page, 720)
+    await expect(trigger).toHaveCount(0)
+    await field.fill('Reception')
+    await setStageWidth(page, 360)
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await expect(field).toBeFocused()
+    await trigger.press('Enter')
+    await expect(trigger).toHaveAccessibleName('Delivery note Optional')
+    await expect(field).toBeHidden()
+    await setStageWidth(page, 720)
+    await expect(field).toHaveValue('Reception')
+    await expect(stage.locator('[data-slot="disclosure-panel"]').filter({ has: page.getByRole('textbox', { name: 'Instructions' }) })).toBeFocused()
+    await setStageWidth(page, 360)
+    await expect(trigger).toBeFocused()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await trigger.press('Space')
+    await expect(field).toHaveValue('Reception')
+    await setStageWidth(page, null)
+  })
+
   await test.step('SearchField filters telemetry, toggles clear button, restores focus on clear, clears on Escape, and handles variants and disabled', async () => {
     const matches = searchSection.getByTestId('search-matches')
     const clearBtn = catalogWrapper.locator('[data-slot="search-field-clear"]')
@@ -659,12 +682,21 @@ test('Disclosure, SearchField, CopyButton, FileDrop, FilterBar and FilterPopover
 
       const searchBox = (await filterSearch.boundingBox())!
       const triggerBox = (await filterTrigger.boundingBox())!
+      const summary = stage.getByRole('button', { name: 'Any status', exact: true })
+      const quick = stage.locator('[data-slot="filter-quick"] [aria-label="Quick status"]').first()
       if (width === 720) {
+        await expect(summary).toBeHidden()
+        await expect(quick).toBeVisible()
         // Above `@[40rem]/filter-bar`, SearchField locks to `w-64` (~256px) alongside the filter trigger.
         expect(searchBox.width).toBeLessThanOrEqual(270)
       } else {
         // Below `@[40rem]/filter-bar`, SearchField spans full bar width and controls wrap underneath.
         expect(triggerBox.y).toBeGreaterThanOrEqual(searchBox.y + searchBox.height - 2)
+        await expect(quick).toBeHidden()
+        await summary.click()
+        await expect(quick).toBeVisible()
+        await summary.click()
+        await expect(filterSearch).toHaveValue('Studio')
       }
     }
     await setStageWidth(page, null)

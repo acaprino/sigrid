@@ -1327,6 +1327,8 @@ export default function ThemePage({
                     {meta.tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
                   </Cluster>
                   <Text variant="soft">{chapter.origin}</Text>
+                  {def.look.rowActions === 'contextual' && <Text variant="note">Secondary row actions appear on hover or focus and stay visible on touch.</Text>}
+                  {def.look.summaryWhen === 'closed' && <Text variant="note">Opening a disclosure or a tool call hides its summary until you close it.</Text>}
                 </Column>
                 <Column gap="sm">
                   <Text variant="caption">{activePalettePreset?.label ?? def.palettes.find((p) => p.color === effectiveSeed)?.label ?? 'Custom'} · {HARMONY_LABELS[effectiveHarmony]}</Text>

@@ -149,10 +149,10 @@ export function NavPatterns({ animated }: { animated: boolean }) {
         contentLabel={placeLabel}
         titleBar={bar('Shop', placeLabel, <DrawerButton onOpen={() => setMenu(true)} animated={animated} />)}
         sidebar={
-          <Sidebar aria-label="Places" open={menu} onOpenChange={setMenu} animated={animated}>
+          <Sidebar aria-label="Places" search="adaptive" open={menu} onOpenChange={setMenu} animated={animated}>
             <SidebarGroup>
               {PLACES.map((p) => (
-                <NavItem key={p.id} current={place === p.id} onClick={() => { setPlace(p.id); setMenu(false) }} icon={<Icon name={p.icon} />} end={p.count ? <Count value={p.count} label={(n) => (n === 1 ? 'order' : 'orders')} reserve /> : undefined}>
+                <NavItem key={p.id} railIndicator current={place === p.id} onClick={() => { setPlace(p.id); setMenu(false) }} icon={<Icon name={p.icon} />} end={p.count ? <Count value={p.count} label={(n) => (n === 1 ? 'order' : 'orders')} reserve /> : undefined}>
                   {p.label}
                 </NavItem>
               ))}

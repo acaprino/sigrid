@@ -11,6 +11,7 @@
 // `Note` with `tone="error"`, with «Retry» when it can be tried again.
 // Spacing and size are chosen by whoever uses it with `className`/`titleClassName` (tailwind-merge). The title is 16px
 // (the toolkit's title size, R7); the optional icon is a plain 16px muted icon, not a tile (R6, R7). No animation.
+import { OptionalDetails, type DisclosureDetails } from "./disclosure"
 import type * as React from "react"
 import { cn } from "../lib/utils"
 
@@ -19,6 +20,8 @@ export type EmptyProps = Omit<React.ComponentProps<"div">, "title"> & {
   title: React.ReactNode
   /** A sentence below the title. */
   description?: React.ReactNode
+  /** Optional secondary information. Keep the primary task and any recovery action visible. */
+  details?: DisclosureDetails | undefined
   /** An action below the text (a button). */
   action?: React.ReactNode
   /** An icon above the title (decorative, `aria-hidden`). */
@@ -37,7 +40,7 @@ export type EmptyProps = Omit<React.ComponentProps<"div">, "title"> & {
  * the sentence what happens next, the action moves on. A task of several steps never ends on a notice alone. A failure
  * is a `Note` with `tone="error"`, never an empty state.
  */
-function Empty({ action, art, className, description, icon, title, titleClassName, fill = false, ...props }: EmptyProps) {
+function Empty({ action, art, className, description, details, icon, title, titleClassName, fill = false, ...props }: EmptyProps) {
   return (
     <div data-slot="empty" data-fill={fill || undefined} className={cn("flex w-full flex-col items-center justify-center gap-2 text-center", fill && "h-full flex-1 p-6", className)} {...props}>
       {art ? (
@@ -65,6 +68,7 @@ function Empty({ action, art, className, description, icon, title, titleClassNam
           </div>
         )
       ) : null}
+      {details ? <OptionalDetails details={details} className="w-full max-w-sm text-start text-sm" /> : null}
       {action ? (
         <div data-slot="empty-action" className="mt-2">
           {action}

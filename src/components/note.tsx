@@ -25,6 +25,7 @@
 // Status tokens supply the colours and icons stay 16px (R7), in a single consistent form for every app. The actions are the
 // app's buttons, `outline` (the ink) or `ghost` (the soft ink), both at 4.5:1 on the four fills in every theme: a note
 // never holds the solid action unless it is the one of its screen (R3).
+import { OptionalDetails, type DisclosureDetails } from "./disclosure"
 import type * as React from "react"
 import { cn } from "../lib/utils"
 import { Icon, type IconName } from "../icons"
@@ -46,6 +47,8 @@ export type NoteProps = Omit<React.ComponentProps<"div">, "title" | "role" | "ch
   items?: readonly React.ReactNode[] | undefined
   /** The buttons that answer it («Retry», «Open the settings»), `outline` or `ghost`: the solid one only if it is the screen's one primary action (R3). */
   actions?: React.ReactNode
+  /** Optional secondary information. Keep the primary task and any recovery action visible. */
+  details?: DisclosureDetails | undefined
 }
 
 type Look = { icon: IconName; surface: string; mark: string; title: string; announced: boolean }
@@ -58,7 +61,7 @@ const TONES: Record<NoteTone, Look> = {
 }
 
 /** A message that stays in the page, in one of four tones, until the app removes it. */
-function Note({ tone = "info", announce = true, title, children, items, actions, className, ...props }: NoteProps) {
+function Note({ tone = "info", announce = true, title, children, items, actions, details, className, ...props }: NoteProps) {
   const words = useWords()
   // A tone outside the four (from data) is information.
   const known: NoteTone = Object.prototype.hasOwnProperty.call(TONES, tone) ? tone : "info"
@@ -92,6 +95,7 @@ function Note({ tone = "info", announce = true, title, children, items, actions,
             ))}
           </ul>
         ) : null}
+        {details ? <OptionalDetails details={details} /> : null}
         {actions ? (
           <div data-slot="note-actions" className="flex flex-wrap items-center gap-2 pt-2">
             {actions}

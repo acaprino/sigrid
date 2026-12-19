@@ -1157,6 +1157,16 @@
          "doc": "Optional navigation count presentation (`pill` or `plain`)."
         },
         {
+         "name": "rowActions",
+         "type": "ThemeRowActions",
+         "doc": "Default visibility of secondary commands on list, navigation and board rows."
+        },
+        {
+         "name": "summaryWhen",
+         "type": "ThemeSummaryWhen",
+         "doc": "Default summary visibility on Disclosure, ToolCall and ToolCallCard."
+        },
+        {
          "name": "surfaces",
          "type": "{ readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined; }",
          "doc": "Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast."
@@ -1913,7 +1923,7 @@
       {
        "name": "useEdgeAutoScroll",
        "call": "(ref: RefObject<HTMLElement | null>) => void",
-       "doc": "While a drag passes within 48px of the left or right edge of the element, it scrolls horizontally: a row with many columns can be reached all the way to the end without letting go of the card."
+       "doc": "While the browser's own drag (a column taken by its heading, a file from outside) passes within 48px of the left or right edge of the element, it scrolls horizontally: a row with many columns can be reached all the way to the end."
       }
      ]
     },
@@ -3015,7 +3025,7 @@
         {
          "name": "richOnly",
          "type": "true",
-         "doc": "Plays by default only in the `premium` (Rich) preset; off in `calm` and `quiet` unless turned on explicitly."
+         "doc": "Plays by default only in the `premium` (Rich) preset; opt in by name in Calm. Minimal still requires an essential movement."
         },
         {
          "name": "endless",
@@ -3067,7 +3077,7 @@
       "MOTION_RESIST": "How much of a drag past its end shows: past a threshold a row or a notice follows by this fraction (`rubberBand`); a page at the end of a path by `edge`.",
       "MOTION_SCALE": "The scales of what is itself pressed, stamped or cued. A surface that opens starts at `popupFrom` and leaves to `popupLeave`.",
       "MOTION_SPEED": "The limits of the speed of one movement, as a multiple of its own time.",
-      "MOTION_SPRINGS": "The three springs, for what changes place or size after a gesture. `calm` is critically damped (~0.3% overshoot) for magnetic aerospace-like detents; `lively` adds a tight tactile snap (~4.9% overshoot) for rare completions and turns; `bouncy` adds a bounded elastic settle (~4.8% overshoot, strictly inside the 2px switch inset and within 340 ms) for opt-in bouncy controls.",
+      "MOTION_SPRINGS": "The three springs, for what changes place or size after a gesture. `calm` is slightly underdamped (~0.3% overshoot). Shared layout markers use `MOTION_PHYSICS.calm` below for zero overshoot. `lively` adds a tight tactile snap (~4.9% overshoot) for rare completions and turns. `bouncy` adds a bounded elastic settle (~4.8% overshoot, strictly inside the 2px switch inset and within 340 ms) for opt-in bouncy controls.",
       "MOTION_TIMES": "The toolkit's times, in milliseconds: tight tactical steps for responsive feedback and calm moments.",
       "MOTION_TIMING": "The rest of the numbers a movement needs. `stagger`: rows that arrive together after a gesture come this many milliseconds apart, the first `max` of them. `follow`: what is inside a moving container settles this long after it. `busy`: a waiting button says so only after `showAfter`, keeps saying it at least `holdFor` once shown, and its ring goes round once every `turn`. `hold`: a press that confirms. `tooltip`: how long before a hint opens and how long it stays warm for the next one. `reject`: how far a refusal swings, in pixels, in a calm and in a lively preset. `gap`: how long the place of a removed row stays empty before the rows below close it (a list row, a quick list, a table row), so the eye sees what went. `popupItems`: the choices of a menu that opens come this many milliseconds apart, the first `max` of them; the gap is half the rows' own, so the last choice is there within a quarter of a second of the press. `attention`: how long the one pass of light of `Attention` takes to cross its part, by the form a theme asks for (`ThemeDef.attention`): the soft `sheen`, or the thin `laser` line, which is quicker. It is the one movement far longer than `peak`, because it is a thing to notice and not an answer to a gesture: it plays once and never loops.",
       "MOTION_TRAVEL": "How far a thing travels as it enters or leaves, in pixels on the 4px grid: the larger the surface, the longer the way, and always a small part of its own size. `swipe` is how far a page waits beside the one under the finger; `exit` how far a row goes as it leaves.",
@@ -4066,8 +4076,16 @@
        "call": "(value: unknown) => value is ThemeRoom"
       },
       {
+       "name": "isThemeRowActions",
+       "call": "(value: unknown) => value is ThemeRowActions"
+      },
+      {
        "name": "isThemeShape",
        "call": "(value: unknown) => value is ThemeShape"
+      },
+      {
+       "name": "isThemeSummaryWhen",
+       "call": "(value: unknown) => value is ThemeSummaryWhen"
       },
       {
        "name": "isThemeTypeScale",
@@ -4327,6 +4345,16 @@
          "doc": "Navigation count style (`data-nav-counts`). Absent or `'pill'`: rounded pill badges; `'plain'`: quiet unboxed tabular numerals."
         },
         {
+         "name": "rowActions",
+         "type": "ThemeRowActions",
+         "doc": "Optional secondary row actions. A local contextualActions prop takes precedence."
+        },
+        {
+         "name": "summaryWhen",
+         "type": "ThemeSummaryWhen",
+         "doc": "Optional disclosure and tool summaries. A local summaryWhen prop takes precedence."
+        },
+        {
          "name": "material",
          "type": "\"solid\" | \"glass\" | \"clear\"",
          "doc": "What the page's ground is made of. Absent or `glass` (default): the window's own material (Windows' acrylic, which the host gives a transparent window) shows through the ground of the page and of the frame (the title bar, the bars, a sidebar in the content's colours); the work area, a sidebar with colours of its own and everything that opens over the page stay opaque unless the palette states its glass (`Surfaces.glass`). The toolkit draws no blur. The engine writes `data-material=\"glass\"` on the root and the ground as `--glass-ground`, as opaque as its text needs (see `glassGround` in theme-engine.ts). It is drawn only when the attribute is on the document's root, and opaque again under forced colours and where the person asked for less transparency. `solid`: every surface is opaque. `clear`: the page paints no ground at all (`html` and `body` are transparent), for a window of its own that is transparent and holds one part that has its own surface, such as a notice card that floats over the desktop. The engine writes `data-material=\"clear\"` and no variable; nothing else changes. A frame (`AppShell`) is not for it."
@@ -4436,7 +4464,9 @@
       "DEFAULT_NAV_COUNTS",
       "DEFAULT_NAV_MARK",
       "DEFAULT_ROOM",
+      "DEFAULT_ROW_ACTIONS",
       "DEFAULT_SHAPE",
+      "DEFAULT_SUMMARY_WHEN",
       "DEFAULT_TYPE_SCALE",
       "DISPLAY_FONT",
       "FontId",
@@ -4455,7 +4485,9 @@
       "THEME_NAV_COUNTS",
       "THEME_NAV_MARKS",
       "THEME_ROOMS",
+      "THEME_ROW_ACTIONS",
       "THEME_SHAPES",
+      "THEME_SUMMARY_MODES",
       "THEME_TYPE_SCALES",
       "ThemeCharts",
       "ThemeChrome",
@@ -4463,7 +4495,9 @@
       "ThemeNavCounts",
       "ThemeNavMark",
       "ThemeRoom",
+      "ThemeRowActions",
       "ThemeShape",
+      "ThemeSummaryWhen",
       "ThemeTypeScale"
      ],
      "alsoDocs": {
@@ -4485,6 +4519,8 @@
       "ThemeElevation": "How raised surfaces, edges and control surfaces are drawn (`ThemeDef.elevation`): - `layered` (default): machined control bevels and layered contact + ambient shadows. - `hairline`: crisp 1px `--color-line` edges with soft diffused light elevation and subtle top button highlight. - `soft`: top specular hairline with soft diffused card drop, flat solid buttons and inset outline hairlines. - `anodized`: inset 1px `--color-line` edges with anodized top rim, 45° machined card chamfers and phosphor dark primary edge. - `flat`: hard 1px `--color-line` edges everywhere with flat controls and compact float shadows.",
       "ThemeNavCounts": "Navigation queue count presentation (`ThemeDef.navCounts`): - `pill` (default): rounded badge pill (accent-filled on the current row). - `plain`: unboxed tabular numerals in muted ink (strengthening to row ink on the current row).",
       "ThemeNavMark": "Active navigation row indicator (`ThemeDef.navMark`): - `bar` (default): slim inner accent bar at the start of the active row (R1 classic). - `edge`: accent bar docked flush against the sidebar's outer start edge with an accent-tinted active icon. - `none`: clean selection pill with no side bar.",
+      "ThemeRowActions": "Resting visibility of secondary commands on navigation, list and board rows.",
+      "ThemeSummaryWhen": "When to display an optional disclosure or tool summary.",
       "ThemeRoom": "Inner room of pages, cards and panels (`ThemeDef.room`): `tight` (8px), `snug` (12px cards / 16px pages), `compact` (16px cards and pages), `regular` (default: 16px cards / 24px pages), or `airy` (24px cards / 32px wide pages).",
       "ThemeShape": "How round the corners of a theme are. The three nested levels (what sits inside a control, a control, what holds controls) move together, so a preset is a choice of character, not three free numbers: `square` 0/0/0px (no corner anywhere: a terminal, a trading desk), `sharp` 2/4/6px, `soft` 4/6/10px (the default), `round` 6/10/14px. A theme chooses its own with `ThemeDef.shape`.",
       "ThemeTypeScale": "Typographic hierarchy preset (`ThemeDef.typeScale`): it tunes the typographic roles every title, label, button and figure of the toolkit reads (`display`, `title`, `heading`, `subheading`, `headline`, `card`, `figure`, `label`, `button`: size, interlinea, tracking, weight and case, as `--type-<role>-*` variables in styles/theme.css): - `default`: Sigrid standard 7-step UI scale (12–24px, weights 400–600). - `dense`: compact 13px card titles for dense analytical panes. - `editorial`: tight `-0.02em` heading tracking, crisp 18px panel titles and muted table headers. - `telemetry`: tracked uppercase geometric headings and controls, 14px card titles, 12px uppercase labels and monospaced badges/keys/status bars. - `expressive`: mobile display hierarchy with weight 700 page/section/figure titles and uppercase labels. - `swiss`: one voice at one weight, the hierarchy carried by scale alone: every title at 400 (500 under 18px), tight tracking and interlinea that grow with the size, 13px quiet buttons, 12px spaced capital labels, figures at 400."
@@ -5030,6 +5066,16 @@
          "name": "navCounts",
          "type": "ThemeNavCounts",
          "doc": "Optional navigation count presentation (`pill` or `plain`)."
+        },
+        {
+         "name": "rowActions",
+         "type": "ThemeRowActions",
+         "doc": "Default visibility of secondary commands on list, navigation and board rows."
+        },
+        {
+         "name": "summaryWhen",
+         "type": "ThemeSummaryWhen",
+         "doc": "Default summary visibility on Disclosure, ToolCall and ToolCallCard."
         },
         {
          "name": "surfaces",
@@ -6561,8 +6607,10 @@
     "ThemePresetId",
     "ThemeRegionTints",
     "ThemeRoom",
+    "ThemeRowActions",
     "ThemeScheme",
     "ThemeShape",
+    "ThemeSummaryWhen",
     "ThemeTintRegion",
     "ThemeTypeScale",
     "TintMaterial",
@@ -13628,6 +13676,21 @@
          "doc": "A fact about what is inside, at the end of the row while it tells something («3 set», «Off»)."
         },
         {
+         "name": "summaryWhen",
+         "type": "\"always\" | \"closed\"",
+         "doc": "Overrides look.summaryWhen. Use \"always\" to keep the summary visible or \"closed\" to hide it while open."
+        },
+        {
+         "name": "collapseBelow",
+         "type": "number",
+         "doc": "Offer the fold only below this width of the disclosure, in CSS pixels. Above it the content stays inline."
+        },
+        {
+         "name": "revealErrors",
+         "type": "boolean",
+         "doc": "Reveal invalid FieldRows and FormFields and keep the group open during correction."
+        },
+        {
          "name": "defaultOpen",
          "type": "boolean",
          "doc": "Open at first, for a row that keeps its own state. Default closed."
@@ -13664,8 +13727,12 @@
       }
      ],
      "also": [
+      "DisclosureDetails",
       "DisclosureProps"
-     ]
+     ],
+     "alsoDocs": {
+      "DisclosureDetails": "A text label and children with optional Disclosure props. Defaults to summaryWhen=\"closed\" and revealErrors. Use collapseBelow for a width threshold in CSS pixels. Keep the primary task and recovery outside this slot."
+     }
     },
     {
      "file": "src/components/document-search.tsx",
@@ -15182,6 +15249,11 @@
          "doc": "A sentence below the title."
         },
         {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional secondary information. Keep the primary task and any recovery action visible."
+        },
+        {
          "name": "action",
          "type": "React.ReactNode",
          "doc": "An action below the text (a button)."
@@ -15313,6 +15385,26 @@
        "name": "FieldGroup",
        "doc": "A container that groups related `FieldRow` controls with 1px hairlines, either as a raised card or flush quiet rows.",
        "props": [
+        {
+         "name": "collapsible",
+         "type": "boolean",
+         "doc": "Fold optional rows under their label. A validation error reveals the fields until corrected."
+        },
+        {
+         "name": "collapseBelow",
+         "type": "number",
+         "doc": "In a collapsible group, show fields inline at this width and up, in CSS pixels."
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "A fact about the current values, shown beside the label while folded."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "Start a foldable group open."
+        },
         {
          "name": "label",
          "type": "React.ReactNode",
@@ -15546,6 +15638,11 @@
          "doc": "Always-visible quick controls beside the search (tabs, selects, date range)."
         },
         {
+         "name": "quickSummary",
+         "type": "string",
+         "doc": "Below 40rem, fold the quick filters behind their current summary. Controls keep their values."
+        },
+        {
          "name": "filters",
          "type": "React.ReactNode",
          "doc": "Advanced filter trigger (typically `FilterPopover`)."
@@ -15554,6 +15651,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "Trailing actions at the end of the bar (sort, export). Avoid a second solid primary button (R3)."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
         },
         {
          "name": "appliedCount",
@@ -16604,6 +16706,16 @@
          "doc": "What is done to the whole group (a menu), at the end of its heading and outside the button that folds it."
         },
         {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "A fact about the rows, only while the group is closed."
+        },
+        {
          "name": "collapsible",
          "type": "boolean",
          "doc": "The heading folds and unfolds the group."
@@ -16752,6 +16864,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "What is done to the thing, beside the row's button and outside it, at the end of the row: a menu («…»), a button or two. Every row of a list has them at the same place (R14), so a row with fewer keeps the same controls and turns off what does not apply. A press on one does not open the row, and a swipe does not start from them. A `plain` row keeps them too: a thing that cannot be opened (an event not yet begun) still has what is done to it («Join»)."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
         },
         {
          "name": "below",
@@ -17321,7 +17438,7 @@
     },
     {
      "file": "src/components/message.tsx",
-     "about": "One turn of a conversation: what the user wrote is a quiet block at the end of the row, what was answered is plain\ntext on the page (the answer is the content, not a bubble), with Markdown when it is a string. Each message says who\nit is from before its text, for screen readers. Under it, in a place that never changes, the quiet actions the app\nasks for: copy, try again, good or bad answer, and the app's own. Nothing is revealed by the pointer: what can be\ndone is there for a finger and for the keyboard too.",
+     "about": "One turn of a conversation: what the user wrote is a quiet block at the end of the row, what was answered is plain\ntext on the page (the answer is the content, not a bubble), with Markdown when it is a string. Each message says who\nit is from before its text, for screen readers. Under it, in a place that never changes, the quiet actions the app\nasks for: copy, try again, good or bad answer, and the app's own. Only the optional custom actions can be contextual.",
      "components": [
       {
        "name": "Message",
@@ -17377,6 +17494,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "The app's own quiet actions, after the toolkit's: `Button variant=\"ghost\" size=\"icon-sm\"` with a `Tooltip`."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
         },
         {
          "name": "animated",
@@ -17658,6 +17780,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "The buttons that answer it («Retry», «Open the settings»), `outline` or `ghost`: the solid one only if it is the screen's one primary action (R3)."
+        },
+        {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional secondary information. Keep the primary task and any recovery action visible."
         }
        ],
        "passesOn": true
@@ -18275,6 +18402,11 @@
          "doc": "A few words on what it did, after the name («3 results», the file's path): muted, cut when the row is short."
         },
         {
+         "name": "summaryWhen",
+         "type": "\"always\" | \"closed\"",
+         "doc": "Overrides look.summaryWhen. Use \"always\" to keep the summary visible or \"closed\" to hide it while open."
+        },
+        {
          "name": "input",
          "type": "React.ReactNode",
          "doc": "What the tool was given. A string (JSON, a command) is shown as written, in a block that wraps."
@@ -18548,6 +18680,11 @@
          "name": "onRetry",
          "type": "(() => void | Promise<void>)",
          "doc": "Write the current draft again after a failure. The app supplies the actual write state."
+        },
+        {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional diagnostic details. The status and retry remain visible when folded."
         }
        ]
       }
@@ -18698,6 +18835,11 @@
        "name": "SettingRow",
        "doc": "One choice of a settings page: the name at the start, the control at the end.",
        "props": [
+        {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional secondary information. Keep the primary task and any recovery action visible."
+        },
         {
          "name": "label",
          "type": "React.ReactNode",
@@ -19242,6 +19384,11 @@
          "name": "summary",
          "type": "React.ReactNode",
          "doc": "Short human summary shown beside the name («3 results», file path or query)."
+        },
+        {
+         "name": "summaryWhen",
+         "type": "\"always\" | \"closed\"",
+         "doc": "Overrides look.summaryWhen. Use \"always\" to keep the summary visible or \"closed\" to hide it while open."
         },
         {
          "name": "icon",
@@ -19897,6 +20044,7 @@
     "DayStripProps",
     "DescriptionListProps",
     "DialogProps",
+    "DisclosureDetails",
     "DisclosureProps",
     "DocumentSearchProps",
     "DurationFieldProps",
@@ -20390,6 +20538,11 @@
        "name": "Inspector",
        "doc": "The details or the form of what is selected, at the end of the frame, or beside the sidebar where the frame asks for it (`inspectorAt`). It is not modal: the rest of the window keeps working beside it. Docked it is a column with a line at its inner edge (R4); in a frame under 1000px it is a raised panel over the end of the content, and in one under 620px (a phone) a page that covers the frame, with the way back at the start of its head and the buttons of its `footer` sharing the width. Closed, the content takes its room. A press outside it does not close it, and docked or as a panel opening it does not move the focus (a selection opened it, not a request: the person goes in with Tab, F6 or a press); as a page it covers the frame, which is inert while it is open, and the focus goes to its way back (or its title). Closed with the focus in it, it gives the focus back to what last had it outside, or to the content when that is gone or hidden; closed with the focus elsewhere, it moves nothing. It does the same when it is taken out of the page while open. When what had the focus in it is removed, the focus stays in it, on the inspector itself (it takes the focus, with the ring of a region: F6 lands there too when it holds no control).",
        "props": [
+        {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional secondary information. Keep the primary task and any recovery action visible."
+        },
         {
          "name": "title",
          "type": "string",
@@ -21037,7 +21190,7 @@
         {
          "name": "animated",
          "type": "boolean",
-         "doc": "The drawer slides in, group arrows turn and the selection tint slides (off by default, never with prefers-reduced-motion)."
+         "doc": "The drawer slides in, group arrows turn and one hover background glides between the rows (off by default, never with prefers-reduced-motion). The selection tint never moves."
         },
         {
          "name": "tint",
@@ -21362,7 +21515,7 @@
     },
     {
      "file": "src/layout/nav-list.tsx",
-     "about": "The rows of a navigation (R1 and R6 of the owner's rules): a list of places, each a row with an icon slot, a name\nand, at the end, whatever the caller adds (a `Count`). The row of the place the user is in carries\n`aria-current=\"page\"`, the selection tint, stronger text and a short accent bar at its left edge (R1). The icon slot is always there,\n16px wide, so a row without an icon stays aligned with the others (R6). A row is as tall as the density's row, and\nat least 44px with a coarse pointer.\nA row may have a second line under its name (`description`) and, beside it, controls of its own (`actions`: a button\nthat adds to the place, a menu). The controls sit outside the row, which is itself a button or a link; the rail shows\nneither.\nTwo tones: `page` (the default) for a list on the page or on a raised sheet, `sidebar` for a list on the app's\nsidebar, where the theme has its own ink and its own selection (`sidebar-*`, the solid sidebar among them).\nWith motion on (`animated` on the `NavList` or the `Sidebar`, or `MotionProvider`) the tint and the bar of the chosen\nrow are one mark for the whole navigation, which slides from the row the user left to the row they chose, as the\ntint of `Tabs` does (`Highlight` in `motion-impl`): one place is current, so there is one mark, and it crosses the\ngroups. It moves only when the current row changes; a row that is not shown (a closed group, a search) has no mark,\nso the mark never comes from, or goes to, a place that is not seen.",
+     "about": "The rows of a navigation (R1 and R6 of the owner's rules): a list of places, each a row with an icon slot, a name\nand, at the end, whatever the caller adds (a `Count`). The row of the place the user is in carries\n`aria-current=\"page\"`, the selection tint, stronger text and a short accent bar at its left edge (R1). The icon slot is always there,\n16px wide, so a row without an icon stays aligned with the others (R6). A row is as tall as the density's row, and\nat least 44px with a coarse pointer.\nA row may have a second line under its name (`description`) and, beside it, controls of its own (`actions`: a button\nthat adds to the place, a menu). The controls sit outside the row, which is itself a button or a link; the rail shows\nneither.\nTwo tones: `page` (the default) for a list on the page or on a raised sheet, `sidebar` for a list on the app's\nsidebar, where the theme has its own ink and its own selection (`sidebar-*`, the solid sidebar among them).\nWith motion on (`animated` on the `NavList` or the `Sidebar`, or `MotionProvider`) one hover background glides\nbetween the rows under the pointer. The tint and the bar of the chosen row never travel and never fade: the row\nchosen has them in the frame it becomes current, and the row left loses them in that frame, however far apart the\ntwo are and whatever the list does around them (the owner's choice of 2026-12-18: a mark that slid from row to row\ncrossed the rows between and lagged behind the click).",
      "components": [
       {
        "name": "NavItem",
@@ -21393,6 +21546,16 @@
          "doc": "Controls of the place (a button that adds to it, a menu), beside the row and outside it: the row is itself a button or a link. Not on the rail."
         },
         {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
+        },
+        {
+         "name": "railIndicator",
+         "type": "boolean",
+         "doc": "Represent a nonzero trailing Count with a dot and its accessible description on the rail."
+        },
+        {
          "name": "level",
          "type": "0 | 1 | 2",
          "doc": "How deep the place is: 0 (the default) a place of the navigation, 1 a place inside one (a project in an area), 2 a place inside that (a project in a folder of an area). Each step moves the row in by one icon slot and its gap, so the icons of one level line up under the name of the place that holds them."
@@ -21401,6 +21564,11 @@
          "name": "expanded",
          "type": "boolean",
          "doc": "A place that holds places (an area and its projects): open (`true`) or closed (`false`). The row then has the arrow that opens and closes it, beside it before the other controls, with `aria-expanded`; the app draws the places inside (one `level` deeper) while it is open. Absent: the row holds nothing. Not on the rail."
+        },
+        {
+         "name": "items",
+         "type": "React.ReactNode",
+         "doc": "Child NavItems available to search even while this branch is shut. Give each child its normal level."
         },
         {
          "name": "onExpandedChange",
@@ -21447,7 +21615,7 @@
         {
          "name": "animated",
          "type": "boolean",
-         "doc": "The tint of the chosen row slides to the row chosen next and one hover background glides between rows (off by default, never with prefers-reduced-motion)."
+         "doc": "One hover background glides between the rows under the pointer (off by default, never with prefers-reduced-motion). The tint of the chosen row never moves: it is on the row chosen at once."
         },
         {
          "name": "className",
@@ -21507,6 +21675,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "What the page shown offers, at the end of the head (a button or two, never the way back)."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
         },
         {
          "name": "headingLevel",
@@ -21774,9 +21947,19 @@
          "doc": "At the end of the header: the tools of the whole panel (a filter, a switch)."
         },
         {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
+        },
+        {
          "name": "tools",
          "type": "React.ReactNode",
          "doc": "A row under the header: a search, a «Fold all»."
+        },
+        {
+         "name": "details",
+         "type": "DisclosureDetails",
+         "doc": "Optional secondary information. Keep the primary task and any recovery action visible."
         },
         {
          "name": "footer",
@@ -22148,7 +22331,7 @@
         {
          "name": "animated",
          "type": "boolean",
-         "doc": "The tint of the chosen row slides to the row chosen next and one hover background glides between rows (off by default, never with prefers-reduced-motion)."
+         "doc": "One hover background glides between the rows under the pointer (off by default, never with prefers-reduced-motion). The tint of the chosen row never moves: it is on the row chosen at once."
         },
         {
          "name": "tint",
@@ -22373,12 +22556,17 @@
     },
     {
      "file": "src/layout/sidebar-row.tsx",
-     "about": "A line of the sidebar that is not a place: what sits in its `header` or its `footer`, as the account (an avatar and a\nname) or a switch of what the rows show (a check box and its words). It lines up with the rows of the navigation\n(their padding, at every density) and keeps their height, 44px with a finger; its words take the sidebar's ink and\nare cut with an ellipsis; the actions on the whole sidebar (a new folder, close all) sit at its end. It is not a\nbutton: what can be pressed in it is the controls it holds. The account as one button across the row, which opens its\nmenu, is a `SidebarAccount` (sidebar-account.tsx). On the rail the sidebar's foot keeps only a `SidebarAccount`, as its\navatar: a `SidebarRow` there draws nothing, as before.",
+     "about": "A line of the sidebar that is not a place: what sits in its `header` or its `footer`, as the account (an avatar and a\nname) or a switch of what the rows show (a check box and its words). It lines up with the rows of the navigation\n(their padding, at every density) and keeps their height, 44px with a finger; its words take the sidebar's ink and\nare cut with an ellipsis; the actions on the whole sidebar (a new folder, close all) sit at its end. It is not a\nbutton: what can be pressed in it is the controls it holds. The account as one button across the row, which opens its\nmenu, is a `SidebarAccount` (sidebar-account.tsx). The rail shows its avatar and any explicit compact\ncontrols supplied by SidebarRow.",
      "components": [
       {
        "name": "SidebarRow",
        "doc": "A row of the sidebar's head or foot: a switch of the view, the name of the list with its actions.",
        "props": [
+        {
+         "name": "rail",
+         "type": "React.ReactNode",
+         "doc": "One compact, accessible control to keep at the foot of the rail. Omit to hide the row there."
+        },
         {
          "name": "leading",
          "type": "React.ReactNode",
@@ -22403,7 +22591,7 @@
     },
     {
      "file": "src/layout/sidebar.tsx",
-     "about": "The sidebar of an app: its navigation as groups of rows (`NavItem`), on the theme's sidebar surface and inks\n(`sidebar-*`). It puts together pieces the toolkit already has, so an app does not assemble them by hand:\n- shrunk to a rail (`collapsed`) each row shows its icon alone, with its name as a hint beside it and still as its\n  name for screen readers; the button at the foot shrinks and widens it (`onCollapsedChange`), or, with\n  `toggle=\"head\"`, the button at the end of the header's row (the name of the list, its count and the button on one\n  row; on the rail the button alone, at the top), or, with `toggle=\"head-start\"`, the button first, at a start offset\n  that is the same on the rail and in the column, then a hairline and the header (the rail keeps the button alone);\n  inside an `AppShell frame=\"sheet\"` that draws the one top row (`UnifiedShellContext`) the sidebar has no button\n  and no head of its own: the frame's button shrinks it and the sidebar follows the frame's `collapsed`;\n  with `collapseOnBlur` the widened sidebar shrinks back by itself when the focus or a press goes outside it;\n- groups (`SidebarGroup`): a heading with its icon (R6) and, if `collapsible`, an arrow that turns as the group opens;\n  the rows a user reaches most are simply the first group («Favorites»);\n- a search box at the top (`search`) hides, as the user types, the rows whose name does not hold the text, and the\n  groups left with no row; with nothing left it says so;\n- below 860px (the `md` of theme.css, where the sidebar stops being a column) it is a drawer from the left, a `Sheet`\n  the app opens from its own button (`open`, `onOpenChange`); choosing a row closes it.\nInside an `AppShell` the steps are the frame's (`app-shell.tsx`): a rail the width forces has no button to widen it.\nWhat sits above the groups (the app's name, a menu that changes workspace) and below them (the account) is the app's:\n`header` and `footer`. On the rail the header is gone and the foot keeps only what has a form for the rail: a\n`SidebarAccount` is its avatar there, a `SidebarRow` draws nothing (`SidebarEdgeContext`). No rail or bar marks the\ncurrent row: the selection tint does (R1).\nWith `animated` that tint is one mark for the whole sidebar, which slides to the row chosen next, across the groups\n(`NavItem`, nav-list.tsx). It is drawn anew, without a slide, when the sidebar shrinks to its rail or widens, and a\nrow in a closed group or hidden by the search has none.",
+     "about": "The sidebar of an app: its navigation as groups of rows (`NavItem`), on the theme's sidebar surface and inks\n(`sidebar-*`). It puts together pieces the toolkit already has, so an app does not assemble them by hand:\n- shrunk to a rail (`collapsed`) each row shows its icon alone, with its name as a hint beside it and still as its\n  name for screen readers; the button at the foot shrinks and widens it (`onCollapsedChange`), or, with\n  `toggle=\"head\"`, the button at the end of the header's row (the name of the list, its count and the button on one\n  row; on the rail the button alone, at the top), or, with `toggle=\"head-start\"`, the button first, at a start offset\n  that is the same on the rail and in the column, then a hairline and the header (the rail keeps the button alone);\n  inside an `AppShell frame=\"sheet\"` that draws the one top row (`UnifiedShellContext`) the sidebar has no button\n  and no head of its own: the frame's button shrinks it and the sidebar follows the frame's `collapsed`;\n  with `collapseOnBlur` the widened sidebar shrinks back by itself when the focus or a press goes outside it;\n- groups (`SidebarGroup`): a heading with its icon (R6) and, if `collapsible`, an arrow that turns as the group opens;\n  the rows a user reaches most are simply the first group («Favorites»);\n- a search box at the top (`search`) hides, as the user types, the rows whose name does not hold the text, and the\n  groups left with no row; with nothing left it says so;\n- below 860px (the `md` of theme.css, where the sidebar stops being a column) it is a drawer from the left, a `Sheet`\n  the app opens from its own button (`open`, `onOpenChange`); choosing a row closes it.\nInside an `AppShell` the steps are the frame's (`app-shell.tsx`): a rail the width forces has no button to widen it.\nWhat sits above the groups (the app's name, a menu that changes workspace) and below them (the account) is the app's:\n`header` and `footer`. A rail shows the optional `railHeader` and keeps compact footer controls. A\n`SidebarAccount` is its avatar there, and a `SidebarRow` may keep a single control (`SidebarEdgeContext`).\nA labelled group can instead collapse to a searchable popover. Its trigger keeps the current place in its name.\nWith `animated` one hover background glides between the rows under the pointer; the selection tint never slides:\nthe row chosen has it at once, in every group (`NavItem`, nav-list.tsx).",
      "components": [
       {
        "name": "Sidebar",
@@ -22484,19 +22672,24 @@
          "doc": "Above the groups: the app's name, a menu that changes workspace. On the rail it is not shown."
         },
         {
+         "name": "railHeader",
+         "type": "React.ReactNode",
+         "doc": "Compact header on a rail, e.g. the same WorkspaceSwitcher as in header."
+        },
+        {
          "name": "footer",
          "type": "React.ReactNode",
-         "doc": "Below the groups: the account (a `SidebarAccount`), a link to the settings (`SidebarRow`). On the rail it keeps only a `SidebarAccount` given as itself (or as the child of a menu's or a popover's trigger), as its avatar; the rest of the foot is not shown there, as before."
+         "doc": "Below the groups: the account (a `SidebarAccount`), a link to the settings (`SidebarRow`). On the rail it keeps only a direct `SidebarAccount` (including one in a menu trigger) as its avatar and the compact control of a `SidebarRow`."
         },
         {
          "name": "search",
-         "type": "boolean",
-         "doc": "A search box at the top that filters the rows as the user types."
+         "type": "boolean | \"adaptive\"",
+         "doc": "Filter rows as the user types. \"adaptive\" also puts a search trigger on the rail."
         },
         {
          "name": "animated",
          "type": "boolean",
-         "doc": "The drawer slides in, the arrows of the groups turn and the tint of the chosen row slides to the row chosen next (off by default, never with prefers-reduced-motion)."
+         "doc": "The drawer slides in, the arrows of the groups turn and one hover background glides between the rows (off by default, never with prefers-reduced-motion). The tint of the chosen row never moves: it is on the row chosen at once."
         },
         {
          "name": "tint",
@@ -22515,7 +22708,7 @@
       },
       {
        "name": "SidebarGroup",
-       "doc": "A group of rows of the sidebar. On the rail the heading is not shown and every group is open, so no icon is hidden; while a search is on every group is open too, and one with no row left is hidden.",
+       "doc": "A group of places. Search temporarily opens the matching groups without changing saved expansion.",
        "props": [
         {
          "name": "label",
@@ -22533,6 +22726,16 @@
          "doc": "The heading opens and closes the group."
         },
         {
+         "name": "rail",
+         "type": "\"menu\" | \"items\"",
+         "doc": "Group named rows behind a single searchable button in the rail. Requires a label. Default: one icon per row."
+        },
+        {
+         "name": "currentLabel",
+         "type": "string | boolean",
+         "doc": "When folded, show the current NavItem with true or supply a custom name. Rail menus infer it by default. Pass false to hide it."
+        },
+        {
          "name": "defaultOpen",
          "type": "boolean",
          "doc": "A group that opens and closes: open at first (the default) or closed."
@@ -22541,6 +22744,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "What is done to the whole group (a button that adds a place to it, a menu), at the end of its heading and outside the button that opens and closes it. Not on the rail."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
         },
         {
          "name": "tint",
@@ -22754,7 +22962,7 @@
         {
          "name": "railHeader",
          "type": "React.ReactNode",
-         "doc": "Optional compact control or mark at the top of the `Rail` when `frame.nav === 'rail-sidebar'`."
+         "doc": "Compact header of a standalone Rail or a collapsed Sidebar, e.g. the same WorkspaceSwitcher as sidebarHeader."
         },
         {
          "name": "railFooter",
@@ -22763,7 +22971,7 @@
         },
         {
          "name": "sidebarSearch",
-         "type": "boolean",
+         "type": "boolean | \"adaptive\"",
          "doc": "Enables `Sidebar`'s built-in inset search filter (and `Drawer`'s search filter when the sidebar collapses to a drawer)."
         },
         {
@@ -22994,7 +23202,7 @@
         {
          "name": "railHeader",
          "type": "React.ReactNode",
-         "doc": "Optional compact control or mark at the top of the `Rail` when `frame.nav === 'rail-sidebar'`."
+         "doc": "Compact header of a standalone Rail or a collapsed Sidebar, e.g. the same WorkspaceSwitcher as sidebarHeader."
         },
         {
          "name": "railFooter",
@@ -23003,7 +23211,7 @@
         },
         {
          "name": "sidebarSearch",
-         "type": "boolean",
+         "type": "boolean | \"adaptive\"",
          "doc": "Enables `Sidebar`'s built-in inset search filter (and `Drawer`'s search filter when the sidebar collapses to a drawer)."
         },
         {
@@ -23224,6 +23432,11 @@
          "doc": "Optional actionable queue count shown in the sidebar, drawer, section strip and switcher (R5: unread, inbox, due — never static totals)."
         },
         {
+         "name": "railIndicator",
+         "type": "boolean",
+         "doc": "Keep a nonzero count as a described dot on the rail."
+        },
+        {
          "name": "countLabel",
          "type": "string | ((value: number | string) => string)",
          "doc": "What `count` counts, read after the number by screen readers: a word that holds for every number (`\"unread\"`), or a function of the value that gives the right form for it (`(n) => (n === 1 ? \"item\" : \"items\")`), as `Count`'s `label`."
@@ -23341,6 +23554,11 @@
          "name": "count",
          "type": "number",
          "doc": "Optional actionable queue count shown in the sidebar, drawer, section strip and switcher (R5: unread, inbox, due — never static totals)."
+        },
+        {
+         "name": "railIndicator",
+         "type": "boolean",
+         "doc": "Keep a nonzero count as a described dot on the rail."
         },
         {
          "name": "countLabel",
@@ -24061,6 +24279,89 @@
       "ToolbarTabProps",
       "ToolbarTabsProps"
      ]
+    },
+    {
+     "file": "src/layout/workspace-switcher.tsx",
+     "about": "A controlled workspace choice shared by a sidebar, a drawer and a toolbar. Changing the workspace is\na radio choice, independent of the current destination. The app owns the documents and drafts in each space.",
+     "components": [
+      {
+       "name": "WorkspaceSwitcher",
+       "doc": "Switch workspace from the same labelled control in the full column and its rail.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "workspaces",
+         "type": "readonly WorkspaceOption[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "compact",
+         "type": "boolean",
+         "doc": "Show the current workspace mark alone. Automatic in a rail header or footer."
+        },
+        {
+         "name": "tone",
+         "type": "\"sidebar\" | \"page\"",
+         "doc": "Defaults to the sidebar surface, or page ink inside a toolbar."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "WorkspaceOption",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "A small identifying mark such as the app's icon."
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "WorkspaceSwitcherProps"
+     ]
     }
    ],
    "typeOnly": [
@@ -24120,7 +24421,8 @@
     "ToolbarTabProps",
     "ToolbarTabsProps",
     "ToolRailProps",
-    "WindowControlsProps"
+    "WindowControlsProps",
+    "WorkspaceSwitcherProps"
    ]
   },
   {
@@ -25246,7 +25548,7 @@
     },
     {
      "file": "src/assemblies/board.tsx",
-     "about": "A board: the columns of one flow side by side (to do, doing, done; the sections of a project), each a lane of cards\nthe person carries between or within columns. The app holds the columns and their cards and updates them when\nthe board requests a move. What a card shows is the app's (`renderItem`), laid out with `BoardCard`.\nThe cards are dragged with the pointer (the browser's own drag, so a card can also be dropped outside the board, on a\nplace of the sidebar, with the data `itemData` adds). With positional reordering, `moveAction` gives the card a menu\nfor keyboard and touch. A column the app marks `movable` is dragged by its\nheading to another place. Files and links dropped from outside reach `onExternalDrop`, with the column and the card\nunder the pointer. In a narrow window or a compact frame, one column fills most of the board and the next peeks in.\nThe chips name the columns and take the person to one with a tap.",
+     "about": "A board: the columns of one flow side by side (to do, doing, done; the sections of a project), each a lane of cards\nthe person carries between or within columns. The app holds the columns and their cards and updates them when\nthe board requests a move. What a card shows is the app's (`renderItem`), laid out with `BoardCard`.\nA card is taken with the pointer and a copy of it follows the pointer on every frame; the lane under it lights up\nand, with positional reordering, a line shows where the card would go. Near the left or right edge the board scrolls\nby itself, and Escape puts the card back. Let go in a lane, the card is in its place at once and the cards around it\nslide to theirs. A card can also be dropped outside the board, on a place of the sidebar:\nthe place hears the browser's drag events, with the data `itemData` adds. With positional reordering, `moveAction`\ngives the card a menu for keyboard and touch. A column the app marks `movable` is dragged by its heading to another\nplace (the browser's own drag). Files and links dropped from outside reach `onExternalDrop`, with the column and the\ncard under the pointer. In a narrow window or a compact frame, one column fills most of the board and the next peeks in.\nThe chips name the columns and take the person to one with a tap.",
      "components": [
       {
        "name": "Board",
@@ -25277,13 +25579,13 @@
         },
         {
          "name": "onItemMove",
-         "type": "((key: string, columnId: string) => void)",
-         "doc": "A card dropped on a column. Used when `onItemReorder` is absent."
+         "type": "((key: string, columnId: string) => void | Promise<unknown>)",
+         "doc": "A card dropped on a column. Used when `onItemReorder` is absent. It may return a promise, as `onItemReorder` does."
         },
         {
          "name": "onItemReorder",
-         "type": "((key: string, columnId: string, beforeKey: string | null) => void)",
-         "doc": "A positional move within or between columns. Insert before `beforeKey` or append when it is null. Enables the move menu."
+         "type": "((key: string, columnId: string, beforeKey: string | null) => void | Promise<unknown>)",
+         "doc": "A positional move within or between columns. Insert before `beforeKey` or append when it is null. Enables the move menu. An app that saves elsewhere returns a promise: a card let go with the pointer stays where it was let go until the promise settles, then the board draws what `columns` says. Settle it once `columns` holds the outcome; reject it to refuse."
         },
         {
          "name": "itemData",
@@ -25379,7 +25681,12 @@
         {
          "name": "actions",
          "type": "React.ReactNode",
-         "doc": "At the end of the top line: what is done to the thing (a menu). Quiet at rest on fine pointers, shown on hover or focus."
+         "doc": "At the end of the top line: what is done to the thing (a menu)."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
         },
         {
          "name": "below",
@@ -25447,6 +25754,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "What is done to the column (a menu), at the end of its heading."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Overrides look.rowActions. True reveals secondary actions on hover or focus, false keeps them visible. Touch always shows them."
         },
         {
          "name": "footer",
@@ -26802,6 +27114,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "At the start of the foot: what to do with the text (`Button variant=\"ghost\" size=\"sm\"`, a `CopyButton`)."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
         },
         {
          "name": "primary",
@@ -29294,6 +29611,11 @@
          "doc": "Optional trailing toolbar actions (for example, the screen's single solid `+ New event` button, R3)."
         },
         {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
+        },
+        {
          "name": "header",
          "type": "boolean",
          "doc": "`false`: no toolbar of its own (Today, the arrows, the title of the period, the views), and in Day view no head of the day's column. For a screen whose own head already says the date and moves it: a `PageHead` with a `DayStrip` over the hours of one day, on a phone. The app then shows one view and drives `date`. Default `true`."
@@ -31069,6 +31391,11 @@
          "doc": "What a cell of the column shows."
         },
         {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "For secondary actions only. Reveal on row hover or focus, always on touch. Excludes the tree label."
+        },
+        {
          "name": "sortValue",
          "type": "((row: Row) => string | number | Date | null | undefined)",
          "doc": "The value the column sorts by: a text, a number, a date. Without it the column does not sort."
@@ -32470,7 +32797,7 @@
         },
         {
          "name": "labelShown",
-         "type": "\"chosen\" | \"always\"",
+         "type": "\"always\" | \"chosen\"",
          "doc": "When the words are drawn: `always` (the default), or `chosen`, only while one of the two things is chosen or has the keyboard focus, or while the line is the one of the path (`steps`) between its two things. Screen readers hear them in both cases."
         },
         {
@@ -33757,6 +34084,11 @@
          "doc": "Optional quiet actions rendered in the header before `CopyButton`."
         },
         {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Follows motion preferences (`MotionProvider` when omitted)."
@@ -34098,6 +34430,267 @@
    ],
    "typeOnly": [
     "MermaidDiagramProps"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/shaders",
+   "files": [
+    {
+     "file": "src/components/shaders/artwork.tsx",
+     "about": "The React boundary for a Sigrid study. No WebGPU code runs on import or on the server.",
+     "components": [
+      {
+       "name": "ShaderArtwork",
+       "doc": "Fill a sized parent with an original Sigrid study. Needs the optional shaders peer for live rendering.",
+       "props": [
+        {
+         "name": "preset",
+         "type": "ShaderPreset",
+         "required": true,
+         "doc": "A named Sigrid study. Keep the preset stable and make edits through tuning."
+        },
+        {
+         "name": "tuning",
+         "type": "Partial<ShaderTuning>",
+         "doc": "Optional six-digit shadow and highlight colours, effect controls, composition and playback."
+        },
+        {
+         "name": "photo",
+         "type": "string",
+         "doc": "Supply a local image URL for a filter or to light a photo with a procedural study."
+        },
+        {
+         "name": "settings",
+         "type": "Partial<ShaderAdjustments>"
+        },
+        {
+         "name": "poster",
+         "type": "string | false",
+         "doc": "Static fallback. Defaults to the source photo. Pass false when the parent already shows a still."
+        },
+        {
+         "name": "paused",
+         "type": "boolean",
+         "doc": "Hold the current frame. Control changes still repaint it."
+        },
+        {
+         "name": "maxFps",
+         "type": "number",
+         "doc": "Optional rendering cap in frames per second, from 10 to 60. Leaves playback speed and detail intact."
+        },
+        {
+         "name": "spot",
+         "type": "{ x: number; y: number; }",
+         "doc": "Normalised pointer coordinates for Dot ripple."
+        },
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "doc": "Content above the backdrop, such as a card title or a sign-in form."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Omit for a decorative background."
+        },
+        {
+         "name": "onReady",
+         "type": "(() => void)"
+        },
+        {
+         "name": "onUnavailable",
+         "type": "(() => void)"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ShaderAdjustments",
+       "fields": [
+        {
+         "name": "strength",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "zoom",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "panX",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "panY",
+         "type": "number",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ShaderPreset",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "controls",
+         "type": "Record<string, ShaderControl>",
+         "required": true
+        },
+        {
+         "name": "motion",
+         "type": "Record<string, string>",
+         "required": true
+        },
+        {
+         "name": "posterPosition",
+         "type": "string",
+         "doc": "Focal point for a cropped still, in CSS object-position coordinates."
+        },
+        {
+         "name": "grain",
+         "type": "number"
+        },
+        {
+         "name": "paint",
+         "type": "string"
+        },
+        {
+         "name": "filter",
+         "type": "string"
+        },
+        {
+         "name": "contain",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "ShaderTuning",
+       "fields": [
+        {
+         "name": "values",
+         "type": "Record<string, number>",
+         "required": true
+        },
+        {
+         "name": "shadows",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "highlights",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "speed",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "playback",
+         "type": "\"Forward\" | \"Reverse\" | \"Bounce\"",
+         "required": true
+        },
+        {
+         "name": "path",
+         "type": "\"Original\" | \"Slide\" | \"Rise\" | \"Orbit\" | \"Swing\" | \"Pulse\" | \"Spin\"",
+         "required": true
+        },
+        {
+         "name": "travel",
+         "type": "number",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ShaderArtworkProps",
+      "ShaderControl"
+     ]
+    },
+    {
+     "file": "src/components/shaders/backgrounds.ts",
+     "about": "Web app backgrounds. The main shapes live at the edge, leaving space for a heading or form.",
+     "also": [
+      "daybreak",
+      "irisFold",
+      "lunarGrid",
+      "porcelain",
+      "silkCurrent"
+     ],
+     "alsoDocs": {
+      "irisFold": "Ink and layered blue light for a sign-in screen or a dark workspace.",
+      "porcelain": "Frosted white sheets with ice-blue edges for dashboards with dark text.",
+      "silkCurrent": "Fine mint threads along the foot of an analytics or monitoring screen.",
+      "daybreak": "A soft apricot sky and reflected sunlight for a light welcome screen.",
+      "lunarGrid": "A cool, dotted horizon on graphite for a project or developer workspace."
+     }
+    },
+    {
+     "file": "src/components/shaders/plasma.ts",
+     "about": "Two overlapping fields of light share the same plasma motion and photographic refraction.",
+     "also": [
+      "bluePlasma",
+      "bluePlasmaCircle",
+      "bluePlasmaWave"
+     ]
+    },
+    {
+     "file": "src/components/shaders/presets.ts",
+     "about": "Original Sigrid studies. Each named export contains one study and no gallery assets.",
+     "also": [
+      "aftertouch",
+      "amberHalo",
+      "autumn",
+      "blueHour",
+      "cinderScreen",
+      "contourDrift",
+      "copperTrails",
+      "dotRipple",
+      "dotWave",
+      "dusk",
+      "emberFold",
+      "emberGlow",
+      "fibra",
+      "flutedGlass",
+      "frostedFigure",
+      "jade",
+      "jadeTide",
+      "lattice",
+      "lightLeaks",
+      "moltenGlass",
+      "nebula",
+      "nightAtlas",
+      "nocturne",
+      "nodePulse",
+      "phosphor",
+      "prismBalance",
+      "redGrasp",
+      "reededMoss",
+      "rubyLens",
+      "signalRain",
+      "silverLeaf",
+      "solarArc",
+      "solarPillar",
+      "spectrum",
+      "tidalType",
+      "ultraviolet",
+      "windowLight"
+     ]
+    }
+   ],
+   "typeOnly": [
+    "ShaderArtworkProps",
+    "ShaderControl"
    ]
   },
   {
@@ -38102,7 +38695,7 @@
       "SIGRID_GENERATIVE"
      ],
      "alsoDocs": {
-      "SIGRID_GENERATIVE": "Built-in library of 26 Sigrid parts. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts."
+      "SIGRID_GENERATIVE": "Built-in Sigrid parts include Note for persistent conditions and Popover for optional explanations. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts."
      }
     },
     {

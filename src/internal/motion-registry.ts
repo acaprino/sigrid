@@ -56,8 +56,8 @@ export const MOTION_TIMING = {
 } as const
 
 /**
- * The three springs, for what changes place or size after a gesture. `calm` is critically damped (~0.3% overshoot) for
- * magnetic aerospace-like detents; `lively` adds a tight tactile snap (~4.9% overshoot) for rare completions and turns;
+ * The three springs, for what changes place or size after a gesture. `calm` is slightly underdamped (~0.3% overshoot).
+ * Shared layout markers use `MOTION_PHYSICS.calm` below for zero overshoot. `lively` adds a tight tactile snap (~4.9% overshoot) for rare completions and turns.
  * `bouncy` adds a bounded elastic settle (~4.8% overshoot, strictly inside the 2px switch inset and within 340 ms) for opt-in bouncy controls.
  */
 export const MOTION_SPRINGS = {
@@ -170,7 +170,7 @@ export type MovementSpec = {
   spring?: MotionSpringName
   frequency: MotionFrequency
   essential?: true
-  /** Plays by default only in the `premium` (Rich) preset; off in `calm` and `quiet` unless turned on explicitly. */
+  /** Plays by default only in the `premium` (Rich) preset; opt in by name in Calm. Minimal still requires an essential movement. */
   richOnly?: true
   /** It has no end of its own: it goes on while its part is in view, each part at its own time. */
   endless?: true

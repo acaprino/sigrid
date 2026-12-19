@@ -190,6 +190,16 @@ test('CodeBox, CodeView and MarkdownDocument behavior, resizing, RTL and adaptiv
 
   await test.step('CodeBox maxHeight caps 16-line snippet and toggles Show all / Show less', async () => {
     const body = cappedSection.getByLabel('long.ts', { exact: true })
+    const lines = cappedSection.getByRole('button', { name: 'Lines', exact: true })
+    await page.mouse.move(0, 0)
+    await expect(lines.locator('..')).toHaveCSS('opacity', '0')
+    await expect(cappedSection.getByRole('button', { name: 'Copy' })).toHaveCSS('opacity', '1')
+    await lines.focus()
+    await expect(lines.locator('..')).toHaveCSS('opacity', '1')
+    await lines.press('Space')
+    await expect(body.locator('[data-slot="code-box-gutter"]').first()).toBeVisible()
+    await lines.press('Space')
+    await expect(body.locator('[data-slot="code-box-gutter"]')).toHaveCount(0)
     await expect(body).toHaveAttribute('data-capped', '')
     const cappedBox = (await body.boundingBox())!
     expect(cappedBox.height).toBeLessThanOrEqual(164)
@@ -412,6 +422,7 @@ test.describe('CodeBox, CodeView and MarkdownDocument on touch mobile', () => {
     await expect(multiSection.getByRole('tabpanel').getByText('Riga rimossa:', { exact: true })).toHaveCount(1)
 
     // Tap Show all / Show less on capped CodeBox.
+    await expect(cappedSection.getByRole('button', { name: 'Lines', exact: true }).locator('..')).toHaveCSS('opacity', '1')
     await cappedSection.getByRole('button', { name: 'Show all (16 lines)', exact: true }).tap()
     await expect(cappedSection.getByRole('button', { name: 'Show less', exact: true })).toHaveAttribute('aria-expanded', 'true')
     await cappedSection.getByRole('button', { name: 'Show less', exact: true }).tap()
