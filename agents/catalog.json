@@ -36615,6 +36615,85 @@
      ]
     },
     {
+     "file": "src/components/motion/dialog-parts.tsx",
+     "about": "Native dialog controls share the dialog context without importing the animation engine.\nAdapted from Motion Primitives (MIT) with Sigrid's focus, typography and icon rules.",
+     "components": [
+      {
+       "name": "MotionDialogClose",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogDescription",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogHeader",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogTitle",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogTrigger",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    {
      "file": "src/components/motion/layout.tsx",
      "about": "Layout, group and scroll motion primitives (`AnimatedBackground`, `AnimatedGroup`, `InView`, `TransitionPanel`,\n`InfiniteSlider`, `ScrollProgress`) adapted from Motion Primitives (MIT) under Sigrid's configurability shell.",
      "components": [
@@ -37180,23 +37259,6 @@
        ]
       },
       {
-       "name": "MotionDialogClose",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode"
-        },
-        {
-         "name": "className",
-         "type": "string"
-        },
-        {
-         "name": "disabled",
-         "type": "boolean"
-        }
-       ]
-      },
-      {
        "name": "MotionDialogContent",
        "props": [
         {
@@ -37211,62 +37273,6 @@
         {
          "name": "container",
          "type": "HTMLElement | null"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogDescription",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogHeader",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogTitle",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogTrigger",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
         }
        ]
       }

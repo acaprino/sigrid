@@ -612,6 +612,9 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
 
     await runningCard.locator('[data-slot="tool-call-card-head"]').click()
     await expect(runningCard.getByText('Waiting for result…', { exact: true })).toBeVisible()
+    const timer = runningCard.locator('[data-slot="tool-call-card-status"] [dir="ltr"]')
+    const elapsed = await timer.innerText()
+    await expect(timer).not.toHaveText(elapsed)
 
     await pendingCard.locator('[data-slot="tool-call-card-head"]').click()
     await expect(pendingCard.getByText('No arguments or result.', { exact: true })).toBeVisible()

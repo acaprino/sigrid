@@ -43,13 +43,25 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     expect(await save.getAttribute('data-morph')).toBe('')
     const idleBox = (await save.boundingBox())!
 
-    await save.click()
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await save.click({ delay: 80 })
     await expect(save).toHaveAttribute('aria-busy', 'true')
     await expect(save).toHaveAttribute('aria-disabled', 'true')
     await expect(save).toHaveAttribute('data-morph-state', 'busy')
     const busyBox = (await save.boundingBox())!
     expect(Math.abs(busyBox.width - idleBox.width)).toBeLessThanOrEqual(2)
     expect(Math.abs(busyBox.height - idleBox.height)).toBeLessThanOrEqual(1)
+    const surface = save.locator('[data-slot="button-morph-surface"]')
+    await expect.poll(() => surface.evaluate(el => [...el.children].map(half => {
+      const style = getComputedStyle(half, '::before')
+      return style.translate !== 'none' && style.transitionProperty.includes('translate')
+    }))).toEqual([true, true])
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(save).not.toHaveAttribute('data-morph-motion')
+    await expect.poll(() => surface.evaluate(el => [...el.children].map(half =>
+      getComputedStyle(half, '::before').transitionDuration,
+    ))).toEqual(['0s', '0s'])
+    expect(await surface.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
 
     // Duplicate click while busy must be ignored.
     await save.click({ force: true })

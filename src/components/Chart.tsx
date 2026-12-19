@@ -359,6 +359,15 @@ const NUMERIC_AXIS_TICK = { ...AXIS_TICK, fontFamily: 'var(--font-numeric, var(-
 const CHART_MARGIN = { top: 24, right: 16, bottom: 4, left: 8 }
 const TOOLTIP_WRAPPER = { maxWidth: '100%', pointerEvents: 'auto' } as const
 
+// On a tall plot the five default numeric ticks have ample room, even with extra
+// ticks from rounding the domain. Skip Recharts' per-label DOM height probes.
+// Keep its collision detection on compact plots and its width calculation everywhere.
+function ValueAxis(props: React.ComponentProps<typeof YAxis>) {
+  const plot = usePlotArea()
+  const roomy = plot && plot.height >= 10 * NUMERIC_AXIS_TICK.fontSize
+  return <YAxis tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" interval={roomy ? 0 : 'preserveEnd'} {...props} />
+}
+
 /** A labeled goal or threshold on a line, area or bar chart's numeric axis. */
 export type ChartReferenceLine = {
   value: number
@@ -649,7 +658,7 @@ export function LineChart<Row extends Record<string, unknown>>({
         <Plot title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN} stackOffset={isPercent ? 'expand' : undefined}>
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
           <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
-          <YAxis domain={yBounds} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
+          <ValueAxis domain={yBounds} tickFormatter={tickFormatter} />
           {referenceBands(bands, false, false, banded.onFit)}
           {showZero ? <ReferenceLine y={0} stroke="var(--color-line)" /> : null}
           {referenceLines(targets, false, false, banded.onFit)}
@@ -768,7 +777,7 @@ export function BarChart<Row extends Record<string, unknown>>({
           ) : (
             <>
               <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
-              <YAxis domain={percentDomain} hide={!valueAxisOn} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width={valueAxisOn ? 'auto' : 0} tickFormatter={tickFormatter} />
+              <ValueAxis domain={percentDomain} hide={!valueAxisOn} width={valueAxisOn ? 'auto' : 0} tickFormatter={tickFormatter} />
             </>
           )}
           {referenceBands(bands, horizontal, false, banded.onFit)}
@@ -881,8 +890,8 @@ export function ComboChart<Row extends Record<string, unknown>>({
           <ChartPatternDefs prefix={patternPrefix} entries={styles.map((st, index) => ({ color: colors[index]!, pattern: (series[index]?.as ?? 'bar') === 'bar' ? st.pattern : 'solid' }))} />
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
           <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} {...(hasBars ? { scale: 'band' as const } : {})} />
-          <YAxis domain={isPercent ? [0, 1] : undefined} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
-          {twoAxes ? <YAxis yAxisId={END_AXIS} orientation="right" tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={endTickFormatter} /> : null}
+          <ValueAxis domain={isPercent ? [0, 1] : undefined} tickFormatter={tickFormatter} />
+          {twoAxes ? <ValueAxis yAxisId={END_AXIS} orientation="right" tickFormatter={endTickFormatter} /> : null}
           {referenceBands(bands, false, twoAxes, banded.onFit)}
           <ReferenceLine y={0} stroke="var(--color-line)" />
           {twoAxes ? <ReferenceLine yAxisId={END_AXIS} y={0} stroke="var(--color-line)" /> : null}

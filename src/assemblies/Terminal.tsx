@@ -190,8 +190,9 @@ function Terminal({ id, ref, 'aria-label': ariaLabel, onData, onResize, onLinkOp
   const latest = React.useRef({ onData, onResize, onLinkOpen, onLinkHover, linkFinder, onBufferChange, appKeys })
   latest.current = { onData, onResize, onLinkOpen, onLinkHover, linkFinder, onBufferChange, appKeys }
   // What is set when the terminal is made, and again when it changes.
-  const options = { fontFamily, fontSize, lineHeight, scrollback, cursorStyle, readOnly, transparent, tone, screenReaderMode }
+  const options = { fontFamily, fontSize, lineHeight, scrollback, cursorStyle, readOnly, transparent, tone, screenReaderMode, label }
   const wanted = React.useRef(options)
+  const applied = React.useRef(options)
   wanted.current = options
 
   /** Fits the box and says the size when it is not the one last said. */
@@ -270,6 +271,7 @@ function Terminal({ id, ref, 'aria-label': ariaLabel, onData, onResize, onLinkOp
     const doc = host.ownerDocument
     ensureStyle(doc, STYLE_ID, xtermCss)
     const o = wanted.current
+    applied.current = o
     const look = terminalLook(host, { tone: o.tone, transparent: o.transparent, quietCursor: o.readOnly, fontFamily: o.fontFamily })
     const x = new XTerm({
       theme: look.theme,
@@ -282,7 +284,8 @@ function Terminal({ id, ref, 'aria-label': ariaLabel, onData, onResize, onLinkOp
       cursorInactiveStyle: o.readOnly ? 'none' : 'outline',
       disableStdin: o.readOnly,
       allowTransparency: o.transparent,
-      screenReaderMode: o.screenReaderMode,
+      // Build the accessible rows at the fitted size, before the first paint.
+      screenReaderMode: false,
       allowProposedApi: false,
       // Links the program wrote (OSC 8) go to the app, whatever their scheme: the app decides what it opens.
       linkHandler: {
@@ -361,14 +364,18 @@ function Terminal({ id, ref, 'aria-label': ariaLabel, onData, onResize, onLinkOp
     const observer = new ResizeObserver(soon)
     observer.observe(host)
     fit()
+    x.options.screenReaderMode = o.screenReaderMode
     setFont(look.fontFamily)
     // The page's look changed (a theme, a scheme, a density): the colours and the font are read again.
     const stopWatching = watchLook(doc, () => {
       const next = terminalLook(host, { tone: wanted.current.tone, transparent: wanted.current.transparent, quietCursor: wanted.current.readOnly, fontFamily: wanted.current.fontFamily })
       x.options.theme = next.theme
-      if (wanted.current.fontSize === undefined) x.options.fontSize = next.fontSize
-      setFont(next.fontFamily)
-      soon()
+      const size = wanted.current.fontSize ?? next.fontSize
+      if (x.options.fontSize !== size || x.options.fontFamily !== next.fontFamily) {
+        x.options.fontSize = size
+        setFont(next.fontFamily)
+        soon()
+      }
     })
     if (autoFocus) x.focus()
     return () => {
@@ -389,10 +396,16 @@ function Terminal({ id, ref, 'aria-label': ariaLabel, onData, onResize, onLinkOp
     const x = term.current
     const host = box.current
     if (!x || !host) return
-    const look = terminalLook(host, { tone, transparent, quietCursor: readOnly, fontFamily })
-    x.options.theme = look.theme
-    x.options.fontSize = fontSize ?? look.fontSize
-    if (x.options.fontFamily !== look.fontFamily) setFont(look.fontFamily)
+    const previous = applied.current
+    if (previous === wanted.current) return
+    applied.current = wanted.current
+    const fontChanged = fontFamily !== previous.fontFamily || fontSize !== previous.fontSize
+    if (fontChanged || tone !== previous.tone || transparent !== previous.transparent || readOnly !== previous.readOnly) {
+      const look = terminalLook(host, { tone, transparent, quietCursor: readOnly, fontFamily })
+      x.options.theme = look.theme
+      x.options.fontSize = fontSize ?? look.fontSize
+      if (fontChanged) setFont(look.fontFamily)
+    }
     x.options.lineHeight = lineHeight
     x.options.scrollback = scrollback
     x.options.cursorStyle = cursorStyle
@@ -400,14 +413,15 @@ function Terminal({ id, ref, 'aria-label': ariaLabel, onData, onResize, onLinkOp
     x.options.disableStdin = readOnly
     x.options.allowTransparency = transparent
     x.options.screenReaderMode = screenReaderMode
-    x.textarea?.setAttribute('aria-label', label)
-    fit()
+    if (label !== previous.label) x.textarea?.setAttribute('aria-label', label)
+    if (fontChanged || lineHeight !== previous.lineHeight || scrollback !== previous.scrollback) fit()
   }, [fontFamily, fontSize, lineHeight, scrollback, cursorStyle, readOnly, transparent, tone, screenReaderMode, label, fit, setFont])
 
   return (
     // The ring of the keyboard's focus is on the box: the focus itself is on xterm's hidden text box inside it.
     <div id={id} data-slot="terminal" data-readonly={readOnly ? '' : undefined} className={cn('relative size-full min-h-0 min-w-0', transparent ? '' : 'bg-paper', FOCUS_TEXTAREA_INSET, className)}>
-      <div ref={box} data-slot="terminal-screen" className="absolute inset-0 overflow-hidden [&_.xterm]:h-full [&_.xterm]:ps-2 [&_.xterm]:pt-1 [&_.xterm-viewport]:bg-transparent!" />
+      {/* Keep each accessible row's stacking context while xterm clears and restores its scale to measure the text. */}
+      <div ref={box} data-slot="terminal-screen" className="absolute inset-0 overflow-hidden [&_.xterm]:h-full [&_.xterm]:ps-2 [&_.xterm]:pt-1 [&_.xterm-viewport]:bg-transparent! [&_.xterm-accessibility-tree>div]:isolate" />
       <span id={leaveId} hidden>
         {readOnly ? '' : words.leave}
       </span>

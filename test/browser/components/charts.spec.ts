@@ -112,6 +112,11 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
 
     // Compact formatAxis ticks and reference markers (Recharts 3 renders tick text in SVG outside `.recharts-yAxis` line group).
     await expect.poll(() => lineFigure.locator('svg').first().textContent()).toMatch(/€\d+k/)
+    const ticks = lineFigure.locator('.recharts-yAxis-tick-labels text')
+    await expect.poll(() => ticks.evaluateAll(nodes => {
+      const rects = nodes.map(node => node.getBoundingClientRect()).sort((a, b) => a.top - b.top)
+      return rects.length > 1 && rects.every((rect, i) => i === 0 || rect.top >= rects[i - 1]!.bottom)
+    })).toBe(true)
     await expect(lineFigure.locator('[data-slot="chart-line-label"]')).toHaveText('Target €16k')
     await expect(lineFigure.locator('[data-slot="chart-band-label"]')).toHaveText('Plan band')
     await expect(lineFigure.locator('.recharts-reference-area')).toHaveCount(1)

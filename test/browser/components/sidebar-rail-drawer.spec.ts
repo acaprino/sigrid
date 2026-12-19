@@ -10,6 +10,7 @@ import {
   expectResponsiveSweep,
   expectTouchTargets,
   openBench,
+  pressWithoutMotion,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -135,7 +136,7 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
       await expect(drawerMorph).not.toHaveAttribute('data-morph-motion', '')
       await expect(standaloneMorph).not.toHaveAttribute('data-morph-motion', '')
 
-      await drawerBtn.click()
+      await drawerBtn.click({ delay: 80 })
 
       // Active state flips `aria-expanded="true"`, `data-active=""` and `data-morph-motion=""` on both MorphIcons.
       await expect(drawerBtn).toHaveAttribute('aria-expanded', 'true')
@@ -150,6 +151,8 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
       const drawerDialog = page.getByRole('dialog', { name: 'Workspace drawer' })
       await expect(drawerDialog).toBeVisible()
       await expect(drawerDialog.locator('[data-slot="drawer"]')).toBeVisible()
+      // Behind the modal, the menu lines settle immediately. The visible toggle still morphs elsewhere.
+      await expect(drawerMorph.locator('[data-line="top"]')).toHaveCSS('transition-duration', '0s')
       await expect(drawerDialog.locator('[data-slot="sidebar-row"]')).toContainText('Workspace menu')
       await expect(drawerDialog.locator('[data-slot="sidebar-account-name"]')).toHaveText('Elena Rossi')
       await expect(drawerDialog.getByRole('button', { name: /Inbox/ })).toHaveAttribute('aria-current', 'page')
@@ -200,6 +203,15 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
       await expect(telemetry).toContainText('drawer:false drawerPlace:projects')
       await expect(drawerBtn).toHaveAttribute('aria-expanded', 'false')
       await expect(drawerBtn).toBeFocused()
+
+      await setBenchState(page, { motion: 'off' })
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await pressWithoutMotion(drawerBtn)
+      await expect(drawerDialog).toBeVisible()
+      await expect(drawerMorph.locator('[data-line="mid"]')).toHaveCSS('opacity', '0')
+      await page.keyboard.press('Escape')
+      await expect(drawerBtn).toBeFocused()
+      await expect(drawerMorph.locator('[data-line="mid"]')).toHaveCSS('opacity', '1')
     } finally {
       await setBenchState(page, { motion: 'off' })
       await page.emulateMedia({ reducedMotion: 'reduce' })

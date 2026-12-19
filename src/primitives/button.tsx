@@ -993,7 +993,7 @@ function Button({
 
   const body = morphActive ? (
     <>
-      <span aria-hidden="true" data-slot="button-morph-surface" />
+      <span aria-hidden="true" data-slot="button-morph-surface"><span /><span /></span>
       <span aria-hidden={morphState !== "idle" || undefined} data-slot="button-morph-idle" className="inline-flex items-center justify-center gap-2">
         {label}
       </span>

@@ -263,8 +263,7 @@ test('IconProvider switches 6 official packs with unique SVG markup, valid boxes
     await morphPlusBtn.click()
     await expect(morphPlusBtn).toHaveAttribute('aria-pressed', 'true')
     await expect(morphPlusIcon).toHaveAttribute('data-active', '')
-    const plusTransform = await morphPlusIcon.locator('[data-line="cross"]').evaluate((el) => getComputedStyle(el).transform)
-    expect(plusTransform).not.toBe('none')
+    await expect(morphPlusIcon).toHaveCSS('rotate', '45deg')
 
     await morphMenuBtn.click()
     await expect(morphMenuBtn).toHaveAttribute('aria-pressed', 'true')

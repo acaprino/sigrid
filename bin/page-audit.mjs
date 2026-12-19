@@ -322,7 +322,10 @@ export function auditPage(options) {
         if (side === node) continue
         const sideStyle = getComputedStyle(side)
         if (sideStyle.position !== 'absolute' && sideStyle.position !== 'fixed') continue
-        const fill = rgba(sideStyle.backgroundColor)
+        // The two clipped halves of a morphing button paint the same fill on
+        // their translated faces. Sample it once, including translucent variants.
+        const face = side.getAttribute('data-slot') === 'button-morph-surface' && side.firstElementChild
+        const fill = rgba(face ? getComputedStyle(face, '::before').backgroundColor : sideStyle.backgroundColor)
         if (fill[3] === 0 || !drawn(side)) continue
         const sideDepth = depth(sideStyle)
         const before = Boolean(side.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)

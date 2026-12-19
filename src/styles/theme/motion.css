@@ -303,6 +303,17 @@
   backdrop-filter: blur(4px);
 }
 
+/* A zero duration alone lets a running transition finish. Drop the property
+   as well when the person switches off motion in the middle of a press. */
+[data-slot="button-morph-surface"] > span::before,
+[data-slot="button-morph-idle"],
+[data-slot="button-morph-spinner"],
+[data-slot="button-morph-done"],
+[data-slot="morph-icon"][data-name="plus"],
+[data-slot="morph-icon"][data-name="menu"] [data-line] {
+  transition: none;
+}
+
 /* Everything below moves only where the app turned motion on (`MotionProvider` marks the root with `data-motion`) and
    the system allows motion. Zero specificity on the gate (`:where`), so a part's own rule still wins. */
 @media (prefers-reduced-motion: no-preference) {
@@ -335,9 +346,9 @@
     animation: button-recoil var(--motion-t-reject) var(--motion-ease-move);
   }
   /* Opt-in Button morph transitions (`button-morph` movement): capsule spring, arc spin, and checkmark draw. */
-  [data-slot="button"][data-morph][data-morph-motion] > [data-slot="button-morph-surface"] {
+  [data-slot="button"][data-morph][data-morph-motion] > [data-slot="button-morph-surface"] > span::before {
     transition:
-      inset-inline var(--motion-t-button-morph) var(--motion-spring),
+      translate var(--motion-t-button-morph) var(--motion-spring),
       border-radius var(--motion-t-button-morph) var(--motion-spring),
       background-color var(--motion-fast) var(--motion-ease-move),
       border-color var(--motion-fast) var(--motion-ease-move);
@@ -1364,10 +1375,18 @@
       opacity var(--motion-fast) var(--motion-ease-move);
   }
   /* Geometric toggle icon morph (`MorphIcon`). */
-  [data-slot="morph-icon"][data-morph-motion] [data-line] {
+  [data-slot="morph-icon"][data-morph-motion][data-name="plus"] {
+    transition: rotate var(--motion-t-icon-morph) var(--motion-ease-move);
+  }
+  [data-slot="morph-icon"][data-morph-motion][data-name="menu"] [data-line] {
     transition:
       transform var(--motion-t-icon-morph) var(--motion-ease-move),
       opacity var(--motion-t-icon-morph) var(--motion-ease-move);
+  }
+
+  /* A modal drawer has taken over the frame. The opener can settle behind it. */
+  :where([aria-hidden="true"], [inert]) [data-sidebar-trigger] [data-slot="morph-icon"][data-name="menu"] [data-line] {
+    transition: none;
   }
 
   /* A plain switch thumb glides smoothly in both directions without overshoot; spring bounce is strictly opt-in (`bouncy`). */
