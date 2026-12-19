@@ -332,14 +332,15 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       const place = before.dataset.place
       const name = before.querySelector('[data-slot="nav-item-label"]')?.textContent
       const options = frame.querySelectorAll<HTMLElement>(
-        '[data-slot="sidebar"] [data-slot="nav-item"], [data-slot="rail-nav"] [data-slot="nav-item"], [data-slot="bottom-tabs"] [data-place], [data-slot="sidebar"] input[type="search"], [data-sidebar-trigger], [data-slot="sidebar-toggle"], [data-slot="sidebar-collapse"]',
+        '[data-slot="sidebar"] [data-slot="nav-item"], [data-slot="rail-nav"] [data-slot="nav-item"], [data-slot="bottom-tabs"] [data-place], [data-slot="sidebar"] input[type="search"], [data-slot="sidebar-search-trigger"], [data-slot="sidebar"] [data-slot="workspace-switcher"], [data-slot="rail-header"] [data-slot="workspace-switcher"], [data-sidebar-trigger], [data-slot="sidebar-toggle"], [data-slot="sidebar-collapse"]',
       )
       const rows = Array.from(options).filter(row => row.closest('[data-slot="app-shell"]') === frame &&
         !row.closest('[hidden], [inert], :disabled, [aria-disabled="true"]') && row.getClientRects().length)
       const same = rows.filter(row => place !== undefined ? row.dataset.place === place
         : name ? !row.dataset.place && row.querySelector('[data-slot="nav-item-label"]')?.textContent === name
         : before.hasAttribute("data-sidebar-trigger") ? row.matches('[data-slot="sidebar-toggle"], [data-slot="sidebar-collapse"]')
-        : before.matches('input[type="search"]') && row.matches('input[type="search"]'))
+        : before.dataset.slot === "workspace-switcher" ? row.dataset.slot === "workspace-switcher"
+        : before.matches('input[type="search"], [data-slot="sidebar-search-trigger"]') && row.matches('input[type="search"], [data-slot="sidebar-search-trigger"]'))
       const next = (same.length === 1 ? same[0] : null) ?? rows.find(row => row.hasAttribute("data-sidebar-trigger"))
         ?? rows.find(row => row.getAttribute("aria-current") === "page")
       next?.focus()

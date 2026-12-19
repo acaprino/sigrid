@@ -36,6 +36,7 @@ import {
   SidebarAccount,
   SidebarGroup,
   SidebarRow,
+  WorkspaceSwitcher,
   StatusBar,
   StatusCell,
   Toolbar,
@@ -83,6 +84,14 @@ export default function SidebarRailDrawerBench() {
 
   const [sidebarPlace, setSidebarPlace] = React.useState<SidebarPlaceId>('inbox')
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
+  const [workspace, setWorkspace] = React.useState('studio')
+  const spaces = (
+    <WorkspaceSwitcher aria-label="Workspace" value={workspace} onValueChange={setWorkspace} workspaces={[
+      { id: 'studio', label: 'Studio Venti', icon: <Icon name="layers" /> },
+      { id: 'home', label: 'Personal', icon: <Icon name="home" /> },
+      { id: 'guest', label: 'Guest', disabled: true },
+    ]} />
+  )
   const [sidebarInboxCount, setSidebarInboxCount] = React.useState(5)
   const [projectsExpanded, setProjectsExpanded] = React.useState(false)
   const [rowActions, setRowActions] = React.useState(0)
@@ -233,11 +242,11 @@ export default function SidebarRailDrawerBench() {
               defaultWidth={196}
               minWidth={180}
               maxWidth={260}
-              search
+              search="adaptive"
+              railHeader={spaces}
               animated
               header={
                 <SidebarRow
-                  leading={<Icon name="layers" />}
                   end={
                     <Button
                       variant="ghost"
@@ -249,7 +258,7 @@ export default function SidebarRailDrawerBench() {
                     </Button>
                   }
                 >
-                  Studio Venti
+                  {spaces}
                 </SidebarRow>
               }
               footer={
@@ -322,23 +331,19 @@ export default function SidebarRailDrawerBench() {
                   icon={<Icon name="folder" />}
                   expanded={projectsExpanded}
                   onExpandedChange={setProjectsExpanded}
+                  items={
+                    <NavItem level={1} current={sidebarPlace === 'roadmap'} icon={<Icon name="file" />} onClick={() => setSidebarPlace('roadmap')}>
+                      Roadmap
+                    </NavItem>
+                  }
                   onClick={() => setSidebarPlace('projects')}
                 >
                   Projects
                 </NavItem>
-                {projectsExpanded ? (
-                  <NavItem
-                    level={1}
-                    current={sidebarPlace === 'roadmap'}
-                    icon={<Icon name="file" />}
-                    onClick={() => setSidebarPlace('roadmap')}
-                  >
-                    Roadmap
-                  </NavItem>
-                ) : null}
               </SidebarGroup>
               <SidebarGroup
                 label="Library"
+                rail="menu"
                 icon={<Icon name="folder" />}
                 collapsible
                 defaultOpen

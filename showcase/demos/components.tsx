@@ -248,7 +248,7 @@ export function FormFields() {
                 </ToggleGroup>
               </FieldRow>
             </FieldGroup>
-            <FieldGroup label="Details">
+            <FieldGroup label="Details" collapsible defaultOpen summary={[...labels, notes.trim()].filter(Boolean).join(' · ') || 'No labels or notes'}>
               <FieldRow label="Labels" icon={<Icon name="tag" />} layout="stack">
                 <ChipsInput value={labels} onChange={setLabels} placeholder="Add a label" suggestions={['Design', 'Mobile', 'Accessibility', 'Release']} />
               </FieldRow>
@@ -303,7 +303,7 @@ export function FormFields() {
                 </ToggleGroup>
               </FieldRow>
               {/* The less-used fields: a row of the group that opens a run of the group's rows. */}
-              <Disclosure label="More details" summary="location">
+              <Disclosure label="More details" summary="location" summaryWhen="closed">
                 <FieldGroup variant="quiet">
                   <FieldRow label="Location" icon={<Icon name="location" />}>
                     <Input placeholder="No location" />
@@ -1183,6 +1183,7 @@ export function FilterBars({ animated }: { animated: boolean }) {
       <Row label="live filter bar">
         <div className="flex w-full max-w-3xl flex-col gap-3">
           <FilterBar
+            quickSummary={status === 'all' ? 'All statuses' : `Status · ${status}`}
             search={{ value: query, onChange: setQuery, placeholder: 'Filter invoices…', label: 'Filter invoices' }}
             quick={
               <Select

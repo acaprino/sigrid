@@ -362,6 +362,7 @@ export default function DisclosureControlsBench() {
       <Column gap="md" data-testid="filter-section">
         <Heading level={2}>Filter bar and popover</Heading>
         <FilterBar
+          quickSummary={quickStatus === 'all' ? 'Any status' : quickStatus}
           search={{
             value: filterQuery,
             onChange: setFilterQuery,

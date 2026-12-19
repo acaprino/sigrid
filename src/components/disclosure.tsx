@@ -25,6 +25,8 @@ export type DisclosureProps = {
   label: React.ReactNode
   /** A fact about what is inside, at the end of the row while it tells something («3 set», «Off»). */
   summary?: React.ReactNode
+  /** Keep a saved choice at the end of the closed row, removing it while the controls are visible. */
+  summaryWhen?: "always" | "closed" | undefined
   /** Open at first, for a row that keeps its own state. Default closed. */
   defaultOpen?: boolean | undefined
   /** Open or closed, when the app keeps it. */
@@ -45,7 +47,7 @@ const IN_GROUP_ROW = "mb-1 min-h-[max(var(--control-md),calc(var(--row-height)-0
 /** The 16px slot of the arrow; a row that does not open keeps it, empty, so the rows line up. */
 const DISCLOSURE_SLOT = "inline-flex size-4 shrink-0 items-center justify-center"
 
-function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, disabled, animated, className, children }: DisclosureProps) {
+function Disclosure({ label, summary, summaryWhen = "always", defaultOpen = false, open, onOpenChange, disabled, animated, className, children }: DisclosureProps) {
   const { motion, allowed } = useMotionState(animated)
   // A row of a quiet field group: as tall as the group's rows (a field, 4px above and below it), the press area at the
   // same place open or closed; open, the fields it holds follow at once, their first hairline under the row.
@@ -75,7 +77,7 @@ function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, d
           setOwn(next)
           onOpenChange?.(next)
         }}
-        className={cn(DISCLOSURE_ROW, inGroup && IN_GROUP_ROW, "-mx-(--pad-xs) max-w-full self-start rounded-md px-(--pad-xs) hover:bg-ink/6 hover:text-ink active:bg-ink/9 disabled:pointer-events-none disabled:opacity-50", FOCUS_RING)}
+        className={cn(DISCLOSURE_ROW, inGroup && IN_GROUP_ROW, "-mx-(--pad-xs) max-w-full self-start rounded-md px-(--pad-xs) hover:bg-ink/6 hover:text-ink active:bg-ink/9 disabled:pointer-events-none disabled:opacity-50", summaryWhen === "closed" && "w-full", FOCUS_RING)}
       >
         <span aria-hidden="true" data-slot="disclosure-chevron" className={DISCLOSURE_SLOT}>
           {motion ? (
@@ -89,8 +91,8 @@ function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, d
         <span data-slot="disclosure-label" className="flex min-w-0 items-center gap-2">
           {label}
         </span>
-        {isEmptyNode(summary) ? null : (
-          <span data-slot="disclosure-summary" className="ms-2 min-w-0 text-2xs font-normal text-pretty text-ink-mute tabular-nums">
+        {isEmptyNode(summary) || (isOpen && summaryWhen === "closed") ? null : (
+          <span data-slot="disclosure-summary" className={cn("min-w-0 text-2xs font-normal text-pretty text-ink-mute tabular-nums", summaryWhen === "closed" ? "ms-auto max-w-1/2 truncate" : "ms-2")}>
             {summary}
           </span>
         )}

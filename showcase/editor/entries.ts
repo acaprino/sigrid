@@ -118,7 +118,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@acaprino/sigrid/layout': [
     'AppMenu', 'Breadcrumbs', 'HistoryButtons', 'NavDock', 'NavStrip', 'PlaceSwitcher', 'Ribbon', 'SelectionToolbar', 'ToolbarMenu', 'ToolbarSplitButton', 'ToolRail',
     'APP_SHELL_STEPS', 'AppShell', 'AppShellContext', 'appShellLayout', 'BottomTab', 'BottomTabs', 'brandInitial', 'ContentSplit',
-    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'FrameShell', 'Inspector', 'MENUBAR_FLUSH_POPUP', 'Menubar', 'MultiPane', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'PageHead', 'Panel', 'Places', 'CoverLayout', 'ReadingLayout', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarAccount', 'SidebarGroup', 'SidebarRow', 'solveMultiPane', 'SplitPane', 'StatusBar', 'StatusCell', 'ThemeShell', 'TitleBar',
+    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'FrameShell', 'Inspector', 'MENUBAR_FLUSH_POPUP', 'Menubar', 'MultiPane', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'PageHead', 'Panel', 'Places', 'CoverLayout', 'ReadingLayout', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarAccount', 'SidebarGroup', 'SidebarRow', 'WorkspaceSwitcher', 'solveMultiPane', 'SplitPane', 'StatusBar', 'StatusCell', 'ThemeShell', 'TitleBar',
     'TitleBarDragContext', 'TitleBarSizeContext', 'Toolbar', 'ToolbarBrand', 'ToolbarButton', 'ToolbarGroup',
     'ToolbarPager', 'ToolbarSearch', 'ToolbarSeparator', 'ToolbarSpacer', 'ToolbarTab', 'ToolbarTabs', 'ToolbarTitle', 'useAppShell', 'useMenubarVariant',
     'WindowControls',

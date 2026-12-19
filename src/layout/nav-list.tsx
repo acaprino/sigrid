@@ -16,11 +16,13 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
+import { ROW_CONTEXT_ACTIONS } from "../lib/rows"
 import { useMotion, type MotionImpl } from "../internal/motion"
 import { HoverFollow } from "../primitives/hover-follow"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import { Tooltip } from "../primitives/tooltip"
+import { Count, type CountProps } from "../primitives/count"
 
 type Tone = "page" | "sidebar"
 /** The tone of the rows below: a `NavList` sets it, and so does a `Sidebar` (its rows are on the sidebar). */
@@ -32,7 +34,7 @@ export const ToneContext = React.createContext<Tone>("page")
  */
 export const NavContext = React.createContext<NavRows>({ rail: false, query: "" })
 
-type NavRows = { onItemSelect?: (() => void) | undefined; rail: boolean; query: string; followed?: boolean | undefined; Turn?: MotionImpl["Turn"] | undefined }
+type NavRows = { onItemSelect?: (() => void) | undefined; rail: boolean; query: string; results?: boolean; followed?: boolean | undefined; Turn?: MotionImpl["Turn"] | undefined }
 
 export type NavListProps = {
   /** Name of the navigation for screen readers («Mail folders»). */
@@ -137,6 +139,8 @@ type NavItemOwnProps = {
   description?: React.ReactNode
   /** Controls of the place (a button that adds to it, a menu), beside the row and outside it: the row is itself a button or a link. Not on the rail. */
   actions?: React.ReactNode
+  /** Reveal secondary actions on hover or focus. Expansion stays visible, as do touch actions. */
+  contextualActions?: boolean | undefined
   /**
    * How deep the place is: 0 (the default) a place of the navigation, 1 a place inside one (a project in an area), 2 a
    * place inside that (a project in a folder of an area). Each step moves the row in by one icon slot and its gap, so the
@@ -149,6 +153,8 @@ type NavItemOwnProps = {
    * (one `level` deeper) while it is open. Absent: the row holds nothing. Not on the rail.
    */
   expanded?: boolean | undefined
+  /** Child NavItems available to search even while this branch is shut. Give each child its normal level. */
+  items?: React.ReactNode
   onExpandedChange?: ((expanded: boolean) => void) | undefined
   /** The name of that arrow, in place of the toolkit's words (`nav.open`, `nav.close` with the row's name). */
   expandLabel?: string | undefined
@@ -169,18 +175,31 @@ export type NavItemProps = NavItemOwnProps &
     | ({ href: string } & Omit<React.ComponentPropsWithRef<"a">, keyof NavItemOwnProps>)
   )
 
-function NavItem({ current = false, icon, end, description, actions, level = 0, expanded, onExpandedChange, expandLabel, drop, className, children, ...props }: NavItemProps) {
+function NavItem({ current = false, icon, end, description, actions, contextualActions, level = 0, expanded, items, onExpandedChange, expandLabel, drop, className, children, ...props }: NavItemProps) {
   const words = useWords()
   const tone = React.useContext(ToneContext)
-  const { rail, query, followed, onItemSelect, Turn } = React.useContext(NavContext)
+  const rows = React.useContext(NavContext)
+  const { rail, query, results, followed, onItemSelect, Turn } = rows
   // The name of the row as text, for the search and for the hint of the rail: a row whose name is not plain text is
   // never hidden by a search, and has no hint.
   const name = typeof children === "string" ? children : undefined
   const twoLines = description !== undefined && !rail
-  const holds = expanded !== undefined && !rail
-  const withActions = (actions !== undefined || holds) && !rail
+  const holds = expanded !== undefined && !rail && !results && !(items && query)
+  const withActions = (actions !== undefined || holds) && !rail && !results
   const hidden = query !== "" && name !== undefined && !name.toLowerCase().includes(query)
+  // Keep the destination's name stable when a live count changes. The dot is its description on the rail.
+  const countId = React.useId()
+  const count = rail && React.isValidElement<CountProps>(end) && end.type === Count ? end.props : null
+  const amount = count?.value
+  const counted = amount != null && amount !== "" && (amount !== 0 || count?.showZero)
+  const unit = counted && typeof count?.label === "function" ? count.label(amount) : count?.label
+  const value = typeof amount === "number" && counted && count?.format ? count.format(amount) : amount
+  const countDescription = counted ? [value, unit].filter(part => part != null).join(" ") : undefined
+  const hint = countDescription && name ? name + " · " + countDescription : name
   const shared = {
+    "aria-describedby": counted ? [props["aria-describedby"], countId].filter(Boolean).join(" ") : props["aria-describedby"],
+    // The result is a second link to a place. A ref or an explicit DOM id belongs to the original row alone.
+    ...(results ? { id: undefined, ref: undefined } : {}),
     "data-slot": "nav-item",
     "data-in-surface": withActions ? "" : undefined,
     "aria-current": current ? ("page" as const) : undefined,
@@ -206,7 +225,11 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
           {children}
         </span>
       )}
-      {rail ? null : end}
+      {rail ? counted && (
+        <span id={countId} aria-hidden="true" data-slot="nav-item-indicator" className="absolute end-1 top-1 size-1.5 rounded-full bg-sidebar-place-mark forced-colors:bg-[CanvasText]">
+          <span className="sr-only">{countDescription}</span>
+        </span>
+      ) : end}
     </>
   )
   // Follow the native control's activation, including Enter/Space. A row action or
@@ -225,14 +248,14 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
         {content}
       </button>
     )
-  return (
+  const line = (
     <li data-slot="nav-item-row" data-drop={drop} hidden={hidden} className={DROP}>
       {withActions ? (
         // Controls sit beside the row button (never nested inside it), inside one unified surface pill so hover and selection never split.
         <div
           data-slot="nav-item-surface"
           data-current={current ? "" : undefined}
-          className={cn(SURFACE, (followed ? SURFACE_TONES_FOLLOWED : SURFACE_TONES)[tone])}
+          className={cn(SURFACE, (followed ? SURFACE_TONES_FOLLOWED : SURFACE_TONES)[tone], contextualActions && "group/row-actions")}
         >
           {row}
           <div data-slot="nav-item-actions" className="flex shrink-0 items-center gap-0.5 pe-1">
@@ -248,11 +271,11 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
                 {Turn ? <Turn open={expanded}><Icon name="chevron" className="size-3.5" /></Turn> : <Icon name="chevron" className={cn("size-3.5", expanded && "rotate-90")} />}
               </button>
             ) : null}
-            {actions}
+            {contextualActions && actions ? <span className={cn("flex items-center gap-0.5", ROW_CONTEXT_ACTIONS)}>{actions}</span> : actions}
           </div>
         </div>
-      ) : rail && name !== undefined ? (
-        <Tooltip label={name} side="right">
+      ) : rail && hint !== undefined ? (
+        <Tooltip label={hint} side="right">
           {row}
         </Tooltip>
       ) : (
@@ -260,6 +283,13 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
       )}
     </li>
   )
+  if (!items || !(expanded || query || results)) return line
+  // Revealing search hits never mutates the saved expansion. Choosing a hit opens only its own ancestors.
+  const nested = !expanded && onExpandedChange ? {
+    ...rows,
+    onItemSelect: () => { onExpandedChange(true); onItemSelect?.() },
+  } : rows
+  return <>{line}<NavContext.Provider value={nested}>{items}</NavContext.Provider></>
 }
 
 export { NavItem, NavList }

@@ -44,7 +44,7 @@ function Rail({ "aria-label": label, header, footer, animated, tint, className, 
     >
       {header ? (
         <div data-slot="rail-header" className="flex shrink-0 flex-col items-center">
-          {header}
+          <SidebarEdgeContext.Provider value={true}>{header}</SidebarEdgeContext.Provider>
         </div>
       ) : null}
       <nav aria-label={label} data-slot="rail-nav" className="relative -mx-2 flex min-h-0 flex-1 flex-col self-stretch overflow-y-auto overscroll-held px-2 [scrollbar-width:none]">

@@ -500,6 +500,28 @@ export const CATALOG = {
       )
     },
   },
+  WorkspaceSwitcher: {
+    label: 'Workspace switcher',
+    icon: 'layers',
+    group: 'Navigation',
+    about: 'Choose the active workspace without changing screens.',
+    into: ['bar'],
+    fields: {
+      label: { kind: 'text', label: 'Accessible name' },
+      values: { kind: 'area', label: 'One workspace per line' },
+    },
+    fresh: { label: 'Workspace', values: 'Studio Venti\nPersonal' },
+    box: () => 'flex min-w-0 items-center',
+    build: (p, ctx) => {
+      const labels = new Set(text(p['values']).split('\n').map(line => line.trim()).filter(Boolean))
+      const workspaces = Array.from(labels, label => ({ id: label, label }))
+      const active = ctx.state('workspace', workspaces[0]?.id ?? '')
+      return h('WorkspaceSwitcher', {
+        'aria-label': text(p['label']) || 'Workspace', workspaces: json(workspaces),
+        value: active.value, onValueChange: active.set,
+      })
+    },
+  },
   BarSearch: {
     label: 'Search',
     icon: 'search',
@@ -604,18 +626,19 @@ export const CATALOG = {
     label: 'Group of places',
     icon: 'structure',
     group: 'Navigation',
-    about: 'A group of rows of the sidebar, with a heading or without one.',
+    about: 'Group related places under a heading. A named group can fold into one searchable menu on the rail.',
     into: ['sidebar'],
     fields: {
       label: { kind: 'text', label: 'Heading', placeholder: 'No heading' },
       icon: { kind: 'icon', label: 'Icon of the heading', only: (p) => text(p['label']) !== '' },
       collapsible: { kind: 'toggle', label: 'The heading opens and closes it', only: (p) => text(p['label']) !== '' },
+      railMenu: { kind: 'toggle', label: 'One searchable menu on the rail', only: (p) => text(p['label']) !== '' },
       items: { kind: 'slot', label: 'Places', takes: 'group' },
     },
     fresh: { label: '', icon: 'tag', collapsible: false, items: [] },
     build: (p, ctx) => {
       const label = text(p['label'])
-      return h('SidebarGroup', { label: label || undefined, icon: label ? icon(p['icon']) : undefined, collapsible: label && flag(p['collapsible']) ? true : undefined }, ctx.spread('items', 'flex flex-col gap-0.5'))
+      return h('SidebarGroup', { label: label || undefined, icon: label ? icon(p['icon']) : undefined, collapsible: label && flag(p['collapsible']) ? true : undefined, rail: label && flag(p['railMenu']) ? 'menu' : undefined }, ctx.spread('items', 'flex flex-col gap-0.5'))
     },
   },
   NavItem: {

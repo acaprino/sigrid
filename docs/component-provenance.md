@@ -4,6 +4,13 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Adaptive sidebar
+
+The [Morph UI sidebar reel](https://www.instagram.com/reel/Dg5JrGth3UF/) inspired the grouping of places,
+compact workspace choice and contextual actions. The post has no versioned release. Sigrid implements
+these behaviours in `src/layout/sidebar.tsx`, `workspace-switcher.tsx` and `nav-list.tsx` with its existing
+popover, radio menu and navigation primitives. No source code or visual assets were imported.
+
 ## Stringers studies and controls
 
 The [Stringers design guide](https://github.com/komako-workshop/stringers/blob/00db918e6065574dca19ae48a9d73e42f53c8655/skills/stringers/references/design.md)

@@ -93,10 +93,10 @@ export default function AppShellBench() {
       places={places}
       place={place}
       onPlaceChange={setPlace}
-      sidebarSearch
+      sidebarSearch="adaptive"
       sidebarHeader={<Text variant="kicker">All accounts</Text>}
       sidebarExtra={
-        <SidebarGroup label="Projects" icon={<Icon name="folder" />}>
+        <SidebarGroup label="Projects" icon={<Icon name="folder" />} rail="menu">
           <NavItem icon={<Icon name="file" />} onClick={() => setExtraPicked('project:kitchen')}>
             Kitchen renovation
           </NavItem>

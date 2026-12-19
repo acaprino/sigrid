@@ -348,6 +348,27 @@ test('FormField, FieldGroup, FieldRow, FieldDefaults, variants, recoil and adapt
     })
   })
 
+  await test.step('A folded group preserves a draft and reveals an invalid row until corrected', async () => {
+    const fold = stage.getByRole('button', { name: /Export details/ })
+    const field = stage.getByRole('textbox', { name: 'File name' })
+    const validation = stage.getByRole('button', { name: 'Toggle export error' })
+    await expect(fold).toContainText('PDF')
+    await fold.press('Enter')
+    await expect(fold).not.toContainText('PDF')
+    await field.fill('Report 23')
+    await fold.click()
+    await expect(field).toBeHidden()
+    await validation.click()
+    await expect(field).toHaveValue('Report 23')
+    await expect(field).toHaveAttribute('aria-invalid', 'true')
+    await expect(fold).toBeDisabled()
+    await validation.click()
+    await expect(fold).toBeEnabled()
+    await expect(field).toBeVisible()
+    await fold.click()
+    await expect(fold).toHaveAttribute('aria-expanded', 'false')
+  })
+
   await test.step('RTL mirroring, container resizing [720, 360, 240] and light/dark/RTL audit pass cleanly', async () => {
     await setBenchState(page, { dir: 'rtl' })
     const subjectRow = messageSection.getByRole('textbox', { name: 'Subject', exact: true }).locator('xpath=ancestor::*[@data-slot="field-row"][1]')

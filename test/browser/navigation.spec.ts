@@ -197,7 +197,7 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
   const sample = page.locator('[data-sample="sidebar"]')
   const footer = sample.locator('[data-slot="sidebar-footer"]')
   const account = footer.getByRole('button', { name: 'Ada Lovelace' })
-  // The sample's navigation also has a «Notifications» row: the bell is the footer's.
+  // The bell beside the account has its own action.
   const notifications = footer.getByRole('button', { name: 'Notifications' })
   const foot = (await footer.boundingBox())!
   const row = (await account.boundingBox())!
@@ -228,6 +228,24 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
   await expect(account.locator('[data-slot="avatar"]')).toHaveCount(1)
   await expect(sample.getByText('ada.lovelace@analytical-engine.example')).toHaveCount(0)
   await expect(notifications).toHaveCount(0)
+
+  await test.step('the rail keeps the active report and the drafts of each workspace separate', async () => {
+    const file = sample.getByRole('textbox', { name: 'File name' })
+    const workspace = sample.locator('[data-slot="workspace-switcher"]')
+    const drafts = sample.getByRole('button', { name: 'Open drafts' })
+    await file.fill('Report 23 revisited')
+    await expect(drafts).toBeVisible()
+    await workspace.click()
+    await page.getByRole('menuitemradio', { name: 'Personal' }).click()
+    await expect(file).toHaveValue('Report 1')
+    await expect(drafts).toHaveCount(0)
+    await workspace.click()
+    await page.getByRole('menuitemradio', { name: 'Studio Venti' }).click()
+    await expect(file).toHaveValue('Report 23 revisited')
+    await expect(sample.locator('[data-slot="sidebar-group-trigger"]')).toHaveAccessibleName('Reports · Report 23')
+    await sample.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(drafts).toHaveCount(0)
+  })
 
   // Inside FrameShell, an open Inspector body stays selectable on web and non-selectable under `data-desktop`.
   await page.goto('/?view=layouts#theme-shell')

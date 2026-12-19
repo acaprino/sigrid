@@ -25,6 +25,16 @@ export type FieldContextValue = {
 
 export const FieldRowContext = React.createContext<FieldContextValue | null>(null)
 
+/** A collapsed group keeps its controls mounted. An invalid control must be visible to be corrected. */
+export const FieldProblemContext = React.createContext<(() => () => void) | null>(null)
+
+export function useFieldProblem(invalid: boolean) {
+  const report = React.useContext(FieldProblemContext)
+  React.useLayoutEffect(() => {
+    if (invalid && report) return report()
+  }, [invalid, report])
+}
+
 /** Reads the enclosing field defaults / `FieldRow` context, or `null` outside one. */
 export function useFieldRow(): FieldContextValue | null {
   return React.useContext(FieldRowContext)

@@ -25,7 +25,7 @@ import * as React from "react"
 import { clsx } from "clsx"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
-import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
+import { GROUP_LABEL, ROW_CHOSEN, ROW_CONTEXT_ACTIONS, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
 import { ChevronRight } from "../internal/chrome-glyphs"
 import { usePinchCancel } from "../internal/gesture-target"
 import { settleGroup } from "../internal/group-settle"
@@ -300,6 +300,8 @@ export type ItemRowProps = {
    * keeps them too: a thing that cannot be opened (an event not yet begun) still has what is done to it («Join»).
    */
   actions?: React.ReactNode
+  /** Reveal secondary actions on hover or focus, always showing them on touch. Reserves their room. */
+  contextualActions?: boolean | undefined
   /**
    * Under the row, in the same list item: the parts of the thing that are rows themselves (the steps of a task, the
    * files of a folder, as an `ItemList` of their own). They are not swiped with the row and are not part of its button.
@@ -601,7 +603,7 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
   setTimeout(() => badge.remove(), 0)
 }
 
-function ItemRow({ title, wrapTitle = false, wrapDescription = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
+function ItemRow({ title, wrapTitle = false, wrapDescription = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, contextualActions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
   const data = dataOf(rest)
   // The facts that are controls leave the row's button: a button holds no button.
   let read: readonly ItemFact[] | undefined
@@ -762,7 +764,7 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
   // The actions close the row, after a control at its end: each keeps its own size, a step in from the row's edge (a row
   // that is a button has its own 12px before them; a `plain` one has the list item's).
   const acts = hasActions ? (
-    <span data-slot="item-row-actions" className={clsx("flex shrink-0 items-center gap-1", !plain && "pe-2")}>
+    <span data-slot="item-row-actions" className={clsx("flex shrink-0 items-center gap-1", !plain && "pe-2", contextualActions && ROW_CONTEXT_ACTIONS)}>
       {actions}
     </span>
   ) : null
@@ -804,7 +806,7 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       )
     }
     return (
-      <Li {...data} {...moving} data-slot="item-row" data-plain="" className={cn(ROW_SHAPE, className)}>
+      <Li {...data} {...moving} data-slot="item-row" data-plain="" className={cn(ROW_SHAPE, contextualActions && "group/row-actions", className)}>
         {body}
         {acts}
       </Li>
@@ -864,7 +866,7 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       "data-control": hasControl ? controlSide : undefined,
       "data-current": current ? "" : undefined,
       "data-plain": reads ? "" : undefined,
-      className: cn(reads ? ROW_BOX_READ : followed ? ROW_BOX_FOLLOWED : ROW_BOX, className),
+      className: cn(reads ? ROW_BOX_READ : followed ? ROW_BOX_FOLLOWED : ROW_BOX, contextualActions && "group/row-actions", className),
     }
     if (exiting || hasSwipe || hasBelow) return wrap(<div {...box}>{parts}</div>)
     return (

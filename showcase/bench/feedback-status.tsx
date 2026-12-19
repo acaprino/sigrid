@@ -244,7 +244,8 @@ export default function FeedbackStatusBench() {
       {/* 2. SaveStatus: all states ('saved' | 'saving' | 'unsaved' | 'failed') + custom offline label + retry callback. */}
       <Column gap="md" data-testid="save-status-section">
         <Heading level={2}>Save status</Heading>
-        <SaveStatus state={saveState} label={saveLabel} onRetry={handleSaveRetry} />
+        <SaveStatus state={saveState} label={saveLabel} onRetry={handleSaveRetry}
+          details={saveState === 'failed' ? { label: 'Failure details', children: 'The server is offline.' } : undefined} />
         <Cluster gap="sm" wrap>
           {SAVE_MODES.map((mode) => (
             <Button

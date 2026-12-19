@@ -229,7 +229,7 @@ function AppPanel({ app, onApp, onSettings, onReplace, onSay }: { app: AppModel;
       <Group label="Regions">
         <p className="text-xs text-ink-mute">Drop a place switcher or application menu in the title bar. These regions appear on every screen. Each one is a choice; the content is always there, and the details, the actions and the status row are each screen’s own.</p>
         <RegionSetting label="Sidebar" about="The places of the app, at the start." value={s.sidebar} fresh="always" where={['always', 'wide']} help="Always: a rail on a tablet, a drawer on a phone (give the bar a menu button). Wide only: on a phone it is gone, and the tabs at the foot take its place." onChange={(sidebar) => onSettings({ sidebar })}>
-          <OnOff label="A search box in the sidebar" checked={s.sidebarSearch} onChange={(sidebarSearch) => onSettings({ sidebarSearch })} />
+          <OnOff label="Search in the sidebar and rail" checked={s.sidebarSearch} onChange={(sidebarSearch) => onSettings({ sidebarSearch })} />
           <FormField label="Account at its foot" help="A name, with its avatar. Empty: nothing there.">
             <Input value={s.account} onChange={(event) => onSettings({ account: event.target.value })} autoComplete="off" />
           </FormField>

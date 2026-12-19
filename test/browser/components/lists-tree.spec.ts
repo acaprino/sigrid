@@ -332,7 +332,15 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(next.locator(cue)).toHaveCount(0)
     await expect(history.getByRole('button', { name: /Next sync|Sync log/ })).toHaveCount(0)
     expect(await next.evaluate((el: HTMLElement) => [el.tagName, el.tabIndex])).toEqual(['DIV', -1])
-    await expect(history.getByRole('button', { name: 'Open log', exact: true })).toBeVisible()
+    const log = history.getByRole('button', { name: 'Open log', exact: true })
+    const actions = history.locator('[data-slot="item-row-actions"]').filter({ hasText: 'Open log' })
+    await page.mouse.move(0, 0)
+    await expect(actions).toHaveCSS('opacity', '0')
+    await history.getByText('Sync log', { exact: true }).hover()
+    await expect(actions).toHaveCSS('opacity', '1')
+    await log.focus()
+    await page.mouse.move(0, 0)
+    await expect(actions).toHaveCSS('opacity', '1')
     // A row whose press goes away once used (its action done) keeps the keys, read now, in either form of row.
     for (const title of ['Sync alert', 'Backup alert']) {
       const alert = history.getByRole('button', { name: new RegExp(`^${title}`) })

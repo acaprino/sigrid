@@ -448,8 +448,8 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
       ? (
         <div className="flex h-full shrink-0">
           <Rail aria-label="Spaces" animated={animated} className="border-e border-sidebar-ink/12">{rows}</Rail>
-          <Sidebar aria-label="Projects" search header={framelessHead} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}>
-            <SidebarGroup label="Projects">
+          <Sidebar aria-label="Projects" search="adaptive" header={framelessHead} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}>
+            <SidebarGroup label="Projects" collapsible rail="menu">
               <NavItem current icon={<Icon name="folder" />} onClick={noop}>Electricity contract</NavItem>
               <NavItem icon={<Icon name="folder" />} onClick={noop}>Kitchen renovation</NavItem>
             </SidebarGroup>

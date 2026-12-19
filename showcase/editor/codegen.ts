@@ -210,7 +210,7 @@ function frameSource(plan: Plan): El {
     topActions: unified && plan.shared.bar.length > 0 ? h('Toolbar', { 'aria-label': plan.name }, plan.shared.bar) : undefined,
     tabs: region(s.tabs, tabs),
     status: plan.screens.some((screen) => screen.status) ? raw('status[screen]') : undefined,
-    sidebar: region(s.sidebar, h('Sidebar', { 'aria-label': 'Places', open: name('menu'), onOpenChange: name('setMenu'), search: s.sidebarSearch ? true : undefined, footer: account }, plan.shared.nav)),
+    sidebar: region(s.sidebar, h('Sidebar', { 'aria-label': 'Places', open: name('menu'), onOpenChange: name('setMenu'), search: s.sidebarSearch ? 'adaptive' : undefined, footer: account }, plan.shared.nav)),
     inspector: plan.uses.details ? raw('inspector[screen]') : undefined,
     actions: plan.screens.some((screen) => screen.actions) ? raw('actions[screen]') : undefined,
     footer: region(s.foot, h('Fragment', null, plan.shared.foot)),

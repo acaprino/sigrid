@@ -235,6 +235,11 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await expect(liveStatus).toHaveText('Could not save')
     await expect(liveStatus).toHaveAttribute('class', /text-destructive/)
     const retryBtn = saveRoot.getByRole('button', { name: 'Retry', exact: true })
+    const details = saveRoot.getByRole('button', { name: 'Failure details' })
+    await details.press('Enter')
+    await expect(saveRoot.getByText('The server is offline.')).toBeVisible()
+    await details.click()
+    await expect(saveRoot.getByText('The server is offline.')).toBeHidden()
     await expect(retryBtn).toBeVisible()
 
     // Clicking Retry invokes `onRetry`, recovers to `Saved`, removes Retry, and restores focus to `role="status"`.
@@ -244,6 +249,7 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await expect(liveStatus).toHaveText('Saved')
     await expect(liveStatus).toBeFocused()
     await expect(retryBtn).toHaveCount(0)
+    await expect(details).toHaveCount(0)
   })
 
   await test.step('Steps horizontal & vertical orientations cover done/current/upcoming/running/error/skipped/disabled, navigation and retry', async () => {

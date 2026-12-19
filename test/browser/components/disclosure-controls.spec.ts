@@ -659,12 +659,21 @@ test('Disclosure, SearchField, CopyButton, FileDrop, FilterBar and FilterPopover
 
       const searchBox = (await filterSearch.boundingBox())!
       const triggerBox = (await filterTrigger.boundingBox())!
+      const summary = stage.getByRole('button', { name: 'Any status', exact: true })
+      const quick = stage.locator('[data-slot="filter-quick"] [aria-label="Quick status"]').first()
       if (width === 720) {
+        await expect(summary).toBeHidden()
+        await expect(quick).toBeVisible()
         // Above `@[40rem]/filter-bar`, SearchField locks to `w-64` (~256px) alongside the filter trigger.
         expect(searchBox.width).toBeLessThanOrEqual(270)
       } else {
         // Below `@[40rem]/filter-bar`, SearchField spans full bar width and controls wrap underneath.
         expect(triggerBox.y).toBeGreaterThanOrEqual(searchBox.y + searchBox.height - 2)
+        await expect(quick).toBeHidden()
+        await summary.click()
+        await expect(quick).toBeVisible()
+        await summary.click()
+        await expect(filterSearch).toHaveValue('Studio')
       }
     }
     await setStageWidth(page, null)

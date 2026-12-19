@@ -16,9 +16,9 @@
 //   the app opens from its own button (`open`, `onOpenChange`); choosing a row closes it.
 // Inside an `AppShell` the steps are the frame's (`app-shell.tsx`): a rail the width forces has no button to widen it.
 // What sits above the groups (the app's name, a menu that changes workspace) and below them (the account) is the app's:
-// `header` and `footer`. On the rail the header is gone and the foot keeps only what has a form for the rail: a
-// `SidebarAccount` is its avatar there, a `SidebarRow` draws nothing (`SidebarEdgeContext`). No rail or bar marks the
-// current row: the selection tint does (R1).
+// `header` and `footer`. A rail shows the optional `railHeader` and keeps compact footer controls. A
+// `SidebarAccount` is its avatar there, and a `SidebarRow` may keep a single control (`SidebarEdgeContext`).
+// A labelled group can instead collapse to a searchable popover. Its trigger keeps the current place in its name.
 // With `animated` one hover background glides between the rows under the pointer; the selection tint never slides:
 // the row chosen has it at once, in every group (`NavItem`, nav-list.tsx).
 import * as React from "react"
@@ -34,12 +34,13 @@ import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellC
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { AppShellContext } from "./app-shell"
-import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NAV_HOVER_ROWS, NavContext, ToneContext } from "./nav-list"
+import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NAV_HOVER_ROWS, NAV_ROW_ON_SIDEBAR, NavContext, NavItem, ToneContext, type NavItemProps } from "./nav-list"
 import { SidebarEdgeContext } from "./sidebar-row"
 import { SearchField } from "../components/search-field"
 import { HoverFollow } from "../primitives/hover-follow"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Tooltip } from "../primitives/tooltip"
+import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover"
 
 const SIDEBAR_DEFAULT_WIDTH = 256
 const SIDEBAR_MIN_WIDTH = 180
@@ -91,14 +92,15 @@ export type SidebarProps = {
   storageKey?: string | undefined
   /** Above the groups: the app's name, a menu that changes workspace. On the rail it is not shown. */
   header?: React.ReactNode
+  /** Compact header on a rail, e.g. the same WorkspaceSwitcher as in header. */
+  railHeader?: React.ReactNode
   /**
    * Below the groups: the account (a `SidebarAccount`), a link to the settings (`SidebarRow`). On the rail it keeps only
-   * a `SidebarAccount` given as itself (or as the child of a menu's or a popover's trigger), as its avatar; the rest of
-   * the foot is not shown there, as before.
+   * a direct `SidebarAccount` (including one in a menu trigger) as its avatar and the compact control of a `SidebarRow`.
    */
   footer?: React.ReactNode
-  /** A search box at the top that filters the rows as the user types. */
-  search?: boolean | undefined
+  /** Filter rows as the user types. "adaptive" also puts a search trigger on the rail. */
+  search?: boolean | "adaptive" | undefined
   /**
    * The drawer slides in, the arrows of the groups turn and one hover background glides between the rows (off by
    * default, never with prefers-reduced-motion). The tint of the chosen row never moves: it is on the row chosen at once.
@@ -142,29 +144,33 @@ export type SidebarNavProps = {
   animated: boolean | undefined
   navSlot: string
   emptySlot: string
+  results?: boolean
   onItemSelect?: (() => void) | undefined
   children?: React.ReactNode
 }
 
-export function SidebarNav({ "aria-label": label, memory, rail, query, animated, navSlot, emptySlot, onItemSelect, children }: SidebarNavProps) {
+export function SidebarNav({ "aria-label": label, memory, rail, query, animated, navSlot, emptySlot, results = false, onItemSelect, children }: SidebarNavProps) {
   const words = useWords()
   const nav = React.useRef<HTMLElement>(null)
+  const resultQuery = results ? query : ""
   React.useLayoutEffect(() => {
     const list = nav.current
-    if (!list || !memory) return
+    if (!list || (!memory && !results)) return
     // Keep an intentionally scrolled-away selection offscreen. Only scroll this list, never the outer page.
-    const { top, height } = memory.current
+    const { top, height } = memory?.current ?? { top: 0, height: 0 }
     const current = list.querySelector<HTMLElement>('[aria-current="page"]:not([hidden] *)')
     let next = top
-    if (current) {
+    if (current && !resultQuery) {
       const box = current.getBoundingClientRect()
       const start = list.scrollTop + box.top - list.getBoundingClientRect().top
-      if (!height || (start >= top && start < top + height)) {
+      if (results) {
+        next = Math.max(0, start - (list.clientHeight - box.height) / 2)
+      } else if (!height || (start >= top && start < top + height)) {
         next = Math.max(top, start + box.height - list.clientHeight)
       }
     }
     if (list.scrollTop !== next) list.scrollTop = next
-  }, [memory, rail])
+  }, [memory, rail, results, resultQuery])
   const [navEl, setNavEl] = React.useState<HTMLElement | null>(null)
   const setNav = React.useCallback((el: HTMLElement | null) => {
     nav.current = el
@@ -179,7 +185,7 @@ export function SidebarNav({ "aria-label": label, memory, rail, query, animated,
   const context = React.useMemo(() => ({ rail, query, animated }), [rail, query, animated])
   const motion = useMotion(animated)
   const followed = motion !== null
-  const rows = React.useMemo(() => ({ rail, query, onItemSelect, followed, Turn: motion?.Turn }), [rail, query, motion, followed, onItemSelect])
+  const rows = React.useMemo(() => ({ rail, query, results, onItemSelect, followed, Turn: motion?.Turn }), [rail, query, results, motion, followed, onItemSelect])
   return (
     <nav
       ref={setNav}
@@ -195,23 +201,82 @@ export function SidebarNav({ "aria-label": label, memory, rail, query, animated,
       data-scroll-shade=""
       className={cn(
         "group/nav isolate relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]",
-        rail ? "-mx-2 px-2" : "-mx-(--sidebar-pad) px-(--sidebar-pad)",
+        results ? "max-h-80 flex-auto" : rail ? "-mx-2 px-2" : "-mx-(--sidebar-pad) px-(--sidebar-pad)",
       )}
     >
       <SidebarContext.Provider value={context}>
         <NavContext.Provider value={rows}>
-          <ToneContext.Provider value="sidebar">{children}</ToneContext.Provider>
+          <ToneContext.Provider value={results ? "page" : "sidebar"}>{children}</ToneContext.Provider>
         </NavContext.Provider>
       </SidebarContext.Provider>
-      {followed ? <HoverFollow container={navEl} rows={NAV_HOVER_ROWS} animated={animated} className="group-active/nav:invisible bg-sidebar-selected/70" /> : null}
+      {followed ? <HoverFollow container={navEl} rows={NAV_HOVER_ROWS} animated={animated} className={cn("group-active/nav:invisible", results ? "bg-selected/60" : "bg-sidebar-selected/70")} /> : null}
       {none ? (
-        <p data-slot={emptySlot} role="status" className="px-(--row-pad) py-2 text-sidebar-mute">
+        <p data-slot={emptySlot} role="status" className={cn("px-(--row-pad) py-2", results ? "text-ink-mute" : "text-sidebar-mute")}>
           {words.sidebar.empty}
         </p>
       ) : null}
     </nav>
   )
 }
+
+// Search and folded collections use the same keyboard, focus and selection behaviour. Only the global search
+// writes through to the column's saved filter. A collection has its own temporary query.
+function RailPanel({ label, current, icon, value, onValueChange, onSelect, animated, children }: {
+  label: string
+  current?: string | undefined
+  icon: React.ReactNode
+  value?: string
+  onValueChange?: (text: string) => void
+  onSelect: () => void
+  animated?: boolean | undefined
+  children: React.ReactNode
+}) {
+  const words = useWords()
+  const [open, setOpen] = React.useState(false)
+  const [local, setLocal] = React.useState("")
+  const text = value ?? local
+  const hint = current ? `${label} · ${current}` : label
+  const show = (next: boolean) => {
+    setOpen(next)
+    if (!next) setLocal("")
+  }
+  return (
+    <Popover open={open} onOpenChange={show}>
+      <PopoverTrigger asChild hint={hint} animated={animated}>
+        <button type="button" aria-label={hint} data-slot={value === undefined ? "sidebar-group-trigger" : "sidebar-search-trigger"}
+          data-current={current ? "" : undefined}
+          className={cn(NAV_ROW_ON_SIDEBAR, FOCUS_RING_INSET, "justify-center px-0 data-[state=open]:bg-sidebar-selected/70 data-[state=open]:text-sidebar-selected-ink", current && GROUP_CURRENT)}>
+          <span aria-hidden="true" className="inline-flex size-4 items-center justify-center">{icon}</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent aria-label={label} animated={animated} side="right" align="start" className="flex flex-col gap-2 p-2"
+        onKeyDown={event => {
+          if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
+          const input = event.target instanceof HTMLInputElement
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && !(input && event.key === "Enter")) return
+          const panel = event.currentTarget
+          const matches = Array.from(panel.querySelectorAll<HTMLElement>('[data-slot="nav-item"]:not([hidden] *, :disabled, [aria-disabled=true])'))
+          const index = matches.indexOf(event.target as HTMLElement)
+          if (!input && index < 0) return
+          event.preventDefault()
+          const first = (!text.trim() && matches.find(row => row.getAttribute("aria-current") === "page")) || matches[0]
+          if (event.key === "Enter") first?.click()
+          else if (event.key === "ArrowDown") (input ? first : matches[index + 1])?.focus()
+          else if (index <= 0) panel.querySelector("input")?.focus()
+          else matches[index - 1]?.focus()
+        }}>
+        <SearchField value={text} onValueChange={onValueChange ?? setLocal} aria-label={words.sidebar.search} placeholder={words.sidebar.search} variant="inset" />
+        <SidebarNav aria-label={label} memory={null} results rail={false} query={text.trim().toLowerCase()} animated={animated}
+          navSlot="sidebar-results" emptySlot="sidebar-results-empty" onItemSelect={() => { show(false); onSelect() }}>
+          {children}
+        </SidebarNav>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+// A group points to the current page without claiming to be a second current page.
+const GROUP_CURRENT = "relative bg-sidebar-selected text-sidebar-selected-ink before:absolute before:start-0 before:top-1/2 before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-sidebar-place-mark before:content-['']"
 
 // A control of the sidebar that is not a row of the navigation: the heading of a group that opens, the button at the foot.
 const CONTROL = cn(
@@ -272,7 +337,7 @@ function useCollapseOnBlur(active: boolean, collapse: ((collapsed: boolean) => v
   }
 }
 
-function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: place = "foot", collapseOnBlur = false, open = false, onOpenChange, resizable, width, defaultWidth, minWidth, maxWidth, onWidthChange, storageKey, header, footer, search = false, animated, tint, className, children, ...props }: SidebarProps) {
+function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: place = "foot", collapseOnBlur = false, open = false, onOpenChange, resizable, width, defaultWidth, minWidth, maxWidth, onWidthChange, storageKey, header, railHeader, footer, search = false, animated, tint, className, children, ...props }: SidebarProps) {
   const words = useWords()
   // A frame that draws the one top row owns the button and the sidebar's form: the sidebar follows it and keeps no
   // button or head of its own.
@@ -346,7 +411,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
     laidOut.current = to
     shellResize.slideSidebar(el, from, to)
   }, [rail, slides, shellResize])
-  const [typed, setTyped, memory] = useSidebarFilter(search)
+  const [typed, setTyped, memory] = useSidebarFilter(Boolean(search))
   const query = rail ? "" : typed.trim().toLowerCase()
   // One icon at the foot, at its end on the column and in the middle of the rail: the name is a hint and the button's name, not
   // a line of text that takes a row of the sidebar.
@@ -418,7 +483,17 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       ) : header && !rail && (!owned || narrow) ? (
         <div data-slot="sidebar-header" className="shrink-0">{header}</div>
       ) : null}
-      {search && !rail ? (
+      {rail && railHeader ? (
+        <div data-slot="sidebar-rail-header" className="flex shrink-0 flex-col items-center">
+          <SidebarEdgeContext.Provider value={true}>{railHeader}</SidebarEdgeContext.Provider>
+        </div>
+      ) : null}
+      {search === "adaptive" && rail ? (
+        <RailPanel label={words.sidebar.search} icon={<Icon name="search" />} value={typed} onValueChange={setTyped}
+          animated={animated} onSelect={() => setTyped("")}>
+          {children}
+        </RailPanel>
+      ) : search && !rail ? (
         <SearchField
           variant="inset"
           value={typed}
@@ -456,13 +531,12 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
           )}
         >
           {footer ? (
-            // On the rail the foot keeps the account alone, as its avatar: every other part of it is hidden, and the foot
-            // with it when there is no account. A `SidebarRow` there draws nothing by itself (`SidebarEdgeContext`).
+            // Only parts with a deliberate compact form take room in the rail.
             <div
               data-slot="sidebar-footer"
               className={cn(
                 "min-w-0 flex-1",
-                rail && "hidden flex-col has-[>[data-slot=sidebar-account]]:flex [&>:not([data-slot=sidebar-account])]:hidden",
+                rail && "hidden flex-col gap-1 has-[>[data-slot=sidebar-account]]:flex has-[>[data-slot=sidebar-row-compact]]:flex [&>:not([data-slot=sidebar-account],[data-slot=sidebar-row-compact])]:hidden",
               )}
             >
               <SidebarEdgeContext.Provider value={rail}>{footer}</SidebarEdgeContext.Provider>
@@ -498,6 +572,10 @@ export type SidebarGroupProps = {
   icon?: React.ReactNode
   /** The heading opens and closes the group. */
   collapsible?: boolean | undefined
+  /** Group named rows behind a single searchable button in the rail. Requires a label. Default: one icon per row. */
+  rail?: "items" | "menu" | undefined
+  /** Current place for custom row wrappers. Direct NavItems and fragments are read automatically. */
+  currentLabel?: string | undefined
   /** A group that opens and closes: open at first (the default) or closed. */
   defaultOpen?: boolean | undefined
   /**
@@ -511,15 +589,28 @@ export type SidebarGroupProps = {
   children?: React.ReactNode
 }
 
-/**
- * A group of rows of the sidebar. On the rail the heading is not shown and every group is open, so no icon is hidden;
- * while a search is on every group is open too, and one with no row left is hidden.
- */
-function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, actions, tint, className, children }: SidebarGroupProps) {
+function currentPlace(children: React.ReactNode): string | undefined {
+  let name: string | undefined
+  React.Children.forEach(children, child => {
+    if (name || !React.isValidElement<NavItemProps>(child)) return
+    if (child.type === React.Fragment) name = currentPlace(child.props.children)
+    if (child.type !== NavItem) return
+    const row = child.props
+    if (row.current) name = typeof row.children === "string" ? row.children : row["aria-label"]
+    else if (row.items) name = currentPlace(row.items)
+  })
+  return name
+}
+
+/** A group of places. Search temporarily opens the matching groups without changing saved expansion. */
+function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, rail: railMode, currentLabel, actions, tint, className, children }: SidebarGroupProps) {
   const { rail, query, animated } = React.useContext(SidebarContext)
   const { motion, allowed } = useMotionState(collapsible ? animated : false)
   const [open, setOpen] = React.useState(defaultOpen)
-  const shown = !collapsible || open || rail || query !== ""
+  const rows = React.useContext(NavContext)
+  const folded = rail && railMode === "menu" && !!label
+  const shown = !label || !collapsible || open || rail || query !== "" || !!rows.results
+  const current = folded || !shown ? currentLabel ?? currentPlace(children) : undefined
   // The rows glide open and shut after a press on the heading; a search or the rail opens them at once.
   const reveal = useReveal(shown)
   const list = React.useRef<HTMLUListElement>(null)
@@ -527,7 +618,35 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ac
   const [none, setNone] = React.useState(false)
   React.useLayoutEffect(() => {
     setNone(query !== "" && list.current !== null && list.current.querySelector('[data-slot="nav-item-row"]:not([hidden])') === null)
-  }, [query, children])
+  }, [query, children, folded])
+  const group = React.useRef<HTMLDivElement>(null)
+  const focused = React.useRef<HTMLElement | null>(null)
+  // When the frame forces a rail, the original focused row is removed before the shell's focus fallback runs.
+  React.useLayoutEffect(() => {
+    const node = group.current
+    const before = focused.current
+    if (!node || !before || before.isConnected || node.ownerDocument.activeElement !== node.ownerDocument.body) return
+    focused.current = null
+    const next = folded ? node.querySelector<HTMLElement>('[data-slot="sidebar-group-trigger"]')
+      : node.querySelector<HTMLElement>('[aria-current="page"]:not([hidden] *)') ??
+        node.querySelector<HTMLElement>('button:not([hidden] *, :disabled), a[href]:not([hidden] *)')
+    next?.focus()
+  }, [folded])
+  const focus = railMode === "menu" ? {
+    ref: group,
+    onFocusCapture: (event: React.FocusEvent<HTMLDivElement>) => { focused.current = event.target as HTMLElement },
+    onBlurCapture: (event: React.FocusEvent<HTMLDivElement>) => { if (event.relatedTarget) focused.current = null },
+  } : {}
+  if (folded) {
+    return (
+      <div {...focus} data-slot="sidebar-group" {...tintAttrs(tint, { surface: "sidebar" })} className={className}>
+        <RailPanel label={label} current={current} icon={icon ?? <Icon name="folder" />} animated={animated}
+          onSelect={() => { setOpen(true); rows.onItemSelect?.() }}>
+          <ul role="list" aria-label={label} className="flex flex-col gap-0.5">{children}</ul>
+        </RailPanel>
+      </div>
+    )
+  }
   const arrow = <Icon name="chevron" className="size-3.5" />
   const hasIcon = icon !== undefined && icon !== null && icon !== false
   const heading = (
@@ -538,23 +657,24 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ac
         </span>
       ) : null}
       <span className="min-w-0 flex-1 truncate">{label}</span>
+      {current ? <span data-slot="sidebar-group-current" className="max-w-1/2 truncate text-xs font-medium normal-case tracking-normal">{current}</span> : null}
     </>
   )
   return (
-    <div data-slot="sidebar-group" {...tintAttrs(tint, { surface: "sidebar" })} hidden={none} className={cn("flex flex-col gap-0.5", className)}>
+    <div {...focus} data-slot="sidebar-group" {...tintAttrs(tint, { surface: "sidebar" })} hidden={none} className={cn("flex flex-col gap-0.5", className)}>
       {label === undefined || rail ? null : (
         <div data-slot="sidebar-group-head" className="flex items-center gap-1">
-          {collapsible ? (
-            <button type="button" data-slot="sidebar-group-heading" aria-expanded={shown} aria-controls={id} onClick={() => { reveal.pressed(); setOpen(!shown) }} className={CONTROL}>
+          {collapsible && !query && !rows.results ? (
+            <button type="button" data-slot="sidebar-group-heading" aria-expanded={shown} aria-controls={id} onClick={event => { if (event.detail) reveal.pressed(); setOpen(!shown) }} className={cn(CONTROL, current && GROUP_CURRENT)}>
               {heading}
               {motion ? <motion.Turn key={reveal.changes} open={shown}>{arrow}</motion.Turn> : <span aria-hidden="true" className={cn("inline-flex", shown && "rotate-90")}>{arrow}</span>}
             </button>
           ) : (
-            <div data-slot="sidebar-group-heading" className={cn("flex min-h-6 min-w-0 flex-1 items-center gap-2 px-(--row-pad) pt-1 pb-0.5 text-sidebar-mute", GROUP_LABEL)}>
+            <div data-slot="sidebar-group-heading" className={cn("flex min-h-6 min-w-0 flex-1 items-center gap-2 px-(--row-pad) pt-1 pb-0.5", rows.results ? "text-ink-mute" : "text-sidebar-mute", GROUP_LABEL)}>
               {heading}
             </div>
           )}
-          {actions === undefined || actions === null || actions === false ? null : (
+          {rows.results || actions === undefined || actions === null || actions === false ? null : (
             <div data-slot="sidebar-group-actions" className="flex shrink-0 items-center gap-0.5 text-sidebar-mute">
               {actions}
             </div>

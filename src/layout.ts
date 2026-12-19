@@ -22,6 +22,7 @@ export { NavItem, NavList, type NavItemProps, type NavListProps } from './layout
 export { Sidebar, SidebarGroup, type SidebarGroupProps, type SidebarProps } from './layout/sidebar'
 export { SidebarAccount, type SidebarAccountProps } from './layout/sidebar-account'
 export { SidebarRow, type SidebarRowProps } from './layout/sidebar-row'
+export { WorkspaceSwitcher, type WorkspaceOption, type WorkspaceSwitcherProps } from './layout/workspace-switcher'
 export { CoverLayout, type CoverLayoutProps } from './layout/cover-layout'
 export { PageHead, type PageHeadProps } from './layout/page-head'
 export { TitleBar, TitleBarDragContext, TitleBarSizeContext, WindowControls, type TitleBarDragProps, type TitleBarProps, type WindowControlsProps } from './layout/title-bar'

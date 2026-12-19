@@ -113,12 +113,12 @@ type ThemeShellBaseProps = {
   onRailPlaceChange?: ((id: string) => void) | undefined
   /** Accessible name of the `Rail` landmark when `railPlaces` is provided. Absent: the brand's name. */
   railLabel?: string | undefined
-  /** Optional compact control or mark at the top of the `Rail` when `frame.nav === 'rail-sidebar'`. */
+  /** Compact header of a standalone Rail or a collapsed Sidebar, e.g. the same WorkspaceSwitcher as sidebarHeader. */
   railHeader?: React.ReactNode | undefined
   /** Optional compact control or avatar at the foot of the `Rail` when `frame.nav === 'rail-sidebar'`. */
   railFooter?: React.ReactNode | undefined
   /** Enables `Sidebar`'s built-in inset search filter (and `Drawer`'s search filter when the sidebar collapses to a drawer). */
-  sidebarSearch?: boolean | undefined
+  sidebarSearch?: boolean | "adaptive" | undefined
   /** Toolbar actions placed at the end of the title bar (or `topActions` in `top="unified"`) on wide frames. */
   tools?: React.ReactNode | undefined
   /** Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise). */
@@ -606,6 +606,7 @@ function ThemeShell({
             animated={animated}
             tint={tints?.sidebar}
             header={useUnifiedTop ? undefined : (sidebarHeader ?? framelessHeader)}
+            railHeader={railHeader}
             footer={sidebarFooter}
             className={lineBorder}
           >
@@ -670,6 +671,7 @@ function ThemeShell({
               animated={animated}
               tint={tints?.sidebar}
               header={sidebarHeader}
+              railHeader={railHeader}
               footer={sidebarFooter}
             >
               {sidebarExtra}
@@ -677,7 +679,7 @@ function ThemeShell({
           )
         : effectiveNav === "rail"
           ? (
-            <Rail aria-label={navAriaLabel} animated={animated} tint={tints?.sidebar} footer={sidebarFooter} className={lineBorder}>
+            <Rail aria-label={navAriaLabel} animated={animated} tint={tints?.sidebar} header={railHeader} footer={sidebarFooter} className={lineBorder}>
               {placeNavItems}
             </Rail>
           )
@@ -704,7 +706,7 @@ function ThemeShell({
       aria-label={drawerIncludesPlaces ? navAriaLabel : extraAriaLabel}
       open={isDrawerOpen}
       onOpenChange={setDrawerOpen}
-      search={sidebarSearch}
+      search={!!sidebarSearch}
       animated={animated}
       tint={tints?.sidebar}
       header={sidebarHeader ?? <SidebarRow>{drawerIncludesPlaces ? brandName : (sidebarExtraLabel ?? brandName)}</SidebarRow>}

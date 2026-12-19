@@ -12,7 +12,8 @@ import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
 import type { FieldVariant } from "../lib/field"
 import { GROUP_LABEL } from "../lib/rows"
-import { FieldRowContext, useFieldRow, type FieldContextValue } from "../internal/field-group"
+import { FieldProblemContext, FieldRowContext, useFieldProblem, useFieldRow, type FieldContextValue } from "../internal/field-group"
+import { Disclosure } from "./disclosure"
 import { useInteractionBridge } from "../internal/interaction"
 import { useMotionAllowed } from "../internal/motion"
 import { trackSurface } from "../internal/surfaces"
@@ -40,6 +41,12 @@ function FieldDefaults({ variant, children }: FieldDefaultsProps) {
 }
 
 export type FieldGroupProps = {
+  /** Fold optional rows under their label. A validation error reveals the fields until corrected. */
+  collapsible?: boolean | undefined
+  /** A fact about the current values, shown beside the label while folded. */
+  summary?: React.ReactNode
+  /** Start a foldable group open. */
+  defaultOpen?: boolean | undefined
   /** Optional quiet overline heading above the group. */
   label?: React.ReactNode
   /** Optional 16px leading icon beside the group heading (R6). */
@@ -59,8 +66,44 @@ export type FieldGroupProps = {
   children?: React.ReactNode
 }
 
+// An error is counted once for its lifetime, even under StrictMode. Leave the group open after the last
+// correction so typing the first valid character never removes the field the person is editing.
+function FoldedFields({ label, icon, end, summary, defaultOpen, children }: FieldGroupProps) {
+  const parent = React.useContext(FieldProblemContext)
+  const [open, setOpen] = React.useState(defaultOpen ?? false)
+  const [errors, change] = React.useReducer((count: number, by: number) => count + by, 0)
+  const report = React.useCallback(() => {
+    const clear = parent?.()
+    setOpen(true)
+    change(1)
+    return () => { change(-1); clear?.() }
+  }, [parent])
+  return (
+    <FieldProblemContext.Provider value={report}>
+      <Disclosure label={<>{icon}{label}</>} summary={summary} summaryWhen="closed" open={open} onOpenChange={setOpen} disabled={errors > 0}>
+        {end ? <div className="flex items-center justify-end pb-2">{end}</div> : null}
+        {children}
+      </Disclosure>
+    </FieldProblemContext.Provider>
+  )
+}
+
 /** A container that groups related `FieldRow` controls with 1px hairlines, either as a raised card or flush quiet rows. */
-function FieldGroup({ label, icon, end, variant = "raised", fieldVariant = "quiet", "aria-label": ariaLabel, className, children }: FieldGroupProps) {
+function FieldGroup({ label, icon, end, collapsible, summary, defaultOpen, variant = "raised", fieldVariant = "quiet", "aria-label": ariaLabel, className, children }: FieldGroupProps) {
+  const fold = collapsible && !isEmptyNode(label)
+  if (fold) {
+    return (
+      <FoldedFields label={label} icon={icon} end={end} summary={summary} defaultOpen={defaultOpen}>
+        <FieldRows variant={variant} fieldVariant={fieldVariant} aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)} className={className}>
+          {children}
+        </FieldRows>
+      </FoldedFields>
+    )
+  }
+  return <FieldRows label={label} icon={icon} end={end} variant={variant} fieldVariant={fieldVariant} aria-label={ariaLabel} className={className}>{children}</FieldRows>
+}
+
+function FieldRows({ label, icon, end, variant = "raised", fieldVariant = "quiet", "aria-label": ariaLabel, className, children }: FieldGroupProps) {
   const labelId = React.useId()
   const cardRef = React.useRef<HTMLDivElement>(null)
   const quiet = variant === "quiet"
@@ -160,6 +203,7 @@ function FieldRow({ label, icon, help, error, end, layout = "inline", variant, r
   const own = React.useId()
   const controlId = id ?? children.props.id ?? own
   const hasError = shown(error)
+  useFieldProblem(hasError)
   const hasHelp = !hasError && shown(help)
   const hasIcon = shown(icon)
   const hasEnd = shown(end)

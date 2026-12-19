@@ -13628,6 +13628,11 @@
          "doc": "A fact about what is inside, at the end of the row while it tells something («3 set», «Off»)."
         },
         {
+         "name": "summaryWhen",
+         "type": "\"closed\" | \"always\"",
+         "doc": "Keep a saved choice at the end of the closed row, removing it while the controls are visible."
+        },
+        {
          "name": "defaultOpen",
          "type": "boolean",
          "doc": "Open at first, for a row that keeps its own state. Default closed."
@@ -15314,6 +15319,21 @@
        "doc": "A container that groups related `FieldRow` controls with 1px hairlines, either as a raised card or flush quiet rows.",
        "props": [
         {
+         "name": "collapsible",
+         "type": "boolean",
+         "doc": "Fold optional rows under their label. A validation error reveals the fields until corrected."
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "A fact about the current values, shown beside the label while folded."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "Start a foldable group open."
+        },
+        {
          "name": "label",
          "type": "React.ReactNode",
          "doc": "Optional quiet overline heading above the group."
@@ -15544,6 +15564,11 @@
          "name": "quick",
          "type": "React.ReactNode",
          "doc": "Always-visible quick controls beside the search (tabs, selects, date range)."
+        },
+        {
+         "name": "quickSummary",
+         "type": "string",
+         "doc": "Below 40rem, fold the quick filters behind their current summary. Controls keep their values."
         },
         {
          "name": "filters",
@@ -16752,6 +16777,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "What is done to the thing, beside the row's button and outside it, at the end of the row: a menu («…»), a button or two. Every row of a list has them at the same place (R14), so a row with fewer keeps the same controls and turns off what does not apply. A press on one does not open the row, and a swipe does not start from them. A `plain` row keeps them too: a thing that cannot be opened (an event not yet begun) still has what is done to it («Join»)."
+        },
+        {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Reveal secondary actions on hover or focus, always showing them on touch. Reserves their room."
         },
         {
          "name": "below",
@@ -18548,6 +18578,11 @@
          "name": "onRetry",
          "type": "(() => void | Promise<void>)",
          "doc": "Write the current draft again after a failure. The app supplies the actual write state."
+        },
+        {
+         "name": "details",
+         "type": "{ label: string; children: ReactNode; }",
+         "doc": "Optional explanation or recovery steps. The status and retry remain visible when folded."
         }
        ]
       }
@@ -21393,6 +21428,11 @@
          "doc": "Controls of the place (a button that adds to it, a menu), beside the row and outside it: the row is itself a button or a link. Not on the rail."
         },
         {
+         "name": "contextualActions",
+         "type": "boolean",
+         "doc": "Reveal secondary actions on hover or focus. Expansion stays visible, as do touch actions."
+        },
+        {
          "name": "level",
          "type": "0 | 1 | 2",
          "doc": "How deep the place is: 0 (the default) a place of the navigation, 1 a place inside one (a project in an area), 2 a place inside that (a project in a folder of an area). Each step moves the row in by one icon slot and its gap, so the icons of one level line up under the name of the place that holds them."
@@ -21401,6 +21441,11 @@
          "name": "expanded",
          "type": "boolean",
          "doc": "A place that holds places (an area and its projects): open (`true`) or closed (`false`). The row then has the arrow that opens and closes it, beside it before the other controls, with `aria-expanded`; the app draws the places inside (one `level` deeper) while it is open. Absent: the row holds nothing. Not on the rail."
+        },
+        {
+         "name": "items",
+         "type": "React.ReactNode",
+         "doc": "Child NavItems available to search even while this branch is shut. Give each child its normal level."
         },
         {
          "name": "onExpandedChange",
@@ -22373,12 +22418,17 @@
     },
     {
      "file": "src/layout/sidebar-row.tsx",
-     "about": "A line of the sidebar that is not a place: what sits in its `header` or its `footer`, as the account (an avatar and a\nname) or a switch of what the rows show (a check box and its words). It lines up with the rows of the navigation\n(their padding, at every density) and keeps their height, 44px with a finger; its words take the sidebar's ink and\nare cut with an ellipsis; the actions on the whole sidebar (a new folder, close all) sit at its end. It is not a\nbutton: what can be pressed in it is the controls it holds. The account as one button across the row, which opens its\nmenu, is a `SidebarAccount` (sidebar-account.tsx). On the rail the sidebar's foot keeps only a `SidebarAccount`, as its\navatar: a `SidebarRow` there draws nothing, as before.",
+     "about": "A line of the sidebar that is not a place: what sits in its `header` or its `footer`, as the account (an avatar and a\nname) or a switch of what the rows show (a check box and its words). It lines up with the rows of the navigation\n(their padding, at every density) and keeps their height, 44px with a finger; its words take the sidebar's ink and\nare cut with an ellipsis; the actions on the whole sidebar (a new folder, close all) sit at its end. It is not a\nbutton: what can be pressed in it is the controls it holds. The account as one button across the row, which opens its\nmenu, is a `SidebarAccount` (sidebar-account.tsx). The rail shows its avatar and any explicit compact\ncontrols supplied by SidebarRow.",
      "components": [
       {
        "name": "SidebarRow",
        "doc": "A row of the sidebar's head or foot: a switch of the view, the name of the list with its actions.",
        "props": [
+        {
+         "name": "rail",
+         "type": "React.ReactNode",
+         "doc": "One compact, accessible control to keep at the foot of the rail. Omit to hide the row there."
+        },
         {
          "name": "leading",
          "type": "React.ReactNode",
@@ -22403,7 +22453,7 @@
     },
     {
      "file": "src/layout/sidebar.tsx",
-     "about": "The sidebar of an app: its navigation as groups of rows (`NavItem`), on the theme's sidebar surface and inks\n(`sidebar-*`). It puts together pieces the toolkit already has, so an app does not assemble them by hand:\n- shrunk to a rail (`collapsed`) each row shows its icon alone, with its name as a hint beside it and still as its\n  name for screen readers; the button at the foot shrinks and widens it (`onCollapsedChange`), or, with\n  `toggle=\"head\"`, the button at the end of the header's row (the name of the list, its count and the button on one\n  row; on the rail the button alone, at the top), or, with `toggle=\"head-start\"`, the button first, at a start offset\n  that is the same on the rail and in the column, then a hairline and the header (the rail keeps the button alone);\n  inside an `AppShell frame=\"sheet\"` that draws the one top row (`UnifiedShellContext`) the sidebar has no button\n  and no head of its own: the frame's button shrinks it and the sidebar follows the frame's `collapsed`;\n  with `collapseOnBlur` the widened sidebar shrinks back by itself when the focus or a press goes outside it;\n- groups (`SidebarGroup`): a heading with its icon (R6) and, if `collapsible`, an arrow that turns as the group opens;\n  the rows a user reaches most are simply the first group («Favorites»);\n- a search box at the top (`search`) hides, as the user types, the rows whose name does not hold the text, and the\n  groups left with no row; with nothing left it says so;\n- below 860px (the `md` of theme.css, where the sidebar stops being a column) it is a drawer from the left, a `Sheet`\n  the app opens from its own button (`open`, `onOpenChange`); choosing a row closes it.\nInside an `AppShell` the steps are the frame's (`app-shell.tsx`): a rail the width forces has no button to widen it.\nWhat sits above the groups (the app's name, a menu that changes workspace) and below them (the account) is the app's:\n`header` and `footer`. On the rail the header is gone and the foot keeps only what has a form for the rail: a\n`SidebarAccount` is its avatar there, a `SidebarRow` draws nothing (`SidebarEdgeContext`). No rail or bar marks the\ncurrent row: the selection tint does (R1).\nWith `animated` one hover background glides between the rows under the pointer; the selection tint never slides:\nthe row chosen has it at once, in every group (`NavItem`, nav-list.tsx).",
+     "about": "The sidebar of an app: its navigation as groups of rows (`NavItem`), on the theme's sidebar surface and inks\n(`sidebar-*`). It puts together pieces the toolkit already has, so an app does not assemble them by hand:\n- shrunk to a rail (`collapsed`) each row shows its icon alone, with its name as a hint beside it and still as its\n  name for screen readers; the button at the foot shrinks and widens it (`onCollapsedChange`), or, with\n  `toggle=\"head\"`, the button at the end of the header's row (the name of the list, its count and the button on one\n  row; on the rail the button alone, at the top), or, with `toggle=\"head-start\"`, the button first, at a start offset\n  that is the same on the rail and in the column, then a hairline and the header (the rail keeps the button alone);\n  inside an `AppShell frame=\"sheet\"` that draws the one top row (`UnifiedShellContext`) the sidebar has no button\n  and no head of its own: the frame's button shrinks it and the sidebar follows the frame's `collapsed`;\n  with `collapseOnBlur` the widened sidebar shrinks back by itself when the focus or a press goes outside it;\n- groups (`SidebarGroup`): a heading with its icon (R6) and, if `collapsible`, an arrow that turns as the group opens;\n  the rows a user reaches most are simply the first group («Favorites»);\n- a search box at the top (`search`) hides, as the user types, the rows whose name does not hold the text, and the\n  groups left with no row; with nothing left it says so;\n- below 860px (the `md` of theme.css, where the sidebar stops being a column) it is a drawer from the left, a `Sheet`\n  the app opens from its own button (`open`, `onOpenChange`); choosing a row closes it.\nInside an `AppShell` the steps are the frame's (`app-shell.tsx`): a rail the width forces has no button to widen it.\nWhat sits above the groups (the app's name, a menu that changes workspace) and below them (the account) is the app's:\n`header` and `footer`. A rail shows the optional `railHeader` and keeps compact footer controls. A\n`SidebarAccount` is its avatar there, and a `SidebarRow` may keep a single control (`SidebarEdgeContext`).\nA labelled group can instead collapse to a searchable popover. Its trigger keeps the current place in its name.\nWith `animated` one hover background glides between the rows under the pointer; the selection tint never slides:\nthe row chosen has it at once, in every group (`NavItem`, nav-list.tsx).",
      "components": [
       {
        "name": "Sidebar",
@@ -22484,14 +22534,19 @@
          "doc": "Above the groups: the app's name, a menu that changes workspace. On the rail it is not shown."
         },
         {
+         "name": "railHeader",
+         "type": "React.ReactNode",
+         "doc": "Compact header on a rail, e.g. the same WorkspaceSwitcher as in header."
+        },
+        {
          "name": "footer",
          "type": "React.ReactNode",
-         "doc": "Below the groups: the account (a `SidebarAccount`), a link to the settings (`SidebarRow`). On the rail it keeps only a `SidebarAccount` given as itself (or as the child of a menu's or a popover's trigger), as its avatar; the rest of the foot is not shown there, as before."
+         "doc": "Below the groups: the account (a `SidebarAccount`), a link to the settings (`SidebarRow`). On the rail it keeps only a direct `SidebarAccount` (including one in a menu trigger) as its avatar and the compact control of a `SidebarRow`."
         },
         {
          "name": "search",
-         "type": "boolean",
-         "doc": "A search box at the top that filters the rows as the user types."
+         "type": "boolean | \"adaptive\"",
+         "doc": "Filter rows as the user types. \"adaptive\" also puts a search trigger on the rail."
         },
         {
          "name": "animated",
@@ -22515,7 +22570,7 @@
       },
       {
        "name": "SidebarGroup",
-       "doc": "A group of rows of the sidebar. On the rail the heading is not shown and every group is open, so no icon is hidden; while a search is on every group is open too, and one with no row left is hidden.",
+       "doc": "A group of places. Search temporarily opens the matching groups without changing saved expansion.",
        "props": [
         {
          "name": "label",
@@ -22531,6 +22586,16 @@
          "name": "collapsible",
          "type": "boolean",
          "doc": "The heading opens and closes the group."
+        },
+        {
+         "name": "rail",
+         "type": "\"menu\" | \"items\"",
+         "doc": "Group named rows behind a single searchable button in the rail. Requires a label. Default: one icon per row."
+        },
+        {
+         "name": "currentLabel",
+         "type": "string",
+         "doc": "Current place for custom row wrappers. Direct NavItems and fragments are read automatically."
         },
         {
          "name": "defaultOpen",
@@ -22754,7 +22819,7 @@
         {
          "name": "railHeader",
          "type": "React.ReactNode",
-         "doc": "Optional compact control or mark at the top of the `Rail` when `frame.nav === 'rail-sidebar'`."
+         "doc": "Compact header of a standalone Rail or a collapsed Sidebar, e.g. the same WorkspaceSwitcher as sidebarHeader."
         },
         {
          "name": "railFooter",
@@ -22763,7 +22828,7 @@
         },
         {
          "name": "sidebarSearch",
-         "type": "boolean",
+         "type": "boolean | \"adaptive\"",
          "doc": "Enables `Sidebar`'s built-in inset search filter (and `Drawer`'s search filter when the sidebar collapses to a drawer)."
         },
         {
@@ -22994,7 +23059,7 @@
         {
          "name": "railHeader",
          "type": "React.ReactNode",
-         "doc": "Optional compact control or mark at the top of the `Rail` when `frame.nav === 'rail-sidebar'`."
+         "doc": "Compact header of a standalone Rail or a collapsed Sidebar, e.g. the same WorkspaceSwitcher as sidebarHeader."
         },
         {
          "name": "railFooter",
@@ -23003,7 +23068,7 @@
         },
         {
          "name": "sidebarSearch",
-         "type": "boolean",
+         "type": "boolean | \"adaptive\"",
          "doc": "Enables `Sidebar`'s built-in inset search filter (and `Drawer`'s search filter when the sidebar collapses to a drawer)."
         },
         {
@@ -24061,6 +24126,89 @@
       "ToolbarTabProps",
       "ToolbarTabsProps"
      ]
+    },
+    {
+     "file": "src/layout/workspace-switcher.tsx",
+     "about": "A controlled workspace choice shared by a sidebar, a drawer and a toolbar. Changing the workspace is\na radio choice, independent of the current destination. The app owns the documents and drafts in each space.",
+     "components": [
+      {
+       "name": "WorkspaceSwitcher",
+       "doc": "Switch workspace from the same labelled control in the full column and its rail.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "workspaces",
+         "type": "readonly WorkspaceOption[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "compact",
+         "type": "boolean",
+         "doc": "Show the current workspace mark alone. Automatic in a rail header or footer."
+        },
+        {
+         "name": "tone",
+         "type": "\"sidebar\" | \"page\"",
+         "doc": "Defaults to the sidebar surface, or page ink inside a toolbar."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "WorkspaceOption",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "A small identifying mark such as the app's icon."
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "WorkspaceSwitcherProps"
+     ]
     }
    ],
    "typeOnly": [
@@ -24120,7 +24268,8 @@
     "ToolbarTabProps",
     "ToolbarTabsProps",
     "ToolRailProps",
-    "WindowControlsProps"
+    "WindowControlsProps",
+    "WorkspaceSwitcherProps"
    ]
   },
   {
@@ -32470,7 +32619,7 @@
         },
         {
          "name": "labelShown",
-         "type": "\"chosen\" | \"always\"",
+         "type": "\"always\" | \"chosen\"",
          "doc": "When the words are drawn: `always` (the default), or `chosen`, only while one of the two things is chosen or has the keyboard focus, or while the line is the one of the path (`steps`) between its two things. Screen readers hear them in both cases."
         },
         {

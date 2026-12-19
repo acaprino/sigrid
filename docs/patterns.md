@@ -489,6 +489,61 @@ keyboard hints footer (`↑↓`, `↵`, `Backspace`, `Esc`) hides automatically 
 Recommended: every row has an icon (R6) so the rail needs no second design; the rows used most are the first group; a
 count is a pill at the end of the row (R5).
 
+### A collection on a narrow rail
+
+Leave frequent places in their own rows. For a collection whose items would all use the same icon,
+set `rail="menu"` on a named `SidebarGroup`. Its folder opens a searchable list, with the current row
+in view. Type to filter, use the arrows to move, Enter to visit and Escape to return to the folder.
+The collection filter lasts for that opening. With `search="adaptive"` on `Sidebar` or
+`sidebarSearch="adaptive"` on `FrameShell`, a separate search button on the rail uses the column's
+saved query across groups. The boolean search option keeps the column-only control.
+
+```tsx
+const spaces = (
+  <WorkspaceSwitcher aria-label="Workspace" workspaces={workspaces}
+    value={workspace} onValueChange={setWorkspace} />
+)
+return (
+  <Sidebar aria-label="Library" search="adaptive" header={spaces} railHeader={spaces}
+    collapsed={collapsed} onCollapsedChange={setCollapsed} open={open} onOpenChange={setOpen}>
+    <SidebarGroup>
+      <NavItem icon={<Icon name="inbox" />} current={page === 'inbox'}
+        end={<Count value={unread} label="unread" />} onClick={() => visit('inbox')}>Inbox</NavItem>
+    </SidebarGroup>
+    <SidebarGroup label="Reports" icon={<Icon name="folder" />} collapsible rail="menu">
+      {reports.map(report => (
+        <NavItem key={report.id} icon={<Icon name="file" />} current={page === report.id}
+          onClick={() => visit(report.id)}>{report.title}</NavItem>
+      ))}
+    </SidebarGroup>
+  </Sidebar>
+)
+```
+
+A closed heading names the active row. Use `currentLabel` if a custom component wraps the rows.
+For nested places pass the child rows to `NavItem.items` along with `expanded` and `onExpandedChange`.
+Search can then find children of a closed folder. Clearing the query restores its state, and visiting
+a result opens its ancestors. The rail shows a dot for a visible `Count` and includes its value in the
+row's accessible description and hint. Supply a named button in `SidebarRow.rail` for a task that must
+remain available above the account, such as opening drafts.
+
+Keep workspace selection and drafts above the navigation. The same controlled `WorkspaceSwitcher`
+can sit in a drawer header or toolbar. Key drafts by workspace and document so that opening a different
+space or switching the inspector between docked and overlay modes preserves edits.
+See the [report example](../showcase/demos/layouts.tsx).
+
+### Summaries and secondary actions
+
+- Give `Disclosure` a `summary` and `summaryWhen="closed"` to show a fact only while its controls are folded.
+  A labelled `FieldGroup collapsible` does this for optional fields. It keeps values mounted and reopens
+  for a `FieldRow` or `FormField` error. It stays open after correction so typing can continue.
+- In `FilterBar`, use `quickSummary` for a short account of active quick filters. Below 40rem of bar
+  width the summary opens the controls. Search, rules and clearing the filters remain available.
+- Use `contextualActions` on `NavItem` or `ItemRow` for secondary commands. Their space stays reserved.
+  Hover or keyboard focus reveals them. Touch keeps them visible. Keep essential commands visible at all times.
+- `SaveStatus.details` can explain a failed save under a named disclosure. The status and retry button
+  remain in reach. Use the existing priority and overflow controls in `Toolbar` for page-level commands.
+
 ## Five screens to start from
 
 **List and detail.** For things to read and act on: mail, tasks, files. The sidebar says where, the content is the

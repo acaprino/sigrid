@@ -371,7 +371,7 @@ export default function ListsTreeBench() {
           <ItemRow title="Last sync" meta="09:30" plain />
           {/* Nothing to do when pressed: read, not a button, and still the chosen one; its action stays a button. */}
           <ItemRow title="Next sync" meta="10:30" current />
-          <ItemRow title="Sync log" actions={<Button variant="ghost" size="sm">Open log</Button>} />
+          <ItemRow title="Sync log" contextualActions actions={<Button variant="ghost" size="sm">Open log</Button>} />
           {/* Pressed once, its action is done and the row is read: the keys stay on it, not on the page. */}
           <ItemRow title="Sync alert" meta={alertSeen ? 'Seen' : 'New'} onClick={alertSeen ? undefined : () => setAlertSeen(true)} />
           <ItemRow
