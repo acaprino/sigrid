@@ -347,6 +347,7 @@ changes any field. The showcase's example apps use these (Atlante composes `AppS
 | Venti Workspace / Specimen / Front Desk | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 | Brera Console | `suite` on lines, tall bar, inset search | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
 | [Distinta](../showcase/velina-demo.tsx) | `suite` on lines with a centred register | `line` | `bar` | `tabs` | `false` | `paper` | `page` |
+| [Faro](../showcase/lume-demo.tsx) | `suite` on lines with room tabs and icons | `line` | `bar` | `tabs` | `false` | `paper` | `page` |
 | [Orbit Spaces](../showcase/theme-layout-apps.tsx) | `spaces` | `line` | `none` | `rail-sidebar` | `false` | `paper` | `full` |
 | [Folio](../showcase/theme-layout-apps.tsx) | `workspace` on sheet with unified top & `DocumentTabs` | `sheet` | `unified` | `sidebar` | `false` | `paper` | `full` |
 | [Atelier](../showcase/theme-layout-apps.tsx) | `canvas` + `ToolRail` | `line` | `app-menu` | `dock` | `false` | `quiet` | `full` |

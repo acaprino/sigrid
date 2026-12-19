@@ -46,7 +46,7 @@ level is paid by every app, also by one that never uses the result.
 - In arithmetic that runs thousands of times (`src/theme-engine.ts` runs for every token of a theme), pass numbers and
   return numbers. No array or object for each call, no `sort` to order two values, no `Math.pow` on a value that is one
   of 256 bytes: look it up in a `Float64Array`.
-- A change to the colour arithmetic leaves every token of every theme as it was. Compare all nine themes in both
+- A change to the colour arithmetic leaves every token of every theme as it was. Compare all built-in themes in both
   schemes before and after; `npm run tokens:check` and `test/contrast.test.ts` are the least of it.
 
 ## Leave the build mode to the app

@@ -783,6 +783,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
                 <See view="theme-ashfall">Follow multi-pane mail and case records in Ashfall</See>
                 <See view="theme-meridian">Try the map and results workspace in Meridian</See>
                 <See view="theme-andante">Complete a task and undo it in Andante</See>
+                <See view="theme-lume">Schedule the lights in Lume</See>
                 <See view="theme-velina">Record an invoice payment in Velina</See>
               </Section>
               <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>

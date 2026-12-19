@@ -2,7 +2,7 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R15 & ADHD flows), Parts (Primitives, Components, Assemblies, Layouts),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall, Meridian, Brera, Andante, Velina) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+//   Kinetic, Ashfall, Meridian, Brera, Andante, Velina, Lume) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import { PALETTE_PRESETS, type ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
@@ -266,6 +266,15 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     origin: 'Studio invoicing and collections',
     icon: 'receipt',
     description: 'Track invoices on warm paper. Instrument Sans sets the headings and labels, while IBM Plex Mono lines up the amounts.',
+  },
+  {
+    id: 'theme-lume',
+    theme: 'lume',
+    label: 'Lume',
+    appName: 'Faro',
+    origin: 'Home lighting controls',
+    icon: 'lightbulb',
+    description: 'Adjust the lights in each room. In this iOS-inspired theme, white groups sit on cool grey by day and lighter surfaces show depth at night.',
   },
 ] as const
 

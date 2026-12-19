@@ -5376,6 +5376,7 @@
       "CORALLO_THEME",
       "DREAMDIVER_THEME",
       "KINETIC_THEME",
+      "LUME_THEME",
       "MARGIN_THEME",
       "MERIDIAN_THEME",
       "NEOTOKYO_THEME",
@@ -43118,7 +43119,7 @@
         },
         {
          "name": "preset",
-         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\"",
          "doc": "A Sigrid preset applied inside the shell frame. Omit for the default system font and slate ground."
         },
         {
@@ -43181,7 +43182,7 @@
         },
         {
          "name": "preset",
-         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\"",
          "doc": "A Sigrid preset applied inside the shell frame. Omit for the default system font and slate ground."
         },
         {
@@ -43327,7 +43328,7 @@
        "fields": [
         {
          "name": "preset",
-         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\"",
          "required": true,
          "doc": "The Sigrid preset in use, or undefined for the shell's default."
         },

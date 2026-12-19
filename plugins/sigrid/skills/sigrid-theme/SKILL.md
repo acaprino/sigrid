@@ -25,7 +25,7 @@ the component for editing a colour or the assembly for the matching task. Take e
 catalogue. Keep the layout and the selected controls stable across theme changes.
 
 1. Preserve the current preset unless asked to change it. Use `extendTheme` to customize `dreamdiver`,
-   `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante` or `velina`. Use `defineTheme` for a complete generic preset.
+   `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante`, `velina` or `lume`. Use `defineTheme` for a complete generic preset.
    For a standalone palette, use `colorPalette`. Keep appearance in Sigrid's settings without app CSS.
 2. Start from one six-digit brand seed. Keep the starter's reasoned `color-value` annotation.
    Use `palette` for a preset palette. Explicit `color` overrides its seed. In a Tauri app that offers

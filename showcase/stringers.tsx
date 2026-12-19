@@ -15,7 +15,7 @@ export const optionsOf = (values: readonly string[], all: string) => [
 const themeTags: Record<string, [string, string]> = {
   margin: ['flat', 'mono'], kinetic: ['illustrated', 'rounded'], neotokyo: ['neon', 'display'],
   ashfall: ['flat', 'sans'], dreamdiver: ['tactile', 'sans'], meridian: ['flat', 'sans'],
-  brera: ['paper', 'serif'], andante: ['paper', 'sans'], velina: ['paper', 'sans'],
+  brera: ['paper', 'serif'], andante: ['paper', 'sans'], velina: ['paper', 'sans'], lume: ['tactile', 'sans'],
 }
 export function defaultTags(theme: ThemePresetId): [string, string] {
   return themeTags[theme] ?? ['flat', 'sans']

@@ -114,7 +114,7 @@ export function Overview({
           <Column gap="sm">
             <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
             <p className="max-w-prose text-base leading-7 text-ink-soft">
-              Explore Sigrid’s ADHD-first rules, four levels of components, shared frames and five engines. Try {THEME_CHAPTERS.length} themes in working apps, including Distinta’s invoice register in Velina.
+              Explore Sigrid’s ADHD-first rules, four levels of components, shared frames and five engines. Try {THEME_CHAPTERS.length} themes in working apps, including Faro’s lighting controls in Lume and Distinta’s invoice register in Velina.
             </p>
           </Column>
           <Cluster gap="sm" wrap>

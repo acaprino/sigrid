@@ -73,8 +73,9 @@ differs: `margin` is a dense square desktop terminal,
 `kinetic` pairs Nunito text, Figtree figures and Phosphor icons for mobile sports nutrition and wellness,
 `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
 `brera` is a boardroom report console with a navy title bar, ivory paper and serif figures,
-`andante` has warm surfaces, round checkboxes and system type, and `velina` pairs warm paper and white sheets
-with Instrument Sans titles and IBM Plex Mono figures. A theme only chooses among the parts
+`andante` has warm surfaces, round checkboxes and system type, `velina` pairs warm paper and white sheets
+with Instrument Sans titles and IBM Plex Mono figures, and `lume` pairs system type with tactile controls
+and progressively lighter groups, sheets and menus in dark mode. A theme only chooses among the parts
 and base-engine dials Sigrid already has; it never brings a part or stylesheet of its own. A form a theme needs and
 Sigrid lacks is added to Sigrid, generic, and then chosen. **The frame is the app's, never the theme's (the owner's
 rule of 2026-12-13, which replaces that of 2026-12-10):** the window around an app (the title bar and its height, where
@@ -145,7 +146,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 ## The look of an app
 
 Read [the theme and provider guide](docs/screen-rules.md#the-look-of-an-app) before changing appearance.
-Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante` or `velina` with `extendTheme`. Use `defineTheme` for a
+Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante`, `velina` or `lume` with `extendTheme`. Use `defineTheme` for a
 complete generic preset or `colorPalette` for a standalone palette. Preview a seed in both schemes with
 `npm exec --no -- sigrid-colors '#00857a'`. Keep the palette, density, typography and shape in the theme.
 Do not override tokens, classes or styles in the app.

@@ -137,6 +137,10 @@ and undo completion. The example resets when you reload it.
 [Velina](http://127.0.0.1:5180/?view=theme-velina) pairs Instrument Sans with IBM Plex Mono on warm paper.
 Open [Distinta](http://127.0.0.1:5180/theme-bench.html?theme=velina) to record a sample payment, see the balance change and undo it.
 
+[Lume](http://127.0.0.1:5180/?view=theme-lume) uses system type, large controls and grouped surfaces inspired by iOS.
+Try [Faro in dark mode](http://127.0.0.1:5180/theme-bench.html?theme=lume&device=phone&scheme=dark). Adjust a room’s brightness,
+then open **Modifica** and **Ripeti** to see a menu above a sheet. The demo keeps changes in memory and controls no devices.
+
 Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a sidebar, a dock, a section strip and a compact place switcher. In the editor, start with **Canvas**, **Sections** or **Studio** and try the same project at phone and desktop widths.
 
 The editor includes its own toolkit build in the project ZIP, so components are available before the next release. Extract the entire ZIP, keep `sigrid.tgz` beside `package.json`, then run `npm install` and `npm run dev`. The first download from a local server builds the package. A static showcase build includes the archive in `showcase/dist/`.

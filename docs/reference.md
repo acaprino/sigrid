@@ -381,6 +381,7 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Source Sans 3 + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
 | `andante` (Andante) | Daily planner | White page with a warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, fine dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
 | `velina` (Velina) | Daily registers and studio billing | White on warm paper, warm graphite in dark mode | Hairlines, plain keys, one malachite accent | 36px, 4/8/12px | 24px inside, 16px title at 500 | Instrument Sans (`swiss`), IBM Plex Mono figures and code, `LUCIDE_ICONS`, `felt` |
+| `lume` (Lume) | Mobile controls and settings | White groups on cool grey, five levels from black to graphite in dark mode | Tactile switches, soft edges and pill buttons | 44px, 8/12/18px | 16px inside | System font (`expressive`), `LUCIDE_ICONS`, `felt` |
 
 In [Distinta](../showcase/velina-demo.tsx), the 24px page title and 12px uppercase group label share a family.
 The balance uses the 40px display role and stays still when a payment changes it. `extendTheme('velina', { color: '#304bc2' })`
@@ -536,13 +537,28 @@ With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPa
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
 its own geometry. Preview all built-in themes and switch live examples across themes in **Themes**
-(`?view=theme-ashfall`, `?view=theme-meridian`, `?view=theme-andante` or `?view=theme-velina`). **Compare** keeps the example, its data and the current
+(`?view=theme-ashfall`, `?view=theme-meridian`, `?view=theme-andante`, `?view=theme-velina` or `?view=theme-lume`). **Compare** keeps the example, its data and the current
 page in sync. Each theme uses its own colours until you choose a shared override in **Customize**.
 **Open full window** carries the palette or brand colour, harmony, tone and regional tints into the bench.
 
 In [Atlante](../showcase/meridian-demo.tsx), `applyThemePreset(document.documentElement, 'meridian', { scheme: 'light' })`
 sets the workspace. Calling `applyThemePreset(report, 'meridian', { scheme: 'dark' })` on the report sets its local
 scheme. The same choice works on other workspaces with `extendTheme('meridian', { color: '#007f82' })`.
+
+### Lume
+
+Use `LUME_THEME` for the default Azure seed or `extendTheme('lume', { color: '#5856d6' })` for Indigo.
+The app chooses its frame and supplies `LUCIDE_ICONS` to `IconProvider`. Lume uses the system font,
+44px default controls and 52px rows. It works on every platform supported by Sigrid.
+
+Lume expresses [R4](../DESIGN.md#elevation--depth) with five progressively lighter backgrounds in dark mode.
+From the recessed ground up, `paper-2`, `paper`, `raised`, `overlay` and `popover` have distinct lightness.
+In light mode the three upper surfaces share white and the theme’s soft edges separate them.
+Changing the brand seed or tone preserves those backgrounds. A ground override replaces the preset surfaces.
+
+In [Faro](../showcase/lume-demo.tsx), choose **Modifica** beside the evening schedule, then **Ripeti**.
+The options open above a bottom sheet on a phone or a dialog on desktop. Save a schedule and choose
+**Annulla** to restore the previous one. The example simulates three rooms locally until reload.
 
 ## Density
 

@@ -37,6 +37,49 @@ async function checkTourFrame(page: Page) {
   expect(await frame()).toEqual(initial)
 }
 
+test('Faro keeps room settings separate and opens the schedule above the page in Lume', async ({ page }) => {
+  await page.goto('/theme-bench.html?theme=lume&device=phone&scheme=dark&animated=0')
+  const app = page.getByRole('group', { name: 'Faro in Lume' })
+  const room = app.locator('[data-slot="place"][data-current]')
+  await expect(room.getByRole('heading', { name: 'Spegnimento', exact: true })).toBeVisible()
+  const slider = app.getByRole('slider', { name: 'Luminosità' })
+  await slider.press('ArrowRight')
+  await expect(slider).toHaveAttribute('aria-valuenow', '66')
+  await app.getByRole('button', { name: 'Studio' }).click()
+  await expect(slider).toHaveAttribute('aria-valuenow', '85')
+  await app.getByRole('button', { name: 'Soggiorno' }).click()
+  await expect(slider).toHaveAttribute('aria-valuenow', '66')
+
+  const edit = app.getByRole('button', { name: 'Modifica' })
+  await edit.press('Enter')
+  const sheet = app.getByRole('dialog', { name: 'Spegnimento automatico' })
+  await expect(sheet).toHaveAttribute('data-side', 'bottom')
+  await sheet.getByRole('combobox', { name: 'Ripeti' }).click()
+  const menu = app.getByRole('listbox')
+  await expect(menu).toBeVisible()
+  const lightness = await app.evaluate((element) => ['card', 'sheet-content', 'select-content'].map((slot) => {
+    const layer = element.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!
+    const rgb = getComputedStyle(layer).backgroundColor.match(/[\d.]+/g)!.map(Number)
+    return 0.2126 * rgb[0]! + 0.7152 * rgb[1]! + 0.0722 * rgb[2]!
+  }))
+  expect(lightness[0]).toBeLessThan(lightness[1]!)
+  expect(lightness[1]).toBeLessThan(lightness[2]!)
+  await menu.getByRole('option', { name: 'Fine settimana' }).click()
+  await sheet.getByRole('button', { name: 'Salva' }).click()
+  await expect(edit).toBeFocused()
+  await expect(room).toContainText('Fine settimana')
+  await app.getByRole('button', { name: 'Annulla' }).click()
+  await expect(room).toContainText('Ogni giorno')
+
+  await page.getByRole('button', { name: 'Desktop', exact: true }).click()
+  await app.getByRole('button', { name: 'Tema chiaro' }).click()
+  await expect(slider).toHaveAttribute('aria-valuenow', '66')
+  await edit.click()
+  await expect(sheet).toHaveAttribute('data-slot', 'dialog-content')
+  await page.keyboard.press('Escape')
+  await expect(edit).toBeFocused()
+})
+
 test('action feedback supports Undo and an honest save retry', async ({ page }) => {
   await test.step('undo restores the completed task to the same list in Daodan Studio (Dreamdiver)', async () => {
     await page.goto('/?view=theme-dreamdiver')

@@ -285,6 +285,7 @@ Apply the preset once with `applyThemePreset(document.documentElement, preset)` 
 | Meridian | faster | 77 ms | Businesses found during a scan |
 | Margin | still | 0 ms | Prices during a burst of market updates |
 | Velina | still | 0 ms | The outstanding balance after recording a payment |
+| Lume | still | 0 ms | The brightness percentage while dragging the slider |
 
 Use `<Metric label="Revenue" value={revenue} format={money.format} />` or
 `<Count figure value={remaining} showZero format={integer.format} />`. Pass numbers so Sigrid knows the direction.
