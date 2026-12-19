@@ -206,12 +206,10 @@ interface IndexedSearchItem {
   readonly rawCode: string
   readonly code: string
   readonly label: string
-  readonly labelWords: readonly string[]
   readonly keywords: readonly string[]
   readonly multiWordConcepts: readonly string[]
   readonly haystack: string
-  readonly wordSet: ReadonlySet<string>
-  readonly words: readonly string[]
+  readonly fuzzyWords: readonly string[]
 }
 
 const SEARCH_INDEX_CACHE = new WeakMap<readonly EmojiPickerItem[], readonly IndexedSearchItem[]>()
@@ -223,7 +221,6 @@ function getSearchIndex(items: readonly EmojiPickerItem[]): readonly IndexedSear
     const rawCode = item.shortcode ? item.shortcode.toLowerCase() : ''
     const code = item.shortcode ? normalizeSearchText(item.shortcode) : ''
     const label = normalizeSearchText(item.label)
-    const labelWords = label ? label.split(' ') : []
     const keywords = item.keywords ? item.keywords.map(normalizeSearchText).filter(Boolean) : []
     const multiWordConcepts: string[] = []
     for (const kw of keywords) {
@@ -232,8 +229,8 @@ function getSearchIndex(items: readonly EmojiPickerItem[]): readonly IndexedSear
         if (reduced.includes(' ')) multiWordConcepts.push(reduced)
       }
     }
-    const haystack = `${label} ${code} ${keywords.join(' ')}`.trim()
-    const wordSet = new Set<string>(haystack ? haystack.split(' ') : [])
+    const haystack = ` ${label} ${code} ${keywords.join(' ')}`
+    const fuzzyWords = [...new Set(haystack.split(' ').filter(word => word.length >= 4))]
     return {
       item,
       idLower: item.id.toLowerCase(),
@@ -241,27 +238,33 @@ function getSearchIndex(items: readonly EmojiPickerItem[]): readonly IndexedSear
       rawCode,
       code,
       label,
-      labelWords,
       keywords,
       multiWordConcepts,
       haystack,
-      wordSet,
-      words: [...wordSet],
+      fuzzyWords,
     }
   })
   SEARCH_INDEX_CACHE.set(items, built)
   return built
 }
 
-function tokenMatchesEntry(entry: IndexedSearchItem, token: string): 'exact' | 'prefix' | 'substring' | 'synonym' | null {
-  if (entry.wordSet.has(token)) return 'exact'
-  if (entry.words.some((word) => word.startsWith(token))) return 'prefix'
-  if (token.length >= 3 && entry.haystack.includes(token)) return 'substring'
-  const syns = Object.prototype.hasOwnProperty.call(SEMANTIC_SYNONYMS, token) ? SEMANTIC_SYNONYMS[token] : undefined
-  if (syns) {
-    for (const syn of syns) {
-      if (entry.wordSet.has(syn) || entry.words.some((word) => word.startsWith(syn))) return 'synonym'
-    }
+// Normalize the query once, including word boundaries and any synonyms.
+// A leading space matches the start of the first word as well as later ones.
+function searchToken(word: string) {
+  const synonyms = Object.prototype.hasOwnProperty.call(SEMANTIC_SYNONYMS, word) ? SEMANTIC_SYNONYMS[word] : undefined
+  return { word, prefix: ' ' + word, synonyms: synonyms?.map(syn => ' ' + syn) }
+}
+
+type SearchToken = ReturnType<typeof searchToken>
+
+function tokenMatchesEntry(entry: IndexedSearchItem, token: SearchToken): 'prefix' | 'substring' | 'synonym' | null {
+  const { haystack } = entry
+  if (haystack.includes(token.word)) {
+    if (haystack.includes(token.prefix)) return 'prefix'
+    if (token.word.length >= 3) return 'substring'
+  }
+  if (token.synonyms) {
+    for (const prefix of token.synonyms) if (haystack.includes(prefix)) return 'synonym'
   }
   return null
 }
@@ -273,9 +276,9 @@ function tokenMatchesFuzzy(entry: IndexedSearchItem, token: string): boolean {
   const maxLen = len + 1
   const c0 = token.charCodeAt(0)
   const c1 = token.charCodeAt(1)
-  for (const word of entry.words) {
+  for (const word of entry.fuzzyWords) {
     const wl = word.length
-    if (wl < minLen || wl > maxLen || wl < 4) continue
+    if (wl < minLen || wl > maxLen) continue
     // Within 1 edit, at least one of the first two chars must match position 0 or 1 of `word`.
     const w0 = word.charCodeAt(0)
     const w1 = word.charCodeAt(1)
@@ -291,24 +294,31 @@ function rankIndexed(
   strippedRawLower: string,
   strippedColonQuery: string,
   normalized: string,
-  tokens: readonly string[],
+  tokens: readonly SearchToken[],
   filteredPhrase: string,
 ): number {
   if (strippedRaw !== '' && (entry.strippedValue === strippedRaw || entry.idLower === strippedRawLower)) {
     return 1000
   }
-  if (entry.code !== '' && (entry.code === normalized || entry.rawCode === strippedColonQuery)) return 900
-  if (entry.label === normalized) return 850
-  if (entry.keywords.some((kw) => kw === normalized)) return 800
-  if (entry.code !== '' && (entry.code.startsWith(normalized) || entry.rawCode.startsWith(strippedColonQuery))) return 720
-  if (entry.label.startsWith(normalized)) return 680
-  if (filteredPhrase !== '' && filteredPhrase !== normalized && entry.keywords.some((kw) => kw === filteredPhrase)) return 660
+  // Skip the field scans on misses. Raw shortcodes keep punctuation that
+  // normalization can remove, so they also need an independent prefix check.
+  const possible = entry.haystack.includes(normalized) || (entry.code !== '' && entry.rawCode.startsWith(strippedColonQuery))
+  if (possible) {
+    if (entry.code !== '' && (entry.code === normalized || entry.rawCode === strippedColonQuery)) return 900
+    if (entry.label === normalized) return 850
+    if (entry.keywords.includes(normalized)) return 800
+    if (entry.code !== '' && (entry.code.startsWith(normalized) || entry.rawCode.startsWith(strippedColonQuery))) return 720
+    if (entry.label.startsWith(normalized)) return 680
+  }
+  if (filteredPhrase !== '' && filteredPhrase !== normalized && entry.keywords.includes(filteredPhrase)) return 660
   if (filteredPhrase !== '' && entry.multiWordConcepts.includes(filteredPhrase)) return 640
-  if (entry.labelWords.some((word) => word.startsWith(normalized))) return 600
-  if (entry.keywords.some((kw) => kw.startsWith(normalized))) return 560
+  if (possible) {
+    if (!normalized.includes(' ') && entry.label.includes(' ' + normalized)) return 600
+    if (entry.keywords.some((kw) => kw.startsWith(normalized))) return 560
+  }
 
   if (tokens.length === 0) return 0
-  if (filteredPhrase.includes(' ')) {
+  if (entry.multiWordConcepts.length && tokens.length > 1) {
     const padded = ` ${filteredPhrase} `
     if (entry.multiWordConcepts.some((concept) => padded.includes(` ${concept} `))) return 580
   }
@@ -318,7 +328,7 @@ function rankIndexed(
   let usedFuzzy = false
   for (const token of tokens) {
     const match = tokenMatchesEntry(entry, token)
-    if (match === 'exact' || match === 'prefix') continue
+    if (match === 'prefix') continue
     if (match === 'substring') {
       allDirect = false
       continue
@@ -328,7 +338,7 @@ function rankIndexed(
       usedSynonym = true
       continue
     }
-    if (tokenMatchesFuzzy(entry, token)) {
+    if (tokenMatchesFuzzy(entry, token.word)) {
       allDirect = false
       usedFuzzy = true
       continue
@@ -341,13 +351,13 @@ function rankIndexed(
   return 320
 }
 
-function rankPartialFallback(entry: IndexedSearchItem, tokens: readonly string[]): number {
+function rankPartialFallback(entry: IndexedSearchItem, tokens: readonly SearchToken[]): number {
   let hits = 0
   let firstHit = false
   for (let i = 0; i < tokens.length; i += 1) {
     const token = tokens[i]!
-    if (token.length < 3) continue
-    if (tokenMatchesEntry(entry, token) !== null || tokenMatchesFuzzy(entry, token)) {
+    if (token.word.length < 3) continue
+    if (tokenMatchesEntry(entry, token) !== null || tokenMatchesFuzzy(entry, token.word)) {
       hits += 1
       if (i === 0) firstHit = true
     }
@@ -369,8 +379,9 @@ export function searchPickerItems(
   const trimmed = query.trim()
   if (trimmed === '') return options.limit !== undefined ? items.slice(0, options.limit) : [...items]
   const normalized = normalizeSearchText(trimmed)
-  const tokens = contentTokens(normalized)
-  const filteredPhrase = tokens.join(' ')
+  const words = contentTokens(normalized)
+  const tokens = words.map(searchToken)
+  const filteredPhrase = words.join(' ')
   const strippedRaw = stripSkinTone(trimmed)
   const strippedRawLower = strippedRaw.toLowerCase()
   const strippedColonQuery = trimmed.toLowerCase().replace(/^:+|:+$/g, '')
