@@ -1,8 +1,35 @@
 // One WebGPU renderer per visible study, using the peer's own frame scheduler, resizing and device recovery.
 import { createGpuUniformsMap, rootPassthrough, shaderRendererGPU, withGpuRecovery, type GpuShaderDefinition } from 'shaders/core'
 import imageTexture from 'shaders/core/ImageTexture'
+import { media, p } from 'shaders/std'
 import type { ShaderFrame, ShaderPreset } from './artwork'
 import { definitionFor } from './definition'
+
+// A cached pipeline can draw its empty texture before the image has decoded. Observe the
+// upload itself, even when the same URL is used again or the image is just one pixel.
+function photoLayer(uploaded: () => void, unavailable: () => void): typeof imageTexture {
+  const image = media.imageMedia({
+    src: p('url'), fit: p('objectFit'), label: 'ImageTexture', decode: 'srgb-linear-alpha-cut', onError: unavailable,
+  })
+  return {
+    ...imageTexture,
+    fragment(params) {
+      return image.gpu.fragment({
+        ...params,
+        createMediaTexture(options) {
+          const texture = params.createMediaTexture(options)
+          return {
+            ...texture,
+            write(source) {
+              texture.write(source)
+              queueMicrotask(uploaded)
+            },
+          }
+        },
+      })
+    },
+  }
+}
 
 function uniforms({ tuning, speed, settings, spot }: ShaderFrame) {
   const low = parseInt(tuning?.shadows?.slice(1) ?? '000000', 16)
@@ -29,13 +56,15 @@ export function mountShader(canvas: HTMLCanvasElement, preset: ShaderPreset, pho
   let disposed = false
   let visible = true
   let loaded = false
+  let awaitingPhoto = false
+  let generation = 0
   let previous: Record<string, number> = {}
   const keys = Object.keys(definition.props)
 
   function playback() {
     if (!renderer.isInitialized()) return
     // Keep painting until the first composition (including any image) has actually reached the canvas.
-    const moving = visible && (!loaded || frame.speed !== 0)
+    const moving = visible && !awaitingPhoto && (!loaded || frame.speed !== 0)
     const cap = frame.maxFps
     renderer.setFrameRateCap(moving && cap && Number.isFinite(cap) ? Math.min(60, Math.max(10, cap)) : null)
     if (moving) renderer.startAnimation()
@@ -43,24 +72,41 @@ export function mountShader(canvas: HTMLCanvasElement, preset: ShaderPreset, pho
   }
   async function initialize() {
     if (disposed) return
+    const current = ++generation
     loaded = false
+    awaitingPhoto = false
+    let uploaded = !photo
+    if (photo) canvas.style.opacity = '0'
     renderer.setOnUnavailable(unavailable)
-    renderer.setOnReady(() => {
-      if (disposed) return
+    function finish() {
+      if (disposed || generation !== current || loaded) return
+      awaitingPhoto = false
       loaded = true
+      if (photo) canvas.style.opacity = ''
       playback()
       ready()
+    }
+    renderer.setOnReady(() => {
+      if (disposed || generation !== current) return
+      if (uploaded) return finish()
+      awaitingPhoto = true
+      playback()
     })
     await renderer.initialize({ canvas, colorSpace: 'srgb', resizeTarget: canvas })
-    if (disposed || !renderer.isInitialized()) return
+    if (disposed || generation !== current || !renderer.isInitialized()) return
     previous = uniforms(frame)
     renderer.registerNode('root', rootPassthrough.fragment, null, null, {}, rootPassthrough)
     renderer.registerNode('study', definition.fragment, 'root', null, createGpuUniformsMap(definition, previous, 'study'), definition)
     if (photo) {
       const image = { url: photo, objectFit: preset.contain ? 'contain' : 'cover' }
+      const layer = photoLayer(() => {
+        if (disposed || generation !== current) return
+        uploaded = true
+        if (awaitingPhoto) void renderer.renderAndWait().then(finish, unavailable)
+      }, unavailable)
       // The bridge accepts the generic definition after the URL and fit have been checked.
-      const texture = createGpuUniformsMap(imageTexture as GpuShaderDefinition, image, 'photo')
-      renderer.registerNode('photo', imageTexture.fragment, 'study', null, texture, imageTexture)
+      const texture = createGpuUniformsMap(layer as GpuShaderDefinition, image, 'photo')
+      renderer.registerNode('photo', layer.fragment, 'study', null, texture, layer)
     }
     playback()
   }

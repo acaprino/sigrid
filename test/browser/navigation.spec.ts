@@ -622,6 +622,17 @@ test('the chosen scheme survives a section change, a reload and browsing shader 
         await expect(page.getByRole('main').locator('canvas')).toHaveCount(0)
         await photo.setInputFiles('showcase/shaders/palm.jpg')
         await expect(page.getByRole('main').locator('canvas')).toBeVisible()
+        // A reused pipeline can draw its empty sampler before the photo has finished decoding.
+        // Even with motion off, export must wait for the same photograph on the return visit.
+        const capturePhoto = async () => {
+          await expect(page.getByRole('button', { name: 'Save PNG' })).toBeEnabled({ timeout: 15000 })
+          return page.getByRole('main').locator('canvas').evaluate((node: HTMLCanvasElement) => node.toDataURL())
+        }
+        const firstPhoto = await capturePhoto()
+        await page.getByRole('button', { name: 'Next shader' }).click()
+        expect(await capturePhoto()).not.toBe(firstPhoto)
+        await page.getByRole('button', { name: 'Previous shader' }).click()
+        expect(await capturePhoto()).toBe(firstPhoto)
         const zoom = page.getByRole('slider', { name: 'Zoom' })
         await zoom.press('End')
         await page.getByRole('button', { name: 'Next shader' }).click()
