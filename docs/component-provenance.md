@@ -4,6 +4,14 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Typography
+
+The [Better Typography skill](https://github.com/frankie323/Skills/blob/main/skills/better-typography/SKILL.md)
+(Git blob `e7c3f213d84640f29c5247a7fc51b0cc332b59e8`) informed the review of visual rank, multiline
+leading, long words, truncation and selection. Sigrid implements these behaviours in
+`src/internal/typography.ts`, `src/styles/theme/{typography,base,surfaces}.css`, `Heading` and `Text`.
+The `type-leading` audit is in `bin/page-audit.mjs`. The implementation is original.
+
 ## Adaptive sidebar
 
 The [Morph UI sidebar reel](https://www.instagram.com/reel/Dg5JrGth3UF/) inspired the grouping of places,

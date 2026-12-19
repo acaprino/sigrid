@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { Button } from "../primitives/button"
 import { FOCUS_RING } from "../lib/focus"
+import { watchHeading } from "../internal/typography"
 import { cn } from "../lib/utils"
 
 /** Surface tone of a focus card: raised neutral card (`soft`), accent selection tint (`accent`), or neutral quiet fill (`quiet`). */
@@ -95,7 +96,7 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
           </div>
         ) : null}
         {title ? (
-          <h2 data-slot="focus-card-title" className={cn("mt-2 flex type-title", onAccent ? "text-selected-ink" : "text-ink")}>
+          <h2 ref={watchHeading} data-slot="focus-card-title" className={cn("mt-2 flex type-title", onAccent ? "text-selected-ink" : "text-ink")}>
             {onTitleClick ? (
               <button
                 type="button"

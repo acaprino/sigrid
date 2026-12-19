@@ -12,6 +12,7 @@
 import * as React from 'react'
 import { cn } from '../lib/utils'
 import { useHangingQuotes } from '../internal/hang'
+import { watchHeading } from '../internal/typography'
 
 // The body and the headings of each size. The headings: the titles' face, more room above than below; h5 and h6 are
 // the small label of a group. An anchor lands just clear of the edge.
@@ -80,6 +81,13 @@ export function Prose({ as = 'div', size = 'md', children, className }: ProsePro
   const Tag = as
   const ref = React.useRef<HTMLElement | null>(null)
   useHangingQuotes(ref)
+  // Prose accepts plain headings, including those drawn by MarkdownBlocks.
+  React.useLayoutEffect(() => {
+    const titles = ref.current?.querySelectorAll<HTMLHeadingElement>('h1, h2, h3, h4, h5, h6')
+    if (!titles?.length) return
+    const cleanups = Array.from(titles, node => watchHeading(node))
+    return () => { for (const cleanup of cleanups) cleanup?.() }
+  }, [as, children])
   return (
     <Tag ref={ref as React.Ref<HTMLDivElement>} data-slot="prose" data-size={size} className={cn(SIZE[size], PROSE, className)}>
       {children}

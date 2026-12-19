@@ -57,6 +57,7 @@ const NUMERIC_OPTIONS: NumericSelectOption[] = [
 // The typographic roles, each drawn by its own utility (`type-*`): the type scale chosen above retunes them all, and
 // each row reads back its size, interlinea, weight and tracking as the browser computed them.
 const SCALE_ROWS = [
+  { role: 'Display title', cls: 'type-display font-heading text-ink', sample: 'Field notes' },
   { role: 'Display figure', cls: 'type-display font-numeric text-ink', sample: '1.701' },
   { role: 'Page title', cls: 'type-title text-ink', sample: 'Quarterly design review' },
   { role: 'Section title', cls: 'type-heading text-ink', sample: 'Color and token roles' },
@@ -225,16 +226,21 @@ export function Typography() {
             <Text variant="note" mono>git diff notes.md</Text>
             <Separator decorative />
             <Column gap="xs">
+              <Heading level={3} size="small">Shortened values</Heading>
+              <Text variant="note">Tap the path or use Tab to read it in full. Move focus away to shorten it again.</Text>
+              <Text mono truncate>workspace/reports/quarterly-expenses/approved/international-travel/reimbursement-summary.pdf</Text>
+            </Column>
+            <Separator decorative />
+            <Column gap="xs">
               <Heading level={3} size="small">Typographic roles</Heading>
-              <Heading level={4} size="display">Field notes</Heading>
-              <div className="divide-y divide-line">
+              <div className="@container divide-y divide-line">
                 {SCALE_ROWS.map((row, index) => (
-                  <div key={row.role} className="grid grid-cols-[10rem_minmax(0,1fr)] items-baseline gap-3 py-2">
+                  <div key={row.role} className="grid min-w-0 items-baseline gap-1 py-2 @sm:grid-cols-[10rem_minmax(0,1fr)] @sm:gap-3">
                     <span className="flex flex-col font-mono text-2xs text-ink-mute tabular-nums">
                       <span>{row.role}</span>
                       <span>{measures[index] ?? ''}</span>
                     </span>
-                    <span data-type-sample="" className={`min-w-0 truncate ${row.cls}`}>{row.sample}</span>
+                    <span data-type-sample="" className={`min-w-0 wrap-anywhere ${row.cls}`}>{row.sample}</span>
                   </div>
                 ))}
               </div>

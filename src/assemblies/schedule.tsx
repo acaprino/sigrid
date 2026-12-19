@@ -25,6 +25,7 @@
 //   it: in Month, Agenda, Timeline, the compact day list, the all-day band of Week and Day, and the tray. The hourly
 //   blocks of Week and Day have none.
 // - Timeline bars show the event's `meta` after its title, as Month's lists and Agenda do, and say it in their name.
+import { watchHeading } from '../internal/typography'
 import * as React from 'react'
 import { Icon } from '../icons'
 import { COARSE, NARROW, useMedia } from '../internal/media'
@@ -477,7 +478,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
               </Button>
             </div>
           </div>
-          <Title data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere text-ink', compact ? 'type-headline' : 'type-subheading')}>
+          <Title ref={watchHeading} data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere text-ink', compact ? 'type-headline' : 'type-subheading')}>
             {title}
           </Title>
         </div>

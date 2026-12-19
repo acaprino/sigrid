@@ -150,7 +150,7 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     await expect(textMuted).toHaveAttribute('data-variant', 'muted')
     await expect(textKicker).toHaveAttribute('data-variant', 'kicker')
     expect(sBody.fontFamily).toMatch(/Instrument Sans/)
-    expect(sBody.userSelect).toBe('none')
+    expect(sBody.userSelect).toBe('text')
     expect(sMuted.color).not.toBe(sBody.color)
     expect(sKicker.fontSize).toBe(12)
     expect(sKicker.fontWeight).toBe('500')
@@ -160,6 +160,21 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     expect(sMono.userSelect).toBe('text')
 
     expect(sNumeric.fontVariantNumeric).toContain('tabular-nums')
+    const digitSpread = await textNumeric.evaluate(async el => {
+      await document.fonts.ready
+      const sample = document.createElement('span')
+      sample.textContent = '0123456789'
+      el.append(sample)
+      const glyph = document.createRange()
+      const widths = Array.from(sample.textContent, (_, i) => {
+        glyph.setStart(sample.firstChild!, i)
+        glyph.setEnd(sample.firstChild!, i + 1)
+        return glyph.getBoundingClientRect().width
+      })
+      sample.remove()
+      return Math.max(...widths) - Math.min(...widths)
+    })
+    expect(digitSpread).toBeLessThan(0.1)
     expect(sMetricFigure.fontVariantNumeric).toContain('tabular-nums')
     expect(sCount.fontVariantNumeric).toContain('tabular-nums')
 
@@ -251,6 +266,10 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
   })
 
   await test.step('all exported THEME_TYPE_SCALES (default, dense, editorial, telemetry, expressive, swiss) update computed sizes/weights/case and pass auditPage', async () => {
+    const expectHierarchy = async () => {
+      const sizes = await Promise.all([h1, h2, h3, h4].map(async h => (await readStyle(h)).fontSize))
+      for (let i = 1; i < sizes.length; i++) expect(sizes[i - 1]!).toBeGreaterThan(sizes[i]!)
+    }
     const defaultH1 = await readStyle(h1)
     const defaultH2 = await readStyle(h2)
     const defaultCard = await readStyle(cardTitle)
@@ -265,11 +284,13 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
 
     await pickSelectOption(page, stage, 'Type scale', 'Dense')
     await expect(scope).toHaveAttribute('data-type-scale', 'dense')
+    await expectHierarchy()
     expect((await readStyle(cardTitle)).fontSize).toBe(13)
     await expectCleanAudit(page)
 
     await pickSelectOption(page, stage, 'Type scale', 'Editorial')
     await expect(scope).toHaveAttribute('data-type-scale', 'editorial')
+    await expectHierarchy()
     const editorialH1 = await readStyle(h1)
     const editorialCard = await readStyle(cardTitle)
     expect(editorialH1.lineHeight).toBeGreaterThan(defaultH1.lineHeight)
@@ -278,6 +299,7 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
 
     await pickSelectOption(page, stage, 'Type scale', 'Telemetry')
     await expect(scope).toHaveAttribute('data-type-scale', 'telemetry')
+    await expectHierarchy()
     expect((await readStyle(h1)).textTransform).toBe('uppercase')
     expect((await readStyle(h2)).textTransform).toBe('uppercase')
     expect((await readStyle(cardTitle)).fontSize).toBe(14)
@@ -285,13 +307,15 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
 
     await pickSelectOption(page, stage, 'Type scale', 'Expressive')
     await expect(scope).toHaveAttribute('data-type-scale', 'expressive')
+    await expectHierarchy()
     const expressiveH1 = await readStyle(h1)
     const expressiveH2 = await readStyle(h2)
     const expressiveCard = await readStyle(cardTitle)
     const expressiveLabel = await readStyle(hLabel)
     expect(expressiveH1.fontSize).toBe(22)
     expect(expressiveH1.fontWeight).toBe('700')
-    expect(expressiveH2.fontSize).toBe(15)
+    expect(expressiveH2.fontSize).toBe(19)
+    expect(expressiveH2.fontSize).toBeGreaterThan(expressiveCard.fontSize)
     expect(expressiveH2.fontWeight).toBe('700')
     expect(expressiveCard.fontSize).toBe(17)
     expect(expressiveLabel.fontSize).toBe(13)
@@ -299,6 +323,7 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
 
     await pickSelectOption(page, stage, 'Type scale', 'Swiss')
     await expect(scope).toHaveAttribute('data-type-scale', 'swiss')
+    await expectHierarchy()
     expect((await readStyle(hDisplay)).fontWeight).toBe('400')
     expect((await readStyle(h1)).fontWeight).toBe('400')
     expect((await readStyle(h2)).fontWeight).toBe('400')
@@ -344,6 +369,23 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     }
 
     await expectCleanAudit(page)
+  })
+
+  await test.step('a long filename wraps with reading space and recovers its short line at full width', async () => {
+    const original = await h1.innerText()
+    const before = await readStyle(h1)
+    await setStageWidth(page, 240)
+    await h1.evaluate(el => { el.textContent = 'Riepilogo_spese_trasferta_dicembre_2026_definitivo.pdf' })
+    await expect.poll(async () => {
+      const t = await readStyle(h1)
+      return t.lineHeight / t.fontSize
+    }).toBeGreaterThanOrEqual(1.399)
+    const long = await readStyle(h1)
+    expect(long.height / long.lineHeight).toBeGreaterThan(2.9)
+    await expectNoHorizontalOverflow(stage)
+    await setStageWidth(page, null)
+    await expect.poll(async () => (await readStyle(h1)).lineHeight).toBeCloseTo(before.lineHeight)
+    await h1.evaluate((el, text) => { el.textContent = text }, original)
   })
 
   await test.step('200% root text scaling causes zero horizontal overflow and zero clipped headings or labels, then restores cleanly', async () => {
@@ -434,7 +476,24 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
         expect(trunc.scrollWidth).toBeGreaterThan(trunc.clientWidth)
       }
     }
+    await expect(textTruncate).toHaveAttribute('tabindex', '0')
+    // A changed value can fit without changing the box width or height.
+    const full = await textTruncate.textContent()
+    await textTruncate.evaluate(el => { el.textContent = 'Report' })
+    await expect(textTruncate).not.toHaveAttribute('tabindex', '0')
+    await textTruncate.evaluate((el, text) => { el.textContent = text }, full)
+    await expect(textTruncate).toHaveAttribute('tabindex', '0')
+    await stage.getByTestId('type-reset-btn').focus()
+    await page.keyboard.press('Tab')
+    await expect(textTruncate).toBeFocused()
+    await expect(textTruncate).toHaveCSS('white-space', 'normal')
+    expect(await textTruncate.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await page.keyboard.press('Tab')
+    await expect(textTruncate).toHaveCSS('white-space', 'nowrap')
+    await expect(stage.getByTestId('heading-truncate').locator('span.truncate')).toBeFocused()
+    await primaryBtn.focus()
     await setStageWidth(page, null)
+    await expect(textTruncate).not.toHaveAttribute('tabindex', '0')
 
     await expectResponsiveSweep(page, stage, {
       containerWidths: [720, 360, 240],
@@ -460,6 +519,22 @@ test.describe('Typography system on touch mobile', () => {
     const kbdHint = stage.getByTestId('kbd-hint')
     const kbdInText = stage.getByTestId('kbd-intext')
     const shortcutCombo = stage.getByTestId('shortcut-combo')
+
+    await test.step('touch reveals the complete text and heading, and leaving restores the ellipsis', async () => {
+      const value = stage.getByTestId('text-truncate')
+      const title = stage.getByTestId('heading-truncate').locator('span.truncate')
+      for (const target of [value, title]) {
+        await expect(target).toHaveAttribute('tabindex', '0')
+        expect(await target.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
+        await target.tap()
+        await expect(target).toHaveCSS('white-space', 'normal')
+        expect(await target.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true)
+        await expectNoHorizontalOverflow(stage)
+      }
+      await expect(value).toHaveCSS('white-space', 'nowrap')
+      await h1.tap()
+      await expect(title).toHaveCSS('white-space', 'nowrap')
+    })
 
     // Standalone keyboard hints hide on coarse narrow phones, while `Kbd inText` remains readable in prose.
     await expect(kbdHint).toBeHidden()

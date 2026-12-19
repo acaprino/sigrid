@@ -1,5 +1,6 @@
 // Overlay motion primitives (`MotionDialog`, `MorphingDialog`, `MorphingPopover`) adapted from
 // Motion Primitives (MIT) under Sigrid's configurability shell, theme tokens and icon packs.
+import { watchHeading } from '../../internal/typography'
 import React, {
   createContext,
   isValidElement,
@@ -242,7 +243,7 @@ export function MotionDialogHeader({ children, className }: { children: ReactNod
 export function MotionDialogTitle({ children, className }: { children: ReactNode; className?: string | undefined }) {
   const { ids } = useMotionDialogCtx()
   return (
-    <h2 id={ids.title} className={cn('type-card text-ink', className)}>
+    <h2 ref={watchHeading} id={ids.title} className={cn('type-card text-ink', className)}>
       {children}
     </h2>
   )

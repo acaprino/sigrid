@@ -13,9 +13,10 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
   await expect(navigation.getByRole('link', { name: 'Components' })).toHaveCSS('user-select', 'none')
   const overviewHeading = page.getByRole('heading', { name: 'Build with Sigrid', level: 1 })
   await expect(overviewHeading).toHaveCSS('user-select', 'text')
-  // In a desktop or native shell, the whole frame becomes native-like (non-selectable), keeping text inputs selectable.
+  // Desktop mode protects navigation while leaving the work area selectable.
   await page.evaluate(() => document.querySelector('[data-slot="app-shell"]')!.setAttribute('data-desktop', ''))
-  await expect(overviewHeading).toHaveCSS('user-select', 'none')
+  await expect(overviewHeading).toHaveCSS('user-select', 'text')
+  await expect(navigation.getByRole('link', { name: 'Components' })).toHaveCSS('user-select', 'none')
   await page.evaluate(() => document.querySelector('[data-slot="app-shell"]')!.removeAttribute('data-desktop'))
 
   await navigation.getByRole('link', { name: 'Components' }).click()
@@ -247,13 +248,13 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
     await expect(drafts).toHaveCount(0)
   })
 
-  // Inside FrameShell, an open Inspector body stays selectable on web and non-selectable under `data-desktop`.
+  // Inspector values stay selectable in the desktop frame too.
   await page.goto('/?view=layouts#theme-shell')
   const frameSample = page.locator('[data-sample="theme-shell"]')
   const inspectorBody = frameSample.locator('[data-slot="inspector-body"]')
   await expect(inspectorBody).toHaveCSS('user-select', 'text')
   await page.evaluate(() => document.querySelector('[data-sample="theme-shell"] [data-slot="app-shell"]')!.setAttribute('data-desktop', ''))
-  await expect(inspectorBody).toHaveCSS('user-select', 'none')
+  await expect(inspectorBody).toHaveCSS('user-select', 'text')
 
   await test.step('place rows, history and action bars keep focus and selection separate', async () => {
     const example = async (id: string) => {
@@ -776,13 +777,14 @@ test('typography uses the bundled face and pairs the navigation label with the s
   await expect(prose).toHaveCSS('user-select', 'text')
   const field = page.locator('input[value="Field notes"]')
   const mono = page.getByText('git diff notes.md')
-  // Even under a native host or desktop AppShell, text-bearing components (Prose, inputs, data-selectable) stay
-  // selectable while generic shell text becomes non-selectable.
+  // Heading, prose, fields and code can all be copied in the native work area.
   await page.evaluate(() => document.documentElement.setAttribute('data-native-host', ''))
-  await expect(title).toHaveCSS('user-select', 'none')
+  await expect(title).toHaveCSS('user-select', 'text')
   await expect(prose).toHaveCSS('user-select', 'text')
   await expect(field).toHaveCSS('user-select', 'text')
   await expect(mono).toHaveCSS('user-select', 'text')
+  await title.dblclick({ position: { x: 16, y: 12 } })
+  expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe('Typography')
   await page.evaluate(() => document.documentElement.removeAttribute('data-native-host'))
   // Explicit opt-out (`data-selectable="false"`) and checkbox/radio control labels stay non-selectable on the web.
   await expect(title).toHaveCSS('user-select', 'text')

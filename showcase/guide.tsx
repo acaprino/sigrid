@@ -697,7 +697,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
             Choose one official icon pack at the root. Navigation and menu rows use its icon or reserve its slot. Iconless headings omit the slot and align with the leading row content. Check the icon and label together at their rendered size.
           </Rule>
           <Rule id="R7" title="One scale" see={<See view="foundations" id="tokens">See the tokens</See>}>
-            The theme sets corners and typographic roles. Choose heading size by role and level by document structure. Use numeric text for aligned values. Keep three levels of space on the 4, 8, 12, 16, 24, 32px scale. Density sets control heights and padding.
+            The theme sets corners and typographic roles. Choose heading size by role and level by document structure. Use numeric text for aligned values. Let long titles wrap. Check that people can read a shortened value with Tab or a tap and can copy the content. Keep three levels of space on the 4, 8, 12, 16, 24, 32px scale. Density sets control heights and padding.
           </Rule>
           <Rule
             id="R10"

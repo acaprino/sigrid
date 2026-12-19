@@ -317,10 +317,37 @@ The theme can set size, line height, tracking, weight and case through its type 
 
 Unset, a role falls back to the Sigrid scale (`--text-*`) and the titles' weight (`applyHeadingFont`). A theme
 retunes them all with its `typeScale` dial, which only writes variables: `default`, `dense` (13px card titles),
-`editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (700 titles
-for a phone) and `swiss` (titles at 400 from 18px up, card and dialog titles at 500, tracking
+`editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (22/19/17/16px page, section, card and small titles,
+with weight 700 for page and section) and `swiss` (titles at 400 from 18px up, card and dialog titles at 500, tracking
 and line height that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
 `swiss` with Geist at 400. Velina uses the same scale with Instrument Sans at 400 and IBM Plex Mono for amounts.
+
+#### Reading and copying text
+
+- Keep page, section, card and small headings in descending visual order within a hierarchy.
+  The outline still follows the document. Use natural case and let the theme apply capitals and tracking.
+  Give a long title room to wrap. A filename or ID can break inside the word. At three lines,
+  `Heading` uses at least 1.4 line height. One or two lines keep the theme’s compact spacing.
+- Put long passages in `Prose` inside `ReadingLayout` or `Column width="prose"`. Check the rendered
+  measure with the chosen face, aiming for about 60–75 characters per line where space permits.
+  Use `Text mono` for paths and IDs and `Text numeric` for changing figures. Check equal-length
+  values with different digits after the fonts load. Set the document language and direction.
+  Isolate mixed-direction names and numbers when needed and verify the order of digits and units.
+  Use the locale’s punctuation in prose. Preserve literal characters in paths and code.
+- Use `Text truncate` or `Heading truncate` for secondary text when one line is necessary.
+  A clipped standalone value expands in place on tap or keyboard focus and shortens again on blur.
+  A value that fits adds no Tab stop. Keep the original value as the children. A custom `title`
+  is a supplementary hint only. Inside a control, the control owns the interaction and must
+  expose any important missing text in the destination or an accessible detail view.
+- Content, including inspector text, is selectable on the web and in native hosts. Controls,
+  navigation bars and window drag regions keep their gestures. Use `Text selectable`,
+  `Column selectable` or a selectable `DescriptionList` value to enable copying in a protected
+  region. Reserve `selectable={false}` for a local gesture conflict.
+- Verify with a long translation and an unbroken filename, a narrow pane, 200% text,
+  touch and keyboard, both schemes and RTL. Check that the selected face supplies the actual
+  weights and styles. Check contrast and underline legibility on the rendered surface.
+  Keep input text at least 16px with a coarse pointer at default zoom and allow pinch zoom.
+  See [browser checks](checks.md) for what the audit can measure.
 
 ### What the base sets and what a theme may set
 
@@ -721,13 +748,9 @@ const win = getCurrentWindow()
 ```
 
 Two more switches make a page behave as a program in a window of its own; a page in a browser tab leaves them off.
-`AppShell desktop` (and `html[data-native-host]`) keeps the whole shell native-like and unselectable with the arrow
-cursor — leaving selection only on fields, editors (`RichTextField`, `CodeView`), `Prose`, `MarkdownBlocks`, `Message`,
-`ResponseStream`, `Transcript`, `Dictation`, `Reasoning` and explicit opt-ins (`Text selectable`, `Text mono`, `Column selectable`,
-`DescriptionList` items with `code`/`selectable`, `data-selectable`; `selectable={false}` / `data-selectable="false"`
-opts out explicitly) — and opens every overlay under the title bar, so the window can still be moved and closed while a
-dialog is open (on the web, `app-shell-content` and `inspector-body` stay selectable while chrome and interactive
-controls stay non-selectable). `useDesktopGuard()` takes away the browser's own keys (reload, print, find, the
+`AppShell desktop` opens overlays under the title bar so the window can still be moved and closed.
+[Reading and copying text](#reading-and-copying-text) applies in both desktop and web frames.
+`useDesktopGuard()` takes away the browser's own keys (reload, print, find, the
 developer tools), its right-press menu outside fields, the mouse's back and forward buttons and the dragging of
 pictures and links; `ownKeysIn` names a terminal or an editor that keeps its keys.
 

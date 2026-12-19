@@ -168,9 +168,15 @@ needed and stops only the server it started. Widths below 600px use touch input.
 `sigrid-look` requests reduced motion in every browser context, including runs through `sigrid-audit --look`.
 To check how a change moves, [exercise the interaction separately](#check-motion-during-an-interaction).
 
+Also check [reading and copying text](reference.md#reading-and-copying-text) manually. A visible
+ellipsis can pass `clipped-text` while the missing value remains inaccessible. Recover it with
+a tap and with Tab, then move focus away. Verify the hierarchy in context and try copying an
+identifier in the work area and inspector.
+
 | Rule | What it finds on the page |
 |---|---|
 | `type-size` | text outside the base 12, 13, 14, 16, 18, 20 and 24px scale and any additional sizes allowed by the active theme or component |
+| `type-leading` | a heading with three or more lines of text and line height below 1.4, excluding clamped and ellipsized headings |
 | `type-weight` | weights outside 400, 500 and 600, allowing 700 where the active theme or role declares it |
 | `spacing` | a padding or a gap off the scale of space (2, 4, 8, 12, 16, 24, 32, 48, 64px, and multiples of 8 from 32px): 6, 10, 14 or 20px between elements. A padding may also be the density's (`--pad-*`, `--row-pad`) or the room kept beside a control (its height and a step); inside a control the 2px half step is allowed, as for its height |
 | `radius` | a corner under the theme's smallest radius or over 6px more than its largest, that is not round |

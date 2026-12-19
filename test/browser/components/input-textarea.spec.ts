@@ -519,12 +519,14 @@ test.describe('Input, Textarea, DurationField and InputGroup on touch mobile', (
     const groupSection = stage.getByTestId('input-group-section')
 
     const projectInput = inputSection.getByRole('textbox', { name: 'Project name', exact: true })
+    await expect(projectInput).toHaveCSS('font-size', '16px')
     await projectInput.tap()
     await page.keyboard.type('Mobile draft')
     await expect(projectInput).toHaveValue('Mobile draft')
     await expect(telemetry).toContainText('input:Mobile draft')
 
     const notesInput = textareaSection.getByRole('textbox', { name: 'Release notes', exact: true })
+    await expect(notesInput).toHaveCSS('font-size', '16px')
     await notesInput.tap()
     await notesInput.fill('Tap line one')
     await page.keyboard.press('Enter')

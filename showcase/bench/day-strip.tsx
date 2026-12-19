@@ -24,6 +24,7 @@ const FULL_WEEK: readonly DayStripItem[] = [
 
 export default function DayStripBench() {
   const [mode, setMode] = React.useState<'plan' | 'bare-head'>('plan')
+  const titleRef = React.useRef<HTMLHeadingElement>(null)
   const [day, setDay] = React.useState('mon')
   const [noneDay, setNoneDay] = React.useState('none')
   const [showFullWeek, setShowFullWeek] = React.useState(false)
@@ -55,6 +56,7 @@ export default function DayStripBench() {
       titleBar={
         <PageHead
           title="Weekly plan"
+          titleRef={titleRef}
           description="2 – 8 November"
           start={
             <Button variant="ghost" size="sm" onClick={() => setBackClicks((n) => n + 1)}>

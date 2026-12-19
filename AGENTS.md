@@ -153,7 +153,8 @@ Do not override tokens, classes or styles in the app.
 Choose [typographic roles](docs/reference.md#typographic-roles-and-type-scales) before choosing faces.
 Use `Heading` for the visual role and its level for the outline, `Text` for body and supporting text,
 `Text numeric` for aligned values. Keep code separate. Let the theme set weights, spacing and case.
-Check wrapping and hierarchy with long labels, enlarged text, touch and both schemes.
+Follow [Reading and copying text](docs/reference.md#reading-and-copying-text). Verify hierarchy,
+long names, 200% text and copying across hosts. Recover clipped labels with touch and keyboard in both schemes.
 
 Pass the same scheme options to `applyKeptScheme` before paint and `useSchemeCommands` inside
 `CommandsProvider`. The command palette offers Light, Dark and System. Keep motion and sounds opt-in.

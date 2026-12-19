@@ -21,6 +21,7 @@ import { cn } from "../lib/utils"
 import { ChevronRight } from "../internal/chrome-glyphs"
 import { useMotionAllowed, useMotionSettings, useMotionState } from "../internal/motion"
 import { movementPlays } from "../internal/motion-registry"
+import { watchHeading } from "../internal/typography"
 import { trackSurface } from "../internal/surfaces"
 import { FrameTintsContext } from "../internal/frame"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
@@ -174,7 +175,7 @@ function Card({
       <div data-slot="card-head" className={cn("flex min-w-0 flex-col gap-0.5", hasExpandable && "relative")}>
         <div className="flex min-w-0 items-center gap-2">
           {title != null ? (
-            <Title id={titleId} data-slot="card-title" className={TITLE}>
+            <Title ref={watchHeading} id={titleId} data-slot="card-title" className={TITLE}>
               {hasExpandable ? (
                 <button
                   type="button"

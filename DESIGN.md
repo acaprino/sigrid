@@ -579,7 +579,7 @@ Choose `Heading` by visual role and set its semantic level from the document out
 
 17 OFL families (`applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`). Weights 400–600 (700 bold tabs/`kinetic`); tabular counts.
 
-Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, line height, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian and Velina) sets titles at 400 from 18px up and smaller titles at 500. Line height and letter spacing tighten as titles grow. The title of a `Panel` (`type-panel`) and the heading of a column (`type-table-head`) are roles too.
+Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, line height, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian and Velina) sets titles at 400 from 18px up and smaller titles at 500. Short titles use tighter lines and letter spacing as they grow. Keep visual ranks descending and follow [Reading and copying text](docs/reference.md#reading-and-copying-text) for long titles, truncation and selection. The title of a `Panel` (`type-panel`) and the heading of a column (`type-table-head`) are roles too.
 
 ## Layout
 
