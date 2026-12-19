@@ -30,6 +30,8 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
     await page.keyboard.press('ControlOrMeta+k')
     const palette = page.getByRole('dialog')
     const field = palette.getByRole('combobox')
+    await field.fill('bottom sheet')
+    await expect(palette.getByRole('option').first()).toHaveText('Sheet')
     await field.fill('codice verifica')
     await expect(palette.getByRole('option', { name: /PinInput/ })).toBeVisible()
     await field.fill('Spotify coda')

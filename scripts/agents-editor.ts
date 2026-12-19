@@ -21,7 +21,7 @@ export const searchEntries = [
   })),
   ...VIEWS.map(v => {
     const theme = THEME_CHAPTERS.find(t => t.id === v.id)
-    return { kind: 'chapter', view: v.id, id: '', title: v.label, keywords: [v.description, theme?.appName, theme?.origin].join(' ').trim() }
+    return { kind: 'chapter', view: v.id, id: '', title: v.label, app: theme?.appName, keywords: [v.description, theme?.origin].join(' ').trim() }
   }),
   ...TUTORIAL_CHAPTERS.map(t => ({ kind: 'lesson', view: 'tutorial', id: t.id, title: t.title, keywords: t.shortLabel + ' ' + t.summary })),
   ...ADHD_FLOWS.map(f => ({ kind: 'adhd', view: 'adhd-flows', id: f.id, title: f.title, keywords: [f.shortLabel, f.summary, f.keywords].join(' ') })),

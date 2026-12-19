@@ -432,7 +432,7 @@ export function ShowcaseCommands({
           run={() => onGo('adhd-flows', flow.id)}
         />
       ))}
-      {discovery().flows.map(({ flow, keywords }) => (
+      {discovery().flows.map(({ flow, paletteTerms }) => (
         <CommandBinding
           key={flow.id}
           id={`showcase.study.${flow.id}`}
@@ -440,7 +440,7 @@ export function ShowcaseCommands({
           group="UX flows"
           icon={<Icon name="layers" />}
           checked={view === 'ux-flows' && id.split('/')[0] === flow.id}
-          keywords={`${keywords} ${flow.screens.map(screen => screen.title).join(' ')}`}
+          keywords={paletteTerms}
           run={() => onGo('ux-flows', flow.id)}
         />
       ))}

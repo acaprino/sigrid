@@ -86,7 +86,7 @@ if (searching) {
     const label = searchText([item.app, item.title, item.id].join(' '))
     const text = searchText([item.view, keywords, item.screens?.join(' ')].join(' '))
     if (!matches(label + ' ' + text)) return []
-    const rank = matches(label) ? 0 : 1
+    const rank = matches(label) ? 0 : searchText(keywords).startsWith(query) ? 1 : 2
     const href = '?view=' + item.view + (item.id ? '#' + item.id : '')
     return [{ rank, item: { ...item, href } }]
   }).sort((a, b) => a.rank - b.rank).map(hit => hit.item)

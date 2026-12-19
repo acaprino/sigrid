@@ -36,7 +36,7 @@ test('the installed CLI returns ranked results with usable sources, routes and i
   })
   expect(results).toContainEqual(expect.objectContaining({ id: 'date', importSnippet: expect.stringContaining('DateRangeField') }))
   expect(run('attivita', 'Todoist').stdout).toContain('flow-study-todoist')
-  expect(run('bottom-sheet').stdout).toContain('?view=primitives#sheet')
+  expect(run('bottom-sheet').stdout.split('\n')[0]).toContain('?view=primitives#sheet')
   expect(run('luminance distribution').stdout).toContain('Darkroom')
   expect(run('zzznosuchstudy', '--json')).toMatchObject({ status: 1, stdout: '[]\n' })
   expect(run('   ').status).toBe(2)

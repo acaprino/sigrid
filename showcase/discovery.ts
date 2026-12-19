@@ -34,8 +34,9 @@ export function screenText(screen: StudyScreen) {
 }
 
 function demoInfo(demo: DemoEntry, flows: FlowStudy[]) {
+  // The command palette ranks an earlier phrase higher. Lead with the pattern itself, ahead of incidental mentions.
   const keywords = [
-    demo.id, demo.group, demo.description, demo.keywords, patterns[demo.id],
+    patterns[demo.id], demo.id, demo.group, demo.description, demo.keywords,
     ...flows.map(flow => [flow.reference, flow.title, flow.flowType, topics[flow.id]?.[0]].join(' ')),
   ].join(' ')
   return { demo, flows, keywords, text: searchText(demo.title + ' ' + keywords) }
@@ -50,7 +51,8 @@ function buildIndex() {
       group.push(flow)
       byDemo.set(demo.id, group)
     }
-    return { flow, related, keywords }
+    const paletteTerms = [keywords, ...flow.screens.map(s => s.title)].join(' ')
+    return { flow, related, keywords, paletteTerms }
   })
   const demos = DEMOS.map(d => demoInfo(d, byDemo.get(d.id) ?? []))
   return { flows, demos, byId: new Map(demos.map(entry => [entry.demo.id, entry])) }
