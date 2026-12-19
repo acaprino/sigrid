@@ -297,7 +297,7 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     audience: 'Mobile utilities, preferences and connected home controls',
     originApp: 'Faro · home lighting',
     surfacesSummary: 'White groups on cool grey in light mode. In dark mode the page, groups, sheets and menus grow lighter above a black ground.',
-    physicsSummary: 'System type, 44 px controls, tactile switches and a soft edge around each group',
+    physicsSummary: 'System type, 44 px controls, flat switches with large thumbs and fine dividers between rows',
     cornersSummary: '8 / 12 / 18 px corners, 24 px outer corners and pill buttons',
     selectionSummary: 'One blue accent for actions and selection, adjustable through the palette',
     defaultDevice: 'phone',

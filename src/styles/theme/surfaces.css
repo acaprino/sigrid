@@ -384,6 +384,13 @@
     --switch-height: 28px;
     --switch-thumb: 22px;
   }
+  /* A flat track leaves a 2px inset around a larger thumb. */
+  [data-chrome="tactile"][data-elevation="hairline"] {
+    --switch-width: 51px;
+    --switch-height: 31px;
+    --switch-thumb: 27px;
+    --surface-thumb-shadow: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 1px rgb(0 0 0 / 0.08);
+  }
 }
 
 @layer theme {

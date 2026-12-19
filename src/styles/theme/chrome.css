@@ -716,11 +716,64 @@ svg[data-local-sec-tone="muted"] {
   letter-spacing: var(--type-row-figure-title-tracking, revert-layer);
 }
 
-/* Plush tactile switch (`data-chrome="tactile"`): 46x28px track, 22px shadow knob stretching to 27px on press, accent checked track. */
+/* Inherit the nearest writing direction. The production CSS transform infers :dir() from language. */
+[dir="rtl"] { --switch-direction: -1; }
+[dir="ltr"] { --switch-direction: 1; }
+
+/* Tactile switches keep the outer end of the thumb anchored as it stretches inwards. */
 [data-chrome="tactile"] {
   & [data-slot="switch-control"] {
-    width: var(--switch-width, 46px);
-    height: var(--switch-height, 28px);
+    width: var(--switch-width);
+    height: var(--switch-height);
+    --switch-travel: calc(var(--switch-width) - var(--switch-height));
+    --switch-stretch: 0px;
+  }
+  & [data-slot="switch-control"]:is(:active, [data-active]):not([data-disabled]) {
+    --switch-stretch: 5px;
+  }
+  & [data-slot="switch-thumb"] {
+    width: calc(var(--switch-thumb) + var(--switch-stretch));
+    height: var(--switch-thumb);
+    translate: 0 0;
+  }
+  & [data-slot="switch-thumb"][data-state="checked"] {
+    translate: calc(var(--switch-direction, 1) * (var(--switch-travel) - var(--switch-stretch))) 0;
+  }
+}
+
+/* Flat tracks use the primitive's control-edge and accent-mark fills, including custom colours. */
+[data-chrome="tactile"][data-elevation="hairline"] {
+  & [data-slot="switch-control"] {
+    padding-inline: 2px;
+  }
+  /* A 45px hit target stays within a single settings row, even on a compact phone. */
+  & [data-slot="switch-control"]::after {
+    inset-block: -7px;
+  }
+  & [data-slot="slider-track"] {
+    height: 4px;
+  }
+  & [data-slot="slider-thumb"] {
+    width: var(--switch-thumb);
+    height: var(--switch-thumb);
+    border-width: 1px;
+  }
+  @media (forced-colors: none) {
+    & [data-slot="slider-thumb"],
+    & [data-slot="switch-thumb"][data-state="unchecked"] {
+      background-color: #ffffff;
+    }
+  }
+  @media (forced-colors: active) {
+    & [data-slot="switch-control"] {
+      padding-inline: 1px;
+    }
+  }
+}
+
+/* Plush controls have a recessed track and a shaded thumb. */
+[data-chrome="tactile"]:not(:where([data-elevation="hairline"])) {
+  & [data-slot="switch-control"] {
     border: 3px solid transparent;
     background-image: linear-gradient(180deg, rgb(0 0 0 / 0.16), transparent 50%);
   }
@@ -739,34 +792,17 @@ svg[data-local-sec-tone="muted"] {
     outline-offset: 2px;
   }
   & [data-slot="switch-thumb"] {
-    width: var(--switch-thumb, 22px);
-    height: var(--switch-thumb, 22px);
     background-color: #ffffff;
     background-image: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(0 0 0 / 0.07));
     box-shadow: 0 1px 1px rgb(0 0 0 / 0.25), 0 3px 7px rgb(0 0 0 / 0.3);
-    translate: 0 0;
   }
   & [data-slot="switch-thumb"][data-state="checked"] {
-    translate: 18px 0;
     background-color: var(--color-primary-foreground);
   }
 }
-[data-chrome="tactile"][dir="rtl"] [data-slot="switch-thumb"][data-state="checked"],
-[data-chrome="tactile"] [dir="rtl"] [data-slot="switch-thumb"][data-state="checked"] {
-  translate: -18px 0;
-}
-[data-chrome="tactile"] {
-  & [data-slot="switch-control"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
-    width: calc(var(--switch-thumb, 22px) + 5px);
-  }
-  & [data-slot="switch-control"][data-state="checked"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
-    translate: 13px 0;
-  }
-  & :is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-slot="switch-control"][data-state="checked"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
-    translate: -13px 0;
-  }
 
-/* Tactile choice chips, pill-segmented ToggleGroup, Badges, round Checkboxes & muted-pill Sidebar (`data-chrome="tactile"`). */
+/* Tactile choice chips, pill-segmented ToggleGroup, badges, round checkboxes and muted sidebar pills. */
+[data-chrome="tactile"] {
   & [data-slot="chip-strip-item"] {
     min-height: 2.25rem;
     padding-inline: 0.875rem;

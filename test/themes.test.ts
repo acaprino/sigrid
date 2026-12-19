@@ -86,7 +86,7 @@ test('Lume keeps its depth across tones and brand colours while the accent follo
   expect(themePresetById('lume')).toBe(LUME_THEME)
   expect(LUME_THEME).toMatchObject({
     font: 'system', density: { control: { md: TOUCH_TARGET } },
-    look: { typeScale: 'expressive', chrome: 'tactile', harmony: 'monochromatic' },
+    look: { typeScale: 'expressive', chrome: 'tactile', elevation: 'hairline', harmony: 'monochromatic' },
   })
   const levels = ['paper-2', 'paper', 'raised', 'overlay', 'popover'] as const
   const base = themeSpec('lume')

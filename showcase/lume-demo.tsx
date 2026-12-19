@@ -3,7 +3,7 @@ import * as React from 'react'
 import { ITALIAN_WORDS, WordsProvider, extendFrame } from '../src/index'
 import {
   Button, Card, Cluster, Column, Grid, Heading, Icon, Page, ProgressRing, Select, Sheet, SheetContent,
-  SheetDescription, SheetFooter, SheetHeader, SheetTitle, Slider, Split, Switch, Text, type IconName,
+  SheetBody, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Slider, Switch, Text, WheelPicker, type IconName,
 } from '../src/primitives'
 import { Dialog, FieldGroup, FieldRow, Toasts, type ToastItem } from '../src/components'
 import { Places, ThemeShell, ToolbarButton, useAppShell, type ThemePlace } from '../src/layout'
@@ -18,7 +18,9 @@ export const LUME_PLACES = [
   { id: 'bedroom', label: 'Camera', icon: 'bed' },
 ] as const satisfies readonly ThemePlace[]
 
-type RoomId = (typeof LUME_PLACES)[number]['id']
+const OFF = 'Disattivato'
+type RoomPlace = (typeof LUME_PLACES)[number]
+type RoomId = RoomPlace['id']
 type Schedule = { time: string; repeat: string }
 type Room = {
   level: number
@@ -41,6 +43,7 @@ const ROOMS: Record<RoomId, Room> = {
     lamps: [
       { name: 'Scrivania', icon: 'lamp', on: true },
       { name: 'Luce monitor', icon: 'laptop', on: true },
+      { name: 'Scaffale', icon: 'library', on: false },
     ],
     schedule: { time: '20:00', repeat: 'Da lunedì a venerdì' },
   },
@@ -49,26 +52,30 @@ const ROOMS: Record<RoomId, Room> = {
     lamps: [
       { name: 'Comodino', icon: 'lamp', on: true },
       { name: 'Armadio', icon: 'lightbulb', on: false },
+      { name: 'Angolo lettura', icon: 'sofa', on: false },
     ],
-    schedule: { time: '22:30', repeat: 'Disattivato' },
+    schedule: { time: '22:30', repeat: OFF },
   },
 }
 
-const times = Array.from({ length: 48 }, (_, index) => {
-  const hour = String(Math.floor(index / 2)).padStart(2, '0')
-  const value = hour + (index % 2 ? ':30' : ':00')
+const times = Array.from({ length: 24 * 4 }, (_, index) => {
+  const hour = String(Math.floor(index / 4)).padStart(2, '0')
+  const value = hour + ':' + String((index % 4) * 15).padStart(2, '0')
   return { value, label: value }
 })
-const repeats = ['Ogni giorno', 'Da lunedì a venerdì', 'Fine settimana', 'Disattivato'].map((value) => ({ value, label: value }))
+const repeats = ['Ogni giorno', 'Da lunedì a venerdì', 'Fine settimana', OFF].map((value) => ({ value, label: value }))
 const percent = (level: number) => level + '%'
+type ChangeRoom = (id: RoomId, patch: Partial<Room>) => void
+type EditSchedule = (place: RoomPlace, schedule: Schedule, source: HTMLElement) => void
+type Editor = { place: RoomPlace; draft: Schedule }
 
 function Lighting({ scheme, onToggleScheme, desktop, place, onPlaceChange, animated }: BenchAppProps) {
   const current = LUME_PLACES.find((room) => room.id === place) ?? LUME_PLACES[0]
   const [rooms, setRooms] = useExampleState('rooms', ROOMS)
   const { id, label } = current
-  const { schedule } = rooms[id]
-  const [draft, setDraft] = React.useState<Schedule | null>(null)
-  const edit = React.useRef<HTMLButtonElement>(null)
+  const [editor, setEditor] = React.useState<Editor | null>(null)
+  const target = editor?.place ?? current
+  const edit = React.useRef<HTMLElement | null>(null)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
   const dismiss = (key: string) => setNotices((items) => items.filter((item) => item.id !== key))
   useInteractionUndo({
@@ -76,40 +83,19 @@ function Lighting({ scheme, onToggleScheme, desktop, place, onPlaceChange, anima
     onConsumed: (entry) => dismiss(entry.id),
   })
 
-  function update(target: RoomId, patch: Partial<Room>) {
+  const update: ChangeRoom = React.useCallback((target, patch) => {
     setRooms((previous) => ({ ...previous, [target]: { ...previous[target], ...patch } }))
-  }
+  }, [setRooms])
+  const open: EditSchedule = React.useCallback((place, draft, source) => {
+    edit.current = source
+    setEditor({ place, draft })
+  }, [])
 
   const toggle = <ToolbarButton label={scheme === 'dark' ? 'Tema chiaro' : 'Tema scuro'}
     icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />} onClick={onToggleScheme} />
-  const close = () => setDraft(null)
-  const title = 'Spegnimento automatico'
-  const description = 'Le luci della stanza si spengono insieme.'
-  const fields = draft && (
-    <FieldGroup variant="quiet" aria-label={title}>
-      <FieldRow label="Ripeti" icon={<Icon name="date" />}>
-        <Select options={repeats} value={draft.repeat} onValueChange={(repeat) => setDraft({ ...draft, repeat })} />
-      </FieldRow>
-      <FieldRow label="Ora" icon={<Icon name="clock" />}>
-        <Select options={times} value={draft.time} disabled={draft.repeat === 'Disattivato'}
-          onValueChange={(time) => setDraft({ ...draft, time })} />
-      </FieldRow>
-    </FieldGroup>
-  )
-  const save = draft && (
-    <Button disabled={draft.time === schedule.time && draft.repeat === schedule.repeat}
-      onAction={() => { update(id, { schedule: draft }); close() }}
-      undo={{ label: label + ' · Programma aggiornato', run: () => update(id, { schedule }) }}>
-      Salva
-    </Button>
-  )
-
   const screens: Partial<Record<RoomId, React.ReactNode>> = {}
   for (const room of LUME_PLACES) {
-    screens[room.id] = (
-      <RoomScreen label={room.label} room={rooms[room.id]} edit={room.id === id ? edit : null}
-        onEdit={() => setDraft(rooms[room.id].schedule)} update={(patch) => update(room.id, patch)} />
-    )
+    screens[room.id] = <RoomScreen place={room} room={rooms[room.id]} onEdit={open} update={update} />
   }
 
   return (
@@ -117,77 +103,127 @@ function Lighting({ scheme, onToggleScheme, desktop, place, onPlaceChange, anima
       desktop={desktop} animated={animated} places={LUME_PLACES} place={id} onPlaceChange={(next) => onPlaceChange?.(next)}
       pageHead={{ title: label, level: 2, end: toggle }} tools={toggle}
       actions={notices.length > 0 && <Toasts inline items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />}
-      overlays={desktop ? (
-        <Dialog open={!!draft} onOpenChange={close} title={title} description={description} animated={animated}
-          restoreFocusTo={edit} footer={save}>{fields}</Dialog>
-      ) : (
-        <Sheet open={!!draft} onOpenChange={close}>
-          <SheetContent side="bottom" animated={animated}>
-            <SheetHeader>
-              <SheetTitle>{title}</SheetTitle>
-              <SheetDescription>{description}</SheetDescription>
-            </SheetHeader>
-            <Column pad="lg">{fields}</Column>
-            <SheetFooter>{save}</SheetFooter>
-          </SheetContent>
-        </Sheet>
-      )}
+      overlays={
+        <ScheduleEditor room={target} schedule={rooms[target.id].schedule} edit={edit} desktop={!!desktop}
+          animated={animated} update={update} draft={editor?.draft}
+          change={(draft) => setEditor({ place: target, draft })} close={() => setEditor(null)} />
+      }
     >
       <Places current={id} screens={screens} />
     </ThemeShell>
   )
 }
 
-function RoomScreen({ label, room, edit, onEdit, update }: {
-  label: string
+const RoomScreen = React.memo(function RoomScreen({ place, room, onEdit, update }: {
+  place: RoomPlace
   room: Room
-  edit: React.Ref<HTMLButtonElement>
-  onEdit: () => void
-  update: (patch: Partial<Room>) => void
+  onEdit: EditSchedule
+  update: ChangeRoom
 }) {
   const narrow = useAppShell().sidebar === 'drawer'
+  const { id, label } = place
   const { level, lamps, schedule } = room
   const lit = lamps.filter((lamp) => lamp.on).length
+  const brightness = lit ? level : 0
+  const count = lit === 0 ? 'Tutte spente' : lit === lamps.length ? 'Tutte accese'
+    : (lit === 1 ? '1 accesa' : lit + ' accese') + ' su ' + lamps.length
+  const dim = (next: number) => update(id, { level: Math.min(100, Math.max(1, next)) })
   return (
     <Page>
       {!narrow && <Heading size="page" level={2}>{label}</Heading>}
-      <Grid gap="lg">
-        <Card gap="lg">
-          <Column align="center">
-            <ProgressRing size="lg" aria-label="Luminosità della stanza" value={lit ? level : 0}
-              valueText={percent(lit ? level : 0)} caption={lit ? 'Luminosità' : 'Luci spente'}>
-              {percent(lit ? level : 0)}
+      <Grid gap="xl">
+        <Column gap={narrow ? 'lg' : 'xl'}>
+          <Cluster justify="center">
+            <ProgressRing size="lg" tip="none" countdown aria-label="Luminosità della stanza" value={brightness}
+              valueText={percent(brightness)} caption={lit ? 'Luminosità' : 'Luci spente'}>
+              {percent(brightness)}
             </ProgressRing>
-          </Column>
-          <Cluster wrap={false}>
-            <Icon name="moon" />
-            <Slider aria-label="Luminosità" value={level} min={1} max={100} disabled={!lit}
-              formatValue={percent} onValueChange={(next) => update({ level: next })} />
-            <Icon name="sun" />
           </Cluster>
-        </Card>
+          <Cluster wrap={false}>
+            <Button size="icon" variant="secondary" aria-label="Riduci luminosità" disabled={brightness <= 1}
+              onClick={() => dim(level - 10)}><Icon name="minus" /></Button>
+            <Slider aria-label="Luminosità" value={brightness} min={lit ? 1 : 0} max={100} disabled={!lit}
+              formatValue={percent} onValueChange={dim} />
+            <Button size="icon" variant="secondary" aria-label="Aumenta luminosità" disabled={!lit || level === 100}
+              onClick={() => dim(level + 10)}><Icon name="plus" /></Button>
+          </Cluster>
+        </Column>
         <Column gap="lg">
-          <FieldGroup label="Lampade accese" end={<Text variant="note">{lit} su {lamps.length}</Text>}>
+          <FieldGroup label="Lampade" end={<Text variant="note">{count}</Text>}>
             {lamps.map((lamp) => (
               <FieldRow key={lamp.name} label={lamp.name} icon={<Icon name={lamp.icon} />}>
-                <Switch checked={lamp.on} onCheckedChange={(on) => update({
+                <Switch color="emerald" checked={lamp.on} onCheckedChange={(on) => update(id, {
                   lamps: lamps.map((item) => item === lamp ? { ...item, on } : item),
                 })} />
               </FieldRow>
             ))}
           </FieldGroup>
-          <Card>
-            <Split>
-              <Column gap="xs">
-                <Heading size="small">Spegnimento</Heading>
-                <Text variant="note">{schedule.repeat}{schedule.repeat !== 'Disattivato' && <> · <Text numeric>{schedule.time}</Text></>}</Text>
-              </Column>
-              <Button ref={edit} variant="outline" onAction={onEdit}>Modifica</Button>
-            </Split>
-          </Card>
+          <Card title="Spegnimento" description={schedule.repeat}
+            end={schedule.repeat !== OFF && <Text numeric variant="strong">{schedule.time}</Text>}
+            onClick={(event) => onEdit(place, schedule, event.currentTarget)} />
         </Column>
       </Grid>
     </Page>
+  )
+})
+
+function ScheduleEditor({ room, schedule, edit, desktop, animated, update, draft, change, close }: {
+  draft: Schedule | undefined
+  change: (draft: Schedule) => void
+  room: RoomPlace
+  schedule: Schedule
+  edit: React.RefObject<HTMLElement | null>
+  desktop: boolean
+  animated: boolean | undefined
+  update: ChangeRoom
+  close: () => void
+}) {
+  const value = draft ?? schedule
+  const off = value.repeat === OFF
+  const title = 'Spegnimento automatico'
+  const description = (off ? 'Spegnimento disattivato in ' : 'Tutte le luci in ') + room.label.toLocaleLowerCase('it-IT') + '.'
+  const changeTime = (time: string) => change({ ...value, time })
+  const repeat = (
+    <FieldRow label="Ripeti" icon={<Icon name="date" />}>
+      <Select options={repeats} value={value.repeat} onValueChange={(repeat) => change({ ...value, repeat })} />
+    </FieldRow>
+  )
+  const save = (
+    <Button disabled={value.time === schedule.time && value.repeat === schedule.repeat}
+      onAction={() => { update(room.id, { schedule: value }); close() }}
+      undo={{ label: room.label + (off ? ' · Nessun orario' : ' · ' + value.time), run: () => update(room.id, { schedule }) }}>
+      Salva
+    </Button>
+  )
+
+  if (desktop) return (
+    <Dialog open={!!draft} onOpenChange={close} title={title} description={description} animated={animated}
+      restoreFocusTo={edit} footer={save}>
+      <FieldGroup variant="quiet" aria-label={title}>
+        {repeat}
+        <FieldRow label="Ora" icon={<Icon name="clock" />}>
+          <Select options={times} value={value.time} disabled={off} onValueChange={changeTime} />
+        </FieldRow>
+      </FieldGroup>
+    </Dialog>
+  )
+
+  return (
+    <Sheet open={!!draft} onOpenChange={close}>
+      <SheetContent side="bottom" animated={animated}>
+        <SheetHeader>
+          <SheetTitle>{title}</SheetTitle>
+          <SheetDescription>{description}</SheetDescription>
+        </SheetHeader>
+        <SheetBody>
+          <Column gap="lg">
+            <FieldGroup variant="quiet" aria-label={title}>{repeat}</FieldGroup>
+            <WheelPicker aria-label="Ora" options={times} value={value.time} disabled={off} onValueChange={changeTime} />
+          </Column>
+        </SheetBody>
+        <SheetFooter>{save}</SheetFooter>
+      </SheetContent>
+    </Sheet>
   )
 }
 

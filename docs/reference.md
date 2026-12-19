@@ -381,7 +381,7 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Source Sans 3 + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
 | `andante` (Andante) | Daily planner | White page with a warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, fine dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
 | `velina` (Velina) | Daily registers and studio billing | White on warm paper, warm graphite in dark mode | Hairlines, plain keys, one malachite accent | 36px, 4/8/12px | 24px inside, 16px title at 500 | Instrument Sans (`swiss`), IBM Plex Mono figures and code, `LUCIDE_ICONS`, `felt` |
-| `lume` (Lume) | Mobile controls and settings | White groups on cool grey, five levels from black to graphite in dark mode | Tactile switches, soft edges and pill buttons | 44px, 8/12/18px | 16px inside | System font (`expressive`), `LUCIDE_ICONS`, `felt` |
+| `lume` (Lume) | Mobile controls and settings | White groups on cool grey, five levels from black to graphite in dark mode | Flat switches, fine dividers and pill buttons | 44px, 8/12/18px | 16px inside | System font (`expressive`), `LUCIDE_ICONS`, `felt` |
 
 In [Distinta](../showcase/velina-demo.tsx), the 24px page title and 12px uppercase group label share a family.
 The balance uses the 40px display role and stays still when a payment changes it. `extendTheme('velina', { color: '#304bc2' })`
@@ -553,12 +553,21 @@ The app chooses its frame and supplies `LUCIDE_ICONS` to `IconProvider`. Lume us
 
 Lume expresses [R4](../DESIGN.md#elevation--depth) with five progressively lighter backgrounds in dark mode.
 From the recessed ground up, `paper-2`, `paper`, `raised`, `overlay` and `popover` have distinct lightness.
-In light mode the three upper surfaces share white and the theme’s soft edges separate them.
+In light mode fine lines separate the white groups. Shadows distinguish the open sheet and menu.
 Changing the brand seed or tone preserves those backgrounds. A ground override replaces the preset surfaces.
 
-In [Faro](../showcase/lume-demo.tsx), choose **Modifica** beside the evening schedule, then **Ripeti**.
-The options open above a bottom sheet on a phone or a dialog on desktop. Save a schedule and choose
-**Annulla** to restore the previous one. The example simulates three rooms locally until reload.
+Tactile chrome with hairline elevation gives Lume a flat 51 × 31 px switch with a 27 px thumb.
+Kinetic pairs tactile chrome with soft elevation for a shaded 46 × 28 px switch. Both use the same
+`Switch` primitive. The thumb moves to the opposite end and the checked track follows the accent
+unless the app supplies a `color`.
+
+In [Faro](../showcase/lume-demo.tsx), emerald switches show which lamps are on. Drag the dimmer
+or use the minus and plus buttons to change brightness by ten percentage points. Turning off the
+last lamp takes the display to zero. Turning a lamp back on restores the room’s previous level.
+
+Open **Spegnimento** to set a time in 15-minute steps with a wheel on phones or a menu on desktop.
+Choose **Ripeti** to change the days or turn the schedule off. After saving, **Annulla** restores
+the previous time and repeat setting. The example simulates three rooms locally until reload.
 
 ## Density
 

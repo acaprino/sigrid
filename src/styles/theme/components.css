@@ -911,24 +911,20 @@
   scale: 1.04;
 }
 
-/* Bouncy Switch (`Switch bouncy`): continuous inward thumb stretch on press without transform-origin jump (LTR & RTL, default & lg). */
-[data-slot="switch-control"][data-bouncy]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
-  width: 1.25rem;
-}
-[data-slot="switch-control"][data-bouncy][data-size="lg"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
-  width: 1.875rem;
-}
-[data-slot="switch-control"][data-bouncy][data-state="checked"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
-  translate: 1.125rem 0;
-}
-[data-slot="switch-control"][data-bouncy][data-size="lg"][data-state="checked"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
-  translate: 1.25rem 0;
-}
-:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-slot="switch-control"][data-bouncy][data-state="checked"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
-  translate: -1.125rem 0;
-}
-:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-slot="switch-control"][data-bouncy][data-size="lg"][data-state="checked"]:is(:active, [data-active]):not([data-disabled]) [data-slot="switch-thumb"] {
-  translate: -1.25rem 0;
+/* Tactile tracks already stretch on press. Other switches do so only with the bouncy option. */
+[data-slot="switch-control"][data-bouncy]:not(:where([data-chrome="tactile"] *)):is(:active, [data-active]):not([data-disabled]) {
+  & [data-slot="switch-thumb"] {
+    width: 1.25rem;
+  }
+  &[data-size="lg"] [data-slot="switch-thumb"] {
+    width: 1.875rem;
+  }
+  &[data-state="checked"] [data-slot="switch-thumb"] {
+    translate: calc(var(--switch-direction, 1) * 1.125rem) 0;
+  }
+  &[data-size="lg"][data-state="checked"] [data-slot="switch-thumb"] {
+    translate: calc(var(--switch-direction, 1) * 1.25rem) 0;
+  }
 }
 
 /* Older callers put a chevron in the end slot. Keep only the built-in one, which follows direction and state. */

@@ -623,17 +623,17 @@ export const LUME_THEME: ThemePreset = {
     controls: 'divider',
     keys: 'plain',
     radii: { sm: 8, md: 12, lg: 18, xl: 24, button: 9999, chip: 9999, checkbox: 9999 },
-    elevation: 'soft',
+    elevation: 'hairline',
     room: 'compact',
     typeScale: 'expressive',
     chrome: 'tactile',
     charts: 'minimal',
     navCounts: 'plain',
     surfaces: {
-      // design-check-ignore-next-line color-value: white groups and sheets on cool grey, with the shared soft edge
-      light: { sidebar: '#e6e6ec', paper: '#f2f2f7', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d8d8df', ink: '#141416', mute: '#63636c' },
+      // design-check-ignore-next-line color-value: white groups and sheets on cool grey, with a fine edge
+      light: { sidebar: '#e6e6ec', paper: '#f2f2f7', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#e0e0e7', ink: '#141416', mute: '#63636c' },
       // design-check-ignore-next-line color-value: black ground, near-black page, then increasingly light groups, sheets and menus
-      dark: { sidebar: '#000000', paper: '#0c0c0e', raised: '#1c1c1e', overlay: '#262629', popover: '#303034', line: '#38383e', ink: '#f7f7fa', mute: '#b3b3bd' },
+      dark: { sidebar: '#000000', paper: '#0c0c0e', raised: '#1c1c1e', overlay: '#262629', popover: '#303034', line: '#343438', ink: '#f7f7fa', mute: '#b3b3bd' },
     },
   },
   palettes: [
