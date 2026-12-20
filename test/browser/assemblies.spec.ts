@@ -116,7 +116,8 @@ test('the architecture graph keeps its labels, selection and controls in sync', 
   await toggle('Mark the answer path')
   await expect(graph.locator('[data-slot="graph-flow"]')).toHaveCount(0)
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(graph).toHaveCSS('width', '358px')
+  // The pane's scrollbar, when present, takes room before the two 16px page margins.
+  await expect.poll(() => graph.evaluate((el) => el.closest('main')!.clientWidth - el.getBoundingClientRect().width)).toBe(32)
   await graph.scrollIntoViewIfNeeded()
   await expect(node('router')).toBeInViewport({ ratio: 0.99 })
 })

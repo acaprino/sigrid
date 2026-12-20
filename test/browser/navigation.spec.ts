@@ -615,9 +615,10 @@ test('the chosen scheme survives a section change, a reload and browsing shader 
     await expect(page.getByRole('link', { name: 'Themes & apps' })).toHaveAttribute('href', /view=theme-dreamdiver/)
     await page.getByRole('navigation', { name: 'Showcase navigation' }).getByRole('link', { name: 'Shaders' }).click()
     await expect(page).toHaveURL(/view=shaders/)
-    await expect(page.getByRole('heading', { name: 'Shaders', level: 1 })).toBeFocused()
     const presets = page.getByRole('radiogroup', { name: 'Shader preset' })
     await expect(presets.getByRole('radio')).toHaveCount(44)
+    // The title of the loaded gallery must retain focus after the loading page disappears.
+    await expect(page.getByRole('heading', { name: 'Shaders', level: 1 })).toBeFocused()
     const glass = presets.getByRole('radio', { name: 'Fluted glass' })
     await expect(glass).toBeChecked()
     await expect(page.getByRole('link', { name: 'Save preset WebP' })).toHaveAttribute('download', 'shader-fluted-glass.webp')

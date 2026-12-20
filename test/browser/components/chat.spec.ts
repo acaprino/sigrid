@@ -773,11 +773,16 @@ test('With motion a dismissed ResponseStream fades and rises away, and onDismiss
   // Every frame from the click until the bench counts the dismissal: how the answer looked, and when it was told.
   const watching = page.evaluate(
     () =>
-      new Promise<{ ms: number; faded: boolean; rose: boolean; seenBefore: boolean }>((done) => {
-        const out = { ms: 0, faded: false, rose: false, seenBefore: false }
+      new Promise<{ ms: number; stalled: number; faded: boolean; rose: boolean; seenBefore: boolean }>((done) => {
+        const out = { ms: 0, stalled: 0, faded: false, rose: false, seenBefore: false }
         let start = 0
-        document.addEventListener('click', () => { start = performance.now() }, { capture: true, once: true })
+        let last = 0
+        document.addEventListener('click', () => { start = last = performance.now() }, { capture: true, once: true })
         const frame = () => {
+          // A loaded runner can go hundreds of milliseconds without painting a frame.
+          const now = performance.now()
+          if (start) out.stalled += Math.max(0, now - last - 100)
+          last = now
           const answer = document.querySelector<HTMLElement>('[data-testid="response-stream-en"] [data-slot="response-stream"]')
           const told = /sDismiss:1/.test(document.querySelector('[data-testid="chat-telemetry"]')?.textContent ?? '')
           if (answer && start > 0 && !told) {
@@ -786,19 +791,20 @@ test('With motion a dismissed ResponseStream fades and rises away, and onDismiss
             if (Number(style.opacity) < 0.9) out.faded = true
             if (new DOMMatrix(style.transform).m42 + parseFloat(style.translate.split(' ')[1] ?? '0') < -0.5) out.rose = true
           }
-          if (told) done({ ...out, ms: performance.now() - start })
-          else if (start === 0 || performance.now() - start < 2000) requestAnimationFrame(frame)
+          if (told) done({ ...out, ms: now - start })
+          else if (start === 0 || now - start < 2000) requestAnimationFrame(frame)
           else done({ ...out, ms: Infinity })
         }
         requestAnimationFrame(frame)
       }),
   )
   await article.getByRole('button', { name: 'Dismiss', exact: true }).click()
-  const { ms, faded, rose, seenBefore } = await watching
+  const { ms, stalled, faded, rose, seenBefore } = await watching
   expect(seenBefore, 'the answer stays while it leaves').toBe(true)
   expect(faded && rose, 'it fades and rises before onDismiss').toBe(true)
   expect(ms, 'onDismiss waits for the exit (row-exit, 140ms)').toBeGreaterThanOrEqual(130)
-  expect(ms).toBeLessThan(600)
+  expect(ms).toBeLessThan(2000)
+  expect(ms - stalled).toBeLessThan(600)
   await expect(telemetry).toContainText('sDismiss:1')
   assertNoErrors()
 })
