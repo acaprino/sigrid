@@ -1,5 +1,6 @@
 // The same shell routes from the desktop sidebar and the narrow navigation drawer.
 import { expect, test } from 'playwright/test'
+import { waitFrames } from './helpers/component-contract'
 import { allowClipboard } from './helpers/engines'
 
 test('desktop navigation connects sidebar, browser Back, keyboard search and related demos', async ({ page }) => {
@@ -217,8 +218,22 @@ test('desktop navigation carries decisions through built-in and imported flows',
     await page.getByRole('button', { name: 'Flows', exact: true }).click()
     await search.fill('Capture a task')
     await page.getByRole('link', { name: /Capture a task/ }).click()
+    // Reach the new field before the next frame, when navigation normally focuses the heading.
+    await page.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        const field = [...document.querySelectorAll('label')].find(label => label.textContent === 'Task name')?.control
+        if (!field) return
+        observer.disconnect()
+        field.focus()
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+    })
     await page.getByRole('button', { name: 'Add a task' }).click()
-    await page.getByRole('textbox', { name: 'Task name' }).fill('Water the herbs')
+    const task = page.getByRole('textbox', { name: 'Task name' })
+    await expect(task).toBeVisible()
+    await waitFrames(page, 2)
+    await expect(task).toBeFocused()
+    await task.fill('Water the herbs')
     await page.getByRole('button', { name: 'Save to Today' }).click()
     await expect(page.getByRole('checkbox', { name: 'Water the herbs' })).toBeVisible()
     await page.getByRole('link', { name: 'Back to gallery' }).click()

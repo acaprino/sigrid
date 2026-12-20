@@ -103,7 +103,10 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
     const { id, revision } = route
     // A preset changes the artwork in place. Keep the controls under the pointer.
     if (route.view === SHADERS.id && id.startsWith('shader-') && !route.fromHistory) return
+    const focusAtNavigation = document.activeElement
     const frame = requestAnimationFrame(() => {
+      // The person may already be typing in a field on the new screen.
+      if (document.activeElement !== focusAtNavigation && document.activeElement !== document.body) return
       const saved = history.state?.catalogReturn
       if (route.fromHistory && !id && saved?.view === route.view) {
         const link = document.getElementById(saved.link)
