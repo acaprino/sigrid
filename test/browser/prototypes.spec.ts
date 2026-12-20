@@ -428,13 +428,17 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
 
   await surfaces.click()
   const finish = page.getByRole('group', { name: 'Surface material' })
+  // A material is glass only where the engine knows `prefers-reduced-transparency`; WebKit does not, and draws it opaque
+  // (docs/component-inventory.md, «Opaque again»).
+  const glass = await page.evaluate(() => matchMedia('(prefers-reduced-transparency: no-preference)').matches)
+  const blur = (radius: string) => (glass ? new RegExp(`blur\\(${radius}\\)`) : 'none')
   await finish.getByRole('button', { name: 'Clear', exact: true }).click()
-  await expect(lightPreview.locator('[data-tint-material="glass"]')).toHaveCSS('backdrop-filter', /blur\(1\.5px\)/)
+  await expect(lightPreview.locator('[data-tint-material="glass"]')).toHaveCSS('backdrop-filter', blur('1\\.5px'))
   await finish.getByRole('button', { name: 'Blur', exact: true }).click()
-  await expect(lightPreview.locator('[data-tint-material="blur"]')).toHaveCSS('backdrop-filter', /blur\(18px\)/)
+  await expect(lightPreview.locator('[data-tint-material="blur"]')).toHaveCSS('backdrop-filter', blur('18px'))
   await finish.getByRole('button', { name: 'Frosted' }).click()
-  await expect(lightPreview.locator('[data-tint-material="frosted"]')).toHaveCSS('backdrop-filter', /blur\(28px\)/)
-  await expect(lightPreview.locator('[data-tint-material="frosted"]')).toHaveCSS('background-color', /0\.78\)/)
+  await expect(lightPreview.locator('[data-tint-material="frosted"]')).toHaveCSS('backdrop-filter', blur('28px'))
+  if (glass) await expect(lightPreview.locator('[data-tint-material="frosted"]')).toHaveCSS('background-color', /0\.78\)/)
   await page.emulateMedia({ forcedColors: 'active' })
   await expect(lightPreview.locator('[data-tint-material="frosted"]')).toHaveCSS('backdrop-filter', 'none')
   await page.emulateMedia({ forcedColors: 'none' })
@@ -555,7 +559,7 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
   expect(tintMetrics.cardTitleRatio).toBeGreaterThanOrEqual(4.5)
   await page.getByRole('tab', { name: 'Surfaces', exact: true }).click()
   await finish.getByRole('button', { name: 'Clear', exact: true }).click()
-  await expect(anatomy.locator('[data-tint-region="card"]:not([data-tint])').first()).toHaveCSS('backdrop-filter', /blur\(1\.5px\)/)
+  await expect(anatomy.locator('[data-tint-region="card"]:not([data-tint])').first()).toHaveCSS('backdrop-filter', blur('1\\.5px'))
 })
 
 test('Atlante keeps the report dark and its scan intact across pane changes', async ({ page }) => {

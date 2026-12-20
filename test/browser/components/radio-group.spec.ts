@@ -157,6 +157,9 @@ test('RadioGroup behavior, keyboard roving tabindex, RTL reversal, states, resiz
     await expect(spacious.input).toHaveAttribute('tabindex', '-1')
 
     // Shift+Tab from the button below enters the vertical group directly on its checked item ("Daily digest").
+    // The button still has the focus of the click in the step before, and WebKit starts Shift+Tab from the point the
+    // mouse pressed, inside the button, so the key stays on it: the focus is given to it again, from no other control.
+    await resetDelivery.blur()
     await resetDelivery.focus()
     await expect(resetDelivery).toBeFocused()
     await page.keyboard.press('Shift+Tab')
@@ -295,6 +298,7 @@ test('RadioGroup behavior, keyboard roving tabindex, RTL reversal, states, resiz
     await expect(telemetry).toContainText('locked:0')
 
     // Tabbing out of the horizontal group skips the entire disabled group and lands on the invalid group's first radio.
+    // WebKit takes radios without a name for one group and would skip that one too: `RadioGroup` names its own for Tab.
     await regular.input.focus()
     await page.keyboard.press('Tab')
     await expect(peer.input).toBeFocused()

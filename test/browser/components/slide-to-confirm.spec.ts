@@ -14,6 +14,7 @@ import {
   setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
 
 async function requireBox(locator: Locator) {
   const box = await locator.boundingBox()
@@ -356,7 +357,7 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
 test.describe('SlideToConfirm on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('touch drag partial/full confirmation, 44px touch targets and mobile audit pass in light, dark and RTL', async ({ page }) => {
+  test('touch drag partial/full confirmation, 44px touch targets and mobile audit pass in light, dark and RTL', async ({ page, browserName }) => {
     const { stage, assertNoErrors } = await openBench(page, 'slide-to-confirm')
     const telemetry = stage.getByTestId('slide-telemetry')
 
@@ -366,32 +367,35 @@ test.describe('SlideToConfirm on touch mobile', () => {
     await expect(ticket.slider).toHaveCSS('touch-action', 'none')
     await expect(drag.slider).toHaveCSS('touch-action', 'none')
 
-    // Real single-finger partial touch drag (< 86% threshold) snaps back to 0 without confirming.
-    const trackBox = await requireBox(drag.track)
-    const thumbBox = await requireBox(drag.slider)
-    const maxTravel = trackBox.width - 8 - thumbBox.width
+    await test.step('a finger drags the thumb part way, then all the way across', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
+      // Real single-finger partial touch drag (< 86% threshold) snaps back to 0 without confirming.
+      const trackBox = await requireBox(drag.track)
+      const thumbBox = await requireBox(drag.slider)
+      const maxTravel = trackBox.width - 8 - thumbBox.width
 
-    await touchDragThumb(page, drag.slider, maxTravel * 0.4, {
-      steps: 8,
-      onBeforeRelease: async () => {
-        await expect(drag.track).toHaveAttribute('data-state', 'dragging')
-        await expect(drag.track).not.toHaveAttribute('data-armed', '')
-      },
-    })
-    await expect(drag.track).toHaveAttribute('data-state', 'idle')
-    await expect(drag.slider).toHaveAttribute('aria-valuenow', '0')
-    await expect(telemetry).toContainText('drag:false dragCalls:0')
+      await touchDragThumb(page, drag.slider, maxTravel * 0.4, {
+        steps: 8,
+        onBeforeRelease: async () => {
+          await expect(drag.track).toHaveAttribute('data-state', 'dragging')
+          await expect(drag.track).not.toHaveAttribute('data-armed', '')
+        },
+      })
+      await expect(drag.track).toHaveAttribute('data-state', 'idle')
+      await expect(drag.slider).toHaveAttribute('aria-valuenow', '0')
+      await expect(telemetry).toContainText('drag:false dragCalls:0')
 
-    // Real single-finger full touch drag across the track arms and confirms cleanly.
-    await touchDragThumb(page, drag.slider, maxTravel + 16, {
-      steps: 14,
-      onBeforeRelease: async () => {
-        await expect(drag.track).toHaveAttribute('data-armed', '')
-      },
+      // Real single-finger full touch drag across the track arms and confirms cleanly.
+      await touchDragThumb(page, drag.slider, maxTravel + 16, {
+        steps: 14,
+        onBeforeRelease: async () => {
+          await expect(drag.track).toHaveAttribute('data-armed', '')
+        },
+      })
+      await expect(drag.track).toHaveAttribute('data-state', 'confirmed')
+      await expect(drag.label).toContainText('Dispatched')
+      await expect(telemetry).toContainText('drag:true dragCalls:1')
     })
-    await expect(drag.track).toHaveAttribute('data-state', 'confirmed')
-    await expect(drag.label).toContainText('Dispatched')
-    await expect(telemetry).toContainText('drag:true dragCalls:1')
 
     await expectNoHorizontalOverflow(stage)
     await expectTouchTargets(stage, 44)

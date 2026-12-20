@@ -163,9 +163,12 @@ test('DocumentTabs pill/attached looks, fillets, onReselect, close handling, ids
 
     // Both fillets are in the DOM; under the default glass theme (`dreamdiver`), `surface="paper"` hides fillets via
     // `NOT_UNDER_GLASS`, while under a solid theme (`ashfall`) the first tab hides only its start fillet and shows 1.
+    // An engine that does not know `prefers-reduced-transparency` (WebKit) draws the glass theme solid, fillet included
+    // (docs/component-inventory.md, «Opaque again»).
     expect(await filletSides(replyItem)).toEqual(['start', 'end'])
     await expect(replyItem.locator('[data-slot="document-tab-fillet"][data-side="start"]')).toHaveClass(/group-first\/document-tab:hidden/)
-    await expect(replyItem.locator('[data-slot="document-tab-fillet"]:visible')).toHaveCount(0)
+    const glass = await page.evaluate(() => matchMedia('(prefers-reduced-transparency: no-preference)').matches)
+    await expect(replyItem.locator('[data-slot="document-tab-fillet"]:visible')).toHaveCount(glass ? 0 : 1)
 
     await setBenchState(page, { theme: 'ashfall' })
     await expect(replyItem.locator('[data-slot="document-tab-fillet"]:visible')).toHaveCount(1)

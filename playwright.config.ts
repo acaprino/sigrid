@@ -1,4 +1,5 @@
-// Browser scenarios against the production build of Sigrid's showcase.
+// Browser scenarios against the production build of Sigrid's showcase, in the two engines of Tauri's web views:
+// Chromium (WebView2 on Windows, Android's WebView) and WebKit (macOS, iOS and Linux).
 import { defineConfig } from 'playwright/test'
 
 const port = Number(process.env['SIGRID_TEST_PORT'] ?? 5182)
@@ -10,11 +11,16 @@ export default defineConfig({
   workers: 2,
   use: {
     baseURL,
-    channel: process.env['SIGRID_TEST_BROWSER'],
     viewport: { width: 1440, height: 900 },
     contextOptions: { reducedMotion: 'reduce' },
     trace: 'retain-on-failure',
   },
+  // `--project=chromium` or `--project=webkit` runs one engine; without it every scenario runs in both.
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium', channel: process.env['SIGRID_TEST_BROWSER'] } },
+    // WebKit runs the same scenarios about a third slower: the long ones need more than the default 30 s.
+    { name: 'webkit', use: { browserName: 'webkit' }, timeout: 60_000 },
+  ],
   webServer: {
     command: `npm run showcase:build && npm exec --no -- vite preview --config showcase/vite.config.mjs --port ${port} --strictPort`,
     url: baseURL,

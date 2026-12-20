@@ -647,6 +647,7 @@ export function DockTab({ api, params, tabLocation, count, countLabel, icon, col
   const shownColor = color ?? tabParams.color
   const canClose = (closableProp ?? tabParams.closable) !== false
   const middle = React.useRef(false)
+  const crossPressed = React.useRef(false)
   const root = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     if (tabLocation !== 'header') return
@@ -694,6 +695,7 @@ export function DockTab({ api, params, tabLocation, count, countLabel, icon, col
       className="flex h-full max-w-64 min-w-0 items-center gap-2 ps-3 pe-1"
       onPointerDown={(event) => {
         middle.current = event.button === 1
+        crossPressed.current = event.target instanceof Element && event.target.closest('[data-slot="dock-tab-close"]') !== null
       }}
       onPointerUp={(event) => {
         if (middle.current && event.button === 1 && canClose) {
@@ -721,7 +723,9 @@ export function DockTab({ api, params, tabLocation, count, countLabel, icon, col
           onPointerDown={(event) => event.preventDefault()}
           onClick={(event) => {
             event.preventDefault()
-            api.close()
+            // Only a press that began on the cross closes. A tap that chose the tab began on the tab: WebKit gives its
+            // click to the cross the choice brought under the finger.
+            if (crossPressed.current) api.close()
           }}
         >
           <Icon name="close" className="size-3" />

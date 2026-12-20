@@ -56,7 +56,7 @@ if (!args.includes('--skip-test')) {
   if (process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_REF === 'refs/heads/main' &&
       /^\d+$/.test(process.env.SIGRID_VERIFIED_CI_RUN ?? '')) {
     npm(['run', 'test:unit'])
-    npm(['run', 'test:browser', '--', 'editor-export.spec.ts'])
+    npm(['run', 'test:browser', '--', '--project=chromium', 'editor-export.spec.ts'])
   } else npm(['test'])
 }
 

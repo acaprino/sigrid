@@ -706,7 +706,9 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
     const dot1 = carouselHost.getByRole('button', { name: 'Go to slide 1', exact: true })
     const dot2 = carouselHost.getByRole('button', { name: 'Go to slide 2', exact: true })
     const nextBtn = carouselHost.getByRole('button', { name: 'Next slide', exact: true })
-    await dot1.click()
+    // The 8px dot is pressed with the keys: in RTL WebKit puts the page's scroll bar on the left, and a point taken from
+    // a box is then off by the bar's width (12px in the headless build), past the dot.
+    await dot1.press('Enter')
     await expect(dot1).toHaveAttribute('aria-current', 'true')
     await nextBtn.click()
     await expect(dot2).toHaveAttribute('aria-current', 'true')

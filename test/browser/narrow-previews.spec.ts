@@ -3,6 +3,7 @@
 // and the shell no longer reads `?theme=`.
 import { expect, test, type Locator } from 'playwright/test'
 import { escapeLayer } from './helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from './helpers/engines'
 
 test.use({ viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true })
 
@@ -362,7 +363,7 @@ test('attachments, toast actions and chart details stay readable on a narrow pho
   await expect(donut.getByRole('listitem')).toHaveText(['Direct sales', 'Subscriptions', 'Partners'])
 })
 
-test('all layout pattern choices fit in the chapter on a narrow phone', async ({ page }) => {
+test('all layout pattern choices fit in the chapter on a narrow phone', async ({ page, browserName }) => {
   await page.goto('/?view=layouts')
   await expect(page.getByRole('heading', { name: 'Layout patterns', exact: true })).toHaveCSS('text-wrap-style', 'balance')
   const pattern = page.locator('#patterns').getByRole('radiogroup', { name: 'Pattern', exact: true })
@@ -404,20 +405,22 @@ test('all layout pattern choices fit in the chapter on a narrow phone', async ({
   await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   const initial = await card.getAttribute('aria-label')
   await expect(card).toHaveCSS('touch-action', /pinch-zoom/)
-  // Start a real drag past the decision threshold, then add a second finger outside the card.
-  const rect = (await card.boundingBox())!
-  const x = rect.x + rect.width / 2
-  const y = rect.y + rect.height / 2
-  const input = await page.context().newCDPSession(page)
-  const finger = { x: x + 110, y, id: 1 }
-  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] })
-  await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [finger] })
-  await expect(card).toHaveAttribute('data-toward', 'right')
-  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger, { x: 10, y, id: 2 }] })
-  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await input.detach()
-  await expect(card).toHaveAttribute('aria-label', initial!)
-  await expect(card).toHaveCSS('translate', 'none')
+  await test.step('a second finger outside the card cancels a drag past the decision threshold', async (step) => {
+    step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
+    const rect = (await card.boundingBox())!
+    const x = rect.x + rect.width / 2
+    const y = rect.y + rect.height / 2
+    const input = await page.context().newCDPSession(page)
+    const finger = { x: x + 110, y, id: 1 }
+    await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] })
+    await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [finger] })
+    await expect(card).toHaveAttribute('data-toward', 'right')
+    await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger, { x: 10, y, id: 2 }] })
+    await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await input.detach()
+    await expect(card).toHaveAttribute('aria-label', initial!)
+    await expect(card).toHaveCSS('translate', 'none')
+  })
   await card.press('ArrowRight')
   await expect(card).not.toHaveAttribute('aria-label', initial!)
 })

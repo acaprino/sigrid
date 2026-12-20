@@ -41,6 +41,19 @@ const GroupNameContext = React.createContext<string | undefined>(undefined)
 
 const INPUT_SELECTOR = 'input[data-slot="radio-group-item-input"]'
 
+/**
+ * WebKit takes every radio without a name for one group: Tab from one leaves out the radios of the next group, which
+ * Chromium and the HTML standard keep (a group needs a name). For the move, the radios of a group without a name carry
+ * one of their own. It goes once the key has done its work, so the group still stays out of the form data.
+ */
+function nameForTab(group: HTMLElement, own: string) {
+  const inputs = Array.from(group.querySelectorAll<HTMLInputElement>(INPUT_SELECTOR))
+  for (const input of inputs) input.name = own
+  setTimeout(() => {
+    for (const input of inputs) if (input.name === own) input.removeAttribute("name")
+  })
+}
+
 function RadioGroup({
   value,
   defaultValue,
@@ -60,6 +73,7 @@ function RadioGroup({
   const root = React.useRef<HTMLDivElement>(null)
   const rootRef = useMergedRef(root, outerRef)
   const hasLabelledBy = props["aria-labelledby"] !== undefined
+  const tabName = React.useId()
 
   // Without an internal `RadioGroup.Label` Ark still points `aria-labelledby` at its label id: remove the dangling id
   // when the caller names the group with `aria-label`. Also keep a single Tab stop across the group's radios.
@@ -77,6 +91,12 @@ function RadioGroup({
     onKeyDown?.(event)
     if (event.defaultPrevented) return
     const key = event.key
+    if (key === "Tab") {
+      if (name === undefined && event.target instanceof HTMLInputElement && event.target.matches(INPUT_SELECTOR)) {
+        nameForTab(event.currentTarget, tabName)
+      }
+      return
+    }
     if (
       key !== "ArrowRight" &&
       key !== "ArrowDown" &&

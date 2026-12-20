@@ -13,6 +13,7 @@ import {
   setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
 
 type RowAnimateCall = {
   rowId: string
@@ -777,6 +778,7 @@ test.describe('DataTable and Table on touch mobile', () => {
 
   test('tap sort, selection checkbox, DataTableColumnsMenu, horizontal scrolling, 44px touch targets and mobile audit pass in light, dark and RTL', async ({
     page,
+    browserName,
   }) => {
     const { stage, assertNoErrors } = await openBench(page, 'data-table')
     const telemetry = stage.getByTestId('data-table-telemetry')
@@ -843,7 +845,8 @@ test.describe('DataTable and Table on touch mobile', () => {
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
 
-    await test.step('dragging a check on touch previews a range, and touch cancellation preserves the previous choice', async () => {
+    await test.step('dragging a check on touch previews a range, and touch cancellation preserves the previous choice', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
       await pinnedTable.scrollIntoViewIfNeeded()
       const summary = pinnedSection.getByTestId('range-summary')
       const touch = await page.context().newCDPSession(page)

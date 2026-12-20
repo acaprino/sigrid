@@ -11,7 +11,7 @@
     "crates/tauri-plugin-sigrid/Cargo.toml"
   ],
   "runner": "ubuntu-latest",
-  "prepare": ["npm ci", "npx --no playwright install --with-deps chromium"],
+  "prepare": ["npm ci", "npx --no playwright install --with-deps chromium webkit"],
   "build": "npm run release",
   "assets": "files"
 }

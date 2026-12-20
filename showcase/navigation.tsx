@@ -86,7 +86,10 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
     const sync = () => {
       const target = readLocation()
       setThemeExample(history.state?.themeExample ?? null)
-      setRoute((previous) => ({ ...target, revision: previous.revision + 1, fromHistory: true }))
+      // A new hash comes as popstate and then hashchange, in WebKit some frames apart: the second finds the place already
+      // there and moves nothing, or the heading would take the focus back from the control reached in between.
+      setRoute((previous) =>
+        previous.view === target.view && previous.id === target.id ? previous : { ...target, revision: previous.revision + 1, fromHistory: true })
     }
     window.addEventListener('popstate', sync)
     window.addEventListener('hashchange', sync)

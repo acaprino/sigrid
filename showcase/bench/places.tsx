@@ -16,11 +16,21 @@ const PLACES: readonly { id: Place; label: string }[] = [
 ]
 const ROWS = Array.from({ length: 40 }, (_, i) => ({ id: `m${i}`, title: `Message ${i + 1}`, description: 'From the team' }))
 const made: Record<Place, number> = { inbox: 0, report: 0, settings: 0 }
+const numbered = new WeakMap<object, number>()
 const FIGURES_AFTER = 400
 
-/** How many times the screen of a place has been made (`data-instance`): once, for a place that is kept. */
+/**
+ * Which screen of its place this is (`data-instance`): 1 for a place that is kept. It is counted when the screen is
+ * committed and shown, as its effects start: a render React sets aside and starts again makes no screen (under load it
+ * does), and a place prepared out of sight gets its number on its first visit.
+ */
 function useInstance(place: Place) {
-  const [instance] = React.useState(() => (made[place] += 1))
+  const [screen] = React.useState(() => ({}))
+  const [instance, setInstance] = React.useState<number>()
+  React.useLayoutEffect(() => {
+    if (!numbered.has(screen)) numbered.set(screen, (made[place] += 1))
+    setInstance(numbered.get(screen))
+  }, [screen, place])
   return instance
 }
 
