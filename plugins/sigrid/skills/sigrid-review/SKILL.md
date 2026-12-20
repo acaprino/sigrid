@@ -99,6 +99,8 @@ measurements after an interaction.
 - For an animated background, check foreground contrast and focus against its brightest frame and
   its still fallback. A `node-pulse` texture is decorative. Flag status or relationships conveyed only by
   the pulse. Look for an accessible label and real data on `GraphCanvas` when people explore connections.
+  On a coloured diagram, check that a `GraphLegend` names every kind and line, that `flow` marks only what runs now and
+  is still told with motion off, and that the `details` card stays short with Escape returning focus to the thing.
 - Check all five ADHD-first principles. Use test fixtures to check draft recovery, return anchors, one-field capture,
   five or fewer visible primary choices, previews before selection and one stage per walkthrough.
   Review opt-in feedback, concrete time cues, loading delays, neutral overdue states and validation timing.

@@ -5,9 +5,11 @@
 // lines have colours of the palette (`color`) and the request that runs is a flow (`flow`). The places are the
 // showcase's own (a thing's `x` and `y` are from the corner of its group, a line's `points` in the canvas's px), so the
 // whole diagram is in sight at once. `ArchitectureDetails` is the card of the chosen thing (`details`): what it is and
-// the lines it is part of, in words.
-import type { GraphEdge, GraphLegendEntry, GraphNode } from '../src/graph'
-import { Column, PopoverDescription, PopoverHeader, PopoverTitle, Text } from '../src/primitives'
+// the lines it is part of, in words. `ArchitecturePlayground` is the showcase's sample: the same diagram with a switch
+// for each way to read it and to act on it, and a line that says what the person last did.
+import * as React from 'react'
+import { GraphCanvas, GraphLegend, type GraphEdge, type GraphLegendEntry, type GraphNode } from '../src/graph'
+import { Cluster, Column, PopoverDescription, PopoverHeader, PopoverTitle, Switch, Text } from '../src/primitives'
 
 /** The kinds of thing, each a colour of the palette (`COLORS`) and its word in the key. */
 const KIND = { surface: '#1fa3b4', logic: '#2f9e6e', storage: '#7b68ee', policy: '#e34432', transport: '#e8772e', outside: '#6b7a8f', area: '#f5a623' } as const
@@ -83,4 +85,84 @@ export function ArchitectureDetails({ id }: { id: string }) {
       {out.length > 0 ? <Text variant="note">{`Leads to ${out.map((line) => nameOf(line.to) + (line.label ? ` (${line.label})` : '')).join(', ')}`}</Text> : null}
     </Column>
   )
+}
+
+/** Each way to read the diagram and to act on it, by the prop that turns it on. */
+const WAYS = [
+  { id: 'colored', label: 'Colour by kind' },
+  { id: 'flow', label: 'The request runs' },
+  { id: 'answer', label: 'Mark the answer path' },
+  { id: 'details', label: 'Card on the chosen thing' },
+  { id: 'lines', label: 'Lines can be chosen' },
+  { id: 'movable', label: 'Things can be moved' },
+  { id: 'search', label: 'Find by name' },
+  { id: 'minimap', label: 'Small map' },
+  { id: 'animated', label: 'Motion' },
+] as const
+type Way = (typeof WAYS)[number]['id']
+const START: readonly Way[] = ['colored', 'flow', 'details', 'lines']
+/** The lines of the answer on its way back: the path the switch marks. */
+const ANSWER_LINES: ReadonlySet<string> = new Set(['a8', 'a9', 'a10'])
+
+/**
+ * The architecture with a switch for each capability of the canvas, so each is seen alone and with the others: the
+ * kinds in colour, the flow that runs, a path, the card, the lines and the things the person acts on, the field and
+ * the map. Under it, the key and what was last chosen or moved.
+ */
+export function ArchitecturePlayground() {
+  const [on, setOn] = React.useState<readonly Way[]>(START)
+  const [thing, setThing] = React.useState<string | null>(null)
+  const [line, setLine] = React.useState<string | null>(null)
+  const [moved, setMoved] = React.useState<string | null>(null)
+  const has = (way: Way) => on.includes(way)
+  const edges = React.useMemo(
+    () => ARCHITECTURE_LINES.map((edge) => ({ ...edge, flow: on.includes('flow') ? edge.flow : false, ...(on.includes('answer') ? { path: ANSWER_LINES.has(edge.id ?? '') } : {}) })),
+    [on],
+  )
+  const said = [
+    thing ? `Chosen: ${nameOf(thing)}` : 'Nothing chosen',
+    has('lines') ? (line ? `Line: ${lineName(line)}` : 'No line chosen') : '',
+    has('movable') ? (moved ? `Moved: ${nameOf(moved)}` : 'Nothing moved') : '',
+  ].filter(Boolean)
+  return (
+    <Column gap="md">
+      <Cluster gap="md" wrap>
+        {WAYS.map((way) => (
+          <Switch key={way.id} checked={has(way.id)} onCheckedChange={(checked) => setOn((now) => (checked ? [...now, way.id] : now.filter((it) => it !== way.id)))}>
+            {way.label}
+          </Switch>
+        ))}
+      </Cluster>
+      <GraphCanvas
+        aria-label="Runtime architecture"
+        model="graph"
+        layoutKey="architecture"
+        nodes={ARCHITECTURE}
+        edges={edges}
+        colored={has('colored')}
+        selected={thing}
+        onSelect={setThing}
+        selectedEdge={has('lines') ? line : null}
+        onSelectEdge={has('lines') ? setLine : undefined}
+        details={has('details') ? (id) => <ArchitectureDetails id={id} /> : undefined}
+        movable={has('movable')}
+        onMove={(id) => setMoved(id)}
+        search={has('search')}
+        minimap={has('minimap')}
+        animated={has('animated')}
+        className="h-160"
+      />
+      <GraphLegend aria-label="Kinds of thing and of line" entries={ARCHITECTURE_KEY} />
+      <Text variant="note">The theme draws its own shade of each colour: the base theme keeps the kinds quiet, and Ashfall, Kinetic or Neo Tokyo (the look panel) draw them vivid.</Text>
+      <Text variant="muted" aria-live="polite" data-testid="graph-said">
+        {said.join(' · ')}
+      </Text>
+    </Column>
+  )
+}
+
+/** A line said by its two things. */
+function lineName(id: string): string {
+  const edge = ARCHITECTURE_LINES.find((it) => it.id === id)
+  return edge ? `${nameOf(edge.from)} to ${nameOf(edge.to)}` : id
 }
