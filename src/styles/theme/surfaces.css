@@ -861,16 +861,14 @@
       }
       @media (hover: hover) {
         &[data-slot="button"]:hover:not(:disabled, [data-disabled]) {
-          background-color: color-mix(in srgb, var(--surface-base) 90%, transparent);
+          background-color: var(--when-glass, color-mix(in srgb, var(--surface-base) 90%, transparent)) var(--when-opaque, var(--surface-base));
         }
       }
       &[data-slot="button"]:active:not(:disabled, [data-disabled]) {
         background-color: var(--surface-base);
       }
       @media (prefers-reduced-transparency: reduce) {
-        &, &[data-slot="button"]:hover:not(:disabled, [data-disabled]) {
-          background-color: var(--surface-base);
-        }
+        background-color: var(--surface-base);
         background-image: none;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;

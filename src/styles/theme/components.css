@@ -885,11 +885,17 @@
     }
     @media (prefers-reduced-transparency: reduce) {
       [data-slot="button"][data-glass],
-      [data-slot="button"][data-glass]:is(:hover, :active):not(:disabled, [data-disabled]) {
+      [data-slot="button"][data-glass]:active:not(:disabled, [data-disabled]) {
         background-color: var(--glass-button-base);
         box-shadow: var(--glass-button-shadow);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
+      }
+      @media (hover: hover) {
+        [data-slot="button"][data-glass]:hover:not(:disabled, [data-disabled]) {
+          background-color: var(--glass-button-base);
+          box-shadow: var(--glass-button-shadow);
+        }
       }
     }
   }

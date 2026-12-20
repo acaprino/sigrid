@@ -223,11 +223,12 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
     await page.mouse.move(0, 0)
 
     // Pace (0.5x / 2x / 1x) and bounce effect toggle live in `useMotionBridge`.
-    await shellSection.getByRole('button', { name: '0.5x', exact: true }).click()
+    // Return by keyboard from the tilt demo while the pointer effects are still settling.
+    await shellSection.getByRole('button', { name: '0.5x', exact: true }).press('Enter')
     await expect(bridgeTelemetry).toContainText('pace:0.5 plays:true richPlays:true dur1:0.50')
-    await shellSection.getByRole('button', { name: '2x', exact: true }).click()
+    await shellSection.getByRole('button', { name: '2x', exact: true }).press('Enter')
     await expect(bridgeTelemetry).toContainText('pace:2 plays:true richPlays:true dur1:2.00')
-    await shellSection.getByRole('button', { name: '1x', exact: true }).click()
+    await shellSection.getByRole('button', { name: '1x', exact: true }).press('Enter')
     await expect(bridgeTelemetry).toContainText('pace:1 plays:true richPlays:true dur1:1.00')
 
     await bounceEffect.root.click()
@@ -755,7 +756,7 @@ test('local and inherited animation obey the same movement, speed and reduced-mo
   await expectLoop(true)
   await switchControl(controls, 'Slow continuous motion').root.click()
   await expect(telemetry).toContainText('loop:2 tween:0.5 stiffness:100 damping:10')
-  await controls.getByRole('button', { name: '0.5x', exact: true }).click()
+  await controls.getByRole('button', { name: '0.5x', exact: true }).press('Enter')
   await expect(telemetry).toContainText('loop:1 tween:0.25 stiffness:400 damping:20')
   const loop = switchControl(controls, 'Continuous motion').input
   await loop.press('Space')
