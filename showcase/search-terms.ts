@@ -86,6 +86,7 @@ export const patterns: Record<DemoId, string> = {
   'description-rows': 'settings metadata key value impostazioni dettagli riepilogo',
   'overflow-list': 'more items altri elementi eccedenza',
   markdown: 'formatted text testo formattato',
+  'html-file-viewer': 'view source visualizzatore file aprire pagina web locale anteprima documento copia codice sorgente',
   'hub-grid': 'dashboard tiles griglia collegamenti',
   'on-this-page': 'table of contents sommario indice ancore',
   article: 'reader reading lettura articolo',

@@ -53,6 +53,7 @@ export const BENCH_PARTS = {
   article: () => import('./article'),
   board: () => import('./board'),
   'code-box': () => import('./code-box'),
+  'html-file-viewer': () => import('./html-file-viewer'),
   'data-table': () => import('./data-table'),
   'widget-grid': () => import('./widget-grid'),
   schedule: () => import('./schedule'),

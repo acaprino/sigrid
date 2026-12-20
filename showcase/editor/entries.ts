@@ -119,7 +119,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'ArticleHeader', 'FootnoteRef', 'Footnotes', 'Infobox', 'PageTurn', 'PullQuote', 'TextColumns',
     'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChainOfThought', 'ChangeSummary', 'ChipStrip', 'ChipsInput', 'ConfirmButton', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
     'CopyButton', 'DayStrip', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DescriptionList', 'Dialog',
-    'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'formatInquiryAnswer', 'FormField', 'HoverCard', 'HubGrid', 'InlineMarkdown', 'InputGroup',
+    'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'formatInquiryAnswer', 'FormField', 'HoverCard', 'HTML_FILE_MAX_BYTES', 'HtmlFileViewer', 'HubGrid', 'InlineMarkdown', 'InputGroup',
     'InputGroupButton', 'InputGroupPills', 'InputGroupText', 'Inquiry', 'ItemGroup', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
     'pastRangePicks', 'PermissionRequest', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'SpeedDial', 'Steps', 'Suggestions', 'SwipeRow', 'Toasts', 'ToolCall', 'ToolCallCard', 'ToolCallGroup', 'Tracker',
   ],

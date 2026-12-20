@@ -5830,6 +5830,11 @@
          "required": true
         },
         {
+         "name": "htmlFileViewer",
+         "type": "{ readonly document: string; readonly preview: string; readonly source: string; readonly copy: string; readonly empty: string; readonly failed: string; readonly tooLarge: string; readonly previewFail…",
+         "required": true
+        },
+        {
          "name": "viewer",
          "type": "{ readonly zoom: string; readonly zoomOut: string; readonly zoomIn: string; readonly rotate: string; readonly rotateLeft: string; readonly rotateRight: string; readonly pages: string; readonly page: …",
          "required": true
@@ -6272,6 +6277,10 @@
         {
          "name": "attachments",
          "type": "Partial<{ readonly heading: string; readonly count: (count: number) => string; readonly open: string; readonly openNamed: (title: string) => string; readonly remove: string; readonly removeNamed: (ti…"
+        },
+        {
+         "name": "htmlFileViewer",
+         "type": "Partial<{ readonly document: string; readonly preview: string; readonly source: string; readonly copy: string; readonly empty: string; readonly failed: string; readonly tooLarge: string; readonly pre…"
         },
         {
          "name": "viewer",
@@ -16126,6 +16135,67 @@
      ]
     },
     {
+     "file": "src/components/html-file-viewer.tsx",
+     "about": "Read a local HTML file or a string in a sandboxed preview and inspect or copy its original source.\nFiles and UTF-8 strings up to 5 MB. Only Preview renders markup. Scripts and external resources are blocked.",
+     "components": [
+      {
+       "name": "HtmlFileViewer",
+       "props": [
+        {
+         "name": "file",
+         "type": "File | null",
+         "doc": "A local HTML file, read as UTF-8. Takes precedence over `html`."
+        },
+        {
+         "name": "html",
+         "type": "string",
+         "doc": "Raw HTML to show when there is no file. A string is never fetched as a URL."
+        },
+        {
+         "name": "fileName",
+         "type": "string",
+         "doc": "Name shown above both views. Defaults to the file's name or the localised document label."
+        },
+        {
+         "name": "mode",
+         "type": "HtmlFileViewerMode",
+         "doc": "The active view when controlled by the app."
+        },
+        {
+         "name": "defaultMode",
+         "type": "HtmlFileViewerMode",
+         "doc": "The initial view when uncontrolled. Defaults to preview."
+        },
+        {
+         "name": "onModeChange",
+         "type": "((mode: HtmlFileViewerMode) => void)"
+        },
+        {
+         "name": "fill",
+         "type": "boolean",
+         "doc": "Fill a pane with a defined height. Otherwise the viewer uses the theme's bounded scroll height."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "HTML_FILE_MAX_BYTES",
+      "HtmlFileViewerMode",
+      "HtmlFileViewerProps"
+     ],
+     "alsoDocs": {
+      "HTML_FILE_MAX_BYTES": "5 MB. Pass to FileDrop as maxFileBytes to keep the current file when a larger one is refused."
+     }
+    },
+    {
      "file": "src/components/hub-grid.tsx",
      "about": "A home that leads to every part of an app: a grid of places, each a drawing in a tile and its name under it (the\nfirst screen of a wallet, of a bank, of a tool with many small functions). For an app whose parts are many and equal,\nwhere no three of them deserve the bar at the foot. Every tile is a button of at least 44px, named by its word; the\ngrid holds as many columns as its width does, so it needs no breakpoint. The drawing takes the accent, as the icons\nof the main views do (R2); the tile under it is the accent's soft ground, never a colour of the place's own (R10).\nMore than twelve places are too many to tell at a glance: group them under headings, one grid each.",
      "components": [
@@ -20090,6 +20160,8 @@
     "FootnotesProps",
     "FormFieldProps",
     "HoverCardProps",
+    "HtmlFileViewerMode",
+    "HtmlFileViewerProps",
     "HubGridProps",
     "ImageCompareProps",
     "InfoboxProps",

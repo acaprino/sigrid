@@ -177,6 +177,7 @@ import {
   FilterBars,
   FormFields,
   Heatmaps,
+  HtmlFiles,
   InquiryParts,
   ItemRows,
   Lightboxes,
@@ -634,6 +635,7 @@ function ShowcaseShellBody({
       case 'confirm': return <Confirms animated={animated} />
       case 'overflow-list': return <OverflowLists />
       case 'markdown': return <Content />
+      case 'html-file-viewer': return <HtmlFiles animated={animated} />
       case 'hub-grid': return <HubGridSample />
       case 'nav-dock': return <PlacesSample id="nav-dock" />
       case 'nav-strip': return <PlacesSample id="nav-strip" />

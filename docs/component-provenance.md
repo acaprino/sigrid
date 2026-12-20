@@ -298,6 +298,7 @@ See the [icon licence notices](../THIRD_PARTY.md#icons).
 | [`Breadcrumbs`, `HistoryButtons`](../src/layout/navigation-trail.tsx) | Native navigation and Sigrid's `ToolbarMenu` |
 | [`ToolRail`, `Ribbon`, `SelectionToolbar`](../src/layout/action-bars.tsx) | Sigrid's [Toolbar](../src/layout/toolbar.tsx) and [Tabs](../src/primitives/tabs.tsx) over Ark UI 5.39.3 |
 | [`FileDrop`](../src/components/file-drop.tsx) | [File Upload][ark-upload] |
+| [`HtmlFileViewer`](../src/components/html-file-viewer.tsx) | Original composition using Sigrid’s [Tabs](../src/primitives/tabs.tsx) over [Ark Tabs][ark-tabs], [CopyButton](../src/components/copy-button.tsx) and the [HTML iframe sandbox](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#attr-iframe-sandbox). |
 | [`Input`](../src/primitives/input.tsx), [`InputGroup`](../src/components/input-group.tsx), [`Textarea`](../src/primitives/textarea.tsx) | [Field][ark-field] |
 | [`PinInput`](../src/primitives/pin-input.tsx) | [Pin Input][ark-pin-input] |
 | [`Popover` parts](../src/primitives/popover.tsx) · [`EmojiPicker`](../src/components/emoji-picker.tsx) | [Popover][ark-popover] |

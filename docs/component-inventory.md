@@ -365,6 +365,12 @@ cards, bounce lifts the selected card and pressing a shade pauses a moving hinge
 - **Park parity**: file-upload dropzone l3, 2px dashed, px 24 py 16 — same; items l3 with a 1px border (F04); upload icon (F17).
 - **Findings**: F04, F09, F16, F17.
 
+### HtmlFileViewer
+
+[Preview a local file or HTML string](reference.md#preview-an-html-file) in a sandbox. The file name,
+`Tabs` and `CopyButton` stay in place across preview, source, loading, empty and read error states.
+The source is selectable text. Only the current file can supply the preview or clipboard text.
+
 ### AttachmentViewer
 
 - A right sheet with a header (title, "Page n of m", zoom − / % / +, rotate left / right in quarter turns since 2026-12-05, download) and a page column; states loading (spinner, F18), error (alert icon, F17), ready. Since 2026-11-24 the error is a `Note` with `tone="error"` (the one look of a failure: its icon is the tone's mark, not a decoration above the sentence), the message as its title and «Open the original» as its action; there is no retry. Pages `shadow-sm` + `ring-1 ring-line` (F03). Ark/Park: Sheet's. **Do**: keep the zoom steps. **Don't**: animate the loading.

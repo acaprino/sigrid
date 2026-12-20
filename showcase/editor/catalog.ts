@@ -830,6 +830,23 @@ export const CATALOG = {
     fresh: { text: '**Before the call**\n\n- Read the quote\n- Check the two numbers on page 3' },
     build: (p) => h('MarkdownBlocks', { text: text(p['text']) }),
   },
+  HtmlFileViewer: {
+    label: 'HTML file viewer',
+    icon: 'code',
+    group: 'Text',
+    about: 'Inspect HTML source or preview it with scripts and external resources blocked.',
+    into: ['content'],
+    fields: {
+      fileName: { kind: 'text', label: 'File name' },
+      html: { kind: 'area', label: 'HTML' },
+      defaultMode: { kind: 'choice', label: 'Initial view', options: [['preview', 'Preview'], ['source', 'Source']] },
+    },
+    fresh: { fileName: 'agenda.html', html: '<h1>Open studio</h1>\n<p>Saturday, 10 am to 4 pm</p>', defaultMode: 'preview' },
+    build: p => h('HtmlFileViewer', {
+      fileName: text(p['fileName']), html: text(p['html']),
+      defaultMode: oneOf(p['defaultMode'], ['preview', 'source'] as const),
+    }),
+  },
 
   /* ——— Actions ——— */
   Button: {

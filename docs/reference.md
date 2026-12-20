@@ -36,6 +36,45 @@ a graduated 270-degree arc. Use `referencePoints={[{ category: 'Mar', value: 101
 on a line, bar or combination chart for a marker that remains visible without hover. Pass the original category
 value and select `axis: 'end'` for a secondary numeric axis.
 
+## Preview an HTML file
+
+`HtmlFileViewer` from `@acaprino/sigrid/components` reads a browser `File` as UTF-8. For HTML already
+in memory, pass `html` and an optional `fileName`. A file takes precedence over the string.
+Both inputs have a 5 MB limit (5,242,880 bytes). Pass `HTML_FILE_MAX_BYTES` to `FileDrop` to reject
+a larger file before replacing the current selection.
+
+```tsx
+import { useState } from 'react'
+import { FileDrop, HTML_FILE_MAX_BYTES, HtmlFileViewer } from '@acaprino/sigrid/components'
+
+function LocalDocument() {
+  const [file, setFile] = useState<File | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  return <>
+    <FileDrop label="Choose an HTML file" accept={{ 'text/html': ['.html', '.htm'] }}
+      maxFileBytes={HTML_FILE_MAX_BYTES} error={error}
+      onFiles={([next]) => {
+        setFile(next ?? null)
+        setError(null)
+      }}
+      onRefuse={() => setError('Choose one .html or .htm file up to 5 MB.')} />
+    {file && <HtmlFileViewer file={file} />}
+  </>
+}
+```
+
+**Preview** runs in a sandboxed frame. It supports inline CSS and embedded data images, fonts and
+media. It disables links and form controls and blocks scripts and external resources. Switching to
+**Source** closes the frame. **Source** and **Copy HTML** use the original text, including scripts.
+Treat copied markup as untrusted.
+
+The viewer skips preview for documents with more than 50,000 possible opening tags, including
+matches in comments. The source remains available in this case and when the host blocks HTML
+insertion through Trusted Types.
+
+Use `defaultMode="source"` to start with the source, or control `mode` with `onModeChange`
+(`'preview' | 'source'`). Use `fill` in a pane with a defined height.
+
 ## Where to find a part
 
 [Choose a part by its job](../AGENTS.md#choose-a-part-by-its-job). The showcase lists these sections in order.
@@ -1577,7 +1616,7 @@ list below goes by what a part is for, and names parts of every level):
   the layout parts (`Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text`).
 - `/components`: `FormField`, `InputGroup*`, `SearchField`, `Combobox`, `Calendar`, `DateField` and its kin,
   `DurationField`, `ChipsInput`, `ColorFan`, `ColorPicker`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
-  `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
+  `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `HtmlFileViewer`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Conversation`, `PromptInput`, `Message`, `Suggestions`, `Reasoning`,
   `ChainOfThought`, `ToolCall`, `PermissionRequest`, `Inquiry` and `formatInquiryAnswer`.
   AI and document tools include `ModelSelector`, `ContextMeter`, `ContextPicker`, `PromptTemplate`,

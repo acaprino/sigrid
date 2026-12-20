@@ -21,6 +21,7 @@ export { DurationField, type DurationFieldProps, type DurationParts } from './co
 export { Empty, type EmptyProps } from './components/empty'
 export { FieldDefaults, FieldGroup, FieldRow, type FieldDefaultsProps, type FieldGroupProps, type FieldRowProps } from './components/field-group'
 export { FileDrop, type FileDropProps, type FileDropReason, type FileDropRefusal } from './components/file-drop'
+export { HTML_FILE_MAX_BYTES, HtmlFileViewer, type HtmlFileViewerMode, type HtmlFileViewerProps } from './components/html-file-viewer'
 export { FilterBar, FilterPopover, type FilterBarProps, type FilterBarSearch, type FilterField, type FilterOperator, type FilterPopoverProps, type FilterRule } from './components/filter-bar'
 export { HubGrid, type HubGridProps, type HubItem } from './components/hub-grid'
 export { FocusCard, type FocusCardAction, type FocusCardProps, type FocusCardTone } from './components/focus-card'

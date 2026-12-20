@@ -433,6 +433,16 @@ export interface Words {
     readonly fileOverLimit: (name: string, limit: string) => string
     readonly filesOverLimit: (count: number, limit: string) => string
   }
+  readonly htmlFileViewer: {
+    readonly document: string
+    readonly preview: string
+    readonly source: string
+    readonly copy: string
+    readonly empty: string
+    readonly failed: string
+    readonly tooLarge: string
+    readonly previewFailed: string
+  }
   readonly viewer: {
     readonly zoom: string
     readonly zoomOut: string
@@ -1886,6 +1896,16 @@ export const DEFAULT_WORDS: Words = {
     overLimit: (limit) => `Over the limit of ${limit}`,
     fileOverLimit: (name, limit) => `“${name}” is over the limit of ${limit}: it was not added.`,
     filesOverLimit: (count, limit) => `${count} files are over the limit of ${limit}: they were not added.`,
+  },
+  htmlFileViewer: {
+    document: 'HTML document',
+    preview: 'Preview',
+    source: 'Source',
+    copy: 'Copy HTML',
+    empty: 'The HTML file is empty.',
+    failed: 'Could not read the file. Choose it again.',
+    tooLarge: 'Choose an HTML document up to 5 MB.',
+    previewFailed: 'Preview unavailable. Open Source to read the HTML.',
   },
   viewer: {
     zoom: 'Zoom',

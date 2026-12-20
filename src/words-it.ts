@@ -393,6 +393,16 @@ export const ITALIAN_WORDS: Words = {
     filesOverLimit: (count, limit) =>
       count === 1 ? `1 file supera il limite di ${limit}: non è stato aggiunto.` : `${count} file superano il limite di ${limit}: non sono stati aggiunti.`,
   },
+  htmlFileViewer: {
+    document: 'Documento HTML',
+    preview: 'Anteprima',
+    source: 'Sorgente',
+    copy: 'Copia HTML',
+    empty: 'Il file HTML è vuoto.',
+    failed: 'Impossibile leggere il file. Selezionalo di nuovo.',
+    tooLarge: 'Scegli un documento HTML fino a 5 MB.',
+    previewFailed: 'Anteprima non disponibile. Apri Sorgente per leggere il codice HTML.',
+  },
   viewer: {
     zoom: 'Zoom',
     zoomOut: 'Riduci lo zoom',
