@@ -636,7 +636,8 @@ test.describe('RichTextField, RichTextEditor and EmailComposer on touch mobile',
     await expect(docBox).toHaveText('Touch draft')
     await expect(editorSection.locator('[data-slot="rich-text-editor-footer"]')).toContainText('2 words')
 
-    await page.keyboard.press(`${MOD}+a`)
+    // Selected through the page: in a touch context Playwright's WebKit selects nothing on a select-all key.
+    await docBox.selectText()
     const editorBold = mainToolbar.getByRole('button', { name: 'Bold', exact: true })
     const editorItalic = mainToolbar.getByRole('button', { name: 'Italic', exact: true })
     await editorBold.tap()
@@ -674,7 +675,7 @@ test.describe('RichTextField, RichTextEditor and EmailComposer on touch mobile',
     const bodyBox = emailForm.getByRole('textbox', { name: 'Message', exact: true })
     await bodyBox.tap()
     await page.keyboard.type('Sent from phone')
-    await page.keyboard.press(`${MOD}+a`)
+    await bodyBox.selectText()
     const mailBold = emailForm.getByRole('button', { name: 'Bold', exact: true })
     await mailBold.tap()
     await expect(mailBold).toHaveAttribute('aria-pressed', 'true')

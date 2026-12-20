@@ -14,6 +14,7 @@ import {
   setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
 
 type Box = { x: number; y: number; width: number; height: number }
 
@@ -894,6 +895,7 @@ test.describe('Triage and forms on touch mobile', () => {
 
   test('SwipeDeck pinch-zoom abort + ArrowRight, touch taps, R14 mobile wizard stability, 44px touch targets and mobile audits pass in light, dark and RTL', async ({
     page,
+    browserName,
   }) => {
     const { stage, assertNoErrors } = await openBench(page, 'triage-forms')
     const telemetry = stage.getByTestId('triage-forms-telemetry')
@@ -909,13 +911,14 @@ test.describe('Triage and forms on touch mobile', () => {
     const colorMatchSection = stage.getByTestId('color-match-section')
     const gallerySection = stage.getByTestId('theme-gallery-section')
 
-    await test.step('SwipeDeck aborts a drag past threshold when a second finger starts a pinch-zoom, then accepts ArrowRight and tap', async () => {
-      const card = deckSection.locator('[data-slot="swipe-deck-card"]').first()
+    const card = deckSection.locator('[data-slot="swipe-deck-card"]').first()
+    const initial = 'Approve design tokens'
+    await test.step('SwipeDeck aborts a drag past threshold when a second finger starts a pinch-zoom', async (step) => {
       await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
       await waitFrames(page, 2)
-      const initial = await card.getAttribute('aria-label')
-      expect(initial).toBe('Approve design tokens')
+      await expect(card).toHaveAttribute('aria-label', initial)
       await expect(card).toHaveCSS('touch-action', /pinch-zoom/)
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
 
       // Real multi-touch pinch-zoom abort (supersedes `test/browser/narrow-previews.spec.ts` L381-401).
       const rect = await requireBox(card)
@@ -936,13 +939,15 @@ test.describe('Triage and forms on touch mobile', () => {
         await input.detach()
       }
 
-      await expect(card).toHaveAttribute('aria-label', initial!)
+      await expect(card).toHaveAttribute('aria-label', initial)
       await expect(card).toHaveCSS('translate', 'none')
       await expect(telemetry).toContainText('deckLeft:4')
+    })
 
-      // Keyboard ArrowRight still advances cleanly right after the aborted pinch.
+    await test.step('SwipeDeck then accepts ArrowRight and a tap', async () => {
+      // Keyboard ArrowRight still advances cleanly, right after the aborted pinch where a finger can move.
       await card.press('ArrowRight')
-      await expect(card).not.toHaveAttribute('aria-label', initial!)
+      await expect(card).not.toHaveAttribute('aria-label', initial)
       await expect(card).toHaveAttribute('aria-label', 'Review mobile spacing')
 
       // Tapping Skip button commits left cleanly.

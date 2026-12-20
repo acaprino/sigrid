@@ -16,7 +16,7 @@ import {
   waitFrames,
 } from '../helpers/component-contract'
 
-test('SplitPane, ContentSplit, MultiPane, CoverLayout and ReadingLayout behavior, resizing and RTL', async ({ page }) => {
+test('SplitPane, ContentSplit, MultiPane, CoverLayout and ReadingLayout behavior, resizing and RTL', async ({ page, browserName }) => {
   const { stage, assertNoErrors } = await openBench(page, 'split-pane')
   const telemetry = stage.getByTestId('split-pane-telemetry')
 
@@ -413,7 +413,10 @@ test('SplitPane, ContentSplit, MultiPane, CoverLayout and ReadingLayout behavior
     const afterDragStart = (await splitStart.boundingBox())!
     expect(afterDragStart.width).toBeGreaterThan(beforeDragStart.width + 50)
 
-    await splitDivider.dblclick()
+    // In RTL WebKit puts the page's scroll bar on the left, and the divider's box is then off by the bar's width (12px
+    // in the headless build) from the point that reaches it: its double press is sent to the divider, not to its box.
+    if (browserName === 'webkit') await splitDivider.dispatchEvent('dblclick')
+    else await splitDivider.dblclick()
     await expect(splitDivider).toHaveAttribute('aria-valuenow', '260')
 
     // In RTL wide ReadingLayout, aside sits on the inline-end (left) side of the article.

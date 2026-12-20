@@ -302,7 +302,8 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
   })
 
   await test.step('DescriptionList values="start" vs "end" and selectable propagation work across DescriptionList, Column and Text', async () => {
-    // Start-aligned DescriptionList `data-selectable` matrix + real CSS `user-select` resolution.
+    // Start-aligned DescriptionList `data-selectable` matrix + real CSS `user-select` resolution, read through
+    // `-webkit-user-select`: WebKit computes the unprefixed property without inheritance, so an inherited value reads `auto`.
     const dlStart = descriptionSection.getByTestId('dl-start').locator('dl')
     await expect(dlStart).toHaveAttribute('data-values', 'start')
     const startValues = dlStart.locator('dd')
@@ -310,16 +311,16 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
 
     await expect(startValues.nth(0)).not.toHaveAttribute('class', /text-end/)
     await expect(startValues.nth(0)).not.toHaveAttribute('data-selectable', /.*/)
-    await expect(startValues.nth(0)).toHaveCSS('user-select', 'text')
+    await expect(startValues.nth(0)).toHaveCSS('-webkit-user-select', 'text')
 
     await expect(startValues.nth(1)).toHaveAttribute('data-selectable', '')
-    await expect(startValues.nth(1)).toHaveCSS('user-select', 'text')
+    await expect(startValues.nth(1)).toHaveCSS('-webkit-user-select', 'text')
 
     await expect(startValues.nth(2)).toHaveAttribute('data-selectable', '')
-    await expect(startValues.nth(2)).toHaveCSS('user-select', 'text')
+    await expect(startValues.nth(2)).toHaveCSS('-webkit-user-select', 'text')
 
     await expect(startValues.nth(3)).toHaveAttribute('data-selectable', 'false')
-    await expect(startValues.nth(3)).toHaveCSS('user-select', 'none')
+    await expect(startValues.nth(3)).toHaveCSS('-webkit-user-select', 'none')
 
     // End-aligned DescriptionList uses `text-end`, `tabular-nums`, and optional `description-note` column.
     const dlEnd = descriptionSection.getByTestId('dl-end').locator('dl')
@@ -344,16 +345,16 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     const innerLocked = lockedCol.getByText('Inner locked', { exact: true })
 
     await expect(plainText).not.toHaveAttribute('data-selectable', /.*/)
-    await expect(plainText).toHaveCSS('user-select', 'text')
+    await expect(plainText).toHaveCSS('-webkit-user-select', 'text')
     await expect(copyableText).toHaveAttribute('data-selectable', '')
-    await expect(copyableText).toHaveCSS('user-select', 'text')
+    await expect(copyableText).toHaveCSS('-webkit-user-select', 'text')
     await expect(lockedText).toHaveAttribute('data-selectable', 'false')
-    await expect(lockedText).toHaveCSS('user-select', 'none')
+    await expect(lockedText).toHaveCSS('-webkit-user-select', 'none')
     await expect(monoText).toHaveAttribute('data-selectable', '')
-    await expect(monoText).toHaveCSS('user-select', 'text')
+    await expect(monoText).toHaveCSS('-webkit-user-select', 'text')
     await expect(monoLocked).toHaveAttribute('data-selectable', 'false')
-    await expect(monoLocked).toHaveCSS('user-select', 'none')
-    await expect(innerLocked).toHaveCSS('user-select', 'none')
+    await expect(monoLocked).toHaveCSS('-webkit-user-select', 'none')
+    await expect(innerLocked).toHaveCSS('-webkit-user-select', 'none')
   })
 
   await test.step('SettingRow, Badge, Avatar, Logo, Separator, Dot, Count, Metric, FocusCard and PreviewCard work interactively', async () => {

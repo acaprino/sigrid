@@ -14,6 +14,7 @@ import {
   setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
 
 async function requireBox(locator: Locator) {
   const box = await locator.boundingBox()
@@ -117,7 +118,7 @@ test.describe('PillBar on a touch screen', () => {
   // Touch input on: Chromium turns a tap into a click and a moved finger into none, as on a phone.
   test.use({ hasTouch: true })
 
-  test('PillBar turns the page with a sideways swipe across the pills, presses no pill and keeps a tap a tap', async ({ page }) => {
+  test('PillBar turns the page with a sideways swipe across the pills, presses no pill and keeps a tap a tap', async ({ page, browserName }) => {
     const { stage, assertNoErrors } = await openBench(page, 'nav-controls', { width: 390 })
     const telemetry = stage.getByTestId('nav-controls-telemetry')
     const section = stage.getByTestId('pill-bar-section')
@@ -133,28 +134,31 @@ test.describe('PillBar on a touch screen', () => {
     await expect(tasks).toHaveAttribute('aria-current', 'page')
     await expect(telemetry).toContainText('pill:tasks pillReselect:0')
 
-    // Leftwards from the open pill: the next step opens, and the pill the finger started on is not pressed after it.
-    await touchSwipe(page, tasks, -160)
-    await expect(done).toHaveAttribute('aria-current', 'page')
-    await waitFrames(page, 6)
-    await expect(telemetry).toContainText('pill:done pillReselect:0')
-    await expect(section.getByTestId('pill-bar-active')).toHaveText('Done')
-    // The bar stays where it is: only the page moves.
-    expect(await requireBox(pills)).toMatchObject({ x: barBefore.x, y: barBefore.y })
+    await test.step('a sideways swipe across the pills turns the page and presses no pill', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
+      // Leftwards from the open pill: the next step opens, and the pill the finger started on is not pressed after it.
+      await touchSwipe(page, tasks, -160)
+      await expect(done).toHaveAttribute('aria-current', 'page')
+      await waitFrames(page, 6)
+      await expect(telemetry).toContainText('pill:done pillReselect:0')
+      await expect(section.getByTestId('pill-bar-active')).toHaveText('Done')
+      // The bar stays where it is: only the page moves.
+      expect(await requireBox(pills)).toMatchObject({ x: barBefore.x, y: barBefore.y })
 
-    // Rightwards from a pill that is not open: back one step, never to the pill under the finger.
-    await touchSwipe(page, inbox, 160)
-    await expect(tasks).toHaveAttribute('aria-current', 'page')
-    await waitFrames(page, 6)
-    await expect(telemetry).toContainText('pill:tasks pillReselect:0')
-    await touchSwipe(page, tasks, 160)
-    await expect(inbox).toHaveAttribute('aria-current', 'page')
+      // Rightwards from a pill that is not open: back one step, never to the pill under the finger.
+      await touchSwipe(page, inbox, 160)
+      await expect(tasks).toHaveAttribute('aria-current', 'page')
+      await waitFrames(page, 6)
+      await expect(telemetry).toContainText('pill:tasks pillReselect:0')
+      await touchSwipe(page, tasks, 160)
+      await expect(inbox).toHaveAttribute('aria-current', 'page')
 
-    // Rightwards from the first step: nothing before it, the page gives a little and comes back, and nothing is pressed.
-    await touchSwipe(page, inbox, 160)
-    await waitFrames(page, 6)
-    await expect(inbox).toHaveAttribute('aria-current', 'page')
-    await expect(telemetry).toContainText('pill:inbox pillReselect:0')
+      // Rightwards from the first step: nothing before it, the page gives a little and comes back, and nothing is pressed.
+      await touchSwipe(page, inbox, 160)
+      await waitFrames(page, 6)
+      await expect(inbox).toHaveAttribute('aria-current', 'page')
+      await expect(telemetry).toContainText('pill:inbox pillReselect:0')
+    })
     assertNoErrors()
   })
 })
@@ -208,7 +212,12 @@ test('NavPages settles a cancelled edge swipe and clears it immediately with red
     return { shift, state: panel.getAttribute('data-swiping'), transition: getComputedStyle(panel).transitionProperty }
   })
   expect(await cancel()).toMatchObject({ shift: 24, state: 'settle', transition: 'transform' })
+  // The settle ends first: a transition still running when reduced motion turns on runs to its end (in WebKit, as CSS
+  // Transitions has it) and would still be moving the surface under the next swipe.
+  await expect.poll(() => surface.evaluate((node) => getComputedStyle(node).transform)).toBe('none')
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  // Let WebKit deliver the media query change before starting the next gesture.
+  await waitFrames(page, 2)
   await expect(surface).not.toHaveAttribute('data-swiping')
   expect(await cancel()).toMatchObject({ shift: 24, state: null })
   await expect(pages.locator('[data-slot="nav-pages-title"]')).toHaveText('Detail')
@@ -728,7 +737,7 @@ test('Navigation controls behavior, keyboard nav, NavPages origin FLIP, resizing
 test.describe('A grouped list under a floating PillBar on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('the list fades out before the bar while it has more to show, and a scroll at rest near a group settles on its start', async ({ page }) => {
+  test('the list fades out before the bar while it has more to show, and a scroll at rest near a group settles on its start', async ({ page, browserName }) => {
     const { stage, assertNoErrors } = await openBench(page, 'nav-controls')
     const section = stage.getByTestId('floating-list-section')
     const list = section.locator('[data-slot="app-shell-content"]')
@@ -779,7 +788,8 @@ test.describe('A grouped list under a floating PillBar on a phone', () => {
       })
     })
 
-    await test.step('a finger that drags the list and lets go near a group start is settled too', async () => {
+    await test.step('a finger that drags the list and lets go near a group start is settled too', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
       await scrollTo(second + 70)
       const box = await requireBox(list)
       const x = box.x + box.width / 2

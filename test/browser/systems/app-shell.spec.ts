@@ -185,8 +185,11 @@ test('a folded secondary column hands focus to its own drawer beside the rail', 
   const trigger = stage.getByRole('button', { name: 'Workspace projects' })
   await expect(trigger).toBeFocused()
   await trigger.press('Enter')
+  // The drawer first puts focus in search. Move to the project after that handoff.
+  await expect(page.getByRole('dialog').getByRole('searchbox')).toBeFocused()
   const project = page.getByRole('button', { name: 'Kitchen renovation' })
   await project.focus()
+  await expect(project).toBeFocused()
   await page.setViewportSize({ width: 1440, height: 900 })
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(project).toBeFocused()

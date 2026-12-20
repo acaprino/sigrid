@@ -1,6 +1,7 @@
 // The main Sigrid showcase shell: invariant neutral gray (light) and anthracite (dark) outer frame with zero Look
 // inspector column; every theme, palette, brand colour, harmony, sound pack, and layout demo runs in an isolated stage.
 import * as React from 'react'
+import { flushSync } from 'react-dom'
 import {
   DEFAULT_COLOR_HARMONY,
   DEFAULT_FONT,
@@ -226,19 +227,17 @@ type ShaderModule = typeof import('./shaders')
 function ShaderGallery(props: React.ComponentProps<ShaderModule['default']>) {
   const [chapter, setChapter] = React.useState<ShaderModule>()
   const [failed, setFailed] = React.useState(false)
-  const restoreFocus = React.useRef(false)
   React.useEffect(() => {
     let current = true
     void import('./shaders').then((module) => {
       if (!current) return
-      restoreFocus.current = document.activeElement?.id === 'showcase-title'
-      setChapter(module)
+      // Navigation can focus the loading title on the next frame. Read and replace it in the same turn.
+      const focused = document.activeElement?.id === 'showcase-title'
+      flushSync(() => setChapter(module))
+      if (focused) document.getElementById('showcase-title')?.focus({ preventScroll: true })
     }, () => { if (current) setFailed(true) })
     return () => { current = false }
   }, [])
-  React.useLayoutEffect(() => {
-    if (chapter && restoreFocus.current) document.getElementById('showcase-title')?.focus({ preventScroll: true })
-  }, [chapter])
   if (!chapter) return <Page title="Shaders"><Text role="status">{failed ? 'Could not load shaders. Reload the page to retry.' : 'Loading shaders…'}</Text></Page>
   return <chapter.default {...props} />
 }

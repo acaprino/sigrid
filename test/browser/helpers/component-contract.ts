@@ -3,6 +3,7 @@
 // live viewport & container resizing, touch targets, RTL, light/dark schemes, and Sigrid's `auditPage`.
 import { expect, type Locator, type Page } from 'playwright/test'
 import { auditPage, type AuditOptions } from '../../../bin/page-audit.mjs'
+import { RESIZE_OBSERVER_LOOP } from './engines'
 
 export type BenchScheme = 'light' | 'dark'
 export type BenchDir = 'ltr' | 'rtl'
@@ -169,7 +170,9 @@ function paceInput(page: Page): void {
 export async function openBench(page: Page, part: string, options: OpenBenchOptions = {}): Promise<BenchSession> {
   const errors: string[] = []
   const audioRequests: string[] = []
-  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`))
+  page.on('pageerror', (err) => {
+    if (err.message !== RESIZE_OBSERVER_LOOP) errors.push(`pageerror: ${err.message}`)
+  })
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`)
   })

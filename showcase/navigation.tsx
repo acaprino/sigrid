@@ -86,7 +86,10 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
     const sync = () => {
       const target = readLocation()
       setThemeExample(history.state?.themeExample ?? null)
-      setRoute((previous) => ({ ...target, revision: previous.revision + 1, fromHistory: true }))
+      // A new hash comes as popstate and then hashchange, in WebKit some frames apart: the second finds the place already
+      // there and moves nothing, or the heading would take the focus back from the control reached in between.
+      setRoute((previous) =>
+        previous.view === target.view && previous.id === target.id ? previous : { ...target, revision: previous.revision + 1, fromHistory: true })
     }
     window.addEventListener('popstate', sync)
     window.addEventListener('hashchange', sync)
@@ -100,7 +103,10 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
     const { id, revision } = route
     // A preset changes the artwork in place. Keep the controls under the pointer.
     if (route.view === SHADERS.id && id.startsWith('shader-') && !route.fromHistory) return
+    const focusAtNavigation = document.activeElement
     const frame = requestAnimationFrame(() => {
+      // The person may already be typing in a field on the new screen.
+      if (document.activeElement !== focusAtNavigation && document.activeElement !== document.body) return
       const saved = history.state?.catalogReturn
       if (route.fromHistory && !id && saved?.view === route.view) {
         const link = document.getElementById(saved.link)

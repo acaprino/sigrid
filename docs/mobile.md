@@ -266,6 +266,10 @@ The head of a screen:
 - Under the title goes what belongs to the whole screen, as wide as the screen: a `DayStrip`, a `ToggleGroup fill`
   between two views of the same thing, a row of two buttons with the solid one last. Two rows at most: the head does
   not scroll away, and what is in it is taken from the content.
+- On a long screen the head can follow the scroll: `collapse` makes it compact once the content has scrolled, and
+  `stickyBar` shows a strip of the figures that went under it, which takes the view back to the top. The head keeps
+  the room of its open form, so the content and what is under a finger do not move (`docs/patterns.md`, «The frame
+  holds still, the content changes»).
 - The head has the page's fill and no line under it. Over a list on the page it is the page's own beginning; over a
   feed on the quiet ground (`ground="quiet"`) its fill tells it from the feed.
 - A week is a `DayStrip`: the seven days in one row, the chosen one filled, today with a dot, and under each name

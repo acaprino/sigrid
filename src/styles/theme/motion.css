@@ -973,9 +973,10 @@
     & [data-slot="scroll-area-body"][data-settling] {
       transition: transform var(--motion-t-rubber) var(--motion-spring);
     }
+    /* Only the fill and the line change with time: the head's height takes its new form at once, so the room it keeps
+       in the frame while the content scrolls is measured whole and the content never moves under it. */
     & [data-head="page"] {
       transition:
-        padding-block var(--motion-fast) var(--motion-ease-move),
         border-color var(--motion-fast) var(--motion-ease-move),
         background-color var(--motion-fast) var(--motion-ease-move);
     }

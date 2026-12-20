@@ -1,5 +1,7 @@
 // The same shell routes from the desktop sidebar and the narrow navigation drawer.
 import { expect, test } from 'playwright/test'
+import { waitFrames } from './helpers/component-contract'
+import { allowClipboard } from './helpers/engines'
 
 test('desktop navigation connects sidebar, browser Back, keyboard search and related demos', async ({ page }) => {
   await page.goto('/?view=overview')
@@ -7,16 +9,18 @@ test('desktop navigation connects sidebar, browser Back, keyboard search and rel
   await expect(navigation.getByRole('link', { name: /^(Primitives|Components|Assemblies|Layouts)$/ }))
     .toHaveText(['Primitives', 'Components', 'Assemblies', 'Layouts'])
   // Showcase outer chrome stays neutral (no Look inspector or global Theme picker); work area stays selectable on web.
+  // Selection is read through `-webkit-user-select`: WebKit computes the unprefixed property without inheritance, so a
+  // value inherited from the region reads `auto` there, while the prefixed one is what both engines apply.
   await expect(page.getByRole('button', { name: 'Look', exact: true })).toHaveCount(0)
   await expect(page.getByRole('combobox', { name: 'Theme', exact: true })).toHaveCount(0)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
-  await expect(navigation.getByRole('link', { name: 'Components' })).toHaveCSS('user-select', 'none')
+  await expect(navigation.getByRole('link', { name: 'Components' })).toHaveCSS('-webkit-user-select', 'none')
   const overviewHeading = page.getByRole('heading', { name: 'Build with Sigrid', level: 1 })
-  await expect(overviewHeading).toHaveCSS('user-select', 'text')
+  await expect(overviewHeading).toHaveCSS('-webkit-user-select', 'text')
   // Desktop mode protects navigation while leaving the work area selectable.
   await page.evaluate(() => document.querySelector('[data-slot="app-shell"]')!.setAttribute('data-desktop', ''))
-  await expect(overviewHeading).toHaveCSS('user-select', 'text')
-  await expect(navigation.getByRole('link', { name: 'Components' })).toHaveCSS('user-select', 'none')
+  await expect(overviewHeading).toHaveCSS('-webkit-user-select', 'text')
+  await expect(navigation.getByRole('link', { name: 'Components' })).toHaveCSS('-webkit-user-select', 'none')
   await page.evaluate(() => document.querySelector('[data-slot="app-shell"]')!.removeAttribute('data-desktop'))
 
   await navigation.getByRole('link', { name: 'Components' }).click()
@@ -214,8 +218,22 @@ test('desktop navigation carries decisions through built-in and imported flows',
     await page.getByRole('button', { name: 'Flows', exact: true }).click()
     await search.fill('Capture a task')
     await page.getByRole('link', { name: /Capture a task/ }).click()
+    // Reach the new field before the next frame, when navigation normally focuses the heading.
+    await page.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        const field = [...document.querySelectorAll('label')].find(label => label.textContent === 'Task name')?.control
+        if (!field) return
+        observer.disconnect()
+        field.focus()
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+    })
     await page.getByRole('button', { name: 'Add a task' }).click()
-    await page.getByRole('textbox', { name: 'Task name' }).fill('Water the herbs')
+    const task = page.getByRole('textbox', { name: 'Task name' })
+    await expect(task).toBeVisible()
+    await waitFrames(page, 2)
+    await expect(task).toBeFocused()
+    await task.fill('Water the herbs')
     await page.getByRole('button', { name: 'Save to Today' }).click()
     await expect(page.getByRole('checkbox', { name: 'Water the herbs' })).toBeVisible()
     await page.getByRole('link', { name: 'Back to gallery' }).click()
@@ -381,15 +399,17 @@ test('desktop navigation preserves workspace layout, sidebar accounts and select
   await page.goto('/?view=layouts#theme-shell')
   const frameSample = page.locator('[data-sample="theme-shell"]')
   const inspectorBody = frameSample.locator('[data-slot="inspector-body"]')
-  await expect(inspectorBody).toHaveCSS('user-select', 'text')
+  await expect(inspectorBody).toHaveCSS('-webkit-user-select', 'text')
   await page.evaluate(() => document.querySelector('[data-sample="theme-shell"] [data-slot="app-shell"]')!.setAttribute('data-desktop', ''))
-  await expect(inspectorBody).toHaveCSS('user-select', 'text')
+  await expect(inspectorBody).toHaveCSS('-webkit-user-select', 'text')
 
   await test.step('place rows, history and action bars keep focus and selection separate', async () => {
     const example = async (id: string) => {
       await page.evaluate((next) => { location.hash = next }, id)
       const area = page.locator(`[data-showcase-example="${id}"]`)
       await expect(area).toBeVisible()
+      // The example's title takes the focus a frame after the new address (showcase/navigation.tsx): keys go after it.
+      await expect(page.locator(`[id="${id}-title"]`)).toBeFocused()
       return area
     }
     for (const id of ['nav-dock', 'nav-strip']) {
@@ -492,7 +512,7 @@ test.describe('narrow shell', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   test('the drawer opens the Icons navigator, which finds and copies icons by meaning', async ({ context, page }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await allowClipboard(context)
     await page.goto('/?view=overview')
     const opener = page.getByRole('button', { name: 'Open navigation' })
     await opener.tap()
@@ -610,9 +630,10 @@ test('the chosen scheme survives a section change, a reload and browsing shader 
     await expect(page.getByRole('link', { name: 'Themes & apps' })).toHaveAttribute('href', /view=theme-dreamdiver/)
     await page.getByRole('navigation', { name: 'Showcase navigation' }).getByRole('link', { name: 'Shaders' }).click()
     await expect(page).toHaveURL(/view=shaders/)
-    await expect(page.getByRole('heading', { name: 'Shaders', level: 1 })).toBeFocused()
     const presets = page.getByRole('radiogroup', { name: 'Shader preset' })
     await expect(presets.getByRole('radio')).toHaveCount(44)
+    // The title of the loaded gallery must retain focus after the loading page disappears.
+    await expect(page.getByRole('heading', { name: 'Shaders', level: 1 })).toBeFocused()
     const glass = presets.getByRole('radio', { name: 'Fluted glass' })
     await expect(glass).toBeChecked()
     await expect(page.getByRole('link', { name: 'Save preset WebP' })).toHaveAttribute('download', 'shader-fluted-glass.webp')
@@ -738,7 +759,7 @@ test('the chosen scheme survives a section change, a reload and browsing shader 
         await page.getByRole('tab', { name: 'Motion', exact: true }).click()
         const rate = page.getByRole('group', { name: 'Frame rate limit' })
         await rate.getByRole('button', { name: '30 fps' }).click()
-        await page.context().grantPermissions(['clipboard-write', 'clipboard-read'])
+        await allowClipboard(page.context())
         await page.getByRole('button', { name: 'Copy React code' }).click()
         await expect(page.getByRole('button', { name: 'Copy React code' })).toHaveAttribute('data-state', 'copied')
         const code = await page.evaluate(() => navigator.clipboard.readText())
@@ -858,7 +879,7 @@ test('the chosen scheme survives a section change, a reload and browsing shader 
 
   await test.step('the stock library keeps the study frame and copies standalone React without private URLs', async () => {
     const button = (name: string) => page.getByRole('button', { name, exact: true })
-    await page.context().grantPermissions(['clipboard-write', 'clipboard-read'])
+    await allowClipboard(page.context())
     const copy = async () => {
       await button('Copy React code').click()
       await expect(button('Copy React code')).toHaveAttribute('data-state', 'copied')
@@ -921,12 +942,13 @@ test('typography uses the bundled face and pairs the navigation label with the s
   await page.getByRole('link', { name: 'See the icon and label pairing in Typography' }).click()
   const title = page.getByRole('heading', { name: 'Typography', level: 1 })
   const prose = page.getByText(/^Keep the project’s shared plans and decisions/)
-  await expect(title).toHaveCSS('font-family', /^"Instrument Sans"/)
+  // First in the stack; WebKit writes a family name without the quotes Chromium puts around it.
+  await expect(title).toHaveCSS('font-family', /^"?Instrument Sans"?,/)
   await expect(title).toHaveCSS('font-weight', '600')
   await expect(page.getByRole('heading', { name: 'Interface', level: 2 })).toHaveCSS('font-weight', '600')
   await expect(prose).toHaveCSS('font-weight', '400')
   await expect(prose).toHaveCSS('line-height', '28px')
-  await expect(prose).toHaveCSS('user-select', 'text')
+  await expect(prose).toHaveCSS('-webkit-user-select', 'text')
   await test.step('specimens report the rendered size and leading as text grows and shrinks', async () => {
     const display = page.locator('[data-type-measure]').first()
     await expect(display).toHaveText(/^40\/44 · 600/)
@@ -944,15 +966,15 @@ test('typography uses the bundled face and pairs the navigation label with the s
   const mono = page.getByText('git diff notes.md')
   // Heading, prose, fields and code can all be copied in the native work area.
   await page.evaluate(() => document.documentElement.setAttribute('data-native-host', ''))
-  await expect(title).toHaveCSS('user-select', 'text')
-  await expect(prose).toHaveCSS('user-select', 'text')
-  await expect(field).toHaveCSS('user-select', 'text')
-  await expect(mono).toHaveCSS('user-select', 'text')
+  await expect(title).toHaveCSS('-webkit-user-select', 'text')
+  await expect(prose).toHaveCSS('-webkit-user-select', 'text')
+  await expect(field).toHaveCSS('-webkit-user-select', 'text')
+  await expect(mono).toHaveCSS('-webkit-user-select', 'text')
   await title.dblclick({ position: { x: 16, y: 12 } })
   expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe('Typography')
   await page.evaluate(() => document.documentElement.removeAttribute('data-native-host'))
   // Explicit opt-out (`data-selectable="false"`) and checkbox/radio control labels stay non-selectable on the web.
-  await expect(title).toHaveCSS('user-select', 'text')
+  await expect(title).toHaveCSS('-webkit-user-select', 'text')
   await page.evaluate(() => {
     const h = document.querySelector('h1')!
     h.setAttribute('data-selectable', 'false')
@@ -962,8 +984,8 @@ test('typography uses the bundled face and pairs the navigation label with the s
     cb.textContent = 'Check'
     h.parentElement!.append(cb)
   })
-  await expect(title).toHaveCSS('user-select', 'none')
-  await expect(page.locator('#test-checkbox-label')).toHaveCSS('user-select', 'none')
+  await expect(title).toHaveCSS('-webkit-user-select', 'none')
+  await expect(page.locator('#test-checkbox-label')).toHaveCSS('-webkit-user-select', 'none')
   await page.evaluate(() => {
     document.querySelector('h1')!.removeAttribute('data-selectable')
     document.querySelector('#test-checkbox-label')!.remove()
@@ -981,7 +1003,7 @@ test('typography uses the bundled face and pairs the navigation label with the s
   await expect(settings).toHaveAttribute('aria-current', 'page')
   await expect(settings).toHaveCSS('font-weight', '500')
   await expect(settings).toHaveCSS('font-size', '14px')
-  await expect(settings).toHaveCSS('user-select', 'none')
+  await expect(settings).toHaveCSS('-webkit-user-select', 'none')
 
   const icon = settings.locator('svg')
   await expect(icon).toHaveCSS('width', '16px')
@@ -990,9 +1012,9 @@ test('typography uses the bundled face and pairs the navigation label with the s
 
   await page.getByRole('button', { name: 'IBM Plex Sans', exact: true }).click()
   await page.getByRole('button', { name: '2 px', exact: true }).click()
-  await expect(settings).toHaveCSS('font-family', /^"IBM Plex Sans"/)
+  await expect(settings).toHaveCSS('font-family', /^"?IBM Plex Sans"?,/)
   await expect(icon).toHaveCSS('stroke-width', '2px')
-  await expect(title).toHaveCSS('font-family', /^"Instrument Sans"/)
+  await expect(title).toHaveCSS('font-family', /^"?Instrument Sans"?,/)
   await page.keyboard.press('ControlOrMeta+k')
   await page.getByRole('dialog').getByRole('option', { name: /Dark theme/ }).click()
   await expect(icon).toHaveCSS('stroke-width', '2px')

@@ -4,14 +4,30 @@ import {
   expectCleanAudit, expectNoHorizontalOverflow, expectResponsiveSweep, expectTouchTargets,
   getAudioSpy, getInteractionEvents, installAudioSpy, openBench, setBenchState, waitFrames,
 } from '../helpers/component-contract'
+import { allowClipboard } from '../helpers/engines'
 
 // The trace snapshotter injects scripts into every frame, which Chromium correctly rejects in this sandbox.
 test.use({ trace: { mode: 'retain-on-failure', snapshots: false } })
 
-test('HTML files, sandbox, copy, tab navigation and live resizing', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+/**
+ * What WebKit reports as errors while the sandbox does its work, left out of the errors the bench collects there. It
+ * reports every read of the frame's document it refuses: Ark's tabs look for focusable parts in the panel, the frame
+ * included, and get `null` as in every engine. It also refuses to run the listeners Playwright keeps in a frame once it
+ * has queried it, and reports each pointer event of a click in the preview as blocked script. Chromium reports neither,
+ * so there the bench still catches a script or a handler the viewer should have taken out.
+ */
+const SANDBOX_AT_WORK = [
+  /^pageerror: Blocked a frame at "[^"]*" from accessing a frame at "null"\.\s+The frame being accessed is sandboxed and lacks the "allow-same-origin" flag\.$/,
+  /^console\.error: Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed and the 'allow-scripts' permission is not set\.$/,
+]
+const leaveOutSandboxAtWork = (errors: string[], browserName: string) => {
+  if (browserName === 'webkit') errors.splice(0, errors.length, ...errors.filter((error) => !SANDBOX_AT_WORK.some((known) => known.test(error))))
+}
+
+test('HTML files, sandbox, copy, tab navigation and live resizing', async ({ page, context, browserName }) => {
+  await allowClipboard(context)
   await installAudioSpy(page)
-  const { stage, assertNoErrors } = await openBench(page, 'html-file-viewer', { motion: 'premium' })
+  const { stage, errors, assertNoErrors } = await openBench(page, 'html-file-viewer', { motion: 'premium' })
   const viewer = stage.locator('[data-slot="html-file-viewer"]').first()
   const frame = viewer.locator('iframe')
   const preview = viewer.getByRole('tab', { name: 'Preview' })
@@ -67,10 +83,19 @@ test('HTML files, sandbox, copy, tab navigation and live resizing', async ({ pag
     const html = '<!doctype html><html lang="it"><head><meta http-equiv="refresh" content="0;url=/replace"></head>' +
       '<body><form name="querySelectorAll"></form><h1>Caffè</h1>\n<a href="/leave">Link</a><script>document.body.remove()</script></body></html>'
     await choose(html)
-    await expect(frame.contentFrame().getByRole('heading')).toHaveText('Caffè')
-    await expect(frame.contentFrame().locator('a')).not.toHaveAttribute('href', /./)
-    await expect(frame.contentFrame().locator('script, meta[http-equiv=refresh]')).toHaveCount(0)
-    await expect(frame.contentFrame().locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /default-src 'none'/)
+    // The named form shadows the frame document's own `querySelectorAll`, which Playwright's queries call in WebKit:
+    // read the document the viewer wrote into the frame, through the methods no form can shadow.
+    const written = () => frame.evaluate((el: HTMLIFrameElement) => {
+      const doc = new DOMParser().parseFromString(el.srcdoc, 'text/html')
+      const all = (selector: string) => Array.from(Document.prototype.querySelectorAll.call(doc, selector))
+      return {
+        heading: all('h1').map((node) => node.textContent),
+        links: all('a').map((node) => node.getAttribute('href')),
+        blocked: all('script, meta[http-equiv=refresh]').length,
+        policy: all('meta[http-equiv="Content-Security-Policy"]').map((node) => node.getAttribute('content')),
+      }
+    })
+    await expect.poll(written).toMatchObject({ heading: ['Caffè'], links: [null], blocked: 0, policy: [expect.stringMatching(/default-src 'none'/)] })
     await stage.getByRole('button', { name: 'Finish read' }).click()
     await source.click()
     await expect(viewer.locator('code')).toHaveText(html)
@@ -137,14 +162,15 @@ test('HTML files, sandbox, copy, tab navigation and live resizing', async ({ pag
     await stage.getByRole('button', { name: 'Reset' }).click()
     await expect(frame.contentFrame().getByRole('heading', { name: 'Field notes' })).toBeVisible()
   })
+  leaveOutSandboxAtWork(errors, browserName)
   assertNoErrors()
 })
 
 test.describe('HTML file viewer on a touch screen', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('controlled Italian tabs, touch targets, theme and direction changes', async ({ page }) => {
-    const { stage, assertNoErrors } = await openBench(page, 'html-file-viewer')
+  test('controlled Italian tabs, touch targets, theme and direction changes', async ({ page, browserName }) => {
+    const { stage, errors, assertNoErrors } = await openBench(page, 'html-file-viewer')
     const viewer = stage.locator('[data-slot="html-file-viewer"]').last()
     const source = viewer.getByRole('tab', { name: 'Sorgente' })
     const preview = viewer.getByRole('tab', { name: 'Anteprima' })
@@ -162,6 +188,7 @@ test.describe('HTML file viewer on a touch screen', () => {
       await expectNoHorizontalOverflow(stage)
       await expectCleanAudit(page, { touch: true })
     }
+    leaveOutSandboxAtWork(errors, browserName)
     assertNoErrors()
   })
 })

@@ -100,11 +100,15 @@ test('a native window keeps the arrow, holds its pictures and links, and marks i
     expect(await style(page, '[data-slot="prose"] a', '-webkit-user-drag')).toBe('auto')
     // The page scrolls and is not magnified; a label answers the first tap.
     expect(await style(page, 'html', 'touch-action')).toBe('pan-x pan-y')
-    expect(await style(page, 'html', 'overscroll-behavior-y')).toBe('none')
+    // Playwright's Windows WebKit has no overscroll-behavior property.
+    if (await page.evaluate(() => CSS.supports('overscroll-behavior-y', 'none'))) {
+      expect(await style(page, 'html', 'overscroll-behavior-y')).toBe('none')
+    }
     expect(await style(page, 'label', 'touch-action')).toBe('manipulation')
-    // The interface is not selected by dragging; what the person types is.
-    expect(await style(page, '[data-slot="toolbar-title"]', 'user-select')).toBe('none')
-    expect(await style(page, 'input', 'user-select')).toBe('text')
+    // The interface is not selected by dragging; what the person types is. Read through `-webkit-user-select`, which
+    // WebKit inherits as Chromium does; its unprefixed `user-select` is not inherited and reads `auto` on a child.
+    expect(await style(page, '[data-slot="toolbar-title"]', '-webkit-user-select')).toBe('none')
+    expect(await style(page, 'input', '-webkit-user-select')).toBe('text')
   })
 
   await test.step('a control still acts on a press', async () => {

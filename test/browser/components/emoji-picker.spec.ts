@@ -86,6 +86,7 @@ test('EmojiPicker behavior, flexible emoji/icon sets, keyboard, sound, resizing 
     // Search inside Sigrid Icon set and verify icon colour picker renders
     const search = popup.getByRole('combobox')
     await search.fill('folder')
+    await expect(search).toHaveValue('folder')
     const folderOption = popup.getByRole('option', { name: 'Folder', exact: true })
     await expect(folderOption).toBeVisible()
     await expect(folderOption).toHaveAttribute('data-kind', 'icon')
@@ -97,9 +98,11 @@ test('EmojiPicker behavior, flexible emoji/icon sets, keyboard, sound, resizing 
     const menuItems = page.getByRole('menuitemradio')
     await expect(menuItems.first()).toBeVisible()
     await menuItems.nth(1).click()
+    await expect(menuItems.first()).toBeHidden()
     await expect(popup).toBeVisible()
 
     // Shift+Enter selects without closing the popover
+    await page.mouse.move(0, 0)
     await search.focus()
     await search.press('ArrowDown')
     await search.press('Shift+Enter')

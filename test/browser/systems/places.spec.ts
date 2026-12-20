@@ -17,8 +17,10 @@ test('Places keeps each place as it was left, draws the next one at once, and au
     await expect(page.locator('[data-slot="place"]')).toHaveCount(3)
     await expect(page.locator('[data-slot="place"][data-current]')).toHaveAttribute('data-place', 'inbox')
     await expect(page.locator('[data-slot="place"][data-place="report"]')).toBeHidden()
-    // Prepared out of sight: rendered, with its effects at rest, so its figures have not been asked for yet.
-    await expect(instance('report')).toHaveAttribute('data-instance', '1')
+    // Prepared out of sight: rendered, with its effects at rest, so it has no number yet (the bench counts a screen as
+    // its effects start) and its figures have not been asked for.
+    await expect(page.locator('[data-slot="place"][data-place="report"]').getByRole('heading', { name: 'Report', includeHidden: true })).toHaveCount(1)
+    await expect(page.locator('[data-slot="place"][data-place="report"] [data-instance]')).toHaveCount(0)
     await expect(page.locator('[data-slot="place"][data-place="report"] [data-testid="report-figures"]')).toHaveCount(0)
     await go('Report')
     await expect(content.getByRole('heading', { name: 'Report', level: 1 })).toBeVisible()
@@ -28,7 +30,7 @@ test('Places keeps each place as it was left, draws the next one at once, and au
     await go('Report')
     // Coming back makes nothing again, and the figures that came are still there.
     await expect(content.getByTestId('report-figures')).toBeVisible()
-    for (const place of ['inbox', 'report', 'settings']) await expect(instance(place)).toHaveAttribute('data-instance', '1')
+    for (const place of ['inbox', 'report']) await expect(instance(place)).toHaveAttribute('data-instance', '1')
   })
 
   await test.step('a place seen before comes back with its draft and its scroll; a new place starts at the top', async () => {
@@ -42,6 +44,7 @@ test('Places keeps each place as it was left, draws the next one at once, and au
     await go('Inbox')
     await expect(content.getByRole('textbox', { name: 'Draft' })).toHaveValue('Half a sentence')
     await expect.poll(() => content.evaluate((main) => Math.round(main.scrollTop))).toBe(600)
+    for (const place of ['inbox', 'report', 'settings']) await expect(instance(place)).toHaveAttribute('data-instance', '1')
   })
 
   await test.step('the structure of the next place is in the first frame after the press', async () => {

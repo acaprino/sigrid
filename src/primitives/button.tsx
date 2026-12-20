@@ -794,6 +794,12 @@ function Button({
       return
     }
     const source: "pointer" | "keyboard" = completion?.source ?? (event.detail === 0 ? "keyboard" : "pointer")
+    // Some web views focus the containing pane or body on click. Give an opening layer its return target.
+    if (source === "pointer" && !event.defaultPrevented) {
+      const button = event.currentTarget
+      const active = button.ownerDocument.activeElement
+      if (active !== button && active?.contains(button)) button.focus({ preventScroll: true })
+    }
     onClick?.(event)
     if (event.defaultPrevented) return
     if (pop && !onAction && !command) {

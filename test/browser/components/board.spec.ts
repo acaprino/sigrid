@@ -79,6 +79,8 @@ test('A card taken with the mouse stays under the pointer on every frame, shows 
   await page.mouse.move(done.x + done.width / 2, done.y + 90, { steps: 14 })
   await expect(lane('done')).toHaveAttribute('data-item-target', 'true')
   await expect(lane('todo')).not.toHaveAttribute('data-item-target', /.*/)
+  // Several pointer moves may land in one frame. Sample both lanes while the card is held.
+  await waitFrames(page, 3)
 
   // Over the upper half of a card: the line is above it. Under the last card: the line is below it.
   const other = await boxOf(card('t-4'))
