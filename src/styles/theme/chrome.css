@@ -45,16 +45,40 @@
   border-radius: min(0.875rem, calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
 }
 /* The head of a screen on a phone (src/layout/page-head.tsx) stands where the bar does and is the frame's bar for the
-   keyboard, with the page's own margin at its sides: its title starts where the content under it does. */
+   keyboard, with the page's own margin at its sides: its title starts where the content under it does. A head that
+   follows the scroll (`collapse`, `stickyBar`) keeps in the frame the room of its open form, which it writes as
+   `--page-head-room` while it is compact or shows its strip: compact it fills that room, and with its strip it reaches
+   `--page-head-over` beyond it, over the top of the content, so the content never moves under it. It reads only the
+   value it writes itself, never one written around it. */
 [data-slot="title-bar"][data-head="page"] {
+  --page-head-over: initial;
   padding-inline: 1rem;
+  min-height: var(--page-head-room, var(--titlebar-height));
+  margin-block-end: calc(var(--page-head-over, 0px) * -1);
+}
+/* What scrolls under that strip keeps clear of it what is brought into view (where the keyboard goes, a row an app
+   shows): the head writes `--page-head-over` on the box it watches as well (the frame's content, or its `scrollRef`),
+   and the content, the scroll areas in it and the headings of groups that stay leave that much room at their start.
+   The content keeps its own room too (`scroll-py-1`, src/layout/app-shell.tsx). */
+[data-slot="app-shell-content"] {
+  scroll-padding-block-start: calc(var(--spacing) + var(--page-head-over, 0px));
+}
+[data-slot="scroll-area"] {
+  scroll-padding-block-start: var(--page-head-over, 0px);
+}
+[data-slot="item-group-heading"][data-sticky] {
+  top: var(--page-head-over, 0px);
 }
 /* Under a theme with bold tabs (`data-tabs="bold"`) the bar is 2px taller (46px at compact density): the line of the
    chosen view stops 3px short of the bar's edge (toolbar.tsx), and the views keep their room above it. A compact bar
    holds no views of that kind and keeps its height, and so does the one top row of the sheet frame (`data-unified`),
-   whose document tabs have no such line. What is in the bar stays in its middle: the bar centres it. */
-[data-tabs="bold"] [data-slot="title-bar"]:not([data-size="compact"]):not([data-unified]) {
+   whose document tabs have no such line. What is in the bar stays in its middle: the bar centres it. The head of a
+   screen on a phone is as tall while it is open, and holds the room of its open form while it follows the scroll. */
+[data-tabs="bold"] [data-slot="title-bar"]:not([data-size="compact"]):not([data-unified]):not([data-head="page"]) {
   min-height: calc(var(--titlebar-height) + 0.125rem);
+}
+[data-tabs="bold"] [data-slot="title-bar"][data-head="page"] {
+  min-height: var(--page-head-room, calc(var(--titlebar-height) + 0.125rem));
 }
 [data-slot="title-bar"][data-window-controls] {
   padding-inline-end: var(--titlebar-end);
@@ -90,6 +114,11 @@
 [data-slot="app-shell"][data-frame="sheet"] > [data-slot="title-bar"] {
   border-bottom-width: 0;
   background-color: transparent;
+}
+/* The head of a screen there takes the ground's own fill instead, the same colour: the strip of a head that follows the
+   scroll lies over the top of the sheet (`--page-head-over`), and the content must not be read through it. */
+[data-slot="app-shell"][data-frame="sheet"] > [data-slot="title-bar"][data-head="page"] {
+  background-color: inherit;
 }
 /* The one top row of the sheet frame (`AppShell frame="sheet" top="unified"`, src/layout/app-shell.tsx) is that bar:
    as tall, on the ground, moving the window from its empty parts and keeping `--titlebar-end` (with the window's

@@ -235,6 +235,8 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     const colours = settings.getByRole('tab', { name: 'Colours' })
     const media = settings.getByRole('tab', { name: 'Icons & sound' })
     await expect(colours).toHaveAttribute('aria-selected', 'true')
+    // Measured in view: `press` focuses the tab first, and focus brings a tab out of view into it, which is not a move.
+    await colours.scrollIntoViewIfNeeded()
     const initialTab = await media.boundingBox()
     await colours.press('End')
     await expect(media).toHaveAttribute('aria-selected', 'true')

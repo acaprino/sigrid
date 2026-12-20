@@ -175,6 +175,9 @@ content change inside it.
 - **A fixed frame.** The head of the screen (its name, its tools, what filters it) and the bar at the foot are the
   frame: they are there before, during and after every change of the content: a filter, a sort, a search, a scroll,
   a row that leaves. The content scrolls and changes between them; they never scroll away, and they keep their height.
+  A head that turns compact as the content scrolls (`PageHead collapse`) or shows a strip of figures under it
+  (`PageHead stickyBar`) keeps the room of its open form: what it draws beyond that room lies over the top of the
+  content, so nothing under a finger or the pointer moves while the content scrolls.
 - **Anchors that never move.** Inside the content, the same thing is at the same place on every item: the control at
   the start of a row, its menu at the end, the columns of its second line, the heading over each group. The eye
   learns the places once. An anchor that is there on one row and not on the next, or that moves with the length of a

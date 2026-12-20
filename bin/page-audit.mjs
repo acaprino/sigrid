@@ -432,6 +432,9 @@ export function auditPage(options) {
       const { position } = getComputedStyle(node)
       if (position === 'fixed' || position === 'sticky') return node
       if (position === 'absolute' && node.matches('[data-part="positioner"], [data-slot$="-positioner"], [role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]')) return node
+      // The head of a screen on a phone lays its strip over the top of the content as the content scrolls under it
+      // (`PageHead stickyBar`, src/layout/page-head.tsx): it is the frame, as a pinned bar is.
+      if (node.matches('[data-slot="title-bar"][data-head="page"]')) return node
     }
     return null
   }

@@ -5,7 +5,10 @@
 // has no line under it: on the page it is the page's own beginning, over a feed on the quiet ground it is told from
 // it by its fill. It is the frame's title bar for F6 and for the skip link, and its title is the page's `h1`.
 // A search for the screen opens in the row under the title (`search`, `searching`), in the room of what is there, so
-// the head keeps its height and the content does not jump.
+// the head keeps its height and the content does not jump. For the same reason, a head that turns compact as the
+// content scrolls (`collapse`) or shows a strip of figures under it (`stickyBar`) keeps the room of its open form in the
+// frame: what it draws beyond that room lies over the top of the content, and nothing under a finger or the pointer
+// moves while the content scrolls.
 // On a wide frame keep the `TitleBar`: an app chooses between the two with `useAppShell()`.
 import * as React from "react"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
@@ -22,6 +25,21 @@ import { useWords } from "../words"
 const COLLAPSE_DEFAULT_PX = 48
 /** Hysteresis band (px) below the threshold before expanding back, preventing 1px finger-settle chatter. */
 const COLLAPSE_HYSTERESIS_PX = 12
+/** The height of the open head, held in the frame while the head is compact or shows its strip. */
+const ROOM_VAR = "--page-head-room"
+/**
+ * How far the head, with its strip, reaches beyond that room over the top of the content: written on the head, which
+ * takes that much back from its room in the flow, and on the box it watches, whose scroll boxes keep what is scrolled
+ * into view clear of the strip (theme.css).
+ */
+const OVER_VAR = "--page-head-over"
+
+/** Writes a custom property on an element only when its value changes; an empty value removes it. */
+function writeVar(el: HTMLElement, name: string, value: string) {
+  if (el.style.getPropertyValue(name) === value) return
+  if (value) el.style.setProperty(name, value)
+  else el.style.removeProperty(name)
+}
 
 export type PageHeadProps = {
   /** Palette tint or finish on the phone title bar, including its collapsed form. */
@@ -51,14 +69,16 @@ export type PageHeadProps = {
   searching?: boolean | undefined
   /**
    * Collapse the large title into a compact single-line bar as the content scrolls past `collapse` px (48px when `true`).
-   * Observes the enclosing `AppShell` content region automatically, or `scrollRef` when used standalone.
+   * Observes the enclosing `AppShell` content region automatically, or `scrollRef` when used standalone. The head keeps
+   * the room of its open form in the frame, so the content does not move when it collapses or opens again.
    */
   collapse?: boolean | number | undefined
   /** Scroll container observed by `collapse` and `stickyBar` when `PageHead` sits outside `AppShell`. */
   scrollRef?: React.RefObject<HTMLElement | null> | undefined
   /**
    * Compact data strip shown under the head once `stickySource` scrolls out of sight (or once `collapse` activates).
-   * Tapping it scrolls the view back to the top.
+   * Tapping it scrolls the view back to the top. It lies over the top of the content beyond the room of the open head,
+   * so showing or hiding it never moves the content, and the content brings what the keyboard reaches into view below it.
    */
   stickyBar?: React.ReactNode
   /** Element whose bottom edge triggers `stickyBar` once scrolled under `PageHead`. */
@@ -98,7 +118,10 @@ function PageHead({
   const [stickyShown, setStickyShown] = React.useState(false)
 
   const collapsePx = collapse === true ? COLLAPSE_DEFAULT_PX : typeof collapse === "number" && collapse > 0 ? collapse : 0
-  const trackScroll = collapsePx > 0 || stickyBar != null
+  // Whether there is a strip, not which element: an app draws its strip anew on every render, and watching the scroll
+  // again from the start would read the frame's own offset and open the head while the content stays scrolled.
+  const hasStickyBar = stickyBar != null
+  const trackScroll = collapsePx > 0 || hasStickyBar
 
   React.useEffect(() => {
     if (!trackScroll) {
@@ -121,11 +144,14 @@ function PageHead({
           return prev
         })
       }
-      if (stickyBar != null) {
+      if (hasStickyBar) {
         const source = stickySource?.current
         const head = headRef.current
         if (source && head) {
-          setStickyShown(source.getBoundingClientRect().bottom < head.getBoundingClientRect().bottom + 8)
+          // Under the head is under the room it keeps: its strip lies over the content beyond it (`--page-head-over`),
+          // so showing the strip moves nothing here, and a source near the top of the content takes it away again.
+          const over = Number.parseFloat(head.style.getPropertyValue(OVER_VAR)) || 0
+          setStickyShown(source.getBoundingClientRect().bottom < head.getBoundingClientRect().bottom - over + 8)
         } else {
           setStickyShown(lastScrollTop >= (collapsePx || COLLAPSE_DEFAULT_PX))
         }
@@ -146,7 +172,7 @@ function PageHead({
       window.removeEventListener("resize", measure)
       if (frame !== null) cancelAnimationFrame(frame)
     }
-  }, [trackScroll, collapsePx, scrollRef, shellContentRef, stickyBar, stickySource])
+  }, [trackScroll, collapsePx, scrollRef, shellContentRef, hasStickyBar, stickySource])
 
   const handleBackToTop = React.useCallback(() => {
     const behavior: ScrollBehavior = motion ? "smooth" : "instant"
@@ -159,7 +185,60 @@ function PageHead({
   }, [motion, scrollRef, scrollShellToTop])
 
   const isCollapsed = collapsePx > 0 && collapsed
-  const showSticky = stickyBar != null && stickyShown
+  const showSticky = hasStickyBar && stickyShown
+
+  // The frame holds still while the content scrolls (R14): the head keeps in the frame the height of its open form,
+  // measured while it is open. Compact, it fills that room (`--page-head-room`); with its strip it reaches beyond it,
+  // over the top of the content (`--page-head-over` takes that much back from its room in the flow), so the content
+  // and what is under a finger or the pointer stay where they are. Before it has been seen open nothing is held.
+  const watched = scrollRef ?? shellContentRef
+  const hold = React.useRef<{ held: boolean; room: number; box: HTMLElement | null }>({ held: false, room: 0, box: null })
+  // How far the head reaches over the content, on the head and on the box it watches. That box is read when it is
+  // written: the frame's content is drawn after the head, so it has no element yet when the head's first effects run.
+  const reach = React.useCallback((head: HTMLElement, px: number) => {
+    const state = hold.current
+    const value = px > 0 ? `${px}px` : ""
+    const box = watched?.current ?? null
+    if (state.box && state.box !== box) writeVar(state.box, OVER_VAR, "")
+    state.box = value ? box : null
+    writeVar(head, OVER_VAR, value)
+    if (box) writeVar(box, OVER_VAR, value)
+  }, [watched])
+  React.useLayoutEffect(() => {
+    const head = headRef.current
+    if (!trackScroll || !head || typeof ResizeObserver === "undefined") return
+    const state = hold.current
+    const observer = new ResizeObserver((entries) => {
+      const size = entries[entries.length - 1]?.borderBoxSize?.[0]
+      const height = size ? size.blockSize : head.getBoundingClientRect().height
+      // Open, the head measures its room. Held, only how far it reaches changes, which does not change its own size.
+      if (!state.held) state.room = height
+      else if (state.room) reach(head, height - state.room)
+    })
+    observer.observe(head)
+    return () => {
+      observer.disconnect()
+      state.held = false
+      writeVar(head, ROOM_VAR, "")
+      reach(head, 0)
+    }
+  }, [trackScroll, reach])
+  React.useLayoutEffect(() => {
+    const head = headRef.current
+    const state = hold.current
+    state.held = trackScroll && (isCollapsed || showSticky)
+    if (!head || !trackScroll) return
+    if (!state.held || !state.room) {
+      // Open again: the head takes its own height, which the observer measures as its room.
+      writeVar(head, ROOM_VAR, "")
+      reach(head, 0)
+      return
+    }
+    // Compact or with its strip, in the same frame as the change: its height is at least the room it keeps.
+    const height = head.getBoundingClientRect().height
+    writeVar(head, ROOM_VAR, `${state.room}px`)
+    reach(head, height - state.room)
+  }, [trackScroll, isCollapsed, showSticky, reach])
 
   return (
     <header
@@ -170,6 +249,9 @@ function PageHead({
       data-collapsed={isCollapsed ? "" : undefined}
       className={cn(
         "flex shrink-0 flex-col gap-3 bg-paper px-4 pt-3 pb-3 text-ink",
+        // Above the content, which it covers by `--page-head-over` while its strip shows (theme.css holds the room;
+        // sticky headings in the content are `z-10`).
+        trackScroll && "relative z-20",
         isCollapsed && "gap-2 border-b border-line py-2",
       )}
     >
