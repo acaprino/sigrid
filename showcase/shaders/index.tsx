@@ -151,7 +151,7 @@ function Preview({ panel, preset, photo, tuning, paused, active, onReady, onUnav
               backdropFilter: still.blur ? `blur(${still.blur}px)` : undefined,
             }} />}
           {active && (
-            <div className="pointer-events-none absolute inset-0">
+            <div className={tuning.followPointer ? 'absolute inset-0' : 'pointer-events-none absolute inset-0'}>
               <ShaderArtwork
                 preset={preset.preset}
                 photo={photo.url ?? preset.sample}
@@ -229,12 +229,17 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
   const initial = useMemo(() => initialTuning(preset.preset), [preset])
   const key = slug(preset)
   const tuning = edits[key] ?? initial
+  const subject = tuning.values.fxSubject ?? 0
+  const scene = useMemo(() => {
+    const poster = preset.subjectPosters?.[`./meduse/${String(subject).padStart(2, '0')}.webp`]
+    return poster ? { ...preset, poster } : preset
+  }, [preset, subject])
   const modified = tuning !== initial
   const active = !unavailable && (motion || Boolean(photo.url) || modified)
 
   // Tie the export button to the current canvas, including a return from another collection.
-  const instance = useMemo(() => active && !stock && !frameMode ? { preset, url: photo.url } : undefined,
-    [preset, photo.url, active, stock, frameMode])
+  const instance = useMemo(() => active && !stock && !frameMode ? { preset: scene, url: photo.url } : undefined,
+    [scene, photo.url, active, stock, frameMode])
   const [rendered, setRendered] = useState<typeof instance>()
 
   function change(next?: Tuning) {
@@ -248,7 +253,7 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
 
   const save = () => saveFrame(panel.current, key, photo.setError)
 
-  const frame = studyFrame(key, [preset.name, preset.shape].filter(Boolean).join(' '), preset.poster)
+  const frame = studyFrame(key, [preset.name, preset.shape].filter(Boolean).join(' '), scene.poster)
   const recipe = frameMode ? frame : stock
   const match = backgrounds.find((item) => item.study === key)
   const switcher = (
@@ -299,7 +304,7 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
               light={!photo.url && (preset.exportName === 'porcelain' || preset.exportName === 'daybreak')}>
               <Preview
                 panel={panel}
-                preset={preset}
+                preset={scene}
                 photo={photo}
                 tuning={tuning}
                 paused={paused}
@@ -328,7 +333,7 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
               <Cluster gap="sm">
                 {!photo.url && !preset.sample && (
                   <Button variant="outline" asChild>
-                    <a href={preset.poster} download={key + '.webp'}><Icon name="download" />Save preset WebP</a>
+                    <a href={scene.poster} download={key + '.webp'}><Icon name="download" />Save preset WebP</a>
                   </Button>
                 )}
                 {!unavailable && <Button onAction={save} disabled={!instance || rendered !== instance}><Icon name="download" />Save PNG</Button>}
@@ -381,7 +386,7 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
             />
           </Column>
         </div>
-        <Picker preset={preset} index={index} onSelect={pick} />
+        <Picker preset={scene} index={index} onSelect={pick} />
       </Column>
     </Page>
   )

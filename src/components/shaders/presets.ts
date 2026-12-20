@@ -2,6 +2,7 @@
 import { pulseLinks, pulseNodes, pulseSteps } from '../../internal/node-pulse'
 import type { ShaderPreset } from './artwork'
 export * from './backgrounds'
+export { meduse } from './meduse'
 
 export const flutedGlass: ShaderPreset = {
   name: 'Fluted glass',

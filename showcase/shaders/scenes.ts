@@ -10,6 +10,7 @@ import irisFold from './irisFold.webp'
 import porcelain from './porcelain.webp'
 import silkCurrent from './silkCurrent.webp'
 import daybreak from './daybreak.webp'
+import meduse from './meduse.webp'
 import lunarGrid from './lunarGrid.webp'
 import ripple from './ripple.webp'
 import nebula from './nebula.webp'
@@ -57,6 +58,7 @@ export type Scene = {
   preset: ShaderPreset
   exportName: string
   poster: string
+  subjectPosters?: Record<string, string>
   sample?: string
   clip?: string
   id?: string
@@ -80,6 +82,10 @@ export const webApps = [
   scene('silkCurrent', silkCurrent),
   scene('daybreak', daybreak),
   scene('lunarGrid', lunarGrid),
+  {
+    ...scene('meduse', meduse),
+    subjectPosters: import.meta.glob<string>('./meduse/*.webp', { eager: true, import: 'default' }),
+  },
 ]
 
 export const scenes: Scene[] = [

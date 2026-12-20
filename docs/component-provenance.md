@@ -67,6 +67,16 @@ Iris fold, Porcelain, Silk current, Daybreak and Lunar grid are original
 [Sigrid web app backgrounds](../src/components/shaders/backgrounds.ts). Their posters come from
 the default frame of each shader.
 
+The public [Kurage Dashboard preview](https://horizonx.so/explore/kurage-dashboard) by HorizonX
+inspired the ASCII jellyfish, the quiet centre and the response to a pointer and typing. The preview
+has no versioned source release. The glyphs, geometry, animation and mixed scenes in
+[`meduse`](../src/components/shaders/meduse.ts) are original Sigrid work. Its WebP files come from
+the shader. The optional pointer response uses Motion springs and the existing magnetic movement.
+
+The public-domain fresco [The Creation of Adam](https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_(cropped).jpg)
+by Michelangelo (Sistine Chapel, circa 1511) informed the poses in [the hands study](../src/components/shaders/meduse-hands.ts).
+The shader draws the wrists and fingers procedurally. It contains no texture from the fresco.
+
 The [library presets](../showcase/shaders/recipes.ts) use the built-in React components and
 `shaders/react/codegen` from that same MIT release. Their [stills](../showcase/shaders/library/)
 are renders of these presets. The photo presets use the credited `portrait.jpg` below.

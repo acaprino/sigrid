@@ -98,7 +98,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'ShaderArtwork', 'aftertouch', 'amberHalo', 'autumn', 'blueHour', 'bluePlasma', 'bluePlasmaCircle',
     'bluePlasmaWave', 'cinderScreen', 'contourDrift', 'copperTrails', 'daybreak', 'dotRipple', 'dotWave', 'dusk',
     'emberFold', 'emberGlow', 'fibra', 'flutedGlass', 'frostedFigure', 'irisFold', 'jade', 'jadeTide',
-    'lattice', 'lightLeaks', 'lunarGrid', 'moltenGlass', 'nebula', 'nightAtlas', 'nocturne', 'nodePulse',
+    'lattice', 'lightLeaks', 'lunarGrid', 'meduse', 'moltenGlass', 'nebula', 'nightAtlas', 'nocturne', 'nodePulse',
     'phosphor', 'porcelain', 'prismBalance', 'redGrasp', 'reededMoss', 'rubyLens', 'signalRain', 'silkCurrent', 'silverLeaf',
     'solarArc', 'solarPillar', 'spectrum', 'tidalType', 'ultraviolet', 'windowLight',
   ],

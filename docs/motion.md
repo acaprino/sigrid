@@ -171,7 +171,7 @@ for the toolkit versions and **Shaders** for editable WebGPU studies with photo 
 
 ### Using a Sigrid study in an app
 
-Install the optional peer with `npm install shaders@5.0.1`. The 43 studies in **Shaders → Studies** are
+Install the optional peer with `npm install shaders@5.0.1`. The 44 studies in **Shaders → Studies** are
 named exports from `@acaprino/sigrid/shaders`. **Copy React code** imports the selected preset and
 includes your edits. For a procedural background, **Save preset WebP** downloads its original still.
 Serve it at the copied path, or supply your own poster to match a custom crop or colour treatment.
@@ -208,12 +208,41 @@ The poster or original photo stays behind the canvas if WebGPU is unavailable. U
 the current frame. The **Motion** tab offers a 30 or 60 fps cap. A lower cap reduces the number of
 frames drawn per second while preserving the animation speed, colour and resolution.
 
+### Meduse and pointer tracking
+
+In **Shaders → Studies → Meduse → Effect**, choose a subject and optionally enable **Follow pointer**.
+The 40 subjects include networks, computers, data, sea life, hands, people, sports, space and nature.
+**Hands → Creation of Adam** fills the scene with two reaching hands. Their fingertips approach and
+withdraw as the wrists turn. The pointer steers the gap between them. Keep the centre clear of text.
+Mixed reef, Mixed subjects and Digital mix combine five silhouettes on wide screens and three in portrait.
+The same choice sets the poster download and the copied React example.
+Change the subject to begin a new scene.
+
+```tsx
+import { meduse, ShaderArtwork } from '@acaprino/sigrid/shaders'
+
+export function StarField() {
+  const stars = meduse.subjects!.findIndex(subject => subject.label === 'Stars')
+  return (
+    <ShaderArtwork preset={meduse} poster="./shader-meduse.webp" maxFps={30}
+      tuning={{ followPointer: true, values: { fxSubject: stars } }} />
+  )
+}
+```
+
+Save the WebP for the selected subject. `fxSubject` indexes `meduse.subjects` from zero (jellyfish).
+The optional `fxWriting` input runs from 0 to 100 and controls the light around a prompt.
+Tracking starts off. While playing, a mouse or pen pulls the subjects towards it. Leaving the surface
+releases them. Touch keeps its scrolling gestures. Motion, Live values, Continuous motion, Magnetic pull
+and follow-through must all be enabled. Pausing freezes the last position. Supply a normalised `spot`
+to drive the pointer yourself instead. System reduced motion always stops automatic tracking.
+
 ### Choosing a shader for a screen
 
-In **Shaders → Studies**, choose **Web apps** in the preset strip to jump to five original backgrounds.
+In **Shaders → Studies**, choose **Web apps** in the preset strip to jump to six original backgrounds.
 Try `irisFold` beside a sign-in form, `porcelain` behind a light card, `silkCurrent` across a section,
-`daybreak` on a welcome screen and `lunarGrid` behind a dark dashboard. Porcelain and Daybreak suit
-dark text. The other three leave room for light text. Check the contrast again after editing.
+`daybreak` on a welcome screen, `lunarGrid` behind a dark dashboard and `meduse` around a centred prompt. Porcelain and Daybreak suit
+dark text. The other four leave room for light text. Check the contrast again after editing.
 
 Switch from **Artwork** to **Screen** and choose **Journal cover**, **Card**, **Section**, **Login**
 or **Onboarding**. Use **Full screen** to check the crop. These layouts illustrate the available space.

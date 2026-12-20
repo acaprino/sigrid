@@ -36,6 +36,8 @@ import { MOTION_SCALE, MOTION_TIMES, MOTION_TIMING, MOTION_TRAVEL, effectPlays, 
 import { MotionRoot } from './motion-primitives'
 import { visibleBox } from './visible-box'
 
+export { springValue } from 'motion'
+
 export { m }
 export {
   MotionRoot,
