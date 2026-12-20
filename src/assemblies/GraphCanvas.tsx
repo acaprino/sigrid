@@ -148,6 +148,11 @@
 //   where continuous motion plays (the movement `loop`: Rich, or turned on by the person; never with reduced motion)
 //   beads of its colour travel from its start to its end for as long as it is so. It is the one thing here that keeps
 //   moving, and the switch that holds loops holds it.
+// - The card of the chosen thing (`details`): what the thing stands for, said beside it. When one thing becomes the
+//   choice (a press, Enter) the app is asked for the content of a card that hangs from it: a `Popover`, so Escape or a
+//   press outside closes it, the focus goes back to the thing, and the thing stays chosen. A view moved by hand closes
+//   it. What is long, or worked in, is the app's `Inspector`.
+// - In the tree mode a double press on a thing with others hanging from it opens or closes it, as its arrow does.
 // The name of React Flow stays at the foot of the canvas, as its makers ask of whoever does not pay for it.
 import * as React from 'react'
 import dagre from '@dagrejs/dagre'
@@ -166,6 +171,7 @@ import { Logo } from '../primitives/logo'
 import { lineLook, lineVars } from './graph-lines'
 import { SearchField } from '../components/search-field'
 import { Button } from '../primitives/button'
+import { Popover, PopoverContent } from '../primitives/popover'
 import { Tooltip } from '../primitives/tooltip'
 
 /** Where a thing is in a flow that runs: going on now, waiting for the person, failed, done. */
@@ -445,6 +451,15 @@ export type GraphCanvasProps = {
    * look. Give the key of the kinds beside it (`GraphLegend`, entries with `thing`). Absent: the 8px dot (R10).
    */
   colored?: boolean | undefined
+  /**
+   * What the chosen thing is, said beside it: the content of a card that hangs from the thing while it is the choice
+   * (what it stands for, its figures, the flows it is part of, a link to more). Asked with the thing's id when one
+   * thing is chosen by a press or by Enter; `null` or `undefined` for a thing with nothing to say shows no card. Give
+   * the content a `PopoverTitle`. Escape or a press outside closes the card and the thing stays chosen; a press on the
+   * thing shows it again; moving the view by hand closes it. Details that are long, or that the person works in, are
+   * the app's `Inspector` instead: `onSelect` says which thing.
+   */
+  details?: ((id: string) => React.ReactNode) | undefined
   /** A field that finds things by name. */
   search?: boolean | undefined
   /**
@@ -1428,6 +1443,8 @@ const Thing = /* @__PURE__ */ React.memo(function Thing({ data }: NodeProps<Node
       aria-label={has && !data.open ? words.closed(name, data.hidden) : name}
       aria-describedby={[data.about ? data.aboutId : '', data.keysId].filter(Boolean).join(' ') || undefined}
       onFocus={(event) => (event.target === event.currentTarget ? data.onFocus(node.id) : undefined)}
+      // A double press on a thing with others hanging from it opens or closes it, as its arrow does.
+      onDoubleClick={has ? () => data.onToggle(node.id) : undefined}
       className={cn(
         // The size of its box, which React Flow is given (`widthOf`, `heightOf`).
         'group relative flex size-full cursor-default items-center rounded-md bg-raised text-ink shadow-sm',
@@ -1466,6 +1483,8 @@ const Thing = /* @__PURE__ */ React.memo(function Thing({ data }: NodeProps<Node
             event.stopPropagation()
             data.onToggle(node.id)
           }}
+          // The thing's own double press opens and closes it: two presses on its arrow are two presses.
+          onDoubleClick={(event) => event.stopPropagation()}
           className={cn('nodrag nopan -me-1 inline-flex h-6 shrink-0 items-center justify-center gap-1 rounded-md px-1 text-ink-mute hover:bg-ink/6 hover:text-ink active:bg-ink/10 active:text-ink [&_svg]:size-3.5', TOUCH, FOCUS_RING)}
         >
           {data.open ? null : <Count value={data.hidden} />}
@@ -2030,7 +2049,7 @@ const NO_NAMES: readonly string[] = []
 let made = 0
 const freshId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `node-${Date.now()}-${++made}`)
 
-function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, selected = null, onSelect: onSelectThing, selectedEdge = null, onSelectEdge, onOpen, onToggle, onAction, movable = false, onMove, animated, steps, collapsed, defaultCollapsed, onCollapsedChange, minFitZoom = READABLE, colored = false, search = false, minimap = false, compact = false, editable = false, onChange, ref, fill = false, className, ...props }: GraphCanvasProps) {
+function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, selected = null, onSelect: onSelectThing, selectedEdge = null, onSelectEdge, onOpen, onToggle, onAction, movable = false, onMove, animated, steps, collapsed, defaultCollapsed, onCollapsedChange, minFitZoom = READABLE, colored = false, details, search = false, minimap = false, compact = false, editable = false, onChange, ref, fill = false, className, ...props }: GraphCanvasProps) {
   const words = useWords().graph
   const flow = useReactFlow()
   // The library's helpers, as they are now: the view's own helpers below are made once.
@@ -2708,6 +2727,16 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   // Every thing as it is drawn but for the Tab stop, which moves at every arrow: it is set on its own thing below, so
   // the others keep the same data, and React Flow does not draw them again.
   const primary = choice.first
+  // The card of the chosen thing (`details`): shown when a thing becomes the choice, closed by Escape, a press outside
+  // or a view moved by hand, and gone with the choice. It hangs from the thing's box, found once it is drawn.
+  const [card, setCard] = React.useState<string | null>(null)
+  const [cardAt, setCardAt] = React.useState<Element | null>(null)
+  const shows = details !== undefined
+  React.useEffect(() => setCard(shows ? (primary ?? null) : null), [shows, primary])
+  React.useEffect(() => {
+    setCardAt(card === null ? null : (box.current?.querySelector(`[data-thing="${CSS.escape(card)}"] ${SURFACE}, ${SURFACE}[data-thing="${CSS.escape(card)}"]`) ?? null))
+  }, [card])
+  const cardContent = card !== null && cardAt !== null && details ? details(card) : null
   const still = React.useMemo<Node<Drawn>[]>(() => {
     // With open groups, each thing has a name in the page, so a group can say which it holds.
     const nameIn = nest ? new Map(sight.order.map((id, index) => [id, `${uid}-thing-${index}`])) : null
@@ -3099,7 +3128,13 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
         edgeTypes={EDGE_TYPES}
         onNodesChange={onThingsChange}
         onEdgesChange={onEdgesChange}
-        onNodeClick={(_, node) => onSelect?.(node.id)}
+        onNodeClick={(_, node) => {
+          onSelect?.(node.id)
+          // A press on the chosen thing shows its card again.
+          if (details) setCard(node.id)
+        }}
+        // The card hangs from a place on the screen: a view moved by hand leaves it behind, so it closes.
+        onMoveStart={details ? (event) => (event ? setCard(null) : undefined) : undefined}
         onEdgeClick={picks ? (_, line) => chooseLine(line.id) : undefined}
         onPaneClick={() => {
           onSelectThing?.(null)
@@ -3143,6 +3178,13 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
         maxZoom={MAX_ZOOM}
         zoomOnDoubleClick={false}
       >
+        {cardContent !== null && cardContent !== undefined && cardContent !== false ? (
+          <Popover open onOpenChange={(open) => (open ? undefined : setCard(null))} anchor={cardAt}>
+            <PopoverContent data-slot="graph-details" side={direction === 'right' ? 'bottom' : 'right'} align="start" sideOffset={8}>
+              {cardContent}
+            </PopoverContent>
+          </Popover>
+        ) : null}
         <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
         {/* At the start of the foot: the end of the foot is the library's own name, which it asks to be left in sight. */}
         {minimap && size.width >= MAP_MIN_WIDTH ? <MiniMap position="bottom-left" pannable zoomable ariaLabel={words.map} nodeBorderRadius={4} nodeClassName={mapClass} /> : null}

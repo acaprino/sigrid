@@ -728,6 +728,10 @@ An architecture, a map of services or a pipeline is read by its kinds and its fl
   motion plays ([`loop`](motion.md#transitions-by-component)), beads of its colour travel along it. Turn `flow` off
   when the process ends: the beads are a state, never a decoration. A path the person follows step by step stays
   `steps` or `path`.
+- **What a thing is.** Pass `details` to say it beside the chosen thing: a card that hangs from it with what it stands
+  for and the lines it is part of. Escape or a press outside closes the card and the thing stays chosen. Keep it short;
+  what is long, or worked in, goes in the frame's `Inspector`, which `onSelect` feeds. Choosing a thing already keeps
+  what is joined to it at full strength and quiets the rest.
 - **The key.** Put a `GraphLegend` beside the canvas with an entry for each kind of thing (`thing: true`) and of line,
   each with its word: a colour, a dash or a movement is never the only sign.
 

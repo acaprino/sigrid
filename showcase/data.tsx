@@ -10,7 +10,7 @@ import { DataTable, DataTableColumnsMenu, type ColumnWidths, type DataColumn, ty
 import { VirtualConversation, VirtualList } from '../src/virtual'
 import { ReorderList } from '../src/reorder'
 import { EMPTY_EMAIL, EmailComposer, RichTextField, type EmailDraft } from '../src/rich-text'
-import { ARCHITECTURE, ARCHITECTURE_KEY, ARCHITECTURE_LINES } from './graph-architecture'
+import { ARCHITECTURE, ARCHITECTURE_KEY, ARCHITECTURE_LINES, ArchitectureDetails } from './graph-architecture'
 import { GraphCanvas, GraphLegend, type GraphCanvasHandle, type GraphEdge, type GraphLegendEntry, type GraphNode, type GraphState } from '../src/graph'
 import '../src/styles/graph.css'
 import { Code, Row, Section, See } from './parts'
@@ -784,9 +784,9 @@ export function Graphs() {
           <p className="text-xs text-ink-mute">{openedPart ? `The app opens «${openedPart.label}» as it likes: here it only says which.` : 'Nothing is opened. Press Orders or Store twice, or its →.'}</p>
         </div>
       </Row>
-      <Row label="an architecture read at a glance: kinds in colour, areas, coloured lines, a flow that runs">
+      <Row label="an architecture read at a glance: kinds in colour, areas, coloured lines, a flow that runs, a card on the chosen thing">
         <div data-sample="graph-architecture" className="flex w-full max-w-6xl flex-col gap-3">
-          <GraphCanvas aria-label="Runtime architecture" model="graph" colored layoutKey="architecture" nodes={ARCHITECTURE} edges={ARCHITECTURE_LINES} selected={area} onSelect={setArea} search className="h-160" />
+          <GraphCanvas aria-label="Runtime architecture" model="graph" colored layoutKey="architecture" nodes={ARCHITECTURE} edges={ARCHITECTURE_LINES} selected={area} onSelect={setArea} details={(id) => <ArchitectureDetails id={id} />} search className="h-160" />
           <GraphLegend aria-label="Kinds of thing and of line" entries={ARCHITECTURE_KEY} />
         </div>
       </Row>

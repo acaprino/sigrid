@@ -4,8 +4,10 @@
 // their kind (`colored`), the areas are open groups, one nested in another and dashed as a boundary (`frame`), the
 // lines have colours of the palette (`color`) and the request that runs is a flow (`flow`). The places are the
 // showcase's own (a thing's `x` and `y` are from the corner of its group, a line's `points` in the canvas's px), so the
-// whole diagram is in sight at once.
+// whole diagram is in sight at once. `ArchitectureDetails` is the card of the chosen thing (`details`): what it is and
+// the lines it is part of, in words.
 import type { GraphEdge, GraphLegendEntry, GraphNode } from '../src/graph'
+import { Column, PopoverDescription, PopoverHeader, PopoverTitle, Text } from '../src/primitives'
 
 /** The kinds of thing, each a colour of the palette (`COLORS`) and its word in the key. */
 const KIND = { surface: '#1fa3b4', logic: '#2f9e6e', storage: '#7b68ee', policy: '#e34432', transport: '#e8772e', outside: '#6b7a8f', area: '#f5a623' } as const
@@ -60,3 +62,25 @@ export const ARCHITECTURE_KEY: readonly GraphLegendEntry[] = [
   { color: KIND.transport, label: 'Answer', count: 3 },
   { style: 'dashed', color: KIND.storage, label: 'Session and config', count: 3 },
 ]
+
+const nameOf = (id: string) => ARCHITECTURE.find((it) => it.id === id)?.label ?? id
+
+/** The card of a thing of the architecture: its name, the line under it, and where its lines lead and come from. */
+export function ArchitectureDetails({ id }: { id: string }) {
+  const thing = ARCHITECTURE.find((it) => it.id === id)
+  if (!thing) return null
+  const out = ARCHITECTURE_LINES.filter((line) => line.from === id)
+  const into = ARCHITECTURE_LINES.filter((line) => line.to === id)
+  const held = ARCHITECTURE.filter((it) => it.group === id)
+  return (
+    <Column gap="sm">
+      <PopoverHeader>
+        <PopoverTitle>{thing.label}</PopoverTitle>
+        {thing.detail ? <PopoverDescription>{thing.detail}</PopoverDescription> : null}
+      </PopoverHeader>
+      {held.length > 0 ? <Text variant="note">{`Holds ${held.map((it) => it.label).join(', ')}`}</Text> : null}
+      {into.length > 0 ? <Text variant="note">{`Comes from ${into.map((line) => nameOf(line.from) + (line.label ? ` (${line.label})` : '')).join(', ')}`}</Text> : null}
+      {out.length > 0 ? <Text variant="note">{`Leads to ${out.map((line) => nameOf(line.to) + (line.label ? ` (${line.label})` : '')).join(', ')}`}</Text> : null}
+    </Column>
+  )
+}
