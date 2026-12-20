@@ -132,8 +132,9 @@ Use the installed `docs/motion.md` for other textures. Keep gallery controls out
 For data people read or explore, use `GraphCanvas` with labelled nodes, edges and an accessible name.
 For an architecture, a map of services or a pipeline, read `docs/patterns.md` (A diagram read at a glance) in the
 installed package and check the installed props first: `colored` with a palette `color` per kind, open groups as areas
-(`frame: 'dashed'` for a boundary), `color` on lines, `flow` only while something runs, `details` for a short card on
-the chosen thing and a `GraphLegend` that says every colour in words. Keep long details in the `Inspector`.
+(`frame: 'dashed'` for a boundary), `color` on lines, `flow` on the lines of a process or route the diagram shows
+(running or represented), `details` for a short card on the chosen thing and a `GraphLegend` that says every colour
+in words. Keep long details in the `Inspector`.
 
 For AI agent chats, step-by-step reasoning, live steering and human-in-the-loop pauses, look up `Chat`,
 `ChainOfThought`, `Reasoning`, `Inquiry`, `PermissionRequest`, `AgentTrail`, `AgentSteering` and

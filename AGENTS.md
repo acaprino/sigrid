@@ -192,7 +192,8 @@ For an app or website background, check the installed `MaterialSurface` textures
 [motion guide](docs/motion.md#media-state-changes-and-feedback). `node-pulse` is decorative. For a graph
 people read or navigate, use `GraphCanvas` from `/graph` with the app’s nodes, edges and accessible label.
 For an architecture or a map of services follow [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance):
-kinds in colour (`colored`), areas, coloured lines, a `flow` only while something runs, `details` and a `GraphLegend`.
+kinds in colour (`colored`), areas, coloured lines, a `flow` on the lines of a process or route it shows (running or
+represented), `details` and a `GraphLegend`.
 
 ## How to build a screen
 

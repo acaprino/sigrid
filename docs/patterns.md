@@ -724,9 +724,12 @@ An architecture, a map of services or a pipeline is read by its kinds and its fl
   deployment (`frame: 'dashed'`), nested as deep as the diagram needs. An area takes its `color` around its frame and
   is chosen by its title, as any thing: the app shows what it is in the inspector.
 - **Lines.** A line of the default tone takes a `color` of the same palette. Keep `tone` for what a line warns of.
-- **Flows.** Set `flow` while something runs along a line. A dot near the start stays visible and screen readers
-  announce the activity at both ends. With [continuous motion](motion.md#transitions-by-component), beads travel
-  behind the label on undimmed lines. Turn `flow` off when the process ends. Use `steps` or `path` to mark a route.
+- **Flows.** Set `flow` on the lines of a process or a route the diagram shows, running now or represented: the
+  request through an architecture, the calls a feature follows through the code, a run in progress (the owner's rule
+  of 2026-12-20). A dot near the start stays visible and screen readers announce it at both ends. With
+  [continuous motion](motion.md#transitions-by-component), beads travel behind the label on undimmed lines. Turn
+  `flow` off when the diagram stops showing that process or route. `steps` and `path` number and highlight a route,
+  and `flow` can run along it.
 - **What a thing is.** Use `details` for a short card beside the chosen thing. A press, Enter or Space opens it
   again. Tab reaches a link in the card. Escape, a press on the empty canvas or a manual pan or zoom closes the
   card and keeps the choice. A second press on empty canvas clears the choice. For longer details or editing,
