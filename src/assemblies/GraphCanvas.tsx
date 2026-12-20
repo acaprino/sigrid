@@ -144,9 +144,10 @@
 //   an area: it takes its colour around its frame, a boundary has a dashed line (`frame: 'dashed'`), and one chosen by
 //   its title has the accent's line inside its frame. A line of the default tone takes a `color` of the same palette.
 //   The key (`GraphLegend`, entries with `thing` and with `color`) says each in words: a colour is never alone.
-// - A flow (`flow` on a line): something runs along it now. A still dot near the start and the word in its accessible
-//   name or description tell it even on a line that was already thick and directed. Where continuous motion plays
-//   (`loop`), beads travel from start to end. Dimmed lines keep just the still mark.
+// - A flow (`flow` on a line, a running line): the line is part of a process or a route the diagram shows, running
+//   now or represented (a request through an architecture, the calls a feature follows). A still dot near the start
+//   and the word in its accessible name or description tell it even on a line that was already thick and directed.
+//   Where continuous motion plays (`loop`), beads travel from start to end. Dimmed lines keep just the still mark.
 // - The card of the chosen thing (`details`) opens on a press, Enter or Space. Tab reaches a link inside. Escape
 //   returns focus to the thing. A press on empty canvas or moving the view by hand closes the card and keeps the
 //   choice. Use the app's `Inspector` for longer details.
@@ -308,9 +309,10 @@ export type GraphEdge = {
    */
   color?: string | undefined
   /**
-   * Something runs from `from` to `to` now. A dot near the start stays visible, the line is at least as thick as the
-   * path's and has an arrowhead unless `directed` is false. Screen readers hear the running state. Beads travel
-   * along undimmed lines when continuous motion (`loop`) plays in Rich or by choice, never with reduced motion.
+   * Something goes from `from` to `to` in a process or a route the diagram shows, running now or represented. A dot
+   * near the start stays visible, the line is at least as thick as the path's and has an arrowhead unless `directed`
+   * is false. Screen readers hear the running state. Beads travel along undimmed lines when continuous motion
+   * (`loop`) plays in Rich or by choice, never with reduced motion.
    */
   flow?: boolean | undefined
   /** An arrowhead at `to`. Default: a `link` or a line with a `flow` has one, a `child` has none (its rank says which way it goes). `false` for a relation that goes both ways. */
