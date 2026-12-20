@@ -262,15 +262,18 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   screen that answers a pending load with `null` or a spinner, a frame left empty after a tap and a place built again
   from nothing when it comes back are the defects. `sigrid-check` reports the first (`screen-first`) and `sigrid-look`
   measures the change of place (`place-*`).
-- Align every group title and section heading at **0px** with the inline-start edge of the row content below it
+- Align every group title, section heading, navigation column header/brand (`SidebarRow`, `ToolbarBrand`,
+  `WorkspaceSwitcher`) and list search magnifier at **0px** with the inline-start edge of the row content below it
   (the column of leading icons or check/radio marks when rows carry them, or the labels' start when iconless) — never
   with the outer edge of a hover or selection highlight pill (`docs/design-laws.md`, «What the eye corrects»). This
-  holds across sidebars (`SidebarGroup`), menus (`DropdownMenuLabel`, `DropdownMenuHeader`), pickers (`Select`,
-  `EmojiPicker`), `CommandPalette`, `ItemGroup`, and `FieldGroup`. When a heading has no icon of its own, omit the icon
-  slot so the title starts directly on the row content's edge; in open page columns, bleed interactive hover fills
-  outward (`ItemList flush`, `Button edge="start"`, `Select edge="start"`, `Disclosure`, clickable `SettingRow`) to keep
-  one vertical axis. Over visible bordered card grids (`Section` over `Card`s, `Select` with `renderPreview`), align
-  the heading to the card edge. Checked automatically by `auditPage` (`group-align`).
+  holds across sidebars (`Sidebar`, `SidebarGroup`), drawers (`Drawer`), trees (`Tree search`), menus
+  (`DropdownMenuLabel`, `DropdownMenuHeader`), pickers (`Select`, `EmojiPicker`), `CommandPalette`, `ItemGroup`, and
+  `FieldGroup` (except where a leading collapse toggle in `Sidebar toggle="head-start"` or `AppShell top="unified"`
+  holds inline-start over the rail's icon center under R14). When a heading has no icon of its own, omit the icon slot
+  so the title starts directly on the row content's edge; in open page columns, bleed interactive hover fills outward
+  (`ItemList flush`, `Button edge="start"`, `Select edge="start"`, `Disclosure`, clickable `SettingRow`) to keep one
+  vertical axis. Over visible bordered card grids (`Section` over `Card`s, `Select` with `renderPreview`), align the
+  heading to the card edge. Checked automatically by `auditPage` (`group-align`).
 - A list scanned many times a day is ordered by taking away and lining up, never by styling: every row the same
   height (a title of one line, one line under it), that line in fixed columns (`ItemRow ledger`: when, where with
   its dot, one mark), two answers and one optional mark with the rest in the row's page, titles at one quiet weight

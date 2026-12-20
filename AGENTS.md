@@ -322,10 +322,12 @@ Consult [the detailed screen rules](docs/screen-rules.md#the-rules-that-are-brok
 you use. In particular, keep one clear visual priority and at most one solid action per region. Never nest
 raised cards. Keep navigation, shared tools and filters in place while content changes. Use `Count` on
 navigation only for actionable queues. Keep list rows aligned and group them with `ItemGroup`.
-Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons,
-indicators or labels, ignoring hover/selection highlight padding; outer card edge only over visible bordered card
-grids) across sidebars, menus, selects, command palettes, lists, field groups and pickers (owner's rule of 2026-12-15,
-checked by `auditPage` `group-align`).
+Align group titles, section headings, navigation column headers (`SidebarRow`, `ToolbarBrand`, `WorkspaceSwitcher`) and
+list search magnifiers at 0px with the inline-start edge of the row content below them (icons, indicators or labels,
+ignoring hover/selection highlight padding; outer card edge only over visible bordered card grids; leading collapse
+toggles in `toggle="head-start"` and `top="unified"` keep inline-start per R14) across sidebars, drawers, trees, menus,
+selects, command palettes, lists, field groups and pickers (owner's rule of 2026-12-15, checked by `auditPage`
+`group-align`).
 Take every space from the scale (4, 8, 12, 16, 24, 32px through `Column`, `Cluster` and `Grid` `gap`), keep three
 levels on a screen (inside a group, between siblings, between sections) and more room above a large title than under it.
 Maintain one page heading and use the component's heading level when nesting sections.

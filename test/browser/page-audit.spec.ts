@@ -165,6 +165,7 @@ test.describe('on a phone', () => {
         '<div class="off-pair"><button type="button">Under</button><button type="button">Over</button></div>',
         '<div class="off-cut"><button type="button">Cut</button></div>',
         '<div role="group" aria-labelledby="off-grp-h"><div id="off-grp-h">OffGroup</div><div role="option" class="off-group-row">Row</div></div>',
+        '<div data-slot="sidebar"><div data-slot="sidebar-header"><span>OffHeader</span></div><nav data-slot="sidebar-nav"><ul><li data-slot="nav-item-row"><button type="button" data-slot="nav-item" class="off-group-row"><span data-slot="nav-item-icon">I</span>NavRow</button></li></ul></nav></div>',
       ].join('')
       node.prepend(host)
       // What the toolkit counts while an app is made is not in a production build: its handles are stood in for.
@@ -177,7 +178,8 @@ test.describe('on a phone', () => {
     expect(after.filter(f => f.rule === 'type-leading')).toMatchObject([{ text: '1.2', where: expect.stringContaining('First') }])
     expect(after.find((finding) => finding.rule === 'type-size')).toMatchObject({ text: '15px', where: expect.stringContaining('«Fifteen»') })
     expect(after.find((finding) => finding.rule === 'spacing' && finding.where.includes('«Six»'))).toMatchObject({ text: 'padding-top: 6px' })
-    expect(after.find((finding) => finding.rule === 'group-align')).toMatchObject({ text: '12px before row content', where: expect.stringContaining('«OffGroup»') })
+    expect(after.find((finding) => finding.rule === 'group-align' && finding.where.includes('«OffGroup»'))).toMatchObject({ text: '12px before row content' })
+    expect(after.find((finding) => finding.rule === 'group-align' && finding.where.includes('«OffHeader»'))).toMatchObject({ text: '12px before row content' })
     // The one under is named, with the one on top; the cut is said in the box that makes it.
     expect(after.find((finding) => finding.rule === 'overlap')).toMatchObject({ where: expect.stringContaining('«Under»'), text: expect.stringContaining('«Over»') })
     expect(after.find((finding) => finding.rule === 'clipped-content')).toMatchObject({ where: expect.stringContaining('«Cut»'), text: expect.stringMatching(/^20px past/) })

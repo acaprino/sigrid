@@ -5,11 +5,12 @@
 // than in the `sidebar` prop (which reserves a docked column on wide viewports).
 import * as React from "react"
 import { cn } from "../lib/utils"
+import { COARSE, useMedia } from "../internal/media"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useWords } from "../words"
 import { SearchField } from "../components/search-field"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
-import { SidebarNav, useSidebarFilter } from "./sidebar"
+import { SIDEBAR_HEADER_CLASS, SIDEBAR_SEARCH_CLASS, SidebarNav, useSidebarFilter } from "./sidebar"
 
 export type DrawerProps = {
   /** Name of the navigation for screen readers («Main»); also the accessible title of the drawer. */
@@ -20,7 +21,7 @@ export type DrawerProps = {
   onOpenChange: (open: boolean) => void
   /** Edge the drawer slides from (default `"left"`, which mirrors in RTL). */
   side?: "left" | "right" | undefined
-  /** Above the groups: the app's name, a workspace menu. */
+  /** Above the groups: a `SidebarRow`, `ToolbarBrand` or `WorkspaceSwitcher` sharing the column's 0px icon axis. */
   header?: React.ReactNode
   /** Below the groups: the account, a link to settings. */
   footer?: React.ReactNode
@@ -38,16 +39,18 @@ export type DrawerProps = {
 /** A slide-over navigation drawer on the sidebar surface, always a drawer at every window width. */
 function Drawer({ "aria-label": label, open, onOpenChange, side = "left", header, footer, search = false, animated, tint, className, children }: DrawerProps) {
   const words = useWords()
+  const coarse = useMedia(COARSE)
+  const touchFocus = React.useRef<HTMLElement | null>(null)
   const [typed, setTyped, memory] = useSidebarFilter(search, open)
   const query = typed.trim().toLowerCase()
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side={side} showCloseButton={false} animated={animated} {...tintAttrs(tint, { region: "sidebar" })} className="gap-0 bg-sidebar-paper">
+      <SheetContent side={side} showCloseButton={false} initialFocus={coarse ? touchFocus : undefined} animated={animated} {...tintAttrs(tint, { region: "sidebar" })} className="gap-0 bg-sidebar-paper">
         <SheetTitle className="sr-only">{label}</SheetTitle>
-        <div data-slot="drawer" className={cn("flex h-full w-full shrink-0 flex-col gap-(--sidebar-gap) p-(--sidebar-pad) text-sm text-sidebar-ink", className)}>
+        <div data-slot="drawer" className={cn("flex h-full w-full shrink-0 flex-col gap-(--sidebar-gap) p-(--sidebar-pad) text-sm text-sidebar-ink [--search-pad:var(--row-pad)]", className)}>
           {header ? (
-            <div data-slot="drawer-header" className="shrink-0">
+            <div data-slot="drawer-header" className={cn("shrink-0", SIDEBAR_HEADER_CLASS)}>
               {header}
             </div>
           ) : null}
@@ -58,10 +61,10 @@ function Drawer({ "aria-label": label, open, onOpenChange, side = "left", header
               onValueChange={setTyped}
               aria-label={words.sidebar.search}
               placeholder={words.sidebar.search}
-              className="shrink-0 [&_input]:bg-sidebar-ink/7 [&_input]:text-sidebar-ink [&_input]:placeholder:text-sidebar-mute [&_input]:focus:bg-raised [&_input]:focus:text-ink [&_input]:focus:placeholder:text-muted-foreground [&_svg]:text-sidebar-mute focus-within:[&_svg]:text-ink-mute"
+              className={SIDEBAR_SEARCH_CLASS}
             />
           ) : null}
-          <SidebarNav aria-label={label} memory={memory} rail={false} query={query} animated={animated} navSlot="drawer-nav" emptySlot="drawer-empty" onItemSelect={() => {
+          <SidebarNav aria-label={label} memory={memory} rail={false} query={query} animated={animated} navSlot="drawer-nav" emptySlot="drawer-empty" touchFocusRef={touchFocus} onItemSelect={() => {
             if (typed) setTyped("")
             onOpenChange(false)
           }}>

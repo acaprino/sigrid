@@ -343,6 +343,27 @@ test('ThemeShell and AppShell adapt continuously across desktop, tablet and phon
   assertNoErrors()
 })
 
+test('ThemeShell passes contrast and group-align on solid dark sidebars (brera) across bar and frameless sidebar headers', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true, theme: 'brera' })
+  await expect(stage.locator('[data-slot="sidebar"]')).toBeVisible()
+  await expect(stage.locator('[data-slot="sidebar-header"]')).toContainText('All accounts')
+  await expectCleanAudit(page)
+
+  await stage.getByRole('button', { name: 'Frame: suite' }).click()
+  await expect(stage.locator('[data-slot="sidebar-header"]')).toContainText('All accounts')
+  await expectCleanAudit(page)
+
+  await stage.getByRole('button', { name: 'Frame: feed' }).click()
+  await expect(stage.locator('[data-slot="theme-shell-frameless-head"]')).toBeVisible()
+  await expectCleanAudit(page)
+
+  await stage.getByRole('button', { name: 'Frame: spaces' }).click()
+  await expect(stage.locator('[data-slot="rail-sidebar"]')).toBeVisible()
+  await expectCleanAudit(page)
+
+  assertNoErrors()
+})
+
 test.describe('ThemeShell on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 

@@ -105,8 +105,9 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 - **An icon on every navigation row and menu entry (R6).** Occam's razor counts «an icon beside every
   label» among the usual extras. Here it is a function: the suite is made for people who find a row by its drawing
   before its word, and a row without one keeps the slot so the words stay in one column. A group or section heading
-  without an icon omits that slot so its title starts directly on the row icons' vertical edge (0px). An icon never
-  stands alone where its meaning is not common to everyone.
+  without an icon omits that slot so its title starts directly on the row icons' vertical edge (0px), and the column's
+  header/brand and search magnifier share that same vertical line. An icon never stands alone where its meaning is not
+  common to everyone.
 - **A notice at the end of an action (R12).** Peak-end asks never to end on a notice that fades. A routine reversible change
   offers Undo after success. Confirm a sensitive or irreversible decision once. A task of
   several steps is a different thing and ends on its result.
@@ -136,14 +137,18 @@ corrections by itself, so an app writes nothing for them and none is undone by h
   wrapped titles more space. Check that long identifiers fit and shortened names remain available without hover.
 - **Groups.** The room before a group is clearly more than the room inside it (the theme’s `--sidebar-gap` between groups,
   2px between rows inside a `SidebarGroup`), so a group is told by its space before its label is read.
-- **One edge for headings and rows (0px, never the hover box).** A group title or section heading shares the exact
-  inline-start edge (0px offset) of the visible row content below it — the column of leading icons or check/radio
-  indicators when rows carry them, or the first letter of the labels when iconless — never the outer edge of an
-  invisible hover or selection highlight pill. Inside a bounded container (`Sidebar`, `Drawer`, `DropdownMenu`,
-  `ContextMenu`, `Select`, `CommandPalette`, `ItemGroup`, `FieldGroup`, `EmojiPicker`), the heading steps in to match
-  the row content's padding (`--row-pad`, `--pad-sm`, or column 1's glyph edge) and omits any empty icon slot when it
-  has no icon of its own. In an open column (`Page`, `Card`, `Sheet`, `Inspector`), interactive rows and controls hold
-  that same single vertical axis by bleeding their hover box outward (`ItemList flush`, `ItemGroup flush`,
+- **One edge for headings and rows (0px, never the hover box).** A group title, section heading, navigation column
+  header/brand or list search magnifier shares the exact inline-start edge (0px offset) of the visible row content
+  below it — the column of leading icons or check/radio indicators when rows carry them, or the first letter of the
+  labels when iconless — never the outer edge of an invisible hover or selection highlight pill. Inside a bounded
+  container (`Sidebar`, `Drawer`, `Tree`, `DropdownMenu`, `ContextMenu`, `Select`, `CommandPalette`, `ItemGroup`,
+  `FieldGroup`, `EmojiPicker`), headings, headers (`SidebarRow`, `ToolbarBrand`, `WorkspaceSwitcher`,
+  `DropdownMenuHeader`) and list search magnifiers step in to match the row content's padding (`--row-pad`, `--pad-sm`,
+  or column 1's glyph edge) and omit any empty icon slot when iconless, while the highlight pill and search well extend
+  cleanly past that axis. When a collapse toggle leads the top row (`Sidebar toggle="head-start"` or
+  `AppShell frame="sheet" top="unified"`), that button holds inline-start over the rail's icon center so it never moves
+  between column and rail (R14). In an open column (`Page`, `Card`, `Sheet`, `Inspector`), interactive rows and controls
+  hold that same single vertical axis by bleeding their hover box outward (`ItemList flush`, `ItemGroup flush`,
   `Button edge="start"`, `Select edge="start"`, `Disclosure`, clickable `SettingRow`). Only an always-visible container
   edge (a bordered card grid such as `Section` over `Card`s or `Select` with `renderPreview`) anchors a heading to the
   outer card edge. `sigrid-look` measures this offset on the rendered page (rule `group-align`).

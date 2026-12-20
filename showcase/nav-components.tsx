@@ -157,7 +157,7 @@ export function DrawerSample({ animated }: { animated: boolean }) {
     <Section
       id="drawer"
       title="Drawer"
-      note="A standalone slide-over navigation drawer on the sidebar surface: opens from the edge at any window width, supports groups and search, and closes when a place is chosen. Pair with `DrawerButton always` when the drawer is used on desktop too."
+      note="A standalone slide-over navigation drawer on the sidebar surface: opens from the edge at any window width, aligns its brand header, search magnifier, group titles, icons and account on one 0px vertical axis, and closes when a place is chosen. Pair with `DrawerButton always` when the drawer is used on desktop too."
     >
       <Row label="in a window">
         <div data-sample="drawer" className="relative flex h-96 w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-paper">
@@ -188,10 +188,10 @@ export function DrawerSample({ animated }: { animated: boolean }) {
               onOpenChange={setOpen}
               search
               animated={animated}
-              header={<p className="px-(--row-pad) py-1 text-sm font-semibold text-sidebar-ink">Mail</p>}
+              header={<ToolbarBrand name="Mail" />}
               footer={<AccountMenu name="Ada Lovelace" handle="ada" email="ada.lovelace@example.com" animated={animated} />}
             >
-              <SidebarGroup label="Places" icon={<Icon name="inbox" />}>
+              <SidebarGroup label="Places">
                 {NAV_PLACES.slice(0, 4).map((p) => (
                   <NavItem
                     key={p.id}

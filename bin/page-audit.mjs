@@ -23,7 +23,7 @@ export const RULES = {
   'clipped-content': 'Nothing that says something or answers a press is cut by a box that hides what overflows it',
   'one-primary': 'One solid primary action in a region, including BottomTabs center action (R3)',
   'surface-order': 'Elevation climbs one way: no sunken tray or card inside a raised card (R4)',
-  'group-align': 'Group headings share the inline-start edge (0px offset) of the row content below them, ignoring hover or selection highlight padding',
+  'group-align': 'Group headings, column headers/brands and list search magnifiers share the inline-start edge (0px offset) of the row content below them, ignoring hover or selection highlight padding',
   'reduced-motion': 'Where the system asks for reduced motion no part keeps a time to move or ease by: nothing travels, fades or loops by itself',
   'place-blank': 'A change of place never shows an empty frame, a spinner alone or a new document: the next place draws its structure at once (R15)',
   'place-late': 'The structure of the next place (its heading, its regions) is drawn within 100ms of the tap, not after a chunk or its data (R15)',
@@ -839,9 +839,33 @@ export function auditPage(options) {
           'group-align',
           heading,
           `${round(Math.abs(delta))}px ${dir} ${label}`,
-          'Group headings align at 0px with the inline-start edge of the row content below them (icons, indicators or labels), ignoring hover or selection highlight padding.',
+          'Group headings, column headers/brands and list search magnifiers align at 0px with the inline-start edge of the row content below them (icons, indicators or labels), ignoring hover or selection highlight padding.',
         )
       }
+    }
+    const HEADER_MARKS = 'svg, img, [data-slot="dot"], [data-slot="avatar"], [data-slot="toolbar-brand-mark"]'
+    const HEADER_TRAIL = '[data-slot$="-actions"], [data-slot$="-end"], [data-slot="toolbar"], [data-slot="count"]'
+    const columnHeaderStartOf = (header, rtl) => {
+      let best = null
+      const take = (x) => {
+        if (Number.isFinite(x) && (best === null || (rtl ? x > best : x < best))) best = x
+      }
+      for (const mark of header.querySelectorAll(HEADER_MARKS)) {
+        if (!drawn(mark) || mark.closest(HEADER_TRAIL)) continue
+        const enclosingMark = mark.parentElement?.closest(HEADER_MARKS)
+        if (enclosingMark && header.contains(enclosingMark)) continue
+        take(startOf(mark.getBoundingClientRect(), rtl))
+      }
+      const walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim()) continue
+        const parent = node.parentElement
+        if (!parent || !drawn(parent) || parent.closest(HEADER_TRAIL) || parent.closest(HEADER_MARKS) || parent.closest('[inert], [aria-hidden="true"]')) continue
+        lines.selectNodeContents(node)
+        const r = lines.getBoundingClientRect()
+        if (r.width >= 1 && r.height >= 1) take(startOf(r, rtl))
+      }
+      return best
     }
     const menuItemSelector = '[data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]'
     const menuRowStartOf = (row, rtl, inset) => {
@@ -857,16 +881,10 @@ export function auditPage(options) {
     }
     const checkedGroups = new Set()
     const skipGroup = (el) => !drawn(el) || Boolean(el.closest('[inert], [aria-hidden="true"]'))
-
-    // 1. Sidebar / Drawer navigation groups
-    for (const group of document.body.querySelectorAll('[data-slot="sidebar-group"]')) {
-      if (skipGroup(group)) continue
-      checkedGroups.add(group)
-      const heading = group.querySelector(':scope > [data-slot="sidebar-group-head"] [data-slot="sidebar-group-heading"]')
-      if (!heading || !drawn(heading)) continue
-      const navItems = [...group.querySelectorAll(':scope > ul > [data-slot="nav-item-row"] [data-slot="nav-item"]')].filter(drawn)
-      if (navItems.length === 0) continue
-      const rtl = getComputedStyle(group).direction === 'rtl'
+    const rootRem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    const navAxisX = (scope, selector, rtl) => {
+      const navItems = [...scope.querySelectorAll(selector)].filter(drawn)
+      if (navItems.length === 0) return null
       const topRow = navItems.reduce((pick, row) => {
         const a = parseFloat(getComputedStyle(pick).paddingInlineStart) || 0
         const b = parseFloat(getComputedStyle(row).paddingInlineStart) || 0
@@ -874,7 +892,56 @@ export function auditPage(options) {
       })
       const icon = topRow.querySelector('[data-slot="nav-item-icon"]')
       const rowX = icon && drawn(icon) ? startOf(icon.getBoundingClientRect(), rtl) : startOf(contentBox(topRow), rtl)
-      checkPair(heading, headingStartOf(heading, rtl), rowX, rtl, 'row content')
+      const level = Number(topRow.dataset.level) || 0
+      return level > 0 ? rowX + (rtl ? 1 : -1) * level * 1.5 * rootRem : rowX
+    }
+
+    // 1. Sidebar / Drawer navigation groups
+    for (const group of document.body.querySelectorAll('[data-slot="sidebar-group"]')) {
+      if (skipGroup(group)) continue
+      checkedGroups.add(group)
+      const heading = group.querySelector(':scope > [data-slot="sidebar-group-head"] [data-slot="sidebar-group-heading"]')
+      if (!heading || !drawn(heading)) continue
+      const rtl = getComputedStyle(group).direction === 'rtl'
+      const rowX = navAxisX(group, ':scope > ul > [data-slot="nav-item-row"] [data-slot="nav-item"]', rtl)
+      if (rowX !== null) checkPair(heading, headingStartOf(heading, rtl), rowX, rtl, 'row content')
+    }
+
+    // 1b. Navigation column axis: expanded Sidebar, Drawer and rail-results Popover align header/brand and search magnifier with row content
+    for (const nav of document.body.querySelectorAll('[data-slot="sidebar"]:not([data-collapsed]) > [data-slot="sidebar-nav"], [data-slot="drawer"] > [data-slot="drawer-nav"], [data-slot="sidebar-results"]')) {
+      const col = nav.parentElement
+      if (!col || skipGroup(col)) continue
+      const rtl = getComputedStyle(col).direction === 'rtl'
+      const rowX = navAxisX(nav, '[data-slot="nav-item-row"] [data-slot="nav-item"]', rtl)
+      if (rowX === null) continue
+      for (const searchField of col.querySelectorAll(':scope > [data-slot="search-field"]')) {
+        const mag = searchField.querySelector(':scope > svg')
+        if (drawn(searchField) && mag && drawn(mag)) {
+          checkPair(searchField, startOf(mag.getBoundingClientRect(), rtl), rowX, rtl, 'row content')
+        }
+      }
+      for (const header of [
+        ...col.querySelectorAll(':scope > [data-slot="sidebar-header"], :scope > [data-slot="sidebar-head"] > [data-slot="sidebar-header"], :scope > [data-slot="drawer-header"]'),
+        ...nav.querySelectorAll(':scope > [data-slot="theme-shell-sidebar-header"]'),
+      ]) {
+        if (!drawn(header) || header.parentElement?.querySelector(':scope > [data-slot="sidebar-head-divider"]')) continue
+        const headX = columnHeaderStartOf(header, rtl)
+        if (headX !== null) checkPair(header, headX, rowX, rtl, 'row content')
+      }
+    }
+
+    // 1c. Tree filter magnifier vs root tree rows
+    for (const tree of document.body.querySelectorAll('[data-slot="tree"]')) {
+      if (skipGroup(tree)) continue
+      const searchField = tree.querySelector(':scope > [data-slot="search-field"]')
+      const mag = searchField?.querySelector(':scope > svg')
+      if (!searchField || !drawn(searchField) || !mag || !drawn(mag)) continue
+      const rootRow = [...tree.querySelectorAll('[data-slot="tree-rows"] [role="treeitem"][aria-level="1"]')].find(drawn)
+      if (!rootRow) continue
+      const rtl = getComputedStyle(tree).direction === 'rtl'
+      const chev = rootRow.querySelector('[data-slot="tree-chevron"]')
+      const rowX = chev && drawn(chev) ? startOf(chev.getBoundingClientRect(), rtl) : startOf(contentBox(rootRow), rtl)
+      checkPair(searchField, startOf(mag.getBoundingClientRect(), rtl), rowX, rtl, 'tree rows')
     }
 
     // 2. DropdownMenu / ContextMenu / Menubar popups
