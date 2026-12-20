@@ -1871,13 +1871,12 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       as off the path (the first-line rule is then not applied).
     - The view is fitted at the first paint (on the path when there is one), again whenever the box changes size (with
       a `layoutKey`, a view the user moved stays as it is, panned only by what keeps the chosen thing in the box), and
-      with the button, never smaller than `minFitZoom` (default 0.8: names of 14 px stay about 11 px; `0` fits the
-      whole graph down to 0.2, as it was before there was a floor). A graph too large for that starts at its top left. The edges of the
-      canvas fall between things: the view moves a little, or is a little smaller or larger (up to 1.5), until they do,
-      wherever the layout leaves such a gap (a dense graph in a small box may still have one thing cut). The canvas is not shown until its first view is fitted. A `ref` gives the app `focus(ids, { padding })`
-      (onto some things, opening what hides them), `fit()` and `zoomTo(scale)`; the view jumps, or with `animated` goes
-      there over the configured `graph` duration. A map that is read whole first passes `minFitZoom={0}`: the first view and every fit show the
-      whole graph, down to 0.2, and the person zooms in.
+      with the button. A fit respects `minFitZoom` (default 0.8), keeps names at least 12px and touch targets at
+      least 24px tall. A large graph starts at the first thing to read. Canvas edges fall between things where
+      possible. A `ref` gives the app `focus(ids, { padding })` (opening what hides them), `fit()` and `zoomTo(scale)`.
+      Manual zoom goes down to 0.2. With enlarged root text, boxes and routes grow together. Keep the same
+      coordinates in the app, including the places received by `onMove`. Hiding `search` suspends its filter
+      until the field returns.
     - The keyboard and what is not drawn. Only the things in the view are drawn, so an arrow towards a thing out of it
       moves the view to that thing, which takes the focus as it is drawn. The Tab stop follows the focus, then the
       choice, as ever; after the person moved the view, if the thing that holds it is out of the view (and so not
@@ -1931,7 +1930,8 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       places follow within a second, and a press or a key in the canvas that a new `layoutKey` follows within a second
       (a layout that takes longer in a worker jumps). The same places in a new object are no new places. So an app asks for the glide by answering the gesture; a new layout or
       new places it pushes by itself (its data changed) jump, and so does that layout's fit. Nothing moves at the first
-      paint, while a thing is dragged or at a change of the box's size; nothing loops. Without it everything jumps.
+      paint, while a thing is dragged or at a change of the box's size. The separate [loop movement](motion.md#transitions-by-component)
+      applies to running lines only.
     - Its height. The box is 384px tall. With `fill` it is as tall as the region that holds it, as `VirtualList fill`
       is, and gives way with it: the content of the `AppShell`, a pane of a `ContentSplit`, the body of a `Page fit`.
       With other parts over or under it (a row of filters, its key) it takes the height they leave, in the body of a
@@ -1942,15 +1942,10 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       a list, a tree, a split, a panel, a `ScrollArea`: it gives way as ever). In a plain `Column`, as tall as its
       parts, and in a `Page` that does not fit, there is no height to take and `fill` gives the floor alone: use a
       `Column fill` or a `Page fit`, or leave `fill` out (384px).
-    - The key of the lines. `GraphLegend`, under the canvas, says what each kind of line means: `entries` are
-      `{ style, tone, label, count }`, `style` and `tone` as a `GraphEdge` takes them, `label` its word, `count` how
-      many lines of that kind there are (a `Count`: zero shows nothing; screen readers hear it with the word, «12
-      calls»); `aria-label` names the list. Each entry is a short sample of the line (hidden from screen readers), its
-      word and its count, in a row that wraps on a narrow window. The samples are drawn by the same definitions as the
-      canvas's lines (`src/assemblies/graph-lines.ts` and one rule of `graph.css`), so the key and the lines cannot
-      part. The word is always there: a tone is never said by its colour alone. It keys the lines only, not the
-      things. A summary beside the key (how many lines are in sight, say) is the app's to write, with `Text`: the key
-      has no prop for it.
+    - The key. `GraphLegend` shows the [kinds of things and lines](patterns.md#a-diagram-read-at-a-glance)
+      under the canvas. Give the list an `aria-label`. Each entry has a `label` and an optional `count`. Zero
+      hides the count. Use `thing: true` and the matching `icon` for a thing or area. Use `style`, `tone` and
+      `flow` for a line. Each can take a palette `color`. The key shows the running dot even with motion off.
     - The entry needs React 19: React Flow's compiled code takes `react/compiler-runtime` from the app, as every
       entry of `dist` takes `react` (each is an ES module with no `require`).
 
@@ -2151,6 +2146,20 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       ...(part.holds ? { open: open.includes(part.id), hiddenCount: open.includes(part.id) ? undefined : part.holds } : {}),
       group: part.parent && open.includes(part.parent) ? part.parent : undefined }))}
     edges={calls.map((call) => ({ id: call.id, from: call.from, to: call.to, points: layout.edges[call.id], path: flow.has(call.id) }))} />
+  // A diagram read at a glance: the things wear the colour of their kind, a dashed boundary is an area inside a
+  // group, the lines have colours of the palette and the request that runs is a flow. The key says each colour in
+  // words, and the chosen thing has a card beside it (`details`). In the tree mode a double press opens and closes a thing.
+  <GraphCanvas aria-label="Architecture" model="graph" colored selected={chosen} onSelect={setChosen} fill
+    nodes={[{ id: 'runtime', label: 'Runtime', icon: 'package', color: '#f5a623', open: true },
+      { id: 'zone', label: 'Policy boundary', icon: 'lock', color: '#e34432', frame: 'dashed', open: true, group: 'runtime' },
+      { id: 'policy', label: 'Policy', icon: 'lock', color: '#e34432', group: 'zone' },
+      { id: 'router', label: 'Router', icon: 'code', color: '#2f9e6e', group: 'runtime' }]}
+    edges={[{ id: 'request', from: 'router', to: 'policy', color: '#2f9e6e', flow: running }]}
+    details={(id) => <><PopoverTitle>{nameOf(id)}</PopoverTitle><Text variant="note">{aboutOf(id)}</Text></>} />
+  <GraphLegend aria-label="Key" entries={[{ thing: true, icon: 'package', color: '#f5a623', label: 'Area' },
+    { thing: true, icon: 'code', color: '#2f9e6e', label: 'Logic' },
+    { thing: true, icon: 'lock', color: '#e34432', label: 'Policy' },
+    { color: '#2f9e6e', flow: running, label: running ? 'Request running' : 'Request' }]} />
   // The terminal and the code view (no CSS to import: the terminal brings xterm's)
   import { Terminal, OverviewStrip, textExtent, type TerminalHandle, type TerminalBufferView } from '@acaprino/sigrid/terminal'
   import { CodeView } from '@acaprino/sigrid/code'

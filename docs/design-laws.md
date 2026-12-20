@@ -35,7 +35,8 @@ of the suite look like the suite is somewhere else, and no law may be used to ta
   The one exception (the owner, 2026-11-24) is a theme that asks for boxed keys (`ThemeDef.keys: 'boxed'`): there a
   key is a 20px cap with a hairline, still beside its action and still read by its letter. No app draws one by hand.
 - **A fact by its form.** A level, a state or a kind is told by the form of its mark and by a word, never by a colour
-  alone. A colour the person gave to a thing is an 8px dot (R10).
+  alone. A colour the person gave to a thing is an 8px dot (R10), except the kinds of a diagram that opts in
+  ([A diagram read at a glance](patterns.md#a-diagram-read-at-a-glance)).
 - **Keep the surface clear.** Window glass comes from the theme's `material`. `Thumbnail` can blur a preview inside
   its frame. `Button glass` adds contrast over media and falls back to opaque fills under
   `prefers-reduced-transparency` and `forced-colors`. Avoid decorative gradients and neon glows on controls.

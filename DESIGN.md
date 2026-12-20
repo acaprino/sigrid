@@ -79,7 +79,7 @@ x-zsd:
       - "Motion follows the registry, preset, pace and individual settings. Reduced motion takes priority."
       - "Colours: engine only (colorPalette neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows/targets, >=36px controls, body-lg text/fields, phone sheets."
-      - "R10 exception: colour picker uses 24px swatches; part `color` overrides accent."
+      - "R10 exception: colour picker uses 24px swatches; part `color` overrides accent; a diagram that opts in (`GraphCanvas colored`) draws the colour of a kind as a line and a tint, with its key."
       - "Fonts: Instrument Sans default; 17 OFL families; numeric role."
   implementation:
     token-source: src/styles/theme.css

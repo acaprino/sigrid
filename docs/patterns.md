@@ -714,6 +714,32 @@ person or failed is counted at the head of the canvas, each count a button that 
 choose from are a `ToggleGroup` over the canvas, which passes the path of the chosen one. With motion on (`animated`) a
 light runs once down the lines that become the path's, so the eye follows where the run went.
 
+#### A diagram read at a glance
+
+An architecture, a map of services or a pipeline is read by its kinds and its flows before its names. On such a
+`GraphCanvas` (`model="graph"`):
+
+- **Kinds.** Give each thing the `color` of its kind, one of the eighteen of the palette (`COLORS`), and pass `colored`:
+  the thing has a line of that colour around it, a tint of it on its ground and its icon in it. The theme draws its own
+  shade of the colour, so a quiet theme keeps the kinds quiet and a vivid one makes them vivid. Without `colored` the
+  colour stays the 8px dot (R10). This is the exception to R10 for diagrams, and it is the app's choice per canvas.
+- **Areas.** An open group is an area: a container (`frame` absent) or a boundary such as a policy, a trust zone or a
+  deployment (`frame: 'dashed'`), nested as deep as the diagram needs. An area takes its `color` around its frame and
+  is chosen by its title, as any thing: the app shows what it is in the inspector.
+- **Lines.** A line of the default tone takes a `color` of the same palette. Keep `tone` for what a line warns of.
+- **Flows.** Set `flow` while something runs along a line. A dot near the start stays visible and screen readers
+  announce the activity at both ends. With [continuous motion](motion.md#transitions-by-component), beads travel
+  behind the label on undimmed lines. Turn `flow` off when the process ends. Use `steps` or `path` to mark a route.
+- **What a thing is.** Use `details` for a short card beside the chosen thing. A press, Enter or Space opens it
+  again. Tab reaches a link in the card. Escape, a press on the empty canvas or a manual pan or zoom closes the
+  card and keeps the choice. A second press on empty canvas clears the choice. For longer details or editing,
+  use the frame's `Inspector` with `onSelect`.
+- **The key.** Put a `GraphLegend` beside the canvas. Name every kind of thing and area with `thing: true` and
+  its `icon`. Repeat each line's `style` and `flow`. Match the colours shown on the canvas. The icons, line
+  styles and words keep the key useful with colour or motion turned off.
+
+The showcase draws one under **GraphCanvas → an architecture read at a glance**.
+
 **Sidebar and page.** For settings and documents. One column of text no wider than 65 characters, centred. Each
 choice is a row with its name at the start and its control at the end; a choice takes effect at once, with no Save
 button, unless it can fail. Each section shows its essential choices and keeps the rest under Advanced (R13).
