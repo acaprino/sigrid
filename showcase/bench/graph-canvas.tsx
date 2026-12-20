@@ -1,6 +1,7 @@
 // Isolated bench for `GraphCanvas` and `GraphLegend`: `model="graph"` with an open group (`Orders` holding `Cart`),
 // routed edge (`gateway -> store`), `movable` drag + Reset the layout, keyboard & pointer selection,
-// toolbar zoom/fit controls, and `GraphLegend` line styles in light, dark, RTL and narrow containers.
+// toolbar zoom/fit controls, and `GraphLegend` line styles in light, dark, RTL and narrow containers. On request, a
+// coloured architecture (`colored`, a dashed boundary nested in a group, coloured lines, a flow) with its key.
 import '../../src/styles/graph.css'
 import * as React from 'react'
 import {
@@ -10,6 +11,7 @@ import {
   type GraphLegendEntry,
   type GraphNode,
 } from '../../src/graph'
+import { ARCHITECTURE, ARCHITECTURE_KEY, ARCHITECTURE_LINES } from '../graph-architecture'
 import { Button, Cluster, Column, Heading, Separator, Text } from '../../src/primitives'
 
 const SERVICE_NODES: readonly GraphNode[] = [
@@ -56,6 +58,8 @@ export default function GraphCanvasBench() {
   const [selected, setSelected] = React.useState<string | null>(null)
   const [lastMove, setLastMove] = React.useState('none')
   const [moveCount, setMoveCount] = React.useState(0)
+  const [area, setArea] = React.useState<string | null>(null)
+  const [shown, setShown] = React.useState(false)
 
   return (
     <Column gap="lg">
@@ -94,6 +98,25 @@ export default function GraphCanvasBench() {
             Clear selection
           </Button>
         </Cluster>
+      </Column>
+
+      <Separator decorative />
+
+      <Column as="section" gap="md" data-testid="graph-architecture-section">
+        <Heading level={2}>Architecture</Heading>
+        {/* A wide diagram the person pans: shown on request, so the narrow sweeps of the service map measure that map alone. */}
+        <Cluster gap="md" align="center">
+          <Button variant="outline" size="sm" aria-pressed={shown} onClick={() => setShown((now) => !now)}>
+            Show the architecture
+          </Button>
+        </Cluster>
+        {shown ? (
+          <>
+            <GraphCanvas aria-label="Runtime architecture" model="graph" colored layoutKey="architecture" nodes={ARCHITECTURE} edges={ARCHITECTURE_LINES} selected={area} onSelect={setArea} className="h-160" />
+            <GraphLegend aria-label="Architecture key" entries={ARCHITECTURE_KEY} />
+            <Text variant="muted" data-testid="graph-architecture-telemetry">{`area:${area ?? 'none'}`}</Text>
+          </>
+        ) : null}
       </Column>
 
       <Separator decorative />

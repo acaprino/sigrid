@@ -10,6 +10,7 @@ import { DataTable, DataTableColumnsMenu, type ColumnWidths, type DataColumn, ty
 import { VirtualConversation, VirtualList } from '../src/virtual'
 import { ReorderList } from '../src/reorder'
 import { EMPTY_EMAIL, EmailComposer, RichTextField, type EmailDraft } from '../src/rich-text'
+import { ARCHITECTURE, ARCHITECTURE_KEY, ARCHITECTURE_LINES } from './graph-architecture'
 import { GraphCanvas, GraphLegend, type GraphCanvasHandle, type GraphEdge, type GraphLegendEntry, type GraphNode, type GraphState } from '../src/graph'
 import '../src/styles/graph.css'
 import { Code, Row, Section, See } from './parts'
@@ -681,6 +682,7 @@ export function Graphs() {
   const [picked, setPicked] = React.useState<string | null>(null)
   const [numbered, setNumbered] = React.useState(true)
   const groups = React.useRef<GraphCanvasHandle>(null)
+  const [area, setArea] = React.useState<string | null>(null)
   const [call, setCall] = React.useState<string | null>(null)
   const [opened, setOpened] = React.useState<string | null>(null)
   const [short, setShort] = React.useState(false)
@@ -780,6 +782,12 @@ export function Graphs() {
         <div data-sample="graph-model" className="flex w-full max-w-4xl flex-col gap-3">
           <GraphCanvas aria-label="Calls of the service" model="graph" nodes={CALLS} edges={CALL_LINES} selected={call} onSelect={setCall} onOpen={setOpened} search className="h-80" />
           <p className="text-xs text-ink-mute">{openedPart ? `The app opens «${openedPart.label}» as it likes: here it only says which.` : 'Nothing is opened. Press Orders or Store twice, or its →.'}</p>
+        </div>
+      </Row>
+      <Row label="an architecture read at a glance: kinds in colour, areas, coloured lines, a flow that runs">
+        <div data-sample="graph-architecture" className="flex w-full max-w-6xl flex-col gap-3">
+          <GraphCanvas aria-label="Runtime architecture" model="graph" colored layoutKey="architecture" nodes={ARCHITECTURE} edges={ARCHITECTURE_LINES} selected={area} onSelect={setArea} search className="h-160" />
+          <GraphLegend aria-label="Kinds of thing and of line" entries={ARCHITECTURE_KEY} />
         </div>
       </Row>
       <Row label="a flow that runs: states, actions, the path it took">

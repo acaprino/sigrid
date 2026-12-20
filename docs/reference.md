@@ -2151,6 +2151,16 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       ...(part.holds ? { open: open.includes(part.id), hiddenCount: open.includes(part.id) ? undefined : part.holds } : {}),
       group: part.parent && open.includes(part.parent) ? part.parent : undefined }))}
     edges={calls.map((call) => ({ id: call.id, from: call.from, to: call.to, points: layout.edges[call.id], path: flow.has(call.id) }))} />
+  // A diagram read at a glance: the things wear the colour of their kind, a dashed boundary is an area inside a
+  // group, the lines have colours of the palette and the request that runs is a flow. The key says each colour in words.
+  <GraphCanvas aria-label="Architecture" model="graph" colored selected={chosen} onSelect={setChosen} fill
+    nodes={[{ id: 'runtime', label: 'Runtime', color: '#f5a623', open: true },
+      { id: 'zone', label: 'Policy boundary', color: '#e34432', frame: 'dashed', open: true, group: 'runtime' },
+      { id: 'policy', label: 'Policy', icon: 'lock', color: '#e34432', group: 'zone' },
+      { id: 'router', label: 'Router', icon: 'code', color: '#2f9e6e', group: 'runtime' }]}
+    edges={[{ id: 'request', from: 'router', to: 'policy', color: '#2f9e6e', flow: running }]} />
+  <GraphLegend aria-label="Key" entries={[{ thing: true, color: '#2f9e6e', label: 'Logic' },
+    { thing: true, color: '#e34432', label: 'Policy' }, { color: '#2f9e6e', label: 'Request' }]} />
   // The terminal and the code view (no CSS to import: the terminal brings xterm's)
   import { Terminal, OverviewStrip, textExtent, type TerminalHandle, type TerminalBufferView } from '@acaprino/sigrid/terminal'
   import { CodeView } from '@acaprino/sigrid/code'
