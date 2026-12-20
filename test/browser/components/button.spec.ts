@@ -137,6 +137,7 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     const like = stage.getByRole('button', { name: 'Like' })
     await like.click()
     await expect(like).toHaveAttribute('aria-pressed', 'true')
+    await expect(like).toBeFocused()
 
     const blocked = stage.getByRole('button', { name: 'Book class' })
     await blocked.click({ force: true })
