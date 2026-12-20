@@ -4,66 +4,85 @@
 // their kind (`colored`), the areas are open groups, one nested in another and dashed as a boundary (`frame`), the
 // lines have colours of the palette (`color`) and the request that runs is a flow (`flow`). The places are the
 // showcase's own (a thing's `x` and `y` are from the corner of its group, a line's `points` in the canvas's px), so the
-// whole diagram is in sight at once. `ArchitectureDetails` is the card of the chosen thing (`details`): what it is and
+// first steps stay together on a phone. `ArchitectureDetails` is the card of the chosen thing (`details`): what it is and
 // the lines it is part of, in words. `ArchitecturePlayground` is the showcase's sample: the same diagram with a switch
 // for each way to read it and to act on it, and a line that says what the person last did.
 import * as React from 'react'
+import { COLORS } from '../src'
+import { Disclosure } from '../src/components'
 import { GraphCanvas, GraphLegend, type GraphEdge, type GraphLegendEntry, type GraphNode } from '../src/graph'
 import { Cluster, Column, PopoverDescription, PopoverHeader, PopoverTitle, Switch, Text } from '../src/primitives'
 
-/** The kinds of thing, each a colour of the palette (`COLORS`) and its word in the key. */
-const KIND = { surface: '#1fa3b4', logic: '#2f9e6e', storage: '#7b68ee', policy: '#e34432', transport: '#e8772e', outside: '#6b7a8f', area: '#f5a623' } as const
+/** The same icons identify kinds on the canvas and in the key, even with forced colours. */
+const KIND = {
+  surface: { icon: 'terminal', color: COLORS[9] },
+  logic: { icon: 'code', color: COLORS[7] },
+  storage: { icon: 'data', color: COLORS[13] },
+  policy: { icon: 'lock', color: COLORS[0] },
+  transport: { icon: 'layers', color: COLORS[2] },
+  outside: { icon: 'globe', color: COLORS[11] },
+  area: { icon: 'package', color: COLORS[4] },
+} as const
 
+// The first column holds the start of the request. The other three carry it across the boundary and back.
 export const ARCHITECTURE: readonly GraphNode[] = [
-  { id: 'callers', label: 'Callers', detail: 'human · coding agent', color: KIND.outside, external: true, x: 0, y: 292, width: 192, height: 56 },
-  { id: 'runtime', label: 'Local package', detail: 'Python runtime', color: KIND.area, open: true, x: 232, y: 96, width: 1152, height: 392 },
-  { id: 'entry', label: 'Entry surfaces', detail: 'npm shim · Python CLI · MCP', icon: 'terminal', color: KIND.surface, group: 'runtime', x: 16, y: 196, width: 192, height: 56 },
-  { id: 'router', label: 'Command router', detail: 'run · review · doctor · session', icon: 'code', color: KIND.logic, group: 'runtime', x: 240, y: 196, width: 192, height: 56 },
-  { id: 'config', label: 'Config and selection', detail: 'files · explicit provider team', icon: 'data', color: KIND.storage, group: 'runtime', x: 480, y: 56, width: 192, height: 56 },
-  { id: 'boundary', label: 'Execution-policy boundary', color: KIND.policy, frame: 'dashed', open: true, group: 'runtime', x: 464, y: 140, width: 672, height: 132 },
-  { id: 'policy', label: 'Execution policy', detail: 'read_only · write · yolo', icon: 'lock', color: KIND.policy, group: 'boundary', x: 16, y: 56, width: 192, height: 56 },
-  { id: 'workflow', label: 'Invocation workflow', detail: 'parallel · chain · debate', icon: 'code', color: KIND.logic, group: 'boundary', x: 240, y: 56, width: 192, height: 56 },
-  { id: 'adapters', label: 'Provider adapters', detail: 'detect · run · poll · cancel', icon: 'layers', color: KIND.transport, group: 'boundary', x: 464, y: 56, width: 192, height: 56 },
-  { id: 'daemon', label: 'Session daemon', detail: 'detached worker · Unix socket', icon: 'code', color: KIND.logic, group: 'runtime', x: 240, y: 312, width: 192, height: 56 },
-  { id: 'state', label: 'Session state', detail: 'state.json · history.jsonl', icon: 'data', color: KIND.storage, group: 'runtime', x: 464, y: 312, width: 192, height: 56 },
-  { id: 'transport', label: 'Answer transport', detail: 'plain · JSON · JSONL', icon: 'layers', color: KIND.transport, group: 'runtime', x: 704, y: 312, width: 192, height: 56 },
-  { id: 'artifacts', label: 'Invocation artifacts', detail: 'answers · result.md · run.json', icon: 'inbox', color: KIND.storage, group: 'runtime', x: 928, y: 312, width: 192, height: 56 },
-  { id: 'providers', label: 'Provider CLIs', detail: 'Claude · Codex · Pi · 7 more', icon: 'globe', color: KIND.outside, external: true, x: 1160, y: 0, width: 192, height: 56 },
-  { id: 'consumers', label: 'Output consumers', detail: 'terminal · calling agent · CI', color: KIND.outside, external: true, x: 1160, y: 520, width: 192, height: 56 },
+  { id: 'callers', label: 'Callers', detail: 'human · agent', ...KIND.outside, external: true, x: 0, y: 0, width: 272, height: 56 },
+  { id: 'runtime', label: 'Local package', detail: 'Python runtime', ...KIND.area, open: true, x: 24, y: 88, width: 1072, height: 392 },
+  { id: 'entry', label: 'Entry surfaces', detail: 'npm · Python CLI · MCP', ...KIND.surface, group: 'runtime', x: 16, y: 64, width: 224, height: 56 },
+  { id: 'router', label: 'Command router', detail: 'run · review · doctor', ...KIND.logic, group: 'runtime', x: 16, y: 212, width: 224, height: 56 },
+  { id: 'config', label: 'Config and selection', detail: 'files · provider team', ...KIND.storage, group: 'runtime', x: 288, y: 64, width: 224, height: 56 },
+  { id: 'boundary', label: 'Execution-policy boundary', ...KIND.policy, frame: 'dashed', open: true, group: 'runtime', x: 272, y: 136, width: 784, height: 148 },
+  { id: 'policy', label: 'Execution policy', detail: 'read · write · yolo', ...KIND.policy, group: 'boundary', x: 16, y: 76, width: 224, height: 56 },
+  { id: 'workflow', label: 'Invocation workflow', detail: 'parallel · chain · debate', ...KIND.logic, group: 'boundary', x: 280, y: 76, width: 224, height: 56 },
+  { id: 'adapters', label: 'Provider adapters', detail: 'detect · run · poll', ...KIND.transport, group: 'boundary', x: 544, y: 76, width: 224, height: 56 },
+  { id: 'daemon', label: 'Session daemon', detail: 'worker · Unix socket', ...KIND.logic, group: 'runtime', x: 16, y: 320, width: 224, height: 56 },
+  { id: 'state', label: 'Session state', detail: 'state.json · history.jsonl', ...KIND.storage, group: 'runtime', x: 288, y: 320, width: 224, height: 56 },
+  { id: 'transport', label: 'Answer transport', detail: 'plain · JSON · JSONL', ...KIND.transport, group: 'runtime', x: 552, y: 320, width: 224, height: 56 },
+  { id: 'artifacts', label: 'Invocation artifacts', detail: 'result.md · run.json', ...KIND.storage, group: 'runtime', x: 816, y: 320, width: 224, height: 56 },
+  { id: 'providers', label: 'Provider CLIs', detail: 'Claude · Codex · Pi', ...KIND.outside, external: true, x: 688, y: 0, width: 272, height: 56 },
+  { id: 'consumers', label: 'Output consumers', detail: 'terminal · agent · CI', ...KIND.outside, external: true, x: 784, y: 520, width: 336, height: 56 },
 ]
 
-/** The request that runs, from the caller to the provider: a flow, in the colour of the logic. */
-const REQUEST = { color: KIND.logic, flow: true } as const
-/** The answer on its way back: the colour of the transport. */
-const ANSWER = { color: KIND.transport, directed: true } as const
+const REQUEST = { color: KIND.logic.color, directed: true, flow: true } as const
+const ANSWER = { color: KIND.transport.color, directed: true, style: 'dotted' } as const
+const SESSION = { color: KIND.storage.color, directed: true, style: 'dashed' } as const
 
 export const ARCHITECTURE_LINES: readonly GraphEdge[] = [
-  { id: 'a1', from: 'callers', to: 'entry', ...REQUEST },
-  { id: 'a2', from: 'entry', to: 'router', ...REQUEST },
+  // Keep the lines beside the frames and below their titles, so each line and title has its own hit target.
+  { id: 'a1', from: 'callers', to: 'entry', ...REQUEST, points: [{ x: 136, y: 56 }, { x: 136, y: 72 }, { x: 8, y: 72 }, { x: 8, y: 180 }, { x: 40, y: 180 }] },
+  { id: 'a2', from: 'entry', to: 'router', ...REQUEST, points: [{ x: 152, y: 208 }, { x: 152, y: 300 }] },
   { id: 'a3', from: 'router', to: 'policy', ...REQUEST },
-  { id: 'a4', from: 'config', to: 'policy', style: 'dashed', color: KIND.storage, directed: true, points: [{ x: 808, y: 208 }, { x: 808, y: 292 }] },
+  { id: 'a4', from: 'config', to: 'policy', ...SESSION, points: [{ x: 312, y: 180 }, { x: 280, y: 180 }, { x: 280, y: 280 }, { x: 424, y: 280 }, { x: 424, y: 300 }] },
   { id: 'a5', from: 'policy', to: 'workflow', ...REQUEST },
   { id: 'a6', from: 'workflow', to: 'adapters', ...REQUEST },
-  { id: 'a7', from: 'adapters', to: 'providers', label: 'native CLI / ACP', ...REQUEST, points: [{ x: 1256, y: 292 }, { x: 1256, y: 56 }] },
-  { id: 'a8', from: 'adapters', to: 'transport', label: 'decode events', ...ANSWER, points: [{ x: 1256, y: 348 }, { x: 1256, y: 384 }, { x: 1032, y: 384 }, { x: 1032, y: 408 }] },
+  { id: 'a7', from: 'adapters', to: 'providers', label: 'native CLI / ACP', ...REQUEST, points: [{ x: 1064, y: 328 }, { x: 1112, y: 328 }, { x: 1112, y: 72 }, { x: 824, y: 72 }, { x: 824, y: 56 }] },
+  { id: 'a8', from: 'adapters', to: 'transport', label: 'decode events', ...ANSWER, points: [{ x: 952, y: 356 }, { x: 952, y: 388 }, { x: 688, y: 388 }, { x: 688, y: 408 }] },
   { id: 'a9', from: 'transport', to: 'artifacts', ...ANSWER },
-  { id: 'a10', from: 'artifacts', to: 'consumers', label: 'raw answers', ...ANSWER, points: [{ x: 1256, y: 464 }, { x: 1256, y: 520 }] },
-  { id: 'a11', from: 'router', to: 'daemon', style: 'dashed', color: KIND.storage, directed: true, label: 'start · send · resume', points: [{ x: 568, y: 348 }, { x: 568, y: 408 }] },
-  { id: 'a12', from: 'daemon', to: 'state', style: 'dashed', color: KIND.storage, directed: true },
+  { id: 'a10', from: 'artifacts', to: 'consumers', label: 'raw answers', ...ANSWER, points: [{ x: 952, y: 464 }, { x: 952, y: 520 }] },
+  { id: 'a11', from: 'router', to: 'daemon', ...SESSION, label: 'start · send · resume', points: [{ x: 152, y: 356 }, { x: 152, y: 408 }] },
+  { id: 'a12', from: 'daemon', to: 'state', ...SESSION },
 ]
 
-/** The key: the kinds of thing, then the kinds of line. */
-export const ARCHITECTURE_KEY: readonly GraphLegendEntry[] = [
-  { thing: true, color: KIND.surface, label: 'Surface', count: 1 },
-  { thing: true, color: KIND.logic, label: 'Logic', count: 3 },
-  { thing: true, color: KIND.storage, label: 'Storage', count: 3 },
-  { thing: true, color: KIND.policy, label: 'Policy', count: 1 },
-  { thing: true, color: KIND.transport, label: 'Transport', count: 2 },
-  { thing: true, color: KIND.outside, label: 'Outside', count: 3 },
-  { color: KIND.logic, label: 'Request', count: 6 },
-  { color: KIND.transport, label: 'Answer', count: 3 },
-  { style: 'dashed', color: KIND.storage, label: 'Session and config', count: 3 },
+const THINGS: readonly GraphLegendEntry[] = [
+  { thing: true, ...KIND.surface, label: 'Surface', count: 1 },
+  { thing: true, ...KIND.logic, label: 'Logic', count: 3 },
+  { thing: true, ...KIND.storage, label: 'Storage', count: 3 },
+  { thing: true, ...KIND.policy, label: 'Policy', count: 2 },
+  { thing: true, ...KIND.transport, label: 'Transport', count: 2 },
+  { thing: true, ...KIND.outside, label: 'Outside', count: 3 },
+  { thing: true, ...KIND.area, label: 'Area', count: 1 },
 ]
+
+function architectureKey(colored: boolean, running: boolean, answer: boolean): readonly GraphLegendEntry[] {
+  return [
+    ...(colored ? THINGS : THINGS.map((entry) => ({ ...entry, color: undefined }))),
+    { ...REQUEST, flow: running, label: running ? 'Request running' : 'Request', count: 6 },
+    { ...ANSWER, tone: answer ? 'accent' : 'default', label: answer ? 'Answer path' : 'Answer', count: 3 },
+    { ...SESSION, label: 'Session and config', count: 3 },
+  ]
+}
+
+export const ARCHITECTURE_KEY = architectureKey(true, true, false)
 
 const nameOf = (id: string) => ARCHITECTURE.find((it) => it.id === id)?.label ?? id
 
@@ -115,10 +134,21 @@ export function ArchitecturePlayground() {
   const [line, setLine] = React.useState<string | null>(null)
   const [moved, setMoved] = React.useState<string | null>(null)
   const has = (way: Way) => on.includes(way)
+  const running = has('flow')
+  const answer = has('answer')
   const edges = React.useMemo(
-    () => ARCHITECTURE_LINES.map((edge) => ({ ...edge, flow: on.includes('flow') ? edge.flow : false, ...(on.includes('answer') ? { path: ANSWER_LINES.has(edge.id ?? '') } : {}) })),
-    [on],
+    () => ARCHITECTURE_LINES.map((edge) => ({ ...edge, flow: running && edge.flow, path: answer && ANSWER_LINES.has(edge.id ?? '') })),
+    [running, answer],
   )
+  function toggle(way: Way, checked: boolean) {
+    setOn((now) => (checked ? [...now, way] : now.filter((it) => it !== way)))
+    if (way === 'lines' && !checked) setLine(null)
+  }
+  const switches = WAYS.map((way) => (
+    <Switch key={way.id} checked={has(way.id)} onCheckedChange={(checked) => toggle(way.id, checked)}>
+      {way.label}
+    </Switch>
+  ))
   const said = [
     thing ? `Chosen: ${nameOf(thing)}` : 'Nothing chosen',
     has('lines') ? (line ? `Line: ${lineName(line)}` : 'No line chosen') : '',
@@ -126,13 +156,10 @@ export function ArchitecturePlayground() {
   ].filter(Boolean)
   return (
     <Column gap="md">
-      <Cluster gap="md" wrap>
-        {WAYS.map((way) => (
-          <Switch key={way.id} checked={has(way.id)} onCheckedChange={(checked) => setOn((now) => (checked ? [...now, way.id] : now.filter((it) => it !== way.id)))}>
-            {way.label}
-          </Switch>
-        ))}
-      </Cluster>
+      <Cluster gap="md" wrap>{switches.slice(0, 4)}</Cluster>
+      <Disclosure label="More options">
+        <Cluster gap="md" wrap>{switches.slice(4)}</Cluster>
+      </Disclosure>
       <GraphCanvas
         aria-label="Runtime architecture"
         model="graph"
@@ -152,8 +179,7 @@ export function ArchitecturePlayground() {
         animated={has('animated')}
         className="h-160"
       />
-      <GraphLegend aria-label="Kinds of thing and of line" entries={ARCHITECTURE_KEY} />
-      <Text variant="note">The theme draws its own shade of each colour: the base theme keeps the kinds quiet, and Ashfall, Kinetic or Neo Tokyo (the look panel) draw them vivid.</Text>
+      <GraphLegend aria-label="Kinds of thing and of line" entries={architectureKey(has('colored'), running, answer)} />
       <Text variant="muted" aria-live="polite" data-testid="graph-said">
         {said.join(' · ')}
       </Text>

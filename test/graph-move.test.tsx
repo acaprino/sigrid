@@ -47,6 +47,20 @@ const node = (id: string) => handed.props!.nodes!.find((it) => it.id === id)!
 const line = (id: string) => handed.props!.edges!.find((it) => it.id === id)!
 const reset = () => screen.queryByRole('button', { name: 'Reset the layout' })
 
+test('a running line and both ends announce activity even with its label hidden and motion off', () => {
+  const edge: GraphEdge = { from: 'gateway', to: 'store', label: 'Save', labelShown: 'chosen', directed: true }
+  const choose = vi.fn()
+  const { rerender } = render(<Chart edges={[{ ...edge, flow: true }]} onSelectEdge={choose} animated={false} />)
+  expect(line('gateway→store').label).toBeUndefined()
+  expect(line('gateway→store').ariaLabel).toBe('Gateway to Store, Save, Running')
+  expect(node('gateway').data.about).toContain('Save, Running, to Store')
+  expect(node('store').data.about).toContain('Save, Running, from Gateway')
+  rerender(<Chart edges={[edge]} onSelectEdge={choose} animated={false} />)
+  expect(line('gateway→store').ariaLabel).toBe('Gateway to Store, Save')
+  expect(node('gateway').data.about).not.toContain('Running')
+  expect(node('store').data.about).not.toContain('Running')
+})
+
 describe('things that move', () => {
   test('while a thing is dragged a new draw keeps it where it is and draws the rest; its line follows it; a drag that is cancelled puts it back', async () => {
     const { rerender } = render(<Chart movable />)

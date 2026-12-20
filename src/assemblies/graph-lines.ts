@@ -39,7 +39,7 @@ export const LINE_NEAR = { stroke: 'var(--color-ink-soft)', width: 1.5 } as cons
 export const LINE_CHOSEN = { stroke: 'var(--color-accent-mark)', width: 3 } as const
 /** A line with a colour of the palette (`color`): the theme's own shade of it, which keeps 3:1 on the canvas, and a little thicker so the colour is seen. */
 export const LINE_COLOR = { width: 1.5 } as const
-/** A line a flow runs along (`flow`): as thick as the path's, so it is told from the others with motion off too. */
+/** A running line is at least as thick as the path's. The still dot distinguishes it even at the same weight. */
 export const LINE_FLOW = { width: 2 } as const
 /** The path's line (`steps`): as thick as the accent, also when it keeps a tone of its own. */
 export const LINE_PATH = { width: 2 } as const

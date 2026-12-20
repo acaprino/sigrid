@@ -13,7 +13,7 @@ import {
   type GraphNode,
 } from '../../src/graph'
 import { ARCHITECTURE, ARCHITECTURE_KEY, ARCHITECTURE_LINES, ArchitectureDetails } from '../graph-architecture'
-import { Button, Cluster, Column, Heading, Separator, Text } from '../../src/primitives'
+import { Button, Cluster, Column, Heading, PopoverTitle, Separator, Text } from '../../src/primitives'
 
 const SERVICE_NODES: readonly GraphNode[] = [
   { id: 'gateway', label: 'Gateway', detail: 'Edge proxy', x: 24, y: 16, width: 176, height: 56 },
@@ -59,6 +59,41 @@ const PLAN_EDGES: readonly GraphEdge[] = [
   { from: 'launch', to: 'copy' },
   { from: 'launch', to: 'pages' },
 ]
+
+function Plan() {
+  const [selected, setSelected] = React.useState<string | null>(null)
+  const [nodes, setNodes] = React.useState(PLAN_NODES)
+  return (
+    <GraphCanvas
+      aria-label="Plan"
+      nodes={nodes}
+      edges={PLAN_EDGES.filter((edge) => nodes.some((node) => node.id === edge.to))}
+      selected={selected}
+      onSelect={setSelected}
+      details={(id) => {
+        const node = nodes.find((item) => item.id === id)
+        if (!node) throw new Error(`Details requested for missing item ${id}`)
+        if (id !== 'copy') return null
+        return (
+          <Column gap="sm">
+            <PopoverTitle>{node.label}</PopoverTitle>
+            <Text><a href="#plan">Back to the plan</a></Text>
+            <Button
+              size="sm"
+              onClick={() => {
+                setSelected(null)
+                setNodes(nodes.filter((item) => item.id !== id))
+              }}
+            >
+              Remove {node.label}
+            </Button>
+          </Column>
+        )
+      }}
+      className="h-56"
+    />
+  )
+}
 
 const LEGEND_ENTRIES: readonly GraphLegendEntry[] = [
   { style: 'solid', label: 'Routes', count: 1 },
@@ -127,8 +162,8 @@ export default function GraphCanvasBench() {
             <GraphCanvas aria-label="Runtime architecture" model="graph" colored layoutKey="architecture" nodes={ARCHITECTURE} edges={ARCHITECTURE_LINES} selected={area} onSelect={setArea} details={(id) => <ArchitectureDetails id={id} />} className="h-160" />
             <GraphLegend aria-label="Architecture key" entries={ARCHITECTURE_KEY} />
             <Text variant="muted" data-testid="graph-architecture-telemetry">{`area:${area ?? 'none'}`}</Text>
-            <Heading level={3}>Plan</Heading>
-            <GraphCanvas aria-label="Plan" nodes={PLAN_NODES} edges={PLAN_EDGES} className="h-56" />
+            <Heading level={3} id="plan">Plan</Heading>
+            <Plan />
           </>
         ) : null}
       </Column>

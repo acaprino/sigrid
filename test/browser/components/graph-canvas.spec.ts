@@ -5,6 +5,7 @@
 // modes, a coloured architecture (kinds, areas, coloured lines, flow beads), live container resizing `[720, 360, 240]`, RTL, `expectResponsiveSweep`, and `390x844` touch mobile audit.
 import { expect, test, type Locator } from 'playwright/test'
 import {
+  escapeLayer,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -268,17 +269,20 @@ test('GraphCanvas nodes, edges, selection, drag move & reset, zoom/fit, GraphLeg
     expect(boundaryBox.y + boundaryBox.height).toBeLessThanOrEqual(runtimeBox.y + runtimeBox.height)
 
     // An area is chosen by its title: the app hears it, and the frame says it.
+    const card = page.locator('[data-slot="popover-content"][data-graph-details]')
+    const pane = arch.locator('.react-flow__pane')
     await arch.locator('[data-slot="graph-node"][data-node-id="boundary"]').click()
     await expect(areaTelemetry).toHaveText('area:boundary')
     await expect(boundary).toHaveAttribute('data-chosen', 'true')
-    await page.keyboard.press('Escape')
-    await arch.locator('.react-flow__pane').click({ position: { x: 8, y: 8 } })
+    await expect(card).toBeVisible()
+    await escapeLayer(page, card)
+    await expect(card).toHaveCount(0)
+    await pane.click({ position: { x: 8, y: 8 } })
     await expect(areaTelemetry).toHaveText('area:none')
 
     // The card of the chosen thing: it hangs from the thing, says what the app gave it, and Escape closes it with the
     // thing still chosen and the focus back on it. A press on the thing shows it again.
     const adapters = arch.locator('[data-slot="graph-node"][data-node-id="adapters"]')
-    const card = page.locator('[data-slot="graph-details"]')
     await adapters.click()
     await expect(areaTelemetry).toHaveText('area:adapters')
     await expect(card).toBeVisible()
@@ -287,14 +291,34 @@ test('GraphCanvas nodes, edges, selection, drag move & reset, zoom/fit, GraphLeg
     const cardBox = await requireBox(card)
     const adaptersBox = await requireBox(adapters)
     expect(cardBox.y).toBeGreaterThanOrEqual(adaptersBox.y + adaptersBox.height)
-    await page.keyboard.press('Escape')
+    await escapeLayer(page, card)
     await expect(card).toHaveCount(0)
     await expect(areaTelemetry).toHaveText('area:adapters')
     await expect(adapters).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(card).toBeVisible()
+    await escapeLayer(page, card)
+    await expect(card).toHaveCount(0)
+    await expect(adapters).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(card).toBeVisible()
+    await page.mouse.move(adaptersBox.x + 10, adaptersBox.y + 10)
+    await page.keyboard.down('Control')
+    try {
+      await page.mouse.wheel(0, -60)
+    } finally {
+      await page.keyboard.up('Control')
+    }
+    await expect(card).toHaveCount(0)
+    await expect(areaTelemetry).toHaveText('area:adapters')
+    await arch.getByRole('button', { name: 'Fit the view', exact: true }).click()
     await adapters.click()
     await expect(card).toBeVisible()
-    await page.keyboard.press('Escape')
-    await arch.locator('.react-flow__pane').click({ position: { x: 8, y: 8 } })
+    // Outside dismissal starts on pointerdown, before React Flow reports the pane click.
+    await pane.click({ position: { x: 8, y: 8 }, delay: 80 })
+    await expect(card).toHaveCount(0)
+    await expect(areaTelemetry).toHaveText('area:adapters')
+    await pane.click({ position: { x: 8, y: 8 } })
     await expect(areaTelemetry).toHaveText('area:none')
     await expect(card).toHaveCount(0)
 
@@ -303,25 +327,42 @@ test('GraphCanvas nodes, edges, selection, drag move & reset, zoom/fit, GraphLeg
     const request = await strokeOf('a2')
     const answer = await strokeOf('a9')
     expect(request).not.toBe(answer)
-    await expect(key.locator('[data-slot="graph-legend-thing"]')).toHaveCount(6)
+    await expect(key.locator('[data-slot="graph-legend-thing"] svg')).toHaveCount(7)
+    await expect(key.getByRole('listitem').filter({ hasText: 'Area' })).toContainText('Area 1')
+    await expect(key.locator('svg line.sigrid-graph-sample + circle')).toHaveCount(1)
     await expect(key.locator('svg line.sigrid-graph-sample')).toHaveCount(3)
     expect(await key.locator('svg line.sigrid-graph-sample').first().evaluate((el) => getComputedStyle(el).stroke)).toBe(request)
 
-    // A flow is told without motion (a thicker line with its arrowhead); the beads are there only with continuous motion.
+    // Both ends name the activity. The fixed mark stays when moving beads are held.
+    await expect(router).toHaveAccessibleDescription(/Running, to Execution policy/)
+    await expect(policy).toHaveAccessibleDescription(/Running, from Command router/)
+    await expect(adapters).toHaveAccessibleDescription(/native CLI \/ ACP, Running, to Provider CLIs/)
+    const running = arch.locator('[data-slot="graph-running"]')
+    const travelling = arch.locator('[data-slot="graph-flow"]')
+    await expect(running).toHaveCount(6)
+    await expect(running.first()).toHaveCSS('stroke-width', '7px')
     expect(Number.parseFloat(await arch.locator('.react-flow__edge[data-id="a2"] .react-flow__edge-path').evaluate((el) => getComputedStyle(el).strokeWidth))).toBeGreaterThanOrEqual(2)
-    await expect(arch.locator('[data-slot="graph-flow"]')).toHaveCount(0)
+    await expect(travelling).toHaveCount(0)
     // The suite runs with the system's reduced motion: nothing travels there, whatever the preset.
     await setBenchState(page, { motion: 'premium' })
     await waitFrames(page, 2)
-    await expect(arch.locator('[data-slot="graph-flow"]')).toHaveCount(0)
+    await expect(running).toHaveCount(6)
+    await expect(travelling).toHaveCount(0)
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await expect(arch.locator('[data-slot="graph-flow"]')).toHaveCount(6)
-    expect(await arch.locator('[data-slot="graph-flow"]').first().evaluate((el) => getComputedStyle(el).animationIterationCount)).toBe('infinite')
+    await expect(travelling).toHaveCount(6)
+    await expect(travelling.first()).toHaveCSS('animation-iteration-count', 'infinite')
+    await arch.evaluate((el) => el.style.setProperty('--motion-t-loop', '595ms'))
+    await expect(travelling.first()).toHaveCSS('animation-duration', '2.38s')
+    await arch.evaluate((el) => el.style.removeProperty('--motion-t-loop'))
+    // The label and its backing paint after the beads, keeping the words readable as a bead passes.
+    await expect(arch.locator('.react-flow__edge[data-id="a7"] [data-slot="graph-flow"] ~ * .react-flow__edge-text')).toHaveText('native CLI / ACP')
     // Calm holds continuous motion; so does turning motion off.
     await setBenchState(page, { motion: 'calm' })
-    await expect(arch.locator('[data-slot="graph-flow"]')).toHaveCount(0)
+    await expect(travelling).toHaveCount(0)
+    await expect(running).toHaveCount(6)
     await setBenchState(page, { motion: 'off' })
-    await expect(arch.locator('[data-slot="graph-flow"]')).toHaveCount(0)
+    await expect(travelling).toHaveCount(0)
+    await expect(running).toHaveCount(6)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await waitFrames(page, 2)
     await expectCleanAudit(page)
@@ -353,6 +394,31 @@ test('GraphCanvas nodes, edges, selection, drag move & reset, zoom/fit, GraphLeg
     // A thing with nothing hanging from it stays as it is.
     await copy.dblclick()
     await expect(copy).toBeVisible()
+    // A card can hold a link. Tab reaches it from the node and Escape returns to that node.
+    const card = page.locator('[data-graph-details]')
+    const link = card.getByRole('link', { name: 'Back to the plan' })
+    await expect(link).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(link).toBeFocused()
+    await escapeLayer(page, card)
+    await expect(copy).toBeFocused()
+    await expect(card).toHaveCount(0)
+    await page.keyboard.press('Enter')
+    await expect(link).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(link).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/#plan$/)
+    await copy.click()
+    await expect(link).toBeVisible()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await expect(card.getByRole('button', { name: 'Remove Copy' })).toBeFocused()
+    // Controlled removal clears the selection and data in one render. No stale details request is valid.
+    await page.keyboard.press('Enter')
+    await expect(card).toHaveCount(0)
+    await expect(copy).toHaveCount(0)
+    await expect(launch).toBeVisible()
     await show.click()
     await expect(plan).toHaveCount(0)
     await graph.scrollIntoViewIfNeeded()
@@ -428,6 +494,36 @@ test.describe('GraphCanvas on touch mobile', () => {
     await expectNoHorizontalOverflow(stage)
     await expectTouchTargets(stage, 44)
     await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'light', dir: 'ltr' })
+    await stage.getByRole('button', { name: 'Show the diagrams', exact: true }).tap()
+    const architecture = stage.getByRole('group', { name: 'Runtime architecture' })
+    const callers = architecture.locator('[data-node-id="callers"]')
+    const entry = architecture.locator('[data-node-id="entry"]')
+    const title = architecture.getByText('Local package', { exact: true })
+    await architecture.scrollIntoViewIfNeeded()
+    await expect(callers).toBeInViewport({ ratio: 0.99 })
+    await expect(entry).toBeInViewport({ ratio: 0.99 })
+    await callers.press('ArrowDown')
+    await expect(architecture.locator('[data-node-id="runtime"]')).toBeFocused()
+    await expect.poll(() => title.evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const text = range.getBoundingClientRect()
+      const frame = el.closest('[data-slot="graph"]')!.getBoundingClientRect()
+      return text.left >= frame.left && text.right <= frame.right
+    })).toBe(true)
+    await architecture.getByRole('button', { name: 'Fit the view', exact: true }).tap()
+    await expect(entry).toBeInViewport({ ratio: 0.99 })
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    await expect.poll(() => callers.evaluate((el) => {
+      const label = el.querySelector('.truncate')!.parentElement!
+      return el.clientHeight >= label.scrollHeight && label.scrollHeight > 56
+    })).toBe(true)
+    // Both ends of the route scale with the type, while moves keep the app's original coordinates.
+    await expect(graph.locator('.react-flow__edge[data-id="gateway-store"] .react-flow__edge-path')).toHaveAttribute('d', 'M400,88 L464,88 L464,568 L400,568')
+    await gatewayNode.press('Alt+ArrowRight')
+    await expect(telemetry).toContainText('move:gateway@40,16')
 
     assertNoErrors()
   })

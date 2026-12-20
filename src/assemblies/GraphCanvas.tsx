@@ -61,7 +61,7 @@
 //   (`LineWords`). No room is made for them: the places are the same with a thing chosen or not, so a choice never
 //   makes the layout jump, and the app's own places and routes are kept as they are.
 //   An edge with an `id` is a line of its own: two between the same two things are two lines, each with its words. An
-//   edge without one is one line with its exact copies (the same ends, kind, words, dash, tone and arrowhead, and no
+//   edge without one is one line with its exact copies (same ends, kind, words, dash, tone, arrow, colour, path and flow, no
 //   route), and taking that line away takes them all; edges without ids that differ in any of those are lines of
 //   their own, numbered after their ends. Without the app's routes, two lines or more between the same two things are
 //   drawn side by side (a line type of the canvas's, `apart`), so the lines and their words do not lie on each
@@ -83,7 +83,7 @@
 //   clear of the field and of the small map, which is drawn only on a canvas 600px wide or more. With a
 //   `layoutKey`, a view the user moved is not fitted again when the box changes size: it stays, panned only by what
 //   brings the chosen thing back into it. A graph too
-//   large for that starts at its top left, and the edges of the view fall between things wherever the layout leaves
+//   large for that starts at the first thing to read, and the edges fall between things wherever the layout leaves
 //   a gap between the floor and 1.5 (a dense graph in a small box may still have one cut). The app
 //   moves the view through a `ref`: `focus` (onto some things, opening what hides them), `fit`, `zoomTo`.
 // - With `search` a field finds things by name; the others are dimmed, and Enter goes to the first one found,
@@ -144,14 +144,12 @@
 //   an area: it takes its colour around its frame, a boundary has a dashed line (`frame: 'dashed'`), and one chosen by
 //   its title has the accent's line inside its frame. A line of the default tone takes a `color` of the same palette.
 //   The key (`GraphLegend`, entries with `thing` and with `color`) says each in words: a colour is never alone.
-// - A flow (`flow` on a line): something runs along it now. The line is as thick as the path's, with an arrowhead, and
-//   where continuous motion plays (the movement `loop`: Rich, or turned on by the person; never with reduced motion)
-//   beads of its colour travel from its start to its end for as long as it is so. It is the one thing here that keeps
-//   moving, and the switch that holds loops holds it.
-// - The card of the chosen thing (`details`): what the thing stands for, said beside it. When one thing becomes the
-//   choice (a press, Enter) the app is asked for the content of a card that hangs from it: a `Popover`, so Escape or a
-//   press outside closes it, the focus goes back to the thing, and the thing stays chosen. A view moved by hand closes
-//   it. What is long, or worked in, is the app's `Inspector`.
+// - A flow (`flow` on a line): something runs along it now. A still dot near the start and the word in its accessible
+//   name or description tell it even on a line that was already thick and directed. Where continuous motion plays
+//   (`loop`), beads travel from start to end. Dimmed lines keep just the still mark.
+// - The card of the chosen thing (`details`) opens on a press, Enter or Space. Tab reaches a link inside. Escape
+//   returns focus to the thing. A press on empty canvas or moving the view by hand closes the card and keeps the
+//   choice. Use the app's `Inspector` for longer details.
 // - In the tree mode a double press on a thing with others hanging from it opens or closes it, as its arrow does.
 // The name of React Flow stays at the foot of the canvas, as its makers ask of whoever does not pay for it.
 import * as React from 'react'
@@ -165,10 +163,12 @@ import { cn } from '../lib/utils'
 import { FIELDS } from '../internal/desktop-guard'
 import { moveMs, useMotionAllowed, useMotionSettings } from '../internal/motion'
 import { movementPlays } from '../internal/motion-registry'
+import { useProxyTabFocus } from '../internal/overlay'
 import { useWords, type Words } from '../words'
 import { Count } from '../primitives/count'
 import { Logo } from '../primitives/logo'
 import { lineLook, lineVars } from './graph-lines'
+import { GraphLineSample } from './GraphLegend'
 import { SearchField } from '../components/search-field'
 import { Button } from '../primitives/button'
 import { Popover, PopoverContent } from '../primitives/popover'
@@ -261,8 +261,8 @@ export type GraphNode = {
   hiddenCount?: number | undefined
   /**
    * Where the app placed the thing, when it lays the graph out itself (a layout engine of its own, by hand): the top
-   * left corner of its box, in px. Read only when every thing has an `x` and a `y`; otherwise the canvas places them
-   * all.
+   * left corner of its box, in px. Give every thing an `x` and a `y` or the canvas places them all. With enlarged
+   * root text the boxes, places and routes grow together. The coordinates the app gives and receives stay the same.
    */
   x?: number | undefined
   y?: number | undefined
@@ -279,7 +279,7 @@ export type GraphEdge = {
    * The app's name for the line, also React Flow's. An edge with an `id` is always a line of its own, so two between
    * the same two things (a call, and data that flows the same way) are two lines, each with its words. Without one
    * the line is named by its two ends, and a second one with the same ends by a number after them; an exact copy of
-   * an edge without an `id` (the same ends, `kind`, `label`, `labelShown`, `style`, `tone`, `directed` and `path`, and
+   * an edge without an `id` (the same ends, `kind`, `label`, `labelShown`, `style`, `tone`, `directed`, `path`, `color` and `flow`, and
    * no `points`) is the same line, and taking that line away takes every copy.
    */
   id?: string | undefined
@@ -308,10 +308,9 @@ export type GraphEdge = {
    */
   color?: string | undefined
   /**
-   * Something runs along the line now (a request, data, a job), from `from` to `to`: the line is as thick as the
-   * path's and has an arrowhead, and with motion on small beads of its colour travel along it for as long as it is
-   * so. It is the movement `loop` (continuous motion): played in Rich or where the person turned it on, held by the
-   * same switch of `MotionChoice`, never with reduced motion. Without it the line is still, thick and with its arrow.
+   * Something runs from `from` to `to` now. A dot near the start stays visible, the line is at least as thick as the
+   * path's and has an arrowhead unless `directed` is false. Screen readers hear the running state. Beads travel
+   * along undimmed lines when continuous motion (`loop`) plays in Rich or by choice, never with reduced motion.
    */
   flow?: boolean | undefined
   /** An arrowhead at `to`. Default: a `link` or a line with a `flow` has one, a `child` has none (its rank says which way it goes). `false` for a relation that goes both ways. */
@@ -439,7 +438,7 @@ export type GraphCanvasProps = {
   onCollapsedChange?: ((ids: string[]) => void) | undefined
   /**
    * The smallest scale the view is fitted at (the first view, a change of size, the button, `fit`, `focus`), so a graph
-   * too large starts at its top left instead. Default 0.8. Whatever it is, a fit never draws a name under 12px (about
+   * too large starts at the first thing to read. Default 0.8. Whatever it is, a fit never draws a name under 12px (about
    * 0.86 for names of 14px), nor, with a finger, a thing under 24px tall: a value under that changes nothing, a larger
    * one keeps the things larger. The user can still zoom out by hand, down to 0.2.
    */
@@ -454,13 +453,12 @@ export type GraphCanvasProps = {
   /**
    * What the chosen thing is, said beside it: the content of a card that hangs from the thing while it is the choice
    * (what it stands for, its figures, the flows it is part of, a link to more). Asked with the thing's id when one
-   * thing is chosen by a press or by Enter; `null` or `undefined` for a thing with nothing to say shows no card. Give
-   * the content a `PopoverTitle`. Escape or a press outside closes the card and the thing stays chosen; a press on the
-   * thing shows it again; moving the view by hand closes it. Details that are long, or that the person works in, are
-   * the app's `Inspector` instead: `onSelect` says which thing.
+   * thing is chosen by a press, Enter or Space. Return `null` or `undefined` to omit the card. Give the content a
+   * `PopoverTitle`. Tab reaches a link in the card. Escape, a press on empty canvas or moving the view by hand closes
+   * it and keeps the choice. Activate the thing again to reopen it. Use the app's `Inspector` for longer details.
    */
   details?: ((id: string) => React.ReactNode) | undefined
-  /** A field that finds things by name. */
+  /** A field that finds things by name. Hiding it pauses the filter and keeps the query for next time. */
   search?: boolean | undefined
   /**
    * A small map of the whole graph in the corner at the start of the foot, on a canvas at least 600px wide (on a
@@ -519,6 +517,10 @@ function placesOf(nodes: readonly GraphNode[]): Map<string, { x: number; y: numb
 }
 /** The size of a thing's box: the app's, or the canvas's own. */
 type Size = { width: number; height: number }
+// Layout, saved positions and callbacks use the app's coordinates. Only the displayed geometry grows with the text.
+function scaledBox(at: { x: number; y: number }, size: Size, scale: number): Box {
+  return { x: at.x * scale, y: at.y * scale, width: size.width * scale, height: size.height * scale }
+}
 const sizeOfNode = (node: GraphNode | undefined, compact = false): Size => (node ? { width: widthOf(node, compact), height: heightOf(node, compact) } : { width: compact ? COMPACT_WIDTH : WIDTH, height: compact ? COMPACT_HEIGHT : 44 })
 /** The title of an open group's frame, in px: what it holds starts under it. */
 const HEAD = 44
@@ -736,13 +738,18 @@ function idSet(ids: string | Iterable<string> | null | undefined): ReadonlySet<s
 }
 /**
  * What makes an edge without an `id` the same line as its exact copies: its ends, its kind, its words and when they are
- * drawn, its dash, its tone and its arrowhead, as they are read. Null for an edge that is always a line of its own:
+ * drawn, its dash, tone, colour, arrowhead, path and flow, as they are read. Null for an edge that is always a line of its own:
  * one with an `id` (an empty one names nothing), or with a route of its own (`points`).
  */
 function copyOf(edge: GraphEdge): string | null {
   if (edge.id || (edge.points && edge.points.length > 0)) return null
   const child = isChild(edge)
   return JSON.stringify([edge.from, edge.to, child, edge.label || '', edge.labelShown === 'chosen', edge.style ?? 'solid', edge.tone ?? 'default', edge.directed ?? (!child || edge.flow === true), edge.path === true, edge.color ?? '', edge.flow === true])
+}
+/** Include the running state in the names of selectable edges and the descriptions of both ends. */
+function spokenLine(edge: GraphEdge, words: Words['graph']): string | undefined {
+  if (edge.flow !== true) return edge.label || undefined
+  return edge.label ? `${edge.label}, ${words.state.running}` : words.state.running
 }
 /** The zoom the user can reach with the buttons and the wheel, and the default floor of a fit, under the one that keeps names 12px (`fitFloor`). */
 const MIN_ZOOM = 0.2
@@ -919,7 +926,7 @@ type Box = { x: number; y: number; width: number; height: number }
 type Room = { width: number; height: number; top: number; right: number; bottom: number; left: number }
 
 /** One side of the view: where the aimed boxes start and end, the middle of the one to keep in sight, the room, and the places where an edge cuts no box. */
-type Side = { start: number; end: number; lead: number; inner: number; full: number; pad: number; clean: [number, number][] }
+type Side = { start: number; end: number; lead: number; length: number; inner: number; full: number; pad: number; clean: [number, number][] }
 
 function sideOf(aim: readonly Box[], all: readonly Box[], lead: Box | undefined, at: 'x' | 'y', size: 'width' | 'height', full: number, pad: number, padEnd: number): Side {
   // Between the boxes, once those that overlap are taken together: an edge there cuts none.
@@ -932,7 +939,7 @@ function sideOf(aim: readonly Box[], all: readonly Box[], lead: Box | undefined,
   }
   clean.push([reach, Infinity])
   const start = Math.min(...aim.map((b) => b[at]))
-  return { start, end: Math.max(...aim.map((b) => b[at] + b[size])), lead: lead ? lead[at] + lead[size] / 2 : start, inner: full - pad - padEnd, full, pad, clean }
+  return { start, end: Math.max(...aim.map((b) => b[at] + b[size])), lead: lead?.[at] ?? start, length: lead?.[size] ?? 0, inner: Math.max(0, full - pad - padEnd), full, pad, clean }
 }
 
 /**
@@ -946,11 +953,13 @@ function edgeOf(side: Side, zoom: number): { want: number; clean: number | null 
   // Where the aimed boxes start on the screen, and how far that may move: within the room when they fit; when they do
   // not, a quarter of the room either way, never so far that the view starts before them or ends after them.
   const first = side.pad + side.inner - span
-  const wanted = fits ? side.pad + (side.inner - span) / 2 : Math.min(side.pad, Math.max(first, side.pad + side.inner / 2 - (side.lead - side.start) * zoom))
+  // Keep the first thing whole, or its start if even that one thing is wider than the room.
+  const length = Math.min(side.length * zoom, side.inner)
+  const wanted = fits ? side.pad + (side.inner - span) / 2 : Math.min(side.pad, Math.max(first, side.pad + (side.inner - length) / 2 - (side.lead - side.start) * zoom))
   const [low, high] = fits ? [side.pad, side.pad + side.inner - span] : [Math.max(first, wanted - side.inner / 4), Math.min(side.pad + side.inner / 4, wanted + side.inner / 4)]
   const want = side.start - wanted / zoom
-  const from = side.start - high / zoom
-  const to = side.start - low / zoom
+  const from = Math.max(side.start - high / zoom, side.length ? side.lead + (length - side.inner - side.pad) / zoom : -Infinity)
+  const to = Math.min(side.start - low / zoom, side.length ? side.lead - side.pad / zoom : Infinity)
   const width = side.full / zoom
   let best: number | null = null
   for (const [c0, c1] of side.clean) {
@@ -1158,6 +1167,7 @@ export function linesOf(
     // Its look (colour, width, dash, ends) comes from the module that also draws the key (`GraphLegend`): a line of the
     // chosen things is told from the others, the path's is thicker.
     const flow = edge.flow === true
+    const dim = !own1 && !onPath && (said || (dimmed !== null && (dimmed.has(edge.from) || dimmed.has(edge.to))))
     const look = lineLook(style, tone, { near, path: onPath, chosen: own1, color: edge.color, flow })
     // A `link` to a thing no further along (a sibling, a thing before it) arrives on the far side: the line goes round, not across the boxes.
     // Along the app's route only with the app's places (`routes`): a route of its layout would cross dagre's.
@@ -1169,15 +1179,14 @@ export function linesOf(
       target: edge.to,
       ...(back ? { targetHandle: 'side' } : {}),
       type: route ? 'route' : 'smoothstep',
-      // The beads of a flow are drawn only where continuous motion plays (`flows`).
-      ...(route ? { data: { points: route, ...(flow && flows ? { flow: true } : {}) } } : flow && flows ? { data: { flow: true } } : {}),
+      ...(route || flow ? { data: { ...(route ? { points: route } : {}), ...(flow ? { flow: flows && !dim ? 'moving' : 'still' } : {}) } } : {}),
       focusable: pick !== null,
       selectable: editable,
       // The chosen line is the one Delete takes away (React Flow's own pick), where lines are taken away.
       ...(own1 && editable ? { selected: true } : {}),
       // Its look is all in `style`; the classes are for graph.css: to dim a line to a dimmed thing, and to mark a
       // line that can be chosen (its pointer, its focus ring, its room with a finger) and the chosen one.
-      className: [!own1 && !onPath && (said || (dimmed !== null && (dimmed.has(edge.from) || dimmed.has(edge.to)))) ? 'sigrid-graph-dim' : '', pick !== null ? 'sigrid-graph-pick' : '', own1 ? 'sigrid-graph-chosen' : ''].filter(Boolean).join(' ') || undefined,
+      className: [dim ? 'sigrid-graph-dim' : '', pick !== null ? 'sigrid-graph-pick' : '', own1 ? 'sigrid-graph-chosen' : ''].filter(Boolean).join(' ') || undefined,
       // One object for one look (`lineVars`): a line whose look a change of choice leaves as it was keeps its `style`.
       style: lineVars(look),
       // The arrowheads are drawn apart from the lines, so they take the colour of the line's tone by name.
@@ -1188,8 +1197,8 @@ export function linesOf(
           // of the Tab order: the canvas gives one line the Tab stop (`stopOn`). The library's own word for the kind
           // («edge») and its description (its own keys, in English) are not said: the role and the name say it.
           { ariaRole: 'button' as const, ariaLabel: pick(edge), interactionWidth: HIT, domAttributes: { tabIndex: -1, 'aria-roledescription': undefined, 'aria-describedby': undefined, ...(own1 ? { 'aria-current': true } : {}) } }
-        : // What a `link` or a line with words says is in the description of its two things: the line is not read again.
-          !child || edge.label
+        : // A link, a label or a flow is already in the description of both ends.
+          !child || edge.label || flow
           ? { domAttributes: { 'aria-hidden': true } }
           : {}),
     }
@@ -1206,7 +1215,7 @@ export function linesOf(
     const gap = Math.min(APART, (2 * SPREAD) / (group.length - 1))
     group.forEach((line, at) => {
       line.type = 'apart'
-      line.data = { offset: (at - (group.length - 1) / 2) * gap }
+      line.data = { ...line.data, offset: (at - (group.length - 1) / 2) * gap }
     })
   }
   return { lines, edgeOf, onPath: ofPath }
@@ -1256,6 +1265,7 @@ type Drawn = {
   colored: boolean
   compact: boolean
   stop: boolean
+  cardAnchor: React.RefCallback<HTMLDivElement> | undefined
   editable: boolean
   direction: 'right' | 'down'
   /** In the graph mode, whether the app opens things (`onOpen`): a thing with an `openLabel` then has a → and opens on a double press. */
@@ -1431,6 +1441,7 @@ const Thing = /* @__PURE__ */ React.memo(function Thing({ data }: NodeProps<Node
   return (
     <div
       role="treeitem"
+      ref={data.cardAnchor}
       data-slot="graph-node"
       data-node-id={node.id}
       data-thing={node.id}
@@ -1538,6 +1549,7 @@ const Point = /* @__PURE__ */ React.memo(function Point({ data }: NodeProps<Node
       <div
         role="button"
         id={data.domId || undefined}
+        ref={data.cardAnchor}
         data-slot="graph-node"
         data-node-id={node.id}
         data-dimmed={data.dim || undefined}
@@ -1692,11 +1704,12 @@ const Frame = /* @__PURE__ */ React.memo(function Frame({ data }: NodeProps<Node
   const relations = [data.leadsTo.length > 0 ? words.leadsTo(data.leadsTo) : '', data.comesFrom.length > 0 ? words.comesFrom(data.comesFrom) : ''].filter(Boolean).join(' · ')
   React.useEffect(() => onDrawn(node.id), [onDrawn, node.id])
   return (
-    <div data-thing={node.id} data-slot="graph-group" role="group" aria-label={words.holds(name, data.holds)} aria-owns={data.owns || undefined} {...(worn ? markHueAttrs(node.color) : null)} data-chosen={data.chosen || undefined} className={cn('relative size-full rounded-md border', node.frame === 'dashed' && 'border-dashed', worn ? 'sigrid-graph-area' : 'border-line bg-ink/6', data.chosen && 'ring-2 ring-accent-mark ring-inset')}>
+    <div data-thing={node.id} data-slot="graph-group" role="group" aria-label={words.holds(name, data.holds)} aria-owns={data.owns || undefined} {...(worn ? markHueAttrs(node.color) : null)} data-chosen={data.chosen || undefined} className={cn('relative size-full rounded-md border', node.frame === 'dashed' && 'border-dashed', worn ? 'sigrid-graph-area' : data.dim ? 'border-line' : 'border-line bg-ink/6', data.chosen && 'ring-2 ring-accent-mark ring-inset')}>
       <Handle type="target" position={direction === 'right' ? Position.Left : Position.Top} isConnectable={editable} className={cn(HANDLE, !editable && 'opacity-0')} />
       <div
         role="button"
         id={data.domId || undefined}
+        ref={data.cardAnchor}
         data-slot="graph-node"
         data-node-id={node.id}
         data-dimmed={data.dim || undefined}
@@ -1781,13 +1794,9 @@ function middleOf(points: Points): { x: number; y: number } | undefined {
   return middle
 }
 
-/**
- * A line along the route the app gave (`points` of a `GraphEdge`, with the app's places): straight pieces from point
- * to point, the corners as the app's layout made them. What React Flow hands a line besides (an arrowhead, a label,
- * a style) is drawn by its `BaseEdge`, as on the other lines. It reads nothing of React Flow's state.
- */
 /** The light of a line that just became the path's: which run it is of (a new one plays again) and when it starts, in lights. */
 type Lit = { run: number; at: number }
+type LineProps = EdgeProps<Edge<{ light?: Lit; flow?: 'moving' | 'still'; points?: Points; offset?: number }>>
 
 /**
  * The light that runs once along a line (graph.css, `sigrid-graph-light`): the line's own path again, a short piece of
@@ -1797,23 +1806,13 @@ function Light({ path, style, at }: { path: string; style: React.CSSProperties |
   return <path aria-hidden="true" data-slot="graph-light" d={path} pathLength={1} className="sigrid-graph-light" style={{ ...style, '--sigrid-light-at': String(at) } as React.CSSProperties} />
 }
 
-/**
- * The beads of a flow (graph.css, `sigrid-graph-flow`): the line's own path again, small round pieces of it in its
- * colour that travel from its start to its end for as long as the flow runs. They take no press and screen readers do
- * not meet them; the canvas draws them only where continuous motion plays.
- */
-function Flow({ path, style }: { path: string; style: React.CSSProperties | undefined }) {
-  return <path aria-hidden="true" data-slot="graph-flow" d={path} className="sigrid-graph-flow" style={style} />
-}
-
-/**
- * A line from side to side with no other beside it: React Flow's own smoothstep path, drawn here (under its name,
- * `smoothstep`) so the light of the path can run along it.
- */
-const Step = /* @__PURE__ */ React.memo(function Step({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ light?: Lit; flow?: boolean }, 'smoothstep'>>) {
-  const [path, labelX, labelY] = getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })
+/** Draw the fixed dot and any moving marks under the label and its ground on every kind of line. */
+function drawLine({ id, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: LineProps, path: string, labelX?: number, labelY?: number) {
   return (
     <>
+      {data?.flow ? <path aria-hidden="true" data-slot="graph-running" d={path} pathLength={1} className="sigrid-graph-running" style={style} /> : null}
+      {data?.flow === 'moving' ? <path aria-hidden="true" data-slot="graph-flow" d={path} className="sigrid-graph-flow" style={style} /> : null}
+      {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
       <BaseEdge
         id={id}
         path={path}
@@ -1830,38 +1829,22 @@ const Step = /* @__PURE__ */ React.memo(function Step({ id, sourceX, sourceY, ta
         labelBgBorderRadius={labelBgBorderRadius}
         interactionWidth={interactionWidth}
       />
-      {data?.flow ? <Flow path={path} style={style} /> : null}
-      {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
     </>
   )
+}
+
+/** A line from side to side with no other beside it, along React Flow's own smoothstep path. */
+const Step = /* @__PURE__ */ React.memo(function Step(edge: LineProps) {
+  const [path, labelX, labelY] = getSmoothStepPath(edge)
+  return drawLine(edge, path, labelX, labelY)
 })
 
-const Route = /* @__PURE__ */ React.memo(function Route({ id, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ points: Points; light?: Lit; flow?: boolean }, 'route'>>) {
-  const points: Points = data?.points ?? []
+/** A route the app gave, in straight pieces from point to point with the corners as the app's layout made them. */
+const Route = /* @__PURE__ */ React.memo(function Route(edge: LineProps) {
+  const points = edge.data?.points ?? []
   const path = points.map((at, index) => `${index === 0 ? 'M' : 'L'}${at.x},${at.y}`).join(' ')
   const middle = middleOf(points)
-  return (
-    <>
-    <BaseEdge
-      id={id}
-      path={path}
-      style={style}
-      markerStart={markerStart}
-      markerEnd={markerEnd}
-      label={label}
-      labelX={middle?.x}
-      labelY={middle?.y}
-      labelStyle={labelStyle}
-      labelShowBg={labelShowBg}
-      labelBgStyle={labelBgStyle}
-      labelBgPadding={labelBgPadding}
-      labelBgBorderRadius={labelBgBorderRadius}
-      interactionWidth={interactionWidth}
-    />
-    {data?.flow ? <Flow path={path} style={style} /> : null}
-      {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
-    </>
-  )
+  return drawLine(edge, path, middle?.x, middle?.y)
 })
 
 /**
@@ -1872,30 +1855,9 @@ const Route = /* @__PURE__ */ React.memo(function Route({ id, data, style, marke
  * side) has its ends moved opposite ways and goes further out the further out it is, so the lines nest. What React Flow
  * hands a line besides is drawn by its `BaseEdge`, as on the other lines. It reads nothing of React Flow's state.
  */
-const Apart = /* @__PURE__ */ React.memo(function Apart({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ offset: number; light?: Lit; flow?: boolean }, 'apart'>>) {
-  const [path, labelX, labelY] = apartPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition }, data?.offset ?? 0)
-  return (
-    <>
-    <BaseEdge
-      id={id}
-      path={path}
-      style={style}
-      markerStart={markerStart}
-      markerEnd={markerEnd}
-      label={label}
-      labelX={labelX}
-      labelY={labelY}
-      labelStyle={labelStyle}
-      labelShowBg={labelShowBg}
-      labelBgStyle={labelBgStyle}
-      labelBgPadding={labelBgPadding}
-      labelBgBorderRadius={labelBgBorderRadius}
-      interactionWidth={interactionWidth}
-    />
-    {data?.flow ? <Flow path={path} style={style} /> : null}
-      {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
-    </>
-  )
+const Apart = /* @__PURE__ */ React.memo(function Apart(edge: LineProps) {
+  const [path, labelX, labelY] = apartPath(edge, edge.data?.offset ?? 0)
+  return drawLine(edge, path, labelX, labelY)
 })
 
 /** Where a line leaves a thing and where it reaches the other, and the sides they are on. */
@@ -1998,7 +1960,7 @@ function bare(line: Edge): Edge {
 }
 
 /** A row of the list of words: the line's id, its look on the canvas, the names of its two things, whether it goes both ways, its words. */
-type WordRow = { id: string; look: React.CSSProperties | undefined; from: string; to: string; both: boolean; words: string }
+type WordRow = { id: string; look: React.CSSProperties | undefined; flow: boolean; from: string; to: string; both: boolean; words: string }
 
 /**
  * The words that have no room on their lines, listed under the view's buttons: for each line a sample of it as it is
@@ -2012,9 +1974,7 @@ function LineWords({ rows }: { rows: readonly WordRow[] }) {
       {rows.map((row) => (
         <li key={row.id} className="flex items-start gap-2">
           {/* The sample of the key (`GraphLegend`), in the look the line has on the canvas. */}
-          <svg viewBox="0 0 24 8" className="mt-1 h-2 w-6 shrink-0">
-            <line x1="2" y1="4" x2="22" y2="4" className="sigrid-graph-sample" style={row.look} />
-          </svg>
+          <GraphLineSample look={row.look} flow={row.flow} className="mt-1" />
           <span className="min-w-0 break-words">
             <span className="font-medium text-ink">
               {row.from} {row.both ? '–' : '→'} {row.to}
@@ -2049,7 +2009,7 @@ const NO_NAMES: readonly string[] = []
 let made = 0
 const freshId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `node-${Date.now()}-${++made}`)
 
-function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, selected = null, onSelect: onSelectThing, selectedEdge = null, onSelectEdge, onOpen, onToggle, onAction, movable = false, onMove, animated, steps, collapsed, defaultCollapsed, onCollapsedChange, minFitZoom = READABLE, colored = false, details, search = false, minimap = false, compact = false, editable = false, onChange, ref, fill = false, className, ...props }: GraphCanvasProps) {
+function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, selected, onSelect: onSelectThing, selectedEdge = null, onSelectEdge, onOpen, onToggle, onAction, movable = false, onMove, animated, steps, collapsed, defaultCollapsed, onCollapsedChange, minFitZoom = READABLE, colored = false, details, search = false, minimap = false, compact = false, editable = false, onChange, ref, fill = false, className, ...props }: GraphCanvasProps) {
   const words = useWords().graph
   const flow = useReactFlow()
   // The library's helpers, as they are now: the view's own helpers below are made once.
@@ -2151,7 +2111,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     return set
   }, [moved, dragged, nest])
   const [query, setQuery] = React.useState('')
-  const word = query.trim().toLowerCase()
+  const word = search ? query.trim().toLowerCase() : ''
   const found = React.useMemo(() => (word ? new Set(nodes.filter((node) => `${node.label} ${node.detail ?? ''}`.toLowerCase().includes(word)).map((node) => node.id)) : null), [nodes, word])
   const [focused, setFocused] = React.useState<string | null>(null)
   // The thing that has the keyboard focus now (its surface or a button on it), or null once the focus is out of the
@@ -2226,13 +2186,21 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   })
 
   // The size of the box, measured by the canvas itself: the view is fitted again whenever it changes.
-  const [size, setSize] = React.useState({ width: 0, height: 0 })
+  const unit = React.useRef<HTMLSpanElement>(null)
+  const [size, setSize] = React.useState({ width: 0, height: 0, scale: 1 })
+  const { scale } = size
   React.useLayoutEffect(() => {
     const el = box.current!
-    const measure = () => setSize((now) => (now.width === el.clientWidth && now.height === el.clientHeight ? now : { width: el.clientWidth, height: el.clientHeight }))
+    const rem = unit.current!
+    const measure = () => {
+      const { clientWidth: width, clientHeight: height } = el
+      const scale = Math.max(1, rem.offsetWidth / 16)
+      setSize((now) => (now.width === width && now.height === height && now.scale === scale ? now : { width, height, scale }))
+    }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(el)
+    observer.observe(rem)
     return () => observer.disconnect()
   }, [])
 
@@ -2245,12 +2213,15 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   // The wanted thing is the Tab stop, wanted because the thing that had the focus left the graph: that thing's id, or
   // empty when the focus had already fallen to the page. Null for any other wanted thing.
   const orphan = React.useRef<string | null>(null)
-  /** The view goes to a thing: its middle (the title's, for an open group) in the middle of the box, at the same scale. */
+  /** Centre the thing or its heading. Keep the start of an oversized heading in view. */
   const panTo = (id: string) => {
     const at = places.get(id)
     if (!at) return
-    const size = sizeOf(id)
-    void flow.setCenter(at.x + size.width / 2, at.y + (nest?.frames.has(id) ? HEAD : size.height) / 2, { zoom: flow.getZoom(), duration: glide })
+    const own = sizeOf(id)
+    const zoom = flow.getZoom()
+    const half = Math.min(own.width / 2, Math.max(0, size.width / 2 - PAD.left) / (zoom * scale))
+    const x = box.current?.matches(':dir(rtl)') ? own.width - half : half
+    void flow.setCenter((at.x + x) * scale, (at.y + (nest?.frames.has(id) ? HEAD : own.height) / 2) * scale, { zoom, duration: glide })
   }
   const revealFocus = (id: string, element: Element) => {
     if (Date.now() < fitUntil.current) return
@@ -2340,7 +2311,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       let at = now.places
       const next = opening && ids.length > 0 ? openedFor(now.graph, now.closed, ids) : now.closed
       if (next !== now.closed) at = placesIn(now.graph, visibleGraph(now.graph, next).order, now.direction, now.given, now.compact)
-      const boxOf = (id: string) => ({ ...at.get(id)!, ...now.sizeOf(id) })
+      const boxOf = (id: string) => scaledBox(at.get(id)!, now.sizeOf(id), now.size.scale)
       const all = [...at.keys()].map(boxOf)
       const shown = ids.filter((id) => at.has(id)).map(boxOf)
       if (all.length === 0 || now.size.width === 0 || now.size.height === 0) return next
@@ -2356,7 +2327,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       const over = overlaysOf(box.current)
       const fitIn = (aimed: readonly Box[], base: Room) => {
         const rooms = roomsBeside(base, box.current)
-        const ways = rooms.map((space) => viewFor(aimed, space, floor, 1, all, aimed === all || aimed === shown ? lead : undefined))
+        const ways = rooms.map((space) => viewFor(aimed, space, floor, 1, all, aimed === all || aimed === shown ? lead : aimed[0]))
         if (rooms.length > 1) {
           const startX = Math.min(...aimed.map((b) => b.x))
           const startY = Math.min(...aimed.map((b) => b.y))
@@ -2394,18 +2365,15 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       const now = latest.current
       const at = now.chosen === null ? undefined : now.places.get(now.chosen)
       if (now.chosen === null || !at) return
-      const own = now.sizeOf(now.chosen)
+      const own = scaledBox(at, now.sizeOf(now.chosen), now.size.scale)
       const { x, y, zoom } = flowNow.current.getViewport()
-      const left = x + at.x * zoom
-      const top = y + at.y * zoom
+      const left = x + own.x * zoom
+      const top = y + own.y * zoom
       const right = left + own.width * zoom
       const bottom = top + own.height * zoom
       const inside = (room: { width: number; height: number }) => left >= 0 && top >= 0 && right <= room.width && bottom <= room.height
       if (!inside(was) || inside(now.size)) return
-      // It was whole, so only the end or the foot of the box, which came nearer, cuts it.
-      const overX = right > now.size.width ? right + PAD.right - now.size.width : 0
-      const overY = bottom > now.size.height ? bottom + PAD.bottom - now.size.height : 0
-      void flowNow.current.setViewport({ x: x - overX, y: y - overY, zoom }, { duration: 0 })
+      void flowNow.current.setViewport(viewKeeping({ x, y, zoom }, own, now.size, PAD.right), { duration: 0 })
     }
     return {
       apply,
@@ -2439,7 +2407,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     seenIn.current = size
     // At a change of size, over a layout of the app's (`layoutKey`), a view that was moved stays; and so does any view
     // while a thing is chosen: an inspector that opens on a first press must move nothing under the second.
-    if (was !== null && was !== size && latest.current.layoutKey !== undefined && (latest.current.chosen !== null || view.moved())) {
+    if (was !== null && was !== size && was.scale === size.scale && latest.current.layoutKey !== undefined && (latest.current.chosen !== null || view.moved())) {
       view.hold(was)
       return
     }
@@ -2539,22 +2507,23 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     return { toggle, add, remove, group, drawn, open: (id: string) => latest.current.onOpen?.(id), action: (id: string) => latest.current.onAction?.(id), focus: (id: string) => setFocused(id) }
   }, [words.newNode])
 
-  // What screen readers hear of each thing's `link` lines: their words, which way, the thing at the other end.
+  // Screen readers hear the direction, the other end, the words and any activity on a line.
   const about = React.useMemo(() => {
     const said = new Map<string, string[]>()
     const say = (id: string, text: string) => said.set(id, [...(said.get(id) ?? []), text])
     // The exact copies of an edge without an `id` are one line: said once.
     const copies = new Set<string>()
     for (const edge of edges) {
-      if ((isChild(edge) && !edge.label) || edge.from === edge.to || !byId.has(edge.from) || !byId.has(edge.to)) continue
+      if ((isChild(edge) && !edge.label && edge.flow !== true) || edge.from === edge.to || !byId.has(edge.from) || !byId.has(edge.to)) continue
       const copy = copyOf(edge)
       if (copy !== null) {
         if (copies.has(copy)) continue
         copies.add(copy)
       }
       const both = edge.directed === false
-      say(edge.from, words.line(byId.get(edge.to)!.label, both ? 'with' : 'to', edge.label))
-      say(edge.to, words.line(byId.get(edge.from)!.label, both ? 'with' : 'from', edge.label))
+      const label = spokenLine(edge, words)
+      say(edge.from, words.line(byId.get(edge.to)!.label, both ? 'with' : 'to', label))
+      say(edge.to, words.line(byId.get(edge.from)!.label, both ? 'with' : 'from', label))
     }
     return said
   }, [edges, byId, words])
@@ -2576,7 +2545,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     else if (event.key === 'End') to = order[order.length - 1]
     else if (event.key === 'Enter' || event.key === ' ') {
       if (!own) return false
-      onSelect?.(id)
+      activate(id)
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       if (!own || !editable) return false
       handlers.remove(id)
@@ -2629,7 +2598,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     const at = places.get(id)
     if (at && size.width > 0 && size.height > 0) {
       const view = flow.getViewport()
-      const kept = viewKeeping(view, { x: at.x + to.x - from.x, y: at.y + to.y - from.y, ...sizeOf(id) }, size, STEP / 2)
+      const kept = viewKeeping(view, scaledBox({ x: at.x + to.x - from.x, y: at.y + to.y - from.y }, sizeOf(id), scale), size, STEP / 2)
       if (kept !== view) void flow.setViewport(kept, { duration: 0 })
     }
     put(id, to)
@@ -2703,7 +2672,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     const stop = now.stop
     const boxOf = (id: string) => {
       const at = now.places.get(id)
-      return at ? { ...at, ...now.sizeOf(id) } : undefined
+      return at ? scaledBox(at, now.sizeOf(id), now.size.scale) : undefined
     }
     const id = standInFor(stop, now.sight.order, boxOf, flowNow.current.getViewport(), now.size)
     setStoodIn((was) => (id === null ? null : was !== null && was.stop === stop && was.id === id ? was : { stop, id }))
@@ -2714,7 +2683,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   const settle = (id: string, at: { x: number; y: number }) => {
     // A thing that left the graph while it was dragged is nowhere: nothing is kept or told for it.
     if (!rel.has(id)) return
-    const to = { x: Math.round(at.x), y: Math.round(at.y) }
+    const to = { x: Math.round(at.x / scale), y: Math.round(at.y / scale) }
     const from = told.current.get(id) ?? rel.get(id)
     if (from && Math.abs(from.x - to.x) < 1 && Math.abs(from.y - to.y) < 1) return
     told.current.set(id, to)
@@ -2724,19 +2693,31 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   // The things handed to React Flow before, by their id: one that is the same is handed again as it was.
   const handedBefore = React.useRef(new Map<string, Node<Drawn>>())
 
-  // Every thing as it is drawn but for the Tab stop, which moves at every arrow: it is set on its own thing below, so
-  // the others keep the same data, and React Flow does not draw them again.
   const primary = choice.first
-  // The card of the chosen thing (`details`): shown when a thing becomes the choice, closed by Escape, a press outside
-  // or a view moved by hand, and gone with the choice. It hangs from the thing's box, found once it is drawn.
-  const [card, setCard] = React.useState<string | null>(null)
-  const [cardAt, setCardAt] = React.useState<Element | null>(null)
+  // A new choice shows its card. A press on the same thing shows it again, including without a controlled choice.
   const shows = details !== undefined
-  React.useEffect(() => setCard(shows ? (primary ?? null) : null), [shows, primary])
-  React.useEffect(() => {
-    setCardAt(card === null ? null : (box.current?.querySelector(`[data-thing="${CSS.escape(card)}"] ${SURFACE}, ${SURFACE}[data-thing="${CSS.escape(card)}"]`) ?? null))
-  }, [card])
-  const cardContent = card !== null && cardAt !== null && details ? details(card) : null
+  const [card, setCard] = React.useState(shows ? primary : null)
+  React.useEffect(() => setCard(shows ? primary : null), [shows, primary])
+  const activate = (id: string) => {
+    onSelect?.(id)
+    if (shows) setCard(id)
+  }
+  // A node may disappear before React Flow updates, or mount later as it comes into view. Ask the app only for
+  // a current choice with its own mounted anchor.
+  const activeCard = shows && card !== null && sight.level.has(card) && (selected === undefined || card === primary) ? card : null
+  const [cardAt, setCardAt] = React.useState<HTMLDivElement | null>(null)
+  const cardPanel = React.useRef<HTMLDivElement>(null)
+  const cardContent = activeCard !== null && cardAt?.isConnected && cardAt.dataset.nodeId === activeCard ? details?.(activeCard) : null
+  const cardOpen = cardContent !== null && cardContent !== undefined && cardContent !== false
+  const pressWithCard = React.useRef(false)
+  const dismissCard = () => {
+    if (cardPanel.current?.contains(document.activeElement)) cardAt?.focus({ preventScroll: true })
+    setCard(null)
+  }
+  useProxyTabFocus(cardOpen, () => cardPanel.current, () => cardAt, dismissCard)
+
+  // Every thing as it is drawn but for the Tab stop and the card anchor, set on their own things below, so
+  // the others keep the same data, and React Flow does not draw them again.
   const still = React.useMemo<Node<Drawn>[]>(() => {
     // With open groups, each thing has a name in the page, so a group can say which it holds.
     const nameIn = nest ? new Map(sight.order.map((id, index) => [id, `${uid}-thing-${index}`])) : null
@@ -2755,22 +2736,23 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       const within = up === undefined ? '' : words.inGroup(byId.get(up)?.label ?? up)
       const size = sizeOf(id)
       const room = up === undefined ? undefined : sizeOf(up)
+      const position = up === undefined ? at : (rel.get(id) ?? at)
       return [
         {
           id,
           type: tree ? 'thing' : frame ? 'frame' : 'point',
-          position: up === undefined ? at : (rel.get(id) ?? at),
-          width: size.width,
-          height: size.height,
+          position: scale === 1 ? position : { x: position.x * scale, y: position.y * scale },
+          width: size.width * scale,
+          height: size.height * scale,
           ...(up === undefined ? {} : { parentId: up }),
           // Dragged, a thing stays in the group that holds it, under its title.
-          ...(room && movable ? { extent: [[0, HEAD], [Math.max(room.width, size.width), Math.max(room.height, HEAD + size.height)]] as [[number, number], [number, number]] } : {}),
+          ...(room && movable ? { extent: [[0, HEAD * scale], [Math.max(room.width, size.width) * scale, Math.max(room.height, HEAD + size.height) * scale]] as [[number, number], [number, number]] } : {}),
           // Under the things and the lines.
           ...(frame ? { zIndex: -1, style: FRAME_STYLE } : {}),
           draggable: movable,
           selectable: false,
           focusable: false,
-          data: { node, level: sight.level.get(id) ?? 1, children: (below.get(id) ?? []).length, hidden: sight.hidden.get(id) ?? 0, open: !closed.includes(id), chosen: chosen.has(id), primary: id === primary, steps: numbers && numbers.length > 0 ? numbers : undefined, about: [too, within, ...(about.get(id) ?? [])].filter(Boolean).join('. '), aboutId: `${uid}-about-${index}`, dim: dimmed?.has(id) ?? false, colored, compact, stop: false, editable, direction, opens, acts, leadsTo: related?.leadsTo ?? NO_NAMES, comesFrom: related?.comesFrom ?? NO_NAMES, toggles: groups && node.open !== undefined, holds: inside.length, owns: inside.map((it) => nameIn?.get(it) ?? '').filter(Boolean).join(' '), domId: nameIn?.get(id) ?? '', keysId: movable ? `${uid}-keys` : '', onToggle: handlers.toggle, onAdd: handlers.add, onOpen: handlers.open, onAction: handlers.action, onFocus: handlers.focus, onGroup: handlers.group, onDrawn: handlers.drawn },
+          data: { node, level: sight.level.get(id) ?? 1, children: (below.get(id) ?? []).length, hidden: sight.hidden.get(id) ?? 0, open: !closed.includes(id), chosen: chosen.has(id), primary: id === primary, steps: numbers && numbers.length > 0 ? numbers : undefined, about: [too, within, ...(about.get(id) ?? [])].filter(Boolean).join('. '), aboutId: `${uid}-about-${index}`, dim: dimmed?.has(id) ?? false, colored, compact, stop: false, cardAnchor: undefined, editable, direction, opens, acts, leadsTo: related?.leadsTo ?? NO_NAMES, comesFrom: related?.comesFrom ?? NO_NAMES, toggles: groups && node.open !== undefined, holds: inside.length, owns: inside.map((it) => nameIn?.get(it) ?? '').filter(Boolean).join(' '), domId: nameIn?.get(id) ?? '', keysId: movable ? `${uid}-keys` : '', onToggle: handlers.toggle, onAdd: handlers.add, onOpen: handlers.open, onAction: handlers.action, onFocus: handlers.focus, onGroup: handlers.group, onDrawn: handlers.drawn },
         },
       ]
     })
@@ -2793,13 +2775,17 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     }
     const deep = new Map(same.map((it) => [it.id, depth(it.id)]))
     return same.sort((a, b) => deep.get(a.id)! - deep.get(b.id)!)
-  }, [sight, byId, places, rel, sizeOf, nest, marked, about, uid, dimmed, colored, compact, below, closed, chosen, primary, words, editable, direction, tree, opens, acts, groups, movable, relations, handlers])
-  const drawn = React.useMemo<Node<Drawn>[]>(() => still.map((it) => (it.id === tabStop ? { ...it, data: { ...it.data, stop: true } } : it)), [still, tabStop])
+  }, [sight, byId, places, rel, sizeOf, scale, nest, marked, about, uid, dimmed, colored, compact, below, closed, chosen, primary, words, editable, direction, tree, opens, acts, groups, movable, relations, handlers])
+  const drawn = React.useMemo<Node<Drawn>[]>(() => still.map((it) => {
+    const stop = it.id === tabStop
+    const cardAnchor = it.id === activeCard ? setCardAt : undefined
+    return stop || cardAnchor ? { ...it, data: { ...it.data, stop, cardAnchor } } : it
+  }), [still, tabStop, activeCard])
   // The name of a line that can be chosen, for screen readers: its two things, whether it goes both ways, its words.
   const lineName = React.useMemo(() => {
     if (!picks) return null
     const name = (id: string) => byId.get(id)?.label ?? id
-    return (edge: GraphEdge) => words.lineName(name(edge.from), name(edge.to), edge.directed === false, edge.label || undefined)
+    return (edge: GraphEdge) => words.lineName(name(edge.from), name(edge.to), edge.directed === false, spokenLine(edge, words))
   }, [picks, byId, words])
   const { lines: placed, edgeOf, onPath } = React.useMemo(
     () => linesOf(edges, places, { direction, chosen: chosen.size > 0 ? chosen : null, marked: path.length > 0 ? new Set(path) : null, dimmed: found ? null : path.length > 0 ? dimmed : appEdgeDimmed, editable, routes: given !== null, loose, picked: selectedEdge, pick: lineName, flows }),
@@ -2838,7 +2824,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     return worded.off.flatMap((id) => {
       const line = at.get(id)
       if (!line || typeof line.label !== 'string') return []
-      return [{ id, look: line.style, from: byId.get(line.source)?.label ?? line.source, to: byId.get(line.target)?.label ?? line.target, both: edgeOf.get(id)?.directed === false, words: line.label }]
+      return [{ id, look: line.style, flow: line.data?.flow !== undefined, from: byId.get(line.source)?.label ?? line.source, to: byId.get(line.target)?.label ?? line.target, both: edgeOf.get(id)?.directed === false, words: line.label }]
     })
   }, [lines, worded, byId, edgeOf])
   // The lines that can be chosen are one Tab stop, after the things': the line that last had the focus, else the chosen
@@ -2848,7 +2834,14 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   const [lineStood, setLineStood] = React.useState<{ stop: string; id: string } | null>(null)
   const lineStop = !picks ? null : ([lineAt, selectedEdge].find((id) => id !== null && edgeOf.has(id)) ?? placed[0]?.id ?? null)
   const lineTab = lineStood !== null && lineStood.stop === lineStop && edgeOf.has(lineStood.id) ? lineStood.id : lineStop
-  const handed = React.useMemo(() => (lineTab === null ? fitted : fitted.map((line) => (line.id === lineTab ? { ...line, domAttributes: { ...line.domAttributes, tabIndex: 0 } } : line))), [fitted, lineTab])
+  const handed = React.useMemo(() => {
+    if (lineTab === null && scale === 1) return fitted
+    return fitted.map((line) => {
+      const points = line.data?.points as Points | undefined
+      const edge = points && scale !== 1 ? { ...line, data: { ...line.data, points: points.map(({ x, y }) => ({ x: x * scale, y: y * scale })) } } : line
+      return edge.id === lineTab ? { ...edge, domAttributes: { ...edge.domAttributes, tabIndex: 0 } } : edge
+    })
+  }, [fitted, lineTab, scale])
   lineNow.current = { edgeOf, stop: lineStop, selectedEdge, onSelectEdge }
   // The line to give the focus to once it is drawn: one out of the view an arrow went to, the one beside a line taken away.
   const wantedLine = React.useRef<string | null>(null)
@@ -2867,7 +2860,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     if (!line || !from || !to) return
     wantedLine.current = id
     const [a, b] = [sizeOf(line.source), sizeOf(line.target)]
-    void flow.setCenter((from.x + a.width / 2 + to.x + b.width / 2) / 2, (from.y + a.height / 2 + to.y + b.height / 2) / 2, { zoom: flow.getZoom(), duration: glide })
+    void flow.setCenter(((from.x + a.width / 2 + to.x + b.width / 2) * scale) / 2, ((from.y + a.height / 2 + to.y + b.height / 2) * scale) / 2, { zoom: flow.getZoom(), duration: glide })
   }
   React.useEffect(() => {
     // A line that waits for the focus takes it as soon as it is drawn (the one beside a line just taken away).
@@ -2992,9 +2985,18 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   React.useEffect(() => setFlowEdges(litLines), [litLines, setFlowEdges])
 
   // The view: the buttons at the head of the canvas and the keys +, − and 0 do the same.
-  const zoomIn = () => void flow.zoomIn({ duration: glide })
-  const zoomOut = () => void flow.zoomOut({ duration: glide })
-  const fit = () => view.handle.fit()
+  const zoomIn = () => {
+    setCard(null)
+    void flow.zoomIn({ duration: glide })
+  }
+  const zoomOut = () => {
+    setCard(null)
+    void flow.zoomOut({ duration: glide })
+  }
+  const fit = () => {
+    setCard(null)
+    view.handle.fit()
+  }
   // Trackpad pinch sends a `ctrlKey` wheel event with small pixel deltas; React Flow boosts those deltas only on macOS,
   // leaving Windows and Linux trackpad pinch 10x too slow. Handling `ctrlKey` wheel zoom here in the capture phase
   // makes trackpad pinch work on every platform and stops the page's own zoom (`useZoom`) from taking it.
@@ -3013,7 +3015,10 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       event.stopPropagation()
       const rect = el.getBoundingClientRect()
       const next = zoomWheelView(flowNow.current.getViewport(), { x: event.clientX - rect.left, y: event.clientY - rect.top }, event.deltaY, event.deltaMode)
-      if (next) void flowNow.current.setViewport(next, { duration: 0 })
+      if (next) {
+        setCard(null)
+        void flowNow.current.setViewport(next, { duration: 0 })
+      }
     }
     el.addEventListener('wheel', onWheel, { capture: true, passive: false })
     return () => el.removeEventListener('wheel', onWheel, { capture: true })
@@ -3037,7 +3042,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   // and an arrow move the thing that has the focus (or whose button has it) a step: a drag is not the only way.
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const target = event.target instanceof Element ? event.target : null
-    if (!target || target.closest(FIELDS)) return
+    if (!target || !event.currentTarget.contains(target) || target.closest(FIELDS)) return
     if (movable && event.altKey && !event.ctrlKey && !event.metaKey) {
       const step = ARROWS[event.key]
       const id = target.closest<HTMLElement>('[data-thing]')?.dataset.thing
@@ -3067,7 +3072,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     // Every closed thing on a way to it is opened.
     const next = openedFor(graph, closed, [id])
     if (next !== closed) setClosed(next)
-    onSelect?.(id)
+    activate(id)
     wanted.current = id
   }
   // What asks for the person: the things that wait for them and the ones that failed, in the order of the things.
@@ -3101,7 +3106,11 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       data-compact={compact || undefined}
       onKeyDown={onKeyDown}
       // A press or a key here is a gesture: a new layout of the app's that follows at once may glide (`animated`).
-      onPointerDownCapture={() => (touched.current = Date.now())}
+      onPointerDownCapture={() => {
+        touched.current = Date.now()
+        // Outside dismissal can unmount the card between the press and React Flow's pane click.
+        pressWithCard.current = cardOpen
+      }}
       onKeyDownCapture={() => (touched.current = Date.now())}
       onFocus={(event) => {
         const target = event.target
@@ -3117,6 +3126,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       }}
       className={cn('relative h-96 min-h-0 overflow-hidden rounded-md bg-paper-2', fill && FILL, className)}
     >
+      <span ref={unit} aria-hidden="true" className="pointer-events-none invisible absolute w-[1rem]" />
       <ReactFlow
         // Filling, the library's box is laid over this one: its own height (100%, inline) is nothing in a box that has
         // no height but its floor.
@@ -3128,15 +3138,16 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
         edgeTypes={EDGE_TYPES}
         onNodesChange={onThingsChange}
         onEdgesChange={onEdgesChange}
-        onNodeClick={(_, node) => {
-          onSelect?.(node.id)
-          // A press on the chosen thing shows its card again.
-          if (details) setCard(node.id)
-        }}
+        onNodeClick={(_, node) => activate(node.id)}
         // The card hangs from a place on the screen: a view moved by hand leaves it behind, so it closes.
         onMoveStart={details ? (event) => (event ? setCard(null) : undefined) : undefined}
         onEdgeClick={picks ? (_, line) => chooseLine(line.id) : undefined}
         onPaneClick={() => {
+          if (pressWithCard.current || cardOpen) {
+            pressWithCard.current = false
+            setCard(null)
+            return
+          }
           onSelectThing?.(null)
           onSelectEdge?.(null)
         }}
@@ -3178,14 +3189,14 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
         maxZoom={MAX_ZOOM}
         zoomOnDoubleClick={false}
       >
-        {cardContent !== null && cardContent !== undefined && cardContent !== false ? (
-          <Popover open onOpenChange={(open) => (open ? undefined : setCard(null))} anchor={cardAt}>
-            <PopoverContent data-slot="graph-details" side={direction === 'right' ? 'bottom' : 'right'} align="start" sideOffset={8}>
+        {cardOpen ? (
+          <Popover key={activeCard} open restoreFocus={false} onOpenChange={(open) => (open ? undefined : dismissCard())} anchor={cardAt}>
+            <PopoverContent ref={cardPanel} data-graph-details="" initialFocus={false} side={direction === 'right' ? 'bottom' : 'right'} align="start" sideOffset={8}>
               {cardContent}
             </PopoverContent>
           </Popover>
         ) : null}
-        <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
+        <Background variant={BackgroundVariant.Dots} gap={STEP * scale} size={1} />
         {/* At the start of the foot: the end of the foot is the library's own name, which it asks to be left in sight. */}
         {minimap && size.width >= MAP_MIN_WIDTH ? <MiniMap position="bottom-left" pannable zoomable ariaLabel={words.map} nodeBorderRadius={4} nodeClassName={mapClass} /> : null}
         {search || asking.length > 0 ? (

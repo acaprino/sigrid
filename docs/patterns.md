@@ -724,16 +724,16 @@ An architecture, a map of services or a pipeline is read by its kinds and its fl
   deployment (`frame: 'dashed'`), nested as deep as the diagram needs. An area takes its `color` around its frame and
   is chosen by its title, as any thing: the app shows what it is in the inspector.
 - **Lines.** A line of the default tone takes a `color` of the same palette. Keep `tone` for what a line warns of.
-- **Flows.** A line with `flow` says something runs along it now. It is thicker and has an arrowhead; where continuous
-  motion plays ([`loop`](motion.md#transitions-by-component)), beads of its colour travel along it. Turn `flow` off
-  when the process ends: the beads are a state, never a decoration. A path the person follows step by step stays
-  `steps` or `path`.
-- **What a thing is.** Pass `details` to say it beside the chosen thing: a card that hangs from it with what it stands
-  for and the lines it is part of. Escape or a press outside closes the card and the thing stays chosen. Keep it short;
-  what is long, or worked in, goes in the frame's `Inspector`, which `onSelect` feeds. Choosing a thing already keeps
-  what is joined to it at full strength and quiets the rest.
-- **The key.** Put a `GraphLegend` beside the canvas with an entry for each kind of thing (`thing: true`) and of line,
-  each with its word: a colour, a dash or a movement is never the only sign.
+- **Flows.** Set `flow` while something runs along a line. A dot near the start stays visible and screen readers
+  announce the activity at both ends. With [continuous motion](motion.md#transitions-by-component), beads travel
+  behind the label on undimmed lines. Turn `flow` off when the process ends. Use `steps` or `path` to mark a route.
+- **What a thing is.** Use `details` for a short card beside the chosen thing. A press, Enter or Space opens it
+  again. Tab reaches a link in the card. Escape, a press on the empty canvas or a manual pan or zoom closes the
+  card and keeps the choice. A second press on empty canvas clears the choice. For longer details or editing,
+  use the frame's `Inspector` with `onSelect`.
+- **The key.** Put a `GraphLegend` beside the canvas. Name every kind of thing and area with `thing: true` and
+  its `icon`. Repeat each line's `style` and `flow`. Match the colours shown on the canvas. The icons, line
+  styles and words keep the key useful with colour or motion turned off.
 
 The showcase draws one under **GraphCanvas → an architecture read at a glance**.
 
