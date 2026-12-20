@@ -65,6 +65,8 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
 - Keep motion off by default. Share `MOTION` from `src/look.ts` between `applyKeptMotion` before paint,
   `useKeptMotion` in the app and the settings screen. Let controls inherit `MotionProvider` and check
   their built-in cues in the installed `docs/motion.md` before adding any effect.
+- For table ranges, slider readouts and adjustable bottom panes, use “Direct manipulation” in the
+  installed `docs/patterns.md`. Check the keyboard path before enabling motion.
 - For a requested app or website background, check `sigrid-catalog MaterialSurface` and `docs/motion.md`
   in the installed toolkit. A supported `node-pulse` texture can illustrate a network on a welcome screen.
 - Keep the starter's `Places` around the screens and import each new screen in `App.tsx`, never with `React.lazy`:

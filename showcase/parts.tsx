@@ -65,7 +65,7 @@ export function See({ view, id, example, back = false, children }: { view: ViewT
 /** A short introduction for examples whose usage notes include formatted code or links. */
 const DETAIL_SUMMARIES: Record<string, string> = {
   table: 'Read and compare structured records in a static table.',
-  'data-table': 'Drag from a checkbox to select rows, or hold Shift and use the arrow keys. Escape cancels the preview.',
+  'data-table': 'Drag from a checkbox or hold Shift and press ↑ or ↓. Reverse to adjust the range, release to apply or press Escape to cancel.',
   'virtual-list': 'Scroll smoothly through thousands of rows with constant memory.',
   reorder: 'Reorder items with drag-and-drop or keyboard arrows.',
   kanban: 'Move cards across lanes with drag-and-drop or each card’s menu.',

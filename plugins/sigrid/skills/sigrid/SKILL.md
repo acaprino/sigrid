@@ -152,6 +152,11 @@ component table first. For example, `NavDock` and `NavStrip` already move their 
 `@acaprino/sigrid/motion` for a separate effect. Never duplicate a built-in cue or add custom keyframes,
 animation loops or bare `motion` wrappers.
 
+For ranges, drag readouts or a panel over a workspace, see “Direct manipulation” in the installed
+`docs/patterns.md`. Check `sigrid-catalog DataSelection Slider MultiPaneColumn` for
+`selection.onRangeChange`, `valueBubble` and `bottomSheet` respectively. Use the built-in gestures
+and keep the keyboard alternative available with motion off.
+
 For `Sidebar`, `Rail`, `Drawer` and `NavList`, set `current` on the chosen `NavItem`. Let the navigation
 handle hover, press and selection. Avoid wrapping rows in another moving background. See “Navigation rows”
 in the installed `docs/motion.md`.

@@ -3,6 +3,7 @@
 // (`./virtual`), a list put in order by its handles (`./reorder`) and a field for text with a little form
 // (`./rich-text`). The data are made up and made here once, so the ten thousand rows are the same at every paint.
 import * as React from 'react'
+import { useMedia } from '../src/index'
 import { Avatar, Badge, Button, Column, Icon, Input, Split, Switch, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { FormField, ItemRow, Message } from '../src/components'
 import { DataTable, DataTableColumnsMenu, type ColumnWidths, type DataColumn, type DataSelection, type DataSort } from '../src/table'
@@ -16,6 +17,7 @@ import { Code, Row, Section, See } from './parts'
 type FileRow = { id: string; name: string; kind: string; size: number | null; changed: Date }
 
 const KINDS = ['PDF', 'Image', 'Sheet', 'Text', 'Folder'] as const
+const NARROW_HIDDEN = ['size', 'kind']
 const NAMES = ['Quarterly report', 'Site survey', 'Invoice', 'Meeting notes', 'Contract renewal', 'Budget', 'Floor plan', 'Price list', 'Offer', 'Minutes']
 const DAY = 86_400_000
 const START = new Date(2026, 10, 23).getTime()
@@ -206,6 +208,7 @@ export function Tables() {
 }
 
 export function DataTables() {
+  const narrow = useMedia('(width < 640px)')
   const [current, setCurrent] = React.useState<string | null>('f2')
   const [sort, setSort] = React.useState<DataSort>({ column: 'changed', descending: true })
   const [chosen, setChosen] = React.useState<string | null>(null)
@@ -228,11 +231,12 @@ export function DataTables() {
         </>
       }
     >
-      <Row label="Drag from a checkbox or hold Shift and use ↑ or ↓. Reverse to adjust, release to apply or press Escape to cancel.">
+      <Row label="Select a range">
         <div data-sample="data-table" className="w-full max-w-3xl">
           <DataTable
             aria-label="Files"
             columns={COLUMNS}
+            hiddenColumns={narrow ? NARROW_HIDDEN : undefined}
             rows={FEW}
             rowId={(file) => file.id}
             sort={sort}

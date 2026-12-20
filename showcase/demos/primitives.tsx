@@ -684,18 +684,18 @@ export function Sliders() {
   const [volume, setVolume] = React.useState(40)
   return (
     <Section id="slider" title="Slider" note="Drag to see the volume above the thumb, or use the arrow keys to adjust it." example={
-        <>
+        <Column gap="2xl">
           <div className="flex items-center justify-between gap-3">
             <Heading size="card">Playback volume</Heading>
             <span className="font-mono text-sm tabular-nums">{volume}%</span>
           </div>
           <Slider aria-label="Playback volume" value={volume} min={0} max={100} onValueChange={setVolume} valueBubble formatValue={v => `${v}%`} />
-        </>
+        </Column>
       }>
       <Row label="slider">
         <div className="flex w-64 flex-col gap-2">
-          <Slider aria-label="Sample volume" value={volume} min={0} max={100} step={10} onValueChange={setVolume} />
-          <span className="text-2xs text-ink-mute tabular-nums">{volume}</span>
+          <Slider aria-label="Sample volume" value={volume} min={0} max={100} step={10} onValueChange={setVolume} formatValue={v => `${v}%`} />
+          <span className="text-2xs text-ink-mute tabular-nums">{volume}%</span>
         </div>
         <div className="w-64">
           <Slider aria-label="Sample disabled" value={70} min={0} max={100} onValueChange={() => {}} disabled />

@@ -667,8 +667,12 @@ width, call `solveMultiPane(columns, width, active, widths)`. See the [working e
 By default a tucked column opens in a modal side sheet. To keep the workspace usable, give that
 `MultiPaneColumn` a `bottomSheet` and open it with the same `drawer` id. Use ascending fractions of
 the host height for `snapPoints`, keep `snapPoint` in that list and update it in `onSnapPointChange`.
-The first stop keeps the handle, title and controls accessible even on a short screen. Larger stops
-show the column's content. The height buttons work with touch and keyboard. Escape closes the sheet.
+The first stop shows the handle, title and controls. Larger stops show the column's content.
+The sheet reserves space for the title and safe area within its 85% height limit. Stops that fit
+at the same height merge. If only one height fits, the whole panel can scroll.
+Use `bottomSheet.onHeightChange` to keep workspace controls clear of the panel. It reports the
+height in pixels at the current stop and zero on close. The height buttons work with touch and keyboard.
+Escape closes the sheet.
 The column resumes its normal layout when it fits.
 
 [Atlante](../showcase/meridian-demo.tsx) combines a collapsible `Sidebar` with three columns in `MultiPane`.

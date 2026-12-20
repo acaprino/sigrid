@@ -390,9 +390,16 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
     setPull(0)
   }
 
+  const handleTouchCancel = () => {
+    const hadPull = (gesture.current?.pulled ?? 0) > 0
+    gesture.current = null
+    if (hadPull) resetBody(true)
+  }
+
   const handleTouchStart: React.TouchEventHandler<HTMLDivElement> = (e) => {
-    if (refreshing || e.touches.length !== 1) return
-    if (e.currentTarget.scrollTop > 0) return
+    if (e.touches.length !== 1) return handleTouchCancel()
+    if (refreshing || e.currentTarget.scrollTop > 0) return
+    if (e.target instanceof Element && e.target.closest("[data-swipe-own]")) return
     const t = e.touches[0]!
     setSettling(false)
     gesture.current = { x: t.clientX, y: t.clientY, axis: null, pulled: 0, armed: false }
@@ -443,18 +450,13 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
         await onRefresh()
         if (mounted.current) setRefresh("idle")
       } catch (error) {
-        if (mounted.current) setRefresh("failed")
+          if (!mounted.current) return
+          setRefresh("failed")
         emit({ kind: "reject", source: "pointer", tone: "reject", label: props["aria-label"], error })
       }
       return
     }
     if (g.pulled > 0) resetBody(true)
-  }
-
-  const handleTouchCancel: React.TouchEventHandler<HTMLDivElement> = () => {
-    const hadPull = (gesture.current?.pulled ?? 0) > 0
-    gesture.current = null
-    if (hadPull) resetBody(true)
   }
 
   const statusText = failed ? (words.shell.refreshFailed ?? "Could not refresh") : refreshing
@@ -477,15 +479,15 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
       onTouchCancel={handleTouchCancel}
       className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-x-contain overscroll-held", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}
     >
-      {showIndicator ? (
-        <div
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-          data-slot="scroll-area-refresh"
-          data-state={failed ? "failed" : refreshing ? "refreshing" : armed ? "armed" : "pulling"}
-          className="pointer-events-none sticky top-2 z-20 mx-auto -mb-8 flex w-fit items-center gap-2 rounded-full bg-raised px-3 py-2 text-xs font-medium text-ink shadow-sm"
-        >
+      <div
+        role="status"
+        aria-atomic="true"
+        data-slot="scroll-area-refresh"
+        data-state={!showIndicator ? "idle" : failed ? "failed" : refreshing ? "refreshing" : armed ? "armed" : "pulling"}
+        className={showIndicator ? cn("pointer-events-none z-20 mx-auto flex w-fit items-center gap-2 rounded-full bg-raised px-3 py-2 text-xs font-medium text-ink shadow-sm",
+          !failed && "sticky top-2 -mb-8") : "sr-only"}
+      >
+        {showIndicator && <>
           <span
             aria-hidden="true"
             data-slot="scroll-area-refresh-icon"
@@ -495,8 +497,8 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
             <Icon name={failed ? "error" : "refresh"} />
           </span>
           <span>{statusText}</span>
-        </div>
-      ) : null}
+        </>}
+      </div>
       <div ref={bodyRef} data-slot="scroll-area-body" data-settling={settling ? "" : undefined} className="min-h-full min-w-0">
         {children}
       </div>

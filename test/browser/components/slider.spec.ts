@@ -72,6 +72,21 @@ test('Slider keeps the drag value legible with or without the grip movement', as
     expect(tip.y).toBeGreaterThanOrEqual(bounds.y)
     expect(tip.y + tip.height).toBeLessThan(grip.y)
     expect(Math.abs(tip.x + tip.width / 2 - grip.x - grip.width / 2)).toBeLessThan(1)
+    // A short host can fit the readout above with a smaller gap, but has no room below.
+    await layer.evaluate((element, top) => { element.style.top = top + 'px' }, grip.y - bounds.y - tip.height - 2)
+    await waitFrames(page)
+    const short = (await layer.boundingBox())!
+    const above = (await bubble.boundingBox())!
+    expect(above.y).toBeGreaterThanOrEqual(short.y)
+    expect(above.y + above.height).toBeLessThanOrEqual(grip.y)
+    // With space only below, the readout switches sides.
+    await quiet.root.evaluate(element => { element.style.transform = 'translateY(-36px)' })
+    await layer.evaluate(element => { element.style.removeProperty('top') })
+    await waitFrames(page)
+    const below = (await bubble.boundingBox())!
+    const moved = (await quiet.thumb.boundingBox())!
+    expect(below.y).toBeGreaterThanOrEqual(moved.y + moved.height)
+    expect(below.y + below.height).toBeLessThanOrEqual(bounds.y + bounds.height)
     await page.mouse.up()
     await expect(bubble).toHaveCount(0)
   })

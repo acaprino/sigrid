@@ -1,9 +1,10 @@
 // Pull-to-refresh outcomes on an isolated, scrollable list. A retry resolves on the next pull.
 import * as React from 'react'
-import { Column, Heading, ScrollArea, Text } from '../../src/primitives'
+import { Column, Heading, ScrollArea, Slider, Text } from '../../src/primitives'
 
 export default function ScrollAreaBench() {
   const [calls, setCalls] = React.useState(0)
+  const [zoom, setZoom] = React.useState(50)
   function refresh() {
     setCalls(n => n + 1)
     if (calls === 0) throw new Error('Offline')
@@ -16,6 +17,7 @@ export default function ScrollAreaBench() {
       <Text>Requests {calls}</Text>
       <ScrollArea aria-label="Files" bounded onRefresh={refresh}>
         <Column gap="md">
+          <Slider aria-label="Zoom" min={0} max={100} value={zoom} onValueChange={setZoom} valueBubble />
           {Array.from({ length: 32 }, (_, i) => <Text key={i}>Report {i + 1}</Text>)}
         </Column>
       </ScrollArea>

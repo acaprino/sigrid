@@ -89,6 +89,9 @@ test('the installed CLI returns ranked results with usable sources, routes and i
   ] as const) expect(run(query).stdout).toContain('#' + id)
   expect(run('menu a schermo intero').stdout).toContain('#fullscreen-menu')
   expect(run('bottom-sheet').stdout.split('\n')[0]).toContain('?view=primitives#sheet')
+  for (const [name, id] of [
+    ['drag select', 'data-table'], ['value bubble', 'slider'], ['map peek', 'composition-panes'], ['filter chips', 'media-grid'],
+  ] as const) expect(run(name).stdout.split('\n')[0]).toContain('#' + id)
   expect(run('luminance distribution').stdout).toContain('Darkroom')
   expect(run('zzznosuchstudy', '--json')).toMatchObject({ status: 1, stdout: '[]\n' })
   expect(run('   ').status).toBe(2)

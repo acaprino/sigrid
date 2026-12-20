@@ -27,10 +27,14 @@ export function LayoutParts() {
   }
   const [query, setQuery] = useState('')
   const [revision, setRevision] = useState(1)
-  const refresh = async () => {
+  const pending = useRef<Promise<void> | null>(null)
+  const refresh = () => {
     // Simulate the next repository snapshot without contacting a server.
-    await new Promise(resolve => setTimeout(resolve, 600))
-    setRevision(n => n + 1)
+    pending.current ??= new Promise<void>(resolve => setTimeout(resolve, 600)).then(() => {
+      pending.current = null
+      setRevision(n => n + 1)
+    })
+    return pending.current
   }
   const files = FILES.filter(file => file.toLowerCase().includes(query.trim().toLowerCase()))
   return (

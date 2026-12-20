@@ -48,9 +48,10 @@ receives the enabled rows with checks in display order, including intervening vi
 Use `rowId` to identify them after sorting. A row with `isSelected(row) === null` has no check.
 
 Drag from a checkbox, or focus a row and hold Shift with Up, Down, Home, End, Page Up or Page Down.
-Starting on a checked
-row clears the range. Starting on an unchecked or mixed row selects it. Moving back restores the
-previous choices outside the preview. Release the pointer or Shift to apply once. Escape cancels.
+Starting on a checked row clears the range. Starting on an unchecked or mixed row selects it.
+Moving back restores previous choices outside the preview. Release the pointer or Shift to apply once.
+Escape cancels the range before a surrounding sheet can close.
+For a range beyond the visible rows, use Shift with Page Up, Page Down, Home or End.
 An ordinary click or Space still changes one check. The header uses `onSelectAll` independently.
 See [the table example](../showcase/data.tsx) and [other gestures](patterns.md#direct-manipulation).
 
@@ -1712,10 +1713,11 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     a press on a heading in a tree is heard (`onSortChange`, `aria-sort`) but the rows are not sorted, so no child leaves its
     parent (`manualSort` asks the same of any table). A column's `header` can be a
     part that says something (give `label` for its name as text; never a control: the check that chooses all is
-    `selection.onSelectAll`). `onRowKeyDown` is asked first about a key on a row (Enter opens):
+    `selection.onSelectAll`). Except for Escape during range selection, `onRowKeyDown` gets the first chance at row keys.
     `preventDefault()` keeps the table from taking it too; PageUp and PageDown move by a page. `containerRef`
     is the box that scrolls. Make `columns` once (outside the component, or with `useMemo`): a new array at every
-    paint sorts again. For filters or pinned columns an app drives TanStack Table itself and draws it with `Table` and
+    paint sorts again. Filter the rows before passing them to `DataTable`. Use `pinFirst` to keep the first
+    column in view. For more complex pinning an app drives TanStack Table itself and draws it with `Table` and
     its parts, which are primitives (`@acaprino/sigrid/primitives`).
   - `./virtual`: `VirtualList`, on TanStack Virtual: a long list of `ItemRow`s of which only the ones in sight are
     drawn. It measures a row as it is drawn (any density, a finger's 44px) and still tells screen readers how many

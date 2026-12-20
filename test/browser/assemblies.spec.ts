@@ -6,6 +6,7 @@ test('a treegrid keeps its group selection through a keyboard collapse and reope
   await page.getByRole('button', { name: 'More examples' }).click()
 
   const grid = page.getByRole('treegrid', { name: 'Things to clean up' })
+  await expect(grid).toHaveAttribute('aria-multiselectable', 'true')
   const select = page.getByRole('checkbox', { name: 'Select Caches', exact: true })
   const caches = grid.getByRole('row').filter({ has: select })
   await expect(select).toHaveAttribute('aria-checked', 'mixed')

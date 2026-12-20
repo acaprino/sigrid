@@ -11,6 +11,10 @@ import {
   Column,
   Heading,
   Separator,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
   Table,
   TableBody,
   TableCaption,
@@ -139,6 +143,7 @@ export default function DataTableBench() {
   const [lockBudget, setLockBudget] = React.useState(false)
   const [long, setLong] = React.useState(false)
   const [ranges, setRanges] = React.useState(0)
+  const [sheet, setSheet] = React.useState(false)
   const files = long ? LONG_FILES : PINNED_FILES
 
   const resizableColumns = React.useMemo<readonly DataColumn<FileEntry>[]>(
@@ -321,8 +326,21 @@ export default function DataTableBench() {
           <Button variant="outline" size="sm" aria-pressed={long} onClick={() => setLong((v) => !v)}>
             Long list
           </Button>
+          <Button variant="outline" size="sm" onClick={() => setSheet(true)}>Select in sheet</Button>
           <Text data-testid="range-summary">{ranges} ranges, {selectedIds.size} selected</Text>
         </Cluster>
+        <Sheet open={sheet} onOpenChange={setSheet} closesOnEscape={() => true}>
+          <SheetContent>
+            <SheetHeader><SheetTitle>Select one range</SheetTitle></SheetHeader>
+            <DataTable
+              aria-label="Sheet files"
+              columns={BASE_COLUMNS}
+              rows={PINNED_FILES}
+              rowId={(file) => file.id}
+              selection={{ ...selection, onRangeChange: ranges ? undefined : selection.onRangeChange }}
+            />
+          </SheetContent>
+        </Sheet>
         <DataTable
           aria-label="Pinned selectable files"
           columns={PINNED_COLUMNS}

@@ -60,6 +60,8 @@ export type MultiPaneColumn = {
     readonly snapPoint: number
     /** A drag or a height button chose another stop. */
     readonly onSnapPointChange: (point: number) => void
+    /** Height in pixels at the current stop, including the header and safe area. Zero when closed. */
+    readonly onHeightChange?: ((height: number) => void) | undefined
     /** The selected item's name in the header. Defaults to the column label. */
     readonly title?: string | undefined
   } | undefined
@@ -186,7 +188,7 @@ function PaneBottomSheet({ sheet, column, open, onClose, animated, attach, dock 
     observer.observe(head)
     return () => observer.disconnect()
   }, [])
-  const { snapPoints, snapPoint, onSnapPointChange } = sheet
+  const { snapPoints, snapPoint, onSnapPointChange, onHeightChange } = sheet
   const index = snapPoints.indexOf(snapPoint)
   // Keep room for two touch rows beyond the grip, header and safe area. Skip stops the cap makes identical.
   const heights = snapPoints.map((point, i) => size.height
@@ -196,6 +198,16 @@ function PaneBottomSheet({ sheet, column, open, onClose, animated, attach, dock 
   const higher = heights.findIndex(height => height > current)
   const lower = heights.indexOf(current) - 1
   const compact = index === 0 && higher !== -1
+  const notifyHeight = React.useRef(onHeightChange)
+  React.useLayoutEffect(() => {
+    notifyHeight.current = onHeightChange
+  }, [onHeightChange])
+  React.useLayoutEffect(() => {
+    if (open && size.height) notifyHeight.current?.(current)
+  }, [open, size.height, current])
+  React.useLayoutEffect(() => {
+    if (open) return () => notifyHeight.current?.(0)
+  }, [open])
   React.useLayoutEffect(() => {
     if (!open || !compact || !title.current) return
     const doc = title.current.ownerDocument
@@ -228,18 +240,24 @@ function PaneBottomSheet({ sheet, column, open, onClose, animated, attach, dock 
         draggable={false} initialFocus={title} onCloseAutoFocus={event => {
           // On widening, the control that opened this sheet is gone. Focus the docked region instead.
           const region = dock.current?.parentElement
+          const focused = region?.ownerDocument.activeElement
+          if (focused && focused !== region?.ownerDocument.body && !header.current?.contains(focused) && !content.current?.contains(focused)) {
+            event.preventDefault()
+            return
+          }
           if (region?.dataset.columnForm === "full" && region.ownerDocument.activeElement === region.ownerDocument.body) {
             event.preventDefault()
             region.focus({ preventScroll: true })
           }
         }}>
-        <div className="flex min-h-0 flex-1 flex-col" style={{ marginBottom: "max(0px, var(--drawer-translate-y, 0px))" }}>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain" style={{ marginBottom: "max(0px, var(--drawer-translate-y, 0px))" }}>
           <SheetHeader ref={header} className="shrink-0 border-b border-line py-2">
             <SheetBar end={controls}>
               <SheetTitle ref={title} tabIndex={-1} className="min-w-0 wrap-anywhere">{sheet.title ?? label}</SheetTitle>
             </SheetBar>
           </SheetHeader>
-          <div ref={attachContent} className={cn("min-h-0 flex-1", compact && "invisible group-data-swiping/pane:visible")} inert={compact} />
+          {/* When a large title fills the capped height, let it scroll away to expose the rows. */}
+          <div ref={attachContent} className={cn("flex-1", compact ? "min-h-0 invisible group-data-swiping/pane:visible" : "min-h-24")} inert={compact} />
         </div>
       </SheetContent>
     </Sheet>

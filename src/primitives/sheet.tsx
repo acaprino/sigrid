@@ -151,6 +151,8 @@ function Sheet({
     if (!open || !latest.current.closesOnEscape) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return
+      // A child gesture uses its first Escape to cancel, even with an explicit close policy.
+      if (event.target instanceof Element && event.target.closest("[data-escape-own]")) return
       // An Esc pressed in an overlay opened above the sheet (a dialog, a menu, a select's list) is that overlay's: Zag
       // gives it to the top layer, and one Esc (or one Android Back) closes one layer. The hosts carry Zag's order.
       const layer = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-sigrid-portal="overlay"]') : null

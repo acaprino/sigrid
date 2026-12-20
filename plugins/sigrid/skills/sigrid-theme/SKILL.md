@@ -66,6 +66,10 @@ same options as `useKeptMotion`. Pass `enabled` as `animated`, plus `ease`, `pac
 Rich (`premium`) defaults to bounce and stagger. Calm (`calm`) shortens transitions and disables both
 by default. Minimal (`quiet`) keeps only essential feedback. Preserve per-movement switches, speed and
 effects when changing themes. System reduced motion takes priority. Avoid idle animation.
+
+See “Direct manipulation” in the installed `docs/patterns.md`. Check the same gesture across themes.
+For example, turning off `detent` stops the slider grip from growing. With `valueBubble` enabled
+the value still follows the drag.
 Keep `Button glass` over media and preserve opaque fills under reduced transparency and forced colours.
 For a procedural backdrop, look up `MaterialSurface` in the installed catalogue and follow `docs/motion.md`.
 Choose among supported textures. Use `ember-glow` for a warm lower edge, `fibra` around a central reading

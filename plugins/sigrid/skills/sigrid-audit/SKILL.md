@@ -65,6 +65,10 @@ with the same action. Check the final text, focus and hit targets after repeated
 observe the mark from release to arrival between distant rows in both directions. Report a second
 hover tint or a reversal even if the mark lands correctly. A static scan cannot establish this behaviour.
 
+For “Direct manipulation” in the installed `docs/patterns.md`, record the states actually exercised
+separately from the score. Check selection after cancellation, slider readouts during a drag and
+keyboard focus at the smallest and largest bottom pane heights. Mark unobserved states as untested.
+
 Flag hand-written blurs and spinners in app code. Allow toolkit-managed `Thumbnail` previews,
 `ThemeDef.material` and opt-in `Button glass` over media. Only `Button morph` may show a busy
 spinner while a promise runs. Verify it stays static under reduced motion.

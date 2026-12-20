@@ -542,6 +542,8 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
 - Follow the installed **Motion Primitives + Sigrid shell** guide in \`docs/motion.md\`. Use the control's
   built-in feedback first. For a separate effect use \`@acaprino/sigrid/motion\`. Never add custom keyframes,
   animation loops or external motion kits.
+- For table ranges, slider readouts and adjustable bottom panes, follow “Direct manipulation” in
+  \`docs/patterns.md\`. Check the installed props and keep the keyboard path usable with motion off.
 - Inherit \`MotionProvider\` to respect the app's opt-in. A local \`animated\` overrides that switch where supported.
   Preserve a saved opt-out.
   The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.

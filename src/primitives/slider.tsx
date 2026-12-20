@@ -67,11 +67,19 @@ function ValueBubble({ thumb, value }: { thumb: React.RefObject<HTMLDivElement |
     const control = grip.parentElement.getBoundingClientRect()
     const { width, height } = node.getBoundingClientRect()
     const edge = 8 * frame.width / node.parentElement.clientWidth
-    const left = Math.max(frame.left, 0) + edge
-    const right = Math.min(frame.right, node.ownerDocument.documentElement.clientWidth) - edge
+    const root = node.ownerDocument.documentElement
+    const viewport = node.ownerDocument.defaultView?.visualViewport
+    const vx = viewport?.offsetLeft ?? 0
+    const vy = viewport?.offsetTop ?? 0
+    const left = Math.max(frame.left, vx) + edge
+    const right = Math.min(frame.right, vx + (viewport?.width ?? root.clientWidth)) - edge
     const x = Math.max(left, Math.min(handle.left + (handle.width - width) / 2, right - width))
-    const above = control.top - height - edge
-    const y = above >= Math.max(frame.top, 0) ? above : control.bottom + edge
+    const top = Math.max(frame.top, vy)
+    const bottom = Math.min(frame.bottom, vy + (viewport?.height ?? root.clientHeight))
+    const above = control.top - top
+    const below = bottom - control.bottom
+    const preferred = above >= height + edge || above >= below ? control.top - height - edge : control.bottom + edge
+    const y = Math.max(top, Math.min(preferred, bottom - height))
     node.style.left = (x - frame.left) / frame.width * 100 + "%"
     node.style.top = (y - frame.top) / frame.height * 100 + "%"
   }, [thumb])
@@ -86,6 +94,8 @@ function ValueBubble({ thumb, value }: { thumb: React.RefObject<HTMLDivElement |
     observer.observe(control)
     observer.observe(frame)
     view.addEventListener("scroll", place, { signal: abort.signal, capture: true })
+    view.visualViewport?.addEventListener("resize", place, { signal: abort.signal })
+    view.visualViewport?.addEventListener("scroll", place, { signal: abort.signal })
     return () => { abort.abort(); observer.disconnect() }
   }, [thumb, place])
   return (
@@ -107,6 +117,7 @@ function Slider({ value, onValueChange, min, max, step = 1, disabled, className,
   return (
     <SliderPrimitive.Root
       data-slot="slider"
+      data-swipe-own=""
       {...ownColorAttrs(color)}
       value={[value]}
       getAriaValueText={formatValue && (details => formatValue(details.value))}

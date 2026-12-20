@@ -40,7 +40,7 @@
 //   column, where it would sit inside the sort button). It is the app that holds what is chosen.
 //   With `selection.onRangeChange`, drag from a check or hold Shift while moving up or down. Retrace the range to
 //   restore earlier choices. Release to apply it once, or press Escape to cancel.
-// - `onRowKeyDown` is asked first about a key on a row: an app key (Enter opens a folder) is taken there and
+// - Except for Escape cancelling a range, `onRowKeyDown` gets the first chance at row keys (Enter opens a folder).
 //   `preventDefault()` keeps the table from taking it too; for every key the app leaves, the table does what it did
 //   (Enter presses the row, Space too, or ticks it when there is a `selection`; the arrows, Home, End, PageUp and PageDown
 //   move; none of them with Alt, Ctrl or Meta held). `containerRef` is the box that scrolls, for an app that reads its
@@ -184,7 +184,7 @@ export type DataTableProps<Row> = {
   hiddenColumns?: readonly string[] | undefined
   /** The first column, and the checks before it, stay in sight while the table scrolls sideways; what a group says stays at the start of its row. */
   pinFirst?: boolean | undefined
-  /** A key on a row (the row itself has the focus), before the table takes it: the app's own keys. `event.preventDefault()` keeps the table from taking the key too. */
+  /** Receives keys on a focused row, except Escape during range selection. Call `event.preventDefault()` to skip the table's handling of the key. */
   onRowKeyDown?: ((row: Row, event: React.KeyboardEvent<HTMLTableRowElement>) => void) | undefined
   /** The box that scrolls, for an app that reads its scrolling. */
   containerRef?: React.Ref<HTMLDivElement> | undefined
@@ -376,23 +376,34 @@ const GROUND = { paper: undefined, raised: '[--ground:var(--color-raised)]', qui
 const rowOf = (el: Element) => el.closest<HTMLElement>(ROW)
 
 /** Keep the app's selection untouched until release. Only the two bounds change as the pointer crosses rows. */
-function useCheckRange<Row>(model: readonly { original: RowData }[], selection: DataSelection<Row> | undefined, label: string) {
+function useCheckRange<Row>(model: readonly { original: RowData }[], selection: DataSelection<Row> | undefined, label: string, box: React.RefObject<HTMLDivElement | null>, goTo: (index: number) => void) {
   const bridge = useInteractionBridge()
   const watchPinch = usePinchCancel()
-  const held = React.useRef<{ from: number; to: number | null; checked: boolean; pointer: number | null } | null>(null)
+  const held = React.useRef<{ from: number; to: number | null; checked: boolean; pointer: number | null; cleanup?: () => void } | null>(null)
   const [preview, setPreview] = React.useState<{ first: number; last: number; checked: boolean } | null>(null)
   const suppressClick = React.useRef(false)
   const enabled = !!selection?.onRangeChange
 
-  const cancel = React.useCallback(() => {
+  const cancel = React.useCallback((tap = false) => {
     if (!held.current) return
     // Pointer capture sends the click after a drag back to the original label.
-    if (held.current.pointer !== null) suppressClick.current = true
+    if (held.current.pointer !== null) suppressClick.current = !tap
+    held.current.cleanup?.()
     held.current = null
     setPreview(null)
   }, [])
   // An old interval must never apply to newly sorted or filtered rows.
-  React.useLayoutEffect(cancel, [model, enabled, cancel])
+  React.useLayoutEffect(() => cancel, [model, enabled, cancel])
+
+  function escape(event: KeyboardEvent | React.KeyboardEvent) {
+    if (!held.current || event.key !== 'Escape' || event.defaultPrevented) return false
+    event.preventDefault()
+    event.stopPropagation()
+    const from = held.current.from
+    cancel()
+    goTo(from)
+    return true
+  }
 
   function start(index: number, pointer: number | null) {
     const item = model[index]
@@ -401,6 +412,20 @@ function useCheckRange<Row>(model: readonly { original: RowData }[], selection: 
     const state = selection.isSelected(row)
     if (state === null || selection.isDisabled?.(row)) return false
     held.current = { from: index, to: null, checked: state !== true, pointer }
+    // Inside a layer, catch Escape before Zag's document capture listener dismisses the layer.
+    const table = box.current
+    const view = table?.ownerDocument.defaultView
+    if (view && table?.closest('[data-sigrid-portal="overlay"]')) {
+      const onKey = (event: KeyboardEvent) => {
+        if (!event.isComposing && event.target instanceof Node && table.contains(event.target)) escape(event)
+      }
+      table.setAttribute('data-escape-own', '')
+      view.addEventListener('keydown', onKey, true)
+      held.current.cleanup = () => {
+        table.removeAttribute('data-escape-own')
+        view.removeEventListener('keydown', onKey, true)
+      }
+    }
     return true
   }
   function extend(to: number | null) {
@@ -436,23 +461,16 @@ function useCheckRange<Row>(model: readonly { original: RowData }[], selection: 
     }
     if (event.type === 'pointerup') {
       if (suppressClick.current) commit()
-      else if (!target?.closest('label')) cancel()
-      else held.current = null // A tap belongs to the native checkbox.
+      else cancel(!!target?.closest('label')) // A tap belongs to the native checkbox.
     }
   }
   function lost(event: React.PointerEvent) {
     if (held.current?.pointer === event.pointerId) cancel()
   }
   return {
-    preview, cancel,
-    escape(event: React.KeyboardEvent, goTo: (index: number) => void) {
-      if (!held.current || event.key !== 'Escape') return false
-      event.preventDefault()
-      event.stopPropagation()
-      const from = held.current.from
-      cancel()
-      goTo(from)
-      return true
+    preview, cancel, escape,
+    resetClick(event: React.PointerEvent) {
+      if (event.button === 0 && event.isPrimary) suppressClick.current = false
     },
     move(from: number, to: number) {
       if (held.current?.pointer === null || start(from, null)) extend(to)
@@ -470,7 +488,6 @@ function useCheckRange<Row>(model: readonly { original: RowData }[], selection: 
       'data-swipe-own': '',
       onPointerDown(event: React.PointerEvent<HTMLTableCellElement>) {
         if (event.button !== 0 || !event.isPrimary) return
-        suppressClick.current = false
         const check = (event.target as Element).closest('label')
         const row = rowOf(event.currentTarget)
         if (!check || !row || !start(Number(row.dataset['index']), event.pointerId)) return
@@ -569,7 +586,6 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
   const manual = manualSort === true || tree
   const table = useTable({ features, columns: defs, data, getRowId: (row) => rowId(row as Row), state: { sorting }, manualSorting: manual })
   const model = table.getRowModel().rows
-  const range = useCheckRange(model, selection, props['aria-label'])
 
   const box = React.useRef<HTMLDivElement>(null)
   const boxRef = useMergedRef<HTMLDivElement>(box, containerRef)
@@ -825,12 +841,12 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
     wanted.current = target.id
     virtualizer.scrollToIndex(at)
   }
+  const range = useCheckRange(model, selection, props['aria-label'], box, goTo)
   const keys = (event: React.KeyboardEvent<HTMLTableRowElement>, row: Row) => {
     if (event.target !== event.currentTarget) return
-    // The app's keys first: what it takes, the table leaves alone.
+    if (range.escape(event)) return
     onRowKeyDown?.(row, event)
     if (event.defaultPrevented) return
-    if (range.escape(event, goTo)) return
     // A key with a command held is the browser's or the system's.
     if (event.altKey || event.ctrlKey || event.metaKey) return
     move(event, row)
@@ -933,7 +949,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
     const caret = <Caret open={open} onToggle={() => toggle(row, !open)} label={open ? words.table.fold : words.table.unfold} />
     const mark = selection ? (
       // A press on the check, or near it, leaves the focus on the row, which is the Tab stop (the check is not).
-      <TableCell key="select" onClickCapture={range.focusCheck} {...range.pointer} className={cn(pinFirst ? cn(CHECKS, PINNED_FOCUS, 'start-0', !group && PINNED) : 'w-0', group && STICKY, group && pinFirst && 'z-10', (group || pinFirst) && cn(RING, RING_START))}>
+      <TableCell key="select" onPointerDownCapture={range.resetClick} onClickCapture={range.focusCheck} {...range.pointer} className={cn(pinFirst ? cn(CHECKS, PINNED_FOCUS, 'start-0', !group && PINNED) : 'w-0', group && STICKY, group && pinFirst && 'z-10', (group || pinFirst) && cn(RING, RING_START))}>
         {state === null ? null : (
           <Checkbox tabIndex={-1} checked={check(state)} onCheckedChange={(next) => selection.onSelectedChange(row, next === true)} disabled={disabled} className={range.pointer && !disabled ? 'touch-pinch-zoom select-none' : undefined} aria-label={selection.label?.(row) ?? words.table.selectRow} />
         )}
@@ -1021,6 +1037,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
       // The box keeps a row it scrolls to (focus, a key) clear of the headings that stay in sight, and of a group's.
       containerClassName={cn(groups ? 'scroll-pt-[calc(var(--row-height)*2)]' : 'scroll-pt-(--row-height)', GROUND[surface], fill && 'h-full min-h-0', className)}
       role={tree ? 'treegrid' : undefined}
+      aria-multiselectable={tree && selection ? true : undefined}
       aria-rowcount={virtual ? model.length + 1 : undefined}
       data-aside={pinFirst && aside ? '' : undefined}
       className={layout ? 'table-fixed' : undefined}
