@@ -1,7 +1,7 @@
 // Gesture, motion, resize, keyboard and lifecycle controller hook for WidgetGrid.
 // Adapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.
 // Each cell's transform channels are Motion values animated by Motion on the registry's `reorder` springs.
-import { animateSingleValue, attachFollow, motionValue, type MotionValue } from 'motion/react'
+import { animateSingleValue, attachFollow, cancelFrame, frame, frameData, motionValue, time, type MotionValue } from 'motion/react'
 import * as React from 'react'
 import { useInteractionBridge } from '../internal/interaction'
 import { motionCurve, motionFeel, motionSettings, motionSpring, moveMs, onMotionChange, useMotionAllowed } from '../internal/motion'
@@ -111,6 +111,22 @@ const clampTilt = (v: number) => Math.max(-MAX_TILT, Math.min(MAX_TILT, v))
 const leanLeft = (ms: number) => Math.exp(ms / (-100 * motionFeel().pace))
 /** That fade as an ease: over 0.6 s (at pace 1) to e^-6 of it, where it rests. */
 const leanFade = (p: number) => 1 - Math.exp(-6 * p)
+/**
+ * Plays the lean's fade in Motion's `preUpdate` step, where Motion also computes scroll, so that the tilt springs that
+ * follow it, ticked in `update`, head each frame for the lean of that frame. In `update` each move would queue its fade
+ * behind the springs, and they would head for the lean of the frame before: a frame without a move (a pointer slower
+ * than the screen, a move that misses its frame on a busy device) would show the lean of the last move as if it had not
+ * faded. With a move every other frame the cell leaned 8% further than it does with the fade first, and further still
+ * as the moves came late.
+ */
+const fadeFirst = (update: (timestamp: number) => void) => {
+  const step = ({ timestamp }: { timestamp: number }) => update(timestamp)
+  return {
+    start: (keepAlive = true) => frame.preUpdate(step, keepAlive),
+    stop: () => cancelFrame(step),
+    now: () => (frameData.isProcessing ? frameData.timestamp : time.now()),
+  }
+}
 /** How much slower than its own time `reorder` plays now (pace and its speed), as `resolveMotionSpring` stretches it. */
 const reorderScale = () => Math.max(0.25, motionFeel().pace * (motionSettings().speed.reorder ?? 1))
 
@@ -580,8 +596,8 @@ export function useWidgetGridController<Item extends WidgetRecord>({
           lean.vx = lean.vx * kept + ((e.clientX - drag.lastX) / dt) * 0.35
           lean.vy = lean.vy * kept + ((e.clientY - drag.lastY) / dt) * 0.35
           if (!stillRef.current) {
-            // The lean shows it and fades from here until the next move: the tilt follows it.
-            const fade = { duration: 0.6 * motionFeel().pace, ease: leanFade }
+            // The lean shows it and fades from here until the next move, each frame before the tilt that follows it.
+            const fade = { duration: 0.6 * motionFeel().pace, ease: leanFade, driver: fadeFirst }
             lean.x.jump(lean.vx)
             lean.y.jump(lean.vy)
             animateSingleValue(lean.x, 0, fade)
