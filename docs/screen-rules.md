@@ -317,7 +317,7 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   page or narrow cover sheet; `variant="quiet"` flush hairline rows inside a `Card`, `Sheet`, `Dialog`, or inspector).
   Wrap a form section in `FieldDefaults` (or set `variant` on `FormField`) instead of repeating `variant` on each field.
 - No colour written by hand, no Tailwind palette class (`bg-red-500`, `text-gray-600`): colours come from the theme
-  engine through the tokens. A colour the user gave to a thing (a project, a label) is an 8px dot, never a fill (R10). A colour the app
+  engine through the tokens. A colour the user gave to a thing (a project, a label) is an 8px dot, never a fill (R10). The one diagram exception is a `GraphCanvas` with `colored`, where the colour says the kind of a thing (see [A diagram read at a glance](patterns.md#a-diagram-read-at-a-glance)). A colour the app
   itself gives to a part goes through that part's `color` prop (the owner's rule of 2026-12-02; `Button`,
   `Badge`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `Progress`, `ProgressRing`, `ProgressSegments`, `LevelMeter`,
   `Waveform`, `AudioPlayer`, `Dictation`, `Sparkline` and `Steps` take it), never through a class or a style.

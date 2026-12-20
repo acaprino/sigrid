@@ -42,7 +42,8 @@
 
 /* With a path or an app-dimmed thing, a line to a quiet thing is quiet as the thing is: its stroke and its arrowhead
    fainter, its words in the muted ink, which stays readable (text is never faded). */
-.react-flow__edge.sigrid-graph-dim .react-flow__edge-path {
+.react-flow__edge.sigrid-graph-dim .react-flow__edge-path,
+.react-flow__edge.sigrid-graph-dim .sigrid-graph-running {
   opacity: 0.4;
 }
 .react-flow__edge.sigrid-graph-dim .react-flow__edge-text {
@@ -158,4 +159,55 @@
 .react-flow__minimap-node.sigrid-graph-map-group {
   fill: transparent;
   stroke: var(--color-ink-mute);
+}
+
+/* A thing that wears the colour of its kind (`colored`), and its sample in the key: a line of the theme's own shade of
+   the colour around it (`--mark-dot`, which keeps 3:1 on the canvas in both schemes) and a tint of it on the raised
+   ground, so the name stays in the ink at full contrast. The shadow of a raised thing stays (R4). An area (an open
+   group) wears it around its frame, on a fainter tint, with no shadow: it is under the things. */
+.sigrid-graph-colored {
+  border: 1px solid var(--mark-dot);
+  background-color: color-mix(in oklab, var(--mark-dot) 14%, var(--color-raised));
+}
+.sigrid-graph-area {
+  border-color: var(--mark-dot);
+  background-color: color-mix(in oklab, var(--mark-dot) 6%, transparent);
+}
+@media (forced-colors: active) {
+  .sigrid-graph-colored,
+  .sigrid-graph-area {
+    border-color: CanvasText;
+    background-color: Canvas;
+  }
+}
+
+/* A running line always carries a round dot near its start. Normalising its length to one keeps it on the path
+   as the ends move. Only an undimmed line with `loop` enabled adds the smaller travelling beads. */
+.sigrid-graph-running,
+.sigrid-graph-flow {
+  fill: none;
+  stroke: var(--sigrid-line-stroke, var(--color-ink-mute));
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.sigrid-graph-running {
+  stroke-width: 7;
+  stroke-dasharray: 0 1;
+  stroke-dashoffset: -0.16;
+}
+.sigrid-graph-flow {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sigrid-graph-flow {
+    opacity: 1;
+    stroke-width: calc(var(--sigrid-line-width, 1) + 2.5);
+    stroke-dasharray: 1 27;
+    animation: sigrid-graph-flow calc(var(--motion-t-loop) * 4) linear infinite;
+  }
+}
+@keyframes sigrid-graph-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
 }
