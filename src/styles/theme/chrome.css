@@ -406,15 +406,20 @@ svg[data-local-sec-tone="muted"] {
   }
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+  @media (forced-colors: none) {
     [data-chrome="tactile"] :is(
       [data-slot="app-shell-bottom"]:not(:has(> [data-slot="bottom-tabs"][data-tint])),
       [data-slot="bottom-tabs"]:not([data-slot="app-shell-bottom"] *):not([data-tint]),
       [data-head="page"][data-collapsed]:not([data-tint])
     ) {
-      background-color: color-mix(in srgb, var(--color-raised) 82%, transparent);
-      -webkit-backdrop-filter: blur(20px) saturate(1.4);
-      backdrop-filter: blur(20px) saturate(1.4);
+      background-color: var(--when-glass, color-mix(in srgb, var(--color-raised) 82%, transparent)) var(--when-opaque, var(--color-raised));
+      -webkit-backdrop-filter: var(--when-glass, blur(20px) saturate(1.4));
+      backdrop-filter: var(--when-glass, blur(20px) saturate(1.4));
+      /* The phone head keeps the page's paper, or the sheet frame's ground. */
+      @media (prefers-reduced-transparency: reduce) {
+        &[data-head="page"] { background-color: var(--color-paper); }
+        &[data-head="page"]:is([data-frame="sheet"] > *) { background-color: inherit; }
+      }
     }
   }
 }

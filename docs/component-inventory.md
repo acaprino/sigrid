@@ -685,8 +685,9 @@ inside the page, including in an ordinary browser tab.
   on which: a material that shows less of the desktop than half, or has a colour of the scheme (light in light, dark
   in dark), lies between the two worst backdrops, where every ratio holds. In a browser tab an app can still set the
   choice: what shows through is the browser's canvas.
-- **Opaque again** with forced colours and with `prefers-reduced-transparency: reduce`, by the stylesheet alone; an
-  engine that does not know that query draws opaque too.
+- **Opaque again** when the browser reports forced colours or `prefers-reduced-transparency: reduce`.
+  Otherwise the same theme draws glass in every engine. If a browser does not expose the system preference,
+  the stylesheet cannot detect it. Finishes that blur the backdrop still require backdrop filter support.
 
 ## Added on 2026-11-25: the clear material
 

@@ -14,7 +14,7 @@ import {
   waitFrames,
 } from '../helpers/component-contract'
 
-test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navigation, RTL and resizing', async ({ page }) => {
+test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navigation, RTL and resizing', async ({ page, browserName }) => {
   const { stage, assertNoErrors } = await openBench(page, 'day-strip', { fullscreen: true })
   const telemetry = stage.getByTestId('day-strip-telemetry')
 
@@ -159,6 +159,22 @@ test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navi
     }))
     expect(top.figures).toBeGreaterThanOrEqual(top.edge - 0.5)
     expect(await frame()).toEqual(still)
+
+    await setBenchState(page, { theme: 'lume', scheme: 'dark' })
+    const paper = await head.evaluate((el) => getComputedStyle(el).backgroundColor)
+    await content.evaluate((el) => { el.scrollTop = 200 })
+    await expect(head).toHaveAttribute('data-collapsed', '')
+    await expect(head).toHaveCSS('backdrop-filter', /blur\(20px\)/)
+    // Playwright exposes reduced transparency only through Chromium's media emulation.
+    if (browserName === 'chromium') {
+      const session = await page.context().newCDPSession(page)
+      await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] })
+      await expect(head).toHaveCSS('backdrop-filter', 'none')
+      await expect(head).toHaveCSS('background-color', paper)
+      await session.detach()
+    }
+    await content.evaluate((el) => { el.scrollTop = 0 })
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
     await follow.click()
     await expect(follow).toHaveAttribute('aria-pressed', 'false')
   })

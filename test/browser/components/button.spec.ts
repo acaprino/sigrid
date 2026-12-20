@@ -174,6 +174,12 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(expand).toHaveAttribute('data-expandable', '')
     await expect(stage.getByRole('button', { name: 'Play media' })).toHaveAttribute('data-glass', 'dark')
     await expect(stage.getByRole('button', { name: 'Pause media' })).toHaveAttribute('data-glass', 'frosted')
+    await expect(stage.getByRole('button', { name: 'Play media' })).toHaveCSS('backdrop-filter', /blur\(20px\)/)
+    await expect(stage.getByRole('button', { name: 'Pause media' })).toHaveCSS('backdrop-filter', /blur\(28px\)/)
+    await page.emulateMedia({ forcedColors: 'active' })
+    await expect(stage.getByRole('button', { name: 'Play media' })).toHaveCSS('backdrop-filter', 'none')
+    await expect(stage.getByRole('button', { name: 'Pause media' })).toHaveCSS('backdrop-filter', 'none')
+    await page.emulateMedia({ forcedColors: 'none' })
     await expect(stage.getByRole('button', { name: 'Plain control' })).not.toHaveAttribute('data-glass', /.+/)
   })
 
