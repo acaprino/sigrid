@@ -3380,7 +3380,7 @@
         },
         {
          "name": "settleCard",
-         "type": "(el: Element, from: { translate: string; rotate: string; }) => void",
+         "type": "(el: Element, from: { translate: string; rotate: string; }) => Animation",
          "required": true,
          "doc": "A card of a deck let go before the mark: it comes back to its place from where the finger left it (`translate` and `rotate` as they were under the finger), settling as what enters does, in the time of a button coming back."
         },
@@ -3647,7 +3647,7 @@
          "name": "area",
          "type": "{ onTouchStart?: (e: TouchEvent<HTMLElement>) => void; onTouchMove?: (e: TouchEvent<HTMLElement>) => void; onTouchEnd?: (e: TouchEvent<HTMLElement>) => void; onTouchCancel?: () => void; style?: CSSPr…",
          "required": true,
-         "doc": "Spread on the element a finger swipes on (the page's scrolling region, as large as the screen): its touch handlers, and `touch-action: pan-y` so a sideways finger is the swipe and never the browser's own pan. Empty when nothing swipes. Pass it as well to the bar that names the pages (`PillBar swipe`, `BottomTabs swipe`): a swipe across the bar moves the page the same way, and the bar stays where it is."
+         "doc": "Spread on the element a finger swipes on (the page's scrolling region, as large as the screen): its touch handlers, and `touch-action: pan-y pinch-zoom` so a sideways finger swipes while scrolling and zoom stay available. Empty when nothing swipes. Pass it as well to the bar that names the pages (`PillBar swipe`, `BottomTabs swipe`): a swipe across the bar moves the page the same way, and the bar stays where it is."
         }
        ]
       },
@@ -5724,7 +5724,7 @@
         },
         {
          "name": "slideConfirm",
-         "type": "{ readonly slide: string; readonly confirmed: string; readonly busy: string; readonly roleDescription: string; }",
+         "type": "{ readonly slide: string; readonly confirmed: string; readonly busy: string; readonly refused?: string | undefined; readonly roleDescription: string; }",
          "required": true,
          "doc": "What `SlideToConfirm` says by itself when no custom labels are supplied."
         },
@@ -6193,7 +6193,7 @@
         },
         {
          "name": "slideConfirm",
-         "type": "Partial<{ readonly slide: string; readonly confirmed: string; readonly busy: string; readonly roleDescription: string; }>",
+         "type": "Partial<{ readonly slide: string; readonly confirmed: string; readonly busy: string; readonly refused?: string | undefined; readonly roleDescription: string; }>",
          "doc": "What `SlideToConfirm` says by itself when no custom labels are supplied."
         },
         {

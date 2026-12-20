@@ -33,7 +33,7 @@ export type SwipePages = {
   page: RefObject<HTMLDivElement | null>
   /**
    * Spread on the element a finger swipes on (the page's scrolling region, as large as the screen): its touch handlers,
-   * and `touch-action: pan-y` so a sideways finger is the swipe and never the browser's own pan. Empty when nothing swipes.
+   * and `touch-action: pan-y pinch-zoom` so a sideways finger swipes while scrolling and zoom stay available. Empty when nothing swipes.
    * Pass it as well to the bar that names the pages (`PillBar swipe`, `BottomTabs swipe`): a swipe across the bar moves
    * the page the same way, and the bar stays where it is.
    */
@@ -57,12 +57,18 @@ export type SwipePages = {
  */
 export function useSwipePages<Id extends string>({ ids, value, onValueChange, animated, disabled = false }: SwipePagesOptions<Id>): SwipePages {
   const page = useRef<HTMLDivElement | null>(null)
-  const gesture = useRef<{ x: number; y: number; at: number; sideways: boolean | null; dx: number } | null>(null)
+  const gesture = useRef<{ id: number; x: number; y: number; at: number; sideways: boolean | null; dx: number; watch: AbortController } | null>(null)
   const index = disabled ? -1 : ids.findIndex((id) => id === value)
   const before = useRef(index)
   // What stops the page's movement (coming in, settling back): a finger that takes the page has it at once.
   const moving = useRef<() => void>(() => {})
   const motion = useMotion(animated ?? false)
+
+  const clearGesture = () => {
+    gesture.current?.watch.abort()
+    gesture.current = null
+  }
+  useLayoutEffect(() => clearGesture, [index])
 
   // The page that opens comes in from its side: from the end when it is later in the flow, from the start when earlier.
   useLayoutEffect(() => {
@@ -88,6 +94,10 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
     if (motion) moving.current = motion.settle(el)
     else el.style.transform = ''
   }
+  const cancel = () => {
+    if (gesture.current?.sideways) rest()
+    clearGesture()
+  }
   const neighbour = (dx: number): Id | undefined => {
     const rtl = page.current ? getComputedStyle(page.current).direction === 'rtl' : false
     const step = (rtl ? dx > 0 : dx < 0) ? 1 : -1
@@ -97,29 +107,30 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
   return {
     page,
     area: {
-      style: { touchAction: 'pan-y' },
+      style: { touchAction: 'pan-y pinch-zoom' },
       onTouchStart: (e) => {
-        gesture.current = null
+        cancel()
         if (e.touches.length !== 1) return
         const target = e.target instanceof Element ? e.target : null
         if (target?.closest(OWN_GESTURE)) return
         const touch = e.touches[0]!
-        gesture.current = { x: touch.clientX, y: touch.clientY, at: e.timeStamp, sideways: null, dx: 0 }
+        // A second finger can land outside both the page and the bar.
+        const watch = new AbortController()
+        e.currentTarget.ownerDocument.addEventListener('touchstart', cancel, { capture: true, passive: true, signal: watch.signal })
+        gesture.current = { id: touch.identifier, x: touch.clientX, y: touch.clientY, at: e.timeStamp, sideways: null, dx: 0, watch }
       },
       onTouchMove: (e) => {
         const g = gesture.current
         const touch = e.touches[0]
-        if (!g || !touch) return
+        if (!g) return
+        if (e.touches.length !== 1 || touch?.identifier !== g.id) return cancel()
         const dx = touch.clientX - g.x
         const dy = touch.clientY - g.y
         if (g.sideways === null) {
           if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return
           g.sideways = Math.abs(dx) > Math.abs(dy)
           // The page's own scroll: the gesture is no longer ours.
-          if (!g.sideways) {
-            gesture.current = null
-            return
-          }
+          if (!g.sideways) return clearGesture()
         }
         g.dx = neighbour(dx) ? dx : rubberBand(dx, 0, Number.POSITIVE_INFINITY, RESISTANCE)
         const el = page.current
@@ -129,8 +140,10 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
       },
       onTouchEnd: (e) => {
         const g = gesture.current
-        gesture.current = null
-        if (!g || !g.sideways) return
+        if (!g) return
+        if (e.touches.length || e.changedTouches[0]?.identifier !== g.id) return cancel()
+        clearGesture()
+        if (!g.sideways) return
         const el = page.current
         const width = el?.offsetWidth || 360
         const speed = Math.abs(g.dx) / Math.max(1, e.timeStamp - g.at)
@@ -144,10 +157,7 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
           }, 400)
         } else rest()
       },
-      onTouchCancel: () => {
-        if (gesture.current?.sideways) rest()
-        gesture.current = null
-      },
+      onTouchCancel: cancel,
     },
   }
 }

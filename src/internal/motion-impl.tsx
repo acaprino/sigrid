@@ -629,12 +629,12 @@ export function throwCard(el: Element, direction: 'left' | 'right'): { done: Pro
  * A card of a deck let go before the mark: it comes back to its place from where the finger left it (`translate` and
  * `rotate` as they were under the finger), settling as what enters does, in the time of a button coming back.
  */
-export function settleCard(el: Element, from: { translate: string; rotate: string }): void {
+export function settleCard(el: Element, from: { translate: string; rotate: string }): Animation | undefined {
   if (typeof el.animate !== 'function') return
   // Only the start is given: the end is the card's own place, whatever its style says once it is drawn again.
   const duration = moveMs('card-land')
   if (duration === 0) return
-  el.animate([{ ...from, offset: 0 }], { duration, easing: bezier(motionCurve('enter')) })
+  return el.animate([{ ...from, offset: 0 }], { duration, easing: bezier(motionCurve('enter')) })
 }
 
 /** A curve of `FLUENT_CURVES` as the Web Animations API takes it. */

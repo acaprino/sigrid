@@ -7,8 +7,10 @@
 import { expect, test, type Locator } from 'playwright/test'
 import { COLORS } from '../../../src/colors'
 import {
+  clearInteractionEvents,
   expectCleanAudit,
   expectNoHorizontalOverflow,
+  getInteractionEvents,
   openBench,
   setBenchState,
   setStageWidth,
@@ -445,8 +447,57 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     await expect(keepAction).toBeDisabled()
     await expect(telemetry).toContainText('deckLeft:0')
 
+    // A card picked up during its return follows the new drag immediately, without jumping to the origin.
+    const reset = deckSection.getByRole('button', { name: 'Reset deck', exact: true })
+    await reset.click()
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'premium' })
+    await expect(deck).toHaveAttribute('data-motion-mode', 'on')
+    await topCard.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    const origin = await requireBox(topCard)
+    const x = origin.x + origin.width / 2
+    const y = origin.y + origin.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 64, y, { steps: 6 })
+    await page.waitForTimeout(120)
+    // Hold the return at its first frame so even a slow runner can catch it.
+    await topCard.evaluate(el => {
+      window.addEventListener('pointerup', () => {
+        for (const animation of el.getAnimations()) animation.playbackRate = 0
+      }, { once: true })
+    })
+    await page.mouse.up()
+    const shift = () => topCard.evaluate(el => parseFloat(getComputedStyle(el).translate))
+    const returning = await shift()
+    expect(returning).toBeGreaterThan(0)
+    await page.mouse.down()
+    await page.mouse.move(x + 44, y)
+    await waitFrames(page, 2)
+    expect(await shift()).toBeCloseTo(returning - 20, 0)
+    await page.waitForTimeout(120)
+    await page.mouse.up()
+    await expect(topCard).toHaveCSS('translate', 'none')
+
+    // Tab can leave during an exit. The next card must respect that move.
+    await topCard.press('ArrowRight')
+    await page.keyboard.press('Tab')
+    await expect(topCard).toHaveAttribute('aria-label', 'Review mobile spacing')
+    await expect(skipAction).toBeFocused()
+    await clearInteractionEvents(page)
+    await skipAction.press('Enter')
+    await expect(topCard).toHaveAttribute('aria-label', 'Merge keyboard audit')
+    await keepAction.click()
+    await expect(topCard).toHaveAttribute('aria-label', 'Tag release candidate')
+    await keepAction.press('Space')
+    await expect(deck.locator('[data-slot="swipe-deck-empty"]')).toBeFocused()
+    const commits = (await getInteractionEvents(page)).filter(e => e.kind === 'commit' && /^(Skip|Keep):/.test(e.label ?? ''))
+    expect(commits.map(e => e.source)).toEqual(['keyboard', 'pointer', 'keyboard'])
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await setBenchState(page, { motion: 'off' })
+
     // Restore deck cards so subsequent resize, RTL and audit passes inspect a populated deck.
-    await deckSection.getByRole('button', { name: 'Reset deck', exact: true }).click()
+    await reset.click()
     await expect(topCard).toHaveAttribute('aria-label', 'Approve design tokens')
     await expect(telemetry).toContainText('deckLeft:4')
   })
