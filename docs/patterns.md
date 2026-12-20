@@ -711,6 +711,32 @@ person or failed is counted at the head of the canvas, each count a button that 
 choose from are a `ToggleGroup` over the canvas, which passes the path of the chosen one. With motion on (`animated`) a
 light runs once down the lines that become the path's, so the eye follows where the run went.
 
+#### A diagram read at a glance
+
+An architecture, a map of services or a pipeline is read by its kinds and its flows before its names. On such a
+`GraphCanvas` (`model="graph"`):
+
+- **Kinds.** Give each thing the `color` of its kind, one of the eighteen of the palette (`COLORS`), and pass `colored`:
+  the thing has a line of that colour around it, a tint of it on its ground and its icon in it. The theme draws its own
+  shade of the colour, so a quiet theme keeps the kinds quiet and a vivid one makes them vivid. Without `colored` the
+  colour stays the 8px dot (R10). This is the exception to R10 for diagrams, and it is the app's choice per canvas.
+- **Areas.** An open group is an area: a container (`frame` absent) or a boundary such as a policy, a trust zone or a
+  deployment (`frame: 'dashed'`), nested as deep as the diagram needs. An area takes its `color` around its frame and
+  is chosen by its title, as any thing: the app shows what it is in the inspector.
+- **Lines.** A line of the default tone takes a `color` of the same palette. Keep `tone` for what a line warns of.
+- **Flows.** A line with `flow` says something runs along it now. It is thicker and has an arrowhead; where continuous
+  motion plays ([`loop`](motion.md#transitions-by-component)), beads of its colour travel along it. Turn `flow` off
+  when the process ends: the beads are a state, never a decoration. A path the person follows step by step stays
+  `steps` or `path`.
+- **What a thing is.** Pass `details` to say it beside the chosen thing: a card that hangs from it with what it stands
+  for and the lines it is part of. Escape or a press outside closes the card and the thing stays chosen. Keep it short;
+  what is long, or worked in, goes in the frame's `Inspector`, which `onSelect` feeds. Choosing a thing already keeps
+  what is joined to it at full strength and quiets the rest.
+- **The key.** Put a `GraphLegend` beside the canvas with an entry for each kind of thing (`thing: true`) and of line,
+  each with its word: a colour, a dash or a movement is never the only sign.
+
+The showcase draws one under **GraphCanvas → an architecture read at a glance**.
+
 **Sidebar and page.** For settings and documents. One column of text no wider than 65 characters, centred. Each
 choice is a row with its name at the start and its control at the end; a choice takes effect at once, with no Save
 button, unless it can fail. Each section shows its essential choices and keeps the rest under Advanced (R13).

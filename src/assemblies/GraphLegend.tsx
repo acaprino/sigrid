@@ -4,6 +4,7 @@
 // change to a line changes its key. What a kind of line means is said by its word, never by its colour alone. A list
 // named by the app for screen readers, which hide the samples; a row that wraps on a narrow window. It keys the lines
 // only, not the things.
+import { colorHue, markHueAttrs } from '../colors'
 import { lineLook, lineVars } from './graph-lines'
 import type { GraphEdge } from './GraphCanvas'
 import { Count } from '../primitives/count'
@@ -15,6 +16,13 @@ export type GraphLegendEntry = {
   style?: GraphEdge['style']
   /** The colour of the line, as a `GraphEdge` takes it. Default the muted ink. */
   tone?: GraphEdge['tone']
+  /** A colour of the palette (one of `COLORS`), as a `GraphEdge` or a `GraphNode` takes it. */
+  color?: string | undefined
+  /**
+   * The entry is a kind of thing, not of line: its sample is a small box in the colour, as the things of a canvas with
+   * `colored` are drawn. Read with a `color`.
+   */
+  thing?: boolean | undefined
   /** What a line of this kind means («calls», «waits for»): always written, so the colour is never alone. */
   label: string
   /** How many lines of this kind the graph has: a `Count` after the word, which screen readers hear with the word («12 calls»). Zero, or none, shows nothing. */
@@ -36,9 +44,14 @@ export function GraphLegend({ entries, 'aria-label': label }: GraphLegendProps) 
       {entries.map((entry, at) => (
         <li key={at} data-slot="graph-legend-entry" className="inline-flex min-w-0 items-center gap-2 text-2xs text-ink-soft">
           {/* A short piece of the line, 24 by 8px, its ends kept in by the width of a dot. */}
-          <svg aria-hidden="true" viewBox="0 0 24 8" className="h-2 w-6 shrink-0">
-            <line x1="2" y1="4" x2="22" y2="4" className="sigrid-graph-sample" style={lineVars(lineLook(entry.style, entry.tone))} />
-          </svg>
+          {entry.thing && colorHue(entry.color) !== null ? (
+            // A kind of thing: the box of a coloured thing, 16 by 12px.
+            <span aria-hidden="true" data-slot="graph-legend-thing" {...markHueAttrs(entry.color)} className="sigrid-graph-colored h-3 w-4 shrink-0 rounded-sm" />
+          ) : (
+            <svg aria-hidden="true" viewBox="0 0 24 8" className="h-2 w-6 shrink-0">
+              <line x1="2" y1="4" x2="22" y2="4" className="sigrid-graph-sample" style={lineVars(lineLook(entry.style, entry.tone, { color: entry.color }))} />
+            </svg>
+          )}
           <span>{entry.label}</span>
           {/* A space between the word and the count, so the text reads «Calls 12», not «Calls12» (the row draws no
               space, its gap is the room between them); the count says what it counts, «12 Calls». */}

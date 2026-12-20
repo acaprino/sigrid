@@ -66,6 +66,7 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Choose a “popup”, report a result or ask for a decision | [Feedback and overlays](docs/screen-rules.md#feedback-and-overlays) and [generated interfaces](docs/ai-documents.md#feedback-in-generated-interfaces) |
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
 | Select a range, read a slider while dragging or keep a result over a workspace | [Direct manipulation](docs/patterns.md#direct-manipulation) and the installed catalogue for `DataSelection`, `Slider` and `MultiPaneColumn` |
+| Draw an architecture, a map of services or a pipeline | [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance) and the installed catalogue for `GraphCanvas` and `GraphLegend` |
 | Show a change in state, location or data | [Motion by component](docs/motion.md#transitions-by-component) and [saved preferences](agents/starter/src/Settings.tsx) |
 | Review an interface | [Design rules R1–R15](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
 
@@ -190,6 +191,8 @@ Use the catalogue path in new code, examples and generated code. See [screen rul
 For an app or website background, check the installed `MaterialSurface` textures in the
 [motion guide](docs/motion.md#media-state-changes-and-feedback). `node-pulse` is decorative. For a graph
 people read or navigate, use `GraphCanvas` from `/graph` with the app’s nodes, edges and accessible label.
+For an architecture or a map of services follow [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance):
+kinds in colour (`colored`), areas, coloured lines, a `flow` only while something runs, `details` and a `GraphLegend`.
 
 ## How to build a screen
 

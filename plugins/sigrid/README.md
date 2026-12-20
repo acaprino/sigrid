@@ -62,7 +62,8 @@ frame. Use the import printed by the installed catalogue, including dedicated en
 
 For an app header, try “Use the Node pulse background if my installed version supports it and
 check the still view.” The theme skill uses `MaterialSurface` and the installed `docs/motion.md`.
-Use `GraphCanvas` for data that people need to navigate.
+Use `GraphCanvas` for data that people need to navigate. For an architecture diagram, try “Draw our services
+as a diagram with kinds in colour, the trust boundary as an area and the request as a running flow.”
 
 Follow [the audit skill](skills/sigrid-audit/SKILL.md) and the installed `docs/checks.md` when available.
 Use a trusted preview and isolated test data. Review and audit requests leave the project and real data unchanged.

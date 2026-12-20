@@ -121,7 +121,7 @@
 //   theme's second colour, what is going on now), `waiting` (it waits for the person: the icon `waiting`, the warning
 //   colour), `failed` (the icon `error`, the destructive colour), `done` (the check, the success colour); each also by
 //   its word in the thing's name, never by its colour alone. The thing that runs also has the tint of that second
-//   colour, unless it is chosen: it is where the flow is now. Nothing loops: a thing that runs is still. The things that
+//   colour, unless it is chosen: it is where the flow is now. A thing that runs is still (only a line with `flow` moves). The things that
 //   wait and the ones that failed are counted at the head of the canvas, under the field, each count a button that goes
 //   to the next of them (as the field's Enter goes to what it found); a row that is there only while there is one.
 //   In the graph mode a thing with an `actionLabel` («Run the build», «Approve», «Stop») has a button of that name, with
@@ -138,23 +138,40 @@
 //   opened or closed, the reset) that new places follow within a second, or a press or a key in the canvas
 //   that a new `layoutKey` follows within a second. A new layout the app pushes by itself jumps. Nothing moves at the
 //   first paint, while a thing is dragged, or by itself. Without it everything jumps.
+// - A diagram read at a glance (an architecture, a map of services). With `colored` a thing with a `color` of the
+//   palette wears it as the colour of its kind: a line of the theme's shade of it around, a tint of it on its ground and
+//   its icon in it; the chosen thing, the path, a thing that runs and a quiet one keep their own look. An open group is
+//   an area: it takes its colour around its frame, a boundary has a dashed line (`frame: 'dashed'`), and one chosen by
+//   its title has the accent's line inside its frame. A line of the default tone takes a `color` of the same palette.
+//   The key (`GraphLegend`, entries with `thing` and with `color`) says each in words: a colour is never alone.
+// - A flow (`flow` on a line): something runs along it now. The line is as thick as the path's, with an arrowhead, and
+//   where continuous motion plays (the movement `loop`: Rich, or turned on by the person; never with reduced motion)
+//   beads of its colour travel from its start to its end for as long as it is so. It is the one thing here that keeps
+//   moving, and the switch that holds loops holds it.
+// - The card of the chosen thing (`details`): what the thing stands for, said beside it. When one thing becomes the
+//   choice (a press, Enter) the app is asked for the content of a card that hangs from it: a `Popover`, so Escape or a
+//   press outside closes it, the focus goes back to the thing, and the thing stays chosen. A view moved by hand closes
+//   it. What is long, or worked in, is the app's `Inspector`.
+// - In the tree mode a double press on a thing with others hanging from it opens or closes it, as its arrow does.
 // The name of React Flow stays at the foot of the canvas, as its makers ask of whoever does not pay for it.
 import * as React from 'react'
 import dagre from '@dagrejs/dagre'
 import { Background, BackgroundVariant, BaseEdge, getSmoothStepPath, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, useReactFlow, type Connection, type Edge, type EdgeProps, type Node, type NodeProps } from '@xyflow/react'
 import { Maximize } from '../internal/chrome-glyphs'
 import { Icon, type IconName } from '../icons'
-import { markHueAttrs } from '../colors'
+import { colorHue, markHueAttrs } from '../colors'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { FIELDS } from '../internal/desktop-guard'
 import { moveMs, useMotionAllowed, useMotionSettings } from '../internal/motion'
+import { movementPlays } from '../internal/motion-registry'
 import { useWords, type Words } from '../words'
 import { Count } from '../primitives/count'
 import { Logo } from '../primitives/logo'
 import { lineLook, lineVars } from './graph-lines'
 import { SearchField } from '../components/search-field'
 import { Button } from '../primitives/button'
+import { Popover, PopoverContent } from '../primitives/popover'
 import { Tooltip } from '../primitives/tooltip'
 
 /** Where a thing is in a flow that runs: going on now, waiting for the person, failed, done. */
@@ -176,8 +193,17 @@ export type GraphNode = {
    * `color`) is drawn in the same 16px, so nothing shifts.
    */
   image?: string | undefined
-  /** The colour the user gave the thing (`#rrggbb`): an 8px dot before the name (R10). */
+  /**
+   * The colour the user gave the thing (`#rrggbb`): an 8px dot before the name (R10). On a canvas with `colored`, a
+   * colour of the palette (one of `COLORS`) is the colour of its kind and the thing wears it: a line around it, a tint
+   * of it on its ground and its icon in it. An open group takes it the same way, around its frame.
+   */
   color?: string | undefined
+  /**
+   * The line around an open group (`open: true`): `solid` (the default), or `dashed` for an area that is a boundary
+   * (a policy, a trust zone, a deployment) and not a container. Its title says what it is; the dash is never alone.
+   */
+  frame?: 'solid' | 'dashed' | undefined
   /**
    * The thing is outside what the app's own filter keeps in focus (for example a filter that highlights matching
    * things instead of hiding the rest): drawn quiet (`data-dimmed`): flat, with a hairline and no shadow, its name and
@@ -275,7 +301,20 @@ export type GraphEdge = {
   style?: 'solid' | 'dashed' | 'dotted' | undefined
   /** The colour of the line, among the theme's (each keeps 3:1 on the canvas): `accent` is also thicker. Default the muted ink. Kept on the path (`steps`), which takes the accent only on a line without a tone of its own. */
   tone?: 'default' | 'accent' | 'warning' | 'destructive' | undefined
-  /** An arrowhead at `to`. Default: a `link` has one, a `child` has none (its rank says which way it goes). `false` for a relation that goes both ways. */
+  /**
+   * A colour of the palette (one of `COLORS`) for a line of the default tone: the theme's own shade of it, which keeps
+   * 3:1 on the canvas in both schemes, and a line a little thicker. A `tone`, the path and the chosen line keep theirs.
+   * The key shows it with its word (`GraphLegend`): the colour is never alone.
+   */
+  color?: string | undefined
+  /**
+   * Something runs along the line now (a request, data, a job), from `from` to `to`: the line is as thick as the
+   * path's and has an arrowhead, and with motion on small beads of its colour travel along it for as long as it is
+   * so. It is the movement `loop` (continuous motion): played in Rich or where the person turned it on, held by the
+   * same switch of `MotionChoice`, never with reduced motion. Without it the line is still, thick and with its arrow.
+   */
+  flow?: boolean | undefined
+  /** An arrowhead at `to`. Default: a `link` or a line with a `flow` has one, a `child` has none (its rank says which way it goes). `false` for a relation that goes both ways. */
   directed?: boolean | undefined
   /**
    * The route of the line when the app placed the things: its points from start to end, in px (a layout's start
@@ -405,6 +444,22 @@ export type GraphCanvasProps = {
    * one keeps the things larger. The user can still zoom out by hand, down to 0.2.
    */
   minFitZoom?: number | undefined
+  /**
+   * The things wear the colour of their kind: a thing with a `color` of the palette has a line of it around, a tint of
+   * it on its ground and its icon in it, and an open group has it around its frame, so the kinds are told at a glance
+   * (an architecture, a map of services). The chosen thing, the path, a thing that runs and a quiet one keep their own
+   * look. Give the key of the kinds beside it (`GraphLegend`, entries with `thing`). Absent: the 8px dot (R10).
+   */
+  colored?: boolean | undefined
+  /**
+   * What the chosen thing is, said beside it: the content of a card that hangs from the thing while it is the choice
+   * (what it stands for, its figures, the flows it is part of, a link to more). Asked with the thing's id when one
+   * thing is chosen by a press or by Enter; `null` or `undefined` for a thing with nothing to say shows no card. Give
+   * the content a `PopoverTitle`. Escape or a press outside closes the card and the thing stays chosen; a press on the
+   * thing shows it again; moving the view by hand closes it. Details that are long, or that the person works in, are
+   * the app's `Inspector` instead: `onSelect` says which thing.
+   */
+  details?: ((id: string) => React.ReactNode) | undefined
   /** A field that finds things by name. */
   search?: boolean | undefined
   /**
@@ -687,7 +742,7 @@ function idSet(ids: string | Iterable<string> | null | undefined): ReadonlySet<s
 function copyOf(edge: GraphEdge): string | null {
   if (edge.id || (edge.points && edge.points.length > 0)) return null
   const child = isChild(edge)
-  return JSON.stringify([edge.from, edge.to, child, edge.label || '', edge.labelShown === 'chosen', edge.style ?? 'solid', edge.tone ?? 'default', edge.directed ?? !child, edge.path === true])
+  return JSON.stringify([edge.from, edge.to, child, edge.label || '', edge.labelShown === 'chosen', edge.style ?? 'solid', edge.tone ?? 'default', edge.directed ?? (!child || edge.flow === true), edge.path === true, edge.color ?? '', edge.flow === true])
 }
 /** The zoom the user can reach with the buttons and the wheel, and the default floor of a fit, under the one that keeps names 12px (`fitFloor`). */
 const MIN_ZOOM = 0.2
@@ -1057,7 +1112,7 @@ const HIT = 24
 export function linesOf(
   edges: readonly GraphEdge[],
   places: ReadonlyMap<string, { x: number; y: number }>,
-  { direction, chosen, marked, dimmed, editable, routes = false, loose = null, picked: line1 = null, pick = null }: { direction: 'right' | 'down'; chosen: string | ReadonlySet<string> | null; marked: ReadonlySet<string> | null; dimmed: ReadonlySet<string> | null; editable: boolean; routes?: boolean; loose?: ReadonlySet<string> | null; picked?: string | null; pick?: ((edge: GraphEdge) => string) | null },
+  { direction, chosen, marked, dimmed, editable, routes = false, loose = null, picked: line1 = null, pick = null, flows = false }: { direction: 'right' | 'down'; chosen: string | ReadonlySet<string> | null; marked: ReadonlySet<string> | null; dimmed: ReadonlySet<string> | null; editable: boolean; routes?: boolean; loose?: ReadonlySet<string> | null; picked?: string | null; pick?: ((edge: GraphEdge) => string) | null; flows?: boolean },
 ): { lines: Edge[]; edgeOf: Map<string, GraphEdge>; onPath: Set<string> } {
   const lines: Edge[] = []
   const edgeOf = new Map<string, GraphEdge>()
@@ -1102,7 +1157,8 @@ export function linesOf(
     const style = edge.style ?? 'solid'
     // Its look (colour, width, dash, ends) comes from the module that also draws the key (`GraphLegend`): a line of the
     // chosen things is told from the others, the path's is thicker.
-    const look = lineLook(style, tone, { near, path: onPath, chosen: own1 })
+    const flow = edge.flow === true
+    const look = lineLook(style, tone, { near, path: onPath, chosen: own1, color: edge.color, flow })
     // A `link` to a thing no further along (a sibling, a thing before it) arrives on the far side: the line goes round, not across the boxes.
     // Along the app's route only with the app's places (`routes`): a route of its layout would cross dagre's.
     const route = routes && edge.points && edge.points.length > 1 && !(loose !== null && (loose.has(edge.from) || loose.has(edge.to))) ? edge.points : null
@@ -1113,7 +1169,8 @@ export function linesOf(
       target: edge.to,
       ...(back ? { targetHandle: 'side' } : {}),
       type: route ? 'route' : 'smoothstep',
-      ...(route ? { data: { points: route } } : {}),
+      // The beads of a flow are drawn only where continuous motion plays (`flows`).
+      ...(route ? { data: { points: route, ...(flow && flows ? { flow: true } : {}) } } : flow && flows ? { data: { flow: true } } : {}),
       focusable: pick !== null,
       selectable: editable,
       // The chosen line is the one Delete takes away (React Flow's own pick), where lines are taken away.
@@ -1124,7 +1181,7 @@ export function linesOf(
       // One object for one look (`lineVars`): a line whose look a change of choice leaves as it was keeps its `style`.
       style: lineVars(look),
       // The arrowheads are drawn apart from the lines, so they take the colour of the line's tone by name.
-      ...((edge.directed ?? !child) ? { markerEnd: { type: MarkerType.ArrowClosed, color: lineLook(style, tone, { chosen: own1 }).stroke, width: 16, height: 16, markerUnits: 'userSpaceOnUse' } } : {}),
+      ...((edge.directed ?? (!child || flow)) ? { markerEnd: { type: MarkerType.ArrowClosed, color: lineLook(style, tone, { chosen: own1, color: edge.color }).stroke, width: 16, height: 16, markerUnits: 'userSpaceOnUse' } } : {}),
       ...(words ? wordsOn(words) : {}),
       ...(pick !== null
         ? // A line that can be chosen is a button, named by its two things and its words, the chosen one current. Out
@@ -1195,6 +1252,8 @@ type Drawn = {
   about: string
   aboutId: string
   dim: boolean
+  /** The canvas colours the things by their kind (`colored`). */
+  colored: boolean
   compact: boolean
   stop: boolean
   editable: boolean
@@ -1264,6 +1323,14 @@ const LIVE = 'bg-spot-soft text-spot-ink'
  * so it is still read and pressed; never a lowered opacity. The chosen thing and the path are never quiet.
  */
 const QUIET = 'border border-line bg-paper text-ink-mute shadow-none'
+/**
+ * A thing that wears the colour of its kind (`colored`): a line of the theme's shade of it around, a tint of it on its
+ * ground (graph.css, `sigrid-graph-colored`, which the key's sample shares). The shade keeps 3:1 on the canvas and the
+ * name stays in the ink.
+ */
+const WORN = 'sigrid-graph-colored'
+/** Whether a thing wears its colour: the canvas colours by kind, the colour is one of the palette, and no state of its own (chosen, on the path, running, quiet) has its ground. */
+const wears = (data: Pick<Drawn, 'colored' | 'node'>, taken: boolean): boolean => data.colored && !taken && colorHue(data.node.color) !== null
 /** The state of a thing, when it is one the canvas knows (a value from JavaScript that is not is no state). */
 const stateOf = (node: GraphNode): GraphState | undefined => (typeof node.state === 'string' && Object.prototype.hasOwnProperty.call(STATE_MARKS, node.state) ? node.state : undefined)
 
@@ -1287,10 +1354,11 @@ function StateMark({ state, tinted = false }: { state: GraphState; tinted?: bool
  * and «external». On a quiet thing (`dim`) the marks are muted: the dot of its colour is a ring of it, and the mark of
  * its state takes the muted ink of the text.
  */
-function Face({ node, tinted, compact, words, dim = false }: { node: GraphNode; tinted: boolean; compact: boolean; words: Words['graph']; dim?: boolean }) {
+function Face({ node, tinted, compact, words, dim = false, worn = false }: { node: GraphNode; tinted: boolean; compact: boolean; words: Words['graph']; dim?: boolean; worn?: boolean }) {
   const state = stateOf(node)
   const mark = node.icon ? (
-    <span aria-hidden="true" className="inline-flex shrink-0 text-ink-mute [&_svg]:size-4">
+    // On a thing that wears its colour (`colored`) the icon is in it.
+    <span aria-hidden="true" className={cn('inline-flex shrink-0 [&_svg]:size-4', worn ? 'text-(--mark-dot)' : 'text-ink-mute')}>
       <Icon name={node.icon} />
     </span>
   ) : node.color ? (
@@ -1358,6 +1426,7 @@ const Thing = /* @__PURE__ */ React.memo(function Thing({ data }: NodeProps<Node
   const name = nameOf(node, steps, words)
   const tinted = data.chosen || steps !== undefined
   const live = !tinted && !data.dim && stateOf(node) === 'running'
+  const worn = wears(data, tinted || live || data.dim)
   React.useEffect(() => onDrawn(node.id), [onDrawn, node.id])
   return (
     <div
@@ -1374,6 +1443,8 @@ const Thing = /* @__PURE__ */ React.memo(function Thing({ data }: NodeProps<Node
       aria-label={has && !data.open ? words.closed(name, data.hidden) : name}
       aria-describedby={[data.about ? data.aboutId : '', data.keysId].filter(Boolean).join(' ') || undefined}
       onFocus={(event) => (event.target === event.currentTarget ? data.onFocus(node.id) : undefined)}
+      // A double press on a thing with others hanging from it opens or closes it, as its arrow does.
+      onDoubleClick={has ? () => data.onToggle(node.id) : undefined}
       className={cn(
         // The size of its box, which React Flow is given (`widthOf`, `heightOf`).
         'group relative flex size-full cursor-default items-center rounded-md bg-raised text-ink shadow-sm',
@@ -1382,12 +1453,14 @@ const Thing = /* @__PURE__ */ React.memo(function Thing({ data }: NodeProps<Node
         live && LIVE,
         data.chosen && 'font-semibold',
         data.dim && !tinted && QUIET,
+        worn && WORN,
         FOCUS_RING,
       )}
+      {...(worn ? markHueAttrs(node.color) : null)}
     >
       {/* Where a line arrives and where it leaves: in sight only where the user may draw one. */}
       <Handle type="target" position={direction === 'right' ? Position.Left : Position.Top} isConnectable={editable} className={cn(HANDLE, !editable && 'opacity-0')} />
-      <Face node={node} tinted={tinted || live} compact={data.compact} words={words} dim={data.dim && !tinted} />
+      <Face node={node} tinted={tinted || live} compact={data.compact} words={words} dim={data.dim && !tinted} worn={worn} />
       {steps ? <StepDots steps={steps} words={words} /> : null}
       {data.about ? (
         <span id={data.aboutId} hidden>
@@ -1410,6 +1483,8 @@ const Thing = /* @__PURE__ */ React.memo(function Thing({ data }: NodeProps<Node
             event.stopPropagation()
             data.onToggle(node.id)
           }}
+          // The thing's own double press opens and closes it: two presses on its arrow are two presses.
+          onDoubleClick={(event) => event.stopPropagation()}
           className={cn('nodrag nopan -me-1 inline-flex h-6 shrink-0 items-center justify-center gap-1 rounded-md px-1 text-ink-mute hover:bg-ink/6 hover:text-ink active:bg-ink/10 active:text-ink [&_svg]:size-3.5', TOUCH, FOCUS_RING)}
         >
           {data.open ? null : <Count value={data.hidden} />}
@@ -1438,6 +1513,7 @@ const Point = /* @__PURE__ */ React.memo(function Point({ data }: NodeProps<Node
   const tinted = data.chosen || steps !== undefined
   const quiet = data.dim && !tinted
   const live = !tinted && !quiet && stateOf(node) === 'running'
+  const worn = wears(data, tinted || live || quiet)
   // One clear action: the plus on the choice alone, not on each of the several chosen.
   const add = editable && data.primary
   // Only a thing the app says it opens has a →, under the app's name for the action, and opens on a double press.
@@ -1487,10 +1563,12 @@ const Point = /* @__PURE__ */ React.memo(function Point({ data }: NodeProps<Node
           live && LIVE,
           data.chosen && 'font-semibold',
           quiet && QUIET,
+          worn && WORN,
           FOCUS_RING,
         )}
+        {...(worn ? markHueAttrs(node.color) : null)}
       >
-        <Face node={node} tinted={tinted || live} compact={data.compact} words={words} dim={quiet} />
+        <Face node={node} tinted={tinted || live} compact={data.compact} words={words} dim={quiet} worn={worn} />
         {steps ? <StepDots steps={steps} words={words} /> : null}
         {/* The count of a closed thing of the tree mode, at the same place: read in the name. */}
         {!data.compact ? <Count value={hides} /> : null}
@@ -1608,11 +1686,13 @@ const Frame = /* @__PURE__ */ React.memo(function Frame({ data }: NodeProps<Node
   const described = React.useId()
   const { node, direction, editable, steps, onDrawn } = data
   const tinted = data.chosen || steps !== undefined
+  // An area wears the colour of its kind around its frame, also while it is chosen: the choice is its title's tint and a thicker line.
+  const worn = wears(data, data.dim)
   const name = nameOf(node, steps, words)
   const relations = [data.leadsTo.length > 0 ? words.leadsTo(data.leadsTo) : '', data.comesFrom.length > 0 ? words.comesFrom(data.comesFrom) : ''].filter(Boolean).join(' · ')
   React.useEffect(() => onDrawn(node.id), [onDrawn, node.id])
   return (
-    <div data-thing={node.id} data-slot="graph-group" role="group" aria-label={words.holds(name, data.holds)} aria-owns={data.owns || undefined} className="relative size-full rounded-md border border-line bg-ink/6">
+    <div data-thing={node.id} data-slot="graph-group" role="group" aria-label={words.holds(name, data.holds)} aria-owns={data.owns || undefined} {...(worn ? markHueAttrs(node.color) : null)} data-chosen={data.chosen || undefined} className={cn('relative size-full rounded-md border', node.frame === 'dashed' && 'border-dashed', worn ? 'sigrid-graph-area' : 'border-line bg-ink/6', data.chosen && 'ring-2 ring-accent-mark ring-inset')}>
       <Handle type="target" position={direction === 'right' ? Position.Left : Position.Top} isConnectable={editable} className={cn(HANDLE, !editable && 'opacity-0')} />
       <div
         role="button"
@@ -1637,7 +1717,7 @@ const Frame = /* @__PURE__ */ React.memo(function Frame({ data }: NodeProps<Node
           FOCUS_RING,
         )}
       >
-        <Face node={node} tinted={tinted} compact={data.compact} words={words} dim={data.dim && !tinted} />
+        <Face node={node} tinted={tinted} compact={data.compact} words={words} dim={data.dim && !tinted} worn={worn && !tinted} />
         {steps ? <StepDots steps={steps} words={words} /> : null}
         <Count value={data.holds} />
       </div>
@@ -1718,10 +1798,19 @@ function Light({ path, style, at }: { path: string; style: React.CSSProperties |
 }
 
 /**
+ * The beads of a flow (graph.css, `sigrid-graph-flow`): the line's own path again, small round pieces of it in its
+ * colour that travel from its start to its end for as long as the flow runs. They take no press and screen readers do
+ * not meet them; the canvas draws them only where continuous motion plays.
+ */
+function Flow({ path, style }: { path: string; style: React.CSSProperties | undefined }) {
+  return <path aria-hidden="true" data-slot="graph-flow" d={path} className="sigrid-graph-flow" style={style} />
+}
+
+/**
  * A line from side to side with no other beside it: React Flow's own smoothstep path, drawn here (under its name,
  * `smoothstep`) so the light of the path can run along it.
  */
-const Step = /* @__PURE__ */ React.memo(function Step({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ light?: Lit }, 'smoothstep'>>) {
+const Step = /* @__PURE__ */ React.memo(function Step({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ light?: Lit; flow?: boolean }, 'smoothstep'>>) {
   const [path, labelX, labelY] = getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })
   return (
     <>
@@ -1741,12 +1830,13 @@ const Step = /* @__PURE__ */ React.memo(function Step({ id, sourceX, sourceY, ta
         labelBgBorderRadius={labelBgBorderRadius}
         interactionWidth={interactionWidth}
       />
+      {data?.flow ? <Flow path={path} style={style} /> : null}
       {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
     </>
   )
 })
 
-const Route = /* @__PURE__ */ React.memo(function Route({ id, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ points: Points; light?: Lit }, 'route'>>) {
+const Route = /* @__PURE__ */ React.memo(function Route({ id, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ points: Points; light?: Lit; flow?: boolean }, 'route'>>) {
   const points: Points = data?.points ?? []
   const path = points.map((at, index) => `${index === 0 ? 'M' : 'L'}${at.x},${at.y}`).join(' ')
   const middle = middleOf(points)
@@ -1768,7 +1858,8 @@ const Route = /* @__PURE__ */ React.memo(function Route({ id, data, style, marke
       labelBgBorderRadius={labelBgBorderRadius}
       interactionWidth={interactionWidth}
     />
-    {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
+    {data?.flow ? <Flow path={path} style={style} /> : null}
+      {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
     </>
   )
 })
@@ -1781,7 +1872,7 @@ const Route = /* @__PURE__ */ React.memo(function Route({ id, data, style, marke
  * side) has its ends moved opposite ways and goes further out the further out it is, so the lines nest. What React Flow
  * hands a line besides is drawn by its `BaseEdge`, as on the other lines. It reads nothing of React Flow's state.
  */
-const Apart = /* @__PURE__ */ React.memo(function Apart({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ offset: number; light?: Lit }, 'apart'>>) {
+const Apart = /* @__PURE__ */ React.memo(function Apart({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ offset: number; light?: Lit; flow?: boolean }, 'apart'>>) {
   const [path, labelX, labelY] = apartPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition }, data?.offset ?? 0)
   return (
     <>
@@ -1801,7 +1892,8 @@ const Apart = /* @__PURE__ */ React.memo(function Apart({ id, sourceX, sourceY, 
       labelBgBorderRadius={labelBgBorderRadius}
       interactionWidth={interactionWidth}
     />
-    {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
+    {data?.flow ? <Flow path={path} style={style} /> : null}
+      {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
     </>
   )
 })
@@ -1957,7 +2049,7 @@ const NO_NAMES: readonly string[] = []
 let made = 0
 const freshId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `node-${Date.now()}-${++made}`)
 
-function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, selected = null, onSelect: onSelectThing, selectedEdge = null, onSelectEdge, onOpen, onToggle, onAction, movable = false, onMove, animated, steps, collapsed, defaultCollapsed, onCollapsedChange, minFitZoom = READABLE, search = false, minimap = false, compact = false, editable = false, onChange, ref, fill = false, className, ...props }: GraphCanvasProps) {
+function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, selected = null, onSelect: onSelectThing, selectedEdge = null, onSelectEdge, onOpen, onToggle, onAction, movable = false, onMove, animated, steps, collapsed, defaultCollapsed, onCollapsedChange, minFitZoom = READABLE, colored = false, details, search = false, minimap = false, compact = false, editable = false, onChange, ref, fill = false, className, ...props }: GraphCanvasProps) {
   const words = useWords().graph
   const flow = useReactFlow()
   // The library's helpers, as they are now: the view's own helpers below are made once.
@@ -1972,8 +2064,11 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   const groups = !tree && onToggle !== undefined
   // The time of what moves after a gesture: none unless the app turned motion on and the system allows it.
   // The graph uses the same named timing for movement, viewport control and path lighting.
-  useMotionSettings()
-  const glide = useMotionAllowed(animated) ? moveMs('graph') : 0
+  const motion = useMotionSettings()
+  const moves = useMotionAllowed(animated)
+  const glide = moves ? moveMs('graph') : 0
+  // The beads of a flow keep moving by themselves: continuous motion (`loop`), which the person holds with one switch.
+  const flows = moves && movementPlays('loop', motion)
   const graph = React.useMemo<Graph>(() => ({ nodes, edges }), [nodes, edges])
   // The lines can be chosen only where the app can be told.
   const picks = onSelectEdge !== undefined
@@ -2632,6 +2727,16 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   // Every thing as it is drawn but for the Tab stop, which moves at every arrow: it is set on its own thing below, so
   // the others keep the same data, and React Flow does not draw them again.
   const primary = choice.first
+  // The card of the chosen thing (`details`): shown when a thing becomes the choice, closed by Escape, a press outside
+  // or a view moved by hand, and gone with the choice. It hangs from the thing's box, found once it is drawn.
+  const [card, setCard] = React.useState<string | null>(null)
+  const [cardAt, setCardAt] = React.useState<Element | null>(null)
+  const shows = details !== undefined
+  React.useEffect(() => setCard(shows ? (primary ?? null) : null), [shows, primary])
+  React.useEffect(() => {
+    setCardAt(card === null ? null : (box.current?.querySelector(`[data-thing="${CSS.escape(card)}"] ${SURFACE}, ${SURFACE}[data-thing="${CSS.escape(card)}"]`) ?? null))
+  }, [card])
+  const cardContent = card !== null && cardAt !== null && details ? details(card) : null
   const still = React.useMemo<Node<Drawn>[]>(() => {
     // With open groups, each thing has a name in the page, so a group can say which it holds.
     const nameIn = nest ? new Map(sight.order.map((id, index) => [id, `${uid}-thing-${index}`])) : null
@@ -2665,7 +2770,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
           draggable: movable,
           selectable: false,
           focusable: false,
-          data: { node, level: sight.level.get(id) ?? 1, children: (below.get(id) ?? []).length, hidden: sight.hidden.get(id) ?? 0, open: !closed.includes(id), chosen: chosen.has(id), primary: id === primary, steps: numbers && numbers.length > 0 ? numbers : undefined, about: [too, within, ...(about.get(id) ?? [])].filter(Boolean).join('. '), aboutId: `${uid}-about-${index}`, dim: dimmed?.has(id) ?? false, compact, stop: false, editable, direction, opens, acts, leadsTo: related?.leadsTo ?? NO_NAMES, comesFrom: related?.comesFrom ?? NO_NAMES, toggles: groups && node.open !== undefined, holds: inside.length, owns: inside.map((it) => nameIn?.get(it) ?? '').filter(Boolean).join(' '), domId: nameIn?.get(id) ?? '', keysId: movable ? `${uid}-keys` : '', onToggle: handlers.toggle, onAdd: handlers.add, onOpen: handlers.open, onAction: handlers.action, onFocus: handlers.focus, onGroup: handlers.group, onDrawn: handlers.drawn },
+          data: { node, level: sight.level.get(id) ?? 1, children: (below.get(id) ?? []).length, hidden: sight.hidden.get(id) ?? 0, open: !closed.includes(id), chosen: chosen.has(id), primary: id === primary, steps: numbers && numbers.length > 0 ? numbers : undefined, about: [too, within, ...(about.get(id) ?? [])].filter(Boolean).join('. '), aboutId: `${uid}-about-${index}`, dim: dimmed?.has(id) ?? false, colored, compact, stop: false, editable, direction, opens, acts, leadsTo: related?.leadsTo ?? NO_NAMES, comesFrom: related?.comesFrom ?? NO_NAMES, toggles: groups && node.open !== undefined, holds: inside.length, owns: inside.map((it) => nameIn?.get(it) ?? '').filter(Boolean).join(' '), domId: nameIn?.get(id) ?? '', keysId: movable ? `${uid}-keys` : '', onToggle: handlers.toggle, onAdd: handlers.add, onOpen: handlers.open, onAction: handlers.action, onFocus: handlers.focus, onGroup: handlers.group, onDrawn: handlers.drawn },
         },
       ]
     })
@@ -2688,7 +2793,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     }
     const deep = new Map(same.map((it) => [it.id, depth(it.id)]))
     return same.sort((a, b) => deep.get(a.id)! - deep.get(b.id)!)
-  }, [sight, byId, places, rel, sizeOf, nest, marked, about, uid, dimmed, compact, below, closed, chosen, primary, words, editable, direction, tree, opens, acts, groups, movable, relations, handlers])
+  }, [sight, byId, places, rel, sizeOf, nest, marked, about, uid, dimmed, colored, compact, below, closed, chosen, primary, words, editable, direction, tree, opens, acts, groups, movable, relations, handlers])
   const drawn = React.useMemo<Node<Drawn>[]>(() => still.map((it) => (it.id === tabStop ? { ...it, data: { ...it.data, stop: true } } : it)), [still, tabStop])
   // The name of a line that can be chosen, for screen readers: its two things, whether it goes both ways, its words.
   const lineName = React.useMemo(() => {
@@ -2697,8 +2802,8 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     return (edge: GraphEdge) => words.lineName(name(edge.from), name(edge.to), edge.directed === false, edge.label || undefined)
   }, [picks, byId, words])
   const { lines: placed, edgeOf, onPath } = React.useMemo(
-    () => linesOf(edges, places, { direction, chosen: chosen.size > 0 ? chosen : null, marked: path.length > 0 ? new Set(path) : null, dimmed: found ? null : path.length > 0 ? dimmed : appEdgeDimmed, editable, routes: given !== null, loose, picked: selectedEdge, pick: lineName }),
-    [edges, places, direction, chosen, path, found, dimmed, appEdgeDimmed, editable, given, loose, selectedEdge, lineName],
+    () => linesOf(edges, places, { direction, chosen: chosen.size > 0 ? chosen : null, marked: path.length > 0 ? new Set(path) : null, dimmed: found ? null : path.length > 0 ? dimmed : appEdgeDimmed, editable, routes: given !== null, loose, picked: selectedEdge, pick: lineName, flows }),
+    [edges, places, direction, chosen, path, found, dimmed, appEdgeDimmed, editable, given, loose, selectedEdge, lineName, flows],
   )
   // The words that wait for a choice show too while one of the line's two things has the focus: only those lines are
   // handed over anew as the focus moves, so the others are not drawn again at every arrow.
@@ -3023,7 +3128,13 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
         edgeTypes={EDGE_TYPES}
         onNodesChange={onThingsChange}
         onEdgesChange={onEdgesChange}
-        onNodeClick={(_, node) => onSelect?.(node.id)}
+        onNodeClick={(_, node) => {
+          onSelect?.(node.id)
+          // A press on the chosen thing shows its card again.
+          if (details) setCard(node.id)
+        }}
+        // The card hangs from a place on the screen: a view moved by hand leaves it behind, so it closes.
+        onMoveStart={details ? (event) => (event ? setCard(null) : undefined) : undefined}
         onEdgeClick={picks ? (_, line) => chooseLine(line.id) : undefined}
         onPaneClick={() => {
           onSelectThing?.(null)
@@ -3067,6 +3178,13 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
         maxZoom={MAX_ZOOM}
         zoomOnDoubleClick={false}
       >
+        {cardContent !== null && cardContent !== undefined && cardContent !== false ? (
+          <Popover open onOpenChange={(open) => (open ? undefined : setCard(null))} anchor={cardAt}>
+            <PopoverContent data-slot="graph-details" side={direction === 'right' ? 'bottom' : 'right'} align="start" sideOffset={8}>
+              {cardContent}
+            </PopoverContent>
+          </Popover>
+        ) : null}
         <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
         {/* At the start of the foot: the end of the foot is the library's own name, which it asks to be left in sight. */}
         {minimap && size.width >= MAP_MIN_WIDTH ? <MiniMap position="bottom-left" pannable zoomable ariaLabel={words.map} nodeBorderRadius={4} nodeClassName={mapClass} /> : null}

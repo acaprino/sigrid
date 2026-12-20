@@ -28,7 +28,8 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   Preserve a saved opt-out.
   The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
 - For decorative backgrounds, check the installed `MaterialSurface` textures in `docs/motion.md`.
-  `node-pulse` draws a fixed network. Use `GraphCanvas` for real nodes and edges.
+  `node-pulse` draws a fixed network. Use `GraphCanvas` for real nodes and edges, and `docs/patterns.md`
+  (A diagram read at a glance) for an architecture with kinds in colour, areas and flows.
 - For AI agent chats, Chain of Thought, live steering and human-in-the-loop pauses, compose `Chat` (with
   `thoughtSteps`, `steer`, `onQueue`, `onSteer`, `inquiries` and `permissions`), `ChainOfThought`, `Inquiry`,
   `PermissionRequest`, `AgentTrail` and `AgentSteering` (`composer={false}` beside `Chat`) rather than custom

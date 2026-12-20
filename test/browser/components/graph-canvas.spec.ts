@@ -2,7 +2,7 @@
 // `model="graph"` with open group `Orders` containing `Cart`, routed edge `gateway -> store`, real computed node/edge
 // geometry, pointer & keyboard selection, real `page.mouse` drag of a `movable` node revealing `'Reset the layout'`
 // and restoring coordinates on reset, Zoom in / Zoom out / Fit the view toolbar controls, `GraphLegend` in light & dark
-// modes, live container resizing `[720, 360, 240]`, RTL, `expectResponsiveSweep`, and `390x844` touch mobile audit.
+// modes, a coloured architecture (kinds, areas, coloured lines, flow beads), live container resizing `[720, 360, 240]`, RTL, `expectResponsiveSweep`, and `390x844` touch mobile audit.
 import { expect, test, type Locator } from 'playwright/test'
 import {
   expectCleanAudit,
@@ -229,6 +229,133 @@ test('GraphCanvas nodes, edges, selection, drag move & reset, zoom/fit, GraphLeg
 
     await setBenchState(page, { scheme: 'light' })
     await waitFrames(page, 2)
+  })
+
+  await test.step('a coloured architecture: kinds worn by things and areas, a dashed boundary chosen as an area, coloured lines, and flow beads only where continuous motion plays', async () => {
+    const arch = stage.getByRole('group', { name: 'Runtime architecture', exact: true })
+    const key = stage.getByRole('list', { name: 'Architecture key', exact: true })
+    const areaTelemetry = stage.getByTestId('graph-architecture-telemetry')
+    const show = stage.getByRole('button', { name: 'Show the diagrams', exact: true })
+    await show.click()
+    await arch.scrollIntoViewIfNeeded()
+    const router = arch.locator('[data-slot="graph-node"][data-node-id="router"]')
+    const policy = arch.locator('[data-slot="graph-node"][data-node-id="policy"]')
+    const boundary = arch.locator('[data-slot="graph-group"][data-thing="boundary"]')
+    const runtime = arch.locator('[data-slot="graph-group"][data-thing="runtime"]')
+    await expect(router).toBeVisible()
+
+    // A thing wears the colour of its kind: a 1px line of the theme's shade of it, and a ground that is not the plain raised one.
+    const worn = (node: Locator) =>
+      node.evaluate((el) => {
+        const style = getComputedStyle(el)
+        return { hue: el.getAttribute('data-mark-hue'), border: style.borderTopColor, width: style.borderTopWidth, ground: style.backgroundColor }
+      })
+    const routerLook = await worn(router)
+    const policyLook = await worn(policy)
+    expect(routerLook.hue).toBe('8')
+    expect(policyLook.hue).toBe('1')
+    expect(routerLook.width).toBe('1px')
+    expect(routerLook.border).not.toBe(policyLook.border)
+    expect(routerLook.ground).not.toBe(policyLook.ground)
+
+    // The areas: a solid container and, nested in it, a dashed boundary; each in the colour of its kind.
+    expect(await runtime.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('solid')
+    expect(await boundary.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed')
+    const runtimeBox = await requireBox(runtime)
+    const boundaryBox = await requireBox(boundary)
+    expect(boundaryBox.x).toBeGreaterThan(runtimeBox.x)
+    expect(boundaryBox.y).toBeGreaterThan(runtimeBox.y)
+    expect(boundaryBox.y + boundaryBox.height).toBeLessThanOrEqual(runtimeBox.y + runtimeBox.height)
+
+    // An area is chosen by its title: the app hears it, and the frame says it.
+    await arch.locator('[data-slot="graph-node"][data-node-id="boundary"]').click()
+    await expect(areaTelemetry).toHaveText('area:boundary')
+    await expect(boundary).toHaveAttribute('data-chosen', 'true')
+    await page.keyboard.press('Escape')
+    await arch.locator('.react-flow__pane').click({ position: { x: 8, y: 8 } })
+    await expect(areaTelemetry).toHaveText('area:none')
+
+    // The card of the chosen thing: it hangs from the thing, says what the app gave it, and Escape closes it with the
+    // thing still chosen and the focus back on it. A press on the thing shows it again.
+    const adapters = arch.locator('[data-slot="graph-node"][data-node-id="adapters"]')
+    const card = page.locator('[data-slot="graph-details"]')
+    await adapters.click()
+    await expect(areaTelemetry).toHaveText('area:adapters')
+    await expect(card).toBeVisible()
+    await expect(card).toContainText('Provider adapters')
+    await expect(card).toContainText('Leads to Provider CLIs (native CLI / ACP), Answer transport (decode events)')
+    const cardBox = await requireBox(card)
+    const adaptersBox = await requireBox(adapters)
+    expect(cardBox.y).toBeGreaterThanOrEqual(adaptersBox.y + adaptersBox.height)
+    await page.keyboard.press('Escape')
+    await expect(card).toHaveCount(0)
+    await expect(areaTelemetry).toHaveText('area:adapters')
+    await expect(adapters).toBeFocused()
+    await adapters.click()
+    await expect(card).toBeVisible()
+    await page.keyboard.press('Escape')
+    await arch.locator('.react-flow__pane').click({ position: { x: 8, y: 8 } })
+    await expect(areaTelemetry).toHaveText('area:none')
+    await expect(card).toHaveCount(0)
+
+    // The lines have the colours of the palette, and the key shows the same ones beside the kinds of thing.
+    const strokeOf = (id: string) => arch.locator(`.react-flow__edge[data-id="${id}"] .react-flow__edge-path`).evaluate((el) => getComputedStyle(el).stroke)
+    const request = await strokeOf('a2')
+    const answer = await strokeOf('a9')
+    expect(request).not.toBe(answer)
+    await expect(key.locator('[data-slot="graph-legend-thing"]')).toHaveCount(6)
+    await expect(key.locator('svg line.sigrid-graph-sample')).toHaveCount(3)
+    expect(await key.locator('svg line.sigrid-graph-sample').first().evaluate((el) => getComputedStyle(el).stroke)).toBe(request)
+
+    // A flow is told without motion (a thicker line with its arrowhead); the beads are there only with continuous motion.
+    expect(Number.parseFloat(await arch.locator('.react-flow__edge[data-id="a2"] .react-flow__edge-path').evaluate((el) => getComputedStyle(el).strokeWidth))).toBeGreaterThanOrEqual(2)
+    await expect(arch.locator('[data-slot="graph-flow"]')).toHaveCount(0)
+    // The suite runs with the system's reduced motion: nothing travels there, whatever the preset.
+    await setBenchState(page, { motion: 'premium' })
+    await waitFrames(page, 2)
+    await expect(arch.locator('[data-slot="graph-flow"]')).toHaveCount(0)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await expect(arch.locator('[data-slot="graph-flow"]')).toHaveCount(6)
+    expect(await arch.locator('[data-slot="graph-flow"]').first().evaluate((el) => getComputedStyle(el).animationIterationCount)).toBe('infinite')
+    // Calm holds continuous motion; so does turning motion off.
+    await setBenchState(page, { motion: 'calm' })
+    await expect(arch.locator('[data-slot="graph-flow"]')).toHaveCount(0)
+    await setBenchState(page, { motion: 'off' })
+    await expect(arch.locator('[data-slot="graph-flow"]')).toHaveCount(0)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await waitFrames(page, 2)
+    await expectCleanAudit(page)
+    await show.click()
+    await expect(arch).toHaveCount(0)
+    await graph.scrollIntoViewIfNeeded()
+  })
+
+  await test.step('in the tree a double press on a thing opens and closes what hangs from it, as its arrow does', async () => {
+    const show = stage.getByRole('button', { name: 'Show the diagrams', exact: true })
+    await show.click()
+    const plan = stage.getByRole('tree', { name: 'Plan', exact: true })
+    await plan.scrollIntoViewIfNeeded()
+    const launch = plan.locator('[data-slot="graph-node"][data-node-id="launch"]')
+    const copy = plan.locator('[data-slot="graph-node"][data-node-id="copy"]')
+    await expect(copy).toBeVisible()
+    await expect(launch).toHaveAttribute('aria-expanded', 'true')
+    await launch.dblclick()
+    await expect(launch).toHaveAttribute('aria-expanded', 'false')
+    await expect(copy).toHaveCount(0)
+    await launch.dblclick()
+    await expect(launch).toHaveAttribute('aria-expanded', 'true')
+    await expect(copy).toBeVisible()
+    // The arrow still closes it with one press.
+    await launch.locator('[data-slot="graph-toggle"]').click()
+    await expect(launch).toHaveAttribute('aria-expanded', 'false')
+    await launch.dblclick()
+    await expect(launch).toHaveAttribute('aria-expanded', 'true')
+    // A thing with nothing hanging from it stays as it is.
+    await copy.dblclick()
+    await expect(copy).toBeVisible()
+    await show.click()
+    await expect(plan).toHaveCount(0)
+    await graph.scrollIntoViewIfNeeded()
   })
 
   await test.step('resizing across [720, 360, 240] keeps canvas contained without overflow and passes RTL & responsive sweep', async () => {

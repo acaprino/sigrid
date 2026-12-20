@@ -10,6 +10,7 @@ import { DataTable, DataTableColumnsMenu, type ColumnWidths, type DataColumn, ty
 import { VirtualConversation, VirtualList } from '../src/virtual'
 import { ReorderList } from '../src/reorder'
 import { EMPTY_EMAIL, EmailComposer, RichTextField, type EmailDraft } from '../src/rich-text'
+import { ArchitecturePlayground } from './graph-architecture'
 import { GraphCanvas, GraphLegend, type GraphCanvasHandle, type GraphEdge, type GraphLegendEntry, type GraphNode, type GraphState } from '../src/graph'
 import '../src/styles/graph.css'
 import { Code, Row, Section, See } from './parts'
@@ -780,6 +781,11 @@ export function Graphs() {
         <div data-sample="graph-model" className="flex w-full max-w-4xl flex-col gap-3">
           <GraphCanvas aria-label="Calls of the service" model="graph" nodes={CALLS} edges={CALL_LINES} selected={call} onSelect={setCall} onOpen={setOpened} search className="h-80" />
           <p className="text-xs text-ink-mute">{openedPart ? `The app opens «${openedPart.label}» as it likes: here it only says which.` : 'Nothing is opened. Press Orders or Store twice, or its →.'}</p>
+        </div>
+      </Row>
+      <Row label="an architecture read at a glance: a switch for each way to read it and to act on it">
+        <div data-sample="graph-architecture" className="w-full">
+          <ArchitecturePlayground />
         </div>
       </Row>
       <Row label="a flow that runs: states, actions, the path it took">
