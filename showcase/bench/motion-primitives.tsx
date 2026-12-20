@@ -250,7 +250,8 @@ export default function MotionPrimitivesBench() {
           <Column gap="xs">
             <Heading level={1}>Motion primitives bench</Heading>
             <BridgeTelemetry preset={preset} />
-            <Text variant="note" data-testid="primitives-telemetry">
+            {/* Changing the loop counter must not wrap this line and move targets under the pointer. */}
+            <Text variant="note" mono data-testid="primitives-telemetry">
               {`num:${animValue} slide:${slideValue} effect:${effectText} morph:${morphText} loop:${loopIndex} roll:${rollText} scramble:${scrambleText} scrambleDone:${scrambleDone} mag:${magneticClicks} cursor:${cursorMoves} bg:${activeBg ?? 'none'} panel:${panelIdx} group:${groupItems.length} acc:${String(accValue ?? 'none')} disc:${String(discOpen)} carousel:${carouselIdx} dock:${dockPick} dyn:${String(dynOpen)} exp:${expId ?? 'none'} mDlg:${String(motionDlgOpen)} morphDlg:${String(morphDlgOpen)} pop:${String(popOpen)}`}
             </Text>
           </Column>

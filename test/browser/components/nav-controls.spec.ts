@@ -216,6 +216,8 @@ test('NavPages settles a cancelled edge swipe and clears it immediately with red
   // Transitions has it) and would still be moving the surface under the next swipe.
   await expect.poll(() => surface.evaluate((node) => getComputedStyle(node).transform)).toBe('none')
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  // Let WebKit deliver the media query change before starting the next gesture.
+  await waitFrames(page, 2)
   await expect(surface).not.toHaveAttribute('data-swiping')
   expect(await cancel()).toMatchObject({ shift: 24, state: null })
   await expect(pages.locator('[data-slot="nav-pages-title"]')).toHaveText('Detail')
