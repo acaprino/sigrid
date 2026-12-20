@@ -467,7 +467,7 @@ export type TextShimmerProps = {
 }
 
 /** Token-driven sweeping light pass across text (`Rich` preset; static text in `Calm`/reduced motion). */
-export const TextShimmer = React.memo(function TextShimmer({
+export const TextShimmer = /* @__PURE__ */ React.memo(function TextShimmer({
   children,
   as = 'p',
   className,

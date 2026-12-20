@@ -26,6 +26,7 @@ import { lockDocumentOverscroll } from "../internal/overscroll"
 import { useInteraction } from "../internal/interaction"
 import { moves, useMotionAllowed } from "../internal/motion"
 import { MOTION_RESIST, rubberBand } from "../internal/motion-registry"
+import { watchEllipsis, watchHeading } from "../internal/typography"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import type { BadgeTone } from "./badge"
@@ -304,7 +305,7 @@ function Section({ title, level = 2, icon, end, hairline = false, gap = "sm", ch
             {icon}
           </span>
         ) : null}
-        <Heading id={id} className={cn("min-w-0 flex-1 truncate text-ink", level === 2 ? "type-subheading" : "type-headline")}>
+        <Heading ref={watchHeading} id={id} className={cn("min-w-0 flex-1 text-balance text-ink", level === 2 ? "type-subheading" : "type-headline")}>
           {title}
         </Heading>
         {end}
@@ -318,6 +319,7 @@ function Section({ title, level = 2, icon, end, hairline = false, gap = "sm", ch
 const REFRESH_THRESHOLD_DEFAULT = 72
 /** Minimum finger travel (px) before locking pull-to-refresh against horizontal swipes. */
 const REFRESH_AXIS_SLOP = 8
+const REFRESH_ERROR_MS = 4000
 
 export type ScrollAreaProps = LayoutAttributes & {
   /** Its name for a screen reader: an area that scrolls is a stop of the keyboard, so it is named. */
@@ -330,7 +332,8 @@ export type ScrollAreaProps = LayoutAttributes & {
   pad?: Space | undefined
   /**
    * Optional pull-to-refresh callback for touch screens: dragging downward past `refreshThreshold` while scrolled to
-   * the top arms the gesture, emits a `detent` cue, and runs `onRefresh` on release.
+   * the top arms the gesture, emits a `detent` cue, and runs `onRefresh` on release. Return the request's promise.
+   * A throw or rejection reports the failure and allows another pull immediately.
    */
   onRefresh?: (() => void | Promise<void>) | undefined
   /** Damped pull distance (px) required to arm refresh (default `72`). */
@@ -348,9 +351,17 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
   const bodyRef = React.useRef<HTMLDivElement | null>(null)
   const gesture = React.useRef<{ x: number; y: number; axis: "x" | "y" | null; pulled: number; armed: boolean } | null>(null)
   const [pull, setPull] = React.useState(0)
-  const [refreshing, setRefreshing] = React.useState(false)
+  const [refresh, setRefresh] = React.useState<"idle" | "pending" | "failed">("idle")
+  const refreshing = refresh === "pending"
+  const failed = refresh === "failed"
   const [settling, setSettling] = React.useState(false)
   const mounted = React.useRef(true)
+
+  React.useEffect(() => {
+    if (!failed) return
+    const timer = setTimeout(() => setRefresh("idle"), REFRESH_ERROR_MS)
+    return () => clearTimeout(timer)
+  }, [failed])
 
   React.useEffect(() => {
     mounted.current = true
@@ -379,9 +390,16 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
     setPull(0)
   }
 
+  const handleTouchCancel = () => {
+    const hadPull = (gesture.current?.pulled ?? 0) > 0
+    gesture.current = null
+    if (hadPull) resetBody(true)
+  }
+
   const handleTouchStart: React.TouchEventHandler<HTMLDivElement> = (e) => {
-    if (refreshing || e.touches.length !== 1) return
-    if (e.currentTarget.scrollTop > 0) return
+    if (e.touches.length !== 1) return handleTouchCancel()
+    if (refreshing || e.currentTarget.scrollTop > 0) return
+    if (e.target instanceof Element && e.target.closest("[data-swipe-own]")) return
     const t = e.touches[0]!
     setSettling(false)
     gesture.current = { x: t.clientX, y: t.clientY, axis: null, pulled: 0, armed: false }
@@ -408,6 +426,7 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
       return
     }
     const damped = Math.round(rubberBand(dy, 0, maxPull, MOTION_RESIST.rubber))
+    if (failed) setRefresh("idle")
     g.pulled = damped
     if (bodyRef.current) bodyRef.current.style.transform = `translate3d(0,${damped}px,0)`
     const nowArmed = damped >= threshold
@@ -420,33 +439,32 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
     setPull(damped)
   }
 
-  const handleTouchEnd: React.TouchEventHandler<HTMLDivElement> = () => {
+  const handleTouchEnd: React.TouchEventHandler<HTMLDivElement> = async () => {
     const g = gesture.current
     gesture.current = null
     if (!g || g.axis !== "y") return
     if (g.pulled >= threshold && !refreshing) {
       resetBody(true)
-      setRefreshing(true)
-      Promise.resolve(onRefresh()).finally(() => {
-        if (mounted.current) setRefreshing(false)
-      })
+      setRefresh("pending")
+      try {
+        await onRefresh()
+        if (mounted.current) setRefresh("idle")
+      } catch (error) {
+          if (!mounted.current) return
+          setRefresh("failed")
+        emit({ kind: "reject", source: "pointer", tone: "reject", label: props["aria-label"], error })
+      }
       return
     }
     if (g.pulled > 0) resetBody(true)
   }
 
-  const handleTouchCancel: React.TouchEventHandler<HTMLDivElement> = () => {
-    const hadPull = (gesture.current?.pulled ?? 0) > 0
-    gesture.current = null
-    if (hadPull) resetBody(true)
-  }
-
-  const statusText = refreshing
+  const statusText = failed ? (words.shell.refreshFailed ?? "Could not refresh") : refreshing
     ? (refreshLabel ?? words.shell.refreshing ?? "Refreshing…")
     : armed
       ? (words.shell.releaseToRefresh ?? "Release to refresh")
       : (words.shell.pullToRefresh ?? "Pull to refresh")
-  const showIndicator = pull > 8 || refreshing
+  const showIndicator = pull > REFRESH_AXIS_SLOP || refreshing || failed
 
   return (
     <div
@@ -461,26 +479,26 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
       onTouchCancel={handleTouchCancel}
       className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-x-contain overscroll-held", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}
     >
-      {showIndicator ? (
-        <div
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-          data-slot="scroll-area-refresh"
-          data-state={refreshing ? "refreshing" : armed ? "armed" : "pulling"}
-          className="pointer-events-none sticky top-2 z-20 mx-auto -mb-8 flex w-fit items-center gap-2 rounded-full bg-raised px-3 py-2 text-xs font-medium text-ink shadow-sm"
-        >
+      <div
+        role="status"
+        aria-atomic="true"
+        data-slot="scroll-area-refresh"
+        data-state={!showIndicator ? "idle" : failed ? "failed" : refreshing ? "refreshing" : armed ? "armed" : "pulling"}
+        className={showIndicator ? cn("pointer-events-none z-20 mx-auto flex w-fit items-center gap-2 rounded-full bg-raised px-3 py-2 text-xs font-medium text-ink shadow-sm",
+          !failed && "sticky top-2 -mb-8") : "sr-only"}
+      >
+        {showIndicator && <>
           <span
             aria-hidden="true"
             data-slot="scroll-area-refresh-icon"
-            style={{ transform: refreshing ? undefined : `rotate(${Math.round(progress * 180)}deg)` }}
+            style={{ transform: pull && motion && moves("detent") ? `rotate(${Math.round(progress * 180)}deg)` : undefined }}
             className="inline-flex size-3.5 items-center justify-center text-ink-soft"
           >
-            <Icon name="refresh" />
+            <Icon name={failed ? "error" : "refresh"} />
           </span>
           <span>{statusText}</span>
-        </div>
-      ) : null}
+        </>}
+      </div>
       <div ref={bodyRef} data-slot="scroll-area-body" data-settling={settling ? "" : undefined} className="min-h-full min-w-0">
         {children}
       </div>
@@ -577,7 +595,8 @@ export type TextProps = LayoutAttributes & {
   /** Keep the text's line breaks and spaces and wrap its long words: the output of a tool, a path, a message as it came. */
   pre?: boolean | undefined
   /**
-   * One line, cut with an ellipsis where its place ends (a name, a path in a row): it never widens its row. The whole
+   * One line with an ellipsis. Focus or tap a clipped standalone value to read it in place. Inside a control,
+   * expose the full value through the control. The whole
    * text is its hint (`title`) when it is plain words; give a `title` for another hint (the path of a file shown by
    * its name) or when it holds parts. It is a block that gives way: in a row beside other parts, in a `Cell grow` or
    * in a `TableCell grow`.
@@ -616,8 +635,9 @@ const TONE: Record<BadgeTone, string> = { success: "text-success", warning: "tex
 // 45617020632): in the chosen row and in a row under the pointer (a table's, an `ItemRow`, a `Tree`'s) the word takes
 // the row's ink, which is measured there. The word still says the status.
 const TONE_ROW = "[:is([aria-current=true],[data-current],[data-slot=table-row]:hover,[data-slot=item-row]:hover,[data-slot=tree-row]:hover)_&]:text-inherit"
-// A block that gives way, also where its pile lines its parts up at the start (`max-w-full`).
-const TRUNCATE = "block max-w-full min-w-0 truncate"
+// Fit the words up to the available width, even in a start-aligned column.
+// A cached font swap then resizes a line that starts or stops overflowing (watchEllipsis).
+const TRUNCATE = "block w-fit max-w-full min-w-0 truncate"
 
 /** A line of text at the weight it carries: the text around it, muted, a caption or a kicker. */
 function Text({ variant = "body", as = "span", pre = false, truncate = false, mono = false, numeric = false, selectable, tone, srOnly = false, children, ...props }: TextProps) {
@@ -628,6 +648,7 @@ function Text({ variant = "body", as = "span", pre = false, truncate = false, mo
   return (
     <Tag
       {...rest}
+      {...(truncate && !srOnly && { ref: watchEllipsis })}
       title={rest.title ?? whole}
       data-slot="text"
       data-variant={variant}

@@ -7,6 +7,9 @@ import { CATEGORY_ICONS, STUDY_PHOTO_ALT, THEME_LABELS, photoFor, previewThemePr
 import type { Specimen } from './flow-responses'
 import type { FlowStudy, StudyScreen } from './flow-studies'
 
+// PreviewCard makes the preview inert. Reuse the opening state so it stays in sync with the exercise.
+const ScenarioPreview = React.lazy(() => import('./scenarios/stage').then(module => ({ default: module.ScenarioPreview })))
+
 function renderSpecimenVisual(flow: FlowStudy, spec: Specimen): React.ReactNode {
   const rows = spec.rows
   switch (spec.kind) {
@@ -272,6 +275,11 @@ export function FlowPreviewThumbnail({
             <Text variant="caption">{THEME_LABELS[flow.look.theme]}</Text>
           </div>
         </div>
+        {flow.exercise ? (
+          <React.Suspense fallback={renderGuidedVisual(screen)}>
+            <ScenarioPreview exercise={flow.exercise} />
+          </React.Suspense>
+        ) : <>
         <Column gap="xs">
           <Text variant="strong" truncate>{screen.title}</Text>
           {spec?.subtitle ? <Text variant="caption" truncate>{spec.subtitle}</Text> : null}
@@ -279,6 +287,7 @@ export function FlowPreviewThumbnail({
         <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
           {spec ? renderSpecimenVisual(flow, spec) : renderGuidedVisual(screen)}
         </div>
+        </>}
       </div>
     </PreviewIcons>
   )

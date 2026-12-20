@@ -25,6 +25,7 @@ import {
   Count,
   Grid,
   Heading,
+  Icon,
   Kbd,
   Select,
   Separator,
@@ -235,6 +236,9 @@ export default function TypographySystemBench() {
           <Text as="p" truncate data-testid="text-truncate">
             Quarterly workspace typography specification and cross-platform layout verification report for every component in the kit
           </Text>
+          <Heading size="small" level={3} truncate icon={<Icon name="file" />} data-testid="heading-truncate">
+            Quarterly workspace typography specification and cross-platform layout verification
+          </Heading>
           <Text as="p" selectable data-testid="text-selectable">
             Selectable reference token: SIGRID-TYPE-2026
           </Text>

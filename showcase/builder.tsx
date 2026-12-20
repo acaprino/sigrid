@@ -227,7 +227,7 @@ function AppPanel({ app, onApp, onSettings, onReplace, onSay }: { app: AppModel;
         {isUnified(s) ? null : <Choice label="The bar at the head" value={s.barSize} options={[['default', 'Regular'], ['compact', 'Compact']]} onChange={(barSize) => onSettings({ barSize })} />}
       </Group>
       <Group label="Regions">
-        <p className="text-xs text-ink-mute">Drop a place switcher or application menu in the title bar. These regions appear on every screen. Each one is a choice; the content is always there, and the details, the actions and the status row are each screen’s own.</p>
+        <p className="text-xs text-ink-mute">Drop a full-screen menu, place switcher or application menu in the title bar. These regions appear on every screen. Each one is a choice; the content is always there, and the details, the actions and the status row are each screen’s own.</p>
         <RegionSetting label="Sidebar" about="The places of the app, at the start." value={s.sidebar} fresh="always" where={['always', 'wide']} help="Always: a rail on a tablet, a drawer on a phone (give the bar a menu button). Wide only: on a phone it is gone, and the tabs at the foot take its place." onChange={(sidebar) => onSettings({ sidebar })}>
           <OnOff label="Search in the sidebar" checked={s.sidebarSearch} onChange={(sidebarSearch) => onSettings({ sidebarSearch })} />
           {s.sidebarSearch ? <OnOff label="Keep search on the rail" checked={!!s.sidebarRailSearch} onChange={(sidebarRailSearch) => onSettings({ sidebarRailSearch })} /> : null}
@@ -659,7 +659,7 @@ function Editor() {
                 </div>
                 {/* Both stay mounted: the list of components is what a drag starts from, whatever is in sight. */}
                 <div className={cn('editor-palette min-h-0 flex-1 overflow-y-auto px-2 pt-1 pb-4', side !== 'add' && 'hidden')}>
-                  <SearchField aria-label="Find a component" placeholder="Find a component" value={find} onValueChange={setFind} />
+                  <SearchField aria-label="Find a component" placeholder="Component, pattern, flow or app" value={find} onValueChange={setFind} />
                   <p className="px-2 pt-2 pb-1 text-xs text-sidebar-mute">Drag a component into a region of the frame. A region takes only what belongs there.</p>
                   <Puck.Components />
                 </div>

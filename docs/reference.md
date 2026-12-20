@@ -28,6 +28,9 @@ finish for each of the six regions also carry into the exported app. The app kee
 From `@acaprino/sigrid/primitives`, use `RotaryDial` for circular adjustment, `RulerSlider` for a graduated
 linear value and `WheelPicker` for a discrete list of labelled string values. Supply a controlled value,
 `onValueChange` and an accessible name. Numeric controls accept `formatValue` to announce units.
+`Slider valueBubble` displays the same formatted value during a drag. For example, use
+`formatValue={value => value + '%'}` for volume. Without a formatter the readout uses the number.
+The bubble is optional, takes no focus and adds no second screen reader announcement.
 `Rating step={0.5}` previews fractions. `ImageCompare` from `@acaprino/sigrid/components` takes two pictures, `before` and `after`, and the
 percentage of the first image to reveal. Both images occupy the same rectangle.
 
@@ -35,6 +38,61 @@ For read-only scales in `@acaprino/sigrid/chart`, use `RadialGauge arc needle` t
 a graduated 270-degree arc. Use `referencePoints={[{ category: 'Mar', value: 10150, label: 'Review' }]}`
 on a line, bar or combination chart for a marker that remains visible without hover. Pass the original category
 value and select `axis: 'end'` for a secondary numeric axis.
+
+## Selecting a range of rows
+
+Import `DataTable` and `type DataSelection` from `@acaprino/sigrid/table`. Keep selected row ids in
+the app. Use `isSelected` and `onSelectedChange` for individual checks. Add
+`selection.onRangeChange(rows, checked)` to apply a whole range in one update. The callback
+receives the enabled rows with checks in display order, including intervening virtual rows.
+Use `rowId` to identify them after sorting. A row with `isSelected(row) === null` has no check.
+
+Drag from a checkbox, or focus a row and hold Shift with Up, Down, Home, End, Page Up or Page Down.
+Starting on a checked row clears the range. Starting on an unchecked or mixed row selects it.
+Moving back restores previous choices outside the preview. Release the pointer or Shift to apply once.
+Escape cancels the range before a surrounding sheet can close.
+For a range beyond the visible rows, use Shift with Page Up, Page Down, Home or End.
+An ordinary click or Space still changes one check. The header uses `onSelectAll` independently.
+See [the table example](../showcase/data.tsx) and [other gestures](patterns.md#direct-manipulation).
+
+## Preview an HTML file
+
+`HtmlFileViewer` from `@acaprino/sigrid/components` reads a browser `File` as UTF-8. For HTML already
+in memory, pass `html` and an optional `fileName`. A file takes precedence over the string.
+Both inputs have a 5 MB limit (5,242,880 bytes). Pass `HTML_FILE_MAX_BYTES` to `FileDrop` to reject
+a larger file before replacing the current selection.
+
+```tsx
+import { useState } from 'react'
+import { FileDrop, HTML_FILE_MAX_BYTES, HtmlFileViewer } from '@acaprino/sigrid/components'
+
+function LocalDocument() {
+  const [file, setFile] = useState<File | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  return <>
+    <FileDrop label="Choose an HTML file" accept={{ 'text/html': ['.html', '.htm'] }}
+      maxFileBytes={HTML_FILE_MAX_BYTES} error={error}
+      onFiles={([next]) => {
+        setFile(next ?? null)
+        setError(null)
+      }}
+      onRefuse={() => setError('Choose one .html or .htm file up to 5 MB.')} />
+    {file && <HtmlFileViewer file={file} />}
+  </>
+}
+```
+
+**Preview** runs in a sandboxed frame. It supports inline CSS and embedded data images, fonts and
+media. It disables links and form controls and blocks scripts and external resources. Switching to
+**Source** closes the frame. **Source** and **Copy HTML** use the original text, including scripts.
+Treat copied markup as untrusted.
+
+The viewer skips preview for documents with more than 50,000 possible opening tags, including
+matches in comments. The source remains available in this case and when the host blocks HTML
+insertion through Trusted Types.
+
+Use `defaultMode="source"` to start with the source, or control `mode` with `onModeChange`
+(`'preview' | 'source'`). Use `fill` in a pane with a defined height.
 
 ## Where to find a part
 
@@ -303,7 +361,7 @@ The theme can set size, line height, tracking, weight and case through its type 
 
 | Role | Utility | Used by | Unset |
 |---|---|---|---|
-| Display | `type-display` | `Metric size="lg"`, `ProgressRing size="lg"` | 40px, 600, tight |
+| Display | `type-display` | `Heading size="display"`, `Metric size="lg"`, `ProgressRing size="lg"` | 40px, 600, tight |
 | Title | `type-title` | `Heading size="page"`, `PageHead`, `NavPages`, `FocusCard` | 24px, titles' weight |
 | Heading | `type-heading` | `Heading size="section"`, `Wizard`, `AuthForm` | 20px, titles' weight |
 | Subheading | `type-subheading` | `Heading size="card"`, a level-2 `Section`, a prominent `ItemGroup` | 18px, titles' weight |
@@ -317,10 +375,40 @@ The theme can set size, line height, tracking, weight and case through its type 
 
 Unset, a role falls back to the Sigrid scale (`--text-*`) and the titles' weight (`applyHeadingFont`). A theme
 retunes them all with its `typeScale` dial, which only writes variables: `default`, `dense` (13px card titles),
-`editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (700 titles
-for a phone) and `swiss` (titles at 400 from 18px up, card and dialog titles at 500, tracking
+`editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (22/19/17/16px page, section, card and small titles,
+with weight 700 for page and section) and `swiss` (titles at 400 from 18px up, card and dialog titles at 500, tracking
 and line height that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
 `swiss` with Geist at 400. Velina uses the same scale with Instrument Sans at 400 and IBM Plex Mono for amounts.
+
+#### Reading and copying text
+
+- Keep page, section, card and small headings in descending visual order within a hierarchy.
+  The outline still follows the document. Use natural case and let the theme apply capitals and tracking.
+  Give a long title room to wrap. A filename or ID can break inside the word. At three lines,
+  `Heading` uses at least 1.4 line height. One or two lines keep the theme’s compact spacing.
+- Put long passages in `Prose` inside `ReadingLayout` or `Column width="prose"`. Check the rendered
+  measure with the chosen face, aiming for about 60–75 characters per line where space permits.
+  Use `Text mono` for paths and IDs and `Text numeric` for changing figures. Check equal-length
+  values with different digits after the fonts load. Set the document language and direction.
+  Isolate mixed-direction names and numbers when needed and verify the order of digits and units.
+  Use the locale’s punctuation in prose. Preserve literal characters in paths and code.
+- Use `Text truncate` or `Heading truncate` for secondary text when one line is necessary.
+  A clipped standalone value expands in place on tap or keyboard focus. A heading and its icon
+  share one focus target. Leaving the value folds it back up. When pressing the next action,
+  the row stays open until release so the action stays under the pointer. A value that fits
+  adds no Tab stop. Keep the original value as the children. A custom `title` is a supplementary
+  hint only. A control owns its label’s interaction and exposes any important missing text in
+  the destination or an accessible detail view. If the same row changes between text and a
+  link, check keyboard access in both states without reloading.
+- Content, including inspector text, is selectable on the web and in native hosts. Controls,
+  navigation bars and window drag regions keep their gestures. Use `Text selectable`,
+  `Column selectable` or a selectable `DescriptionList` value to enable copying in a protected
+  region. Reserve `selectable={false}` for a local gesture conflict.
+- Verify with a long translation and an unbroken filename, a narrow pane, 200% text,
+  touch and keyboard, both schemes and RTL. Check that the selected face supplies the actual
+  weights and styles. Check contrast and underline legibility on the rendered surface.
+  Keep input text at least 16px with a coarse pointer at default zoom and allow pinch zoom.
+  See [browser checks](checks.md) for what the audit can measure.
 
 ### What the base sets and what a theme may set
 
@@ -381,6 +469,7 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Source Sans 3 + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
 | `andante` (Andante) | Daily planner | White page with a warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, fine dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
 | `velina` (Velina) | Daily registers and studio billing | White on warm paper, warm graphite in dark mode | Hairlines, plain keys, one malachite accent | 36px, 4/8/12px | 24px inside, 16px title at 500 | Instrument Sans (`swiss`), IBM Plex Mono figures and code, `LUCIDE_ICONS`, `felt` |
+| `lume` (Lume) | Mobile controls and settings | White groups on cool grey, five levels from black to graphite in dark mode | Flat switches, fine dividers and pill buttons | 44px, 8/12/18px | 16px inside | System font (`expressive`), `LUCIDE_ICONS`, `felt` |
 
 In [Distinta](../showcase/velina-demo.tsx), the 24px page title and 12px uppercase group label share a family.
 The balance uses the 40px display role and stays still when a payment changes it. `extendTheme('velina', { color: '#304bc2' })`
@@ -536,13 +625,37 @@ With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPa
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
 its own geometry. Preview all built-in themes and switch live examples across themes in **Themes**
-(`?view=theme-ashfall`, `?view=theme-meridian`, `?view=theme-andante` or `?view=theme-velina`). **Compare** keeps the example, its data and the current
+(`?view=theme-ashfall`, `?view=theme-meridian`, `?view=theme-andante`, `?view=theme-velina` or `?view=theme-lume`). **Compare** keeps the example, its data and the current
 page in sync. Each theme uses its own colours until you choose a shared override in **Customize**.
 **Open full window** carries the palette or brand colour, harmony, tone and regional tints into the bench.
 
 In [Atlante](../showcase/meridian-demo.tsx), `applyThemePreset(document.documentElement, 'meridian', { scheme: 'light' })`
 sets the workspace. Calling `applyThemePreset(report, 'meridian', { scheme: 'dark' })` on the report sets its local
 scheme. The same choice works on other workspaces with `extendTheme('meridian', { color: '#007f82' })`.
+
+### Lume
+
+Use `LUME_THEME` for the default Azure seed or `extendTheme('lume', { color: '#5856d6' })` for Indigo.
+The app chooses its frame and supplies `LUCIDE_ICONS` to `IconProvider`. Lume uses the system font,
+44px default controls and 52px rows. It works on every platform supported by Sigrid.
+
+Lume expresses [R4](../DESIGN.md#elevation--depth) with five progressively lighter backgrounds in dark mode.
+From the recessed ground up, `paper-2`, `paper`, `raised`, `overlay` and `popover` have distinct lightness.
+In light mode fine lines separate the white groups. Shadows distinguish the open sheet and menu.
+Changing the brand seed or tone preserves those backgrounds. A ground override replaces the preset surfaces.
+
+Tactile chrome with hairline elevation gives Lume a flat 51 × 31 px switch with a 27 px thumb.
+Kinetic pairs tactile chrome with soft elevation for a shaded 46 × 28 px switch. Both use the same
+`Switch` primitive. The thumb moves to the opposite end and the checked track follows the accent
+unless the app supplies a `color`.
+
+In [Faro](../showcase/lume-demo.tsx), emerald switches show which lamps are on. Drag the dimmer
+or use the minus and plus buttons to change brightness by ten percentage points. Turning off the
+last lamp takes the display to zero. Turning a lamp back on restores the room’s previous level.
+
+Open **Spegnimento** to set a time in 15-minute steps with a wheel on phones or a menu on desktop.
+Choose **Ripeti** to change the days or turn the schedule off. After saving, **Annulla** restores
+the previous time and repeat setting. The example simulates three rooms locally until reload.
 
 ## Density
 
@@ -688,6 +801,10 @@ See [Motion patterns](motion.md) for the controls, settings, and verification of
 - `NavDock`, `NavStrip` and `PlaceSwitcher` share `FramePlace[]`, `value` and `onValueChange`. The
   [frame presets](patterns.md#picking-a-frame-frameshell) are `canvas`, `sections` and `studio` respectively.
   `NavStrip` uses the existing navigation landmark inside `AppShell tabs` and supplies its own elsewhere.
+- [`FullscreenMenu`](patterns.md#full-screen-navigation) shares the same places, selection and
+  reselection callbacks. It works independently of the frame preset. Choose a `layout` and a
+  `transition`. Its `trigger` is an icon by default or a labelled pill for `pill-expand`.
+  Pass `trigger="icon"` or `trigger="pill"` to choose the opener independently.
 - `Breadcrumbs` takes an ordered path and calls `onNavigate` with an ancestor id. When the activated
   control disappears, the new current item receives focus unless the app has already moved it.
   `HistoryButtons` in a toolbar takes visit labels and calls `onNavigate` with a zero-based visit index.
@@ -721,13 +838,9 @@ const win = getCurrentWindow()
 ```
 
 Two more switches make a page behave as a program in a window of its own; a page in a browser tab leaves them off.
-`AppShell desktop` (and `html[data-native-host]`) keeps the whole shell native-like and unselectable with the arrow
-cursor — leaving selection only on fields, editors (`RichTextField`, `CodeView`), `Prose`, `MarkdownBlocks`, `Message`,
-`ResponseStream`, `Transcript`, `Dictation`, `Reasoning` and explicit opt-ins (`Text selectable`, `Text mono`, `Column selectable`,
-`DescriptionList` items with `code`/`selectable`, `data-selectable`; `selectable={false}` / `data-selectable="false"`
-opts out explicitly) — and opens every overlay under the title bar, so the window can still be moved and closed while a
-dialog is open (on the web, `app-shell-content` and `inspector-body` stay selectable while chrome and interactive
-controls stay non-selectable). `useDesktopGuard()` takes away the browser's own keys (reload, print, find, the
+`AppShell desktop` opens overlays under the title bar so the window can still be moved and closed.
+[Reading and copying text](#reading-and-copying-text) applies in both desktop and web frames.
+`useDesktopGuard()` takes away the browser's own keys (reload, print, find, the
 developer tools), its right-press menu outside fields, the mouse's back and forward buttons and the dragging of
 pictures and links; `ownKeysIn` names a terminal or an editor that keeps its keys.
 
@@ -1066,6 +1179,29 @@ comments and punctuation. A theme that wants its own sets them by role and by sc
 little as it takes, until it reads at 4.5:1 on the page, the quiet ground of a code box and the sheets. The engine
 writes them as `--color-syntax-<role>`. What carries a meaning of its own stays the toolkit's: a line added or removed,
 what is wrong, a link.
+
+## Review file changes
+
+Choose `FileChangesReview` from `@acaprino/sigrid/code` for the files in a pull request or an agent's proposed changes.
+In the showcase, open **Assemblies → Files and editing → FileChangesReview**.
+
+```tsx
+import { FileChangesReview } from '@acaprino/sigrid/code'
+
+<FileChangesReview files={[
+  { path: 'src/retry.ts', patch: '@@ -18 +18 @@\n-return 1000\n+return 250' },
+  { path: 'test/retry.ts', status: 'added', patch: '@@ -0,0 +1 @@\n+expect(delay(0)).toBe(250)' },
+]} />
+```
+
+Give each file a unique `path`, its unified `patch` and an optional `status` (`modified` by default, `added`,
+`deleted` or `renamed`). An empty patch shows that a text diff is unavailable. The totals count the supplied
+changes. Hunk headers give the original and new line numbers. Copy returns the exact patch for that file.
+
+The first file opens by default. Reviewing a file records that you checked it. It never writes to the file.
+Pass `reviewed` and `onReviewedChange` to store reviewed paths in the app. Reset them when the change set
+changes. With local state, equivalent inputs keep the marks and a new `revision` or changed file list resets them.
+For decisions on suggested edits to prose, use [RevisionReview](ai-documents.md).
 
 ## A message that stays in the page
 
@@ -1522,14 +1658,14 @@ list below goes by what a part is for, and names parts of every level):
   the layout parts (`Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text`).
 - `/components`: `FormField`, `InputGroup*`, `SearchField`, `Combobox`, `Calendar`, `DateField` and its kin,
   `DurationField`, `ChipsInput`, `ColorFan`, `ColorPicker`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
-  `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
+  `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `HtmlFileViewer`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Conversation`, `PromptInput`, `Message`, `Suggestions`, `Reasoning`,
   `ChainOfThought`, `ToolCall`, `PermissionRequest`, `Inquiry` and `formatInquiryAnswer`.
   AI and document tools include `ModelSelector`, `ContextMeter`, `ContextPicker`, `PromptTemplate`,
   `ResponseBranches`, `ResponseFeedback`, `TokenAlternatives`, `Citation`, `CitedAnswer`, `SourceList`,
   `SourceExcerpt`, `DocumentSearch`, `TextDiff`, `ExtractionField`, `RedactionPreview` and `redactText`.
 - `/layout`: `AppShell`, `FrameShell`, `ThemeShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
-  `DrawerButton`, `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`, `Breadcrumbs`, `HistoryButtons`,
+  `DrawerButton`, `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`, `FullscreenMenu`, `Breadcrumbs`, `HistoryButtons`,
   `Menubar`, `AppMenu`, `ToolRail`, `Ribbon`, `SelectionToolbar`, `Panel`, `ContentSplit`, `SplitPane`, `MultiPane` (`solveMultiPane`).
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `ResponseStream`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,
@@ -1571,16 +1707,17 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     others (a caret, `aria-expanded`, Right opens and goes in, Left closes and goes out to the row that holds it, swapped
     where the text runs from the right); `isGroupRow` and `groupCell` make a row a group, one cell across
     the columns that stays under the headings while its rows scroll (with `virtual` too: the heading of the group in
-    sight stays in the page); `selection` adds a column of checks
+    sight stays in the page); [`selection`](#selecting-a-range-of-rows) adds a column of checks
     (`isSelected` says `true`, `false` or `'mixed'`, which the check says as «mixed») and in the heading the one that chooses all; Space on a row ticks it. With any of the first
     three the table is a `treegrid` (each row says its level and its place among its siblings); the app puts in `rows` only the rows in sight, in the order it wants:
     a press on a heading in a tree is heard (`onSortChange`, `aria-sort`) but the rows are not sorted, so no child leaves its
     parent (`manualSort` asks the same of any table). A column's `header` can be a
     part that says something (give `label` for its name as text; never a control: the check that chooses all is
-    `selection.onSelectAll`). `onRowKeyDown` is asked first about a key on a row (Enter opens):
+    `selection.onSelectAll`). Except for Escape during range selection, `onRowKeyDown` gets the first chance at row keys.
     `preventDefault()` keeps the table from taking it too; PageUp and PageDown move by a page. `containerRef`
     is the box that scrolls. Make `columns` once (outside the component, or with `useMemo`): a new array at every
-    paint sorts again. For filters or pinned columns an app drives TanStack Table itself and draws it with `Table` and
+    paint sorts again. Filter the rows before passing them to `DataTable`. Use `pinFirst` to keep the first
+    column in view. For more complex pinning an app drives TanStack Table itself and draws it with `Table` and
     its parts, which are primitives (`@acaprino/sigrid/primitives`).
   - `./virtual`: `VirtualList`, on TanStack Virtual: a long list of `ItemRow`s of which only the ones in sight are
     drawn. It measures a row as it is drawn (any density, a finger's 44px) and still tells screen readers how many
@@ -1878,6 +2015,8 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     wrong); it is made again when the page's look changes (the scheme
     included: CodeMirror is told whether it is dark). The font and the size are the page's, written as variables, so a
     font or a density change moves the code. The focus ring is inside the edge.
+    Use `CodeBox` for a snippet. Set `language="diff"` for a single patch.
+    For a set of changed files use [FileChangesReview](#review-file-changes).
   - `./markdown`: `MarkdownDocument`, a Markdown document that is read, searched and edited in one place. `value` in,
     `onChange(value)` out; with no `onChange` it is only read and has no views to choose. Three views (`mode`,
     `defaultMode`, `onModeChange`): `read` draws the text as `MarkdownBlocks variant="article"` on a `ReadingLayout`,

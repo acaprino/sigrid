@@ -16,6 +16,7 @@ import { useInteraction } from "../internal/interaction"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { BACKDROP, coverToastsFoot, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
 import { useMergedRef } from "../lib/refs"
+import { watchHeading } from "../internal/typography"
 import { useScrollEdges } from "../internal/scroll-edges"
 import { layerOrder, PresentOverlayPortal } from "../internal/portal"
 
@@ -150,6 +151,8 @@ function Sheet({
     if (!open || !latest.current.closesOnEscape) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return
+      // A child gesture uses its first Escape to cancel, even with an explicit close policy.
+      if (event.target instanceof Element && event.target.closest("[data-escape-own]")) return
       // An Esc pressed in an overlay opened above the sheet (a dialog, a menu, a select's list) is that overlay's: Zag
       // gives it to the top layer, and one Esc (or one Android Back) closes one layer. The hosts carry Zag's order.
       const layer = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-sigrid-portal="overlay"]') : null
@@ -307,7 +310,7 @@ function SheetContent({
   ...props
 }: SheetContentProps) {
   const { setSide, setInitialFocus, modal, open, surface } = React.useContext(SheetContext)
-  const { open: showing } = useDrawerContext()
+  const { open: showing, snapPoints } = useDrawerContext()
   const words = useWords()
   // A `SheetBar` in the sheet draws the close button at the end of its line: the corner then leaves it out.
   const [closeInBar, setCloseInBar] = React.useState(false)
@@ -445,7 +448,7 @@ function SheetContent({
           ) : null}
           <SheetCloseSlot.Provider value={showCloseButton ? takeClose : null}>
             {side === "bottom" ? (
-              <div data-slot="sheet-body" className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain">{children}</div>
+              <div data-slot="sheet-body" className={cn("flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain", snapPoints.length > 1 && "grow")}>{children}</div>
             ) : children}
           </SheetCloseSlot.Provider>
           {showCloseButton && !closeInBar && (
@@ -565,8 +568,8 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />
 }
 
-function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
-  return <SheetPrimitive.Title data-slot="sheet-title" className={cn("type-headline text-foreground", FOCUS_TARGET, className)} {...props} />
+function SheetTitle({ ref, className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
+  return <SheetPrimitive.Title ref={useMergedRef<HTMLHeadingElement>(ref, watchHeading)} data-slot="sheet-title" className={cn("type-headline text-foreground", FOCUS_TARGET, className)} {...props} />
 }
 
 function SheetDescription({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Description>) {

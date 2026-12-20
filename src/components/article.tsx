@@ -18,6 +18,8 @@
 import * as React from 'react'
 import { Icon } from '../icons'
 import { FOCUS_RING } from '../lib/focus'
+import { useMergedRef } from '../lib/refs'
+import { watchHeading } from '../internal/typography'
 import { cn } from '../lib/utils'
 import { FOCUS_TARGET } from '../internal/focus-target'
 import { Card } from '../primitives/card'
@@ -45,12 +47,13 @@ export type ArticleHeaderProps = {
 /** The head of a page of reading: a kicker, the name on the reading scale, a lead and one line of facts. */
 export function ArticleHeader({ kicker, title, lead, meta, titleId, titleRef, headingLevel = 1 }: ArticleHeaderProps) {
   const Title = `h${headingLevel}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+  const headingRef = useMergedRef<HTMLHeadingElement>(titleRef, watchHeading)
   return (
     // Its own width decides the size of the name: a pane, a window and a phone are all narrow places.
     <header data-slot="article-header" className="@container min-w-0">
       {kicker ? <p data-slot="article-kicker" className="mb-3 text-xs font-medium text-ink-mute">{kicker}</p> : null}
       <Title
-        ref={titleRef}
+        ref={headingRef}
         id={titleId}
         tabIndex={-1}
         data-slot="article-title"

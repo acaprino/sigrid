@@ -3,6 +3,7 @@
 // (`./virtual`), a list put in order by its handles (`./reorder`) and a field for text with a little form
 // (`./rich-text`). The data are made up and made here once, so the ten thousand rows are the same at every paint.
 import * as React from 'react'
+import { useMedia } from '../src/index'
 import { Avatar, Badge, Button, Column, Icon, Input, Split, Switch, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { FormField, ItemRow, Message } from '../src/components'
 import { DataTable, DataTableColumnsMenu, type ColumnWidths, type DataColumn, type DataSelection, type DataSort } from '../src/table'
@@ -16,6 +17,7 @@ import { Code, Row, Section, See } from './parts'
 type FileRow = { id: string; name: string; kind: string; size: number | null; changed: Date }
 
 const KINDS = ['PDF', 'Image', 'Sheet', 'Text', 'Folder'] as const
+const NARROW_HIDDEN = ['size', 'kind']
 const NAMES = ['Quarterly report', 'Site survey', 'Invoice', 'Meeting notes', 'Contract renewal', 'Budget', 'Floor plan', 'Price list', 'Offer', 'Minutes']
 const DAY = 86_400_000
 const START = new Date(2026, 10, 23).getTime()
@@ -206,9 +208,18 @@ export function Tables() {
 }
 
 export function DataTables() {
+  const narrow = useMedia('(width < 640px)')
   const [current, setCurrent] = React.useState<string | null>('f2')
   const [sort, setSort] = React.useState<DataSort>({ column: 'changed', descending: true })
   const [chosen, setChosen] = React.useState<string | null>(null)
+  const [checked, setChecked] = React.useState<ReadonlySet<string>>(() => new Set())
+  const change = (files: readonly FileRow[], select: boolean) => {
+    setChecked((before) => {
+      const next = new Set(before)
+      for (const file of files) select ? next.add(file.id) : next.delete(file.id)
+      return next
+    })
+  }
   return (
     <Section
       id="data-table"
@@ -216,13 +227,31 @@ export function DataTables() {
       title="DataTable"
       note={
         <>
-          <Code>DataTable</Code> composes the table primitives with sorting, selection and optional virtualization. Press a sortable heading to cycle through ascending, descending and unsorted (with motion on, visible non-virtual rows glide smoothly to their new positions). Enable <Code>virtual</Code> to render only the rows near the viewport. With <Code>resizable</Code> each heading has a handle: drag it, use the arrow keys, or press it twice to fit the column. <Code>DataTableColumnsMenu</Code> chooses the columns in sight, and <Code>pinFirst</Code> keeps the first one while the table scrolls sideways. Import it from <Code>@acaprino/sigrid/table</Code>.
+          <Code>DataTable</Code> composes the table primitives with sorting, selection and optional virtualization. Press a sortable heading to cycle through ascending, descending and unsorted (with motion on, visible non-virtual rows glide smoothly to their new positions). With <Code>selection.onRangeChange</Code>, start on an empty checkbox to select a range or a checked one to clear it. Space toggles a single row. Enable <Code>virtual</Code> to render only the rows near the viewport. With <Code>resizable</Code> each heading has a handle. Drag it, use the arrow keys, or press it twice to fit the column. <Code>DataTableColumnsMenu</Code> chooses the columns in sight, and <Code>pinFirst</Code> keeps the first one while the table scrolls sideways. Import it from <Code>@acaprino/sigrid/table</Code>.
         </>
       }
     >
-      <Row label="sorting, a chosen row">
+      <Row label="Select a range">
         <div data-sample="data-table" className="w-full max-w-3xl">
-          <DataTable aria-label="Files" columns={COLUMNS} rows={FEW} rowId={(file) => file.id} sort={sort} onSortChange={setSort} current={current} onRowPress={(file) => setCurrent(file.id)} />
+          <DataTable
+            aria-label="Files"
+            columns={COLUMNS}
+            hiddenColumns={narrow ? NARROW_HIDDEN : undefined}
+            rows={FEW}
+            rowId={(file) => file.id}
+            sort={sort}
+            onSortChange={setSort}
+            current={current}
+            onRowPress={(file) => setCurrent(file.id)}
+            selection={{
+              label: file => `Select ${file.name}`,
+              isSelected: file => checked.has(file.id),
+              onSelectedChange: (file, select) => change([file], select),
+              onRangeChange: change,
+              selectAll: checked.size === FEW.length ? true : checked.size ? 'mixed' : false,
+              onSelectAll: select => change(FEW, select),
+            }}
+          />
         </div>
       </Row>
       <Row label="10,000 rows">

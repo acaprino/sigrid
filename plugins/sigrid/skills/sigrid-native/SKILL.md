@@ -14,6 +14,10 @@ Use “How to apply the rules” in the installed `DESIGN.md`. Keep the theme's 
 and the person's motion settings on every platform. Use `docs/motion.md` for reduced motion.
 Read frame width for layout. A coarse pointer sets touch targets and text at any width.
 `usePhone()` requires both a narrow viewport and a coarse pointer.
+Follow “Reading and copying text” in the installed `docs/reference.md`. Test copying a name or
+ID from content and the inspector. Preserve window dragging and control gestures. Avoid global
+selection overrides. Try a shortened name by touch and keyboard and check 16px fields on touch
+at default zoom. Distinguish device tests from browser emulation.
 
 ## The native skeleton
 
@@ -86,6 +90,10 @@ For opt-in details, resize a desktop pane and rotate a phone while editing. Veri
 values and visible recovery. Check 44px secondary actions on touch and mixed-input devices.
 Use “Summaries and secondary actions” in the installed `docs/patterns.md` as the reference.
 Switch themes while editing. Respect the component's explicit visibility settings on every platform.
+
+For “Direct manipulation” in the installed `docs/patterns.md`, scroll from outside the table checks,
+drag a slider to both edges and verify its value stays readable. With a bottom pane, check that the
+compact title clears the safe area, the workspace responds to touch and Back returns to the opener.
 
 Build the page and run the installed `docs/checks.md` commands, or `sigrid-audit` for a combined report. Open the
 app in a browser as well: every native part must do nothing there. On each system the app ships to, check the

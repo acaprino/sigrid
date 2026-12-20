@@ -94,10 +94,16 @@ The starter and the visual editor export both include `AGENTS.md` and `CLAUDE.md
 point the agent to `node_modules/@acaprino/sigrid/AGENTS.md`. In a workspace, run
 `node -p "require.resolve('@acaprino/sigrid/package.json')"` to locate the installed copy.
 
-Look up imports and icons in the app workspace.
+Search the showcase with Ctrl+K (Cmd+K on Mac) by pattern, UX flow or app name.
+In **UX flow gallery**, browse 100 studies under **Flows** or try 120 interactive examples
+under **Scenarios**. Search for `case-013` to pause a setup and resume it after a reload.
+In an app workspace, use the [same examples and related demos](docs/patterns.md#finding-a-pattern)
+to find a starting point, then look up its imports and icons.
 
 ```bash
 npm exec --no -- sigrid-catalog Button useCommand ToastItem
+npm exec --no -- sigrid-catalog --search "Spotify coda"
+npm exec --no -- sigrid-catalog --search "Stripe pagamento fallito" --json
 npm exec --no -- sigrid-catalog --search-icons "scontrino"
 ```
 
@@ -136,6 +142,10 @@ and undo completion. The example resets when you reload it.
 
 [Velina](http://127.0.0.1:5180/?view=theme-velina) pairs Instrument Sans with IBM Plex Mono on warm paper.
 Open [Distinta](http://127.0.0.1:5180/theme-bench.html?theme=velina) to record a sample payment, see the balance change and undo it.
+
+[Lume](http://127.0.0.1:5180/?view=theme-lume) uses system type, large controls and grouped surfaces inspired by iOS.
+Try [Faro in dark mode](http://127.0.0.1:5180/theme-bench.html?theme=lume&device=phone&scheme=dark). Adjust a room’s brightness,
+then open **Spegnimento** and **Ripeti** to see a menu above the time picker. The demo keeps changes in memory and controls no devices.
 
 Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a sidebar, a dock, a section strip and a compact place switcher. In the editor, start with **Canvas**, **Sections** or **Studio** and try the same project at phone and desktop widths.
 

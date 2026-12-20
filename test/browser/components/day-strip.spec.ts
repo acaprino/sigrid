@@ -29,6 +29,23 @@ test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navi
     await expect(head.locator('[data-slot="page-head-end"]')).toHaveText('Add')
     await expect(head.locator('[data-slot="day-strip"]')).toBeVisible()
 
+    // A clipped page title can be read even when the app also targets it on navigation.
+    const title = head.locator('[data-slot="page-head-title"]')
+    await expect(title).toHaveAttribute('tabindex', '-1')
+    await setStageWidth(page, 360)
+    await title.evaluate(el => { el.textContent = 'Piano_di_allenamento_settimanale_da_confermare.pdf' })
+    await expect(title).toHaveAttribute('tabindex', '0')
+    await head.getByRole('button', { name: 'Back', exact: true }).focus()
+    await page.keyboard.press('Tab')
+    await expect(title).toBeFocused()
+    await expect(title).toHaveCSS('white-space', 'normal')
+    expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true)
+    await page.keyboard.press('Tab')
+    await expect(head.getByRole('button', { name: 'Add', exact: true })).toBeFocused()
+    await title.evaluate(el => { el.textContent = 'Weekly plan' })
+    await setStageWidth(page, null)
+    await expect(title).toHaveAttribute('tabindex', '-1')
+
     // Start and end actions work interactively.
     await head.getByRole('button', { name: 'Back', exact: true }).click()
     await head.getByRole('button', { name: 'Add', exact: true }).click()

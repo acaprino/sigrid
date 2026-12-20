@@ -103,13 +103,9 @@ export {
   MorphingPopoverContent,
   MorphingPopoverTrigger,
   MotionDialog,
-  MotionDialogClose,
   MotionDialogContent,
-  MotionDialogDescription,
-  MotionDialogHeader,
-  MotionDialogTitle,
-  MotionDialogTrigger,
   type MorphingDialogProps,
   type MorphingPopoverProps,
   type MotionDialogProps,
 } from './components/motion/overlays'
+export { MotionDialogClose, MotionDialogDescription, MotionDialogHeader, MotionDialogTitle, MotionDialogTrigger } from './components/motion/dialog-parts'

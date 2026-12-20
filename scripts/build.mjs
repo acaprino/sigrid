@@ -52,7 +52,13 @@ await build({
   // The Tauri entry's source is outside `src/` (the toolkit knows no shell): the entries are named, so each one is
   // `dist/<name>.js` wherever its source is.
   entryPoints: {
-    ...Object.fromEntries(['index', 'primitives', 'components', 'layout', 'assemblies', 'table', 'virtual', 'reorder', 'widget-grid', 'avatar-picker', 'rich-text', 'graph', 'terminal', 'dock', 'code', 'markdown', 'mermaid', 'shaders', 'chart', 'motion', 'generative', 'generative/core', ...readdirSync(`${root}src`).filter(name => /^(?:icons|emojis)-.*\.ts$/.test(name)).map(name => name.slice(0, -3)), ...readdirSync(`${root}src/icon-variants`).filter(name => name.endsWith('.ts')).map(name => 'icon-variants/' + name.slice(0, -3))].map((entry) => [entry, `${root}src/${entry}.ts`])),
+    ...Object.fromEntries(['index', 'primitives', 'components', 'layout', 'assemblies', 'table', 'virtual', 'reorder', 'widget-grid', 'avatar-picker', 'rich-text', 'graph', 'terminal', 'dock', 'code', 'markdown', 'mermaid', 'shaders', 'chart', 'generative', 'generative/core', ...readdirSync(`${root}src`).filter(name => /^(?:icons|emojis)-.*\.ts$/.test(name)).map(name => name.slice(0, -3)), ...readdirSync(`${root}src/icon-variants`).filter(name => name.endsWith('.ts')).map(name => 'icon-variants/' + name.slice(0, -3))].map((entry) => [entry, `${root}src/${entry}.ts`])),
+    // Let esbuild separate the canvas, the legend and their shared line styles.
+    // Otherwise importing the legend retains dagre, which has no sideEffects declaration.
+    'chunks/graph-canvas': `${root}src/assemblies/GraphCanvas.tsx`,
+    'chunks/graph-legend': `${root}src/assemblies/GraphLegend.tsx`,
+    'chunks/motion': `${root}src/motion.ts`,
+    'chunks/dialog-parts': `${root}src/components/motion/dialog-parts.tsx`,
     tauri: `${root}tauri/index.ts`,
     shell: `${root}shell/index.ts`,
   },
@@ -77,6 +83,34 @@ await build({
   external: ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client', '@tauri-apps/api', '@tauri-apps/api/*', 'mermaid', 'shaders/*', ...ownDependencies],
   logLevel: 'warning',
 })
+
+// A direct re-export keeps the controls independent of the chunk shared by the
+// lazy engine and the animated parts, including when a consumer uses esbuild.
+writeFileSync(`${root}dist/motion.js`, `export * from './chunks/motion.js'
+export { MotionDialogClose, MotionDialogDescription, MotionDialogHeader, MotionDialogTitle, MotionDialogTrigger } from './chunks/dialog-parts.js'
+`)
+
+// Check the compiled entries as a consumer would. Bundling from source alone can
+// skip entire files and miss calls that survive flattening into the same module.
+for (const [entry, name, engine] of [
+  ['graph', 'GraphLegend', /@xyflow\/|@dagrejs\//],
+  ['motion', 'MotionDialogClose', /(?:framer-motion|motion-dom)\//],
+]) {
+  const { metafile } = await build({
+    stdin: { contents: `export { ${name} } from './dist/${entry}.js'`, resolveDir: root },
+    external: ['react', 'react-dom'], format: 'esm', bundle: true, splitting: true,
+    outdir: 'out', write: false, metafile: true, logOverride: { 'ignored-bare-import': 'silent' },
+  })
+  // Follow shared chunks as well. A lazy import can load its engine on demand.
+  const initial = new Set([Object.values(metafile.outputs).find(file => file.entryPoint === '<stdin>')])
+  for (const chunk of initial) {
+    const retained = Object.keys(chunk.inputs).find(file => engine.test(file))
+    if (retained) throw new Error(`Importing ${name} alone pulled in ${retained}`)
+    for (const edge of chunk.imports) {
+      if (!edge.external && edge.kind !== 'dynamic-import') initial.add(metafile.outputs[edge.path])
+    }
+  }
+}
 
 // The stylesheet of the graph canvas, with React Flow's own layout rules inside it: one file for an app to import.
 await build({ entryPoints: [`${root}src/styles/graph.css`], outfile: `${root}dist/graph.css`, bundle: true, minify: true, logLevel: 'warning' })

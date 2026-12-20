@@ -2,7 +2,7 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R15 & ADHD flows), Parts (Primitives, Components, Assemblies, Layouts),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall, Meridian, Brera, Andante, Velina) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+//   Kinetic, Ashfall, Meridian, Brera, Andante, Velina, Lume) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import { PALETTE_PRESETS, type ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
@@ -145,7 +145,7 @@ export const SHADERS = {
   id: 'shaders',
   label: 'Shaders',
   icon: 'image',
-  description: 'ShaderArtwork · 43 Sigrid WebGPU backgrounds and photo effects. Web apps, Iris fold, Porcelain, Silk current, Daybreak, Lunar grid. Pixel art, ASCII, Bayer dither, halftone, Fluted glass, Frosted figure, Ember glow, Fibra, Night atlas, Node pulse, Dot ripple, Nebula, Blue plasma, gradients, particles and landscapes. Foto, grafo a nodi, vetro rigato, sfumature, onda, Unicorn.',
+  description: 'ShaderArtwork · 44 Sigrid WebGPU backgrounds and photo effects. Web apps, Iris fold, Porcelain, Silk current, Daybreak, Lunar grid, Meduse, ASCII jellyfish, sea life, hands, Creation of Adam, Michelangelo, people, sports, stars, satellite, headphones, network graph, computer, database, microchip, terminal, cloud, digital, follow pointer. Pixel art, ASCII, Bayer dither, halftone, Fluted glass, Frosted figure, Ember glow, Fibra, Night atlas, Node pulse, Dot ripple, Nebula, Blue plasma, gradients, particles and landscapes. Foto, grafo a nodi, vetro rigato, sfumature, onda, Unicorn.',
 } as const satisfies Chapter
 
 /** Tier 1 · Rules & principles (capped at 5 items in the sidebar). */
@@ -163,7 +163,7 @@ export const BASE_PARTS_CHAPTERS = [
   { id: 'components', label: 'Components', icon: 'layers', description: 'Parts for local tasks, including date pickers, media controls, lists, and charts.' },
   { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, agent steering, data tables, kanban, schedules, graphs, and terminal.' },
   { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
-  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Interactive mobile & desktop UX flows across Sigrid themes, palettes, motion, and sound, grounded in Stringers studies.' },
+  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Explore onboarding, surveys, wizards and hands-on Sigrid scenarios. Search by app, pattern, task or case number.' },
 ] as const satisfies readonly Chapter[]
 
 /** Tier 1 · Interactive engines (Color & Palettes, Motion, Sound, Typography, Icons — capped at 5 items). */
@@ -266,6 +266,15 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     origin: 'Studio invoicing and collections',
     icon: 'receipt',
     description: 'Track invoices on warm paper. Instrument Sans sets the headings and labels, while IBM Plex Mono lines up the amounts.',
+  },
+  {
+    id: 'theme-lume',
+    theme: 'lume',
+    label: 'Lume',
+    appName: 'Faro',
+    origin: 'Home lighting controls',
+    icon: 'lightbulb',
+    description: 'Adjust the lights in each room. In this iOS-inspired theme, white groups sit on cool grey by day and lighter surfaces show depth at night.',
   },
 ] as const
 
@@ -427,7 +436,7 @@ const GROUPS = {
       { id: 'select', title: 'Select', description: 'Dropdowns with groups, tags and a bottom sheet on mobile', importSnippet: "import { Select } from '@acaprino/sigrid/primitives'", keywords: 'dropdown picker options tags badges' },
       { id: 'combobox', title: 'Combobox', description: 'Select a person by typing or searching a directory', importSnippet: "import { Combobox } from '@acaprino/sigrid/primitives'", keywords: 'autocomplete picker field' },
       { id: 'radio', title: 'RadioGroup', description: 'Single-choice lists in vertical or horizontal layouts', importSnippet: "import { RadioGroup, RadioGroupItem } from '@acaprino/sigrid/primitives'", keywords: 'radio choice selection' },
-      { id: 'slider', title: 'Slider', description: 'Continuous range control with keyboard detents', importSnippet: "import { Slider } from '@acaprino/sigrid/primitives'", keywords: 'range continuous value' },
+      { id: 'slider', title: 'Slider', description: 'Adjust a value by key or drag with an optional readout above the thumb', importSnippet: "import { Slider } from '@acaprino/sigrid/primitives'", keywords: 'range continuous valueBubble formatValue' },
       { id: 'pin-input', title: 'PinInput', description: 'Segmented OTP and PIN verification code input with shake-on-error recoil', importSnippet: "import { PinInput } from '@acaprino/sigrid/primitives'", keywords: 'otp pin code verification 2fa shake error recoil' },
       { id: 'swatches', title: 'Swatches', description: 'Accessible radio swatch grid for choosing a colour', importSnippet: "import { Swatches } from '@acaprino/sigrid/primitives'", keywords: 'color colour picker palette' },
     ] },
@@ -466,7 +475,7 @@ const GROUPS = {
   components: [
     { label: 'Media and covers', icon: 'image', items: [
       { id: 'avatar-group', title: 'AvatarGroup and GeneratedAvatar', description: 'Overlapping team portraits or a single portrait from a saved seed', importSnippet: "import { AvatarGroup } from '@acaprino/sigrid/components'\nimport { GeneratedAvatar } from '@acaprino/sigrid/avatar-picker'", keywords: 'photos team members' },
-      { id: 'media-grid', title: 'MediaGrid', description: 'Responsive photo covers in a grid, list, mosaic or masonry layout', importSnippet: "import { MediaGrid } from '@acaprino/sigrid/components'", keywords: 'media grid Stringers Media and covers' },
+      { id: 'media-grid', title: 'MediaGrid', description: 'Filter covers and browse the same results in a grid, list, mosaic or masonry layout', importSnippet: "import { MediaGrid } from '@acaprino/sigrid/components'", keywords: 'media grid Stringers Media and covers ChipStrip Lightbox' },
       { id: 'media-card', title: 'MediaCard', description: 'One accessible poster target with a high contrast caption', importSnippet: "import { MediaCard } from '@acaprino/sigrid/components'", keywords: 'media card Stringers Media and covers' },
       { id: 'media-shelf', title: 'MediaShelf', description: 'A row of covers with scroll snapping and paging', importSnippet: "import { MediaShelf } from '@acaprino/sigrid/components'", keywords: 'media shelf Stringers Media and covers' },
       { id: 'media-stage', title: 'MediaStage', description: 'Live media and tools anchored at the edges', importSnippet: "import { MediaStage } from '@acaprino/sigrid/components'", keywords: 'media stage Stringers Media and covers' },
@@ -521,6 +530,7 @@ const GROUPS = {
       { id: 'description-rows', title: 'DescriptionList and SettingRow', description: 'Metadata and settings with optional details and a closed summary', importSnippet: "import { DescriptionList, SettingRow } from '@acaprino/sigrid/components'", keywords: 'description settings preference details' },
       { id: 'overflow-list', title: 'OverflowList', description: 'Auto-measuring chip and tag lists with +N overflow count', importSnippet: "import { OverflowList } from '@acaprino/sigrid/components'", keywords: 'truncate count chips metadata' },
       { id: 'markdown', title: 'Markdown and labels', description: 'Safe MarkdownBlocks, InlineMarkdown, Prose, and tag hues', importSnippet: "import { MarkdownBlocks, InlineMarkdown, Prose } from '@acaprino/sigrid/components'", keywords: 'MarkdownBlocks InlineMarkdown Prose tag hues callout admonition note tip warning nested list image figure' },
+      { id: 'html-file-viewer', title: 'HtmlFileViewer', description: 'Preview a local HTML file or string in a sandbox and copy the original source', importSnippet: "import { HtmlFileViewer } from '@acaprino/sigrid/components'", keywords: 'html htm file viewer sandbox source preview markup offline FileDrop' },
       { id: 'hub-grid', title: 'HubGrid', description: 'Equal-weight destination tiles for home and wallet hubs', importSnippet: "import { HubGrid } from '@acaprino/sigrid/components'", keywords: 'hub home tiles grid services wallet navigation' },
       { id: 'on-this-page', title: 'OnThisPage', description: 'Scroll-tracking heading outline for long reading pages', importSnippet: "import { OnThisPage } from '@acaprino/sigrid/components'", keywords: 'table of contents toc anchor heading reading navigation' },
       { id: 'article', title: 'Article and wiki parts', description: 'ArticleHeader, PullQuote, Infobox, Footnotes, and PageTurn', importSnippet: "import { ArticleHeader, PullQuote, Infobox, Footnotes, PageTurn } from '@acaprino/sigrid/components'", keywords: 'ArticleHeader PullQuote TextColumns Footnotes FootnoteRef Infobox PageTurn ReadingLayout Prose wiki article page reading columns lead kicker byline' },
@@ -571,7 +581,7 @@ const GROUPS = {
       { id: 'swipe-deck', title: 'SwipeDeck', description: 'One-at-a-time card triage with drag and keyboard decisions', importSnippet: "import { SwipeDeck } from '@acaprino/sigrid/assemblies'", keywords: 'triage cards swipe stack' },
     ] },
     { label: 'Data and browsing', icon: 'structure', items: [
-      { id: 'data-table', title: 'DataTable', description: 'Sortable, resizable, pinnable, virtualized, and treegrid tables', importSnippet: "import { DataTable } from '@acaprino/sigrid/table'", keywords: 'grid sort columns rows virtual table explorer resize width hide pin sticky' },
+      { id: 'data-table', title: 'DataTable', description: 'Sort, resize and pin columns or select a range of rows by drag or keyboard', importSnippet: "import { DataTable } from '@acaprino/sigrid/table'", keywords: 'grid sort columns rows virtual virtualized treegrid table explorer resize width hide pin sticky DataSelection onRangeChange' },
       { id: 'widget-grid', title: 'Widget Grid', description: 'Spring-driven bento dashboard tiles with direct drag reorder and 2-to-6 column corner resize', importSnippet: "import { WidgetGrid } from '@acaprino/sigrid/widget-grid'", keywords: 'bento dashboard resize arrange cards widgets spring drag' },
       { id: 'kanban', title: 'Kanban Board', description: 'Board cards with optional contextual actions, keyboard and drag transfers', importSnippet: "import { Board, BoardCard } from '@acaprino/sigrid/assemblies'", keywords: 'Board BoardCard lanes columns cards drag reorder workflow' },
       { id: 'schedule', title: 'Schedule', description: 'Month, Week, Day, Agenda, and resource Timeline planner', importSnippet: "import { Schedule } from '@acaprino/sigrid/assemblies'", keywords: 'Schedule calendar google calendar events multi-day month week day agenda timeline rows resources rooms planner ScheduleEventItem ScheduleSpanBar ScheduleTimeBlock' },
@@ -585,6 +595,7 @@ const GROUPS = {
       { id: 'dock', title: 'Dock and ContextMenu', description: 'Split-pane tiling workspace tabs powered by Dockview', importSnippet: "import { Dock } from '@acaprino/sigrid/dock'", keywords: 'dockview split panes tabs tiling floating layout' },
       { id: 'terminal', title: 'Terminal', description: 'Live xterm.js console that keeps app shortcuts intact', importSnippet: "import { Terminal } from '@acaprino/sigrid/terminal'", keywords: 'xterm shell console' },
       { id: 'code', title: 'CodeView', description: 'Syntax-highlighted CodeMirror file viewer and editor', importSnippet: "import { CodeView } from '@acaprino/sigrid/code'", keywords: 'codemirror syntax editor' },
+      { id: 'file-changes-review', title: 'FileChangesReview', description: 'Review unified diffs across files, inspect line totals and mark files as reviewed', importSnippet: "import { FileChangesReview } from '@acaprino/sigrid/code'", keywords: 'file changes review diff code review git patch pull request files changed revisione modifiche file codice' },
       { id: 'markdown-document', title: 'MarkdownDocument', description: 'Markdown document viewer with index, find in document, callouts and images, and a source editor with formatting tools, image upload and split preview', importSnippet: "import { MarkdownDocument } from '@acaprino/sigrid/markdown'", keywords: 'markdown md document viewer reader editor search find preview split outline handbook wiki readme callout admonition image upload paste drop' },
     ] },
   ],
@@ -595,10 +606,11 @@ const GROUPS = {
       { id: 'cover-layout', title: 'CoverLayout', description: 'Full-bleed first screen with focal photo, headline, and bottom action sheet', importSnippet: "import { CoverLayout } from '@acaprino/sigrid/layout'", keywords: 'cover welcome splash onboarding hero photo first screen mobile' },
       { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'Brand, breadcrumbs, actions, and window buttons', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
       { id: 'menubar', title: 'Menubar', description: 'Desktop File/Edit/View strip with arrow keys', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
-      { id: 'composition-panes', title: 'ContentSplit, SplitPane and MultiPane', description: 'Master-detail, resizable two-pane, and N-column vertical panes', importSnippet: "import { ContentSplit, MultiPane, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width multi-pane columns n-columns' },
+      { id: 'composition-panes', title: 'ContentSplit, SplitPane and MultiPane', description: 'Resize columns or open a tucked pane at different heights over the workspace', importSnippet: "import { ContentSplit, MultiPane, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width multi-pane columns n-columns snapPoints Atlante' },
       { id: 'sidebar', title: 'Sidebar', description: 'Optional rail search, count indicators, current place and workspace switcher', importSnippet: "import { Sidebar, SidebarGroup, NavItem, WorkspaceSwitcher } from '@acaprino/sigrid/layout'", keywords: 'SidebarGroup SidebarRow SidebarAccount WorkspaceSwitcher account rail drawer filter focus' },
       { id: 'sidebar-controls', title: 'SidebarRow, SidebarAccount and DrawerButton', description: 'Workspace choice, account footer and drawer controls', importSnippet: "import { SidebarRow, SidebarAccount, DrawerButton, WorkspaceSwitcher } from '@acaprino/sigrid/layout'", keywords: 'sidebar header footer navigation trigger' },
       { id: 'rail', title: 'Rail', description: 'Compact vertical icon strip with tooltips', importSnippet: "import { Rail } from '@acaprino/sigrid/layout'", keywords: 'icon rail vertical navigation compact sidebar' },
+      { id: 'fullscreen-menu', title: 'FullscreenMenu', description: 'Full-window navigation with three layouts and six entrances', importSnippet: "import { FullscreenMenu } from '@acaprino/sigrid/layout'", keywords: 'mobile full screen navigation circle reveal curtain blinds push back liquid blob pill expand big type tile grid' },
       { id: 'drawer', title: 'Drawer', description: 'Slide-over navigation sheet for narrow windows', importSnippet: "import { Drawer } from '@acaprino/sigrid/layout'", keywords: 'slide over menu DrawerButton navigation sheet' },
     ] },
     { label: 'Menus and tools', icon: 'more', items: [
@@ -728,7 +740,7 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
     const target = overlay ?? demo
     return { view: target.view, id: target.id }
   }
-  if (id.startsWith('flow-')) return { view: 'ux-flows', id }
+  if (id.startsWith('flow-') || id.startsWith('case-')) return { view: 'ux-flows', id }
   if (id.startsWith('tutorial-')) return { view: 'tutorial', id }
   if (id.startsWith('adhd-')) return { view: 'adhd-flows', id }
   if (id === 'patterns' || id.startsWith('practices-')) return { view: 'layouts', id }

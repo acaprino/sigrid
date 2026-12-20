@@ -8,6 +8,12 @@ export type JsonToken = {
   readonly text: string
 }
 
+/** Wake at the next visible change, even after a late tick or a switch to coarser units. */
+export function nextToolTick(ms: number): number {
+  const step = ms < 60_000 ? 100 : ms < 3_600_000 ? 1000 : ms < 86_400_000 ? 60_000 : 3_600_000
+  return step - ms % step
+}
+
 /** Format elapsed or final milliseconds cleanly: `420ms`, `2.4s`, `1m 05s`, `2h 12m`, `1d 4h`. */
 export function formatToolDuration(ms: number, live = false, locale = 'en'): string {
   const safe = Math.max(0, Number.isFinite(ms) ? ms : 0)

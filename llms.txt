@@ -17,6 +17,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [Starter instructions](agents/starter/AGENTS.md) for the routes, commands, preferences and checks
 - [Theme](agents/starter/src/look.ts), [entry file](agents/starter/src/main.tsx), [app shell](agents/starter/src/App.tsx) and [settings](agents/starter/src/Settings.tsx) for working provider and Undo wiring
 - [Catalogue](agents/catalog.json) generated from public exports. Query `npm exec --no -- sigrid-catalog Button useCommand ToastItem --json` for import paths, props, calls and types.
+- [Pattern, UX flow and scenario search](docs/checks.md#search-the-showcase) by task or example app in English or Italian. Try `npm exec --no -- sigrid-catalog --search "Spotify coda" --json`.
 - [App checks](docs/checks.md) for verification commands, report fields, version differences and manual checks. Follow the [read-only review rules](AGENTS.md#read-only-reviews) when reviewing real apps.
 
 ## Choose a screen example
@@ -37,15 +38,17 @@ Paths start at the installed package root. From the app workspace, locate it wit
 
 ## Design and implementation
 
+- [Review file changes](docs/reference.md#review-file-changes) with `FileChangesReview` from `/code` for unified diffs, line totals and per-file review marks
 - [Design specification](DESIGN.md) for R1–R15 and base tokens
 - [Typographic roles](docs/reference.md#typographic-roles-and-type-scales) for heading levels, body text, tabular figures and theme scales
 - [Screen rules](docs/screen-rules.md) for themes, actions, feedback, accessibility and ADHD-first flows
 - [Feedback and overlays](docs/screen-rules.md#feedback-and-overlays) for choosing among `Tooltip`, `Popover`, `Toasts`, `Note`, `Drawer`, `Sheet`, `Dialog` and `ConfirmDialog`. For [generated UI and agents](docs/ai-documents.md#feedback-in-generated-interfaces), separate optional details from requests for input, permission and confirmation.
 - [Actions, progress and navigation](docs/screen-rules.md#actions-progress-and-navigation) for touch cues, progress without colour, sidebar continuity and editor paste choices
 - [Layout patterns](docs/patterns.md) and [mobile layouts](docs/mobile.md) for navigation, stable controls and continuity across views (on a phone: `ScrollArea onRefresh`, `ItemGroup settle`, the fade before a `PillBar`)
+- [Direct manipulation](docs/patterns.md#direct-manipulation) for Drag Select in `DataTable`, Value Bubble in `Slider`, Map Peek in `MultiPane` and alternatives to dragging
 - [Design laws](docs/design-laws.md) for a review in task order
 - [Technical reference](docs/reference.md) for setup, themes, locale, Tauri (`@acaprino/sigrid/tauri`: `TauriNative`, `useWindowReady`, `useNativeMenu`, `useTaskbarProgress`, `useAppBadge`, `useSystemAccent`, `useWindowState`, `useCloseGuard`, `useNativeFileDrop`, `createNativeDialogs`, `createNativeShare`, `createNativeClipboard`, `createNativeNotifications`, `createNativeUpdater`, and `SIGRID_PLUGIN` for the native plugin `tauri-plugin-sigrid`), the optional desktop shell (`@acaprino/sigrid/shell`: `defineApp`, `startApp`, `AppWindow`, `ScreenBoundary`, `useLook`, `useGlass`, `useWindow`, `useNotify`, `useNotices`, paired with `tauri-plugin-sigrid` `features = ["shell"]`), and public entries, including `/widget-grid` and `/page-audit`
-- [App and website backgrounds](docs/motion.md#media-state-changes-and-feedback) for `MaterialSurface`, including Node pulse, and [43 WebGPU studies](docs/motion.md#using-a-sigrid-study-in-an-app) for cards, sections, login and onboarding from the optional `/shaders` entry. Use `GraphCanvas` for interactive data.
+- [App and website backgrounds](docs/motion.md#media-state-changes-and-feedback) for `MaterialSurface`, including Node pulse, and [44 WebGPU studies](docs/motion.md#using-a-sigrid-study-in-an-app) for cards, sections, login and onboarding from the optional `/shaders` entry. Use `GraphCanvas` for interactive data.
 - [Motion](docs/motion.md) for the **Motion Primitives + Sigrid shell** protocol, `@acaprino/sigrid/motion`, opt-in `MotionProvider`, Rich, Calm, Minimal and system reduced motion
 - [Transitions by component](docs/motion.md#transitions-by-component) for built-in feedback and named movements, including `Button morph`, `Switch bouncy`, shared selection marks, `origin` expansion and one-pass `Attention`
 - [Icons](docs/icons/README.md) for the 15 packs, their native styles, corners and optical grids, and live `IconProvider` rendering parameters (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`). Search meanings in English or Italian with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`. Choose one pack at the root and keep every glyph in it.

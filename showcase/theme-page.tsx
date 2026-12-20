@@ -86,6 +86,7 @@ import { usePreviewMotion } from './hosts'
 import { MotionScope } from '../src/internal/motion'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
 import { ANDANTE_PLACES, AndanteDemo } from './andante-demo'
+import { LUME_PLACES, LumeDemo } from './lume-demo'
 import { VELINA_PLACES, VelinaDemo } from './velina-demo'
 import { BreraDemo, type BreraPlaceId } from './brera-demo'
 import { lookConfigSnippet, tintsEqual } from './look-state'
@@ -290,6 +291,18 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     defaultDevice: 'desktop',
     places: ANDANTE_PLACES,
   },
+  lume: {
+    lang: 'it',
+    tags: ['Tactile', 'System'],
+    audience: 'Mobile utilities, preferences and connected home controls',
+    originApp: 'Faro · home lighting',
+    surfacesSummary: 'White groups on cool grey in light mode. In dark mode the page, groups, sheets and menus grow lighter above a black ground.',
+    physicsSummary: 'System type, 44 px controls, flat switches with large thumbs and fine dividers between rows',
+    cornersSummary: '8 / 12 / 18 px corners, 24 px outer corners and pill buttons',
+    selectionSummary: 'One blue accent for actions and selection, adjustable through the palette',
+    defaultDevice: 'phone',
+    places: LUME_PLACES,
+  },
   velina: {
     lang: 'it',
     tags: ['Warm', 'Mono'],
@@ -333,6 +346,7 @@ const THEME_TAGS: Readonly<Record<ThemePresetId, readonly [string, string]>> = {
   brera: THEME_META.brera.tags,
   andante: THEME_META.andante.tags,
   velina: THEME_META.velina.tags,
+  lume: THEME_META.lume.tags,
 }
 
 /** The test apps that belong to no theme: drawn in whichever theme the page or the bench is showing, covering every structural layout. */
@@ -800,6 +814,8 @@ export function ExampleAppRenderer({
       )
     case 'andante':
       return <AndanteDemo scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'lume':
+      return <LumeDemo scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'velina':
       return <VelinaDemo scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'brera':

@@ -25,7 +25,7 @@ the component for editing a colour or the assembly for the matching task. Take e
 catalogue. Keep the layout and the selected controls stable across theme changes.
 
 1. Preserve the current preset unless asked to change it. Use `extendTheme` to customize `dreamdiver`,
-   `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante` or `velina`. Use `defineTheme` for a complete generic preset.
+   `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante`, `velina` or `lume`. Use `defineTheme` for a complete generic preset.
    For a standalone palette, use `colorPalette`. Keep appearance in Sigrid's settings without app CSS.
 2. Start from one six-digit brand seed. Keep the starter's reasoned `color-value` annotation.
    Use `palette` for a preset palette. Explicit `color` overrides its seed. In a Tauri app that offers
@@ -39,8 +39,11 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    and bundled faces. See “How to apply the rules” in `DESIGN.md` and “Typographic roles and type
    scales” in `docs/reference.md`. Keep the roles for body, headings, numeric values and code separate.
    Base sizes and weights are defaults. Preserve the active scale, heading levels and numeric alignment
-   when changing faces. Check long labels, enlarged text and touch. Preserve `fonts.css` and `theme.css`
-   when compiling Tailwind.
+   when changing faces. Follow “Reading and copying text” in `docs/reference.md`.
+   Check that page, section, card and small titles descend visually, including on the expressive
+   scale. Verify actual font loading, weights and italics. Compare equal-length amounts with
+   different digits. Test a three-line heading at 200% and fields with a coarse pointer.
+   Preserve `fonts.css` and `theme.css` when compiling Tailwind.
 4. Apply the same options through `applyKeptScheme` before paint and `useSchemeCommands` inside
    `CommandsProvider`. Let the palette select Light, Dark or System. A theme carries no frame: `ThemeShell`
    takes the app's own `frame`, and changing the theme never changes the structure.
@@ -63,6 +66,10 @@ same options as `useKeptMotion`. Pass `enabled` as `animated`, plus `ease`, `pac
 Rich (`premium`) defaults to bounce and stagger. Calm (`calm`) shortens transitions and disables both
 by default. Minimal (`quiet`) keeps only essential feedback. Preserve per-movement switches, speed and
 effects when changing themes. System reduced motion takes priority. Avoid idle animation.
+
+See “Direct manipulation” in the installed `docs/patterns.md`. Check the same gesture across themes.
+For example, turning off `detent` stops the slider grip from growing. With `valueBubble` enabled
+the value still follows the drag.
 Keep `Button glass` over media and preserve opaque fills under reduced transparency and forced colours.
 For a procedural backdrop, look up `MaterialSurface` in the installed catalogue and follow `docs/motion.md`.
 Choose among supported textures. Use `ember-glow` for a warm lower edge, `fibra` around a central reading

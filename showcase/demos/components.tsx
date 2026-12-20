@@ -17,7 +17,7 @@ import {
   DurationField, EmojiPicker, EmojiPickerCategories, EmojiPickerColor, EmojiPickerContent, EmojiPickerFooter,
   EmojiPickerHeader, EmojiPickerList, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSets, EmojiPickerSkinTone,
   EmojiPickerTrigger, EmojiPickerValue, Empty, FieldDefaults, FieldGroup, FieldRow, FileDrop, FilterBar, FilterPopover, formatInquiryAnswer, FormField,
-  InlineMarkdown, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, Inquiry, ItemGroup, ItemList, ItemRow, Lightbox,
+  HTML_FILE_MAX_BYTES, HtmlFileViewer, InlineMarkdown, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, Inquiry, ItemGroup, ItemList, ItemRow, Lightbox,
   MarkdownBlocks, Message, Note, OverflowList, PermissionRequest, PromptInput, rangePicks, Reasoning,
   SearchableSelect, SearchField, SettingRow, SpeedDial, Steps, Suggestions, SwipeRow, Toasts, ToolCall, Tracker, Tree,
   applySkinTone, createEmojiSet, createIconSet, searchPickerItems, useEmojiPicker,
@@ -27,6 +27,7 @@ import {
 import { Cell, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
 import { PAINT_CARDS } from './color-fan-data'
+import { FIELD_NOTE } from './html-sample'
 import { ARTICLE, Forced, MARKDOWN, PICTURES, SwipeRowsDemo, TOASTS, useSampleTaskRows } from './shared'
 import { GeneratedAvatar } from '../../src/avatar-picker'
 import { BarChart, ComboChart, FileMap, Heatmap, LineChart, PieChart, RadialGauge, Treemap, type HeatmapDay } from '../../src/chart'
@@ -1321,6 +1322,33 @@ export function FilterBars({ animated }: { animated: boolean }) {
           )}
         </div>
       </Row>
+    </Section>
+  )
+}
+
+export function HtmlFiles({ animated }: { animated: boolean }) {
+  const [file, setFile] = React.useState<File | null>(null)
+  const [error, setError] = React.useState<string | null>(null)
+  return (
+    <Section
+      id="html-file-viewer"
+      title="HtmlFileViewer"
+      note="Open a local file or try the sample. Preview blocks scripts and external resources. Source and Copy HTML keep the original markup."
+      unframed
+    >
+      <Column gap="md">
+        <HtmlFileViewer file={file} html={FIELD_NOTE} fileName={file?.name ?? 'field-note.html'} animated={animated} />
+        <FileDrop
+          label="Drop an HTML file here or choose one"
+          hint=".html or .htm, up to 5 MB. The file stays in your browser."
+          accept={{ 'text/html': ['.html', '.htm'] }}
+          maxFileBytes={HTML_FILE_MAX_BYTES}
+          error={error}
+          onFiles={([next]) => { if (next) { setFile(next); setError(null) } }}
+          onRefuse={([item]) => setError(item?.reason === 'size' ? 'Choose a file up to 5 MB.' : 'Choose one .html or .htm file.')}
+        />
+        {file && <Cluster><Button variant="outline" onClick={() => { setFile(null); setError(null) }}>Show sample</Button></Cluster>}
+      </Column>
     </Section>
   )
 }

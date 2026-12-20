@@ -271,7 +271,9 @@ const commands = {
       await page.waitForTimeout(2500)
       const boxes = await page.evaluate(() => {
         const out = []
-        document.querySelectorAll('*').forEach((element, index) => {
+        // A bundler may preload an extra chunk. Its link has no box and would
+        // otherwise shift every body element by one in the comparison.
+        document.querySelectorAll(':not(head link[rel="modulepreload"])').forEach((element, index) => {
           for (const pseudo of [null, '::before', '::after', '::marker']) {
             const style = getComputedStyle(element, pseudo)
             if (pseudo && pseudo !== '::marker' && style.content === 'none') continue
@@ -319,7 +321,10 @@ const commands = {
     const out = []
     for (const id of sigrid.THEME_PRESET_IDS) {
       for (const scheme of ['light', 'dark']) {
-        for (const tone of [null, ...Object.values(sigrid.TONE_PRESETS ?? {})]) out.push([id, scheme, tone, sigrid.tokensFor(sigrid.themeSpec(id), scheme, tone)])
+        for (const preset of [null, ...sigrid.TONE_PRESETS]) {
+          const tone = preset === null ? null : sigrid.presetTone(preset)
+          out.push([id, scheme, preset, sigrid.tokensFor(sigrid.themeSpec(id), scheme, tone)])
+        }
         for (const color of seeds) {
           out.push([id, scheme, color, sigrid.tokensFor(sigrid.themeSpec({ theme: sigrid.extendTheme(id, { id: 'x', label: 'x', color }) }), scheme)])
           out.push([id, scheme, `own ${color}`, sigrid.themeTokens(sigrid.themeSpec(id), scheme, color)])
@@ -328,7 +333,7 @@ const commands = {
     }
     for (const a of seeds) for (const b of seeds) out.push([a, b, sigrid.contrast(a, b), sigrid.apca(a, b), sigrid.luminance(a)])
     for (let L = 0; L <= 1.0001; L += 0.05) for (let C = 0; C <= 0.4; C += 0.04) for (let h = 0; h < 360; h += 17) out.push([sigrid.toHex({ L, C, h }), sigrid.fit({ L, C, h })])
-    for (const seed of seeds) out.push([seed, sigrid.colorPalette(seed)])
+    for (const color of seeds) out.push([color, sigrid.colorPalette({ id: 'seed', label: 'Seed', color })])
     console.log(`${sigrid.THEME_PRESET_IDS.length} themes, ${out.length} entries, hash ${createHash('sha256').update(JSON.stringify(out)).digest('hex').slice(0, 16)}`)
   },
 }

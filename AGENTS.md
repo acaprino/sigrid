@@ -41,11 +41,15 @@ and public API. A sample or an older review cannot introduce a new design rule.
 
 ```bash
 npm exec --no -- sigrid-catalog Button useCommand ToastItem
+npm exec --no -- sigrid-catalog --search "Airbnb prenotazione" --json
 npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker
 npm exec --no -- sigrid-catalog --search-icons "scontrino" --category finance
 npm exec --no -- sigrid-catalog --packs
 ```
 
+Use [`--search`](docs/checks.md#search-the-showcase) for patterns, UX flows and app references in English or Italian.
+A `scenario` result is a local exercise. Its optional `relatedStudy` points to a product reference for comparison.
+Use a related demo to find candidate controls, then check exact names and props.
 `--json` returns structured results. For a partial name, inspect `found: false` and `near` before choosing
 an exact export. Use `import type` for results with `kind: "type"`. When reading the JSON catalogue
 directly, `typeOnly` identifies the types among `also` and `fromLibraries` in each entry.
@@ -61,6 +65,7 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Compose screens, lists and navigation | [Patterns](docs/patterns.md), [phone layouts](docs/mobile.md) and [interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
 | Choose a “popup”, report a result or ask for a decision | [Feedback and overlays](docs/screen-rules.md#feedback-and-overlays) and [generated interfaces](docs/ai-documents.md#feedback-in-generated-interfaces) |
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
+| Select a range, read a slider while dragging or keep a result over a workspace | [Direct manipulation](docs/patterns.md#direct-manipulation) and the installed catalogue for `DataSelection`, `Slider` and `MultiPaneColumn` |
 | Show a change in state, location or data | [Motion by component](docs/motion.md#transitions-by-component) and [saved preferences](agents/starter/src/Settings.tsx) |
 | Review an interface | [Design rules R1–R15](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
 
@@ -73,8 +78,9 @@ differs: `margin` is a dense square desktop terminal,
 `kinetic` pairs Nunito text, Figtree figures and Phosphor icons for mobile sports nutrition and wellness,
 `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
 `brera` is a boardroom report console with a navy title bar, ivory paper and serif figures,
-`andante` has warm surfaces, round checkboxes and system type, and `velina` pairs warm paper and white sheets
-with Instrument Sans titles and IBM Plex Mono figures. A theme only chooses among the parts
+`andante` has warm surfaces, round checkboxes and system type, `velina` pairs warm paper and white sheets
+with Instrument Sans titles and IBM Plex Mono figures, and `lume` pairs system type with tactile controls
+and progressively lighter groups, sheets and menus in dark mode. A theme only chooses among the parts
 and base-engine dials Sigrid already has; it never brings a part or stylesheet of its own. A form a theme needs and
 Sigrid lacks is added to Sigrid, generic, and then chosen. **The frame is the app's, never the theme's (the owner's
 rule of 2026-12-13, which replaces that of 2026-12-10):** the window around an app (the title bar and its height, where
@@ -145,7 +151,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 ## The look of an app
 
 Read [the theme and provider guide](docs/screen-rules.md#the-look-of-an-app) before changing appearance.
-Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante` or `velina` with `extendTheme`. Use `defineTheme` for a
+Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante`, `velina` or `lume` with `extendTheme`. Use `defineTheme` for a
 complete generic preset or `colorPalette` for a standalone palette. Preview a seed in both schemes with
 `npm exec --no -- sigrid-colors '#00857a'`. Keep the palette, density, typography and shape in the theme.
 Do not override tokens, classes or styles in the app.
@@ -153,7 +159,8 @@ Do not override tokens, classes or styles in the app.
 Choose [typographic roles](docs/reference.md#typographic-roles-and-type-scales) before choosing faces.
 Use `Heading` for the visual role and its level for the outline, `Text` for body and supporting text,
 `Text numeric` for aligned values. Keep code separate. Let the theme set weights, spacing and case.
-Check wrapping and hierarchy with long labels, enlarged text, touch and both schemes.
+Follow [Reading and copying text](docs/reference.md#reading-and-copying-text). Verify hierarchy,
+long names, 200% text and copying across hosts. Recover clipped labels with touch and keyboard in both schemes.
 
 Pass the same scheme options to `applyKeptScheme` before paint and `useSchemeCommands` inside
 `CommandsProvider`. The command palette offers Light, Dark and System. Keep motion and sounds opt-in.
@@ -265,7 +272,7 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 
 - Choose the [least interruption that works](docs/screen-rules.md#feedback-and-overlays). Start in place.
   Use `Tooltip` for a name, `Popover` for local options, `Toasts` for a result and `Note` for a condition
-  that persists. Use `Drawer` for navigation, a bottom `Sheet` for a short phone task and `Dialog` for a
+  that persists. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for a short phone task and `Dialog` for a
   focused task. Keep the person's place and return focus when the layer closes.
 - Follow [Actions, progress and navigation](docs/screen-rules.md#actions-progress-and-navigation).
   Check actions before hover, intermediate states with colour and motion removed, and the same destination
@@ -367,6 +374,11 @@ Sigrid copied, adapted, integrated or drew inspiration from it. Keep licences an
 
 Keep task routing here, detailed screen guidance in `docs/screen-rules.md` and the CLI contract in
 `docs/checks.md`. Link those guides from `llms.txt`, the six plugin skills and the app instructions.
+Keep pattern aliases and study-to-demo links in `showcase/search-terms.ts` alongside changes to demos
+and studies. Define each original scenario's task, Italian title, area, visual family, patterns, demo and optional study in
+`showcase/scenarios/catalog.ts`. Register its interactive example in `showcase/scenarios/stage.tsx` and
+exercise its outcome in `test/browser/scenarios.spec.ts`. App names and sources come from the studies.
+Run `npm run agents` to refresh the packaged search index.
 Keep the showcase's copyable commands compatible with the release they install. The starter and editor export have
 different file layouts. Maintain their instructions in `agents/starter/AGENTS.md` and `showcase/editor/codegen.ts`
 respectively. The example sources live in `showcase/editor/` and `showcase/written/`. Regenerate the catalogue

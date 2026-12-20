@@ -40,7 +40,7 @@ const finish = `
   let rgb = mix(lo, hi, clamp(graded + filmNoise, vec3f(0), vec3f(1)));
 `
 
-function shader({ name, paint = '', filter = relight, controls, motion, grain = 0.037 }: ShaderPreset, withPhoto: boolean) {
+function shader({ name, paint = '', filter = relight, controls, motion, grain = 0.037 }: ShaderPreset, withPhoto: boolean, helpers: string) {
   const params = Object.entries({ ...controls, ...motion }).map(([key, spec]) => [key, { default: typeof spec === 'string' ? 1 : spec[1] }])
   const base = {
     name: 'Sigrid' + name.replace(/ /g, '') + (withPhoto ? 'Photo' : ''),
@@ -54,7 +54,7 @@ function shader({ name, paint = '', filter = relight, controls, motion, grain = 
       fxSwing: { default: 0 }, fxPulse: { default: 0 }, fxSpin: { default: 0 },
       lowR: { default: 0 }, lowG: { default: 0 }, lowB: { default: 0 },
       highR: { default: 1 }, highG: { default: 1 }, highB: { default: 1 },
-      speed: { default: 1 }, spotX: { default: -1 }, spotY: { default: -1 },
+      speed: { default: 1 }, spotX: { default: -1 }, spotY: { default: -1 }, spotWeight: { default: 1 },
       strength: { default: 1 }, zoom: { default: 1 }, panX: { default: 0.5 }, panY: { default: 0.5 },
     },
     helpers: wgsl`
@@ -88,6 +88,7 @@ function shader({ name, paint = '', filter = relight, controls, motion, grain = 
       fn terrain(v: vec2f) -> f32 {
         return field(v) + 0.47 * field(v * 2.12 + 5.0) + 0.22 * field(v * 4.26 - 3.0);
       }
+      ${helpers}
     `,
   }
   if (!withPhoto) {
@@ -123,15 +124,16 @@ function shader({ name, paint = '', filter = relight, controls, motion, grain = 
 
 // Cache immutable definitions only. Uniforms, textures, clocks and devices belong to each canvas.
 type Definition = ReturnType<typeof shader>
-const paintings = new WeakMap<ShaderPreset, Definition>()
-const filters = new WeakMap<ShaderPreset, Definition>()
+const paintings = new WeakMap<ShaderPreset, Definition[]>()
+const filters = new WeakMap<ShaderPreset, Definition[]>()
 
-export function definitionFor(preset: ShaderPreset, withPhoto: boolean) {
+export function definitionFor(preset: ShaderPreset, withPhoto: boolean, choice = 0) {
   const cache = withPhoto ? filters : paintings
-  let definition = cache.get(preset)
-  if (!definition) {
-    definition = shader(preset, withPhoto)
-    cache.set(preset, definition)
+  const index = preset.subjects?.[choice] ? choice : 0
+  let variants = cache.get(preset)
+  if (!variants) {
+    variants = []
+    cache.set(preset, variants)
   }
-  return definition
+  return variants[index] ??= shader(preset, withPhoto, preset.subjects?.[index]?.helpers() ?? '')
 }

@@ -537,15 +537,15 @@ Query the installed catalogue for the parts you use. In the toolkit repository, 
 
 Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle:
 
-| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` | `meridian` | `brera` | `andante` | `velina` |
-|---|---|---|---|---|---|---|---|---|---|---|
-| R2 | Accent + selection | `complementary` | `complementary`, Vivid tone | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` | `complementary` brass spot | `monochromatic` | `monochromatic` |
-| R3 | ≤1 solid primary per region | Base | Base | Base | `BottomTabs` action / solid | Base | Base | Base | Base | Base |
-| R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation | Flat ruled cards | Flat with fine dividers | White panels on warm paper, hairlines |
-| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, Plex Sans + Chakra Petch + JetBrains Mono | 26px, 0px, Plex Sans + Plex Mono | 44px, 8/11/18, Nunito + Figtree figures, Expressive | 36px, 6/8/10, Inter | 36px, 5/8/12, Geist + Geist Mono | 36px, 2/3/4, Source Sans 3 + Source Serif 4 titles and display figures | 36px, 4/6/10, system font and round checkboxes | 36px, 4/8/12, Instrument Sans + IBM Plex Mono |
-| R13–14 · `rowActions` / `summaryWhen` | `visible` / `always` | Base | Base | Base | Base | `contextual` / `always` | `visible` / `closed` | Base | Base | Base |
-| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 | `ease-in-out` 0.95 | `ease-out` 0.9 | `ease-out` 1 |
-| Display figures | still | fast | fast | still | normal | faster | faster | normal | fast | still |
+| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` | `meridian` | `brera` | `andante` | `velina` | `lume` |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| R2 | Accent + selection | `complementary` | `complementary`, Vivid tone | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` | `complementary` brass spot | `monochromatic` | `monochromatic` | `monochromatic` |
+| R3 | ≤1 solid primary per region | Base | Base | Base | `BottomTabs` action / solid | Base | Base | Base | Base | Base | Base |
+| R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation | Flat ruled cards | Flat with fine dividers | White panels on warm paper, hairlines | Hairline groups, lighter layers in dark mode |
+| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, Plex Sans + Chakra Petch + JetBrains Mono | 26px, 0px, Plex Sans + Plex Mono | 44px, 8/11/18, Nunito + Figtree figures, Expressive | 36px, 6/8/10, Inter | 36px, 5/8/12, Geist + Geist Mono | 36px, 2/3/4, Source Sans 3 + Source Serif 4 titles and display figures | 36px, 4/6/10, system font and round checkboxes | 36px, 4/8/12, Instrument Sans + IBM Plex Mono | 44px, 8/12/18, system font, Expressive |
+| R13–14 · `rowActions` / `summaryWhen` | `visible` / `always` | Base | Base | Base | Base | `contextual` / `always` | `visible` / `closed` | Base | Base | Base | Base |
+| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 | `ease-in-out` 0.95 | `ease-out` 0.9 | `ease-out` 1 | `ease-out` 0.9 |
+| Display figures | still | fast | fast | still | normal | faster | faster | normal | fast | still | still |
 
 ## Colors
 
@@ -579,7 +579,7 @@ Choose `Heading` by visual role and set its semantic level from the document out
 
 17 OFL families (`applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`). Weights 400–600 (700 bold tabs/`kinetic`); tabular counts.
 
-Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, line height, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian and Velina) sets titles at 400 from 18px up and smaller titles at 500. Line height and letter spacing tighten as titles grow. The title of a `Panel` (`type-panel`) and the heading of a column (`type-table-head`) are roles too.
+Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, line height, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian and Velina) sets titles at 400 from 18px up and smaller titles at 500. Short titles use tighter lines and letter spacing as they grow. Keep visual ranks descending and follow [Reading and copying text](docs/reference.md#reading-and-copying-text) for long titles, truncation and selection. The title of a `Panel` (`type-panel`) and the heading of a column (`type-table-head`) are roles too.
 
 ## Layout
 

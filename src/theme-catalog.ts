@@ -96,7 +96,7 @@ export function isThemeTypeScale(value: unknown): value is ThemeTypeScale {
  * - `standard` (default): accent bar on nav/list rows, standard checkboxes, switches, progress bars and bottom tabs.
  * - `quiet`: frameless workspace chrome without side bars, translucent neutral selection pills, borderless panel inputs, raised segment thumb and quiet badges/table headers.
  * - `instrument`: unified chassis chrome bars, etched badges/outline buttons, luminous active rail/progress/focus states in dark, compact telemetry switches (38×20px) and razor-thin square progress tracks.
- * - `tactile`: consumer mobile chrome with muted nav pills, graphite chips/toggles/round checkboxes, plush stretching switches, pill icon buttons, frosted bottom bars with pill tabs and protruding FAB, disc day strips, dot-tip progress rings and ink row marks.
+ * - `tactile`: consumer mobile chrome with muted nav pills, graphite chips/toggles/round checkboxes, stretching switches (flat with hairline elevation, plush otherwise), pill icon buttons, frosted bottom bars with pill tabs and protruding FAB, disc day strips, dot-tip progress rings and ink row marks.
  */
 export type ThemeChrome = 'standard' | 'quiet' | 'instrument' | 'tactile'
 export const THEME_CHROMES = ['standard', 'quiet', 'instrument', 'tactile'] as const satisfies readonly ThemeChrome[]

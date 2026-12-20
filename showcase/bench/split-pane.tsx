@@ -84,6 +84,7 @@ export default function SplitPaneBench() {
   // 3. MultiPane state
   const [multiVisible, setMultiVisible] = React.useState<readonly string[]>(['places', 'queue', 'work'])
   const [multiDrawer, setMultiDrawer] = React.useState<string | null>(null)
+  const [queueHeight, setQueueHeight] = React.useState(0.45)
   const [multiPlace, setMultiPlace] = React.useState<'queue' | 'archive'>('queue')
   const [multiTaskId, setMultiTaskId] = React.useState<string>(QUEUE_TASKS[0].id)
   const [multiPlacesWidth, setMultiPlacesWidth] = React.useState<number | null>(null)
@@ -139,6 +140,7 @@ export default function SplitPaneBench() {
     {
       id: 'queue',
       label: 'Queue',
+      bottomSheet: { snapPoints: [0.15, 0.45, 0.85], snapPoint: queueHeight, onSnapPointChange: setQueueHeight, title: activeTask.title },
       surface: 'paper',
       defaultWidth: 260,
       minWidth: 240,
@@ -155,7 +157,7 @@ export default function SplitPaneBench() {
                   current={task.id === activeTask.id}
                   onClick={() => {
                     setMultiTaskId(task.id)
-                    setMultiDrawer(null)
+                    setQueueHeight(0.15)
                   }}
                 />
               ))}
@@ -181,7 +183,7 @@ export default function SplitPaneBench() {
                 </Button>
               ) : null}
               {!multiVisible.includes('queue') ? (
-                <Button variant="outline" size="sm" onClick={() => setMultiDrawer('queue')}>
+                <Button variant="outline" size="sm" onClick={() => { setQueueHeight(0.45); setMultiDrawer('queue') }}>
                   Queue
                 </Button>
               ) : null}

@@ -17,6 +17,9 @@ import { FormField } from '../../src/components'
 import { APP_SHELL_STEPS, Toolbar, appShellLayout } from '../../src/layout'
 import { touchDensity } from '../phone'
 import { PreviewIcons } from '../preview-icons'
+import { discovery } from '../discovery'
+import type { DemoId } from '../catalog'
+import { searchMatcher, searchText } from '../../bin/discovery.mjs'
 import { BOX, CATALOG, GROUPS, ICON_OPTIONS, KINDS, defOf, docTitles, openDocs, takenBy, type BuildCtx, type FieldSpec, type Kind, type Props } from './catalog'
 import { equals, flag, h, type Child, type Expr } from './ir'
 import { applyLook, editorIcons } from './look'
@@ -331,13 +334,33 @@ function Root({ Bar, Tabs, Sidebar: Nav, Footer: Foot, Bottom, Content, Status, 
   )
 }
 
-/**
- * The list of components, in its groups: every component, or with a word to find only those whose name or sentence
- * holds it. A group with nothing left is not listed.
- */
+// Editor names which do not match the corresponding showcase route after removing hyphens.
+const editorDemo: Partial<Record<Kind, DemoId>> = {
+  Picture: 'media-stage', Brand: 'toolbar', BarTitle: 'toolbar', BarButton: 'toolbar', BarSearch: 'toolbar',
+  WorkspaceSwitcher: 'sidebar-controls', ViewTabs: 'toolbar-tabs', DocTabs: 'document-tabs', MenuButton: 'menu',
+  NavItem: 'nav-list', NavGroup: 'sidebar', Disclosure: 'adaptive-details', Grid: 'composition', Row: 'composition',
+  Stack: 'composition', SlideConfirm: 'slide-to-confirm', Field: 'form-field', Choice: 'select', Day: 'date',
+  Check: 'checkbox', Segment: 'toggle-group', Setting: 'description-rows', PinCode: 'pin-input', List: 'item-rows',
+  Board: 'kanban', Person: 'avatar', Label: 'badge', Path: 'steps', KeyHint: 'kbd', GenerativeSurface: 'generative-ui',
+}
+let editorTerms: Map<Kind, string> | undefined
+function editorIndex() {
+  if (!editorTerms) {
+    const demos = new Map(discovery().demos.map(item => [item.demo.id.replace(/-/g, ''), item.text]))
+    editorTerms = new Map(KINDS.map(kind => {
+      const { label, about, group } = CATALOG[kind]
+      const key = (editorDemo[kind] ?? kind).toLowerCase().replace(/-/g, '')
+      return [kind, searchText([kind, label, about, group, demos.get(key)].join(' '))]
+    }))
+  }
+  return editorTerms
+}
+
+/** Search related patterns and studies while keeping only parts that the editor can insert. */
 export function paletteOf(find: string): Record<string, { title: string; components: Kind[]; visible: boolean; expanded: boolean }> {
-  const word = find.trim().toLowerCase()
-  const found = (kind: Kind) => word === '' || `${CATALOG[kind].label} ${CATALOG[kind].about}`.toLowerCase().includes(word)
+  const index = find.trim() ? editorIndex() : undefined
+  const matches = searchMatcher(find)
+  const found = (kind: Kind) => !index || matches(index.get(kind)!)
   return Object.fromEntries(
     GROUPS.map((group) => {
       const kinds = KINDS.filter((kind) => CATALOG[kind].group === group && found(kind))

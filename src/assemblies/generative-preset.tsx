@@ -374,7 +374,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
 
     defineReactPart({
       name: 'Text',
-      description: 'Paragraph or line of text on Sigrid type scale.',
+      description: 'Write full, selectable text in natural case. Keep names, units and consequences visible. Use mono for paths and IDs.',
       role: 'content',
       positional: ['text'],
       props: {

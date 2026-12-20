@@ -15,8 +15,10 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createIconIndex, searchIcons } from './icon-search.mjs'
+import { searchMatcher, searchText } from './discovery.mjs'
 
 const USE = `sigrid-catalog NAME [NAME ...] [--json]               a component, a function or a type of @acaprino/sigrid, or a word to search
+sigrid-catalog --search QUERY [--json]                find patterns, UX flows, scenarios and example apps (EN/IT)
 sigrid-catalog --icons                                 the names Icon draws
 sigrid-catalog --categories [--json]                   icon theme areas and counts
 sigrid-catalog --packs [--json]                        official icon packs and import entries
@@ -51,11 +53,12 @@ for (let i = 0; i < rawArgs.length; i += 1) {
 }
 
 const searchingIcons = flags.includes('--search-icons')
+const searching = flags.includes('--search')
 const listingCategories = flags.includes('--categories')
 const listingPacks = flags.includes('--packs')
 const listingIcons = flags.includes('--icons')
-const unknown = flags.filter((flag) => !['--json', '--icons', '--search-icons', '--categories', '--packs'].includes(flag))
-const modeCount = Number(searchingIcons) + Number(listingCategories) + Number(listingPacks) + Number(listingIcons)
+const unknown = flags.filter((flag) => !['--json', '--icons', '--search', '--search-icons', '--categories', '--packs'].includes(flag))
+const modeCount = Number(searching) + Number(searchingIcons) + Number(listingCategories) + Number(listingPacks) + Number(listingIcons)
 
 if (unknown.length > 0 || modeCount > 1 || (modeCount === 0 && names.length === 0) || (categoryFilter && !searchingIcons)) {
   const error = unknown.length > 0
@@ -68,11 +71,38 @@ if (unknown.length > 0 || modeCount > 1 || (modeCount === 0 && names.length === 
 }
 
 const json = flags.includes('--json')
-const catalog = JSON.parse(readFileSync(fileURLToPath(new URL('../agents/catalog.json', import.meta.url)), 'utf8'))
+const catalog = JSON.parse(readFileSync(fileURLToPath(new URL(searching ? '../agents/discovery.json' : '../agents/catalog.json', import.meta.url)), 'utf8'))
 // A reader that stops early (`| head`) is not an error.
 process.stdout.on('error', () => {})
 
-if (listingPacks) {
+if (searching) {
+  const query = searchText(names.join(' '))
+  if (!query) {
+    console.error(USE)
+    process.exit(2)
+  }
+  const matches = searchMatcher(query)
+  const hits = catalog.flatMap(({ keywords, ...item }) => {
+    const label = searchText([item.app, item.title, item.id].join(' '))
+    const text = searchText([item.view, keywords, item.screens?.join(' ')].join(' '))
+    if (!matches(label + ' ' + text)) return []
+    const rank = matches(label) ? 0 : searchText(keywords).startsWith(query) ? 1 : 2
+    const href = '?view=' + item.view + (item.id ? '#' + item.id : '')
+    return [{ rank, item: { ...item, href } }]
+  }).sort((a, b) => a.rank - b.rank).map(hit => hit.item)
+  const lines = hits.map(item => [
+    `[${item.kind}] ${item.app ? item.app + ' · ' : ''}${item.title}  ${item.href}`,
+    item.flowType && `  ${item.flowType} · Related demos: ${item.demos.join(', ')}`,
+    item.patterns?.length && `  Patterns: ${item.patterns.join(', ')}`,
+    item.source && `  Reference: ${item.source}`,
+    item.relatedStudy && `  Related study: ?view=ux-flows#${item.relatedStudy}`,
+    item.scenarios?.length && `  Related scenarios: ${item.scenarios.join(', ')}`,
+    item.apps?.length && `  Related studies: ${item.apps.join(', ')}`,
+    item.importSnippet && '  ' + item.importSnippet,
+  ].filter(Boolean).join('\n'))
+  console.log(json ? JSON.stringify(hits, null, 2) : lines.join('\n') || 'No showcase matches.')
+  process.exitCode = hits.length ? 0 : 1
+} else if (listingPacks) {
   const packs = catalog.iconPacks ?? []
   const lines = packs.map((pack) => {
     const entry = `${pack.id.padEnd(10)} ${pack.label.padEnd(13)} import { ${pack.export} } from '${pack.import}'`

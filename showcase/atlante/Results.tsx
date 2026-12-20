@@ -78,8 +78,9 @@ export function Results({ scan, cells, running, paused, theme, colors, saved, mo
   React.useLayoutEffect(() => {
     if (ref.current && theme) applyThemePreset(ref.current, theme, { ...colors, scheme: 'dark' })
   }, [theme, colors])
-  const [list, setList] = React.useState(false)
+  const [listChoice, setList] = React.useState<boolean>()
   const [search, setSearch] = React.useState('')
+  const list = listChoice ?? (!onClose || !!search || !!selected)
   const total = scan.query.side ** 2
   const rows = cells.flat()
   const matches = rows.filter(r => (r.name + ' ' + r.email + ' ' + r.site).toLowerCase().includes(search.toLowerCase()))
@@ -99,7 +100,7 @@ export function Results({ scan, cells, running, paused, theme, colors, saved, mo
         </div>
       }>
         <div className="flex min-w-0 flex-col gap-6 px-4 py-6 [@container(height<800px)]:gap-3 [@container(height<800px)]:py-3">
-          <Column gap="md">
+          {(!list || onClose || modified || running) && <Column gap="md">
             <Split>
               <Badge role="status" tone={running ? paused ? 'warning' : 'info' : 'success'}>{state}</Badge>
               <Cluster gap="xs">
@@ -118,7 +119,7 @@ export function Results({ scan, cells, running, paused, theme, colors, saved, mo
             </Split>
             <Progress size="sm" countdown aria-label="Copertura" value={cells.length} max={total} />
             {modified && <Button size="sm" variant="outline" onAction={onRestore}><Icon name="back" />Ripristina questa ricerca</Button>}
-          </Column>
+          </Column>}
           {!list ? (
             <>
               <div className="grid grid-cols-2 gap-x-3 gap-y-6 [@container(height<800px)]:gap-y-3">

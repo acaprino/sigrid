@@ -137,6 +137,7 @@ export function RevisionDemo() {
   return (
     <Section id="revision-review" title="Revision review" note="Accept or reject each suggestion. Only accepted edits appear in the copyable draft. Undo returns a change to review.">
       <div className="w-full max-w-xl"><RevisionReview original={original} edits={edits} /></div>
+      <See view="assemblies" id="file-changes-review">Review code changes across files</See>
     </Section>
   )
 }

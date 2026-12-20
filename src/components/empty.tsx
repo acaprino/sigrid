@@ -11,6 +11,7 @@
 // `Note` with `tone="error"`, with «Retry» when it can be tried again.
 // Spacing and size are chosen by whoever uses it with `className`/`titleClassName` (tailwind-merge). The title is 16px
 // (the toolkit's title size, R7); the optional icon is a plain 16px muted icon, not a tile (R6, R7). No animation.
+import { watchHeading } from "../internal/typography"
 import { OptionalDetails, type DisclosureDetails } from "./disclosure"
 import type * as React from "react"
 import { cn } from "../lib/utils"
@@ -53,7 +54,7 @@ function Empty({ action, art, className, description, details, icon, title, titl
           {icon}
         </div>
       ) : null}
-      <div data-slot="empty-title" className={cn("type-headline text-ink", titleClassName)}>
+      <div ref={watchHeading} data-slot="empty-title" className={cn("type-headline wrap-anywhere text-ink", titleClassName)}>
         {title}
       </div>
       {description ? (

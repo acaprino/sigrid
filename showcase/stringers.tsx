@@ -5,7 +5,7 @@ import { Button, Column, Input, Select, Text, Textarea } from '../src/primitives
 import { FormField } from '../src/components'
 import { styles } from './style-index'
 
-export const families = ['visual-grid', 'atmosphere-media', 'editorial-list', 'hero-metric', 'tactile-tool', 'playful-guide', 'timeline-tracker', 'data-console']
+export const families = ['visual-grid', 'atmosphere-media', 'editorial-list', 'hero-metric', 'tactile-tool', 'playful-guide', 'timeline-tracker', 'data-console'] as const
 export const materials = [...new Set(styles.map(row => row[4]))].sort()
 export const faces = [...new Set(styles.map(row => row[5]))].sort()
 export const optionsOf = (values: readonly string[], all: string) => [
@@ -15,7 +15,7 @@ export const optionsOf = (values: readonly string[], all: string) => [
 const themeTags: Record<string, [string, string]> = {
   margin: ['flat', 'mono'], kinetic: ['illustrated', 'rounded'], neotokyo: ['neon', 'display'],
   ashfall: ['flat', 'sans'], dreamdiver: ['tactile', 'sans'], meridian: ['flat', 'sans'],
-  brera: ['paper', 'serif'], andante: ['paper', 'sans'], velina: ['paper', 'sans'],
+  brera: ['paper', 'serif'], andante: ['paper', 'sans'], velina: ['paper', 'sans'], lume: ['tactile', 'sans'],
 }
 export function defaultTags(theme: ThemePresetId): [string, string] {
   return themeTags[theme] ?? ['flat', 'sans']
@@ -85,7 +85,7 @@ export function DesignPicker({ value, onChange, onApply }: {
   const design = React.useMemo(() => mapDesign(value), [value])
   return (
     <details className="min-w-0" onToggle={event => setExpanded(event.currentTarget.open)}>
-      <summary className="cursor-pointer text-sm font-medium">Stringers styles · {styles.length} or DESIGN.md</summary>
+      <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Stringers styles · {styles.length} or DESIGN.md</summary>
       {expanded && <Column gap="sm" pad="sm">
         <FormField label="Find a style">
           <Input type="search" value={filter} onChange={e => setFilter(e.target.value)}

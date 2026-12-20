@@ -542,6 +542,8 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
 - Follow the installed **Motion Primitives + Sigrid shell** guide in \`docs/motion.md\`. Use the control's
   built-in feedback first. For a separate effect use \`@acaprino/sigrid/motion\`. Never add custom keyframes,
   animation loops or external motion kits.
+- For table ranges, slider readouts and adjustable bottom panes, follow “Direct manipulation” in
+  \`docs/patterns.md\`. Check the installed props and keep the keyboard path usable with motion off.
 - Inherit \`MotionProvider\` to respect the app's opt-in. A local \`animated\` overrides that switch where supported.
   Preserve a saved opt-out.
   The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
@@ -553,7 +555,7 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   accordions or inline form cards (\`docs/ai-documents.md\`).
 - Read “Feedback and overlays” in \`docs/screen-rules.md\`. Start in place. Name icons with \`Tooltip\`,
   open local options in \`Popover\`, report results through \`Toasts\` and keep problems in \`Note\`.
-  Use \`Drawer\` for navigation, a bottom \`Sheet\` for short phone tasks and \`Dialog\` for focused work.
+  Use \`Drawer\` for side navigation or \`FullscreenMenu\` for a full-window chooser, a bottom \`Sheet\` for short phone tasks and \`Dialog\` for focused work.
   Offer Undo after routine reversible changes and ask once in \`ConfirmDialog\` before a sensitive or irreversible one.
 - For model-generated interfaces use \`@acaprino/sigrid/generative\` and \`docs/ai-documents.md\`.
   Generate \`Note\` for a lasting condition and \`Popover(label, body)\` for optional details. The app owns
@@ -572,7 +574,8 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   \`useNativeMenu\`, \`popupNativeMenu\`, \`useTaskbarProgress\`, \`useAppBadge\`, \`useSystemAccent\`,
   \`createNativeDialogs\`, \`createNativeShare\`, \`createNativeClipboard\`, \`SIGRID_PLUGIN\` and
   \`TAURI_PERMISSIONS\` in \`sigrid-catalog\`. Write no CSS for the native feel: the parts answer the host themselves.
-- Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
+- Find patterns, UX flows and example apps with \`npm exec --no -- sigrid-catalog --search "Spotify coda"\`.
+  Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
   Follow “Choose a part by its job” in the installed \`AGENTS.md\` and \`docs/screen-rules.md\`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
   Use the catalogue's import for each name, including dedicated entries such as \`/chart\`.

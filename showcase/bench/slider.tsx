@@ -2,6 +2,7 @@
 // keyboard arrows/PageUp/PageDown/Home/End + RTL direction, pointer click & drag, disabled state, feedback detent cue
 // opt-out, custom accent colors, and narrow-container / mobile touch adaptivity).
 import * as React from 'react'
+import { PortalContainerProvider } from '../../src/index'
 import { Button, Cluster, Column, Heading, Separator, Slider, Split, Text } from '../../src/primitives'
 
 const INITIAL_VOLUME = 40
@@ -12,6 +13,7 @@ export default function SliderBench() {
   const [temperature, setTemperature] = React.useState(10)
   const [disabledChanges, setDisabledChanges] = React.useState(0)
   const [quietLevel, setQuietLevel] = React.useState(50)
+  const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
   const [defaultAccent, setDefaultAccent] = React.useState(55)
   const [redAccent, setRedAccent] = React.useState(55)
   const [tealAccent, setTealAccent] = React.useState(55)
@@ -36,6 +38,7 @@ export default function SliderBench() {
         </Split>
         <Slider
           aria-label="Output volume"
+          valueBubble
           min={0}
           max={100}
           step={1}
@@ -87,6 +90,7 @@ export default function SliderBench() {
           </Split>
           <Slider
             aria-label="Locked gain"
+            valueBubble
             min={0}
             max={100}
             step={5}
@@ -96,23 +100,29 @@ export default function SliderBench() {
             formatValue={(v) => `${v}%`}
           />
         </Column>
-        <Column gap="md">
-          <Split>
-            <Text>Silent slider</Text>
-            <Text variant="muted" data-testid="quiet-readout">
-              {quietLevel}
-            </Text>
-          </Split>
-          <Slider
-            aria-label="Silent slider"
-            min={0}
-            max={100}
-            step={10}
-            value={quietLevel}
-            feedback={false}
-            onValueChange={setQuietLevel}
-          />
-        </Column>
+        <div className="relative overflow-hidden p-3">
+          <PortalContainerProvider container={layer}>
+            <Column gap="md">
+              <Split>
+                <Text>Silent slider</Text>
+                <Text variant="muted" data-testid="quiet-readout">
+                  {quietLevel}
+                </Text>
+              </Split>
+              <Slider
+                aria-label="Silent slider"
+                min={0}
+                max={100}
+                step={10}
+                value={quietLevel}
+                valueBubble
+                feedback={false}
+                onValueChange={setQuietLevel}
+              />
+            </Column>
+          </PortalContainerProvider>
+          <div ref={setLayer} data-testid="slider-layer" className="pointer-events-none absolute inset-0 transform-gpu" />
+        </div>
       </Column>
 
       <Separator decorative />

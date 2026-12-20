@@ -46,6 +46,7 @@ import {
 import { Disclosure, Note } from '../src/components'
 import { Go, Page, See, useShowcaseLinks } from './parts'
 import { FlowIndex, screenAddress } from './flow-index'
+import { studyInfo } from './discovery'
 import { FlowIntake, readImports, type StudyStorage } from './flow-intake'
 import {
   MOTION_PRESET_LABELS,
@@ -120,7 +121,7 @@ function Walkthrough({
     try { sessionStorage.setItem(resumeKey, JSON.stringify(saved)) } catch { /* Choices still work in memory. */ }
   }, [flow, inputs, resumeKey])
 
-  // Live Sigrid workbench state (starts from the study's Stringers-grounded look; user can remix live)
+  // Start with the study's look and let people remix it live.
   const narrow = useMedia(NARROW)
   const defaultDevice = !narrow && flow.platform === 'desktop' ? 'desktop' : 'phone'
   const [previewDevice, setDevice] = React.useState<'phone' | 'desktop'>()
@@ -220,7 +221,16 @@ function Walkthrough({
     }))
   }
 
-  const sequenceSection = (
+  const parent = flow.exercise?.parent && studies.find(item => item.id === flow.exercise?.parent)
+  const exercises = studies.filter(item => item.exercise?.parent === flow.id)
+  const sequenceSection = flow.exercise ? (
+    <Column gap="sm">
+      <Heading size="small" level={2}>About this scenario</Heading>
+      <Text as="p" variant="note">Original Sigrid exercise. Sample actions stay on this device.</Text>
+      {parent && <See view="ux-flows" id={parent.id}>Related study · {parent.reference}</See>}
+      <See back view="ux-flows">Back to gallery</See>
+    </Column>
+  ) : (
     <Column gap="lg">
       {trail.length > 0 ? (
         <Column gap="sm">
@@ -272,14 +282,30 @@ function Walkthrough({
     </Column>
   )
 
+  const { related, labels } = studyInfo(flow)
   const insightsSection = (
     <Column gap="sm">
       <Cluster gap="xs" align="center" wrap>
-        <Badge tone="spot">{law.law}</Badge>
+        {!flow.exercise && <Badge tone="spot">{law.law}</Badge>}
         <Badge variant="secondary">{flow.flowType}</Badge>
+        {labels.map(label => <Badge key={label} variant="secondary">{label}</Badge>)}
       </Cluster>
-      <Text as="p" variant="soft">{law.detail}</Text>
-      <Text as="p" variant="note">{flow.note}</Text>
+      {!flow.exercise && <>
+        <Text as="p" variant="soft">{law.detail}</Text>
+        <Text as="p" variant="note">{flow.note}</Text>
+      </>}
+      {exercises.length > 0 && <Column gap="xs" align="start">
+        <Text variant="note">Related scenarios</Text>
+        {exercises.map(item => <See key={item.id} view="ux-flows" id={item.id}>{item.title}</See>)}
+      </Column>}
+      {related.length > 0 && (
+        <Cluster gap="sm" wrap>
+          <Text variant="note">Related Sigrid patterns</Text>
+          {related.map(demo => (
+            <See key={demo.id} view={demo.view} id={demo.id}>{demo.title}</See>
+          ))}
+        </Cluster>
+      )}
 
       {flow.benchmark ? (
         <Note
@@ -292,12 +318,12 @@ function Walkthrough({
       ) : null}
 
       <Cluster gap="sm" wrap>
-        <Button variant="ghost" size="xs" edge="start" asChild>
+        {flow.source && <Button variant="ghost" size="xs" edge="start" asChild>
           <a href={flow.source} target="_blank" rel="noopener noreferrer">
-            Stringers reference
+            {flow.origin === 'Product documentation' ? 'Product documentation' : 'Stringers reference'}
             <Icon name="external" />
           </a>
-        </Button>
+        </Button>}
         {screen.original ? (
           <Button variant="ghost" size="xs" edge="start" asChild>
             <a href={screen.original} target="_blank" rel="noopener noreferrer">
@@ -331,7 +357,7 @@ function Walkthrough({
             <Badge variant="secondary">{flow.platform === 'desktop' ? 'Desktop-first' : 'Mobile-first'}</Badge>
             <Badge tone="spot">{THEME_LABELS[look.theme]}</Badge>
           </Cluster>
-          <Heading size="page">{flow.title}</Heading>
+          <Heading size="page" {...(flow.exercise ? { id: id + '-title', tabIndex: -1 } : {})}>{flow.title}</Heading>
         </Column>
 
         {/* Upfront workbench controls capped to 4 controls (R13) */}
@@ -544,7 +570,7 @@ function Walkthrough({
           flow={resolved}
           index={index}
           plates={plates}
-          stepCommitted={Boolean(inputs[index]?.committed)}
+          flowCommitted={Boolean(inputs[flow.screens.length - 1]?.committed)}
           look={look}
           device={device}
           headingId={id + '-title'}
@@ -552,7 +578,19 @@ function Walkthrough({
           setTask={setTask}
           position={position}
           setPosition={setPosition}
-          onInput={input => setInputs(current => ({ ...current, [index]: { ...current[index], ...input } }))}
+          onInput={input => setInputs(current => {
+            const updated = { ...current, [index]: { ...current[index], ...input } }
+            const templates = flow.templates
+            if (!templates || input.committed !== undefined) return updated
+            const previous = current[index]?.picked ?? templates[index]?.initial?.picked ?? 0
+            if (input.picked !== undefined && input.picked === previous) return current
+
+            // Clear the entire dependent chain, stopping at the first independent step.
+            for (let i = index + 1; templates[i]?.branch; i++) delete updated[i]
+            const last = templates.length - 1
+            if (updated[last]?.committed) updated[last] = { ...updated[last], committed: false }
+            return updated
+          })}
           onSelectStep={stepIdx => go('ux-flows', stepId(stepIdx))}
           onAdvance={() => go('ux-flows', next)}
           onBack={() => prev && go('ux-flows', prev)}

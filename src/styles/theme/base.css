@@ -67,11 +67,8 @@
     -webkit-font-smoothing: antialiased;
     /* The same grayscale smoothing in Firefox on macOS, which does not read the WebKit property. */
     -moz-osx-font-smoothing: grayscale;
-    /* Native feel: the interface is not a document. Its text is not selected by dragging and the pointer stays an arrow;
-       what the user writes or reads as content stays selectable (below). */
-    -webkit-user-select: none;
-    user-select: none;
-    cursor: default;
+    -webkit-user-select: text;
+    user-select: text;
   }
   h1, h2, h3, h4, [data-slot="heading"] {
     text-rendering: optimizeLegibility;
@@ -85,29 +82,16 @@
   strong {
     font-weight: var(--font-weight-semibold);
   }
-  /* Selection & cursor:
-     - Chrome is not selectable and keeps the arrow cursor on `body` and every `AppShell` (including nested frames).
-     - On the web (not `AppShell desktop` and not `html[data-native-host]`), the work area (`app-shell-content`) and
-       `inspector-body` stay selectable like a web app.
-     - In a native desktop or mobile host (`AppShell desktop` or `html[data-native-host]`), the shell stays native-like
-       (`user-select: none`), keeping selection only on text-bearing components (fields, editors, prose, markdown,
-       messages, transcripts, dictation, reasoning) and explicit opt-ins (`data-selectable`, e.g. `Text selectable`,
-       `Text mono`, `Column selectable`, `DescriptionList` with `code`/`selectable`). `data-selectable="false"` opts
-       out explicitly even on the web or inside a selectable container.
-     - Kept inside `@layer base` so Tailwind utilities (`select-none`, `select-text`, `cursor-*`) still override cleanly. */
-  [data-slot="app-shell"] {
-    -webkit-user-select: none;
-    user-select: none;
-    cursor: default;
-  }
-  [data-slot="app-shell-content"],
-  [data-slot="inspector-body"] {
-    -webkit-user-select: text;
-    user-select: text;
-    cursor: auto;
-  }
-  :root[data-native-host] :is([data-slot="app-shell-content"], [data-slot="inspector-body"]),
-  [data-slot="app-shell"][data-desktop] :is([data-slot="app-shell-content"], [data-slot="inspector-body"]) {
+  /* The work area and inspector stay selectable in every host. Limit the
+     drag guard to chrome and controls, including when mounted outside AppShell. */
+  [data-slot="title-bar"]:not([data-head="page"]),
+  [data-slot="toolbar"],
+  [data-slot="sidebar"],
+  [data-slot="rail"],
+  [data-slot="status-bar"],
+  [data-slot="app-shell-footer"],
+  [data-slot="bottom-tabs"],
+  [data-slot="dialog-header"][data-movable] {
     -webkit-user-select: none;
     user-select: none;
     cursor: default;

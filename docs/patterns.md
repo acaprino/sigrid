@@ -10,11 +10,44 @@ The app editor of the showcase (`/builder.html`) is these patterns as a tool: an
 regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
 source.
 
+## Finding a pattern
+
+Open **Search** in the showcase with Ctrl+K, Cmd+K or `/`. Try a pattern (`bottom sheet`),
+a task (`riproduzione audio`) or a product (`Spotify`). Combine terms such as `Airbnb prenotazione`.
+Open a study to see the sequence and its source. **Related Sigrid patterns** links to demos you
+can build with. Follow **Related UX flows** on a demo to explore those studies in reverse.
+Product names identify the [design references](component-provenance.md#showcase-flow-studies).
+The links suggest Sigrid building blocks for similar tasks. They make no claim about the software used by those products.
+
+In **UX flow gallery**, combine the search with the pattern, UX flow type, platform, category and visual filters.
+Choose **Surveys** and search for `onboarding` to see Lovable's introductory questionnaire.
+Compare `surveys Telegram` with `sondaggi Slack` for two ways to vote, or try `wizards Firefox`.
+The [product studies](component-provenance.md#product-documentation) link to the documentation
+behind each simulated task. The controls and sample data belong to the Sigrid example.
+**Screens** searches individual steps and scenarios. **Flows** searches the 100 complete studies.
+
+Choose **Scenarios** for 120 interactive tasks in 12 areas. Try `onboarding Lovable` to change roles in
+a questionnaire, `case-013` to pause a wizard or `Stripe pagamento fallito` to recover a payment.
+In the last example, select **Pending**, check the status, then select **Failed** and check again.
+**Retry once** appears only after the failure. **Restart** restores the starting state.
+
+Use **Related study** to compare a scenario with its reference and **Related scenarios** to return.
+The 59 linked exercises use the study for context. The other 61 stand alone. All use local sample
+data. Payments, permissions, capture and messaging are simulated. The audio previews use generated
+tones or an available local speech voice. Pausing case 013 remembers the selected role and team size
+in this tab until completion or restart when session storage is available.
+
+The app editor's component search narrows the results to parts it can insert.
+For terminal and agent use, see [search the showcase](checks.md#search-the-showcase).
+
 ## Browsing media
 
 Use `Grid min="xs" maxColumns={3}` for 8rem tracks and up to three columns. Use `Picture fit="contain"`
 to keep an illustration whole, or `focus={[40, 25]}` to crop around a point measured in percentages.
 A `MediaCard` uses one destination or action for the whole cover. Give a cover a stable id in a `MediaGrid`.
+For filters, keep the `ChipStrip` in place. Derive the grid and the `Lightbox` images from the same
+filtered collection. Look up the selected id in that collection before opening the photo. The third
+photo in the full gallery can be the first after filtering. See [the gallery example](../showcase/demos/media.tsx).
 Keep the opener mounted when a `Lightbox` takes focus. The same collection accepts `grid`, `list`, `mosaic`
 and `masonry`. A `MediaShelf` takes children in reading order and offers buttons alongside horizontal scrolling.
 For separate controls over a picture or a live feed, put them in the `tools` and children of `MediaStage`.
@@ -22,7 +55,10 @@ The app supplies any map, camera feed and permission handling. Use `Button glass
 
 ## Importing studies
 
-In the showcase, open **UX flow gallery → Import a flow**. Paste a screen table from FLOW.md or one
+In the showcase, open **UX flow gallery → Import a flow**. Use a source URL from `stringers.io` or
+the [Stringers repository](https://github.com/komako-workshop/stringers).
+[ScreensDesign](component-provenance.md#screensdesign-research) is a reference for research only.
+Paste a screen table from FLOW.md or one
 `Title | Detail` per line. Select the table, review each model and leave unknown screens as notes.
 Each option uses its own line. A plan uses `Name | Terms | Action`. Append milestones such as
 `| Today · free | Day 7 · first charge` to show a timeline for just that plan. Write `{{1}}` in a later model's
@@ -177,6 +213,19 @@ Keep the current destination and keyboard focus separate. For example, a person 
 have tabbed to Inbox without opening it. When a sidebar becomes bottom tabs, Today stays selected and
 Inbox keeps focus. If a drawer replaces the sidebar, put focus on its opener and leave it closed.
 Resizing while the person types in the page should leave the caret in the field.
+
+## Direct manipulation
+
+Start with the task and check the installed props. Keep the alternative to dragging available.
+The [motion guide](motion.md#transitions-by-component) describes the optional feedback.
+
+| Task | Part | Check |
+|---|---|---|
+| Select several rows | [`DataTable` with `selection.onRangeChange`](reference.md#selecting-a-range-of-rows) | Reverse the drag over an earlier selection, cancel with Escape and repeat using Shift and the arrow keys. |
+| Read a value under a fingertip | [`Slider valueBubble`](reference.md#cover-type-and-instruments) | The readout and accessible value use the same units. Keep the current value visible beside the label when it matters after release. |
+| Refer to a result while using the workspace | [`MultiPane` with a `bottomSheet` column](#a-pane-over-the-workspace) | Select an item and reduce the panel to its title. The workspace remains usable. |
+| Narrow a gallery | [`ChipStrip` and `MediaGrid`](#browsing-media) | Open a filtered photo, advance to the next one and close it. Check the focus returns to the opener. |
+| Refresh a list | [`ScrollArea onRefresh`](mobile.md#the-toolkit-does-it) | Offer a refresh button as well. Keep the data and filter in place on failure and allow a retry. |
 
 ## Show what opens
 
@@ -347,6 +396,7 @@ changes any field. The showcase's example apps use these (Atlante composes `AppS
 | Venti Workspace / Specimen / Front Desk | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 | Brera Console | `suite` on lines, tall bar, inset search | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
 | [Distinta](../showcase/velina-demo.tsx) | `suite` on lines with a centred register | `line` | `bar` | `tabs` | `false` | `paper` | `page` |
+| [Faro](../showcase/lume-demo.tsx) | `suite` on lines with room tabs and icons | `line` | `bar` | `tabs` | `false` | `paper` | `page` |
 | [Orbit Spaces](../showcase/theme-layout-apps.tsx) | `spaces` | `line` | `none` | `rail-sidebar` | `false` | `paper` | `full` |
 | [Folio](../showcase/theme-layout-apps.tsx) | `workspace` on sheet with unified top & `DocumentTabs` | `sheet` | `unified` | `sidebar` | `false` | `paper` | `full` |
 | [Atelier](../showcase/theme-layout-apps.tsx) | `canvas` + `ToolRail` | `line` | `app-menu` | `dock` | `false` | `quiet` | `full` |
@@ -612,10 +662,26 @@ Give the workspace a `storageKey` to remember the widths locally, or control the
 `onWidthsChange`. A double click on a divider resets that width. For the forms of each column at a given
 width, call `solveMultiPane(columns, width, active, widths)`. See the [working example](../showcase/demos/layouts.tsx).
 
+### A pane over the workspace
+
+By default a tucked column opens in a modal side sheet. To keep the workspace usable, give that
+`MultiPaneColumn` a `bottomSheet` and open it with the same `drawer` id. Use ascending fractions of
+the host height for `snapPoints`, keep `snapPoint` in that list and update it in `onSnapPointChange`.
+The first stop shows the handle, title and controls. Larger stops show the column's content.
+The sheet reserves space for the title and safe area within its 85% height limit. Stops that fit
+at the same height merge. If only one height fits, the whole panel can scroll.
+Use `bottomSheet.onHeightChange` to keep workspace controls clear of the panel. It reports the
+height in pixels at the current stop and zero on close. The height buttons work with touch and keyboard.
+Escape closes the sheet.
+The column resumes its normal layout when it fits.
+
 [Atlante](../showcase/meridian-demo.tsx) combines a collapsible `Sidebar` with three columns in `MultiPane`.
-The map stays active between the configuration and report. On a narrow screen, buttons over the map
-open the navigation, configuration and report as sheets.
+The map stays active between the configuration and report. On a narrow screen, the report uses
+`[0.15, 0.45, 0.85]`. It opens at the middle stop. Selecting a result keeps its name in
+`bottomSheet.title` at the first stop and leaves the map available. These are example heights.
 The report calls `applyThemePreset` on its own element to use the dark scheme within a light workspace.
+
+### Lists and tables
 
 A thing one both ticks and opens (a task) keeps its box beside the row's button: `ItemRow control`.
 A list that can hold thousands of rows (a mail folder, a log) is a `VirtualList` (`@acaprino/sigrid/virtual`): the
@@ -683,6 +749,7 @@ do not change, only the part that shows them. Choose in this order, and stop at 
    | Two to five places of the same weight | `ToolbarTabs` in the title bar, right after the app | Tabs at the foot (`bottomBar`) |
    | A short set at the foot | `NavDock` | `NavDock` or `BottomTabs` |
    | Sections with summaries | `NavStrip` under the title bar | `NavStrip` with horizontal scrolling |
+   | Browse all destinations together | `FullscreenMenu` in the toolbar | `FullscreenMenu` in the head |
    | Occasional switches | `PlaceSwitcher` in the toolbar | `PlaceSwitcher` in the head |
    | Six places or more, places with counts, places the person makes | `Sidebar` (a rail by itself when the width is short) | The drawer (`Sidebar` with `open`, `DrawerButton`) |
    | Many small parts, each opened, used and left | A `Sidebar` of the parts, or a `HubGrid` as the first page | `HubGrid` as the home |
@@ -707,11 +774,11 @@ R1); a shared control keeps its place (R14); every gesture and every key has a b
 leads. What an app never does: two parts that list the same places (a sidebar and tabs, tabs at the foot and a
 drawer); places hidden behind a gesture alone; a modal over the list the person was choosing from.
 
-## Ten ways to move around
+## Eleven ways to move around
 
-Choose one home for the app's primary places. Tabs at the foot, a drawer, a hub, a dock, a strip or a switcher
+Choose one home for the app's primary places. Tabs at the foot, a drawer, a hub, a dock, a strip, a switcher or a full-screen menu
 can each serve that purpose. The other four patterns work within a place. Try them in the showcase under
-Layouts → Mobile & nav → Ten ways to move around.
+Layouts → Mobile & nav → Eleven ways to move around.
 
 | Pattern | Use it for | Not for | Built with |
 |---|---|---|---|
@@ -720,13 +787,14 @@ Layouts → Mobile & nav → Ten ways to move around.
 | **Hub.** One home that leads to every part | Many small parts of equal weight, each opened, used and left: a wallet, a bank, a set of tools | An app with one main list (start on the list); more than twelve tiles (group them under headings) | `HubGrid`; each place a page of a `NavPages` |
 | **Navigation dock** | Two to five frequent destinations with short labels | Long labels or queues with counts | `NavDock` in `AppShell bottomBar` |
 | **Section strip** | Comparing sections by summary or count | A deep hierarchy | `NavStrip` in `AppShell tabs` |
+| **Full-screen menu** | Browse all destinations together while keeping the page clear between visits | Frequent switching between a few places | `FullscreenMenu` in a toolbar or the head of the page |
 | **Place switcher** | Occasional switches in a busy workspace | Repeatedly moving between two sections | `PlaceSwitcher` in `Toolbar` |
 | **Tabs at the top.** Other views of the same page | Two to four views of one set of things: for you, charts, all; list, board | The primary places of the app | `ToggleGroup fill` (up to four); `Tabs` for panels; `ToolbarTabs` in `AppShell tabs` |
 | **Sheet from the foot.** Make a pick, keep the page | A choice or a short form that belongs to what is behind it: a ride on a map, a new task on a list (grabber handle, spring settle, optional `snapPoints`) | A task of several steps, or a text to read: that is a page | `Sheet`, `SheetContent side="bottom"`, an `ItemList` of choices, one solid action; with `modal={false}` and `disablePointerDismissal` the page behind stays in use (a map under the choice) |
 | **Pages by a swipe.** The swipe itself is the way on | Things looked at whole, one a screen, in an order that matters little: clips, cards, a walk-through | Things compared or searched: a list shows many at once | `SwipePager` (up and down, one page a screen); `SwipeDeck` when each card is a decision. A sideways swipe between the steps of one flow is another thing: `useSwipePages`, behind a `PillBar` (pass its `area` to the bar's `swipe` too, so a swipe across the pills turns the page as well) |
 | **Stack.** Go a level deeper, then step back | Places inside places: settings, a mailbox and its message, a folder and its files (1:1 leading-edge swipe back with spring settle) | More than three levels: flatten, or search | `NavPages`, with `SettingRow` or `ItemRow` as the rows that go deeper |
 
-All ten patterns follow the same rules.
+All eleven patterns follow the same rules.
 
 - **A gesture is never the only way.** Every swipe has a button that does the same and never moves (R14): the two
   arrows of a `SwipePager`, the way back of a `NavPages`, the × of a sheet. A key does it too (the arrows and Page
@@ -742,6 +810,27 @@ All ten patterns follow the same rules.
 - **Motion says the direction.** With motion enabled, `NavPages` brings a deeper page from the inline end
   and returns from the start. A bottom sheet rises from the foot and returns there. Keep the same destination,
   focus and way back when the transition is skipped.
+
+### Full-screen navigation
+
+Use `FullscreenMenu` from `@acaprino/sigrid/layout` as the one route chooser. Put it in a
+`Toolbar`, in `PageHead start` or at the foot for a labelled pill. Reuse the same places and
+selection as the screens. The button opens a labelled dialog containing a navigation landmark.
+
+```tsx
+<FullscreenMenu aria-label="Places" places={places} value={place} onValueChange={go}
+  layout="grid" transition="pill-expand" />
+```
+
+Choose the arrangement for the content. The default `list` shows rows with optional queue counts.
+Use `big-type` for a few short names in the theme's title role. Choose `grid` for equal-weight
+destinations with icons and short labels, without counts. All three show the current page and
+skip disabled places. Selecting a place closes the panel. Escape or Close returns to the opener.
+Pass `open` and `onOpenChange` together if another part of the app controls visibility.
+
+Choose the [entrance](motion.md#transitions-by-component) separately. The Showcase under
+Layouts → FullscreenMenu offers eight examples and lets you combine all three layouts with
+each of the six entrances. The editor exports the same choices from a full-screen menu in the bar.
 
 ## The settings of how it moves and sounds
 
@@ -924,13 +1013,8 @@ with the conditions to try the screen that fits in: view Practices, section «Ph
 For an app that runs in its own window (Tauri, or any host without a browser around the page), three switches make
 it behave as a program. They are Imago's techniques; on a page in a browser tab leave them off.
 
-- `AppShell desktop`: overlays open under the title bar (so the window can still be moved, minimized and closed while a
-  dialog is open) and the shell keeps native-like selection — non-selectable by default with the arrow cursor, while
-  fields, editors (`RichTextField`, `CodeView`), `Prose`, `MarkdownBlocks`, `Message`, `Transcript`, `Dictation`,
-  `Reasoning` and explicit opt-ins (`Text selectable`, `Text mono`, `Column selectable`, `DescriptionList` items with
-  `code`/`selectable`, `data-selectable`) stay selectable (`selectable={false}` / `data-selectable="false"` opts out
-  explicitly). On the web (without `desktop` or `data-native-host`), `app-shell-content` and `inspector-body` stay
-  selectable like a web page while chrome and interactive controls stay non-selectable.
+- `AppShell desktop` opens overlays under the title bar so the window can still be moved, minimized
+  and closed. The work area and inspector follow [the shared selection rules](reference.md#reading-and-copying-text).
 - `useDesktopGuard()`: the browser's own keys (reload, print, find, the developer tools), its right-press menu outside
   fields, the mouse's back and forward buttons and the dragging of pictures and links do nothing. Name a terminal or
   an editor in `ownKeysIn` and it keeps its keys.

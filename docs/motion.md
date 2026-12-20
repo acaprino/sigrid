@@ -127,7 +127,8 @@ mounts with the chunk and nothing is drawn afresh.
 
 ## Media, state changes and feedback
 
-`MediaGrid` moves the same keyed targets when its order, layout or columns change: each cell glides from its old
+`MediaGrid` moves the same keyed targets when its filter, order, layout or columns change. A filtered-out
+cell leaves immediately. Each [remaining cover](patterns.md#browsing-media) glides from its old
 place to its new one by position only, its size changing at once, in the time of `reorder` (Motion's layout
 projection, `glide` in the lazy chunk). A resize does not move them. Until the chunk has loaded, a change is
 immediate; a grid drawn before it takes it as described above. `FlipCard` keeps a separate switch
@@ -171,7 +172,7 @@ for the toolkit versions and **Shaders** for editable WebGPU studies with photo 
 
 ### Using a Sigrid study in an app
 
-Install the optional peer with `npm install shaders@5.0.1`. The 43 studies in **Shaders → Studies** are
+Install the optional peer with `npm install shaders@5.0.1`. The 44 studies in **Shaders → Studies** are
 named exports from `@acaprino/sigrid/shaders`. **Copy React code** imports the selected preset and
 includes your edits. For a procedural background, **Save preset WebP** downloads its original still.
 Serve it at the copied path, or supply your own poster to match a custom crop or colour treatment.
@@ -208,12 +209,41 @@ The poster or original photo stays behind the canvas if WebGPU is unavailable. U
 the current frame. The **Motion** tab offers a 30 or 60 fps cap. A lower cap reduces the number of
 frames drawn per second while preserving the animation speed, colour and resolution.
 
+### Meduse and pointer tracking
+
+In **Shaders → Studies → Meduse → Effect**, choose a subject and optionally enable **Follow pointer**.
+The 40 subjects include networks, computers, data, sea life, hands, people, sports, space and nature.
+**Hands → Creation of Adam** fills the scene with two reaching hands. Their fingertips approach and
+withdraw as the wrists turn. The pointer steers the gap between them. Keep the centre clear of text.
+Mixed reef, Mixed subjects and Digital mix combine five silhouettes on wide screens and three in portrait.
+The same choice sets the poster download and the copied React example.
+Change the subject to begin a new scene.
+
+```tsx
+import { meduse, ShaderArtwork } from '@acaprino/sigrid/shaders'
+
+export function StarField() {
+  const stars = meduse.subjects!.findIndex(subject => subject.label === 'Stars')
+  return (
+    <ShaderArtwork preset={meduse} poster="./shader-meduse.webp" maxFps={30}
+      tuning={{ followPointer: true, values: { fxSubject: stars } }} />
+  )
+}
+```
+
+Save the WebP for the selected subject. `fxSubject` indexes `meduse.subjects` from zero (jellyfish).
+The optional `fxWriting` input runs from 0 to 100 and controls the light around a prompt.
+Tracking starts off. While playing, a mouse or pen pulls the subjects towards it. Leaving the surface
+releases them. Touch keeps its scrolling gestures. Motion, Live values, Continuous motion, Magnetic pull
+and follow-through must all be enabled. Pausing freezes the last position. Supply a normalised `spot`
+to drive the pointer yourself instead. System reduced motion always stops automatic tracking.
+
 ### Choosing a shader for a screen
 
-In **Shaders → Studies**, choose **Web apps** in the preset strip to jump to five original backgrounds.
+In **Shaders → Studies**, choose **Web apps** in the preset strip to jump to six original backgrounds.
 Try `irisFold` beside a sign-in form, `porcelain` behind a light card, `silkCurrent` across a section,
-`daybreak` on a welcome screen and `lunarGrid` behind a dark dashboard. Porcelain and Daybreak suit
-dark text. The other three leave room for light text. Check the contrast again after editing.
+`daybreak` on a welcome screen, `lunarGrid` behind a dark dashboard and `meduse` around a centred prompt. Porcelain and Daybreak suit
+dark text. The other four leave room for light text. Check the contrast again after editing.
 
 Switch from **Artwork** to **Screen** and choose **Journal cover**, **Card**, **Section**, **Login**
 or **Onboarding**. Use **Full screen** to check the crop. These layouts illustrate the available space.
@@ -285,6 +315,7 @@ Apply the preset once with `applyThemePreset(document.documentElement, preset)` 
 | Meridian | faster | 77 ms | Businesses found during a scan |
 | Margin | still | 0 ms | Prices during a burst of market updates |
 | Velina | still | 0 ms | The outstanding balance after recording a payment |
+| Lume | still | 0 ms | The brightness percentage while dragging the slider |
 
 Use `<Metric label="Revenue" value={revenue} format={money.format} />` or
 `<Count figure value={remaining} showZero format={integer.format} />`. Pass numbers so Sigrid knows the direction.
@@ -312,9 +343,12 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `Combobox`, `ChipsInput`, `SearchableSelect`, `EmojiPicker`, `ColorPicker`, date fields | The popup follows the resolved anchor. A phone picker that becomes a sheet enters from the bottom without scaling. | `popup` |
 | `Calendar`, `SaveStatus` | The date range or status label changes inside its existing control or live region. | `note` |
 | [Optional details](patterns.md#summaries-and-secondary-actions) | User presses use the built-in disclosure. Crossing `collapseBelow` or revealing a field error updates the panel immediately. Contextual actions reserve their space even when motion is off. | `reveal` |
-| `Slider`, `RulerSlider`, `Rating`, `ImageCompare`, `ColorPicker` | The grip or preview mark grows while the pointer is active. The value follows the pointer directly. | `detent` |
+| `Slider`, `RulerSlider`, `Rating`, `ImageCompare`, `ColorPicker` | The grip or preview mark grows while the pointer is active. The value follows the pointer directly. On `Slider` the optional `valueBubble` follows a drag even when the grip stays still. | `detent` |
+| `MultiPane` | A tucked column uses the sheet's own entrance and exit. A [bottom pane](patterns.md#a-pane-over-the-workspace) follows the handle directly. Changing height keeps the same content and title available without a second entrance. | `drawer` |
+| `ScrollArea onRefresh` | The list follows the pull. The icon shows progress to the threshold when enabled. The list returns on release or cancellation. With motion off or reduced the list returns immediately and the status still reports the outcome of a failed request. | `detent`, `rubber` |
 | `RotaryDial`, `WheelPicker`, `DayStrip`, `Swatches` | A press compresses the readout or choice. The selected day or colour settles into place. | `press`, `colour`, `pop`, `detent` |
 | `ToolbarTabs`, `BottomTabs` | The line under the chosen view slides from the old view to the new one on the calm spring (the chunk's `Highlight`, as the tint of `Tabs` does). The arrows only move the focus, so the line stays still until Enter or Space chooses a view. Before the chunk has loaded, with motion off or reduced, the line is under the new view at once. It is one element in every state, so a theme that hides it (`BottomTabs` `pill`) hides it moving or still. | `tab-pill` |
+| [`FullscreenMenu`](patterns.md#full-screen-navigation) | The default `circle-reveal` starts at the opener. `pill-expand` starts at its rounded bounds. `curtain` descends from the top, `blinds` opens five strips together and `liquid` follows a curved edge. `push-back` enters from the start as the app body recedes. Outside `AppShell`, pass `pageRef` for the receding page. Without it only the panel moves. The opener's icon stays still under the panel, which has its own Close button. The menu closes immediately. Minimal, reduced motion, a disabled movement and a still-loading engine show the whole menu at once. | `screen-expand`, `hover-follow` |
 | `Sidebar`, `Rail`, `Drawer`, `NavList` | [Navigation rows](#navigation-rows) share one hover tint that glides under the pointer. The chosen row takes its tint at once, and nothing travels to it. Hover gives way to the press and stays off the current row. A folder arrow follows expansion. | `hover-follow`, `reveal` |
 | `SidebarGroup rail="menu"`, `Sidebar search="adaptive"`, `WorkspaceSwitcher` | Rail collections and search use `Popover`. The workspace choice uses a radio `DropdownMenu`. The closed heading keeps a static indication of the active place. | `popup` |
 | `NavDock`, `NavStrip`, `ToolbarButton` | Each navigation has its own moving selection mark. Toolbar commands respond to the press. | `tab-pill`, `press` |
@@ -324,7 +358,7 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `ChangeSummary` | Rows there at first paint are still. A row added after it fades in on the enter curve (the chunk's `arrive`); before the chunk has loaded, at once. A removed row goes at once. | `row-enter` |
 | `DecisionInbox`, `AgentTrail` | A folded decision opened with a pointer press, or the next one after an answer, reveals its detail and answers in place, and so do the answers of a waiting step. From the keyboard both open at once. Decisions open at first paint are still. | `reveal`, `row-exit`, `row-close` |
 | `Dock`, `Terminal` | Tabs and groups making room, the place a dragged tab will land and the scrollbars take the toolkit's times with motion on. With motion off or reduced they change at once. | `reorder`, `colour` |
-| `CodeBox`, `ToolCallCard`, `ToolCallGroup` | A pointer press reveals details or changes the height limit. Keyboard toggles are immediate. A height limit changes immediately when intrinsic size interpolation is unavailable. | `reveal` |
+| `CodeBox`, `FileChangesReview`, `ToolCallCard`, `ToolCallGroup` | A pointer press reveals details or changes the height limit. Keyboard toggles are immediate. A height limit changes immediately when intrinsic size interpolation is unavailable. | `reveal` |
 | `Progress`, `ProgressRing`, `ProgressSegments`, compact `Steps` | Built-in numeric labels roll as the value changes. Custom text, countdowns and status words remain literal. Screen readers receive the new value immediately. | `progress` |
 | `ContentSplit` | A change from list to detail moves toward the start in one-pane mode. Returning reverses the direction and keeps the list's scroll position. Direction follows the writing mode. | `nav-page` |
 | `Wizard` | An explicit step change brings in the new step and adapts the height of its body on the calm spring (the chunk's `resize`; until the chunk has loaded, the height changes at once). The new title takes focus. | `nav-page`, `reveal` |
@@ -334,11 +368,13 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `ReorderList` | The dragged row follows the pointer. The other rows settle where the drop will put them. Keyboard reordering and cancellation use the same order. | `reorder` |
 | `Board` | A card taken with the pointer follows it on every frame, with no animation. Let go in a lane, it is in its place in that frame: the cards around it slide to theirs, and in the lane it left its room closes up. A card moved from its menu comes down 8 px into its place. A card taken away fades and its room closes up. | `reorder`, `row-close`, `card-land`, `row-exit` |
 | `WidgetGrid` | A lifted cell rises along Z as its shadow fades in, leans toward the drag (at most 7°) and follows the pointer directly. On release it springs home carrying the throw. Neighbours that make room spring from where they were drawn, nearer ones first, and a resized cell's surface settles to its new size while its content cross-fades. Each cell's transform channels are Motion values on the registry's `grid`, `lift` and `tilt` springs: the `reorder` switch, its speed, the pace, the bounce switch, Calm and Minimal govern them. Calm settles without overshoot or stagger. With Minimal, motion off or reduced, cells are in place at once. | `reorder`, stagger |
-| `DataTable` | With `animated` (and without `virtual`), changing the sort glides visible rows from their prior positions to their new rows using interruptible FLIP geometry. | `table-sort` |
+| `DataTable` | A [range preview](reference.md#selecting-a-range-of-rows) changes the checks directly, with no cascade. A single check keeps its own feedback. With motion enabled, sorting non-virtual rows glides them from their prior positions using interruptible FLIP geometry. | `stamp`, `table-sort` |
+| `LineChart` | Filtering replaces values immediately. Keep categories, units and the comparison scale clear. The chart and tooltip keep Recharts animation disabled in every preset. | None |
 | `Lightbox` | A visible source thumbnail can expand into the same image. The source must still be visible and match the current image for the reverse transition. | `media-expand` |
 | `AgentSteering` | A queued note is matched to the receiving step by its ID after the step receives it. When the source is out of sight, the destination gets a local cue. | `note-transfer` |
 | `ResponseStream`, `Chat`, `Conversation` | In `ResponseStream`, newly arriving words fade in across a bounded 48-word tail window without blur or loops, the 3×3 agent pixel mark steps diagonally strictly as live chunks arrive, and Dismiss fades the stopped answer out through Motion's `AnimatePresence` (the chunk's `leaveUp`), calling `onDismiss` when the exit completes; until the answer has taken the chunk (not while the focus is inside it), Dismiss calls it at once. In `Chat` and `Conversation`, turns added after first paint spring in (`row-enter` via `animateChatArrival` in the lazy chunk, with subtle focus blur in `Rich`), mid-turn tool calls, steer bend dividers, newly streamed Markdown blocks and settled footer actions glide in (`note`), post-pause `Suggestions` chips cascade in with staggered `AnimatedGroup` timing (`chip` + stagger), and settled tool/step/inquiry marks stamp once (`stamp`). Both `ResponseStream` and `Chat` elevate mid-turn steer and queued chips (`ResponseStreamChips`) in after first paint. | `row-enter`, `note`, `chip`, stagger, `stamp`, `live`, `row-exit` |
 | `AttachmentsSection`, `FilterPopover` | The first six additions from a batch of files selected together arrive in sequence: each fades in and rises 8 px. A removed attachment or filter rule fades 12 px to the left, holds its empty room for a short pause, then closes up. Each row is a `ListRow` in Motion's `AnimatePresence` (the lazy chunk); until the list has taken the chunk (`useSteadyMotion`), changes are immediate. A thumbnail is asked for once per listed attachment. | `row-enter`, stagger, `row-exit`, `row-close` |
+| `HtmlFileViewer` | Switching between preview and source uses the existing `Tabs` selection and panel transitions. Loading keeps the panel still. | `tab-pill`, `tab-panel` |
 | `AttachmentViewer` | Ready content replaces a displayed waiting state inside the same viewer and fades in (`fadeIn` in the lazy chunk). | `result-arrival` |
 | `Count`, `Metric` | A discrete numeric change rolls in the direction of the change (`rolling`), or smoothly counts through intermediate values (`interpolate` with optional `format`) while keeping tabular digits (`tabular-nums`): Motion's `animate` in the lazy chunk (`tween`), on an ease-out cubic curve, continuing from the drawn value when interrupted. Until the chunk has loaded, the number changes at once. | `live`, `count-up` |
 | `Waveform`, `Dictation` | A live wave draws the newest levels at its end, and the halo behind the microphone takes the size of the newest level. Both rest with motion off; the words and the time say what is going on. | `live` |

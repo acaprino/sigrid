@@ -4,6 +4,24 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Full-screen navigation
+
+[Ale's eight mobile menus](https://www.instagram.com/p/DhGdHwlJOSw/) inspired the eight examples
+in `showcase/fullscreen-menu.tsx`. The [Motion variants example](https://motion.dev/examples/react-variants)
+illustrates a circular reveal. Neither reference has a pinned revision. The implementation uses
+Sigrid's own navigation controls, dialog and `screen-expand` movement in `src/layout/fullscreen-menu.tsx`,
+`src/internal/menu-reveal.ts` and `revealMenu` in `src/internal/motion-impl.tsx`.
+The [Motion Primitives Morphing Dialog](https://github.com/ibelick/motion-primitives/blob/120f64f6ca60348e251f929e9c81f11ccbe45eda/components/core/morphing-dialog.tsx)
+informed the transition from a trigger to a surface. No new code or assets were imported from these sources.
+
+## Typography
+
+The [Better Typography skill](https://github.com/frankie323/Skills/blob/main/skills/better-typography/SKILL.md)
+(Git blob `e7c3f213d84640f29c5247a7fc51b0cc332b59e8`) informed the review of visual rank, multiline
+leading, long words, truncation and selection. Sigrid implements these behaviours in
+`src/internal/typography.ts`, `src/styles/theme/{typography,base,surfaces}.css`, `Heading` and `Text`.
+The `type-leading` audit is in `bin/page-audit.mjs`. The implementation is original.
+
 ## Adaptive sidebar
 
 The [Morph UI sidebar reel](https://www.instagram.com/reel/Dg5JrGth3UF/) inspired the grouping of places,
@@ -26,6 +44,15 @@ informed the distinction between an app's task, layout and theme. The following 
 | [Motion index](https://stringers.io/motion/index.tsv) | Interaction ideas for rating, radial actions, text changes, card turns, particles, level and dot displays. The WebGL silk, static textures and movement code in `src/components` are original. |
 | [Flow index](https://stringers.io/flows/index.tsv) and [PDF Expert](https://stringers.io/flows/pdfexpert/) | The study sequence and conditional offer in `showcase/flow-studies.ts` and the input format in `showcase/flow-intake.tsx`. Simulated decisions only. |
 
+## ScreensDesign research
+
+The [ScreensDesign library](https://screensdesign.com/library) and its [flow index](https://screensdesign.com/explore/flows/)
+help identify mobile tasks to compare with the [UX flow gallery](../showcase/flow-studies.ts).
+For example, [document scanning](https://screensdesign.com/explore/flows/scanning-documents/) covers
+capture and correction before the PDF review illustrated by the PDF Expert study. The public index has
+no version identifier. Sigrid uses it for research only. The [study importer](../showcase/flow-intake.tsx)
+accepts Stringers sources. See the [terms for research use](../THIRD_PARTY.md#screensdesign-research).
+
 ## Shader gallery
 
 The [Sigrid shaders entry](../src/shaders.ts) and [showcase gallery](../showcase/shaders/index.tsx)
@@ -39,6 +66,16 @@ for the visitor's image. Each WebP preview is a rendered frame of the correspond
 Iris fold, Porcelain, Silk current, Daybreak and Lunar grid are original
 [Sigrid web app backgrounds](../src/components/shaders/backgrounds.ts). Their posters come from
 the default frame of each shader.
+
+The public [Kurage Dashboard preview](https://horizonx.so/explore/kurage-dashboard) by HorizonX
+inspired the ASCII jellyfish, the quiet centre and the response to a pointer and typing. The preview
+has no versioned source release. The glyphs, geometry, animation and mixed scenes in
+[`meduse`](../src/components/shaders/meduse.ts) are original Sigrid work. Its WebP files come from
+the shader. The optional pointer response uses Motion springs and the existing magnetic movement.
+
+The public-domain fresco [The Creation of Adam](https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_(cropped).jpg)
+by Michelangelo (Sistine Chapel, circa 1511) informed the poses in [the hands study](../src/components/shaders/meduse-hands.ts).
+The shader draws the wrists and fingers procedurally. It contains no texture from the fresco.
 
 The [library presets](../showcase/shaders/recipes.ts) use the built-in React components and
 `shaders/react/codegen` from that same MIT release. Their [stills](../showcase/shaders/library/)
@@ -271,6 +308,7 @@ See the [icon licence notices](../THIRD_PARTY.md#icons).
 | [`Breadcrumbs`, `HistoryButtons`](../src/layout/navigation-trail.tsx) | Native navigation and Sigrid's `ToolbarMenu` |
 | [`ToolRail`, `Ribbon`, `SelectionToolbar`](../src/layout/action-bars.tsx) | Sigrid's [Toolbar](../src/layout/toolbar.tsx) and [Tabs](../src/primitives/tabs.tsx) over Ark UI 5.39.3 |
 | [`FileDrop`](../src/components/file-drop.tsx) | [File Upload][ark-upload] |
+| [`HtmlFileViewer`](../src/components/html-file-viewer.tsx) | Original composition using Sigrid’s [Tabs](../src/primitives/tabs.tsx) over [Ark Tabs][ark-tabs], [CopyButton](../src/components/copy-button.tsx) and the [HTML iframe sandbox](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#attr-iframe-sandbox). |
 | [`Input`](../src/primitives/input.tsx), [`InputGroup`](../src/components/input-group.tsx), [`Textarea`](../src/primitives/textarea.tsx) | [Field][ark-field] |
 | [`PinInput`](../src/primitives/pin-input.tsx) | [Pin Input][ark-pin-input] |
 | [`Popover` parts](../src/primitives/popover.tsx) · [`EmojiPicker`](../src/components/emoji-picker.tsx) | [Popover][ark-popover] |
@@ -358,10 +396,46 @@ The [screen library](../showcase/flow-specimens-data.ts) contains 76 original fo
 
 The [UX flow gallery](../showcase/flow-studies.ts) also includes four Stringers flow teardown studies ([Copilot](https://stringers.io/flows/copilot/), [StepsApp](https://stringers.io/flows/stepsapppedometer/), [PDF Expert](https://stringers.io/flows/pdfexpert/), and [Lovable](https://stringers.io/flows/lovable/)) plus three guided studies drawing on Stringers’ [Things 3](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/things-3/DESIGN.md), [Pocket Casts](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/pocket-casts/DESIGN.md), and [Bookly](https://stringers.io/en/flows/bookly/) studies alongside the [Stringers flow reference](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/skills/stringers/references/flows.md). Sigrid supplies the implementation, example content, and interactive flows. [Source notice](../THIRD_PARTY.md#stringers-showcase-reference).
 
+### Original scenarios
+
+The [scenario catalogue](../showcase/scenarios/catalog.ts) defines 120 original interactive exercises
+in 12 areas. The [stage](../showcase/scenarios/stage.tsx) renders Sigrid controls, local sample data
+and existing showcase pictures. The scenarios add 120 screens to the 397 in the 100 studies.
+In 59 cases a related study provides an app to compare with the exercise. The product name identifies
+that study only. The other 61 exercises stand alone. Sigrid supplies all example states and outcomes.
+The [ScreensDesign reference](#screensdesign-research) informed the choice of tasks. No recordings,
+screen captures or third-party datasets were imported.
+
+### Product documentation
+
+The [product studies](../showcase/product-studies.ts) illustrate specific interactions documented by
+the product teams. Each entry links to its source. These unversioned guides were consulted on
+2026-12-19. Sigrid authors the scenarios, screen layouts, decisions, sample data and outcomes.
+The [search terms](../showcase/search-terms.ts) identify patterns and related demos. All actions run locally.
+
+| What to compare | Product guides |
+| --- | --- |
+| First use through an invitation, a choice of setup paths, gradual collection or a practice task | [Slack workspace](https://slack.com/help/articles/206845317-Create-a-Slack-workspace), [Apple Quick Start](https://support.apple.com/en-us/105132), [Stripe Connect](https://docs.stripe.com/connect/hosted-onboarding), [GitHub Hello World](https://docs.github.com/en/get-started/using-github/hello-world) |
+| A conditional question and a recommendation that changes with the answers | [Google Forms sections](https://support.google.com/docs/answer/141062?hl=en), [Typeform branching](https://help.typeform.com/hc/en-us/articles/360029116392-What-is-branching-logic) |
+| Anonymous or visible votes, multiple answers and reactions | [Telegram polls](https://telegram.org/blog/polls-2-0-vmq), [Slack reactions](https://slack.com/help/articles/229002507-Conversations--Create-a-poll-in-Slack) |
+| Contextual feedback, a recommendation scale, correction and public review edits | [Contentsquare](https://contentsquare.com/guides/user-feedback/), [SurveyMonkey](https://www.surveymonkey.com/learn/customer-feedback/net-promoter-score/), [Google Forms quizzes](https://support.google.com/docs/answer/7032287?hl=en), [Google Maps](https://support.google.com/maps/answer/6230175?hl=en) |
+| Guided setup with a review of selected data, visibility, author mapping, pairing or recovery | [Firefox](https://support.mozilla.org/en-US/kb/import-data-another-browser), [GitHub Importer](https://docs.github.com/en/migrations/importing-source-code/using-github-importer/importing-a-repository-with-github-importer), [WordPress](https://developer.wordpress.org/advanced-administration/wordpress/import/), [Move to iOS](https://support.apple.com/en-us/118670), [GitHub two-factor setup](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication) |
+
 ## Component inspiration recorded in design decisions
+
+[UI Motion Prompts](https://ui-motion-prompts.pages.dev/) (public examples viewed 2026-12-20, unversioned)
+inspired the gestures below. Sigrid uses its own implementation, visuals and motion settings.
+
+| Reference | Sigrid implementation |
+|---|---|
+| [Drag Select](https://ui-motion-prompts.pages.dev/p/checkbox_2.html) | [DataTable](../src/assemblies/DataTable.tsx) previews a reversible range and commits it once. |
+| [Value Bubble](https://ui-motion-prompts.pages.dev/p/slider_1.html) | [Slider](../src/primitives/slider.tsx) anchors its formatted value to the Ark thumb while dragging. |
+| [Map Peek](https://ui-motion-prompts.pages.dev/p/sheet_2.html) | [MultiPane](../src/layout/multi-pane.tsx) reuses the non-modal Sheet and its snap points. [Atlante](../showcase/meridian-demo.tsx) keeps the selected name over the map. |
+| [Filter Chips](https://ui-motion-prompts.pages.dev/p/search_2.html) | The [gallery example](../showcase/demos/media.tsx) filters a single collection using ChipStrip and MediaGrid's existing position changes. |
 
 | Original item | Sigrid component | What transferred and evidence |
 |---|---|---|
+| **Apple**, [Dark Mode](https://developer.apple.com/design/human-interface-guidelines/dark-mode), [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) and [Charles Liu’s explanation of surface depth](https://www.instagram.com/p/Dg5UGwhymZ4/) | [`LUME_THEME`](../src/theme-presets.ts) · [Faro](../showcase/lume-demo.tsx) | Inspiration for surface depth and the sliding on/off control. Sigrid uses five surface roles and its own [tactile switch styling](../src/styles/theme/chrome.css) with a large thumb and a flat track. No Apple assets are bundled. |
 | **Ramp**, [public homepage](https://ramp.com/), observed in Chromium on 2026-12-14 at 1440 and 390 CSS pixels | [`VELINA_THEME`](../src/theme-presets.ts) · [Distinta](../showcase/velina-demo.tsx) | Inspiration only. The measured headings and uppercase labels share one regular face. Ramp’s small counters use tabular figures in that face. Velina uses the existing `swiss` roles with bundled Instrument Sans and IBM Plex Mono, white panels on warm paper and a malachite accent. All text, code and assets in the example are original or part of Sigrid. |
 | **Ramp**, [ramp.com](https://ramp.com/) homepage and its 2026 «Solar System» identity in TWK Lausanne (Weltkern), read 2026-12-13 through computed-style reports, not the font files | [`swiss` type scale](../src/styles/theme.css) · [typographic roles](../src/styles/theme.css) · [Meridian](../src/theme-presets.ts) | Inspiration only, for a hierarchy carried by one weight: size, interlinea and tracking instead of bold, quiet buttons under the body, spaced capital overlines and monospaced figures. No font, code or asset was taken: TWK Lausanne is commercial, so Sigrid draws the scale with its bundled Geist and Geist Mono (OFL) and keeps its own 12px floor (R7). |
 | **Shaders**, [HTMLInCanvas component](https://shaders.com/docs/components/htmlincanvas), live documentation read on 2026-12-12 | [`Attention`](../src/primitives/attention.tsx) · `attention` in the [motion registry](../src/internal/motion-registry.ts) · [`ThemeDef.attention`](../src/theme-catalog.ts) | Inspiration only, for a light that draws the eye to a part of the interface. No code, shader or dependency was taken: the html-in-canvas API it needs ships in Chrome alone, so Sigrid draws one pass of light with CSS gradients, once per event and never in a loop, in a sheen or a laser form chosen by the theme. |

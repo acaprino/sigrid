@@ -1,6 +1,7 @@
 // Calm, spatially stable (R14) two-tier showcase navigation, sibling switcher, and unified Ctrl+K / `/` command palette.
 import * as React from 'react'
-import { Button, Icon, Select } from '../src/primitives'
+import { Button, Column, Icon, Select } from '../src/primitives'
+import { Disclosure } from '../src/components'
 import { NavItem, Sidebar, SidebarGroup } from '../src/layout'
 import { useCommand, useCommandPalette, type CommandDeclaration } from '../src/assemblies'
 import {
@@ -27,7 +28,8 @@ import {
   type ViewId,
   type ViewTarget,
 } from './catalog'
-import { showcaseHref, useShowcaseLinks } from './parts'
+import { See, showcaseHref, useShowcaseLinks } from './parts'
+import { discovery } from './discovery'
 import { exampleInfo, isExampleId, type ThemeExample } from './theme-page'
 
 function readLocation(search = new URLSearchParams(location.search)) {
@@ -118,7 +120,7 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
           if (route.fromHistory) document.getElementById('theme-picker')?.focus({ preventScroll: true })
         } else heading?.focus({ preventScroll: true })
       }
-      if (findDemo(id) || findThemeChapter(route.view) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-') || id.startsWith('flow-')) {
+      if (findDemo(id) || findThemeChapter(route.view) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-') || id.startsWith('flow-') || id.startsWith('case-')) {
         document.getElementById('showcase-content')?.closest('main')?.scrollTo(0, 0)
       } else if (target) {
         target.scrollIntoView({ block: 'start' })
@@ -303,7 +305,21 @@ function CommandBinding(props: CommandDeclaration) {
   return null
 }
 
-/** One global search (`Ctrl+K` or `/`) reaches every chapter, tutorial lesson, ADHD flow, demo, theme page, and shell action. */
+export function RelatedStudies({ demo }: { demo: DemoEntry }) {
+  const flows = discovery().byId.get(demo.id)?.flows
+  if (!flows?.length) return null
+  return (
+    <Disclosure label="Related UX flows" summary={flows.map(flow => flow.reference).slice(0, 3).join(' · ')}>
+      <Column gap="xs" align="start">
+        {flows.map(flow => (
+          <See key={flow.id} view="ux-flows" id={flow.id}>{flow.reference} · {flow.title}</See>
+        ))}
+      </Column>
+    </Disclosure>
+  )
+}
+
+/** Global search covers chapters, examples, UX studies, demos and shell actions. */
 export function ShowcaseCommands({
   route,
   animated,
@@ -416,7 +432,19 @@ export function ShowcaseCommands({
           run={() => onGo('adhd-flows', flow.id)}
         />
       ))}
-      {DEMOS.map((demo) => (
+      {discovery().flows.map(({ flow, paletteTerms }) => (
+        <CommandBinding
+          key={flow.id}
+          id={`showcase.study.${flow.id}`}
+          label={`${flow.reference} · ${flow.title}`}
+          group={flow.exercise ? 'Scenarios' : 'UX flows'}
+          icon={<Icon name="layers" />}
+          checked={view === 'ux-flows' && id.split('/')[0] === flow.id}
+          keywords={paletteTerms}
+          run={() => onGo('ux-flows', flow.id)}
+        />
+      ))}
+      {discovery().demos.map(({ demo, keywords }) => (
         <CommandBinding
           key={demo.id}
           id={`showcase.component.${demo.id}`}
@@ -424,7 +452,7 @@ export function ShowcaseCommands({
           group={VIEWS.find((entry) => entry.id === demo.view)?.label}
           icon={<Icon name={demo.icon} />}
           checked={id === demo.id}
-          keywords={`${demo.id} ${demo.group} ${demo.description} ${demo.keywords ?? ''}`}
+          keywords={keywords}
           run={() => onGo(demo.view, demo.id)}
         />
       ))}

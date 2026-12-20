@@ -102,6 +102,7 @@ function check(files: Record<string, string>): string[] {
       '@acaprino/sigrid/generative': ['src/generative.ts'],
       '@acaprino/sigrid/generative/core': ['src/generative/core.ts'],
       '@acaprino/sigrid/assemblies': ['src/assemblies.ts'],
+      '@acaprino/sigrid/code': ['src/code.ts'],
       '@acaprino/sigrid/reorder': ['src/reorder.ts'],
       '@acaprino/sigrid/widget-grid': ['src/widget-grid.ts'],
       '@acaprino/sigrid/icons-*': ['src/icons-*.ts'],
@@ -212,6 +213,7 @@ test('the source of every app the editor starts from, and of every component, ty
     ['@acaprino/sigrid/components', 'src/components.ts'],
     ['@acaprino/sigrid/layout', 'src/layout.ts'],
     ['@acaprino/sigrid/assemblies', 'src/assemblies.ts'],
+    ['@acaprino/sigrid/code', 'src/code.ts'],
     ['@acaprino/sigrid/generative', 'src/generative.ts'],
     ['@acaprino/sigrid/generative/core', 'src/generative/core.ts'],
   ]

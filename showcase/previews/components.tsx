@@ -1,5 +1,6 @@
 // Small, static examples of the Components chapter for its catalogue grid.
 import { MediaSample } from '../demos/media'
+import { FIELD_NOTE } from '../demos/html-sample'
 import { PAINT_CARDS } from '../demos/color-fan-data'
 import { answer, drafts, fields, models, passages, personal, wording } from '../demos/document-data'
 import { OverviewStrip } from '../../src/terminal'
@@ -8,7 +9,7 @@ import { Heatmap, LineChart, Treemap } from '../../src/chart'
 import {
   ArticleHeader, AttachmentMarks, AvatarGroup, BarList, CardCarousel, CategoryBar, ChainOfThought, ChangeSummary, ChipsInput, CitedAnswer, ColorFan, ColorPicker,
   CopyButton, DateField, DateRangeField, DescriptionList, Disclosure, DocumentSearch, DurationField, EmojiPicker, Empty, ExtractionField, FileDrop,
-  FilterBar, FormField, HubGrid, Inquiry, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
+  FilterBar, FormField, HtmlFileViewer, HubGrid, Inquiry, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
   OverflowList, PermissionRequest, RedactionPreview, ResponseBranches, SaveStatus, SearchField, SettingRow,
   SpeedDial, Steps, SwipePager, TextDiff, Toasts, TokenAlternatives, ToolCallCard, ToolCallGroup, Tracker, Tree,
 } from '../../src/components'
@@ -419,6 +420,7 @@ export const componentPreviews = {
       <Badge>Review</Badge>
     </OverflowList>
   ),
+  'html-file-viewer': <HtmlFileViewer html={FIELD_NOTE} fileName="field-note.html" />,
   markdown: <MarkdownBlocks text={'## Release notes\n\n- Added **saved searches**.\n- Improved keyboard navigation.'} />,
   'hub-grid': (
     <HubGrid

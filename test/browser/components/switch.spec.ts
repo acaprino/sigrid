@@ -385,22 +385,51 @@ test('Switch behavior, bouncy opt-in, audio cue, resizing and adaptivity', async
     await page.emulateMedia({ reducedMotion: 'reduce' })
   })
 
-  await test.step('keyboard focus ring stays visible on and off under tactile chrome (kinetic)', async () => {
-    await setBenchState(page, { theme: 'kinetic' })
-    const control = plain.root.locator('[data-slot="switch-control"]')
+  await test.step('flat and shaded tactile tracks keep the thumb inside and show keyboard focus at both ends', async () => {
+    const { control, thumb, input } = plain
     const ring = () => control.evaluate((el) => {
       const style = getComputedStyle(el)
       return `${style.outlineStyle} ${style.outlineWidth} ${style.outlineOffset}`
     })
-    await plain.input.focus()
-    // A real key press makes the focus a keyboard one; two presses visit both states and leave the switch as it was.
-    for (let i = 0; i < 2; i++) {
-      await page.keyboard.press('Space')
-      await expect(control).toHaveAttribute('data-focus-visible', '')
-      await expect.poll(ring).toBe('solid 2px 2px')
+    for (const theme of ['kinetic', 'lume']) {
+      const flat = theme === 'lume'
+      await setBenchState(page, { theme, dir: 'ltr' })
+      await expect(control).toHaveCSS('width', flat ? '51px' : '46px')
+      await expect(control).toHaveCSS('height', flat ? '31px' : '28px')
+      await expect(thumb).toHaveCSS('width', flat ? '27px' : '22px')
+      expect(await control.evaluate(el => getComputedStyle(el).backgroundImage === 'none')).toBe(flat)
+
+      // Enter by keyboard even after the pointer checks on the previous theme.
+      await bouncy.input.focus()
+      await page.keyboard.press('Tab')
+      await expect(input).toBeFocused()
+      for (let i = 0; i < 2; i++) {
+        await page.keyboard.press('Space')
+        await expect(control).toHaveAttribute('data-focus-visible', '')
+        await expect.poll(ring).toBe('solid 2px 2px')
+      }
+      await input.blur()
+
+      for (const dir of ['ltr', 'rtl'] as const) {
+        await setBenchState(page, { dir })
+        for (let i = 0; i < 2; i++) {
+          const checked = await input.isChecked()
+          const right = checked === (dir === 'ltr')
+          await control.hover()
+          const track = (await control.boundingBox())!
+          const inset = (box: typeof track) => right ? track.x + track.width - box.x - box.width : box.x - track.x
+          const rest = (await thumb.boundingBox())!
+          expect(inset(rest)).toBeCloseTo((track.height - rest.height) / 2)
+          await page.mouse.down()
+          const pressed = (await thumb.boundingBox())!
+          await page.mouse.up()
+          expect(pressed.width).toBeGreaterThan(rest.width)
+          expect(inset(pressed)).toBeCloseTo(inset(rest))
+          await expect(input).toBeChecked({ checked: !checked })
+        }
+      }
     }
-    await plain.input.blur()
-    await setBenchState(page, { theme: 'base' })
+    await setBenchState(page, { theme: 'base', dir: 'ltr' })
   })
 
   await test.step('resizing viewport and container widths wraps long label cleanly without overflow in light, dark and RTL', async () => {
@@ -463,6 +492,12 @@ test.describe('Switch on touch mobile', () => {
     await waitFrames(page, 2)
     await expectNoHorizontalOverflow(stage)
     await expectSwitchTouchTargets(stage, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { theme: 'lume' })
+    await expectSwitchTouchTargets(stage)
+    await bouncy.control.tap()
+    await expect(bouncy.input).not.toBeChecked()
     await expectCleanAudit(page, { touch: true })
 
     assertNoErrors()

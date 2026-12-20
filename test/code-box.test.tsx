@@ -14,6 +14,19 @@ import {
 } from '../src/internal/code-highlight'
 
 describe('code language aliases, lazy Lezer highlighter and findTextRanges', () => {
+  test('counts changed lines inside hunks even when their text looks like a file header', () => {
+    const diff = highlightDiffLines('--- a/n.ts\r\n+++ b/n.ts\r\n@@ -8,2 +12,2 @@ fn\r\n---n\r\n+++n\r\n keep\r\n\\ No newline at end of file\r\n@@ -51,0 +57 @@\r\n+')
+    expect([...diff.marks]).toEqual([[3, 'removed'], [4, 'added'], [8, 'added']])
+    expect([diff.added, diff.removed]).toEqual([2, 1])
+    expect([...diff.numbers]).toEqual([[3, { before: 8 }], [4, { after: 12 }], [5, { before: 9, after: 13 }], [8, { after: 57 }]])
+  })
+
+  test('keeps metadata out of the totals across files and zero-length ranges', () => {
+    const diff = highlightDiffLines('@@ -1 +0,0 @@\n-rm\n--- /dev/null\n+++ b/add\n@@ -0,0 +1 @@\n+ok')
+    expect([diff.added, diff.removed]).toEqual([1, 1])
+    expect([...diff.numbers]).toEqual([[1, { before: 1 }], [5, { after: 1 }]])
+  })
+
   test('resolves aliases, file paths, diff names, size cap, and caches Lezer grammars for sync re-use', async () => {
     expect(resolveCodeLanguage('ts')?.id).toBe('typescript')
     expect(resolveCodeLanguage('PY')?.id).toBe('python')

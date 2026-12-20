@@ -6,21 +6,24 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 
 ## Before editing
 
-- Look up imports and props with `npm exec --no -- sigrid-catalog Button useCommand ToastItem`.
+- Find patterns, UX flows and example apps with `npm exec --no -- sigrid-catalog --search "Spotify coda"`.
+  Look up imports and props with `npm exec --no -- sigrid-catalog Button useCommand ToastItem`.
   Find an icon by meaning with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`.
 - Follow “Choose a part by its job” in the installed `AGENTS.md` and `docs/screen-rules.md`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
   Use the catalogue's import for each name, including dedicated entries such as `/chart`.
 - Apply the installed `DESIGN.md` section “How to apply the rules”. Use at most one solid primary
   per region, none in menus. Keep one page heading. Choose `Heading` size by role and level by outline.
-  Use `Text` for prose and `Text numeric` for aligned figures. Check long labels and enlarged text
-  against the active theme’s type scale in `docs/reference.md`.
+  Use `Text` for prose and `Text numeric` for aligned figures. Follow “Reading and copying text” in
+  `docs/reference.md`. Test a long filename at 200% text and recover shortened values by touch and keyboard.
 - Follow “Summaries and secondary actions” in the installed `docs/patterns.md`. Opt in per component.
   Check “Row actions and summaries” in `docs/reference.md` before overriding the theme. Keep essential
   actions visible with `contextualActions={false}`. Check focus and values after narrowing a pane.
 - Follow the installed **Motion Primitives + Sigrid shell** guide in `docs/motion.md`. Use the control's
   built-in feedback first. For a separate effect use `@acaprino/sigrid/motion`. Never add custom keyframes,
   animation loops or external motion kits.
+- For table ranges, slider readouts and adjustable bottom panes, follow “Direct manipulation” in
+  `docs/patterns.md`. Check the installed props and keep the keyboard path usable with motion off.
 - Inherit `MotionProvider` to respect the app's opt-in. A local `animated` overrides that switch where supported.
   Preserve a saved opt-out.
   The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
@@ -32,7 +35,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   accordions or inline form cards (`docs/ai-documents.md`).
 - Read “Feedback and overlays” in `docs/screen-rules.md`. Start in place. Name icons with `Tooltip`,
   open local options in `Popover`, report results through the starter's `Toasts` and keep problems in
-  `Note`. Use `Drawer` for navigation, a bottom `Sheet` for short phone tasks and `Dialog` for focused work.
+  `Note`. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for short phone tasks and `Dialog` for focused work.
   Offer Undo after routine reversible changes and ask once in `ConfirmDialog` before a sensitive or irreversible one.
 - For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
   Generate `Note` for a lasting condition and `Popover(label, body)` for optional details. The app owns

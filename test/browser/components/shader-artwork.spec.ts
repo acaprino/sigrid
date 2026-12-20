@@ -1,6 +1,6 @@
 // The optional Sigrid backdrop must stay useful without WebGPU and stop drawing when paused.
 import { expect, test } from 'playwright/test'
-import { expectResponsiveSweep, openBench, setBenchState, waitFrames } from '../helpers/component-contract'
+import { expectResponsiveSweep, openBench, setBenchState, setStageWidth, waitFrames } from '../helpers/component-contract'
 
 test('ShaderArtwork keeps a still, honours motion settings and redraws edits on demand', async ({ page }) => {
   // Observe real queue submissions. A stationary image alone cannot prove the GPU stopped.
@@ -68,6 +68,39 @@ test('ShaderArtwork keeps a still, honours motion settings and redraws edits on 
     expect(await submissions()).toBe(reduced)
     await stage.getByRole('button', { name: 'Wider flutes' }).click()
     await expect(canvas).toHaveCount(0)
+  })
+
+  await test.step('Meduse responds to the pointer only while opted in and playing', async () => {
+    const status = stage.getByRole('status')
+    if (await status.textContent() === 'No WebGPU') return
+    await setStageWidth(page, 480)
+    await stage.getByRole('button', { name: 'Meduse' }).click()
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await expect(status).toHaveText('Rendered', { timeout: 15000 })
+    const scene = stage.getByRole('img', { name: 'Meduse' }).locator('canvas')
+    const target = stage.locator('[data-slot=shader-artwork]')
+    const frame = () => scene.evaluate((node: HTMLCanvasElement) => node.toDataURL())
+    const follow = stage.getByRole('switch', { name: 'Follow pointer' })
+    const pause = stage.getByRole('button', { name: 'Pause' })
+    await expect(follow).not.toBeChecked()
+    const start = await frame()
+    await target.hover()
+    await waitFrames(page, 5)
+    expect(await frame() === start).toBe(true)
+    await follow.press('Space')
+    await expect.poll(async () => {
+      await target.hover({ position: { x: 40, y: 40 } })
+      return await frame() !== start
+    }).toBe(true)
+    await pause.press('Space')
+    await expect(pause).toHaveAttribute('aria-pressed', 'true')
+    await waitFrames(page, 5)
+    const stopped = await frame()
+    await target.hover()
+    await waitFrames(page, 5)
+    expect(await frame() === stopped).toBe(true)
+    await follow.press('Space')
+    await expect.poll(async () => await frame() === start).toBe(true)
   })
   assertNoErrors()
 })

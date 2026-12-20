@@ -74,6 +74,10 @@ measurements after an interaction.
 - Use the installed `docs/motion.md` to identify the named movement. Compare the same action in Rich,
   Calm, Minimal, off and system reduced motion. Repeat or reverse it before it settles. Flag delayed
   keyboard actions, stale values, duplicate feedback or focus that waits for the animation.
+- Follow “Direct manipulation” in the installed `docs/patterns.md` where applicable. Reverse a range
+  over existing checks, cancel with Escape and repeat using Shift and arrows. Compare the slider's
+  displayed and accessible units. Reach the same bottom pane heights by drag and by button, then
+  check the selected item and focus after returning to a wide layout.
 - In a long sidebar, press a distant row briefly, release and go back. Reverse the pointer between
   unselected rows during a glide. Flag a second tint, an initial step the wrong way or a bounce past
   the target. See “Navigation rows” in `docs/motion.md`.
@@ -82,6 +86,12 @@ measurements after an interaction.
 - Use “How to apply the rules” in `DESIGN.md` and the role table in `docs/reference.md`. Check the
   page heading and nested levels independently of size. Try long labels, larger text, numeric alignment,
   coarse-pointer targets and both schemes. Judge the active theme's roles against its own scale.
+  Follow “Reading and copying text” in `docs/reference.md`. Check visual rank within a section,
+  then resize a three-line title back to one line. Try an unbroken filename at 200% text.
+  Recover clipped values by touch and Tab. Check that a heading with an icon has one focus target.
+  Press the action below the expanded text once and verify it fires. Inside a control, check its
+  destination for the full value and verify the label adds no second stop. If a link becomes
+  plain text, try Tab again without reloading. Try selecting and copying inspector text.
 - Check that surfaces follow the chosen theme or palette. Use toolkit controls for opt-in interactions
   (`Button morph`, `hold`, `pop`, `glass` and `disabledReason`, `CopyButton confirmFill`, `Switch bouncy`,
   `SlideToConfirm`, `PinInput`, `SpeedDial`, `origin` and `Attention`). Flag custom blurs, spinners, classes

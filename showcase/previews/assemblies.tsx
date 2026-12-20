@@ -2,6 +2,8 @@
 import { edits, fields, original, passages, template } from '../demos/document-data'
 import { avatarSeed, GeneratedAvatar } from '../../src/avatar-picker'
 import { GenerativeSurface } from '../../src/generative'
+import { FileChangesReview } from '../../src/code'
+import { fileChanges } from '../demos/file-changes'
 import {
   AgentTrail, AuthForm, Board, BoardCard, ContactForm, DecisionInbox, DocumentAssistant, ExtractionReview,
   LinesComposer, PromptTemplate, ResponseStream, RevisionReview, ScheduleEventItem, ScheduleSpanBar, SwipeDeck,
@@ -21,6 +23,7 @@ const voiceWave = Array.from({ length: 60 }, (_, at) => (at % 20 > 15 ? 0 : Math
 const noAction = () => {}
 
 export const assemblyPreviews = {
+  'file-changes-review': <FileChangesReview files={fileChanges.slice(0, 1)} />,
   'prompt-template': <PromptTemplate template={template} defaults={{ Document: 'Estimate', Audience: 'editors' }} />,
   'avatar-picker': <div className="size-16"><GeneratedAvatar seed={avatarSeed('Robin Vale', 0)} label="Robin Vale" /></div>,
   'decision-inbox': (

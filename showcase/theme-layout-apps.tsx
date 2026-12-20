@@ -1,4 +1,4 @@
-// Dedicated theme-neutral test apps covering every layout frame and inner shell topology not exercised by the nine
+// Dedicated theme-neutral test apps covering every layout frame and inner shell topology not exercised by the
 // theme flagships or `Specimen` / `Front Desk`:
 // - `OrbitSpacesApp`: `frame="spaces"` (`line` + `top="none"` + `nav="rail-sidebar"` + `ContentSplit`)
 // - `FolioNotesApp`: unified sheet (`shell="sheet"` + `top="unified"` + `DocumentTabs` + `Inspector`)

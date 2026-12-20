@@ -12,7 +12,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'densityOf', 'densityVariables', 'densityWith', 'DirectionProvider', 'DISPLAY_FONT', 'DREAMDIVER_ICONS', 'DREAMDIVER_THEME', 'EMOJI_PACK_IDS', 'EmojiProvider', 'emojiToHexcode', 'eventToSoundCue', 'extendFrame', 'extendTheme', 'fillLabel', 'fit', 'FIXED', 'focusContent', 'focusCurrent', 'focusInvalid', 'FONT_VARIABLE', 'fontById', 'FONTS', 'FRAME_IDS', 'FRAME_PRESETS', 'frameById', 'fromHex',
     'grayScale', 'guardDesktop', 'harmonyColors', 'hasMarkdown', 'HEADING_FONT_VARIABLE', 'HEADING_STRETCH_VARIABLE', 'HEADING_WEIGHT_VARIABLE', 'hoverOf', 'HUE_NAMES', 'hueColor', 'hueScale', 'ICON_SECONDARY_OPACITY_LIMITS', 'ICON_SECONDARY_TONES', 'ICON_SETTING_VARIABLES', 'ICON_STROKE_CAPS', 'ICON_STROKE_JOINS', 'ICON_STROKE_LIMITS', 'ICON_STROKE_PRESETS', 'IconProvider', 'ignoreToasts', 'INTERACTION_SOUND_CUES', 'INTERACTION_SOUND_PACK_IDS', 'INTERACTION_SOUND_PACKS', 'INTERACTION_SOUNDS', 'interactionSoundFor', 'INTERACTION_TRACE_LIMIT', 'InteractionProvider', 'InteractionSound', 'isAccentColor', 'isBrowserKey', 'isColorHarmony', 'isDensityId', 'isEmojiPackId',
     'isFontId', 'isFrameId', 'isHueName', 'isIconSecondaryTone', 'isIconStrokeCap', 'isIconStrokeJoin', 'isInteractionSoundPackId', 'isMotionEase', 'isPalettePresetId', 'isProfileId', 'isSidebarKind', 'isThemeCharts', 'isThemeChrome', 'isThemeElevation', 'isThemeNavCounts', 'isThemeNavMark', 'isThemeRowActions', 'isThemeSummaryWhen', 'isThemePreset', 'isThemePresetId', 'isThemeRadii', 'isThemeRoom', 'isThemeShape', 'isThemeTypeScale', 'ITALIAN_WORDS', 'kindIcon', 'kindLabel', 'KINETIC_THEME', 'LABEL_LC', 'LABEL_WCAG', 'labelReads', 'limitLabel',
-    'loadMotion', 'LOCALE_BY_LANGUAGE', 'luminance', 'MARGIN_THEME', 'MERIDIAN_THEME', 'BRERA_THEME', 'ANDANTE_THEME', 'VELINA_THEME', 'CORALLO_THEME', 'markdownHeadings', 'markHueAttrs', 'MAX_FILE_BYTES', 'MONO_FONT_VARIABLE', 'MOTION_EASE_NAMES', 'MOTION_EASES', 'MOTION_PACE', 'MOTION_PRESET_EASES', 'MOTION_SPRING',
+    'loadMotion', 'LOCALE_BY_LANGUAGE', 'luminance', 'MARGIN_THEME', 'MERIDIAN_THEME', 'BRERA_THEME', 'ANDANTE_THEME', 'VELINA_THEME', 'LUME_THEME', 'CORALLO_THEME', 'markdownHeadings', 'markHueAttrs', 'MAX_FILE_BYTES', 'MONO_FONT_VARIABLE', 'MOTION_EASE_NAMES', 'MOTION_EASES', 'MOTION_PACE', 'MOTION_PRESET_EASES', 'MOTION_SPRING',
     'motionFeel', 'MotionProvider', 'motionVariables', 'namedTheme', 'NARROW', 'NEOTOKYO_THEME', 'NUMERIC_FONT_VARIABLE', 'NUMERIC_STRETCH_VARIABLE', 'over', 'overLimitNotice', 'OWN_BACKGROUNDS',
     'OWN_SECONDS', 'OWN_SIDEBARS', 'OWN_TINTS', 'ownTheme', 'pageTint', 'PALETTE_PRESET_IDS', 'PALETTE_PRESETS', 'paletteDef', 'palettePresetById',
     'parseBlocks', 'parseInline', 'payloadFromDataTransfer', 'plainText', 'playInteractionSound', 'PortalContainerProvider',
@@ -27,6 +27,10 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'applyMotionSettings', 'DEFAULT_MOTION_PRESET', 'DEFAULT_MOTION_SETTINGS', 'causePlays', 'effectPlays', 'isMotionEffect', 'isMotionPreset', 'MOTION_CAUSES', 'MOTION_EFFECTS', 'MOVEMENTS_BY_CAUSE', 'withCause', 'withMovement', 'isMovementName', 'motionSettings', 'MOTION_PRESET_NAMES', 'MOTION_PRESETS', 'MOTION_RESIST', 'MOTION_SCALE', 'MOTION_SPEED', 'MOTION_SPRINGS', 'MOTION_TIMES', 'MOTION_TIMING', 'MOTION_TRAVEL', 'moveMs', 'moves', 'MOVEMENT_GROUPS', 'MOVEMENT_NAMES', 'movementMs', 'movementPlays', 'MOVEMENTS', 'movementsOf', 'onMotionChange', 'readMotionSettings', 'registryVariables', 'rubberBand', 'useMotionSettings',
   ],
   '@acaprino/sigrid/reorder': ['ReorderList', 'moveItem'],
+  '@acaprino/sigrid/code': [
+    'CodeBox', 'CodeView', 'FileChangesReview', 'codeLanguageById', 'codeLanguageOf', 'isDiffLanguage',
+    'loadCodeLanguage', 'resolveCodeLanguage', 'codeColors', 'codeTheme',
+  ],
   '@acaprino/sigrid/widget-grid': ['WidgetGrid', 'sizeForSpan'],
   '@acaprino/sigrid/generative/core': [
     'GENERATIVE_FENCE_LANGUAGES', 'MAX_GENERATIVE_CHARS', 'MAX_GENERATIVE_DEPTH', 'MAX_GENERATIVE_NODES',
@@ -98,7 +102,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'ShaderArtwork', 'aftertouch', 'amberHalo', 'autumn', 'blueHour', 'bluePlasma', 'bluePlasmaCircle',
     'bluePlasmaWave', 'cinderScreen', 'contourDrift', 'copperTrails', 'daybreak', 'dotRipple', 'dotWave', 'dusk',
     'emberFold', 'emberGlow', 'fibra', 'flutedGlass', 'frostedFigure', 'irisFold', 'jade', 'jadeTide',
-    'lattice', 'lightLeaks', 'lunarGrid', 'moltenGlass', 'nebula', 'nightAtlas', 'nocturne', 'nodePulse',
+    'lattice', 'lightLeaks', 'lunarGrid', 'meduse', 'moltenGlass', 'nebula', 'nightAtlas', 'nocturne', 'nodePulse',
     'phosphor', 'porcelain', 'prismBalance', 'redGrasp', 'reededMoss', 'rubyLens', 'signalRain', 'silkCurrent', 'silverLeaf',
     'solarArc', 'solarPillar', 'spectrum', 'tidalType', 'ultraviolet', 'windowLight',
   ],
@@ -119,14 +123,14 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'ArticleHeader', 'FootnoteRef', 'Footnotes', 'Infobox', 'PageTurn', 'PullQuote', 'TextColumns',
     'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChainOfThought', 'ChangeSummary', 'ChipStrip', 'ChipsInput', 'ConfirmButton', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
     'CopyButton', 'DayStrip', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DescriptionList', 'Dialog',
-    'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'formatInquiryAnswer', 'FormField', 'HoverCard', 'HubGrid', 'InlineMarkdown', 'InputGroup',
+    'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'formatInquiryAnswer', 'FormField', 'HoverCard', 'HTML_FILE_MAX_BYTES', 'HtmlFileViewer', 'HubGrid', 'InlineMarkdown', 'InputGroup',
     'InputGroupButton', 'InputGroupPills', 'InputGroupText', 'Inquiry', 'ItemGroup', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
     'pastRangePicks', 'PermissionRequest', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'SpeedDial', 'Steps', 'Suggestions', 'SwipeRow', 'Toasts', 'ToolCall', 'ToolCallCard', 'ToolCallGroup', 'Tracker',
   ],
   '@acaprino/sigrid/layout': [
     'AppMenu', 'Breadcrumbs', 'HistoryButtons', 'NavDock', 'NavStrip', 'PlaceSwitcher', 'Ribbon', 'SelectionToolbar', 'ToolbarMenu', 'ToolbarSplitButton', 'ToolRail',
     'APP_SHELL_STEPS', 'AppShell', 'AppShellContext', 'appShellLayout', 'BottomTab', 'BottomTabs', 'brandInitial', 'ContentSplit',
-    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'FrameShell', 'Inspector', 'MENUBAR_FLUSH_POPUP', 'Menubar', 'MultiPane', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'PageHead', 'Panel', 'Places', 'CoverLayout', 'ReadingLayout', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarAccount', 'SidebarGroup', 'SidebarRow', 'WorkspaceSwitcher', 'solveMultiPane', 'SplitPane', 'StatusBar', 'StatusCell', 'ThemeShell', 'TitleBar',
+    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'FullscreenMenu', 'FrameShell', 'Inspector', 'MENUBAR_FLUSH_POPUP', 'Menubar', 'MultiPane', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'PageHead', 'Panel', 'Places', 'CoverLayout', 'ReadingLayout', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarAccount', 'SidebarGroup', 'SidebarRow', 'WorkspaceSwitcher', 'solveMultiPane', 'SplitPane', 'StatusBar', 'StatusCell', 'ThemeShell', 'TitleBar',
     'TitleBarDragContext', 'TitleBarSizeContext', 'Toolbar', 'ToolbarBrand', 'ToolbarButton', 'ToolbarGroup',
     'ToolbarPager', 'ToolbarSearch', 'ToolbarSeparator', 'ToolbarSpacer', 'ToolbarTab', 'ToolbarTabs', 'ToolbarTitle', 'useAppShell', 'useMenubarVariant',
     'WindowControls',
@@ -153,6 +157,8 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
 
 /** The types the code export names, which no module holds when it runs, and the part each comes with. */
 const TYPE_WITH: Readonly<Record<string, string>> = {
+  FileChange: 'FileChangesReview',
+  FileChangesReviewProps: 'FileChangesReview',
   ShaderArtworkProps: 'ShaderArtwork',
   ShaderPreset: 'ShaderArtwork',
   ShaderTuning: 'ShaderArtwork',

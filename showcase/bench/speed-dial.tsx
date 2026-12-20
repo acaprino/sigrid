@@ -60,7 +60,7 @@ export default function SpeedDialBench() {
           Fans upward with animated spring motion and keeps its menu inside the stage at every width and writing direction.
         </Text>
         <Cluster justify="end" data-testid="quick-add-dial">
-          <SpeedDial label="Quick add" animated items={quickItems} />
+          <SpeedDial label="Quick add" items={quickItems} />
         </Cluster>
       </Column>
 

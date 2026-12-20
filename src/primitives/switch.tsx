@@ -45,7 +45,7 @@ export type SwitchProps = {
    * Automatically settles calmly when `Calm`/`Minimal` preset or `Bounce` effect is off, or under reduced motion.
    */
   bouncy?: boolean | undefined
-  /** Track size: `default` (40×20 px) or `lg` (52×28 px, for tactile hero or mobile room/device toggles). */
+  /** Track size: `default` (40×20 px) or `lg` (52×28 px). Tactile chrome sets both to 46×28 px, or 51×31 px with hairline elevation. */
   size?: "default" | "lg" | undefined
   /**
    * A colour of its own, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent.

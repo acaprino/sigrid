@@ -7,7 +7,7 @@ import { pointerAngle } from "../internal/rotary"
 import { Icon } from "../icons"
 import { Slider, type SliderProps } from "./slider"
 
-export type RotaryDialProps = Omit<SliderProps, "className" | "color">
+export type RotaryDialProps = Omit<SliderProps, "className" | "color" | "valueBubble">
 export type RulerSliderProps = RotaryDialProps & { /** Intervals on the scale, independent of step. */ divisions?: number }
 export type FixedRange = Omit<RotaryDialProps, "min" | "max">
 export type RatingProps = FixedRange & { /** One to ten stars, default five. */ max?: number }

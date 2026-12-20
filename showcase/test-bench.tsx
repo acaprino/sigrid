@@ -1,5 +1,5 @@
 // Isolated component & system bench for Playwright E2E tests (behavior, interaction, resizing, adaptivity, sound, color, themes, shell).
-// URL params: `?part=button&scheme=light|dark&dir=ltr|rtl&theme=base|<preset>&motion=off|calm|premium&width=<px>&fullscreen=1&sound=on&soundPack=precision`
+// URL params: `?part=button&scheme=light|dark&dir=ltr|rtl&theme=base|<preset>&motion=off|quiet|calm|premium&width=<px>&fullscreen=1&sound=on&soundPack=precision`
 // Exposes `window.__sigridBench` so browser specs can resize containers, toggle scheme/dir/motion/theme/sound,
 // and inspect interaction bridge events live without reloading or losing state/focus.
 import './showcase.css'
@@ -26,7 +26,7 @@ import { CommandsProvider } from '../src/assemblies'
 import { BENCH_PARTS, isBenchPartId, type BenchPartId } from './bench/registry'
 
 export type BenchDir = 'ltr' | 'rtl'
-export type BenchMotion = 'off' | 'calm' | 'premium'
+export type BenchMotion = 'off' | 'quiet' | 'calm' | 'premium'
 export type BenchTheme = 'base' | ThemePresetId
 
 export type BenchSoundConfig = {
@@ -79,7 +79,7 @@ function readInitialConfig() {
   const scheme: ThemeScheme = params.get('scheme') === 'dark' ? 'dark' : 'light'
   const dir: BenchDir = params.get('dir') === 'rtl' ? 'rtl' : 'ltr'
   const rawMotion = params.get('motion')
-  const motion: BenchMotion = rawMotion === 'calm' || rawMotion === 'premium' ? rawMotion : 'off'
+  const motion: BenchMotion = rawMotion === 'quiet' || rawMotion === 'calm' || rawMotion === 'premium' ? rawMotion : 'off'
   const rawTheme = params.get('theme')
   const theme: BenchTheme = rawTheme && isThemePresetId(rawTheme) ? rawTheme : 'base'
   const rawWidth = params.get('width')

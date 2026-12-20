@@ -3,9 +3,10 @@
 import * as React from 'react'
 import { Button, Cluster, Select, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { OverviewStrip, Terminal, findWebLinks, textExtent, type OverviewMark, type TerminalBufferView, type TerminalHandle } from '../src/terminal'
-import { CodeBox, CodeView, codeLanguageOf, type CodeBoxItem, type CodeViewHandle } from '../src/code'
+import { CodeBox, CodeView, FileChangesReview, codeLanguageOf, type CodeBoxItem, type CodeViewHandle } from '../src/code'
+import { fileChanges } from './demos/file-changes'
 import { applyTheme, extendTheme, themeSpec, type ThemeDef, type ThemeScheme } from '../src'
-import { Code, Row, Section } from './parts'
+import { Code, Row, Section, See } from './parts'
 
 const ESC = String.fromCharCode(27)
 const sgr = (...codes: number[]) => `${ESC}[${codes.join(';')}m`
@@ -225,6 +226,7 @@ export function CodeViews() {
         </>
       }
     >
+      <See view="assemblies" id="file-changes-review">Review changes across files</See>
       <Row label="editable, by file">
         <div data-sample="code" className="flex w-full max-w-4xl flex-col gap-3">
           <Cluster wrap>
@@ -378,6 +380,17 @@ function OwnSyntaxBox({ animated }: { animated: boolean }) {
   )
 }
 
+export function FileChanges({ animated }: { animated?: boolean }) {
+  return (
+    <Section id="file-changes-review" title="File changes review"
+      note="Review a retry policy across three files. Open each diff and mark the file as reviewed. The original files stay untouched.">
+      <div className="w-full max-w-4xl">
+        <FileChangesReview files={fileChanges} animated={animated} />
+      </div>
+    </Section>
+  )
+}
+
 export function CodeBoxes({ animated = false }: { animated?: boolean }) {
   const [numbers, setNumbers] = React.useState(false)
   return (
@@ -393,6 +406,7 @@ export function CodeBoxes({ animated = false }: { animated?: boolean }) {
           toggle and expandable <Code>maxHeight</Code>. The colours of the syntax are the theme's: made from its tokens,
           or its own where it sets them (<Code>look.syntax</Code> in <Code>extendTheme</Code>, <Code>syntax</Code> in{' '}
           <Code>colorPalette</Code> or a <Code>ThemeDef</Code>), the same in a Markdown fence and in <Code>CodeView</Code>.
+          {' '}<See view="assemblies" id="file-changes-review">Review changes across files</See>
         </>
       }
     >

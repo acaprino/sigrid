@@ -46,6 +46,10 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   Use “How to apply the rules” in the installed `DESIGN.md`. The app owns the frame.
   Follow `sigrid-theme` for the icon pack and type scale. Choose heading size by role and
   level by outline. Keep one page heading, at most one solid primary per region and none in menus.
+  Follow “Reading and copying text” in the installed `docs/reference.md`. Use natural case,
+  `Text numeric` for amounts and `Text mono` for identifiers. Keep essential values visible.
+  Test a long translation and filename in a narrow pane at 200% text. Check copying and
+  access to the full value without hover.
 - Replace the sample steps in `src/App.tsx`. Keep the providers, palette, Undo and saved preferences.
   Follow `sigrid` to choose a primitive for one control, a component for a local need or an assembly
   for a whole task. Keep the starter layout unless the task needs a different frame. For example, run
@@ -61,6 +65,8 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
 - Keep motion off by default. Share `MOTION` from `src/look.ts` between `applyKeptMotion` before paint,
   `useKeptMotion` in the app and the settings screen. Let controls inherit `MotionProvider` and check
   their built-in cues in the installed `docs/motion.md` before adding any effect.
+- For table ranges, slider readouts and adjustable bottom panes, use “Direct manipulation” in the
+  installed `docs/patterns.md`. Check the keyboard path before enabling motion.
 - For a requested app or website background, check `sigrid-catalog MaterialSurface` and `docs/motion.md`
   in the installed toolkit. A supported `node-pulse` texture can illustrate a network on a welcome screen.
 - Keep the starter's `Places` around the screens and import each new screen in `App.tsx`, never with `React.lazy`:

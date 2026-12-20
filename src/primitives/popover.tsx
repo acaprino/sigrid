@@ -18,6 +18,7 @@ import { useMotionAllowed } from "../internal/motion"
 import { FrameTintsContext } from "../internal/frame"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useMergedRef } from "../lib/refs"
+import { watchHeading } from "../internal/typography"
 import { inFloatingOverlay, inToasts } from "../internal/overlay"
 import { PresentOverlayPortal } from "../internal/portal"
 import { SharedTriggerIdContext } from "../internal/trigger-id"
@@ -324,11 +325,11 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /** The card's title: it names the card for screen readers (`aria-labelledby` on the card). */
-function PopoverTitle({ className, id, ...props }: React.ComponentProps<typeof PopoverPrimitive.Title>) {
+function PopoverTitle({ ref, className, id, ...props }: React.ComponentProps<typeof PopoverPrimitive.Title>) {
   const parts = React.useContext(PopoverPartsContext)
   const own = id ?? parts?.ids.title
   useNamesCard("title", own)
-  return <PopoverPrimitive.Title data-slot="popover-title" className={cn("type-headline", className)} {...props} {...(own ? { id: own } : {})} />
+  return <PopoverPrimitive.Title ref={useMergedRef<HTMLHeadingElement>(ref, watchHeading)} data-slot="popover-title" className={cn("type-headline", className)} {...props} {...(own ? { id: own } : {})} />
 }
 
 /** The card's description: inside a `PopoverContent` it describes the card (`aria-describedby`); elsewhere a plain line. */

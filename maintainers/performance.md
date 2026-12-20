@@ -46,7 +46,7 @@ level is paid by every app, also by one that never uses the result.
 - In arithmetic that runs thousands of times (`src/theme-engine.ts` runs for every token of a theme), pass numbers and
   return numbers. No array or object for each call, no `sort` to order two values, no `Math.pow` on a value that is one
   of 256 bytes: look it up in a `Float64Array`.
-- A change to the colour arithmetic leaves every token of every theme as it was. Compare all nine themes in both
+- A change to the colour arithmetic leaves every token of every theme as it was. Compare all built-in themes in both
   schemes before and after; `npm run tokens:check` and `test/contrast.test.ts` are the least of it.
 
 ## Leave the build mode to the app
@@ -105,6 +105,11 @@ import; it cannot drop what Sigrid imports for it.
   `primitives`, `components`, `layout` or `assemblies`. `motion` stays in its lazy chunk (`test/layers.test.ts`).
 - Nothing at the top level of a module has an effect: no registration, no listener, no write to the DOM. A constant
   built by a call carries `/* @__PURE__ */`. `"sideEffects"` in `package.json` names the stylesheets and nothing else.
+- Check individual imports after building the package. [The build](../scripts/build.mjs) bundles `GraphLegend` and
+  `MotionDialogClose` separately and checks that the graph and animation engines stay out of their initial JavaScript.
+  Keep the graph's shared line styles independent of the canvas. The [native dialog controls](../src/components/motion/dialog-parts.tsx)
+  share the dialog context without importing the engine. Keep their direct re-exports in the build aligned with
+  [the motion entry](../src/motion.ts). Check the shared JavaScript chunks too, stopping at dynamic imports.
 - Add no dependency for a few lines, and none that is not tree-shakeable. Look at what the starter's bundle gains
   before and after.
 - Utilities compiled into an app's stylesheet come from every class Sigrid's source names. Do not write a class in a
@@ -124,8 +129,9 @@ for the interaction and keep its timing in the [registry](../src/internal/motion
   only. The shared [reveal rules](../src/styles/theme/motion.css) limit follow-through to six direct children.
   Keep keyboard navigation immediate and avoid timing work for every row.
 - Keep live updates local to the value that changed. In [ToolCallCard](../src/components/tool-call-card.tsx)
-  the elapsed clock can tick without rendering the same tokenized code again. Cancel obsolete playback and
-  detach observers and listeners when their target disappears.
+  only the duration label updates. Schedule its next tick when the [displayed unit](../src/internal/tool-call-model.ts)
+  changes and read the exact elapsed time on completion. Cancel obsolete playback and detach observers and listeners
+  when their target disappears.
 
 - **Do not ease a size that the page is laid out by.** A transition of `width` or `height` on a region lays out and
   paints everything beside it at each frame. The sidebar of a frame eased its width for 190 ms: with 400 rows beside it

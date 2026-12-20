@@ -71,6 +71,7 @@ To keep work across screens, hold these pairs of props in the parent, as in [Doc
 | Chosen passage IDs | `DocumentAssistant` with `selectedIds` and `onSelectedIdsChange` |
 | Completed answer and its source snapshot | `DocumentAssistant` with `result` and `onResultChange`, initially `null` |
 | Decisions keyed by edit ID | `RevisionReview` with `decisions` and `onDecisionsChange` |
+| Reviewed file paths | [`FileChangesReview`](reference.md#review-file-changes) from `/code` with `reviewed` and `onReviewedChange` |
 | Values and verification flags by field ID | `ExtractionReview` with `value` and `onChange` |
 | Original text, exact terms and both detection switches | `RedactionReview` with `value` and `onValueChange` |
 
@@ -136,7 +137,7 @@ the permissions and the result.
 | A reader might want the calculation | Generate `Popover(label, body)`. A press opens plain text beside the button or in a bottom `Sheet` on a phone. It accepts no nested controls, intent or opening flag. |
 | A condition affects the task | Generate an inline `Note` for the reported state. Keep essential consequences visible. The host tracks live problems and removes its banner when the cause clears. |
 | A write finished | The host updates the item after success. Use `Toasts` for a receipt or Undo when useful. Never announce success merely because the stream ended. |
-| A task needs navigation or focused input | Use a permitted intent. The app chooses `Drawer` for navigation, `Sheet` for a short phone task or `Dialog` for focused work. Keep ordinary inputs in the generated `Form`. |
+| A task needs navigation or focused input | Use a permitted intent. The app chooses `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, `Sheet` for a short phone task or `Dialog` for focused work. Keep ordinary inputs in the generated `Form`. |
 | The agent lacks an answer or access | The host adds an inline `Inquiry` for the answer or `PermissionRequest` for the requested scope. Keep the decision with the turn. |
 | A person initiates a sensitive or permanent operation | The app sets `actions[intent].confirm` with trusted wording. `GenerativeSurface` opens one `ConfirmDialog` before dispatch. The host still checks permissions. |
 

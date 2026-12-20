@@ -21,7 +21,7 @@ import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type 
 import { applyDisplayType, type DisplayType, applyFont, applyHeadingFont, applyNumericFont, applyTheme, type HeadingWeight } from './themes'
 
 /** The built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante', 'velina'] as const
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante', 'velina', 'lume'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
 type PresetIdInput = ThemePresetId | 'corallo'
 
@@ -609,6 +609,54 @@ export const VELINA_THEME: ThemePreset = {
   motion: { ease: 'ease-out', pace: 1, figures: 'still' },
 }
 
+// The app owns the frame. Only the surfaces change depth here, independently of selection and tone.
+export const LUME_THEME: ThemePreset = {
+  id: 'lume',
+  label: 'Lume',
+  description: 'iOS-inspired grouped controls, system type and a blue accent on progressively lighter dark surfaces',
+  // design-check-ignore-next-line color-value: Lume blue is a seed, with readable action and text colours derived by the engine
+  color: '#007aff',
+  look: {
+    harmony: 'monochromatic',
+    sidebar: 'tenue',
+    material: 'solid',
+    controls: 'divider',
+    keys: 'plain',
+    radii: { sm: 8, md: 12, lg: 18, xl: 24, button: 9999, chip: 9999, checkbox: 9999 },
+    elevation: 'hairline',
+    room: 'compact',
+    typeScale: 'expressive',
+    chrome: 'tactile',
+    charts: 'minimal',
+    navCounts: 'plain',
+    surfaces: {
+      // design-check-ignore-next-line color-value: white groups and sheets on cool grey, with a fine edge
+      light: { sidebar: '#e6e6ec', paper: '#f2f2f7', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#e0e0e7', ink: '#141416', mute: '#63636c' },
+      // design-check-ignore-next-line color-value: black ground, near-black page, then increasingly light groups, sheets and menus
+      dark: { sidebar: '#000000', paper: '#0c0c0e', raised: '#1c1c1e', overlay: '#262629', popover: '#303034', line: '#343438', ink: '#f7f7fa', mute: '#b3b3bd' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Lume blue
+    { id: 'azure', label: 'Azure', color: '#007aff' },
+    // design-check-ignore-next-line color-value: Lume indigo
+    { id: 'indigo', label: 'Indigo', color: '#5856d6' },
+    // design-check-ignore-next-line color-value: Lume sea green
+    { id: 'lagoon', label: 'Lagoon', color: '#00897e' },
+    // design-check-ignore-next-line color-value: Lume raspberry
+    { id: 'raspberry', label: 'Raspberry', color: '#cf315a' },
+  ],
+  tone: 'balanced',
+  density: densityWith('large', { control: { md: 44 }, pad: { sm: 16 }, row: { height: 52 } }),
+  font: 'system',
+  heading: { font: 'system', weight: 700 },
+  numeric: null,
+  monoFont: null,
+  iconPack: 'lucide',
+  soundPack: 'felt',
+  motion: { ease: 'ease-out', pace: 0.9, figures: 'still' },
+}
+
 /** @deprecated Use ANDANTE_THEME. */
 export const CORALLO_THEME = ANDANTE_THEME
 
@@ -626,6 +674,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   BRERA_THEME,
   ANDANTE_THEME,
   VELINA_THEME,
+  LUME_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */

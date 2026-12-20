@@ -26,8 +26,10 @@ import {
   THEME_PRESET_IDS,
   TONE_GRADE_RANGE,
   TONE_SATURATION_RANGE,
+  TONE_PRESETS,
   TOUCH_TARGET,
   VELINA_THEME,
+  LUME_THEME,
   WritingDirectionProvider,
   apca,
   applyDensity,
@@ -53,6 +55,7 @@ import {
   isThemePreset,
   paletteDef,
   palettePresetById,
+  presetTone,
   profileMotion,
   profileTone,
   themePalettes,
@@ -79,6 +82,41 @@ function readCssTree(file: string): string {
 
 const css = readCssTree(`${root}src/styles/theme.css`)
 
+test('Lume keeps its depth across tones and brand colours while the accent follows the app', () => {
+  expect(themePresetById('lume')).toBe(LUME_THEME)
+  expect(LUME_THEME).toMatchObject({
+    font: 'system', density: { control: { md: TOUCH_TARGET } },
+    look: { typeScale: 'expressive', chrome: 'tactile', elevation: 'hairline', harmony: 'monochromatic' },
+  })
+  const levels = ['paper-2', 'paper', 'raised', 'overlay', 'popover'] as const
+  const base = themeSpec('lume')
+  for (const scheme of ['light', 'dark'] as const) {
+    const { colors } = tokensFor(base, scheme)
+    const surfaces = levels.map((key) => colors[key]!)
+    const lightness = surfaces.map((hex) => fromHex(hex).L)
+    expect(lightness[0]).toBeLessThan(lightness[1]!)
+    expect(lightness[1]).toBeLessThan(lightness[2]!)
+    if (scheme === 'dark') {
+      expect(lightness[2]).toBeLessThan(lightness[3]!)
+      expect(lightness[3]).toBeLessThan(lightness[4]!)
+    } else {
+      expect(new Set(surfaces.slice(2)).size).toBe(1)
+    }
+    for (const { color } of LUME_THEME.palettes) {
+      const theme = themeSpec(extendTheme('lume', { color }))
+      if (color !== LUME_THEME.color) expect(tokensFor(theme, scheme).colors.primary).not.toBe(colors.primary)
+      for (const tone of TONE_PRESETS) {
+        const actual = tokensFor(theme, scheme, presetTone(tone)).colors
+        expect(levels.map((key) => actual[key])).toEqual(surfaces)
+        for (const fill of surfaces) {
+          expect(contrast(actual['ink-mute']!, fill)).toBeGreaterThanOrEqual(4.5)
+          expect(contrast(actual['ring']!, fill)).toBeGreaterThanOrEqual(3)
+        }
+      }
+    }
+  }
+})
+
 test('every theme preset is pure declarative data over the base engine with zero theme-specific CSS or component branches', () => {
   // WritingDirectionProvider replaces DirectionProvider while keeping the alias for one version.
   expect(DirectionProvider).toBe(WritingDirectionProvider)
@@ -86,10 +124,10 @@ test('every theme preset is pure declarative data over the base engine with zero
   // Axiom 1: zero archetype/ambient/theme-name selectors in theme.css — every visual trait comes from generic base-engine dials.
   expect(css).not.toMatch(/\[data-archetype=/)
   expect(css).not.toMatch(/\[data-ambient=/)
-  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|clean)"\]/)
+  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|lume|clean)"\]/)
 
   // Axiom 2: zero theme-name branches inside base components or helpers (`src/` outside preset tables).
-  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|clean)['"]/
+  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|lume|clean)['"]/
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))

@@ -1,5 +1,5 @@
-// Isolated bench for all 9 Sigrid ThemePresets (`dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`,
-// `brera`, `andante`, `velina`) + `base`: exercises real tokens, fonts, radii, surfaces, and live state preservation.
+// Isolated bench for all built-in Sigrid ThemePresets (`dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`,
+// `brera`, `andante`, `velina`, `lume`) + `base`: exercises real tokens, fonts, radii, surfaces, and live state preservation.
 import * as React from 'react'
 import {
   Badge, Button, Card, Cluster, Column, Heading, Icon, Input, Select, Switch, Table, TableBody, TableCell,

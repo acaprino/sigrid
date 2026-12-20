@@ -58,7 +58,7 @@ import {
   type TutorialLessonId,
   type ViewTarget,
 } from './catalog'
-import { DemoPager, DemoSiblingSelect, ShowcaseCommands, ShowcaseIndex, useShowcaseNav } from './navigation'
+import { DemoPager, DemoSiblingSelect, RelatedStudies, ShowcaseCommands, ShowcaseIndex, useShowcaseNav } from './navigation'
 import { Code, Go, LookSearch, Page, Section, SectionTools, See, showcaseHref } from './parts'
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { DemoSound } from './demo-sound'
@@ -70,6 +70,7 @@ import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
 import { FlowGallery } from './flow-gallery'
 import { PhoneLayouts } from './phone'
+import { FullscreenMenuSample } from './fullscreen-menu'
 import { NavPatterns } from './nav-patterns'
 import {
   BottomTabsSample,
@@ -106,7 +107,7 @@ import {
 } from './agent-patterns'
 import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
-import { CodeBoxes, CodeViews, Terminals } from './terminal-code'
+import { CodeBoxes, CodeViews, FileChanges, Terminals } from './terminal-code'
 import { MarkdownDocuments, MermaidDiagrams } from './markdown-document'
 import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
@@ -176,6 +177,7 @@ import {
   FilterBars,
   FormFields,
   Heatmaps,
+  HtmlFiles,
   InquiryParts,
   ItemRows,
   Lightboxes,
@@ -633,6 +635,7 @@ function ShowcaseShellBody({
       case 'confirm': return <Confirms animated={animated} />
       case 'overflow-list': return <OverflowLists />
       case 'markdown': return <Content />
+      case 'html-file-viewer': return <HtmlFiles animated={animated} />
       case 'hub-grid': return <HubGridSample />
       case 'nav-dock': return <PlacesSample id="nav-dock" />
       case 'nav-strip': return <PlacesSample id="nav-strip" />
@@ -651,6 +654,7 @@ function ShowcaseShellBody({
       case 'sidebar': return <SidebarSample animated={animated} />
       case 'sidebar-controls': return <SidebarControls animated={animated} />
       case 'rail': return <RailSample animated={animated} />
+      case 'fullscreen-menu': return <FullscreenMenuSample animated={animated} />
       case 'drawer': return <DrawerSample animated={animated} />
       case 'toolbar': return <Toolbars animated={animated} />
       case 'menubar': return <MenubarExample animated={animated} />
@@ -727,6 +731,7 @@ function ShowcaseShellBody({
       case 'overview-strip': return <Terminals overview />
       case 'terminal': return <Terminals />
       case 'code': return <CodeViews />
+      case 'file-changes-review': return <FileChanges animated={animated} />
       case 'code-box': return <CodeBoxes animated={animated} />
       case 'markdown-document': return <MarkdownDocuments />
       case 'mermaid-diagram': return <MermaidDiagrams />
@@ -766,6 +771,7 @@ function ShowcaseShellBody({
     content = (
       <>
         {SOUND_DEMOS.has(demo.id) ? <DemoSound key={demo.id} id={demo.id}>{preview}</DemoSound> : preview(null)}
+        <RelatedStudies demo={demo} />
         <DemoPager demo={demo} />
       </>
     )
@@ -983,7 +989,7 @@ function ShowcaseShellBody({
             {/* Standalone gallery samples follow their own frames, not the outer showcase shell. */}
             {stage}
           </AppShell>
-          <CommandPalette animated={animated} />
+          <CommandPalette animated={animated} label="Search patterns, UX flows, apps or commands" />
         </LookSearch.Provider>
       </Go.Provider>
     </IconProvider>

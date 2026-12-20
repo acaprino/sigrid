@@ -36,6 +36,8 @@ import { MOTION_SCALE, MOTION_TIMES, MOTION_TIMING, MOTION_TRAVEL, effectPlays, 
 import { MotionRoot } from './motion-primitives'
 import { visibleBox } from './visible-box'
 
+export { springValue } from 'motion'
+
 export { m }
 export {
   MotionRoot,
@@ -411,6 +413,33 @@ export function resize(el: HTMLElement, from: number, to: number, ms: number, ov
   const rest = () => Object.assign(el.style, { height, overflow: own })
   const run = animateStyle(el, { height: [`${from}px`, `${to}px`], overflow: [overflow, overflow] }, { duration: s(ms), ease: calmEase, onComplete: () => (rest(), onDone?.()) })
   return () => run.cancel()
+}
+
+/** A full-window variant of screen-expand. Clip the one live panel so labels keep their size.
+ * The page only recedes during push-back, while the incoming panel still leaves it visible. */
+export function revealMenu(panel: HTMLElement, frames: string[], page?: HTMLElement | null) {
+  const ms = moveMs('screen-expand')
+  if (!ms || typeof panel.animate !== 'function') return
+  const timing = { duration: s(ms), ease: curve('move') }
+  // An existing transform belongs to the page. Only take an unused scale channel.
+  const recede = page && !page.contains(panel) && !page.style.scale ? page : null
+  const clip = panel.style.clipPath
+  const run = animateStyle(panel, { clipPath: frames }, timing)
+  const back = recede && animateStyle(recede, { scale: ['1', String(MOTION_SCALE.richPopupFrom), '1'] }, timing)
+  let live = true
+  const restore = () => {
+    if (!live) return
+    live = false
+    panel.style.clipPath = clip
+    if (recede) recede.style.scale = ''
+  }
+  void Promise.all([run.finished, back?.finished]).then(restore, restore)
+  return () => {
+    if (!live) return
+    run.cancel()
+    back?.cancel()
+    restore()
+  }
 }
 
 /**

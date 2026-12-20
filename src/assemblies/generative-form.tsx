@@ -1,4 +1,5 @@
 // Field inputs and validation scoped to one generated form.
+import { watchHeading } from '../internal/typography'
 import * as React from 'react'
 import { MAX_PRIMARY_CHOICES, type GenResolvedNode, type GenerativeRenderHelpers } from '../internal/generative-lang'
 import { focusInvalid } from '../internal/focus-current'
@@ -176,7 +177,7 @@ export function GenerativeFormBlock({
       >
         {title ? (
           <div className="flex min-w-0 flex-col gap-1">
-            <h3 className="type-headline text-ink">{title}</h3>
+            <h3 ref={watchHeading} className="type-headline text-ink">{title}</h3>
             {description ? <Text as="p" variant="note">{description}</Text> : null}
           </div>
         ) : description ? (

@@ -31,7 +31,7 @@ function photoLayer(uploaded: () => void, unavailable: () => void): typeof image
   }
 }
 
-function uniforms({ tuning, speed, settings, spot }: ShaderFrame) {
+function uniforms({ tuning, speed, settings, spot, spotWeight }: ShaderFrame) {
   const low = parseInt(tuning?.shadows?.slice(1) ?? '000000', 16)
   const high = parseInt(tuning?.highlights?.slice(1) ?? 'ffffff', 16)
   const path = tuning?.path
@@ -43,7 +43,7 @@ function uniforms({ tuning, speed, settings, spot }: ShaderFrame) {
     fxSlide: path === 'Slide' ? travel : 0, fxRise: path === 'Rise' ? travel : 0,
     fxOrbit: path === 'Orbit' ? travel : 0, fxSwing: path === 'Swing' ? travel : 0,
     fxPulse: path === 'Pulse' ? travel : 0, fxSpin: path === 'Spin' ? travel : 0,
-    spotX: spot?.x ?? -1, spotY: spot?.y ?? -1,
+    spotX: spot?.x ?? -1, spotY: spot?.y ?? -1, spotWeight: spotWeight ?? 1,
     lowR: (low >> 16) / 255, lowG: ((low >> 8) & 255) / 255, lowB: (low & 255) / 255,
     highR: (high >> 16) / 255, highG: ((high >> 8) & 255) / 255, highB: (high & 255) / 255,
   }
@@ -51,7 +51,7 @@ function uniforms({ tuning, speed, settings, spot }: ShaderFrame) {
 
 export function mountShader(canvas: HTMLCanvasElement, preset: ShaderPreset, photo: string | undefined,
   frame: ShaderFrame, ready: () => void, unavailable: () => void) {
-  const definition = definitionFor(preset, Boolean(photo))
+  const definition = definitionFor(preset, Boolean(photo), frame.tuning?.values?.fxSubject)
   const renderer = withGpuRecovery(shaderRendererGPU(), { rebuild: initialize, onGiveUp: unavailable })
   let disposed = false
   let visible = true
@@ -125,6 +125,9 @@ export function mountShader(canvas: HTMLCanvasElement, preset: ShaderPreset, pho
         const y = frame.spot?.y ?? -1
         if (previous.spotX !== x) renderer.updateUniformValue('study', 'spotX', x)
         if (previous.spotY !== y) renderer.updateUniformValue('study', 'spotY', y)
+        const weight = frame.spotWeight ?? 1
+        if (previous.spotWeight !== weight) renderer.updateUniformValue('study', 'spotWeight', weight)
+        previous.spotWeight = weight
         previous.spotX = x
         previous.spotY = y
         return

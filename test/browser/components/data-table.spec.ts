@@ -7,6 +7,7 @@ import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  getInteractionEvents,
   openBench,
   setBenchState,
   setStageWidth,
@@ -75,6 +76,11 @@ async function requireBox(locator: Locator) {
   return box!
 }
 
+async function center(locator: Locator) {
+  const { x, y, width, height } = await requireBox(locator)
+  return { x: x + width / 2, y: y + height / 2 }
+}
+
 /** Resolves Ark's visually hidden `<input type="checkbox">` alongside its clickable `<label data-slot="checkbox">`. */
 function checkboxParts(container: Locator, name: string) {
   const input = container.getByRole('checkbox', { name, exact: true })
@@ -126,6 +132,43 @@ async function expectTableTouchTargets(container: Locator, minPx = 44): Promise<
   expect(report.checked).toBeGreaterThan(0)
   expect(report.issues, `Controls smaller than ${minPx}px touch target`).toEqual([])
 }
+
+test('DataTable keeps range cancellation and individual checks available inside a sheet', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'data-table')
+  const open = stage.getByRole('button', { name: 'Select in sheet' })
+  const table = page.getByRole('table', { name: 'Sheet files' })
+  const report = checkboxParts(table, 'Select Report')
+  await test.step('Escape cancels the range before closing the sheet', async () => {
+    await open.click()
+    const first = table.locator('tbody tr').first()
+    await first.focus()
+    await page.keyboard.down('Shift')
+    await page.keyboard.press('ArrowDown')
+    await expect(report.input).toBeChecked()
+    await page.keyboard.press('Escape')
+    await page.keyboard.up('Shift')
+    await expect(first).toBeFocused()
+    await expect(report.input).not.toBeChecked()
+    await page.keyboard.press('Escape')
+    await expect(table).toBeHidden()
+    await expect(stage.getByTestId('range-summary')).toHaveText('0 ranges, 0 selected')
+  })
+  await test.step('individual clicks work after the app disables ranges', async () => {
+    await open.click()
+    const survey = checkboxParts(table, 'Select Survey')
+    await report.root.hover()
+    await page.mouse.down()
+    await survey.root.hover()
+    await expect(survey.input).toBeChecked()
+    await page.mouse.up()
+    await expect(report.input).toBeChecked()
+    await report.root.click()
+    await expect(report.input).not.toBeChecked()
+    await page.keyboard.press('Escape')
+    await expect(stage.getByTestId('range-summary')).toHaveText('1 ranges, 1 selected')
+  })
+  assertNoErrors()
+})
 
 test('DataTable, DataTableColumnsMenu and Table behavior, resizing, RTL and adaptivity', async ({ page }) => {
   await installRowAnimateSpy(page)
@@ -511,6 +554,87 @@ test('DataTable, DataTableColumnsMenu and Table behavior, resizing, RTL and adap
     await expect(telemetry).toContainText('selected:b')
     await expect(selectBudget.input).not.toBeChecked()
 
+    await test.step('a range follows the displayed order, reverses in place and commits once on release', async () => {
+      const summary = pinnedSection.getByTestId('range-summary')
+      const sort = pinnedTable.getByRole('button', { name: 'Sort by Name' })
+      await sort.click()
+      expect(await rowOrder(pinnedTable)).toEqual(['c', 'a', 'b'])
+      await pinnedTable.scrollIntoViewIfNeeded()
+      const start = await center(selectBudget.root)
+      const end = await center(selectSurvey.root)
+      const drag = async () => {
+        await page.mouse.move(start.x, start.y)
+        await page.mouse.down()
+        await page.waitForTimeout(80)
+        await page.mouse.move(end.x, end.y)
+        await expect(selectReport.input).toBeChecked()
+        await expect(selectBudget.input).toBeChecked()
+        await expect(summary).toHaveText('0 ranges, 1 selected')
+      }
+      await drag()
+      await page.mouse.move(start.x, start.y)
+      await expect(selectReport.input).not.toBeChecked()
+      await expect(selectSurvey.input).toBeChecked()
+      await page.keyboard.press('Escape')
+      await page.mouse.up()
+      await expect(selectBudget.input).not.toBeChecked()
+      await expect(summary).toHaveText('0 ranges, 1 selected')
+
+      await drag()
+      await selectBudget.root.evaluate((el: HTMLElement) => {
+        el.addEventListener('pointermove', event => el.releasePointerCapture(event.pointerId), { once: true })
+      })
+      await page.mouse.move(end.x, end.y - 1)
+      await page.mouse.move(start.x, start.y)
+      await page.mouse.up()
+      await expect(summary).toHaveText('0 ranges, 1 selected')
+      await expect(selectBudget.input).not.toBeChecked()
+
+      const toggles = async () => (await getInteractionEvents(page)).filter(e => e.tone === 'toggle' && e.label === 'Pinned selectable files')
+      await drag()
+      expect(await toggles()).toHaveLength(0)
+      await page.mouse.up()
+      await expect(summary).toHaveText('1 ranges, 3 selected')
+      await expect(selectAll.input).toBeChecked()
+      expect(await toggles()).toHaveLength(1)
+
+      const rows = pinnedTable.locator('tbody tr')
+      await rows.first().focus()
+      await page.keyboard.down('Shift')
+      await page.keyboard.press('ArrowDown')
+      await expect(rows.nth(1)).toBeFocused()
+      await expect(selectReport.input).not.toBeChecked()
+      await expect(summary).toHaveText('1 ranges, 3 selected')
+      await page.keyboard.press('Escape')
+      await page.keyboard.up('Shift')
+      await expect(rows.first()).toBeFocused()
+      await expect(selectAll.input).toBeChecked()
+      await page.keyboard.press('Shift+ArrowDown')
+      await expect(summary).toHaveText('2 ranges, 1 selected')
+      await expect(selectSurvey.input).toBeChecked()
+      await expect(selectBudget.input).not.toBeChecked()
+      await expect(selectReport.input).not.toBeChecked()
+
+      await sort.click()
+      await sort.click()
+      await lockBudget.click()
+      const longList = pinnedSection.getByRole('button', { name: 'Long list' })
+      await longList.click()
+      await rows.first().focus()
+      await page.keyboard.press('Shift+End')
+      await expect(pinnedTable.getByRole('row').filter({ hasText: 'File 99' })).toBeFocused()
+      await expect(summary).toHaveText('3 ranges, 101 selected')
+      await page.keyboard.press('Home')
+      await expect(selectBudget.input).not.toBeChecked()
+      await expect(selectBudget.input).toBeDisabled()
+      await expect(checkboxParts(pinnedTable, 'Select File 0').input).toHaveCount(0)
+      await selectAll.root.click()
+      await longList.click()
+      await lockBudget.click()
+      await selectSurvey.root.click()
+      await expect(summary).toHaveText('3 ranges, 1 selected')
+    })
+
     // Narrow to 480px so the 802px pinned table scrolls horizontally while keeping checkbox & Name cells fixed.
     await setStageWidth(page, 480)
     await expectNoHorizontalOverflow(stage)
@@ -718,6 +842,28 @@ test.describe('DataTable and Table on touch mobile', () => {
 
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
+
+    await test.step('dragging a check on touch previews a range, and touch cancellation preserves the previous choice', async () => {
+      await pinnedTable.scrollIntoViewIfNeeded()
+      const summary = pinnedSection.getByTestId('range-summary')
+      const touch = await page.context().newCDPSession(page)
+      try {
+        const from = await center(selectReport.root)
+        const to = await center(checkboxParts(pinnedTable, 'Select Budget').root)
+        for (const type of ['touchCancel', 'touchEnd'] as const) {
+          await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] })
+          await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [to] })
+          await expect(selectReport.input).toBeChecked()
+          await expect(summary).toHaveText('0 ranges, 1 selected')
+          await touch.send('Input.dispatchTouchEvent', { type, touchPoints: [] })
+          if (type === 'touchCancel') await expect(selectReport.input).not.toBeChecked()
+        }
+      } finally {
+        await touch.detach()
+      }
+      await expect(summary).toHaveText('1 ranges, 3 selected')
+      await expect(selectAll.input).toBeChecked()
+    })
 
     // Horizontal table scrolling on mobile keeps pinned column fixed and scrolls primitive Table inside its container.
     await expect

@@ -12,6 +12,7 @@
 import * as React from 'react'
 import { cn } from '../lib/utils'
 import { useHangingQuotes } from '../internal/hang'
+import { watchHeading } from '../internal/typography'
 
 // The body and the headings of each size. The headings: the titles' face, more room above than below; h5 and h6 are
 // the small label of a group. An anchor lands just clear of the edge.
@@ -80,6 +81,30 @@ export function Prose({ as = 'div', size = 'md', children, className }: ProsePro
   const Tag = as
   const ref = React.useRef<HTMLElement | null>(null)
   useHangingQuotes(ref)
+  // A new children array can describe the same headings. Keep their measured
+  // leading across renders to avoid a frame of tight lines on every update.
+  const tracked = React.useRef<Map<HTMLElement, () => void> | null>(null)
+  React.useLayoutEffect(() => {
+    const root = ref.current
+    if (!root) return
+    const titles = root.querySelectorAll<HTMLHeadingElement>('h1, h2, h3, h4, h5, h6')
+    if (!titles.length && !tracked.current) return
+    const active = tracked.current ??= new Map()
+    for (const [node, stop] of active) {
+      if (root.contains(node)) continue
+      stop()
+      active.delete(node)
+    }
+    for (const node of titles) {
+      if (active.has(node)) continue
+      const stop = watchHeading(node)
+      if (stop) active.set(node, stop)
+    }
+  }, [as, children])
+  React.useLayoutEffect(() => () => {
+    tracked.current?.forEach(stop => stop())
+    tracked.current = null
+  }, [])
   return (
     <Tag ref={ref as React.Ref<HTMLDivElement>} data-slot="prose" data-size={size} className={cn(SIZE[size], PROSE, className)}>
       {children}

@@ -697,7 +697,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
             Choose one official icon pack at the root. Navigation and menu rows use its icon or reserve its slot. Iconless headings omit the slot and align with the leading row content. Check the icon and label together at their rendered size.
           </Rule>
           <Rule id="R7" title="One scale" see={<See view="foundations" id="tokens">See the tokens</See>}>
-            The theme sets corners and typographic roles. Choose heading size by role and level by document structure. Use numeric text for aligned values. Keep three levels of space on the 4, 8, 12, 16, 24, 32px scale. Density sets control heights and padding.
+            The theme sets corners and typographic roles. Choose heading size by role and level by document structure. Use numeric text for aligned values. Let long titles wrap. Check that people can read a shortened value with Tab or a tap and can copy the content. Keep three levels of space on the 4, 8, 12, 16, 24, 32px scale. Density sets control heights and padding.
           </Rule>
           <Rule
             id="R10"
@@ -783,6 +783,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
                 <See view="theme-ashfall">Follow multi-pane mail and case records in Ashfall</See>
                 <See view="theme-meridian">Try the map and results workspace in Meridian</See>
                 <See view="theme-andante">Complete a task and undo it in Andante</See>
+                <See view="theme-lume">Schedule the lights in Lume</See>
                 <See view="theme-velina">Record an invoice payment in Velina</See>
               </Section>
               <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
@@ -987,6 +988,7 @@ const PHONE_NAVIGATION: readonly (readonly [string, string, string])[] = [
   ['Two to five views of the same weight', 'Tabs at the foot, an icon over a word', 'BottomTabs with a BottomTab each, in bottomBar'],
   ['A few frequently used places', 'A centred dock at the foot', 'NavDock in bottomBar'],
   ['Related sections with summaries', 'A scrollable row under the head', 'NavStrip in tabs'],
+  ['Browse every destination', 'FullscreenMenu in the toolbar', 'FullscreenMenu in the head'],
   ['Occasional switches', 'A menu with the current name', 'PlaceSwitcher in PageHead'],
   ['Six places or more, or places with counts', 'The drawer, opened from the first button of the bar', "Sidebar with open; the button where useAppShell().sidebar === 'drawer'"],
   ['A place inside a place (a task of a list)', 'A page, with the way back in the bar by its name', 'Swap the content; ToolbarButton keepWord'],
@@ -1158,6 +1160,7 @@ export function PracticesView({
                 ],
                 ['Navigation dock', 'Two to five short labels at the foot', <See key="nav-dock" view="layouts" id="nav-dock">NavDock</See>],
                 ['Section strip', 'Compare summaries and queue counts', <See key="nav-strip" view="layouts" id="nav-strip">NavStrip</See>],
+                ['Full-screen menu', 'Choose from the complete set of places', <See key="fullscreen-menu" view="layouts" id="fullscreen-menu">FullscreenMenu</See>],
                 ['Place switcher', 'Occasional switches in a busy workspace', <See key="place-switcher" view="layouts" id="place-switcher">PlaceSwitcher</See>],
                 ['Path and history', 'Go up a hierarchy or revisit a page', <See key="breadcrumbs" view="layouts" id="breadcrumbs">Breadcrumbs and HistoryButtons</See>],
                 [

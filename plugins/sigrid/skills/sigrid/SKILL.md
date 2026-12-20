@@ -20,6 +20,10 @@ and `AppWindow` via `sigrid-catalog`.
 
 Use the installed `AGENTS.md` section “Choose a part by its job” and `docs/screen-rules.md` when available.
 Match the requested behaviour to the part that provides it.
+For a pattern, UX task or example app, try `npm exec --no -- sigrid-catalog --search "Spotify coda" --json`
+when the installed version supports showcase search (see `docs/checks.md` in the package). Check the
+related demos and look up exact exports before composing the screen. A `scenario` is a local exercise.
+Follow its optional `relatedStudy` to find the source for a product comparison.
 
 - **Primitives** provide one control, gesture, surface or display, such as `Avatar` or `Swatches`.
 - **Components** combine parts for one local need, such as `AvatarGroup` or `ColorPicker`.
@@ -77,7 +81,9 @@ with `summaryWhen="always"`.
    Use “How to apply the rules” in the installed `DESIGN.md`. Keep at most one solid primary action
    per region, none in a menu. Keep shared controls stable. Use one page heading. Choose `Heading`
    size by role, level by outline, `Text` for prose and `Text numeric` for aligned values. Let the
-   theme set weights and case. See “Typographic roles and type scales” in `docs/reference.md`.
+   theme set weights and case. Follow “Reading and copying text” in `docs/reference.md`.
+   Let titles wrap. Put long passages in `Prose` with `Column width="prose"` or `ReadingLayout`.
+   Keep identifiers copyable. If a control shortens a label, show the full value in its details.
    Take every space from the
    scale (4, 8, 12, 16, 24, 32px through the `gap` of `Column`, `Cluster` and `Grid`) and keep three levels
    on a screen: inside a group, between siblings, between sections. Preserve the toolkit's focus,
@@ -110,7 +116,7 @@ a custom toolbar, look up `pasteFormat` and `EMAIL_EDITOR_TOOLBAR` in the instal
 When asked for a popup, identify the trigger, how long the information matters and whether work must
 pause. Apply “Feedback and overlays” in the installed `docs/screen-rules.md`. Start with the change in place.
 Use `Tooltip` for a name, `Popover` for local controls, `Toasts` for a result with Undo when possible,
-and `Note` for a persistent banner. Use `Drawer` for navigation, a bottom `Sheet` for a short phone task,
+and `Note` for a persistent banner. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for a short phone task,
 `Dialog` for focused work and `ConfirmDialog` once before a sensitive or irreversible change.
 
 For generated UI check the installed library's `prompt()`. Keep warnings visible in `Note`. When supported,
@@ -146,6 +152,11 @@ component table first. For example, `NavDock` and `NavStrip` already move their 
 `@acaprino/sigrid/motion` for a separate effect. Never duplicate a built-in cue or add custom keyframes,
 animation loops or bare `motion` wrappers.
 
+For ranges, drag readouts or a panel over a workspace, see “Direct manipulation” in the installed
+`docs/patterns.md`. Check `sigrid-catalog DataSelection Slider MultiPaneColumn` for
+`selection.onRangeChange`, `valueBubble` and `bottomSheet` respectively. Use the built-in gestures
+and keep the keyboard alternative available with motion off.
+
 For `Sidebar`, `Rail`, `Drawer` and `NavList`, set `current` on the chosen `NavItem`. Let the navigation
 handle hover, press and selection. Avoid wrapping rows in another moving background. See “Navigation rows”
 in the installed `docs/motion.md`.
@@ -168,7 +179,8 @@ theme's form, never a loop, beside a still `Dot`, `Count` or `Badge`.
 Run the app's build and tests. Follow its generated instructions or the installed `docs/checks.md`.
 Use `sigrid-audit` for one report covering the source and changed pages. Keep `own-class` enabled.
 
-Try the changed task at 390px and desktop width, in light and dark. Follow one item across the transition.
+Try the changed task at 390px and desktop width, in light and dark. Try a long filename,
+200% text and a changing amount. Recover shortened text by touch and keyboard. Follow one item across the transition.
 For motion changes, repeat the action in Rich, Calm, Minimal, off and system reduced motion.
 Check R14 by pressing Next twice without moving the pointer. Compare shared controls' positions and sizes
 after going back and opening details, as described in `docs/checks.md`.

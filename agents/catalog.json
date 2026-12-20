@@ -3319,6 +3319,12 @@
          "doc": "A box easing from `from` to `to` pixels tall in `ms` on the calm spring (a wizard's next step, a palette's page), clipped by `overflow` meanwhile; at rest it keeps no size of its own and `onDone` is told. Returns what stops it."
         },
         {
+         "name": "revealMenu",
+         "type": "(panel: HTMLElement, frames: string[], page?: HTMLElement | null) => (() => void)",
+         "required": true,
+         "doc": "A full-window variant of screen-expand. Clip the one live panel so labels keep their size. The page only recedes during push-back, while the incoming panel still leaves it visible."
+        },
+        {
          "name": "expandFrom",
          "type": "(surface: HTMLElement, origin: HTMLElement) => () => void",
          "required": true,
@@ -3407,6 +3413,11 @@
          "type": "({ container, selector, className, as }: { container: HTMLElement | null; selector: string; className?: string; as?: \"div\" | \"li\"; }) => JSX.Element | null",
          "required": true,
          "doc": "One hover background for the whole container: it appears at once on the first row, glides with the pointer from row to row (`MOTION.follow`) and fades when the pointer leaves. Only its transform moves: it takes the place and the size of the new row at once, and is carried there from where and how large it was seen (a translation from the container's corner, a scale from its own). So it also glides between rows of different heights, without animating a size, and it has the corners of the row it is under. The rows are found by `selector` (delegation: no handler per row); `container` must be positioned. A mouse or a pen: a finger has no hover. It never takes the pointer from the rows under it. It follows its row: when rows come or go, or the list is resized, it is measured again, and it is gone with a row that left; when anything scrolls the list under a still pointer it fades, since the row is no longer under the pointer. `as` is the element it is drawn as: `li` inside a `<ul>` or an `<ol>`, which may hold nothing else."
+        },
+        {
+         "name": "springValue",
+         "type": "<T extends AnyResolvedKeyframe>(source: T | MotionValue<T>, options?: SpringOptions) => MotionValue<T>",
+         "required": true
         },
         {
          "name": "m",
@@ -4515,7 +4526,7 @@
       "PaletteProfile": "How the 18 free colors (marks and their icons) adapt to the theme's character.",
       "SyntaxColors": "A theme's own colours of code in one scheme, as `#rrggbb`, each one optional: a role left out keeps the toolkit's.",
       "ThemeCharts": "Default chart chrome (`ThemeDef.charts`): `grid` (default: value axis and horizontal grid lines visible) or `minimal` (grid lines and value axis hidden by default, bars rendered with a subtle accent gradient).",
-      "ThemeChrome": "Interactive control and selection chrome (`ThemeDef.chrome`): - `standard` (default): accent bar on nav/list rows, standard checkboxes, switches, progress bars and bottom tabs. - `quiet`: frameless workspace chrome without side bars, translucent neutral selection pills, borderless panel inputs, raised segment thumb and quiet badges/table headers. - `instrument`: unified chassis chrome bars, etched badges/outline buttons, luminous active rail/progress/focus states in dark, compact telemetry switches (38×20px) and razor-thin square progress tracks. - `tactile`: consumer mobile chrome with muted nav pills, graphite chips/toggles/round checkboxes, plush stretching switches, pill icon buttons, frosted bottom bars with pill tabs and protruding FAB, disc day strips, dot-tip progress rings and ink row marks.",
+      "ThemeChrome": "Interactive control and selection chrome (`ThemeDef.chrome`): - `standard` (default): accent bar on nav/list rows, standard checkboxes, switches, progress bars and bottom tabs. - `quiet`: frameless workspace chrome without side bars, translucent neutral selection pills, borderless panel inputs, raised segment thumb and quiet badges/table headers. - `instrument`: unified chassis chrome bars, etched badges/outline buttons, luminous active rail/progress/focus states in dark, compact telemetry switches (38×20px) and razor-thin square progress tracks. - `tactile`: consumer mobile chrome with muted nav pills, graphite chips/toggles/round checkboxes, stretching switches (flat with hairline elevation, plush otherwise), pill icon buttons, frosted bottom bars with pill tabs and protruding FAB, disc day strips, dot-tip progress rings and ink row marks.",
       "ThemeElevation": "How raised surfaces, edges and control surfaces are drawn (`ThemeDef.elevation`): - `layered` (default): machined control bevels and layered contact + ambient shadows. - `hairline`: crisp 1px `--color-line` edges with soft diffused light elevation and subtle top button highlight. - `soft`: top specular hairline with soft diffused card drop, flat solid buttons and inset outline hairlines. - `anodized`: inset 1px `--color-line` edges with anodized top rim, 45° machined card chamfers and phosphor dark primary edge. - `flat`: hard 1px `--color-line` edges everywhere with flat controls and compact float shadows.",
       "ThemeNavCounts": "Navigation queue count presentation (`ThemeDef.navCounts`): - `pill` (default): rounded badge pill (accent-filled on the current row). - `plain`: unboxed tabular numerals in muted ink (strengthening to row ink on the current row).",
       "ThemeNavMark": "Active navigation row indicator (`ThemeDef.navMark`): - `bar` (default): slim inner accent bar at the start of the active row (R1 classic). - `edge`: accent bar docked flush against the sidebar's outer start edge with an accent-tinted active icon. - `none`: clean selection pill with no side bar.",
@@ -5376,6 +5387,7 @@
       "CORALLO_THEME",
       "DREAMDIVER_THEME",
       "KINETIC_THEME",
+      "LUME_THEME",
       "MARGIN_THEME",
       "MERIDIAN_THEME",
       "NEOTOKYO_THEME",
@@ -5691,7 +5703,7 @@
         },
         {
          "name": "splitPane",
-         "type": "{ readonly hint: string; readonly resize?: ((label: string) => string) | undefined; }",
+         "type": "{ readonly hint: string; readonly resize?: ((label: string) => string) | undefined; readonly expand?: ((label: string) => string) | undefined; readonly collapse?: ((label: string) => string) | undefi…",
          "required": true
         },
         {
@@ -5820,6 +5832,11 @@
         {
          "name": "attachments",
          "type": "{ readonly heading: string; readonly count: (count: number) => string; readonly open: string; readonly openNamed: (title: string) => string; readonly remove: string; readonly removeNamed: (title: str…",
+         "required": true
+        },
+        {
+         "name": "htmlFileViewer",
+         "type": "{ readonly document: string; readonly preview: string; readonly source: string; readonly copy: string; readonly empty: string; readonly failed: string; readonly tooLarge: string; readonly previewFail…",
          "required": true
         },
         {
@@ -6159,7 +6176,7 @@
         },
         {
          "name": "splitPane",
-         "type": "Partial<{ readonly hint: string; readonly resize?: ((label: string) => string) | undefined; }>"
+         "type": "Partial<{ readonly hint: string; readonly resize?: ((label: string) => string) | undefined; readonly expand?: ((label: string) => string) | undefined; readonly collapse?: ((label: string) => string) …"
         },
         {
          "name": "dock",
@@ -6265,6 +6282,10 @@
         {
          "name": "attachments",
          "type": "Partial<{ readonly heading: string; readonly count: (count: number) => string; readonly open: string; readonly openNamed: (title: string) => string; readonly remove: string; readonly removeNamed: (ti…"
+        },
+        {
+         "name": "htmlFileViewer",
+         "type": "Partial<{ readonly document: string; readonly preview: string; readonly source: string; readonly copy: string; readonly empty: string; readonly failed: string; readonly tooLarge: string; readonly pre…"
         },
         {
          "name": "viewer",
@@ -7984,7 +8005,7 @@
         {
          "name": "truncate",
          "type": "boolean",
-         "doc": "One line, cut with an ellipsis where its place ends (the name of a thing, as long as the user made it); the whole title is its hint when it is plain words."
+         "doc": "One line with an ellipsis. A clipped standalone title opens in place on focus or tap. Inside a control, the control must offer the full value."
         },
         {
          "name": "children",
@@ -8543,7 +8564,7 @@
         {
          "name": "onRefresh",
          "type": "(() => void | Promise<void>)",
-         "doc": "Optional pull-to-refresh callback for touch screens: dragging downward past `refreshThreshold` while scrolled to the top arms the gesture, emits a `detent` cue, and runs `onRefresh` on release."
+         "doc": "Optional pull-to-refresh callback for touch screens: dragging downward past `refreshThreshold` while scrolled to the top arms the gesture, emits a `detent` cue, and runs `onRefresh` on release. Return the request's promise. A throw or rejection reports the failure and allows another pull immediately."
         },
         {
          "name": "refreshThreshold",
@@ -8657,7 +8678,7 @@
         {
          "name": "truncate",
          "type": "boolean",
-         "doc": "One line, cut with an ellipsis where its place ends (a name, a path in a row): it never widens its row. The whole text is its hint (`title`) when it is plain words; give a `title` for another hint (the path of a file shown by its name) or when it holds parts. It is a block that gives way: in a row beside other parts, in a `Cell grow` or in a `TableCell grow`."
+         "doc": "One line with an ellipsis. Focus or tap a clipped standalone value to read it in place. Inside a control, expose the full value through the control. The whole text is its hint (`title`) when it is plain words; give a `title` for another hint (the path of a file shown by its name) or when it holds parts. It is a block that gives way: in a row beside other parts, in a `Cell grow` or in a `TableCell grow`."
         },
         {
          "name": "mono",
@@ -10063,7 +10084,7 @@
     },
     {
      "file": "src/primitives/slider.tsx",
-     "about": "Single-thumb range slider on Ark UI (`@ark-ui/react/slider`): a round 6px track in `control-edge` (3:1 on every\nsurface, WCAG 1.4.11), the filled range up to the value, and a round 20px thumb with a 2px border centred on the\ntrack. The filled part and the thumb's\nborder are the ink (the accent is kept for the primary action, R2), the thumb is the paper with no shadow (R4: a\nbordered control has no shadow). The thumb's area is 44px with a coarse pointer.\nBehaviour: Ark UI's Slider, one thumb (`role=\"slider\"`): Left and Right move by `step`, PageUp and PageDown by ten\nsteps, Home and End go to the ends; Up and Down grow and shrink it, as the ARIA pattern has it. Written from the right\n(the direction Ark is given, `DirectionProvider`) the slider fills from the right and Left grows it. No animation: the\nthumb follows the pointer.",
+     "about": "Single-thumb range slider on Ark UI (`@ark-ui/react/slider`): a round 6px track in `control-edge` (3:1 on every\nsurface, WCAG 1.4.11), the filled range up to the value, and a round 20px thumb with a 2px border centred on the\ntrack. The accent marks the fill and thumb border. The thumb's area is 44px with a coarse pointer.\nBehaviour: Ark UI's Slider, one thumb (`role=\"slider\"`): Left and Right move by `step`, PageUp and PageDown by ten\nsteps, Home and End go to the ends; Up and Down grow and shrink it, as the ARIA pattern has it. Written from the right\n(the direction Ark is given, `DirectionProvider`) the slider fills from the right and Left grows it. The optional\nreadout follows a drag directly. Only the grip grows with the detent movement.",
      "components": [
       {
        "name": "Slider",
@@ -10109,6 +10130,11 @@
          "name": "formatValue",
          "type": "((value: number) => string)",
          "doc": "A value with its unit, announced when the thumb moves."
+        },
+        {
+         "name": "valueBubble",
+         "type": "boolean",
+         "doc": "Show the value above the thumb during a drag, using formatValue when supplied. Default false."
         },
         {
          "name": "disabled",
@@ -10360,7 +10386,7 @@
         {
          "name": "size",
          "type": "\"default\" | \"lg\"",
-         "doc": "Track size: `default` (40×20 px) or `lg` (52×28 px, for tactile hero or mobile room/device toggles)."
+         "doc": "Track size: `default` (40×20 px) or `lg` (52×28 px). Tactile chrome sets both to 46×28 px, or 51×31 px with hairline elevation."
         },
         {
          "name": "color",
@@ -16119,6 +16145,67 @@
      ]
     },
     {
+     "file": "src/components/html-file-viewer.tsx",
+     "about": "Read a local HTML file or a string in a sandboxed preview and inspect or copy its original source.\nFiles and UTF-8 strings up to 5 MB. Only Preview renders markup. Scripts and external resources are blocked.",
+     "components": [
+      {
+       "name": "HtmlFileViewer",
+       "props": [
+        {
+         "name": "file",
+         "type": "File | null",
+         "doc": "A local HTML file, read as UTF-8. Takes precedence over `html`."
+        },
+        {
+         "name": "html",
+         "type": "string",
+         "doc": "Raw HTML to show when there is no file. A string is never fetched as a URL."
+        },
+        {
+         "name": "fileName",
+         "type": "string",
+         "doc": "Name shown above both views. Defaults to the file's name or the localised document label."
+        },
+        {
+         "name": "mode",
+         "type": "HtmlFileViewerMode",
+         "doc": "The active view when controlled by the app."
+        },
+        {
+         "name": "defaultMode",
+         "type": "HtmlFileViewerMode",
+         "doc": "The initial view when uncontrolled. Defaults to preview."
+        },
+        {
+         "name": "onModeChange",
+         "type": "((mode: HtmlFileViewerMode) => void)"
+        },
+        {
+         "name": "fill",
+         "type": "boolean",
+         "doc": "Fill a pane with a defined height. Otherwise the viewer uses the theme's bounded scroll height."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "HTML_FILE_MAX_BYTES",
+      "HtmlFileViewerMode",
+      "HtmlFileViewerProps"
+     ],
+     "alsoDocs": {
+      "HTML_FILE_MAX_BYTES": "5 MB. Pass to FileDrop as maxFileBytes to keep the current file when a larger one is refused."
+     }
+    },
+    {
      "file": "src/components/hub-grid.tsx",
      "about": "A home that leads to every part of an app: a grid of places, each a drawing in a tile and its name under it (the\nfirst screen of a wallet, of a bank, of a tool with many small functions). For an app whose parts are many and equal,\nwhere no three of them deserve the bar at the foot. Every tile is a button of at least 44px, named by its word; the\ngrid holds as many columns as its width does, so it needs no breakpoint. The drawing takes the accent, as the icons\nof the main views do (R2); the tile under it is the accent's soft ground, never a colour of the place's own (R10).\nMore than twelve places are too many to tell at a glance: group them under headings, one grid each.",
      "components": [
@@ -16172,6 +16259,11 @@
          "type": "React.ReactNode",
          "required": true,
          "doc": "The drawing in the tile (an `Icon`)."
+        },
+        {
+         "name": "current",
+         "type": "boolean",
+         "doc": "Mark the current page when the hub is used as navigation."
         },
         {
          "name": "disabled",
@@ -20078,6 +20170,8 @@
     "FootnotesProps",
     "FormFieldProps",
     "HoverCardProps",
+    "HtmlFileViewerMode",
+    "HtmlFileViewerProps",
     "HubGridProps",
     "ImageCompareProps",
     "InfoboxProps",
@@ -20175,6 +20269,13 @@
      "alsoDocs": {
       "AppShellContext": "The frame around, for the parts that change with its width. Absent outside an `AppShell`."
      }
+    },
+    {
+     "file": "src/internal/menu-reveal.ts",
+     "about": "Keyframes for a single surface. The text, focus targets and tab order never need visual copies.\nInsets and circles use percentages where possible so they also work in a scaled phone preview.",
+     "also": [
+      "FullscreenMenuTransition"
+     ]
     },
     {
      "file": "src/layout/action-bars.tsx",
@@ -20372,7 +20473,7 @@
     },
     {
      "file": "src/layout/app-shell.tsx",
-     "about": "The frame of an app: one layout with seven regions, after Imago's `im-shell`, so every app of the suite is laid out\nalike and an app fills in only the regions it needs.\n\n  ┌ title bar: app · views · toolbar · window buttons ───────┐\n  ├ tabs: the views, when they are not in the bar ───────────┤\n  ├ status: the last result · a summary ────────────────────┤\n  │ sidebar │ content                    │ inspector         │\n  │         ├ actions: the primary one at the end ───────────┤\n  ├─────────┴ footer: service · counts · keys ───────────────┤\n  └ bottom bar: the views, when they are at the foot ────────┘\n\nThe frame measures its own width, not the screen's, so a window half-snapped on a wide screen is laid out as the\nnarrow window it is. Three steps, Imago's:\n- 1000px or more: the inspector is docked at the end and pushes the content (or, with `inspectorAt=\"sidebar\"`, beside\n  the sidebar, before the content); under it, it covers the end of the content as a panel with no backdrop (the page\n  beside it keeps working); under 620px, with the sidebar a drawer, it is a page that covers the frame, with the way\n  back at the start of its head, and the buttons at the foot of the frame share its width (a phone);\n- 850px or more: the sidebar is whole, or a rail if the user shrank it; from 620px to 850px it is the rail, whatever\n  the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.\nThe steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own\n(`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).\nIn a browser tab, chrome stays unselectable while the content area and inspector body stay selectable.\nWith `desktop` (or `html[data-native-host]`), the frame is the window of a native program and not a web page:\n- the whole shell stays non-selectable with the arrow cursor, leaving selection only on text-bearing components\n  (fields, editors, prose, markdown, messages, transcripts, dictation, reasoning) and explicit opt-ins (`Text selectable`,\n  `Text mono`, `Column selectable`, `DescriptionList` items with `code`/`selectable`, or `data-selectable`, theme.css);\n- what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over\n  it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount\n  into a layer that starts under the bar.\nThe keys and menus of the browser engine are a separate switch, `useDesktopGuard`, since a page in a tab keeps them.\nTwo forms, chosen with `frame`, with the same regions and steps:\n- `line` (the default): one surface, the page, with a line between the regions;\n- `sheet` (Xiox's frame, Imago's Smooth look; its glass is a theme's `material`): the title bar and the sidebar sit on the window's\n  ground with no line and no fill of their own, and the work area (status, content, inspector, actions, footer) is\n  one sheet of the page's surface with a line at its top and, where a sidebar lies beside it, at its start, with the\n  large corner there. The ground is the sidebar's surface, so a light sidebar and the ground are one; a theme with a\n  sidebar of its own colours (`data-sidebar=\"own\"`, a dark or solid column) keeps its column on the lanes' surface.\n  Where the sidebar is a drawer (under 620px) the sheet reaches the window's edge and has no corner.\nThe top of the sheet frame has two forms, chosen with `top`:\n- `bar` (the default): the title bar across the window, the tabs under it, as in the line frame;\n- `unified`: one row, flush above the sheet. At its start, over the sidebar and as wide, the button that shrinks and\n  widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline\n  and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.\n  Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no\n  corner under them), room that moves the window, the app's tools and the window's buttons. The row is the title bar\n  of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer\n  of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there\n  (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.\n  The line frame has no such row: there `unified` is `bar`.\nThe `Sidebar` and the `Inspector` read the step from the frame (`useAppShell`), so the app passes them as they are.\nF6 moves the focus to the next region (title bar, sidebar, content, inspector, the notices) and Shift+F6 to the one\nbefore, round again, skipping a region that is absent, closed or has nothing to focus: always, with nothing for the\napp to write (after Imago's `regions`). The frame answers F6 before anything else does (the notices' own F6 among\nthem), so the round is one. In a region the focus goes to the place the user is in (`aria-current`), else to the first\nthing that takes it; the content takes it itself when it holds nothing that does.\nThe inspector leaves the rest of the window working, docked and as a panel: a press outside it does not close it (a\nrow, a node of a canvas, the search field are still the person's), opening it does not move the focus, and closing it\ngives the focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.\nAs a page that covers the frame (a phone) nothing else is in sight: the frame under it is inert while it is open, and\nopening it puts the focus on its way back (or its title), which closing gives back to what opened it.\nIts button closes it, and so does Escape with the focus in it, in both forms (not on a field that holds text or on\nan open list or menu, whose key it is); as a drawer a swipe towards its edge does too. Escape with the focus\nelsewhere is not the inspector's: it goes to what has the focus and to the app's commands.\nWithout a way to measure (a server, a test) the frame is the wide one.\nIts height is the host's, never a guess (docs/mobile.md, «Heights and orientation»):\n- it is as tall as what the person sees (`--app-height`, which it keeps up to date itself with `useAppHeight`: the\n  browser's bars, the keyboard, a rotation), and never taller than the box it is put in, so a frame in a box of the\n  app's keeps to the box (in a box taller than the window, `className=\"h-full\"` makes it fill the box); the app adds\n  no `h-dvh`;\n- where it is the whole screen (as tall as what is seen: `data-screen`), it keeps clear of the device's edges (the\n  notch, the status bar, the gesture bar: `env(safe-area-inset-*)`, the foot with its maximum, which does not change\n  while the page scrolls), and it writes how much it keeps at its foot (the actions, the footer, the bottom bar) to\n  `--bottom-bar-room` on the root, so the notices sit above it;\n- under 500px of height (`short:`, a phone lying down) the bottom bar is 44px and its views put the word beside the\n  icon, so the bar does not eat the screen.",
+     "about": "The frame of an app: one layout with seven regions, after Imago's `im-shell`, so every app of the suite is laid out\nalike and an app fills in only the regions it needs.\n\n  ┌ title bar: app · views · toolbar · window buttons ───────┐\n  ├ tabs: the views, when they are not in the bar ───────────┤\n  ├ status: the last result · a summary ────────────────────┤\n  │ sidebar │ content                    │ inspector         │\n  │         ├ actions: the primary one at the end ───────────┤\n  ├─────────┴ footer: service · counts · keys ───────────────┤\n  └ bottom bar: the views, when they are at the foot ────────┘\n\nThe frame measures its own width, not the screen's, so a window half-snapped on a wide screen is laid out as the\nnarrow window it is. Three steps, Imago's:\n- 1000px or more: the inspector is docked at the end and pushes the content (or, with `inspectorAt=\"sidebar\"`, beside\n  the sidebar, before the content); under it, it covers the end of the content as a panel with no backdrop (the page\n  beside it keeps working); under 620px, with the sidebar a drawer, it is a page that covers the frame, with the way\n  back at the start of its head, and the buttons at the foot of the frame share its width (a phone);\n- 850px or more: the sidebar is whole, or a rail if the user shrank it; from 620px to 850px it is the rail, whatever\n  the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.\nThe steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own\n(`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).\nContent and inspector text stay selectable across hosts. Controls and draggable chrome keep the arrow.\nWith `desktop`, the frame is the window of a native program:\n- what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over\n  it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount\n  into a layer that starts under the bar.\nThe keys and menus of the browser engine are a separate switch, `useDesktopGuard`, since a page in a tab keeps them.\nTwo forms, chosen with `frame`, with the same regions and steps:\n- `line` (the default): one surface, the page, with a line between the regions;\n- `sheet` (Xiox's frame, Imago's Smooth look; its glass is a theme's `material`): the title bar and the sidebar sit on the window's\n  ground with no line and no fill of their own, and the work area (status, content, inspector, actions, footer) is\n  one sheet of the page's surface with a line at its top and, where a sidebar lies beside it, at its start, with the\n  large corner there. The ground is the sidebar's surface, so a light sidebar and the ground are one; a theme with a\n  sidebar of its own colours (`data-sidebar=\"own\"`, a dark or solid column) keeps its column on the lanes' surface.\n  Where the sidebar is a drawer (under 620px) the sheet reaches the window's edge and has no corner.\nThe top of the sheet frame has two forms, chosen with `top`:\n- `bar` (the default): the title bar across the window, the tabs under it, as in the line frame;\n- `unified`: one row, flush above the sheet. At its start, over the sidebar and as wide, the button that shrinks and\n  widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline\n  and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.\n  Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no\n  corner under them), room that moves the window, the app's tools and the window's buttons. The row is the title bar\n  of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer\n  of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there\n  (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.\n  The line frame has no such row: there `unified` is `bar`.\nThe `Sidebar` and the `Inspector` read the step from the frame (`useAppShell`), so the app passes them as they are.\nF6 moves the focus to the next region (title bar, sidebar, content, inspector, the notices) and Shift+F6 to the one\nbefore, round again, skipping a region that is absent, closed or has nothing to focus: always, with nothing for the\napp to write (after Imago's `regions`). The frame answers F6 before anything else does (the notices' own F6 among\nthem), so the round is one. In a region the focus goes to the place the user is in (`aria-current`), else to the first\nthing that takes it; the content takes it itself when it holds nothing that does.\nThe inspector leaves the rest of the window working, docked and as a panel: a press outside it does not close it (a\nrow, a node of a canvas, the search field are still the person's), opening it does not move the focus, and closing it\ngives the focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.\nAs a page that covers the frame (a phone) nothing else is in sight: the frame under it is inert while it is open, and\nopening it puts the focus on its way back (or its title), which closing gives back to what opened it.\nIts button closes it, and so does Escape with the focus in it, in both forms (not on a field that holds text or on\nan open list or menu, whose key it is); as a drawer a swipe towards its edge does too. Escape with the focus\nelsewhere is not the inspector's: it goes to what has the focus and to the app's commands.\nWithout a way to measure (a server, a test) the frame is the wide one.\nIts height is the host's, never a guess (docs/mobile.md, «Heights and orientation»):\n- it is as tall as what the person sees (`--app-height`, which it keeps up to date itself with `useAppHeight`: the\n  browser's bars, the keyboard, a rotation), and never taller than the box it is put in, so a frame in a box of the\n  app's keeps to the box (in a box taller than the window, `className=\"h-full\"` makes it fill the box); the app adds\n  no `h-dvh`;\n- where it is the whole screen (as tall as what is seen: `data-screen`), it keeps clear of the device's edges (the\n  notch, the status bar, the gesture bar: `env(safe-area-inset-*)`, the foot with its maximum, which does not change\n  while the page scrolls), and it writes how much it keeps at its foot (the actions, the footer, the bottom bar) to\n  `--bottom-bar-room` on the root, so the notices sit above it;\n- under 500px of height (`short:`, a phone lying down) the bottom bar is 44px and its views put the word beside the\n  icon, so the bar does not eat the screen.",
      "components": [
       {
        "name": "AppShell",
@@ -20425,7 +20526,7 @@
         {
          "name": "desktop",
          "type": "boolean",
-         "doc": "The frame is the window of a program: overlays open under the title bar and selection stays native-like (disabled across the shell except in fields, editors, prose/markdown/messages and `data-selectable`). Leave it off for a page in a browser tab."
+         "doc": "The frame is the window of a program. Overlays open under the title bar. Content stays selectable. Leave it off for a page in a browser tab."
         },
         {
          "name": "frame",
@@ -21214,6 +21315,90 @@
      ]
     },
     {
+     "file": "src/layout/fullscreen-menu.tsx",
+     "about": "A full-window chooser for the same places as a dock or switcher. The trigger belongs to the app's\nbar. The dialog owns focus and dismissal, and the navigation stays usable with no motion engine.",
+     "components": [
+      {
+       "name": "FullscreenMenu",
+       "doc": "Full-window navigation with an icon or pill opener and one accessible destination per place.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "places",
+         "type": "readonly ThemePlace[]",
+         "required": true,
+         "doc": "The same ordered destinations as FrameShell, with stable ids."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "onReselect",
+         "type": "((id: string) => void)"
+        },
+        {
+         "name": "scrollTopOnReselect",
+         "type": "boolean",
+         "doc": "Pressing the current place scrolls its AppShell content back to the top by default."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Optional controlled visibility. Otherwise the button manages it."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "layout",
+         "type": "FullscreenMenuLayout",
+         "doc": "Rows with counts (default), prominent titles, or equal-weight hub tiles."
+        },
+        {
+         "name": "transition",
+         "type": "FullscreenMenuTransition",
+         "doc": "Entrance of the surface, independent of the layout. Defaults to circle-reveal."
+        },
+        {
+         "name": "trigger",
+         "type": "\"icon\" | \"pill\"",
+         "doc": "A compact menu icon or a labelled pill. Defaults to pill for pill-expand."
+        },
+        {
+         "name": "pageRef",
+         "type": "React.RefObject<HTMLElement | null>",
+         "doc": "The page that recedes on push-back. In AppShell the body is found automatically."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Inherits the motion provider. The system preference and screen-expand switch take priority."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "FullscreenMenuLayout",
+      "FullscreenMenuProps"
+     ]
+    },
+    {
      "file": "src/layout/menubar.tsx",
      "about": "A persistent bar of desktop menus, with one Tab stop and coordinated pointer and arrow-key navigation. Uses\nSigrid's DropdownMenu for each popup and follows the WAI-ARIA Menu and Menubar pattern illustrated by Ariakit.",
      "components": [
@@ -21463,6 +21648,11 @@
          "name": "surface",
          "type": "MultiPaneSurface",
          "doc": "Background surface of the column: `paper` (default), `sidebar` (`bg-sidebar-paper`), or `quiet` (`bg-paper-2`)."
+        },
+        {
+         "name": "bottomSheet",
+         "type": "{ readonly snapPoints: readonly number[]; readonly snapPoint: number; readonly onSnapPointChange: (point: number) => void; readonly onHeightChange?: ((height: number) => void) | undefined; readonly t…",
+         "doc": "Open this tucked column over the foot of the workspace, keeping the page behind it usable."
         }
        ]
       },
@@ -21853,7 +22043,7 @@
         {
          "name": "titleRef",
          "type": "React.Ref<HTMLHeadingElement>",
-         "doc": "Ref to the title heading (sets `tabIndex={-1}` so the app can move focus to it on view transitions)."
+         "doc": "App focus target on view transitions. A clipped title also takes Tab to reveal the full text."
         },
         {
          "name": "level",
@@ -22126,7 +22316,7 @@
     },
     {
      "file": "src/layout/place-navigation.tsx",
-     "about": "Three controlled ways to reach the same places as a FrameShell. A compact switcher for the title bar,\na horizontal index with descriptions and queue counts, or a centred dock at the foot of the window.",
+     "about": "Shared selection and three compact ways to reach the same places as a FrameShell. A compact switcher for the title bar,\na horizontal index with descriptions and queue counts, or a centred dock at the foot of the window.",
      "components": [
       {
        "name": "NavDock",
@@ -23424,7 +23614,7 @@
         {
          "name": "activeIcon",
          "type": "React.ReactNode",
-         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip` or `PlaceSwitcher`."
+         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip`, `FullscreenMenu` or `PlaceSwitcher`."
         },
         {
          "name": "count",
@@ -23548,7 +23738,7 @@
         {
          "name": "activeIcon",
          "type": "React.ReactNode",
-         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip` or `PlaceSwitcher`."
+         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip`, `FullscreenMenu` or `PlaceSwitcher`."
         },
         {
          "name": "count",
@@ -24377,6 +24567,9 @@
     "DrawerButtonProps",
     "DrawerProps",
     "FrameShellProps",
+    "FullscreenMenuLayout",
+    "FullscreenMenuProps",
+    "FullscreenMenuTransition",
     "HistoryButtonsProps",
     "InspectorProps",
     "MenubarProps",
@@ -31193,7 +31386,7 @@
     },
     {
      "file": "src/assemblies/DataTable.tsx",
-     "about": "A table of data, ready to use: columns that sort when their heading is pressed, one row that can be chosen, and,\nfor thousands of rows, only the ones in sight in the page. The behaviour is TanStack's (`@tanstack/react-table` for\nthe columns and the sorting, `@tanstack/react-virtual` for the rows in sight: npm dependencies, pinned, see\nTHIRD_PARTY.md); the form is the toolkit's `Table` parts. It lives in its own entry of the package (`./table`), so\nan app without a table does not load either library.\n- A column says its heading, what a cell shows, and the value it sorts by. Without that value the heading is a\n  word and not a button. A press sorts up, a second down, a third puts the rows back as they were given. The\n  heading says how it is sorted with `aria-sort`, and with an arrow for the eye.\n- With `onRowPress` a row is pressed with the pointer or with Enter and Space; the arrows, Home and End move among\n  the rows, which are one Tab stop, as in a list: the row that had the focus last, or the chosen one, or the first\n  in sight (the check and the caret of a row are not Tab stops of their own, and give the focus back to the row\n  when pressed). A press on a control inside a cell (a button, a link, a field) is that control's and not the row's.\n  The chosen row (`current`) has the selection tint (R1).\n- With `virtual` the box needs a height (`className=\"h-96\"`): the rows outside it are not in the page, two spacer\n  rows keep the scrollbar honest, and each row is measured as it is drawn, so any density and a finger's 44px hold.\n  Home and End go to the first and the last row of the data. A row scrolled far out of sight is no longer in the\n  page, except the one that has the focus, which stays while the focus is in the table (so the keys do not fall to\n  the page after a turn of the wheel); once the focus leaves, Tab comes back to a row in sight. The box keeps clear of\n  the headings that stay in sight (and of a group's) when it scrolls to a row, whether the browser or the library does.\n- `columns` is best made once (outside the component, or with `useMemo`): a new array at every paint sorts the\n  rows again at every paint.\n- A tree and a choice (the list of things to clean up, a folder with what is in it): `rowLevel` gives a row its level\n  (1 is the first) and indents its first cell by it, `rowOpen` says of a row that holds others whether it is open\n  (`undefined`: it holds none) and puts a caret before its first cell, `onRowOpenChange` hears the caret and the keys\n  (Right opens a closed row and, on an open one, goes to its first row; Left closes an open row and, on any other, goes\n  to the row that holds it; they swap in a language written from the right); the app puts in `rows` only the rows in\n  sight, the children of an open row, in the order it wants them.\n  `isGroupRow` makes a row a group: one cell across every column, which stays in sight under the headings while its\n  rows scroll (`groupCell` is what it says: a name, a count, a size), foldable like any row that holds others; with\n  `virtual` the heading of the group in sight stays in the page even when its own row is far above. With any of them\n  the table is a `treegrid`: each row says its level, its place among its siblings (`aria-posinset`, `aria-setsize`),\n  whether it is open and, with `selection`, whether it is chosen (a row of which only some are chosen says nothing\n  of it, and its check says «mixed»).\n- A tree is ordered by the app, not by the table: with levels, folds or groups (or with `manualSort`) a press on a\n  heading still says how the app is asked to sort (the button, `aria-sort`, `onSortChange`) but the rows are shown as\n  given, so a child never leaves its parent.\n- `selection` adds a column of checks, one for each row, and in the heading one for all: `isSelected` says `true`,\n  `false` or `'mixed'` (a group of which some rows are chosen, shown as a dash), `onSelectedChange` hears the check, and\n  `selectAll` and `onSelectAll` are the heading's (the check that chooses all goes there, never in the `header` of a\n  column, where it would sit inside the sort button). It is the app that holds what is chosen.\n- `onRowKeyDown` is asked first about a key on a row: an app key (Enter opens a folder) is taken there and\n  `preventDefault()` keeps the table from taking it too; for every key the app leaves, the table does what it did\n  (Enter presses the row, Space too, or ticks it when there is a `selection`; the arrows, Home, End, PageUp and PageDown\n  move; none of them with Alt, Ctrl or Meta held). `containerRef` is the box that scrolls, for an app that reads its\n  scrolling.\n- A row may have no check (`isSelected` gives `null`: a sub-heading that cannot be chosen) or a check that cannot be\n  pressed now (`isDisabled`, `selectAllDisabled`: a blocked row, a job that holds the list). `fill` makes the box as tall\n  as the place that holds it, so that the table is the content of a panel and its headings stay in sight.\n- The columns a person sets (`data-table-columns.tsx`). `resizable` puts a handle at the end of each heading: it is\n  dragged, moved with the arrows (16px, 64px with Shift; Home and End for the least and the most) and pressed twice\n  to fit the column to what it holds (a column that grows goes back to taking the rest). The first width set makes\n  the table one laid out by its columns: each keeps its px, a cell cuts what does not fit on one line, and a table\n  wider than its box scrolls sideways. `columnWidths` holds them when the app keeps them (to store them); an empty\n  record is the table laid out by its content again. `hiddenColumns` takes columns out of sight (the rows are still\n  sorted by one of them, if they were), and `DataTableColumnsMenu` is the menu of checks an app puts in its own bar.\n  `pinFirst` keeps the first column, and the checks before it, in sight while the table scrolls sideways.\n- A table laid out by its content keeps its first column (the names) on one line, so every row is one row tall: a\n  box too narrow for it scrolls sideways, as a region the keyboard reaches, faded on the edge where it goes on. A\n  first column that grows (`grow`, its text cut there) or says its least width (`minWidth`) is left to wrap.\nAn app that needs more of a table (filters, columns the person moves, cells that are edited) drives TanStack Table\nitself and draws it with `Table`, `TableRow` and `TableCell`: this component is the common case, not a wall around\nthe library.",
+     "about": "A table of data, ready to use: columns that sort when their heading is pressed, one row that can be chosen, and,\nfor thousands of rows, only the ones in sight in the page. The behaviour is TanStack's (`@tanstack/react-table` for\nthe columns and the sorting, `@tanstack/react-virtual` for the rows in sight: npm dependencies, pinned, see\nTHIRD_PARTY.md); the form is the toolkit's `Table` parts. It lives in its own entry of the package (`./table`), so\nan app without a table does not load either library.\n- A column says its heading, what a cell shows, and the value it sorts by. Without that value the heading is a\n  word and not a button. A press sorts up, a second down, a third puts the rows back as they were given. The\n  heading says how it is sorted with `aria-sort`, and with an arrow for the eye.\n- With `onRowPress` a row is pressed with the pointer or with Enter and Space; the arrows, Home and End move among\n  the rows, which are one Tab stop, as in a list: the row that had the focus last, or the chosen one, or the first\n  in sight (the check and the caret of a row are not Tab stops of their own, and give the focus back to the row\n  when pressed). A press on a control inside a cell (a button, a link, a field) is that control's and not the row's.\n  The chosen row (`current`) has the selection tint (R1).\n- With `virtual` the box needs a height (`className=\"h-96\"`): the rows outside it are not in the page, two spacer\n  rows keep the scrollbar honest, and each row is measured as it is drawn, so any density and a finger's 44px hold.\n  Home and End go to the first and the last row of the data. A row scrolled far out of sight is no longer in the\n  page, except the one that has the focus, which stays while the focus is in the table (so the keys do not fall to\n  the page after a turn of the wheel); once the focus leaves, Tab comes back to a row in sight. The box keeps clear of\n  the headings that stay in sight (and of a group's) when it scrolls to a row, whether the browser or the library does.\n- `columns` is best made once (outside the component, or with `useMemo`): a new array at every paint sorts the\n  rows again at every paint.\n- A tree and a choice (the list of things to clean up, a folder with what is in it): `rowLevel` gives a row its level\n  (1 is the first) and indents its first cell by it, `rowOpen` says of a row that holds others whether it is open\n  (`undefined`: it holds none) and puts a caret before its first cell, `onRowOpenChange` hears the caret and the keys\n  (Right opens a closed row and, on an open one, goes to its first row; Left closes an open row and, on any other, goes\n  to the row that holds it; they swap in a language written from the right); the app puts in `rows` only the rows in\n  sight, the children of an open row, in the order it wants them.\n  `isGroupRow` makes a row a group: one cell across every column, which stays in sight under the headings while its\n  rows scroll (`groupCell` is what it says: a name, a count, a size), foldable like any row that holds others; with\n  `virtual` the heading of the group in sight stays in the page even when its own row is far above. With any of them\n  the table is a `treegrid`: each row says its level, its place among its siblings (`aria-posinset`, `aria-setsize`),\n  whether it is open and, with `selection`, whether it is chosen (a row of which only some are chosen says nothing\n  of it, and its check says «mixed»).\n- A tree is ordered by the app, not by the table: with levels, folds or groups (or with `manualSort`) a press on a\n  heading still says how the app is asked to sort (the button, `aria-sort`, `onSortChange`) but the rows are shown as\n  given, so a child never leaves its parent.\n- `selection` adds a column of checks, one for each row, and in the heading one for all: `isSelected` says `true`,\n  `false` or `'mixed'` (a group of which some rows are chosen, shown as a dash), `onSelectedChange` hears the check, and\n  `selectAll` and `onSelectAll` are the heading's (the check that chooses all goes there, never in the `header` of a\n  column, where it would sit inside the sort button). It is the app that holds what is chosen.\n  With `selection.onRangeChange`, drag from a check or hold Shift while moving up or down. Retrace the range to\n  restore earlier choices. Release to apply it once, or press Escape to cancel.\n- Except for Escape cancelling a range, `onRowKeyDown` gets the first chance at row keys (Enter opens a folder).\n  `preventDefault()` keeps the table from taking it too; for every key the app leaves, the table does what it did\n  (Enter presses the row, Space too, or ticks it when there is a `selection`; the arrows, Home, End, PageUp and PageDown\n  move; none of them with Alt, Ctrl or Meta held). `containerRef` is the box that scrolls, for an app that reads its\n  scrolling.\n- A row may have no check (`isSelected` gives `null`: a sub-heading that cannot be chosen) or a check that cannot be\n  pressed now (`isDisabled`, `selectAllDisabled`: a blocked row, a job that holds the list). `fill` makes the box as tall\n  as the place that holds it, so that the table is the content of a panel and its headings stay in sight.\n- The columns a person sets (`data-table-columns.tsx`). `resizable` puts a handle at the end of each heading: it is\n  dragged, moved with the arrows (16px, 64px with Shift; Home and End for the least and the most) and pressed twice\n  to fit the column to what it holds (a column that grows goes back to taking the rest). The first width set makes\n  the table one laid out by its columns: each keeps its px, a cell cuts what does not fit on one line, and a table\n  wider than its box scrolls sideways. `columnWidths` holds them when the app keeps them (to store them); an empty\n  record is the table laid out by its content again. `hiddenColumns` takes columns out of sight (the rows are still\n  sorted by one of them, if they were), and `DataTableColumnsMenu` is the menu of checks an app puts in its own bar.\n  `pinFirst` keeps the first column, and the checks before it, in sight while the table scrolls sideways.\n- A table laid out by its content keeps its first column (the names) on one line, so every row is one row tall: a\n  box too narrow for it scrolls sideways, as a region the keyboard reaches, faded on the edge where it goes on. A\n  first column that grows (`grow`, its text cut there) or says its least width (`minWidth`) is left to wrap.\nAn app that needs more of a table (filters, columns the person moves, cells that are edited) drives TanStack Table\nitself and draws it with `Table`, `TableRow` and `TableCell`: this component is the common case, not a wall around\nthe library.",
      "components": [
       {
        "name": "DataTable",
@@ -31319,7 +31512,7 @@
         {
          "name": "onRowKeyDown",
          "type": "((row: Row, event: React.KeyboardEvent<HTMLTableRowElement>) => void)",
-         "doc": "A key on a row (the row itself has the focus), before the table takes it: the app's own keys. `event.preventDefault()` keeps the table from taking the key too."
+         "doc": "Receives keys on a focused row, except Escape during range selection. Call `event.preventDefault()` to skip the table's handling of the key."
         },
         {
          "name": "containerRef",
@@ -31460,6 +31653,11 @@
          "type": "(row: Row, checked: boolean) => void",
          "required": true,
          "doc": "The check of a row was pressed (or Space on the row): the state it asks for."
+        },
+        {
+         "name": "onRangeChange",
+         "type": "((rows: readonly Row[], checked: boolean) => void)",
+         "doc": "Enables drag from a check and Shift + vertical navigation. Release asks once for the enabled checks in display order, using the opposite of the first check. Escape cancels."
         },
         {
          "name": "selectAll",
@@ -33946,6 +34144,67 @@
      ]
     },
     {
+     "file": "src/assemblies/file-changes-review.tsx",
+     "about": "Review a set of unified patches, keeping the file list, line totals and review progress together.",
+     "components": [
+      {
+       "name": "FileChangesReview",
+       "props": [
+        {
+         "name": "files",
+         "type": "readonly FileChange[]",
+         "required": true
+        },
+        {
+         "name": "revision",
+         "type": "string | number",
+         "doc": "New revision or changed input resets uncontrolled review marks."
+        },
+        {
+         "name": "reviewed",
+         "type": "readonly string[]",
+         "doc": "Reviewed file paths, when the host saves progress."
+        },
+        {
+         "name": "onReviewedChange",
+         "type": "((paths: string[]) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "FileChange",
+       "fields": [
+        {
+         "name": "path",
+         "type": "string",
+         "required": true,
+         "doc": "Unique path within the change set."
+        },
+        {
+         "name": "patch",
+         "type": "string",
+         "required": true,
+         "doc": "Unified diff for this file, including hunk headers. Empty for metadata-only changes."
+        },
+        {
+         "name": "status",
+         "type": "\"added\" | \"modified\" | \"deleted\" | \"renamed\"",
+         "doc": "Defaults to modified."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "FileChangesReviewProps"
+     ]
+    },
+    {
      "file": "src/components/CodeBox.tsx",
      "about": "A read-only box for code snippets with lazy Lezer syntax highlighting (using the same grammars and semantic palette\nas `CodeView`), a quiet header (title/file name, language label, or multi-file tabs), an always-visible `CopyButton`,\noptional line numbers, highlighted lines, diff lines (`+`/`-` in `success`/`destructive` or automatic unified diff),\nsoft-wrap toggle, and expandable height capping (`maxHeight` with «Show all» / «Show less»).\nExported from `@acaprino/sigrid/code` so apps that display no code never pull Lezer/CodeMirror into their bundle.",
      "components": [
@@ -34241,7 +34500,8 @@
     "CodeBoxProps",
     "CodeColors",
     "CodeLanguageId",
-    "CodeViewProps"
+    "CodeViewProps",
+    "FileChangesReviewProps"
    ]
   },
   {
@@ -34481,7 +34741,7 @@
         {
          "name": "spot",
          "type": "{ x: number; y: number; }",
-         "doc": "Normalised pointer coordinates for Dot ripple."
+         "doc": "Normalised pointer coordinates for Dot ripple or Meduse. Overrides automatic tracking."
         },
         {
          "name": "children",
@@ -34558,6 +34818,11 @@
          "type": "number"
         },
         {
+         "name": "subjects",
+         "type": "readonly { group: string; label: string; helpers: () => string; }[]",
+         "doc": "Geometry variants in tuning.values.fxSubject order. Only the selected helpers compile."
+        },
+        {
          "name": "paint",
          "type": "string"
         },
@@ -34574,6 +34839,11 @@
       {
        "name": "ShaderTuning",
        "fields": [
+        {
+         "name": "followPointer",
+         "type": "boolean",
+         "doc": "Let the artwork follow a mouse or pen while playing. Off by default."
+        },
         {
          "name": "values",
          "type": "Record<string, number>",
@@ -34633,6 +34903,16 @@
       "silkCurrent": "Fine mint threads along the foot of an analytics or monitoring screen.",
       "daybreak": "A soft apricot sky and reflected sunlight for a light welcome screen.",
       "lunarGrid": "A cool, dotted horizon on graphite for a project or developer workspace."
+     }
+    },
+    {
+     "file": "src/components/shaders/meduse.ts",
+     "about": "Bioluminescent ASCII subjects for dark screens. Compile only the geometry used in the chosen scene.",
+     "also": [
+      "meduse"
+     ],
+     "alsoDocs": {
+      "meduse": "An ASCII background for a welcome screen. Space in the centre keeps a prompt or title legible."
      }
     },
     {
@@ -36510,6 +36790,85 @@
      ]
     },
     {
+     "file": "src/components/motion/dialog-parts.tsx",
+     "about": "Native dialog controls share the dialog context without importing the animation engine.\nAdapted from Motion Primitives (MIT) with Sigrid's focus, typography and icon rules.",
+     "components": [
+      {
+       "name": "MotionDialogClose",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogDescription",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogHeader",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogTitle",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogTrigger",
+       "props": [
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ]
+    },
+    {
      "file": "src/components/motion/layout.tsx",
      "about": "Layout, group and scroll motion primitives (`AnimatedBackground`, `AnimatedGroup`, `InView`, `TransitionPanel`,\n`InfiniteSlider`, `ScrollProgress`) adapted from Motion Primitives (MIT) under Sigrid's configurability shell.",
      "components": [
@@ -37075,23 +37434,6 @@
        ]
       },
       {
-       "name": "MotionDialogClose",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode"
-        },
-        {
-         "name": "className",
-         "type": "string"
-        },
-        {
-         "name": "disabled",
-         "type": "boolean"
-        }
-       ]
-      },
-      {
        "name": "MotionDialogContent",
        "props": [
         {
@@ -37106,62 +37448,6 @@
         {
          "name": "container",
          "type": "HTMLElement | null"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogDescription",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogHeader",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogTitle",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
-        }
-       ]
-      },
-      {
-       "name": "MotionDialogTrigger",
-       "props": [
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "required": true
-        },
-        {
-         "name": "className",
-         "type": "string"
         }
        ]
       }
@@ -43118,7 +43404,7 @@
         },
         {
          "name": "preset",
-         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\"",
          "doc": "A Sigrid preset applied inside the shell frame. Omit for the default system font and slate ground."
         },
         {
@@ -43181,7 +43467,7 @@
         },
         {
          "name": "preset",
-         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\"",
          "doc": "A Sigrid preset applied inside the shell frame. Omit for the default system font and slate ground."
         },
         {
@@ -43327,7 +43613,7 @@
        "fields": [
         {
          "name": "preset",
-         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\"",
          "required": true,
          "doc": "The Sigrid preset in use, or undefined for the shell's default."
         },

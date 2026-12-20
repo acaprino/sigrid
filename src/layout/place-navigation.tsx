@@ -1,4 +1,4 @@
-// Three controlled ways to reach the same places as a FrameShell. A compact switcher for the title bar,
+// Shared selection and three compact ways to reach the same places as a FrameShell. A compact switcher for the title bar,
 // a horizontal index with descriptions and queue counts, or a centred dock at the foot of the window.
 import * as React from 'react'
 import { Icon, isIconName } from '../icons'
@@ -29,7 +29,7 @@ export function renderPlaceIcon(icon: React.ReactNode) {
   return typeof icon === 'string' && isIconName(icon) ? <Icon name={icon} /> : icon
 }
 
-function useChoose({ value, onValueChange, onReselect, scrollTopOnReselect = true }: PlaceNavigationProps) {
+export function useChoosePlace({ value, onValueChange, onReselect, scrollTopOnReselect = true }: PlaceNavigationProps) {
   const scrollTop = React.useContext(ShellScrollContext)
   return (place: ThemePlace) => {
     if (place.disabled) return
@@ -46,7 +46,7 @@ export type PlaceSwitcherProps = PlaceNavigationProps & { animated?: boolean; me
 export function PlaceSwitcher(props: PlaceSwitcherProps) {
   const { places, value, animated, menuTint, className, 'aria-label': label } = props
   const active = places.find((place) => place.id === value)
-  const choose = useChoose(props)
+  const choose = useChoosePlace(props)
   return (
     <span role="group" aria-label={label} data-slot="place-switcher" className={cn('flex min-w-0 max-w-56 items-center', className)}>
       <ToolbarMenu label={active?.label ?? label} icon={renderPlaceIcon(active?.activeIcon ?? active?.icon)} animated={animated} menuTint={menuTint} disabled={!places.length} className="max-w-full shrink bg-paper-2">
@@ -68,7 +68,7 @@ export type NavStripProps = PlaceNavigationProps & { tint?: ComponentTint }
 
 function PlaceRow({ dock, ...props }: NavDockProps & { dock: boolean }) {
   const { places, value, tint, className } = props
-  const choose = useChoose(props)
+  const choose = useChoosePlace(props)
   const row = React.useRef<HTMLDivElement>(null)
   const roving = useToolbarRoving(row, { preferPage: true })
   const motion = useMotion()

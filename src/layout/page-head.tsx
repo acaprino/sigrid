@@ -12,6 +12,8 @@ import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { ShellContentRefContext, ShellScrollContext } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
+import { useMergedRef } from "../lib/refs"
+import { watchEllipsis } from "../internal/typography"
 import { cn } from "../lib/utils"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { useWords } from "../words"
@@ -26,7 +28,7 @@ export type PageHeadProps = {
   tint?: ComponentTint | undefined
   /** The name of the screen: its `h1`, 24px. */
   title: React.ReactNode
-  /** Ref to the title heading (sets `tabIndex={-1}` so the app can move focus to it on view transitions). */
+  /** App focus target on view transitions. A clipped title also takes Tab to reveal the full text. */
   titleRef?: React.Ref<HTMLHeadingElement> | undefined
   /** The level of the title's heading: 1, or 2 for a frame drawn inside a page that has its own first heading. */
   level?: 1 | 2 | undefined
@@ -86,6 +88,7 @@ function PageHead({
   children,
 }: PageHeadProps) {
   const Title = `h${level}` as "h1" | "h2"
+  const headingRef = useMergedRef<HTMLHeadingElement>(titleRef, watchEllipsis)
   const words = useWords()
   const motion = useMotionAllowed()
   const shellContentRef = React.useContext(ShellContentRefContext)
@@ -174,12 +177,12 @@ function PageHead({
         {start ? <div data-slot="page-head-start" className="-ms-2 flex min-h-8 shrink-0 items-center">{start}</div> : null}
         <div className="flex min-w-0 flex-1 flex-col">
           <Title
-            ref={titleRef}
+            ref={headingRef}
             tabIndex={titleRef ? -1 : undefined}
             data-slot="page-head-title"
             className={cn(
               // Give tall glyphs room inside the ellipsis clip while preserving the title row height.
-              "mx-0 -my-0.5 truncate py-0.5 text-ink",
+              "mx-0 -my-0.5 w-fit max-w-full truncate py-0.5 text-ink",
               isCollapsed ? "type-headline" : "type-title",
               titleRef && FOCUS_TARGET,
             )}

@@ -23,6 +23,11 @@ a viewfinder. Keep a visible subject between the two edges. Pair a value with it
 tap a tick position or a neighbouring wheel option. A radial `SpeedDial` needs space toward the start
 edge and in its opening direction. Its actions remain available through the trigger and arrow keys.
 
+For [direct manipulation](patterns.md#direct-manipulation), keep the scroll gesture available outside
+the control. Start a table range on a checkbox. When a finger would hide the value, use
+`Slider valueBubble`. For a result over a map, use a [bottom pane](patterns.md#a-pane-over-the-workspace).
+Try the smallest stop in landscape with large text. The title and height controls must remain reachable.
+
 ## The idea
 
 Sigrid is ADHD first: calm surfaces, one accent, one clear action at a time (`DESIGN.md`, R1 to R15). A phone does not
@@ -82,6 +87,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | What | On a phone | Where |
 |---|---|---|
 | Controls and rows | With a coarse pointer, at every density: a row at least 44px tall; a control at least 36px tall, with an area of 44px to press around it. A density that asks for more gets more | `--touch-target`, `--touch-control`, `TOUCH_TARGET`, `.touch-area`, `theme.css` |
+| Shortened text | Try a long filename in a narrow pane. Tap a clipped standalone value to read it in full. An action containing a shortened label must make the full value available through the action. | [Reading and copying text](reference.md#reading-and-copying-text) |
 | Text | With a coarse pointer the two sizes that are read step up: `text-sm` from 14px to 16px/24px (rows, buttons, menus, paragraphs) and `text-xs` from 13px to 14px/20px (the line under a title). `text-2xs` (labels, counts, the words of the tabs) and the titles stay. The tokens change, so every part follows and an app writes nothing | `theme.css`, «The text of a finger» |
 | Icons | With a coarse pointer a glyph steps up with the text beside it, a quarter larger: 16px to 20px, 14px to 17.5px. The box that only holds it (the icon of a heading, of a place, of a group, a chevron) steps too. The views at the foot (20px already), the mark of a step and the buttons of a window keep theirs (`--glyph-step: 1`) | `theme.css` («The glyph of a finger») |
 | Fields | 44px tall and 16px text with a coarse pointer (`FIELD_HEIGHT`, `pointer-coarse:text-base`), so heights stay uniform and iOS WKWebView/Safari never zooms on focus while desktop windows keep 14px | `FIELD_HEIGHT`, `FIELD_TEXT`, `Input`, `Textarea`, `Select`, `SearchableSelect`, `Combobox`, `ChipsInput`, `CommandPalette`, `RichTextField`, date fields |
@@ -99,7 +105,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | The days of a week | Seven pills share the width in equal parts (45px each at 390px, 36px at 320px) and are 44px tall at least: the short name of the day (13px semibold) and a figure of that day under it (12px, five characters at most). The chosen day is filled in the primary colour, today carries a dot. Its text keeps these sizes with a finger | `DayStrip` |
 | Views at the foot | The icon of a tab is 20px over its 12px word (16px beside it on a short window) | `BottomTabs`, `ToolbarTab` |
 | Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, spring on release when motion is on, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
-| Pull to refresh | With `onRefresh`, a pull down from the top of the area follows the finger with resistance, arms at `refreshThreshold` (72px) with a `detent`, and runs the refresh on release, with a status a screen reader hears. Only on `ScrollArea`: the content of `AppShell` and the body of a `Page` have none | `ScrollArea onRefresh` |
+| Pull to refresh | Pulling down from the top arms the gesture at `refreshThreshold` (72px after resistance) with a `detent`. Release runs the request. Return its promise. A throw or rejection announces the error, emits `reject` and leaves the next pull available immediately. `AppShell` and `Page` do not refresh by themselves. | `ScrollArea onRefresh` |
 | The groups of a list | With `settle`, a scroll that rests within 24px (about half a row) of the start of a group settles on it, so the top of the list is a whole heading; far from one, and at either end of the list, it rests where the finger left it. It glides with motion on and jumps with it off. With a coarse pointer only, in `AppShell`'s content, a `Page` or a `ScrollArea` | `ItemGroup settle` |
 | Under a floating bar | The content of a frame whose bottom bar is a `PillBar` (with no `actions` or `footer` between them) fades out over its last 28px while it has more to show, and is whole at the end of the scroll. Not on the quiet ground (`ground="quiet"`), which is the content's own fill. With reduced motion, or without scroll timelines, it is cut, as every fading box is | `AppShell`, `PillBar`, `data-foot-fade` |
 | Pickers | A full-width sheet at the foot of the screen, 85% of `--app-height` at most, with backdrop dismissal and room for the home indicator | `Select`, `SearchableSelect`, `DateField`, `DateRangeField`, `DateTimeField` |
@@ -166,6 +172,7 @@ Navigation:
 | Two to five views of the same weight | Tabs at the foot, an icon over a word | `BottomTabs` with a `BottomTab` each, in `AppShell`'s `bottomBar` (with a tool beside them, a `Toolbar` of `ToolbarTabs` with `edge="top"` and `layout="stacked"`) |
 | A compact row of short names and icons | A centred dock at the foot | `NavDock` in `AppShell bottomBar` |
 | Sections with descriptions or counts | A row that scrolls horizontally | `NavStrip` in `AppShell tabs` |
+| All destinations together in a temporary view | A menu button or a labelled pill | [`FullscreenMenu`](patterns.md#full-screen-navigation) |
 | A section changed only occasionally | The current place opens a list | `PlaceSwitcher` in the head |
 | Six places or more, or places with counts | The drawer, opened from the first button of the bar | `Sidebar` with `open`; show the button where `useAppShell().sidebar === 'drawer'` |
 | Things kept open as tabs (notes, files), and two to five places | The open things in the row at the head, the places as tabs at the foot, no drawer | `AppShell frame="sheet" top="unified"` with no `sidebar` under 620px, `DocumentTabs`, `bottomBar` (`docs/patterns.md`, «The sheet with one top row, and document tabs») |
@@ -478,8 +485,8 @@ tall, the text at 100, 130 or 160%, the keyboard open, the phone lying down.
 foot; the one solid action (add) is last in the bar. The spot marks today (R2). An empty list says so and names the
 way to add (`Empty`).
 
-The ten ways to move around an app on a phone, when each fits and the parts that make it, are in
-`docs/patterns.md`, «Ten ways to move around».
+The eleven ways to move around an app on a phone, when each fits and the parts that make it, are in
+`docs/patterns.md`, «Eleven ways to move around».
 
 **Detail as a page.** What a wide window shows in the inspector is a page of its own on a phone: the title, the
 facts, the text, the few controls. The bar says the way back by its name. The actions are at the foot, the solid one

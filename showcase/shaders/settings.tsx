@@ -1,10 +1,10 @@
 // Each study owns its effect controls. The other tabs edit its colour, composition or the shared source photo.
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { toHex } from '../../src'
 import { useInteractionUndo } from '../../src/assemblies'
 import { Toasts, ColorPicker, type ToastItem } from '../../src/components'
 import {
-  Button, Cluster, Column, Icon, Select, Slider, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup,
+  Button, Cluster, Column, Icon, Select, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup,
   ToggleGroupItem,
 } from '../../src/primitives'
 import type { ShaderControl as Control, ShaderPreset, ShaderTuning } from '../../src/shaders'
@@ -46,6 +46,7 @@ function movements(preset: ShaderPreset): Record<string, Range> {
 export function initialTuning(preset: ShaderPreset): Tuning {
   const params = { ...effects(preset), ...movements(preset), ...colors, ...framing }
   const values = Object.fromEntries(Object.entries(params).map(([key, spec]) => [key, spec.initial]))
+  if (preset.subjects) values.fxSubject = 0
   values.fxGrain = preset.grain ?? 0.037
   values.fxTime = 0
   return {
@@ -89,6 +90,16 @@ export function Settings({ preset, photo, tuning, change, reset, modified, shape
   reset: () => void; modified: boolean; shape: ReactNode
 }) {
   const [tab, setTab] = useState(photo.url ? 'Photo' : 'Effect')
+  const subjects = useMemo(() => {
+    const groups = new Map<string, { value: string; label: string }[]>()
+    preset.subjects?.forEach(({ group, label }, index) => {
+      const options = groups.get(group) ?? []
+      options.push({ label, value: String(index) })
+      groups.set(group, options)
+    })
+    return Array.from(groups, ([label, options]) => ({ label, options }))
+  }, [preset])
+
   function dials(fields: Record<string, Range>) {
     return Object.entries(fields).map(([key, spec]) => (
       <Dial
@@ -112,6 +123,16 @@ export function Settings({ preset, photo, tuning, change, reset, modified, shape
         </TabsList>
         <TabsContent value="Effect">
           <div className={grid}>
+            {preset.subjects && <>
+              <div className={slot}>
+                <Select aria-label="Subject" options={[]} groups={subjects} value={String(tuning.values.fxSubject ?? 0)}
+                  onValueChange={(value) => change({ ...tuning, values: { ...tuning.values, fxSubject: Number(value) } })} />
+              </div>
+              <div className={slot}>
+                <Switch checked={tuning.followPointer ?? false}
+                  onCheckedChange={(followPointer) => change({ ...tuning, followPointer })}>Follow pointer</Switch>
+              </div>
+            </>}
             {dials(effects(preset))}
             {shape
               ? <div className={slot}>{shape}</div>

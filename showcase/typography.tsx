@@ -57,16 +57,17 @@ const NUMERIC_OPTIONS: NumericSelectOption[] = [
 // The typographic roles, each drawn by its own utility (`type-*`): the type scale chosen above retunes them all, and
 // each row reads back its size, interlinea, weight and tracking as the browser computed them.
 const SCALE_ROWS = [
-  { role: 'Display figure', cls: 'type-display font-numeric text-ink', sample: '1.701' },
+  { role: 'Display title', slot: 'display-sample', cls: 'type-display font-heading text-ink', sample: 'Field notes' },
+  { role: 'Display figure', slot: 'display-sample', cls: 'type-display font-numeric text-ink', sample: '1.701' },
   { role: 'Page title', cls: 'type-title text-ink', sample: 'Quarterly design review' },
   { role: 'Section title', cls: 'type-heading text-ink', sample: 'Color and token roles' },
   { role: 'Subheading', cls: 'type-subheading text-ink', sample: 'Workspace preferences' },
   { role: 'Small title', cls: 'type-headline text-ink', sample: 'Release notes' },
-  { role: 'Title of a Card', cls: 'type-card text-ink', sample: 'Today in the studio' },
+  { role: 'Card title', cls: 'type-card text-ink', sample: 'Today in the studio' },
   { role: 'Panel title', cls: 'type-panel text-ink', sample: 'Workspace settings' },
   { role: 'Table heading', cls: 'type-table-head text-ink', sample: 'Due date' },
   { role: 'Figure', cls: 'type-figure font-numeric text-ink', sample: '98,4 %' },
-  { role: 'Body text', cls: 'text-sm text-ink', sample: 'Readable interface copy steps up to 16 px with a coarse pointer.' },
+  { role: 'Body text', cls: 'text-sm text-ink', sample: 'The team shared a draft for review.' },
   { role: 'Button', cls: 'type-button text-ink', sample: 'Export report' },
   { role: 'Caption & meta', cls: 'text-xs text-ink-soft', sample: 'Updated today · 4 files synced' },
   { role: 'Overline label', cls: 'type-label text-ink-mute', sample: 'Agents at work today' },
@@ -107,6 +108,7 @@ export function Typography() {
   const [numericFont, setNumericFont] = useState<'inherit' | FontId>('archivo')
   const [stroke, setStroke] = useState('1.5')
   const [typeScale, setTypeScale] = useState<ThemeTypeScale>('default')
+  const scale = typeScale === 'default' ? undefined : typeScale
   const [measures, setMeasures] = useState<readonly string[]>([])
   const quickValue = QUICK_FONTS.includes(font) ? font : ''
   const previewRef = React.useRef<HTMLDivElement>(null)
@@ -121,24 +123,25 @@ export function Typography() {
   React.useLayoutEffect(() => {
     const node = scaleRef.current
     if (!node) return
-    if (typeScale === 'default') node.removeAttribute('data-type-scale')
-    else node.setAttribute('data-type-scale', typeScale)
-    setMeasures([...node.querySelectorAll('[data-type-sample]')].map(measured))
+    // Read the rows together after layout, including changes to the user's text size.
+    // Reattach for a new scale or face even when only weight or tracking changed.
+    const samples = [...node.querySelectorAll('[data-type-sample]')]
+    const resize = new ResizeObserver(() => {
+      const next = samples.map(measured)
+      setMeasures(previous => next.every((value, i) => value === previous[i]) ? previous : next)
+    })
+    for (const sample of samples) resize.observe(sample)
+    return () => resize.disconnect()
   }, [typeScale, font, numericFont])
   return (
-    <ShowcaseSection id="typography" title="Typography" icon="font" unframed note={`Compare the ${BUNDLED_FONT_IDS.length} bundled families at actual interface sizes. Start with Instrument Sans or choose a theme scale, then try a separate face for numbers.`}>
-      {/* The choices first, in one row over what they change; the specimens below them, side by side on a wide page. */}
+    <ShowcaseSection id="typography" title="Typography" icon="font" unframed note={`Compare ${BUNDLED_FONT_IDS.length} fonts and ${THEME_TYPE_SCALES.length} type scales for headings, text and numbers.`}>
+      {/* Keep the controls aligned with the two preview columns. */}
       <Column gap="xl">
         <Section title="Interface & numeric pairing" icon={<Icon name="layout" />} gap="md">
-          <Cluster gap="xl" align="start" wrap>
+          <Grid min="md" maxColumns={2} gap="xl">
             <Column gap="xs" align="start">
               <Text variant="strong">Interface font</Text>
-              <div className="max-w-full overflow-x-auto pb-1 [scrollbar-width:none]">
-                <ToggleGroup aria-label="Preview font" value={quickValue} onValueChange={(v) => v && setFont(v as FontId)} data-typography-font-choice="" className="w-max">
-                  <QuickFontOptions />
-                </ToggleGroup>
-              </div>
-              <div className="w-64 max-w-full">
+              <div className="w-full">
                 <Select<FontSelectOption>
                   aria-label="All bundled fonts"
                   value={font}
@@ -165,10 +168,13 @@ export function Typography() {
                   )}
                 />
               </div>
+              <ToggleGroup aria-label="Preview font" value={quickValue} onValueChange={(v) => v && setFont(v as FontId)} data-typography-font-choice="">
+                <QuickFontOptions />
+              </ToggleGroup>
             </Column>
             <Column gap="xs" align="start">
               <Text variant="strong">Numeric font</Text>
-              <div className="w-64 max-w-full">
+              <div className="w-full">
                 <Select<NumericSelectOption>
                   aria-label="Numeric figures font"
                   value={numericFont}
@@ -213,10 +219,10 @@ export function Typography() {
                 <ToggleGroupItem value="2">2 px</ToggleGroupItem>
               </ToggleGroup>
             </Column>
-          </Cluster>
+          </Grid>
         </Section>
         <Grid min="md" gap="xl">
-        <div ref={scaleRef} className="min-w-0">
+        <div ref={scaleRef} data-type-scale={scale} className="min-w-0">
           <Column gap="md" width="prose">
             <Prose>
               <h2>Reading</h2>
@@ -225,23 +231,29 @@ export function Typography() {
             <Text variant="note" mono>git diff notes.md</Text>
             <Separator decorative />
             <Column gap="xs">
+              <Heading level={3} size="small">Shortened values</Heading>
+              <Text variant="note">Tap the path or press Tab to read the full filename.</Text>
+              <Text mono truncate>workspace/reports/quarterly-expenses/approved/international-travel/reimbursement-summary.pdf</Text>
+            </Column>
+            <Separator decorative />
+            <Column gap="xs">
               <Heading level={3} size="small">Typographic roles</Heading>
-              <Heading level={4} size="display">Field notes</Heading>
-              <div className="divide-y divide-line">
+              <Text variant="note">Size and line height (px) · Weight · Letter spacing</Text>
+              <div className="@container divide-y divide-line">
                 {SCALE_ROWS.map((row, index) => (
-                  <div key={row.role} className="grid grid-cols-[10rem_minmax(0,1fr)] items-baseline gap-3 py-2">
+                  <div key={row.role} className="grid min-w-0 items-baseline gap-1 py-2 @sm:grid-cols-[10rem_minmax(0,1fr)] @sm:gap-3">
                     <span className="flex flex-col font-mono text-2xs text-ink-mute tabular-nums">
                       <span>{row.role}</span>
-                      <span>{measures[index] ?? ''}</span>
+                      <span data-type-measure="" className="min-h-lh">{measures[index]}</span>
                     </span>
-                    <span data-type-sample="" className={`min-w-0 truncate ${row.cls}`}>{row.sample}</span>
+                    <span data-type-sample="" data-slot={'slot' in row ? row.slot : undefined} className={`min-w-0 wrap-anywhere ${row.cls}`}>{row.sample}</span>
                   </div>
                 ))}
               </div>
             </Column>
           </Column>
         </div>
-        <div ref={previewRef} className="flex min-w-0 flex-col gap-6">
+        <div ref={previewRef} data-type-scale={scale} className="flex min-w-0 flex-col gap-6">
           <Column gap="sm">
             <NavList aria-label="Icon and label pairing">
               <NavItem current={place === 'overview'} icon={<Icon name="layout" />} onClick={() => setPlace('overview')}>
@@ -260,11 +272,8 @@ export function Typography() {
             </Text>
           </Column>
           <Text variant="muted">
-            Interface text uses {fontById(font).label}; figures (<code className="font-mono text-2xs text-ink-soft">Metric</code>,{' '}
-            <code className="font-mono text-2xs text-ink-soft">ProgressRing</code>,{' '}
-            <code className="font-mono text-2xs text-ink-soft">Count</code>,{' '}
-            <code className="font-mono text-2xs text-ink-soft">Text numeric</code>, numeric table cells) use{' '}
-            {numericFont === 'inherit' ? 'the interface font' : fontById(numericFont).label}. Icons are 16 px with a {stroke} px stroke.
+            Labels use {fontById(font).label}. Figures use {numericFont === 'inherit' ? 'the same font' : fontById(numericFont).label}.
+            {' '}The navigation icons have a {stroke} px stroke.
           </Text>
           <ItemList aria-label="Project files">
             <ItemRow title="Release notes" description="Updated today" leading={<Icon name="file" />} />

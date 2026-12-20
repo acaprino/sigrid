@@ -16,6 +16,14 @@ Separate measured failures from judgements under “How to apply the rules” in
 against “Typographic roles and type scales” in `docs/reference.md`. A theme may change Base
 weights. Count primary actions by region, with none in menus. Mark unobserved states explicitly.
 
+Follow “Reading and copying text” in `docs/reference.md`. Where available, `type-leading` measures
+tight headings spanning at least three lines. Record the viewport, active scale and failing text.
+A clean `clipped-text` result alone says nothing about recovering an ellipsis. Verify the full
+value with touch and keyboard. Change the font without resizing the pane and check the Tab order
+as the value starts and stops fitting. Repeat the check if the row becomes a link or returns
+to plain text. Press the next action once and record any missed press.
+Check copyability, numeric stability and visual rank at 200% text. Report manual evidence separately.
+
 ## Select one run
 
 Use the installed `docs/checks.md` for the command and report contract. Reuse results that already
@@ -56,6 +64,10 @@ actually observed. Verify the individual switch, off, Rich, Calm, Minimal and sy
 with the same action. Check the final text, focus and hit targets after repeated input. For navigation,
 observe the mark from release to arrival between distant rows in both directions. Report a second
 hover tint or a reversal even if the mark lands correctly. A static scan cannot establish this behaviour.
+
+For “Direct manipulation” in the installed `docs/patterns.md`, record the states actually exercised
+separately from the score. Check selection after cancellation, slider readouts during a drag and
+keyboard focus at the smallest and largest bottom pane heights. Mark unobserved states as untested.
 
 Flag hand-written blurs and spinners in app code. Allow toolkit-managed `Thumbnail` previews,
 `ThemeDef.material` and opt-in `Button glass` over media. Only `Button morph` may show a busy
