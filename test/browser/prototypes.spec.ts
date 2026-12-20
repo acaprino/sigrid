@@ -592,7 +592,8 @@ test('Atlante keeps the report dark and its scan intact across pane changes', as
   await expect(report.getByRole('button', { name: 'Esporta CSV' })).toBeEnabled()
 
   await page.setViewportSize({ width: 390, height: 844 })
-  const openReport = page.getByRole('button', { name: 'Risultati', exact: true })
+  // The desktop report has a second “Risultati” button while the panes resize.
+  const openReport = page.getByRole('region', { name: 'Mappa', exact: true }).getByRole('button', { name: 'Risultati', exact: true })
   await openReport.click()
   const results = page.getByRole('dialog')
   const search = results.getByRole('searchbox', { name: 'Cerca nei risultati' })
