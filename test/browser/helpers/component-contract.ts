@@ -6,7 +6,7 @@ import { auditPage, type AuditOptions } from '../../../bin/page-audit.mjs'
 
 export type BenchScheme = 'light' | 'dark'
 export type BenchDir = 'ltr' | 'rtl'
-export type BenchMotion = 'off' | 'calm' | 'premium'
+export type BenchMotion = 'off' | 'quiet' | 'calm' | 'premium'
 export type { AuditOptions }
 
 /** Exercise a real press with motion off, including the release spring that could outlive a click. */

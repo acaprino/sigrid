@@ -1,12 +1,10 @@
 // Single-thumb range slider on Ark UI (`@ark-ui/react/slider`): a round 6px track in `control-edge` (3:1 on every
 // surface, WCAG 1.4.11), the filled range up to the value, and a round 20px thumb with a 2px border centred on the
-// track. The filled part and the thumb's
-// border are the ink (the accent is kept for the primary action, R2), the thumb is the paper with no shadow (R4: a
-// bordered control has no shadow). The thumb's area is 44px with a coarse pointer.
+// track. The accent marks the fill and thumb border. The thumb's area is 44px with a coarse pointer.
 // Behaviour: Ark UI's Slider, one thumb (`role="slider"`): Left and Right move by `step`, PageUp and PageDown by ten
 // steps, Home and End go to the ends; Up and Down grow and shrink it, as the ARIA pattern has it. Written from the right
-// (the direction Ark is given, `DirectionProvider`) the slider fills from the right and Left grows it. No animation: the
-// thumb follows the pointer.
+// (the direction Ark is given, `DirectionProvider`) the slider fills from the right and Left grows it. The optional
+// readout follows a drag directly. Only the grip grows with the detent movement.
 import * as React from "react"
 import { ownColorAttrs } from "../internal/own-color"
 import { Slider as SliderPrimitive } from "@ark-ui/react/slider"
@@ -14,6 +12,7 @@ import { cn } from "../lib/utils"
 import { resendKey } from "../lib/keys"
 import { FOCUS_RING } from "../lib/focus"
 import { useInteractionBridge, type InteractionSource } from "../internal/interaction"
+import { OverlayPortal } from "../internal/portal"
 
 const SLIDER_DETENT_MS = 45
 
@@ -31,6 +30,8 @@ export type SliderProps = {
   feedback?: boolean | undefined
   /** A value with its unit, announced when the thumb moves. */
   formatValue?: ((value: number) => string) | undefined
+  /** Show the value above the thumb during a drag, using formatValue when supplied. Default false. */
+  valueBubble?: boolean | undefined
   disabled?: boolean | undefined
   className?: string | undefined
   /**
@@ -52,8 +53,54 @@ function vertical(event: React.KeyboardEvent<HTMLDivElement>) {
   resendKey(event.currentTarget, key, event)
 }
 
-function Slider({ value, onValueChange, min, max, step = 1, disabled, className, color, feedback = true, formatValue, ...aria }: SliderProps) {
+/** Keep the readout clear of the touch target, even inside a clipped or scrolling panel. */
+function ValueBubble({ thumb, value }: { thumb: React.RefObject<HTMLDivElement | null>; value: string | number }) {
+  const bubble = React.useRef<HTMLSpanElement>(null)
+  const place = React.useCallback(() => {
+    const node = bubble.current
+    const grip = thumb.current
+    if (!node?.parentElement || !grip?.parentElement) return
+    // A desktop frame or scaled preview supplies its own containing block for fixed overlays.
+    const frame = node.parentElement.getBoundingClientRect()
+    if (!frame.width || !frame.height) return
+    const handle = grip.getBoundingClientRect()
+    const control = grip.parentElement.getBoundingClientRect()
+    const { width, height } = node.getBoundingClientRect()
+    const edge = 8 * frame.width / node.parentElement.clientWidth
+    const left = Math.max(frame.left, 0) + edge
+    const right = Math.min(frame.right, node.ownerDocument.documentElement.clientWidth) - edge
+    const x = Math.max(left, Math.min(handle.left + (handle.width - width) / 2, right - width))
+    const above = control.top - height - edge
+    const y = above >= Math.max(frame.top, 0) ? above : control.bottom + edge
+    node.style.left = (x - frame.left) / frame.width * 100 + "%"
+    node.style.top = (y - frame.top) / frame.height * 100 + "%"
+  }, [thumb])
+  React.useLayoutEffect(place)
+  React.useLayoutEffect(() => {
+    const control = thumb.current?.parentElement
+    const frame = bubble.current?.parentElement
+    const view = control?.ownerDocument.defaultView
+    if (!control || !frame || !view) return
+    const abort = new AbortController()
+    const observer = new ResizeObserver(place)
+    observer.observe(control)
+    observer.observe(frame)
+    view.addEventListener("scroll", place, { signal: abort.signal, capture: true })
+    return () => { abort.abort(); observer.disconnect() }
+  }, [thumb, place])
+  return (
+    <span data-part="positioner" className="pointer-events-none fixed inset-0">
+      <span ref={bubble} data-slot="slider-value-bubble" aria-hidden="true"
+        className="absolute w-max max-w-[min(--spacing(80),calc(100%_-_1rem))] rounded-md bg-ink px-3 py-1 text-xs leading-4 font-medium text-paper tabular-nums shadow-sm select-none wrap-anywhere forced-colors:border">
+        {value}
+      </span>
+    </span>
+  )
+}
+
+function Slider({ value, onValueChange, min, max, step = 1, disabled, className, color, feedback = true, formatValue, valueBubble, ...aria }: SliderProps) {
   const bridge = useInteractionBridge()
+  const thumb = React.useRef<HTMLDivElement>(null)
   const sourceRef = React.useRef<InteractionSource>("pointer")
   const lastDetentAt = React.useRef(0)
 
@@ -90,6 +137,7 @@ function Slider({ value, onValueChange, min, max, step = 1, disabled, className,
           <SliderPrimitive.Range data-slot="slider-range" className="h-full rounded-[inherit] bg-accent-mark" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb
+          ref={thumb}
           index={0}
           data-slot="slider-thumb"
           onKeyDownCapture={(event) => {
@@ -100,6 +148,11 @@ function Slider({ value, onValueChange, min, max, step = 1, disabled, className,
         >
           <SliderPrimitive.HiddenInput />
         </SliderPrimitive.Thumb>
+        {valueBubble && !disabled && <SliderPrimitive.Context>{slider => {
+          if (!slider.dragging) return null
+          const current = slider.getThumbValue(0)
+          return <OverlayPortal kind="hint"><ValueBubble thumb={thumb} value={formatValue?.(current) ?? current} /></OverlayPortal>
+        }}</SliderPrimitive.Context>}
       </SliderPrimitive.Control>
     </SliderPrimitive.Root>
   )

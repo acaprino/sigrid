@@ -186,6 +186,8 @@ export const ITALIAN_WORDS: Words = {
   splitPane: {
     hint: 'Trascina o usa le frecce per ridimensionare · doppio clic per ripristinare',
     resize: (label) => `Ridimensiona ${label}`,
+    expand: (label) => `Espandi ${label}`,
+    collapse: (label) => `Riduci ${label}`,
   },
   dock: {
     label: 'Pannelli',
@@ -330,6 +332,7 @@ export const ITALIAN_WORDS: Words = {
     pullToRefresh: 'Trascina per aggiornare',
     releaseToRefresh: 'Rilascia per aggiornare',
     refreshing: 'Aggiornamento…',
+    refreshFailed: 'Aggiornamento non riuscito',
   },
   window: {
     minimize: 'Riduci a icona',
@@ -533,6 +536,13 @@ export const ITALIAN_WORDS: Words = {
     showLess: 'Mostra meno',
     addedLine: 'Riga aggiunta',
     removedLine: 'Riga rimossa',
+    changedFiles: (count) => count === 1 ? '1 file modificato' : `${count} file modificati`,
+    fileStatus: (status) => ({ added: 'Aggiunto', modified: 'Modificato', deleted: 'Eliminato', renamed: 'Rinominato' })[status],
+    reviewed: 'Verificato',
+    noChanges: 'Nessuna modifica ai file',
+    noPatch: 'Diff testuale non disponibile',
+    copyPatch: (path) => `Copia diff di ${path}`,
+    invalidPaths: 'Assegna un percorso diverso a ogni file.',
   },
   richText: {
     toolbar: 'Formattazione del testo',

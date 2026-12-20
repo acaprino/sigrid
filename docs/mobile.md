@@ -23,6 +23,11 @@ a viewfinder. Keep a visible subject between the two edges. Pair a value with it
 tap a tick position or a neighbouring wheel option. A radial `SpeedDial` needs space toward the start
 edge and in its opening direction. Its actions remain available through the trigger and arrow keys.
 
+For [direct manipulation](patterns.md#direct-manipulation), keep the scroll gesture available outside
+the control. Start a table range on a checkbox. When a finger would hide the value, use
+`Slider valueBubble`. For a result over a map, use a [bottom pane](patterns.md#a-pane-over-the-workspace).
+Try the smallest stop in landscape with large text. The title and height controls must remain reachable.
+
 ## The idea
 
 Sigrid is ADHD first: calm surfaces, one accent, one clear action at a time (`DESIGN.md`, R1 to R15). A phone does not
@@ -100,7 +105,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | The days of a week | Seven pills share the width in equal parts (45px each at 390px, 36px at 320px) and are 44px tall at least: the short name of the day (13px semibold) and a figure of that day under it (12px, five characters at most). The chosen day is filled in the primary colour, today carries a dot. Its text keeps these sizes with a finger | `DayStrip` |
 | Views at the foot | The icon of a tab is 20px over its 12px word (16px beside it on a short window) | `BottomTabs`, `ToolbarTab` |
 | Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, spring on release when motion is on, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
-| Pull to refresh | With `onRefresh`, a pull down from the top of the area follows the finger with resistance, arms at `refreshThreshold` (72px) with a `detent`, and runs the refresh on release, with a status a screen reader hears. Only on `ScrollArea`: the content of `AppShell` and the body of a `Page` have none | `ScrollArea onRefresh` |
+| Pull to refresh | Pulling down from the top arms the gesture at `refreshThreshold` (72px after resistance) with a `detent`. Release runs the request. Return its promise. A throw or rejection announces the error, emits `reject` and leaves the next pull available immediately. `AppShell` and `Page` do not refresh by themselves. | `ScrollArea onRefresh` |
 | The groups of a list | With `settle`, a scroll that rests within 24px (about half a row) of the start of a group settles on it, so the top of the list is a whole heading; far from one, and at either end of the list, it rests where the finger left it. It glides with motion on and jumps with it off. With a coarse pointer only, in `AppShell`'s content, a `Page` or a `ScrollArea` | `ItemGroup settle` |
 | Under a floating bar | The content of a frame whose bottom bar is a `PillBar` (with no `actions` or `footer` between them) fades out over its last 28px while it has more to show, and is whole at the end of the scroll. Not on the quiet ground (`ground="quiet"`), which is the content's own fill. With reduced motion, or without scroll timelines, it is cut, as every fading box is | `AppShell`, `PillBar`, `data-foot-fade` |
 | Pickers | A full-width sheet at the foot of the screen, 85% of `--app-height` at most, with backdrop dismissal and room for the home indicator | `Select`, `SearchableSelect`, `DateField`, `DateRangeField`, `DateTimeField` |

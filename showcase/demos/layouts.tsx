@@ -1564,7 +1564,8 @@ export function MultiPaneSample({ animated }: { animated: boolean }) {
   const [extraCol, setExtraCol] = React.useState(false)
   const [multiDrawer, setMultiDrawer] = React.useState<string | null>(null)
   const [visibleMulti, setVisibleMulti] = React.useState<readonly string[]>(['places', 'queue', 'work'])
-  const { rows, task } = useSampleTaskRows(animated, true, () => setMultiDrawer(null))
+  const [queueHeight, setQueueHeight] = React.useState(0.45)
+  const { rows, task } = useSampleTaskRows(animated, true, () => setQueueHeight(0.15))
   const [place, setPlace] = React.useState('Queue')
   const go = (next: string) => {
     setPlace(next)
@@ -1590,6 +1591,7 @@ export function MultiPaneSample({ animated }: { animated: boolean }) {
     {
       id: 'queue',
       label: 'Status and steering',
+      bottomSheet: { snapPoints: [0.15, 0.45, 0.85], snapPoint: queueHeight, onSnapPointChange: setQueueHeight, title: task?.title },
       defaultWidth: 236,
       minWidth: 196,
       priority: 30,
@@ -1612,7 +1614,7 @@ export function MultiPaneSample({ animated }: { animated: boolean }) {
               <Button variant="outline" size="sm" onClick={() => setMultiDrawer('places')}>Places</Button>
             ) : null}
             {!visibleMulti.includes('queue') ? (
-              <Button variant="outline" size="sm" onClick={() => setMultiDrawer('queue')}>Queue</Button>
+              <Button variant="outline" size="sm" onClick={() => { setQueueHeight(0.45); setMultiDrawer('queue') }}>Queue</Button>
             ) : null}
             {extraCol && !visibleMulti.includes('facts') && (
               <Button variant="outline" size="sm" onClick={() => setMultiDrawer('facts')}>Facts</Button>
@@ -1623,7 +1625,7 @@ export function MultiPaneSample({ animated }: { animated: boolean }) {
           </Cluster>
           <Heading size="card" level={3}>{place === 'Queue' ? task?.title : 'Archive'}</Heading>
           <Text as="p" variant="soft">
-            Drag a divider to resize a column. Narrow the window to open it in a drawer.
+            Drag a divider to resize a column. In a narrow window, open Queue and pick a task to keep its title below the workspace.
           </Text>
         </Column>
       ),

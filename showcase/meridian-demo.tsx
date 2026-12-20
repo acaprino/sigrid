@@ -72,6 +72,7 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
   const [count, setCount] = useExampleState('count', 0)
   const [visible, setVisible] = React.useState<readonly string[]>(ids)
   const [drawer, setDrawer] = React.useState<string | null>(null)
+  const [reportHeight, setReportHeight] = React.useState(0.45)
   const [collapsed, collapseSidebar] = usePanelPreference('atlante.sidebar.collapsed', standalone)
   const [hidden, setHidden] = usePanelPreference('atlante.report.hidden', standalone)
   const [selected, setSelected] = useExampleState<Result | undefined>('selected', undefined)
@@ -105,6 +106,7 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
   }
   function showReport() {
     setHidden(false)
+    setReportHeight(0.45)
     // When a manually closed report is reopened on a narrower screen, it may now need a sheet.
     setDrawer('report')
   }
@@ -138,7 +140,7 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
   function select(row?: Result) {
     if (row && !job) setDraft(report.query)
     setSelected(row)
-    if (row) setDrawer(null)
+    if (row && drawer === 'report') setReportHeight(0.15)
   }
   const recent = history.slice(0, 3)
   const archive = place === 'saved' ? history.filter(s => saved.includes(s.id)) : history
@@ -230,7 +232,7 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
           <Button variant="ghost" size="sm" aria-label={place === 'map' ? 'Configura' : titleOf(place)} onAction={() => setDrawer('options')}>
             <Icon name="sliders" /><span className="@max-[380px]/city:hidden">{place === 'map' ? 'Configura' : titleOf(place)}</span>
           </Button>
-          <Button variant="ghost" size="sm" onAction={() => setDrawer('report')}>
+          <Button variant="ghost" size="sm" aria-expanded={drawer === 'report'} onAction={showReport}>
             <Icon name="stats" />{running ? Math.floor(count / cells.length * 100) + '%' : 'Risultati'}
           </Button>
         </>
@@ -242,10 +244,12 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
     {
       id: 'city', label: 'Mappa', grow: true, minWidth: 268,
       children: <CityMap draft={draft} disabled={running} selected={selected} showDots={dots} dark={dark} tools={tools} reportToggle={toggleReport}
+        reportHeight={drawer === 'report' && !docked ? reportHeight : 0}
         onMove={centre => patch({ centre })} readings={modified ? [] : done} />,
     },
     {
       id: 'report', label: 'Rapporto', defaultWidth: 320, minWidth: 272, maxWidth: 460, priority: 20, collapsed: hidden,
+      bottomSheet: { snapPoints: [0.15, 0.45, 0.85], snapPoint: reportHeight, onSnapPointChange: setReportHeight, title: selected?.name },
       children: <Results key={scan.id} scan={scan} cells={done} paused={paused} running={running} modified={modified}
         colors={colors} theme={graphite ? themePreset : null} selected={selected} onSelect={select} saved={bookmarked}
         onSave={() => setSaved(bookmarked ? saved.filter(id => id !== scan.id) : [...saved, scan.id])}

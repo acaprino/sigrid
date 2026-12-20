@@ -164,23 +164,25 @@ function useNaturalHeight(ref: React.RefObject<HTMLElement | null>, enabled: boo
 
 type CodeLinesProps = {
   readonly lines: readonly HighlightedLine[]
-  readonly startLine: number
-  readonly lineNumbers: boolean
-  readonly showDiffGutter: boolean
+  readonly startLine?: number
+  readonly lineNumbers?: boolean
+  readonly showDiffGutter?: boolean
+  readonly diffNumbers?: Pick<ReturnType<typeof highlightDiffLines>, 'numbers' | 'maxLine'>
   readonly diffMarks: ReadonlyMap<number, DiffLineKind> | null
-  readonly highlightSet: ReadonlySet<number>
-  readonly addedSet: ReadonlySet<number>
-  readonly removedSet: ReadonlySet<number>
+  readonly highlightSet?: ReadonlySet<number>
+  readonly addedSet?: ReadonlySet<number>
+  readonly removedSet?: ReadonlySet<number>
   readonly wrapped: boolean
   readonly addedWord: string
   readonly removedWord: string
 }
 
-function CodeLines({
+export function CodeLines({
   lines,
-  startLine,
+  startLine = 1,
   lineNumbers,
   showDiffGutter,
+  diffNumbers,
   diffMarks,
   highlightSet,
   addedSet,
@@ -189,17 +191,18 @@ function CodeLines({
   addedWord,
   removedWord,
 }: CodeLinesProps) {
-  const widthClass = lineNumbers ? gutterWidthClass(startLine + lines.length - 1) : ''
+  const widthClass = gutterWidthClass(diffNumbers?.maxLine ?? (startLine + lines.length - 1))
   return (
     <>
       {lines.map((spans, index) => {
         const lineNumber = startLine + index
+        const change = diffNumbers?.numbers.get(index)
         const state: LineState | undefined =
-          removedSet.has(lineNumber) || diffMarks?.get(index) === 'removed'
+          removedSet?.has(lineNumber) || diffMarks?.get(index) === 'removed'
             ? 'removed'
-            : addedSet.has(lineNumber) || diffMarks?.get(index) === 'added'
+            : addedSet?.has(lineNumber) || diffMarks?.get(index) === 'added'
               ? 'added'
-              : highlightSet.has(lineNumber)
+              : highlightSet?.has(lineNumber)
                 ? 'highlight'
                 : undefined
         const diffSign = state === 'added' ? '+' : state === 'removed' ? '-' : ''
@@ -211,10 +214,16 @@ function CodeLines({
             data-line-state={state}
             className={cn(
               'flex min-w-full items-baseline border-s-2 pe-3',
-              lineNumbers || showDiffGutter ? 'ps-2' : 'ps-3',
+              lineNumbers || showDiffGutter || diffNumbers ? 'ps-2' : 'ps-3',
               state ? LINE_STATE_CLASS[state] : 'border-transparent',
             )}
           >
+            {diffNumbers ? (
+              <span aria-hidden="true" data-selectable="false" className="me-3 flex shrink-0 gap-2 text-end text-2xs tabular-nums text-ink-mute select-none">
+                <span data-slot="diff-before" className={cn('min-w-max', widthClass)}>{change?.before}</span>
+                <span data-slot="diff-after" className={cn('min-w-max', widthClass)}>{change?.after}</span>
+              </span>
+            ) : null}
             {lineNumbers ? (
               <span
                 aria-hidden="true"

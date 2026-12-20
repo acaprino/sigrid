@@ -136,7 +136,7 @@ export const primitivePreviews = {
         <Text variant="strong">Playback volume</Text>
         <Text mono>40%</Text>
       </Split>
-      <Slider aria-label="Playback volume" min={0} max={100} value={40} onValueChange={keepSample} />
+      <Slider aria-label="Playback volume" min={0} max={100} value={40} formatValue={value => `${value}%`} onValueChange={keepSample} />
     </Column>
   ),
   menu: (

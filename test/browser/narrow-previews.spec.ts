@@ -2,6 +2,7 @@
 // The parts are drawn on the showcase's own neutral shell: a theme is chosen only by its chapter (`?view=theme-<id>`),
 // and the shell no longer reads `?theme=`.
 import { expect, test, type Locator } from 'playwright/test'
+import { escapeLayer } from './helpers/component-contract'
 
 test.use({ viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true })
 
@@ -137,13 +138,28 @@ test('the document desk keeps work and focus through touch and keyboard navigati
     await expect(covers).toHaveCount(6)
     const columns = () => gallery.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length)
     expect(await columns()).toBe(2)
-    const origin = covers.nth(1)
+    const filters = page.getByRole('group', { name: 'Guide type' })
+    const notes = filters.getByRole('button', { name: 'Field notes' })
+    const origin = gallery.getByRole('button', { name: /Lofoten/ })
+    const original = await origin.elementHandle()
+    await notes.tap()
+    await expect(notes).toHaveAttribute('aria-pressed', 'true')
+    await expect(covers).toHaveCount(3)
+    expect(await origin.evaluate((node, before) => node === before, original)).toBe(true)
     await origin.tap()
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await page.keyboard.press('Escape')
+    const lightbox = page.getByRole('dialog', { name: 'Island guides' })
+    await expect(lightbox.getByRole('heading')).toBeFocused()
+    await expect(lightbox.getByRole('img', { name: 'Lofoten' })).toBeVisible()
+    await expect(lightbox.getByRole('status')).toHaveText('1 of 3')
+    await page.keyboard.press('ArrowRight')
+    await expect(lightbox.getByRole('img', { name: 'The crossing' })).toBeVisible()
+    await escapeLayer(page, lightbox)
     await expect(origin).toBeFocused()
     await page.getByRole('button', { name: 'List', exact: true }).tap()
     expect(await columns()).toBe(1)
+    await expect(covers).toHaveCount(3)
+    await filters.getByRole('button', { name: 'All' }).press('Enter')
+    await expect(covers).toHaveCount(6)
     await page.goto('/?view=primitives#rating')
     const rating = page.getByRole('slider', { name: 'Rate this guide' })
     await rating.press('ArrowLeft')

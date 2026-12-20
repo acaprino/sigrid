@@ -27,6 +27,10 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'applyMotionSettings', 'DEFAULT_MOTION_PRESET', 'DEFAULT_MOTION_SETTINGS', 'causePlays', 'effectPlays', 'isMotionEffect', 'isMotionPreset', 'MOTION_CAUSES', 'MOTION_EFFECTS', 'MOVEMENTS_BY_CAUSE', 'withCause', 'withMovement', 'isMovementName', 'motionSettings', 'MOTION_PRESET_NAMES', 'MOTION_PRESETS', 'MOTION_RESIST', 'MOTION_SCALE', 'MOTION_SPEED', 'MOTION_SPRINGS', 'MOTION_TIMES', 'MOTION_TIMING', 'MOTION_TRAVEL', 'moveMs', 'moves', 'MOVEMENT_GROUPS', 'MOVEMENT_NAMES', 'movementMs', 'movementPlays', 'MOVEMENTS', 'movementsOf', 'onMotionChange', 'readMotionSettings', 'registryVariables', 'rubberBand', 'useMotionSettings',
   ],
   '@acaprino/sigrid/reorder': ['ReorderList', 'moveItem'],
+  '@acaprino/sigrid/code': [
+    'CodeBox', 'CodeView', 'FileChangesReview', 'codeLanguageById', 'codeLanguageOf', 'isDiffLanguage',
+    'loadCodeLanguage', 'resolveCodeLanguage', 'codeColors', 'codeTheme',
+  ],
   '@acaprino/sigrid/widget-grid': ['WidgetGrid', 'sizeForSpan'],
   '@acaprino/sigrid/generative/core': [
     'GENERATIVE_FENCE_LANGUAGES', 'MAX_GENERATIVE_CHARS', 'MAX_GENERATIVE_DEPTH', 'MAX_GENERATIVE_NODES',
@@ -153,6 +157,8 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
 
 /** The types the code export names, which no module holds when it runs, and the part each comes with. */
 const TYPE_WITH: Readonly<Record<string, string>> = {
+  FileChange: 'FileChangesReview',
+  FileChangesReviewProps: 'FileChangesReview',
   ShaderArtworkProps: 'ShaderArtwork',
   ShaderPreset: 'ShaderArtwork',
   ShaderTuning: 'ShaderArtwork',

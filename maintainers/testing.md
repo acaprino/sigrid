@@ -38,7 +38,7 @@ Component and system E2E specs never depend on showcase demos or routes. They mo
 | `scheme` | `light` \| `dark` | `light` | Initial colour scheme |
 | `dir` | `ltr` \| `rtl` | `ltr` | Initial writing direction (`document.documentElement.dir` + `WritingDirectionProvider`) |
 | `theme` | `base` \| any `ThemePresetId` | `base` | Initial theme preset |
-| `motion` | `off` \| `calm` \| `premium` | `off` | Initial `MotionProvider` + `applyMotionSettings` state |
+| `motion` | `off` \| `quiet` \| `calm` \| `premium` | `off` | Initial `MotionProvider` + `applyMotionSettings` state |
 | `width` | positive px integer | fluid | Initial `--bench-stage-w` width on `[data-bench-stage]` |
 | `fullscreen` | `1` | omitted | Uses a `h-dvh` stage without outer `p-4` padding (for `AppShell`, `Schedule`, `SplitPane`, `Sidebar` shells) |
 | `sound` | `on` | off | Enables `InteractionSound` at mount |
@@ -51,7 +51,7 @@ The bench host exposes `window.__sigridBench` so Playwright specs mutate stage w
 - `setStageWidth(px: number | null)` — resizes `[data-bench-stage]` via `--bench-stage-w`
 - `setScheme('light' | 'dark')`
 - `setDir('ltr' | 'rtl')`
-- `setMotion('off' | 'calm' | 'premium')`
+- `setMotion('off' | 'quiet' | 'calm' | 'premium')`
 - `setTheme('base' | ThemePresetId)`
 - `setSound({ enabled?, pack?, volume?, respectReducedMotion? })`
 - `getEvents()` / `clearEvents()` — reads or resets events captured by `useInteractionEvents`
@@ -100,9 +100,8 @@ Start with the component's trigger and named movement in the [motion guide](../d
 set `await page.emulateMedia({ reducedMotion: 'no-preference' })`. For parts that inherit the bench provider,
 pass `{ motion: 'premium' }` to `openBench`.
 
-1. Compare Rich (`premium`) and Calm (`calm`) with `setBenchState`. The general bench's `off` disables the provider.
-   To test Minimal (`quiet`) with motion enabled, use the controls in the [motion system](../showcase/bench/motion-system.tsx)
-   or [motion primitives](../showcase/bench/motion-primitives.tsx) bench. Essential feedback still plays in Minimal.
+1. Compare Rich (`premium`), Calm (`calm`), Minimal (`quiet`) and `off` with `setBenchState`.
+   Minimal keeps the provider enabled for essential feedback. `off` disables it.
 2. Observe the target during the change. The [agent workflow tests](../test/browser/components/agent-workflows.spec.ts)
    register a `transitionrun` listener before the gesture and check the affected property. For springs, inspect geometry or
    an intermediate value. Cover a disabled movement, a non-default pace and the relevant speed or effect overrides.

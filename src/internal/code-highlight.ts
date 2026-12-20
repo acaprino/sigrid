@@ -110,34 +110,53 @@ export function plainLines(code: string): readonly HighlightedLine[] {
 }
 
 /** Synchronously highlights a unified diff snippet (`+`, `-`, `@@`, file headers) with zero grammar loading. */
-export function highlightDiffLines(code: string): {
-  readonly lines: readonly HighlightedLine[]
-  readonly marks: ReadonlyMap<number, DiffLineKind>
-} {
+export function highlightDiffLines(code: string) {
   const raw = normalizeLineEndings(code).split('\n')
   const lines: HighlightedLine[] = []
   const marks = new Map<number, DiffLineKind>()
+  const numbers = new Map<number, { before?: number; after?: number }>()
+  let maxLine = 0
+  let added = 0
+  let removed = 0
+  let before = 0
+  let after = 0
+  let oldEnd = 0
+  let newEnd = 0
   for (let i = 0; i < raw.length; i++) {
     const line = raw[i]!
-    if (!line) {
-      lines.push([])
-      continue
-    }
-    if (line.startsWith('+++') || line.startsWith('---') || line.startsWith('diff ') || line.startsWith('index ')) {
-      lines.push([{ kind: 'comment', text: line }])
-    } else if (line.startsWith('@@')) {
+    // Inside a hunk even +++ and --- are source lines. Only a file header outside it is metadata.
+    const inHunk = before < oldEnd || after < newEnd
+    if (line.startsWith('@@')) {
+      const range = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line)
+      if (range) {
+        before = Number(range[1])
+        after = Number(range[3])
+        oldEnd = before + Number(range[2] ?? 1)
+        newEnd = after + Number(range[4] ?? 1)
+        maxLine = Math.max(maxLine, oldEnd - 1, newEnd - 1)
+      } else {
+        oldEnd = newEnd = 0
+      }
       lines.push([{ kind: 'keyword', text: line }])
+    } else if (line.startsWith('diff ') || line.startsWith('index ') || (!inHunk && (line.startsWith('+++') || line.startsWith('---')))) {
+      oldEnd = newEnd = 0
+      lines.push([{ kind: 'comment', text: line }])
     } else if (line.startsWith('+')) {
+      added++
+      if (inHunk) numbers.set(i, { after: after++ })
       marks.set(i, 'added')
       lines.push([{ kind: 'inserted', text: line }])
     } else if (line.startsWith('-')) {
+      removed++
+      if (inHunk) numbers.set(i, { before: before++ })
       marks.set(i, 'removed')
       lines.push([{ kind: 'deleted', text: line }])
     } else {
-      lines.push([{ kind: '', text: line }])
+      if (inHunk && line.startsWith(' ')) numbers.set(i, { before: before++, after: after++ })
+      lines.push(line ? [{ kind: '', text: line }] : [])
     }
   }
-  return { lines, marks }
+  return { lines, marks, numbers, maxLine, added, removed }
 }
 
 declare const process: { env?: { NODE_ENV?: string } } | undefined

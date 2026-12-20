@@ -17,10 +17,11 @@ type MapProps = {
   selected?: Result
   showDots: boolean
   reportToggle: React.ReactNode
+  reportHeight: number
   tools: React.ReactNode
 }
 
-export function CityMap({ draft, disabled, dark, readings, onMove, selected, showDots, tools, reportToggle }: MapProps) {
+export function CityMap({ draft, disabled, dark, readings, onMove, selected, showDots, tools, reportToggle, reportHeight }: MapProps) {
   const box = React.useRef<HTMLDivElement>(null)
   const [size, setSize] = React.useState({ w: 480, h: 800 })
   const [zoom, setZoom] = React.useState(1)
@@ -34,7 +35,8 @@ export function CityMap({ draft, disabled, dark, readings, onMove, selected, sho
   const width = w / scale
   const height = h / scale
   const left = clamp(camera.x - width / 2, 0, 2000 - width)
-  const top = clamp(camera.y - height / 2, 0, 2000 - height)
+  const covered = reportHeight ? Math.max(128, reportHeight * h) : 0
+  const top = clamp(camera.y - (h - covered) / (2 * scale), 0, 2000 - height)
   const step = 2 * range / side
 
   React.useLayoutEffect(() => {
@@ -134,7 +136,9 @@ export function CityMap({ draft, disabled, dark, readings, onMove, selected, sho
           {reportToggle && <><Separator />{reportToggle}</>}
         </div>
       </div>
-      <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2">
+      <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2"
+        hidden={reportHeight > 0 && h - covered < 280}
+        style={reportHeight ? { bottom: covered + 16 } : undefined}>
         <div className="flex min-w-0 flex-col items-start gap-3">
           <div className="flex flex-col gap-1 rounded-md bg-raised/90 px-2 py-1 text-xs font-medium text-ink-soft">
             <span>250 m</span>

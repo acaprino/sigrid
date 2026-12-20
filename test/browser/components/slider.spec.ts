@@ -29,21 +29,52 @@ function sliderParts(container: Locator, name: string) {
   return { thumb, root, control, track, range }
 }
 
-test('Slider gives feedback while grabbed and releases immediately with reduced motion', async ({ page }) => {
+test('Slider keeps the drag value legible with or without the grip movement', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const { stage, assertNoErrors } = await openBench(page, 'slider', { motion: 'premium' })
   const { thumb } = sliderParts(stage, 'Output volume')
-  await thumb.hover()
-  await page.mouse.down()
-  await expect(thumb).toHaveCSS('scale', '1.12')
-  await page.mouse.up()
-  await expect(thumb).toHaveCSS('scale', 'none')
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await thumb.hover()
-  await page.mouse.down()
-  await expect(thumb).toHaveAttribute('data-dragging', '')
-  await expect(thumb).toHaveCSS('scale', 'none')
-  await page.mouse.up()
+  const bubble = page.locator('[data-slot="slider-value-bubble"]')
+  for (const mode of ['premium', 'calm', 'quiet', 'off', 'reduce'] as const) {
+    if (mode === 'reduce') await page.emulateMedia({ reducedMotion: 'reduce' })
+    await setBenchState(page, { motion: mode === 'reduce' ? 'premium' : mode })
+    await thumb.hover()
+    await expect(bubble).toHaveCount(0)
+    await page.mouse.down()
+    await expect(thumb).toHaveAttribute('data-dragging', '')
+    await expect(bubble).toHaveText('40%')
+    await expect(bubble).toHaveAttribute('aria-hidden', 'true')
+    await expect(bubble).toHaveCSS('pointer-events', 'none')
+    await expect(bubble).toHaveCSS('transition-duration', '0s')
+    await expect(thumb).toHaveCSS('scale', mode === 'premium' || mode === 'calm' ? '1.12' : /^(none|1)$/)
+    await page.mouse.up()
+    await expect(bubble).toHaveCount(0)
+    await expect(thumb).toHaveCSS('scale', 'none')
+  }
+  for (const name of ['Target temperature', 'Locked gain']) {
+    await sliderParts(stage, name).thumb.hover()
+    await page.mouse.down()
+    await waitFrames(page)
+    await expect(bubble).toHaveCount(0)
+    await page.mouse.up()
+  }
+  await test.step('a narrow local portal keeps the plain value over its thumb while scrolling', async () => {
+    await setStageWidth(page, 240)
+    const quiet = sliderParts(stage, 'Silent slider')
+    const layer = stage.getByTestId('slider-layer')
+    await quiet.thumb.hover()
+    await page.mouse.down()
+    await expect(layer.getByText('50', { exact: true })).toBeVisible()
+    await page.evaluate(() => window.scrollBy(0, 40))
+    await waitFrames(page)
+    const bounds = (await layer.boundingBox())!
+    const tip = (await bubble.boundingBox())!
+    const grip = (await quiet.thumb.boundingBox())!
+    expect(tip.y).toBeGreaterThanOrEqual(bounds.y)
+    expect(tip.y + tip.height).toBeLessThan(grip.y)
+    expect(Math.abs(tip.x + tip.width / 2 - grip.x - grip.width / 2)).toBeLessThan(1)
+    await page.mouse.up()
+    await expect(bubble).toHaveCount(0)
+  })
   assertNoErrors()
 })
 
@@ -112,6 +143,8 @@ async function expectThumbAlignedInTrack(
 
 test('Slider keyboard, pointer drag, RTL direction, disabled guard, detent cue, accents and resize alignment', async ({ page }) => {
   await installAudioSpy(page)
+  // Let the first real key start Web Audio. A late cold start deliberately discards its first cue.
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   const { stage, audioRequests, assertNoErrors } = await openBench(page, 'slider', {
     sound: true,
   })
@@ -141,6 +174,7 @@ test('Slider keyboard, pointer drag, RTL direction, disabled guard, detent cue, 
     await page.keyboard.press('ArrowRight')
     await expect(vol.thumb).toHaveAttribute('aria-valuenow', '41')
     await expect(vol.thumb).toHaveAttribute('aria-valuetext', '41%')
+    await expect(page.locator('[data-slot="slider-value-bubble"]')).toHaveCount(0)
     await expect(stage.getByTestId('volume-readout')).toHaveText('41%')
     await expect(telemetry).toContainText('volume:41')
 
@@ -225,7 +259,14 @@ test('Slider keyboard, pointer drag, RTL direction, disabled guard, detent cue, 
     await page.mouse.down()
     await expect(vol.thumb).toHaveAttribute('data-dragging', '')
     await page.mouse.move(trackBox.x + trackBox.width * 0.2, dragY, { steps: 12 })
+    const bubble = page.locator('[data-slot="slider-value-bubble"]')
+    await expect(bubble).toHaveText((await vol.thumb.getAttribute('aria-valuetext'))!)
+    const tip = (await bubble.boundingBox())!
+    const grip = (await vol.thumb.boundingBox())!
+    expect(tip.y + tip.height).toBeLessThan(grip.y)
+    expect(Math.abs(tip.x + tip.width / 2 - grip.x - grip.width / 2)).toBeLessThan(1)
     await page.mouse.up()
+    await expect(bubble).toHaveCount(0)
     await expect(vol.thumb).not.toHaveAttribute('data-dragging', '')
 
     const afterDrag = Number(await vol.thumb.getAttribute('aria-valuenow'))
@@ -277,7 +318,6 @@ test('Slider keyboard, pointer drag, RTL direction, disabled guard, detent cue, 
   })
 
   await test.step('detent bridge events and Web Audio synthesis fire on active slider and stay silent when feedback={false}', async () => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
     await clearInteractionEvents(page)
     await resetAudioSpy(page)
     await page.waitForTimeout(50)
@@ -444,6 +484,28 @@ test.describe('Slider on touch mobile', () => {
 
     await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
     await waitFrames(page, 2)
+    await test.step('the value clears a finger at both RTL bounds and disappears on cancellation', async () => {
+      await vol.control.scrollIntoViewIfNeeded()
+      const box = (await vol.control.boundingBox())!
+      const y = box.y + box.height / 2
+      const bubble = page.locator('[data-slot="slider-value-bubble"]')
+      const touch = await page.context().newCDPSession(page)
+      try {
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y }] })
+        await expect(bubble).toBeVisible()
+        for (const [x, text] of [[box.x, '100%'], [box.x + box.width, '0%']] as const) {
+          await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] })
+          await expect(bubble).toHaveText(text)
+          await expect(bubble).toBeInViewport({ ratio: 1 })
+          const tip = (await bubble.boundingBox())!
+          expect(tip.y + tip.height).toBeLessThan(box.y)
+        }
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
+        await expect(bubble).toHaveCount(0)
+      } finally {
+        await touch.detach()
+      }
+    })
     await expectNoHorizontalOverflow(stage)
     await expectSliderTouchTargets(stage, 44)
     await expectTouchTargets(stage, 44)

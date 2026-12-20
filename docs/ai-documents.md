@@ -71,6 +71,7 @@ To keep work across screens, hold these pairs of props in the parent, as in [Doc
 | Chosen passage IDs | `DocumentAssistant` with `selectedIds` and `onSelectedIdsChange` |
 | Completed answer and its source snapshot | `DocumentAssistant` with `result` and `onResultChange`, initially `null` |
 | Decisions keyed by edit ID | `RevisionReview` with `decisions` and `onDecisionsChange` |
+| Reviewed file paths | [`FileChangesReview`](reference.md#review-file-changes) from `/code` with `reviewed` and `onReviewedChange` |
 | Values and verification flags by field ID | `ExtractionReview` with `value` and `onChange` |
 | Original text, exact terms and both detection switches | `RedactionReview` with `value` and `onValueChange` |
 

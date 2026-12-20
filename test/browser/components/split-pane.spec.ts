@@ -5,6 +5,7 @@
 // ReadingLayout wide beside TOC/Infobox vs narrow folded Disclosure & stacked aside; desktop sweep & mobile touch.
 import { expect, test } from 'playwright/test'
 import {
+  escapeLayer,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -241,9 +242,64 @@ test('SplitPane, ContentSplit, MultiPane, CoverLayout and ReadingLayout behavior
     await expect(placesSheet).toBeHidden()
     await expect(placesDrawerBtn).toBeFocused()
 
+    // Queue shares the page with the work. Its first stop exposes the chosen task and no hidden controls.
+    const queue = multiPane.getByRole('button', { name: 'Queue', exact: true })
+    await queue.press('Enter')
+    const bottom = page.getByRole('dialog')
+    await expect(bottom).toHaveAttribute('aria-modal', 'false')
+    const checkHeight = (fraction: number) => expect.poll(async () => {
+      const height = page.viewportSize()!.height
+      return Math.abs(height - (await bottom.boundingBox())!.y - height * fraction)
+    }).toBeLessThan(2)
+    await checkHeight(0.45)
+    const task = bottom.getByRole('button', { name: /Verify column priority/ })
+    await task.press('Enter')
+    await checkHeight(0.15)
+    await expect(bottom.getByRole('heading', { name: 'Verify column priority' })).toBeFocused()
+    await expect(task).toBeHidden()
+    const expand = bottom.getByRole('button', { name: 'Expand Queue' })
+    await page.keyboard.press('Tab')
+    await expect(expand).toBeFocused()
+    await expand.press('Enter')
+    await checkHeight(0.45)
+    await expect(task).toBeInViewport()
+    await expand.press('Space')
+    await checkHeight(0.85)
+    await expect(bottom.getByRole('heading', { name: 'Verify column priority' })).toBeFocused()
+    await bottom.getByRole('button', { name: 'Collapse Queue' }).press('Enter')
+    await checkHeight(0.45)
+    await escapeLayer(page, bottom)
+    await expect(queue).toBeFocused()
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    for (const motion of ['premium', 'calm', 'quiet', 'off'] as const) {
+      await setBenchState(page, { motion })
+      await queue.click()
+      await checkHeight(0.45)
+      const handle = (await bottom.locator('[data-slot="sheet-handle"]').boundingBox())!
+      const x = handle.x + handle.width / 2
+      const y = handle.y + handle.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.waitForTimeout(80)
+      await page.mouse.move(x, y - 290, { steps: 8 })
+      await expect(bottom).toHaveAttribute('data-dragging', '')
+      await page.mouse.up()
+      await checkHeight(0.85)
+      await escapeLayer(page, bottom)
+      await expect(queue).toBeFocused()
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+
+    await queue.click()
+    await checkHeight(0.45)
     await page.setViewportSize({ width: 1440, height: 900 })
     await waitFrames(page, 3)
     await expect(multiPane).toHaveAttribute('data-visible-columns', '3')
+    await expect(bottom).toBeHidden()
+    const queueRegion = multiPane.getByRole('region', { name: 'Queue' }).first()
+    await expect(queueRegion).toBeFocused()
+    await expect(queueRegion.getByRole('button', { name: /Verify column priority/ })).toHaveAttribute('aria-current', 'true')
   })
 
   await test.step('CoverLayout framing and ReadingLayout wide beside vs narrow folded TOC/aside adaptation work', async () => {
@@ -411,6 +467,19 @@ test.describe('SplitPane and layouts on touch mobile', () => {
     await sheet.getByRole('button', { name: 'Archive', exact: true }).tap()
     await expect(sheet).toBeHidden()
     await expect(telemetry).toContainText('multiPlace:archive')
+
+    await multiPane.getByRole('button', { name: 'Queue', exact: true }).tap()
+    const bottom = page.getByRole('dialog')
+    await bottom.getByRole('button', { name: /Verify column priority/ }).tap()
+    await expect(bottom.getByRole('heading', { name: 'Verify column priority' })).toBeInViewport()
+    await page.setViewportSize({ width: 390, height: 320 })
+    const expand = bottom.getByRole('button', { name: 'Expand Queue' })
+    await expect(expand).toBeInViewport({ ratio: 1 })
+    await expand.tap()
+    await expect(bottom.getByRole('button', { name: /Inspect divider drag/ })).toBeInViewport()
+    await bottom.getByRole('button', { name: 'Close' }).tap()
+    await expect(bottom).toBeHidden()
+    await page.setViewportSize({ width: 390, height: 844 })
 
     // Tap folded On this page Disclosure in ReadingLayout.
     const tocBtn = readingLayout.getByRole('button', { name: 'On this page' })

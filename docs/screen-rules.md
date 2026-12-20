@@ -340,6 +340,9 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   or incoming data. Keep actions available and the result readable if the person interrupts the transition.
   For a separate effect use [Sigrid's Motion Primitives](motion.md) from `@acaprino/sigrid/motion`.
   Leave timing, springs and cancellation to Sigrid. Avoid app-level animation timers and CSS keyframes.
+- **Keep the gesture usable with motion off.** For [direct manipulation](patterns.md#direct-manipulation),
+  test the same task by pointer and keyboard. Cancel a preview and repeat the action. The selected rows,
+  formatted value or current result must be clear without waiting for a transition.
 - **Respect the person's settings.** Motion starts off. Pass the saved choice to `MotionProvider` and offer
   `MotionChoice`. Let components inherit that choice. Use a supported `animated={false}` to keep one part still.
   Rich enables bounce and stagger by default. Calm shortens transitions and disables both by default. Minimal

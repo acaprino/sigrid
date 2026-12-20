@@ -423,6 +423,16 @@ The [search terms](../showcase/search-terms.ts) identify patterns and related de
 
 ## Component inspiration recorded in design decisions
 
+[UI Motion Prompts](https://ui-motion-prompts.pages.dev/) (public examples viewed 2026-12-20, unversioned)
+inspired the gestures below. Sigrid uses its own implementation, visuals and motion settings.
+
+| Reference | Sigrid implementation |
+|---|---|
+| [Drag Select](https://ui-motion-prompts.pages.dev/p/checkbox_2.html) | [DataTable](../src/assemblies/DataTable.tsx) previews a reversible range and commits it once. |
+| [Value Bubble](https://ui-motion-prompts.pages.dev/p/slider_1.html) | [Slider](../src/primitives/slider.tsx) anchors its formatted value to the Ark thumb while dragging. |
+| [Map Peek](https://ui-motion-prompts.pages.dev/p/sheet_2.html) | [MultiPane](../src/layout/multi-pane.tsx) reuses the non-modal Sheet and its snap points. [Atlante](../showcase/meridian-demo.tsx) keeps the selected name over the map. |
+| [Filter Chips](https://ui-motion-prompts.pages.dev/p/search_2.html) | The [gallery example](../showcase/demos/media.tsx) filters a single collection using ChipStrip and MediaGrid's existing position changes. |
+
 | Original item | Sigrid component | What transferred and evidence |
 |---|---|---|
 | **Apple**, [Dark Mode](https://developer.apple.com/design/human-interface-guidelines/dark-mode), [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) and [Charles Liu’s explanation of surface depth](https://www.instagram.com/p/Dg5UGwhymZ4/) | [`LUME_THEME`](../src/theme-presets.ts) · [Faro](../showcase/lume-demo.tsx) | Inspiration for surface depth and the sliding on/off control. Sigrid uses five surface roles and its own [tactile switch styling](../src/styles/theme/chrome.css) with a large thumb and a flat track. No Apple assets are bundled. |

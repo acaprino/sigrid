@@ -144,6 +144,9 @@ export interface Words {
     readonly hint: string
     /** Default accessible name for a pane divider (`MultiPane`) when no custom `resizeLabel` is given. */
     readonly resize?: ((label: string) => string) | undefined
+    /** Move a bottom pane up or down one stop without dragging. */
+    readonly expand?: ((label: string) => string) | undefined
+    readonly collapse?: ((label: string) => string) | undefined
   }
   /** What a `Dock` says by itself (its buttons, the menu of a tab, and what it announces to a screen reader). */
   readonly dock: {
@@ -359,6 +362,7 @@ export interface Words {
     readonly pullToRefresh?: string | undefined
     readonly releaseToRefresh?: string | undefined
     readonly refreshing?: string | undefined
+    readonly refreshFailed?: string | undefined
   }
   /** The names of the buttons of a window (`WindowControls`). */
   readonly window: {
@@ -630,6 +634,13 @@ export interface Words {
     readonly addedLine?: string | undefined
     /** Screen-reader prefix for a removed diff line inside a `CodeBox`. */
     readonly removedLine?: string | undefined
+    readonly changedFiles?: (count: number) => string
+    readonly fileStatus?: (status: 'added' | 'modified' | 'deleted' | 'renamed') => string
+    readonly reviewed?: string
+    readonly noChanges?: string
+    readonly noPatch?: string
+    readonly copyPatch?: (path: string) => string
+    readonly invalidPaths?: string
   }
   readonly richText: {
     /** The name of the row of buttons above the text. */
@@ -1691,6 +1702,8 @@ export const DEFAULT_WORDS: Words = {
   splitPane: {
     hint: 'Drag or use the arrow keys to resize · double press to reset',
     resize: (label) => `Resize ${label}`,
+    expand: (label) => `Expand ${label}`,
+    collapse: (label) => `Collapse ${label}`,
   },
   dock: {
     label: 'Panels',
@@ -1835,6 +1848,7 @@ export const DEFAULT_WORDS: Words = {
     pullToRefresh: 'Pull to refresh',
     releaseToRefresh: 'Release to refresh',
     refreshing: 'Refreshing…',
+    refreshFailed: 'Could not refresh',
   },
   window: {
     minimize: 'Minimize',
@@ -2031,6 +2045,13 @@ export const DEFAULT_WORDS: Words = {
     showLess: 'Show less',
     addedLine: 'Added line',
     removedLine: 'Removed line',
+    changedFiles: (count) => count === 1 ? '1 file changed' : `${count} files changed`,
+    fileStatus: (status) => ({ added: 'Added', modified: 'Modified', deleted: 'Deleted', renamed: 'Renamed' })[status],
+    reviewed: 'Reviewed',
+    noChanges: 'No file changes',
+    noPatch: 'No text diff available',
+    copyPatch: (path) => `Copy patch for ${path}`,
+    invalidPaths: 'Give each file a unique path.',
   },
   richText: {
     toolbar: 'Text format',

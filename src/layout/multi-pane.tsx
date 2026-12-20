@@ -3,12 +3,15 @@
 // F6 and Shift+F6 move between the visible columns, including in an AppShell.
 import * as React from "react"
 import { createPortal } from "react-dom"
+import { Icon } from "../icons"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { cycleRegions, SURFACES, visible } from "../internal/region-focus"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
+import { useMergedRef } from "../lib/refs"
 import { cn } from "../lib/utils"
+import { Button } from "../primitives/button"
 import { Sheet, SheetBar, SheetContent, SheetHeader, SheetTitle } from "../primitives/sheet"
-import { useWords } from "../words"
+import { DEFAULT_WORDS, useWords } from "../words"
 import { minOf, railOf, solveMultiPane } from "./multi-pane-solution"
 
 export { solveMultiPane }
@@ -49,6 +52,17 @@ export type MultiPaneColumn = {
   readonly priority?: number | undefined
   /** Background surface of the column: `paper` (default), `sidebar` (`bg-sidebar-paper`), or `quiet` (`bg-paper-2`). */
   readonly surface?: MultiPaneSurface | undefined
+  /** Open this tucked column over the foot of the workspace, keeping the page behind it usable. */
+  readonly bottomSheet?: {
+    /** Two or more ascending fractions of the host height, in (0, 1]. The first shows just the header. */
+    readonly snapPoints: readonly number[]
+    /** Current height, one of `snapPoints`. */
+    readonly snapPoint: number
+    /** A drag or a height button chose another stop. */
+    readonly onSnapPointChange: (point: number) => void
+    /** The selected item's name in the header. Defaults to the column label. */
+    readonly title?: string | undefined
+  } | undefined
 }
 
 /** Computed layout state of all columns for a measured container width. */
@@ -129,6 +143,109 @@ const subscribe = () => () => {}
 const inBrowser = () => true
 const onServer = () => false
 
+type BottomSheet = NonNullable<MultiPaneColumn["bottomSheet"]>
+
+function validStops(sheet: BottomSheet) {
+  const { snapPoints, snapPoint } = sheet
+  return snapPoints.length >= 2 && snapPoints.includes(snapPoint) &&
+    snapPoints.every((point, i) => point > (snapPoints[i - 1] ?? 0) && point <= 1)
+}
+
+// The sheet can live in a preview smaller than the window. Give Zag the stops in that host's pixels.
+function PaneBottomSheet({ sheet, column, open, onClose, animated, attach, dock }: {
+  sheet: BottomSheet
+  column: MultiPaneColumn
+  open: boolean
+  onClose: () => void
+  animated: boolean | undefined
+  attach: React.Ref<HTMLDivElement>
+  dock: React.RefObject<HTMLDivElement | null>
+}) {
+  const { label } = column
+  const words = useWords().splitPane
+  const title = React.useRef<HTMLHeadingElement>(null)
+  const header = React.useRef<HTMLDivElement>(null)
+  const content = React.useRef<HTMLDivElement>(null)
+  const attachContent = useMergedRef(attach, content)
+  const [size, setSize] = React.useState({ height: 0, min: 0, max: 0 })
+  const measure = React.useCallback((panel: HTMLDivElement | null) => {
+    const head = header.current
+    const view = panel?.parentElement
+    if (!panel || !head || !view || typeof ResizeObserver === "undefined") return
+    let safe = 0
+    const observer = new ResizeObserver(entries => {
+      const max = panel.offsetHeight
+      const box = entries.find(entry => entry.target === panel)
+      if (box) safe = max - box.contentRect.height
+      const height = view.clientHeight
+      const min = Math.ceil(head.offsetTop + head.offsetHeight + safe)
+      setSize(prev => prev.height === height && prev.min === min && prev.max === max ? prev : { height, min, max })
+    })
+    observer.observe(view)
+    observer.observe(panel)
+    observer.observe(head)
+    return () => observer.disconnect()
+  }, [])
+  const { snapPoints, snapPoint, onSnapPointChange } = sheet
+  const index = snapPoints.indexOf(snapPoint)
+  // Keep room for two touch rows beyond the grip, header and safe area. Skip stops the cap makes identical.
+  const heights = snapPoints.map((point, i) => size.height
+    ? Math.min(size.max, Math.max(Math.round(size.height * point), size.min + (i ? 96 : 0)))
+    : point)
+  const current = heights[index]!
+  const higher = heights.findIndex(height => height > current)
+  const lower = heights.indexOf(current) - 1
+  const compact = index === 0 && higher !== -1
+  React.useLayoutEffect(() => {
+    if (!open || !compact || !title.current) return
+    const doc = title.current.ownerDocument
+    if (doc.activeElement === doc.body || content.current?.contains(doc.activeElement)) title.current.focus({ preventScroll: true })
+  }, [open, compact])
+  const change = (next: number) => {
+    const point = snapPoints[next]
+    if (!open || point === undefined || point === snapPoint) return
+    // At either end the button that changed the height becomes disabled.
+    if (heights[next] === heights[0] || heights[next] === heights[heights.length - 1]) title.current?.focus({ preventScroll: true })
+    onSnapPointChange(point)
+  }
+  const controls = (
+    <>
+      <Button variant="ghost" size="icon-sm" aria-label={(words.expand ?? DEFAULT_WORDS.splitPane.expand)!(label)}
+        disabled={higher < 0} onAction={() => change(higher)}>
+        <Icon name="chevronUp" />
+      </Button>
+      <Button variant="ghost" size="icon-sm" aria-label={(words.collapse ?? DEFAULT_WORDS.splitPane.collapse)!(label)}
+        disabled={lower < 0} onAction={() => change(lower)}>
+        <Icon name="chevronDown" />
+      </Button>
+    </>
+  )
+  return (
+    <Sheet open={open} onOpenChange={next => { if (!next) onClose() }} modal={false} disablePointerDismissal
+      snapPoints={heights} snapPoint={current}
+      onSnapPointChange={({ snapPoint }) => { if (typeof snapPoint === "number") change(heights.indexOf(snapPoint)) }}>
+      <SheetContent ref={measure} data-column-id={column.id} side="bottom" animated={animated} className="group/pane h-full"
+        draggable={false} initialFocus={title} onCloseAutoFocus={event => {
+          // On widening, the control that opened this sheet is gone. Focus the docked region instead.
+          const region = dock.current?.parentElement
+          if (region?.dataset.columnForm === "full" && region.ownerDocument.activeElement === region.ownerDocument.body) {
+            event.preventDefault()
+            region.focus({ preventScroll: true })
+          }
+        }}>
+        <div className="flex min-h-0 flex-1 flex-col" style={{ marginBottom: "max(0px, var(--drawer-translate-y, 0px))" }}>
+          <SheetHeader ref={header} className="shrink-0 border-b border-line py-2">
+            <SheetBar end={controls}>
+              <SheetTitle ref={title} tabIndex={-1} className="min-w-0 wrap-anywhere">{sheet.title ?? label}</SheetTitle>
+            </SheetBar>
+          </SheetHeader>
+          <div ref={attachContent} className={cn("min-h-0 flex-1", compact && "invisible group-data-swiping/pane:visible")} inert={compact} />
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
 // Keep the portal destination stable. Changing it, or rendering a second copy in the sheet,
 // remounts every field in a column and loses uncontrolled input and local component state.
 function PaneBody({ column, form, open, onClose, side, animated }: {
@@ -159,6 +276,7 @@ function PaneBody({ column, form, open, onClose, side, animated }: {
   React.useLayoutEffect(() => {
     if (client && host && !host.parentNode) dock.current?.appendChild(host)
   }, [client, host])
+  const bottom = column.bottomSheet
 
   return (
     <>
@@ -166,7 +284,9 @@ function PaneBody({ column, form, open, onClose, side, animated }: {
         {client && host ? createPortal(column.children, host) : column.children}
       </div>
       {form === "rail" && column.rail}
-      {visited && (
+      {visited && (bottom && validStops(bottom) ? (
+        <PaneBottomSheet sheet={bottom} column={column} open={open} onClose={onClose} animated={animated} attach={attach} dock={dock} />
+      ) : (
         <Sheet open={open} onOpenChange={next => { if (!next) onClose() }}>
           <SheetContent side={side} animated={animated} data-column-id={column.id} className="gap-0">
             <SheetHeader className="border-b border-line">
@@ -175,7 +295,7 @@ function PaneBody({ column, form, open, onClose, side, animated }: {
             <div ref={attach} className="min-h-0 flex-1" />
           </SheetContent>
         </Sheet>
-      )}
+      ))}
     </>
   )
 }

@@ -1,43 +1,54 @@
 // Real targets and local artwork for the media, instrument and motion pages. Previews never request a graphics context.
 import * as React from 'react'
-import { MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Lightbox, type MediaGridProps } from '../../src/components'
+import { ChipStrip, MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Lightbox, type MediaGridProps } from '../../src/components'
 import { Button, Cluster, Column, Heading, Select, Text, RotaryDial, RulerSlider, WheelPicker, Rating, MotionText, DotMatrix, Milestone, MaterialSurface, VoiceOrb } from '../../src/primitives'
 import { Section, useShowcaseLinks } from '../parts'
 
-const covers = [
-  ['hebrides', 'Outer Hebrides', 'A walking guide'], ['faroe', 'Faroe Islands', 'Above the cliffs'],
-  ['lofoten', 'Lofoten', 'The midnight sun'], ['azores', 'Azores', 'The crater lakes'],
-  ['cover', 'The crossing', 'Field notes'], ['hebrides', 'After the rain', 'Light on the dunes'],
-].map(([key, title, caption], i) => ({ id: String(i), src: 'photos/' + key + '.jpg', alt: title!, title: title!, caption: caption!, description: caption! }))
+const covers = ([
+  ['hebrides', 'Outer Hebrides', 'A walking guide', 'Walks', 'tall'],
+  ['faroe', 'Faroe Islands', 'Above the cliffs', 'Walks', 'square'],
+  ['lofoten', 'Lofoten', 'The midnight sun', 'Field notes', 'photo'],
+  ['azores', 'Azores', 'The crater lakes', 'Walks', 'tall'],
+  ['cover', 'The crossing', 'Field notes', 'Field notes', 'wide'],
+  ['dunes', 'After the rain', 'Light on the dunes', 'Field notes', 'square', 'hebrides'],
+] as const).map(([id, title, caption, kind, shape, photo = id]) => ({
+  id, src: 'photos/' + photo + '.jpg', alt: title, title, caption, description: caption, kind, shape,
+}))
 const layouts = ['grid', 'list', 'mosaic', 'masonry'] as const
-const ratios = ['tall', 'square', 'photo', 'tall', 'wide', 'square'] as const
 const lens = ['18 mm', '28 mm', '35 mm', '50 mm', '85 mm'].map(label => ({ value: label, label }))
 
 function Collection({ id, animated, preview }: SampleProps) {
   const [layout, setLayout] = React.useState<MediaGridProps['layout']>('grid')
-  const [at, setAt] = React.useState(0)
+  const [filter, setFilter] = React.useState('All')
+  const [selected, setSelected] = React.useState(covers[0]!.id)
   const [open, setOpen] = React.useState(false)
   const [origin, setOrigin] = React.useState<{ imageId: string; element: HTMLImageElement | null }>()
-  const items = React.useMemo(() => covers.slice(0, preview ? 2 : 6).map((cover, i) => ({
-    ...cover, alt: '', focus: [i === 5 ? 90 : 45, 50] as const, ratio: layout === 'masonry' ? ratios[i] : 'tall' as const,
+  const images = React.useMemo(() => id === 'media-grid' && !preview && filter !== 'All'
+    ? covers.filter(cover => cover.kind === filter) : covers, [id, preview, filter])
+  const at = Math.max(0, images.findIndex(cover => cover.id === selected))
+  const items = React.useMemo(() => (preview ? images.slice(0, 2) : images).map(cover => ({
+    ...cover, alt: '', focus: [cover.id === 'dunes' ? 90 : 45, 50] as const, ratio: layout === 'masonry' ? cover.shape : 'tall' as const,
     onClick: (event: React.MouseEvent<HTMLElement>) => {
       event.currentTarget.focus({ preventScroll: true })
       setOrigin({ imageId: cover.id, element: event.currentTarget.querySelector('img') })
-      setAt(i)
+      setSelected(cover.id)
       setOpen(true)
     },
-  })), [preview, layout])
+  })), [images, preview, layout])
   return <Column gap="md">
     {id === 'media-grid' && <>
       {!preview && <Cluster wrap>{layouts.map(l => <Button key={l} variant="outline" aria-pressed={l === layout} onAction={() => setLayout(l)}>{l[0]!.toUpperCase() + l.slice(1)}</Button>)}</Cluster>}
+      {!preview && <ChipStrip aria-label="Guide type" surface="sheet" wrap animated={animated} onToggle={setFilter}
+        items={['All', 'Walks', 'Field notes'].map(value => ({ value, label: value, pressed: filter === value }))} />}
       <MediaGrid aria-label="Island guides" layout={layout} items={items} animated={animated} maxColumns={3} />
     </>}
     {id === 'media-card' && <MediaCard {...items[at]!} ratio="photo" />}
     {id === 'media-shelf' && <MediaShelf aria-label="Island guides" animated={animated}>{items.map(item => <MediaCard key={item.id} {...item} />)}</MediaShelf>}
     {id === 'media-stage' && <MediaStage {...covers[at]!} tools={<Button variant="outline" glass onAction={() => setOpen(true)}>View photo</Button>}>
-      <Button variant="outline" glass onAction={() => setAt((at + 1) % covers.length)}>Next island</Button>
+      <Button variant="outline" glass onAction={() => setSelected(covers[(at + 1) % covers.length]!.id)}>Next island</Button>
     </MediaStage>}
-    {!preview && <Lightbox open={open} onOpenChange={setOpen} animated={animated} title="Island guides" images={covers} index={at} onIndexChange={setAt} origin={origin} />}
+    {!preview && <Lightbox open={open} onOpenChange={setOpen} animated={animated} title="Island guides" images={images} index={at}
+      onIndexChange={index => setSelected(images[index]!.id)} origin={origin} />}
   </Column>
 }
 

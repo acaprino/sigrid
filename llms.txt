@@ -38,6 +38,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 
 ## Design and implementation
 
+- [Review file changes](docs/reference.md#review-file-changes) with `FileChangesReview` from `/code` for unified diffs, line totals and per-file review marks
 - [Design specification](DESIGN.md) for R1–R15 and base tokens
 - [Typographic roles](docs/reference.md#typographic-roles-and-type-scales) for heading levels, body text, tabular figures and theme scales
 - [Screen rules](docs/screen-rules.md) for themes, actions, feedback, accessibility and ADHD-first flows

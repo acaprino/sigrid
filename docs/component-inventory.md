@@ -123,6 +123,7 @@ parts. The [provenance register](component-provenance.md#code-and-assets-adapted
 | Review wording | `ResponseBranches`, `ResponseFeedback`, `TokenAlternatives` | Step through alternatives, vote with the same buttons as a message or substitute a candidate in place. |
 | Check evidence | `Citation`, `CitedAnswer`, `SourceExcerpt`, `SourceList`, `DocumentAssistant` | Inspect numbered passages on hover or press. Choose sources before sending to a provider. Abort and retry an asynchronous request. |
 | Edit prose | `DocumentSearch`, `TextDiff`, `RevisionReview` | Navigate literal matches, compare words and reverse a decision. |
+| Review changed files | [`FileChangesReview`](reference.md#review-file-changes) from `./code` | Inspect each unified diff, copy its patch and mark the file as reviewed. |
 | Check data | `ExtractionField`, `ExtractionReview`, `RedactionPreview`, `RedactionReview` | Verify each value before copying structured data or check a masked plain-text copy. |
 
 ### Button

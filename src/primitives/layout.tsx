@@ -319,6 +319,7 @@ function Section({ title, level = 2, icon, end, hairline = false, gap = "sm", ch
 const REFRESH_THRESHOLD_DEFAULT = 72
 /** Minimum finger travel (px) before locking pull-to-refresh against horizontal swipes. */
 const REFRESH_AXIS_SLOP = 8
+const REFRESH_ERROR_MS = 4000
 
 export type ScrollAreaProps = LayoutAttributes & {
   /** Its name for a screen reader: an area that scrolls is a stop of the keyboard, so it is named. */
@@ -331,7 +332,8 @@ export type ScrollAreaProps = LayoutAttributes & {
   pad?: Space | undefined
   /**
    * Optional pull-to-refresh callback for touch screens: dragging downward past `refreshThreshold` while scrolled to
-   * the top arms the gesture, emits a `detent` cue, and runs `onRefresh` on release.
+   * the top arms the gesture, emits a `detent` cue, and runs `onRefresh` on release. Return the request's promise.
+   * A throw or rejection reports the failure and allows another pull immediately.
    */
   onRefresh?: (() => void | Promise<void>) | undefined
   /** Damped pull distance (px) required to arm refresh (default `72`). */
@@ -349,9 +351,17 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
   const bodyRef = React.useRef<HTMLDivElement | null>(null)
   const gesture = React.useRef<{ x: number; y: number; axis: "x" | "y" | null; pulled: number; armed: boolean } | null>(null)
   const [pull, setPull] = React.useState(0)
-  const [refreshing, setRefreshing] = React.useState(false)
+  const [refresh, setRefresh] = React.useState<"idle" | "pending" | "failed">("idle")
+  const refreshing = refresh === "pending"
+  const failed = refresh === "failed"
   const [settling, setSettling] = React.useState(false)
   const mounted = React.useRef(true)
+
+  React.useEffect(() => {
+    if (!failed) return
+    const timer = setTimeout(() => setRefresh("idle"), REFRESH_ERROR_MS)
+    return () => clearTimeout(timer)
+  }, [failed])
 
   React.useEffect(() => {
     mounted.current = true
@@ -409,6 +419,7 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
       return
     }
     const damped = Math.round(rubberBand(dy, 0, maxPull, MOTION_RESIST.rubber))
+    if (failed) setRefresh("idle")
     g.pulled = damped
     if (bodyRef.current) bodyRef.current.style.transform = `translate3d(0,${damped}px,0)`
     const nowArmed = damped >= threshold
@@ -421,16 +432,20 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
     setPull(damped)
   }
 
-  const handleTouchEnd: React.TouchEventHandler<HTMLDivElement> = () => {
+  const handleTouchEnd: React.TouchEventHandler<HTMLDivElement> = async () => {
     const g = gesture.current
     gesture.current = null
     if (!g || g.axis !== "y") return
     if (g.pulled >= threshold && !refreshing) {
       resetBody(true)
-      setRefreshing(true)
-      Promise.resolve(onRefresh()).finally(() => {
-        if (mounted.current) setRefreshing(false)
-      })
+      setRefresh("pending")
+      try {
+        await onRefresh()
+        if (mounted.current) setRefresh("idle")
+      } catch (error) {
+        if (mounted.current) setRefresh("failed")
+        emit({ kind: "reject", source: "pointer", tone: "reject", label: props["aria-label"], error })
+      }
       return
     }
     if (g.pulled > 0) resetBody(true)
@@ -442,12 +457,12 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
     if (hadPull) resetBody(true)
   }
 
-  const statusText = refreshing
+  const statusText = failed ? (words.shell.refreshFailed ?? "Could not refresh") : refreshing
     ? (refreshLabel ?? words.shell.refreshing ?? "Refreshing…")
     : armed
       ? (words.shell.releaseToRefresh ?? "Release to refresh")
       : (words.shell.pullToRefresh ?? "Pull to refresh")
-  const showIndicator = pull > 8 || refreshing
+  const showIndicator = pull > REFRESH_AXIS_SLOP || refreshing || failed
 
   return (
     <div
@@ -468,16 +483,16 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
           aria-live="polite"
           aria-atomic="true"
           data-slot="scroll-area-refresh"
-          data-state={refreshing ? "refreshing" : armed ? "armed" : "pulling"}
+          data-state={failed ? "failed" : refreshing ? "refreshing" : armed ? "armed" : "pulling"}
           className="pointer-events-none sticky top-2 z-20 mx-auto -mb-8 flex w-fit items-center gap-2 rounded-full bg-raised px-3 py-2 text-xs font-medium text-ink shadow-sm"
         >
           <span
             aria-hidden="true"
             data-slot="scroll-area-refresh-icon"
-            style={{ transform: refreshing ? undefined : `rotate(${Math.round(progress * 180)}deg)` }}
+            style={{ transform: pull && motion && moves("detent") ? `rotate(${Math.round(progress * 180)}deg)` : undefined }}
             className="inline-flex size-3.5 items-center justify-center text-ink-soft"
           >
-            <Icon name="refresh" />
+            <Icon name={failed ? "error" : "refresh"} />
           </span>
           <span>{statusText}</span>
         </div>

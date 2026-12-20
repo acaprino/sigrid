@@ -45,6 +45,9 @@ For terminal and agent use, see [search the showcase](checks.md#search-the-showc
 Use `Grid min="xs" maxColumns={3}` for 8rem tracks and up to three columns. Use `Picture fit="contain"`
 to keep an illustration whole, or `focus={[40, 25]}` to crop around a point measured in percentages.
 A `MediaCard` uses one destination or action for the whole cover. Give a cover a stable id in a `MediaGrid`.
+For filters, keep the `ChipStrip` in place. Derive the grid and the `Lightbox` images from the same
+filtered collection. Look up the selected id in that collection before opening the photo. The third
+photo in the full gallery can be the first after filtering. See [the gallery example](../showcase/demos/media.tsx).
 Keep the opener mounted when a `Lightbox` takes focus. The same collection accepts `grid`, `list`, `mosaic`
 and `masonry`. A `MediaShelf` takes children in reading order and offers buttons alongside horizontal scrolling.
 For separate controls over a picture or a live feed, put them in the `tools` and children of `MediaStage`.
@@ -210,6 +213,19 @@ Keep the current destination and keyboard focus separate. For example, a person 
 have tabbed to Inbox without opening it. When a sidebar becomes bottom tabs, Today stays selected and
 Inbox keeps focus. If a drawer replaces the sidebar, put focus on its opener and leave it closed.
 Resizing while the person types in the page should leave the caret in the field.
+
+## Direct manipulation
+
+Start with the task and check the installed props. Keep the alternative to dragging available.
+The [motion guide](motion.md#transitions-by-component) describes the optional feedback.
+
+| Task | Part | Check |
+|---|---|---|
+| Select several rows | [`DataTable` with `selection.onRangeChange`](reference.md#selecting-a-range-of-rows) | Reverse the drag over an earlier selection, cancel with Escape and repeat using Shift and the arrow keys. |
+| Read a value under a fingertip | [`Slider valueBubble`](reference.md#cover-type-and-instruments) | The readout and accessible value use the same units. Keep the current value visible beside the label when it matters after release. |
+| Refer to a result while using the workspace | [`MultiPane` with a `bottomSheet` column](#a-pane-over-the-workspace) | Select an item and reduce the panel to its title. The workspace remains usable. |
+| Narrow a gallery | [`ChipStrip` and `MediaGrid`](#browsing-media) | Open a filtered photo, advance to the next one and close it. Check the focus returns to the opener. |
+| Refresh a list | [`ScrollArea onRefresh`](mobile.md#the-toolkit-does-it) | Offer a refresh button as well. Keep the data and filter in place on failure and allow a retry. |
 
 ## Show what opens
 
@@ -646,10 +662,22 @@ Give the workspace a `storageKey` to remember the widths locally, or control the
 `onWidthsChange`. A double click on a divider resets that width. For the forms of each column at a given
 width, call `solveMultiPane(columns, width, active, widths)`. See the [working example](../showcase/demos/layouts.tsx).
 
+### A pane over the workspace
+
+By default a tucked column opens in a modal side sheet. To keep the workspace usable, give that
+`MultiPaneColumn` a `bottomSheet` and open it with the same `drawer` id. Use ascending fractions of
+the host height for `snapPoints`, keep `snapPoint` in that list and update it in `onSnapPointChange`.
+The first stop keeps the handle, title and controls accessible even on a short screen. Larger stops
+show the column's content. The height buttons work with touch and keyboard. Escape closes the sheet.
+The column resumes its normal layout when it fits.
+
 [Atlante](../showcase/meridian-demo.tsx) combines a collapsible `Sidebar` with three columns in `MultiPane`.
-The map stays active between the configuration and report. On a narrow screen, buttons over the map
-open the navigation, configuration and report as sheets.
+The map stays active between the configuration and report. On a narrow screen, the report uses
+`[0.15, 0.45, 0.85]`. It opens at the middle stop. Selecting a result keeps its name in
+`bottomSheet.title` at the first stop and leaves the map available. These are example heights.
 The report calls `applyThemePreset` on its own element to use the dark scheme within a light workspace.
+
+### Lists and tables
 
 A thing one both ticks and opens (a task) keeps its box beside the row's button: `ItemRow control`.
 A list that can hold thousands of rows (a mail folder, a log) is a `VirtualList` (`@acaprino/sigrid/virtual`): the

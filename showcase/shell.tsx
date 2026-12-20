@@ -107,7 +107,7 @@ import {
 } from './agent-patterns'
 import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
-import { CodeBoxes, CodeViews, Terminals } from './terminal-code'
+import { CodeBoxes, CodeViews, FileChanges, Terminals } from './terminal-code'
 import { MarkdownDocuments, MermaidDiagrams } from './markdown-document'
 import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
@@ -731,6 +731,7 @@ function ShowcaseShellBody({
       case 'overview-strip': return <Terminals overview />
       case 'terminal': return <Terminals />
       case 'code': return <CodeViews />
+      case 'file-changes-review': return <FileChanges animated={animated} />
       case 'code-box': return <CodeBoxes animated={animated} />
       case 'markdown-document': return <MarkdownDocuments />
       case 'mermaid-diagram': return <MermaidDiagrams />

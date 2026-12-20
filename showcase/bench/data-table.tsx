@@ -96,7 +96,7 @@ const GROUPED_FILES: readonly GroupedFileEntry[] = [
 ]
 
 const PINNED_COLUMNS: readonly DataColumn<PinnedFileEntry>[] = [
-  { id: 'name', header: 'Name', cell: (file) => file.name, grow: true, minWidth: 160, hideable: false },
+  BASE_COLUMNS[0]!,
   { id: 'kind', header: 'Kind', cell: (file) => file.kind },
   { id: 'owner', header: 'Owner', cell: (file) => file.owner },
   { id: 'size', header: 'Size', cell: (file) => file.size, align: 'end' },
@@ -110,6 +110,10 @@ const PINNED_FILES: readonly PinnedFileEntry[] = [
   { id: 'b', name: 'Survey', kind: 'Sheet', owner: 'Giulia Bianchi', size: 40, notes: 'Field responses compiled' },
   { id: 'c', name: 'Budget', kind: 'Doc', owner: 'Luca Ferrari', size: 24, notes: 'Annual forecast revision' },
 ]
+
+const LONG_FILES = [...PINNED_FILES, ...Array.from({ length: 100 }, (_, i) => ({
+  ...PINNED_FILES[0]!, id: 'file-' + i, name: 'File ' + i,
+}))]
 
 const PLANS = [
   { id: 'solo', plan: 'Solo', region: 'Europe West', status: 'Active', seats: '1', storage: '10 GB', monthly: '€ 0', current: false },
@@ -133,6 +137,9 @@ export default function DataTableBench() {
   // 5. `pinFirst` & row selection
   const [selectedIds, setSelectedIds] = React.useState<ReadonlySet<string>>(() => new Set())
   const [lockBudget, setLockBudget] = React.useState(false)
+  const [long, setLong] = React.useState(false)
+  const [ranges, setRanges] = React.useState(0)
+  const files = long ? LONG_FILES : PINNED_FILES
 
   const resizableColumns = React.useMemo<readonly DataColumn<FileEntry>[]>(
     () => [
@@ -149,24 +156,28 @@ export default function DataTableBench() {
   }, [])
 
   const selection = React.useMemo<DataSelection<PinnedFileEntry>>(() => {
-    const allSelected = PINNED_FILES.every((file) => selectedIds.has(file.id))
-    const someSelected = PINNED_FILES.some((file) => selectedIds.has(file.id))
+    const selectable = files.filter((file) => file.id !== 'file-0' && !(lockBudget && file.id === 'c'))
+    const allSelected = selectable.every((file) => selectedIds.has(file.id))
+    const someSelected = selectable.some((file) => selectedIds.has(file.id))
+    const change = (entries: readonly PinnedFileEntry[], checked: boolean) =>
+      setSelectedIds((prev) => {
+        const next = new Set(prev)
+        for (const file of entries) checked ? next.add(file.id) : next.delete(file.id)
+        return next
+      })
     return {
-      isSelected: (file) => selectedIds.has(file.id),
-      onSelectedChange: (file, checked) =>
-        setSelectedIds((prev) => {
-          const next = new Set(prev)
-          if (checked) next.add(file.id)
-          else next.delete(file.id)
-          return next
-        }),
+      isSelected: (file) => file.id === 'file-0' ? null : selectedIds.has(file.id),
+      onSelectedChange: (file, checked) => change([file], checked),
+      onRangeChange: (entries, checked) => {
+        setRanges((n) => n + 1)
+        change(entries, checked)
+      },
       selectAll: allSelected ? true : someSelected ? 'mixed' : false,
-      onSelectAll: (checked) =>
-        setSelectedIds(checked ? new Set(PINNED_FILES.map((file) => file.id)) : new Set()),
+      onSelectAll: (checked) => change(selectable, checked),
       label: (file) => `Select ${file.name}`,
       isDisabled: (file) => lockBudget && file.id === 'c',
     }
-  }, [selectedIds, lockBudget])
+  }, [selectedIds, lockBudget, files])
 
   const sortSummary = sort ? `${sort.column}:${sort.descending ? 'desc' : 'asc'}` : 'none'
   const widthsEntries = Object.entries(resizeWidths)
@@ -307,11 +318,17 @@ export default function DataTableBench() {
           <Button variant="outline" size="sm" aria-pressed={lockBudget} onClick={() => setLockBudget((v) => !v)}>
             Lock Budget
           </Button>
+          <Button variant="outline" size="sm" aria-pressed={long} onClick={() => setLong((v) => !v)}>
+            Long list
+          </Button>
+          <Text data-testid="range-summary">{ranges} ranges, {selectedIds.size} selected</Text>
         </Cluster>
         <DataTable
           aria-label="Pinned selectable files"
           columns={PINNED_COLUMNS}
-          rows={PINNED_FILES}
+          rows={files}
+          virtual={long}
+          className={long ? 'h-64' : undefined}
           rowId={(file) => file.id}
           columnWidths={PINNED_WIDTHS}
           pinFirst

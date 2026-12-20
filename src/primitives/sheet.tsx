@@ -308,7 +308,7 @@ function SheetContent({
   ...props
 }: SheetContentProps) {
   const { setSide, setInitialFocus, modal, open, surface } = React.useContext(SheetContext)
-  const { open: showing } = useDrawerContext()
+  const { open: showing, snapPoints } = useDrawerContext()
   const words = useWords()
   // A `SheetBar` in the sheet draws the close button at the end of its line: the corner then leaves it out.
   const [closeInBar, setCloseInBar] = React.useState(false)
@@ -446,7 +446,7 @@ function SheetContent({
           ) : null}
           <SheetCloseSlot.Provider value={showCloseButton ? takeClose : null}>
             {side === "bottom" ? (
-              <div data-slot="sheet-body" className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain">{children}</div>
+              <div data-slot="sheet-body" className={cn("flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain", snapPoints.length > 1 && "grow")}>{children}</div>
             ) : children}
           </SheetCloseSlot.Provider>
           {showCloseButton && !closeInBar && (

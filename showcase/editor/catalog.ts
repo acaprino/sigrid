@@ -9,6 +9,7 @@
 // around a component to drag it by, which is the editor's and is never exported; they are whole words, never put
 // together from pieces, as the stylesheet of the showcase is made by reading the source for them.
 import { MENU_LAYOUTS, MENU_TRANSITIONS } from '../fullscreen-options'
+import { fileChanges } from '../demos/file-changes'
 import type { IconName } from '../../src/primitives'
 import { ICON_NAMES } from '../../src/primitives'
 import { call, equals, flag, h, handler, json, list, lit, name, not, number, oneOf, slug, text, type Call, type Child, type El, type Expr, type Val } from './ir'
@@ -1559,6 +1560,17 @@ export const CATALOG = {
         selectedIds: selected.value, onSelectedIdsChange: selected.set, result: result.value, onResultChange: result.set,
       })
     },
+  },
+  FileChangesReview: {
+    label: 'File changes review', icon: 'file', group: 'AI and documents', into: ['content'],
+    about: 'Inspect unified diffs and mark each file as reviewed.',
+    fields: { files: { kind: 'rows', label: 'Files', named: 'path', fresh: { path: 'example.ts', status: 'modified', patch: '@@ -1 +1 @@\n-old\n+new' },
+      of: { path: { kind: 'text', label: 'File path' }, patch: { kind: 'area', label: 'Unified diff' },
+        status: { kind: 'select', label: 'Change', options: [['modified', 'Modified'], ['added', 'Added'], ['deleted', 'Deleted'], ['renamed', 'Renamed']] } } } },
+    fresh: { files: fileChanges },
+    build: p => h('FileChangesReview', { files: json(list(p['files']).map(row => ({
+      path: text(row['path']), patch: text(row['patch']), status: oneOf(row['status'], ['modified', 'added', 'deleted', 'renamed'] as const),
+    }))) }),
   },
   RevisionReview: {
     label: 'Revision review', icon: 'rename', group: 'AI and documents', into: ['content'],

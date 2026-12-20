@@ -4,7 +4,7 @@
 // asks for itself (`Cell`): two columns of a grid, its own line in a row and the room the others leave; and a page of
 // a few large parts, told apart by the large steps of the scale.
 import { useRef, useState } from 'react'
-import { Avatar, Badge, Button, Card, Cell, Cluster, Grid, Icon, Input, Column, Page as LayoutPage, ScrollArea, Section as LayoutSection, Spacer, Split, Text, TextList, Textarea } from '../src/primitives'
+import { Avatar, Button, Card, Cell, Cluster, Grid, Icon, Input, Column, Page as LayoutPage, ScrollArea, Section as LayoutSection, Spacer, Split, Text, TextList, Textarea } from '../src/primitives'
 import { useMedia } from '../src/index'
 import { Code, Row, Section } from './parts'
 
@@ -26,6 +26,12 @@ export function LayoutParts() {
     folderInput.current?.focus()
   }
   const [query, setQuery] = useState('')
+  const [revision, setRevision] = useState(1)
+  const refresh = async () => {
+    // Simulate the next repository snapshot without contacting a server.
+    await new Promise(resolve => setTimeout(resolve, 600))
+    setRevision(n => n + 1)
+  }
   const files = FILES.filter(file => file.toLowerCase().includes(query.trim().toLowerCase()))
   return (
     <Section
@@ -49,8 +55,11 @@ export function LayoutParts() {
               <Input aria-label="Filter files" placeholder="Filter files" type="search" short="sm" value={query} onChange={(event) => setQuery(event.target.value)} />
             </Split>
             <Grid>
-              <LayoutSection level={3} title="Files" icon={<Icon name="structure" />} end={<Badge variant="secondary">{files.length}</Badge>}>
-                <ScrollArea aria-label="Files of billing-service" bounded>
+              <LayoutSection level={3} title="Files" icon={<Icon name="structure" />} end={
+                <Button variant="ghost" size="sm" onAction={refresh}><Icon name="refresh" />Refresh</Button>
+              }>
+                <Text variant="caption" role="status">Snapshot {revision} · {files.length} {files.length === 1 ? 'file' : 'files'}</Text>
+                <ScrollArea aria-label="Files of billing-service" bounded onRefresh={refresh}>
                   <Column as="ul" gap="xs">
                     {files.map((file) => (
                       <li key={file}>
@@ -60,6 +69,7 @@ export function LayoutParts() {
                   </Column>
                   {files.length === 0 && <Text variant="caption">No files match your search.</Text>}
                 </ScrollArea>
+                <Text variant="caption">Pull down on the list or press Refresh to load the next sample snapshot.</Text>
               </LayoutSection>
               <LayoutSection level={3} title="Languages" icon={<Icon name="labels" />}>
                 <Column gap="xs">

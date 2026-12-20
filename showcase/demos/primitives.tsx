@@ -683,13 +683,13 @@ export function ProgressSection() {
 export function Sliders() {
   const [volume, setVolume] = React.useState(40)
   return (
-    <Section id="slider" title="Slider" note="Adjust the playback volume." example={
+    <Section id="slider" title="Slider" note="Drag to see the volume above the thumb, or use the arrow keys to adjust it." example={
         <>
           <div className="flex items-center justify-between gap-3">
             <Heading size="card">Playback volume</Heading>
             <span className="font-mono text-sm tabular-nums">{volume}%</span>
           </div>
-          <Slider aria-label="Playback volume" value={volume} min={0} max={100} onValueChange={setVolume} />
+          <Slider aria-label="Playback volume" value={volume} min={0} max={100} onValueChange={setVolume} valueBubble formatValue={v => `${v}%`} />
         </>
       }>
       <Row label="slider">
@@ -1386,17 +1386,19 @@ export function Composition({ animated }: { animated: boolean }) {
 }
 
 export function Sheets({ animated }: { animated: boolean }) {
-  const [sheet, setSheet] = React.useState<'right' | 'left' | null>(isOpenDemo('sheet') ? 'right' : isOpenDemo('sheet-left') ? 'left' : null)
+  const [side, setSide] = React.useState<'right' | 'left'>(isOpenDemo('sheet-left') ? 'left' : 'right')
+  const [details, setDetails] = React.useState(isOpenDemo('sheet') || isOpenDemo('sheet-left'))
   const [panel, setPanel] = React.useState(false)
   const [file, setFile] = React.useState({ title: 'Quarterly report', notes: '' })
   const [draft, setDraft] = React.useState(file)
-  const openDetails = (side: 'right' | 'left') => {
+  const openDetails = (edge: 'right' | 'left') => {
     setDraft(file)
-    setSheet(side)
+    setSide(edge)
+    setDetails(true)
   }
   const save = () => {
     setFile({ ...draft, title: draft.title.trim() })
-    setSheet(null)
+    setDetails(false)
   }
   return (
     <Section id="sheet" title="Sheet" note="Inspect a file in a side panel." example={
@@ -1409,8 +1411,8 @@ export function Sheets({ animated }: { animated: boolean }) {
         <Button variant="outline" onClick={() => openDetails('right')}>Open from the right</Button>
         <Button variant="outline" onClick={() => openDetails('left')}>Open from the left</Button>
       </Row>
-      <Sheet open={sheet !== null} onOpenChange={(o) => setSheet(o ? sheet : null)}>
-        <SheetContent side={sheet ?? 'right'} animated={animated}>
+      <Sheet open={details} onOpenChange={setDetails}>
+        <SheetContent side={side} animated={animated}>
           <SheetHeader>
             <SheetTitle>Details</SheetTitle>
             <SheetDescription>Edit the file title and notes.</SheetDescription>
@@ -1429,7 +1431,7 @@ export function Sheets({ animated }: { animated: boolean }) {
           Open a panel
         </Button>
         <Sheet open={panel} onOpenChange={setPanel} modal={false}>
-          <SheetContent>
+          <SheetContent animated={animated}>
             <SheetHeader>
               <SheetTitle>A panel beside the page</SheetTitle>
               <SheetDescription>No backdrop: the page under it scrolls and takes clicks.</SheetDescription>

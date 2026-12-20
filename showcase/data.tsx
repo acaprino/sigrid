@@ -209,6 +209,14 @@ export function DataTables() {
   const [current, setCurrent] = React.useState<string | null>('f2')
   const [sort, setSort] = React.useState<DataSort>({ column: 'changed', descending: true })
   const [chosen, setChosen] = React.useState<string | null>(null)
+  const [checked, setChecked] = React.useState<ReadonlySet<string>>(() => new Set())
+  const change = (files: readonly FileRow[], select: boolean) => {
+    setChecked((before) => {
+      const next = new Set(before)
+      for (const file of files) select ? next.add(file.id) : next.delete(file.id)
+      return next
+    })
+  }
   return (
     <Section
       id="data-table"
@@ -216,13 +224,30 @@ export function DataTables() {
       title="DataTable"
       note={
         <>
-          <Code>DataTable</Code> composes the table primitives with sorting, selection and optional virtualization. Press a sortable heading to cycle through ascending, descending and unsorted (with motion on, visible non-virtual rows glide smoothly to their new positions). Enable <Code>virtual</Code> to render only the rows near the viewport. With <Code>resizable</Code> each heading has a handle: drag it, use the arrow keys, or press it twice to fit the column. <Code>DataTableColumnsMenu</Code> chooses the columns in sight, and <Code>pinFirst</Code> keeps the first one while the table scrolls sideways. Import it from <Code>@acaprino/sigrid/table</Code>.
+          <Code>DataTable</Code> composes the table primitives with sorting, selection and optional virtualization. Press a sortable heading to cycle through ascending, descending and unsorted (with motion on, visible non-virtual rows glide smoothly to their new positions). With <Code>selection.onRangeChange</Code>, start on an empty checkbox to select a range or a checked one to clear it. Space toggles a single row. Enable <Code>virtual</Code> to render only the rows near the viewport. With <Code>resizable</Code> each heading has a handle. Drag it, use the arrow keys, or press it twice to fit the column. <Code>DataTableColumnsMenu</Code> chooses the columns in sight, and <Code>pinFirst</Code> keeps the first one while the table scrolls sideways. Import it from <Code>@acaprino/sigrid/table</Code>.
         </>
       }
     >
-      <Row label="sorting, a chosen row">
+      <Row label="Drag from a checkbox or hold Shift and use ↑ or ↓. Reverse to adjust, release to apply or press Escape to cancel.">
         <div data-sample="data-table" className="w-full max-w-3xl">
-          <DataTable aria-label="Files" columns={COLUMNS} rows={FEW} rowId={(file) => file.id} sort={sort} onSortChange={setSort} current={current} onRowPress={(file) => setCurrent(file.id)} />
+          <DataTable
+            aria-label="Files"
+            columns={COLUMNS}
+            rows={FEW}
+            rowId={(file) => file.id}
+            sort={sort}
+            onSortChange={setSort}
+            current={current}
+            onRowPress={(file) => setCurrent(file.id)}
+            selection={{
+              label: file => `Select ${file.name}`,
+              isSelected: file => checked.has(file.id),
+              onSelectedChange: (file, select) => change([file], select),
+              onRangeChange: change,
+              selectAll: checked.size === FEW.length ? true : checked.size ? 'mixed' : false,
+              onSelectAll: select => change(FEW, select),
+            }}
+          />
         </div>
       </Row>
       <Row label="10,000 rows">

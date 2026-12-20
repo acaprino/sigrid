@@ -126,7 +126,8 @@ function Measure({ label, value, min, max, step = 2, onChange }: { label: string
         <span className="text-ink-soft">{label}</span>
         <span className="text-ink-mute tabular-nums">{value}px</span>
       </div>
-      <Slider aria-label={label} value={value} min={min} max={max} step={step} onValueChange={onChange} />
+      <Slider aria-label={label} value={value} min={min} max={max} step={step} onValueChange={onChange}
+        valueBubble formatValue={px => `${px}px`} />
     </div>
   )
 }

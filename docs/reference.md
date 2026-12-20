@@ -28,6 +28,9 @@ finish for each of the six regions also carry into the exported app. The app kee
 From `@acaprino/sigrid/primitives`, use `RotaryDial` for circular adjustment, `RulerSlider` for a graduated
 linear value and `WheelPicker` for a discrete list of labelled string values. Supply a controlled value,
 `onValueChange` and an accessible name. Numeric controls accept `formatValue` to announce units.
+`Slider valueBubble` displays the same formatted value during a drag. For example, use
+`formatValue={value => value + '%'}` for volume. Without a formatter the readout uses the number.
+The bubble is optional, takes no focus and adds no second screen reader announcement.
 `Rating step={0.5}` previews fractions. `ImageCompare` from `@acaprino/sigrid/components` takes two pictures, `before` and `after`, and the
 percentage of the first image to reveal. Both images occupy the same rectangle.
 
@@ -35,6 +38,21 @@ For read-only scales in `@acaprino/sigrid/chart`, use `RadialGauge arc needle` t
 a graduated 270-degree arc. Use `referencePoints={[{ category: 'Mar', value: 10150, label: 'Review' }]}`
 on a line, bar or combination chart for a marker that remains visible without hover. Pass the original category
 value and select `axis: 'end'` for a secondary numeric axis.
+
+## Selecting a range of rows
+
+Import `DataTable` and `type DataSelection` from `@acaprino/sigrid/table`. Keep selected row ids in
+the app. Use `isSelected` and `onSelectedChange` for individual checks. Add
+`selection.onRangeChange(rows, checked)` to apply a whole range in one update. The callback
+receives the enabled rows with checks in display order, including intervening virtual rows.
+Use `rowId` to identify them after sorting. A row with `isSelected(row) === null` has no check.
+
+Drag from a checkbox, or focus a row and hold Shift with Up, Down, Home, End, Page Up or Page Down.
+Starting on a checked
+row clears the range. Starting on an unchecked or mixed row selects it. Moving back restores the
+previous choices outside the preview. Release the pointer or Shift to apply once. Escape cancels.
+An ordinary click or Space still changes one check. The header uses `onSelectAll` independently.
+See [the table example](../showcase/data.tsx) and [other gestures](patterns.md#direct-manipulation).
 
 ## Preview an HTML file
 
@@ -1161,6 +1179,29 @@ little as it takes, until it reads at 4.5:1 on the page, the quiet ground of a c
 writes them as `--color-syntax-<role>`. What carries a meaning of its own stays the toolkit's: a line added or removed,
 what is wrong, a link.
 
+## Review file changes
+
+Choose `FileChangesReview` from `@acaprino/sigrid/code` for the files in a pull request or an agent's proposed changes.
+In the showcase, open **Assemblies → Files and editing → FileChangesReview**.
+
+```tsx
+import { FileChangesReview } from '@acaprino/sigrid/code'
+
+<FileChangesReview files={[
+  { path: 'src/retry.ts', patch: '@@ -18 +18 @@\n-return 1000\n+return 250' },
+  { path: 'test/retry.ts', status: 'added', patch: '@@ -0,0 +1 @@\n+expect(delay(0)).toBe(250)' },
+]} />
+```
+
+Give each file a unique `path`, its unified `patch` and an optional `status` (`modified` by default, `added`,
+`deleted` or `renamed`). An empty patch shows that a text diff is unavailable. The totals count the supplied
+changes. Hunk headers give the original and new line numbers. Copy returns the exact patch for that file.
+
+The first file opens by default. Reviewing a file records that you checked it. It never writes to the file.
+Pass `reviewed` and `onReviewedChange` to store reviewed paths in the app. Reset them when the change set
+changes. With local state, equivalent inputs keep the marks and a new `revision` or changed file list resets them.
+For decisions on suggested edits to prose, use [RevisionReview](ai-documents.md).
+
 ## A message that stays in the page
 
 `Note` is a message that stays where it is until the app removes it: a failure, a warning, a success or a piece of
@@ -1665,7 +1706,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     others (a caret, `aria-expanded`, Right opens and goes in, Left closes and goes out to the row that holds it, swapped
     where the text runs from the right); `isGroupRow` and `groupCell` make a row a group, one cell across
     the columns that stays under the headings while its rows scroll (with `virtual` too: the heading of the group in
-    sight stays in the page); `selection` adds a column of checks
+    sight stays in the page); [`selection`](#selecting-a-range-of-rows) adds a column of checks
     (`isSelected` says `true`, `false` or `'mixed'`, which the check says as «mixed») and in the heading the one that chooses all; Space on a row ticks it. With any of the first
     three the table is a `treegrid` (each row says its level and its place among its siblings); the app puts in `rows` only the rows in sight, in the order it wants:
     a press on a heading in a tree is heard (`onSortChange`, `aria-sort`) but the rows are not sorted, so no child leaves its
@@ -1972,6 +2013,8 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     wrong); it is made again when the page's look changes (the scheme
     included: CodeMirror is told whether it is dark). The font and the size are the page's, written as variables, so a
     font or a density change moves the code. The focus ring is inside the edge.
+    Use `CodeBox` for a snippet. Set `language="diff"` for a single patch.
+    For a set of changed files use [FileChangesReview](#review-file-changes).
   - `./markdown`: `MarkdownDocument`, a Markdown document that is read, searched and edited in one place. `value` in,
     `onChange(value)` out; with no `onChange` it is only read and has no views to choose. Three views (`mode`,
     `defaultMode`, `onModeChange`): `read` draws the text as `MarkdownBlocks variant="article"` on a `ReadingLayout`,
