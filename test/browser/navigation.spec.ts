@@ -33,6 +33,8 @@ test('desktop navigation connects sidebar, browser Back, keyboard search and rel
     const field = palette.getByRole('combobox')
     await field.fill('bottom sheet')
     await expect(palette.getByRole('option').first()).toHaveText('Sheet')
+    await field.fill('map peek')
+    await expect(palette.getByRole('option').first()).toHaveText('ContentSplit, SplitPane and MultiPane')
     await field.fill('on boardings Slack')
     await expect(palette.getByRole('option', { name: /Slack.*workspace/ })).toBeVisible()
     await field.fill('wizards Firefox')
