@@ -6,7 +6,7 @@
 import type { SigridLanguage } from '../languages'
 import { DEFAULT_WORDS } from '../words'
 import { ITALIAN_WORDS } from '../words-it'
-import type { BaseColorText, DensityText, MotionChoiceText, SoundChoiceText, ThemeCatalogText, TonePresetText } from './LookSettings'
+import type { ActionDisplayText, BaseColorText, DensityText, MotionChoiceText, SoundChoiceText, ThemeCatalogText, TonePresetText } from './LookSettings'
 
 /** The English words of `MotionChoice`: the toolkit's (`DEFAULT_WORDS.motionChoice`). */
 export const DEFAULT_MOTION_CHOICE_TEXT: MotionChoiceText = DEFAULT_WORDS.motionChoice
@@ -18,6 +18,18 @@ export const ITALIAN_MOTION_CHOICE_TEXT: MotionChoiceText = ITALIAN_WORDS.motion
 export const MOTION_CHOICE_TEXT_BY_LANGUAGE: Readonly<Record<SigridLanguage, MotionChoiceText>> = {
   en: DEFAULT_MOTION_CHOICE_TEXT,
   it: ITALIAN_MOTION_CHOICE_TEXT,
+}
+
+/** The English words of `ActionDisplayChoice`: the toolkit's (`DEFAULT_WORDS.actionDisplay`). */
+export const DEFAULT_ACTION_DISPLAY_TEXT: ActionDisplayText = DEFAULT_WORDS.actionDisplay
+
+/** The Italian words of `ActionDisplayChoice` (`ITALIAN_WORDS.actionDisplay`). */
+export const ITALIAN_ACTION_DISPLAY_TEXT: ActionDisplayText = ITALIAN_WORDS.actionDisplay
+
+/** The words of `ActionDisplayChoice` in each language, for an app that passes `text` itself. */
+export const ACTION_DISPLAY_TEXT_BY_LANGUAGE: Readonly<Record<SigridLanguage, ActionDisplayText>> = {
+  en: DEFAULT_ACTION_DISPLAY_TEXT,
+  it: ITALIAN_ACTION_DISPLAY_TEXT,
 }
 
 /** The words of the other choices of the look, one for each choice (`BaseColorChoice`, `TonePresetChoice`…). */

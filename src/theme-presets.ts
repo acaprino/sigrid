@@ -10,6 +10,7 @@ import { profileTone, type ProfileId } from './profiles'
 import type { IconPackId } from './frame'
 import { colorPalette, isPalettePresetId, palettePresetById, type ColorPalettePick, type PalettePreset, type PalettePresetId } from './color-palette'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, isDensityId, type DensityDef, type DensityId } from './density'
+import { syncThemeActionDisplay } from './internal/action-display'
 import { warnDevOnce } from './internal/dev-warn'
 import { applyIconSettings, readIconSettings, type IconSettings } from './internal/icon-pack'
 import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './internal/motion'
@@ -969,6 +970,7 @@ function syncLookDialAttributes(el: HTMLElement, look: ThemeLook | null): void {
     if (value && value !== fallback) el.setAttribute(attr, value)
     else el.removeAttribute(attr)
   }
+  syncThemeActionDisplay(el, look?.actionDisplay ?? null)
 }
 
 /**

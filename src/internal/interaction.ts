@@ -10,13 +10,16 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { SigridCommands, SigridCues } from '../index'
 
-/** Built-in command ids registered by Sigrid itself (`PALETTE_COMMAND`, `UNDO_COMMAND`, `useSchemeCommands`). */
+/** Built-in command ids registered by Sigrid itself (`PALETTE_COMMAND`, `UNDO_COMMAND`, `useSchemeCommands`, `useActionDisplayCommands`). */
 export type SigridBuiltinCommandId =
   | 'sigrid.palette'
   | 'sigrid.undo'
   | 'sigrid.scheme.light'
   | 'sigrid.scheme.dark'
   | 'sigrid.scheme.system'
+  | 'sigrid.actionDisplay.icons'
+  | 'sigrid.actionDisplay.both'
+  | 'sigrid.actionDisplay.labels'
 
 /** Typed command id: augmented keys of `SigridCommands` (plus built-in Sigrid commands), otherwise `string`. */
 export type SigridCommandId = keyof SigridCommands extends never

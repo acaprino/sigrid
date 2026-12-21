@@ -348,8 +348,8 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `ScrollArea onRefresh` | The list follows the pull. The icon shows progress to the threshold when enabled. The list returns on release or cancellation. With motion off or reduced the list returns immediately and the status still reports the outcome of a failed request. | `detent`, `rubber` |
 | `RotaryDial`, `WheelPicker`, `DayStrip`, `Swatches` | A press compresses the readout or choice. The selected day or colour settles into place. | `press`, `colour`, `pop`, `detent` |
 | `ToolbarTabs`, `BottomTabs` | The line under the chosen view slides from the old view to the new one on the calm spring (the chunk's `Highlight`, as the tint of `Tabs` does). The arrows only move the focus, so the line stays still until Enter or Space chooses a view. Before the chunk has loaded, with motion off or reduced, the line is under the new view at once. It is one element in every state, so a theme that hides it (`BottomTabs` `pill`) hides it moving or still. | `tab-pill` |
-| [`FullscreenMenu`](patterns.md#full-screen-navigation) | The default `circle-reveal` starts at the opener. `pill-expand` starts at its rounded bounds. `curtain` descends from the top, `blinds` opens five strips together and `liquid` follows a curved edge. `push-back` enters from the start as the app body recedes. Outside `AppShell`, pass `pageRef` for the receding page. Without it only the panel moves. The opener's icon stays still under the panel, which has its own Close button. The menu closes immediately. Minimal, reduced motion, a disabled movement and a still-loading engine show the whole menu at once. | `screen-expand`, `hover-follow` |
-| `Sidebar`, `Rail`, `Drawer`, `NavList` | [Navigation rows](#navigation-rows) share one hover tint that glides under the pointer. The chosen row takes its tint at once, and nothing travels to it. Hover gives way to the press and stays off the current row. A folder arrow follows expansion. | `hover-follow`, `reveal` |
+| [`FullscreenMenu`](patterns.md#full-screen-navigation) | The default `circle-reveal` starts at the opener. `pill-expand` starts at its rounded bounds. `curtain` descends from the top, `blinds` opens five strips together and `liquid` follows a curved edge. `push-back` enters from the start as the app body recedes. Outside `AppShell`, pass `pageRef` for the receding page. Without it only the panel moves. The opener's icon stays still under the panel, which has its own Close button. The menu closes immediately. Minimal, reduced motion, a disabled movement and a still-loading engine show the whole menu at once. | `screen-expand` |
+| `Sidebar`, `Rail`, `Drawer`, `NavList` | [Navigation rows](#navigation-rows) paint hover, press and selection at once, with nothing gliding or sliding between rows. The sidebar panel and drawer slide, and folder or group arrows follow expansion. | `sidebar`, `drawer`, `reveal` |
 | `SidebarGroup rail="menu"`, `Sidebar search="adaptive"`, `WorkspaceSwitcher` | Rail collections and search use `Popover`. The workspace choice uses a radio `DropdownMenu`. The closed heading keeps a static indication of the active place. | `popup` |
 | `NavDock`, `NavStrip`, `ToolbarButton` | Each navigation has its own moving selection mark. Toolbar commands respond to the press. | `tab-pill`, `press` |
 | `Disclosure`, `FieldGroup collapsible`, `SaveStatus.details`, `Reasoning`, `ChainOfThought`, `Tree`, `ItemGroup`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall` | Opening a group reveals its contents in place; `Reasoning` and `ChainOfThought` auto-open while `busy` and fold when settled unless toggled by the reader, stamping completed `Steps` marks once. | `reveal`, `stamp` |
@@ -384,24 +384,24 @@ to count through intermediate values. The user’s motion settings and reduced m
 
 ### Navigation rows
 
-Set `current` on the chosen `NavItem`. The navigation already provides the hover tint, and the chosen
-row draws its own selection: its tint and its bar are on it in the frame it becomes current. A row is
-chosen many times a day, so nothing travels or fades to it (the owner's choice of 2026-12-18: a mark that
-slid from row to row crossed the rows between and lagged behind the click). Do not add another
-`HoverFollow`, an `AnimatedBackground` or a `Highlight` to the rows: a click would move again.
+Set `current` on the chosen `NavItem`. Navigation rows (`Sidebar`, `Rail`, `Drawer`, `NavList`) are swept
+and clicked all day, so hover, press and selection all change in one frame with no colour easing and nothing
+travelling between rows (the owner's choices of 2026-12-18 and 2026-12-21: a sliding selection lagged behind
+the click, and a gliding hover trailed behind the pointer). Do not add `HoverFollow`, `AnimatedBackground` or
+`Highlight` to navigation rows.
 
-1. **Hover.** Only unselected rows take the hover tint. A row and its trailing controls share one surface.
-   If the pointer reverses during a glide, start from the visible position and discard momentum towards the old target.
-2. **Press.** Hide the hover tint immediately. Give the pressed row a lighter, stationary tint and leave
-   the current row as it is. Keep the row's size and hit area steady.
+1. **Hover.** Only unselected rows take the hover tint, on and off in one frame. A row and its trailing
+   controls share one surface (`nav-item-surface`).
+2. **Press.** Give the pressed unselected row a slightly stronger stationary tint below the chosen fill,
+   and leave the current row as it is. Keep the row's size and hit area steady.
 3. **Selection.** On activation, update the current page immediately. The chosen row shows its whole tint
    and its bar in the next frame, and the row left loses them in that frame, however far apart the two are
-   and whatever the list does around them. Remove the hover tint without a fade, even if the pointer stays
-   still. Motion off or reduced shows the same.
+   and whatever the list does around them. Motion off or reduced shows the same.
 
-In the showcase, try two distant rows in both directions and a row with controls. Turn **Hover glide**
-off to see the rows without it, then turn it back on and repeat the first click without reloading.
-The **Sidebar** movement controls the panel itself.
+In the showcase, try sweeping across distant rows, pressing a row with controls and checking both base and
+quiet chrome (`ashfall`). The **Sidebar** and **Drawer** movements control the panel itself, and **Open in
+place** (`reveal`) turns collapsible group and branch arrows. **Hover glide** (`hover-follow`, `HoverFollow`)
+remains available for `ItemList` and custom app lists.
 
 ## Wiring examples
 
@@ -414,7 +414,7 @@ The **Sidebar** movement controls the panel itself.
 ## Implementing a movement
 
 - Start from the component and the action or data change that triggers it. Keep the first render still.
-- Reuse a named movement when it conveys the same thing. Add new timing or distance to the [registry](../src/internal/motion-registry.ts). Keep shared selection and hover markers that cross arbitrary layout distances (`Highlight` / `tab-pill`, `HoverFollow` / `hover-follow`, `AnimatedBackground`, `Turn`) critically damped (`calm`, zero overshoot) — proportional overshoot scales with travel and rebounds across tall sidebars and lists — and keep `:active` press tints lighter than the committed selection fill when a shared marker slides in on release.
+- Reuse a named movement when it conveys the same thing. Add new timing or distance to the [registry](../src/internal/motion-registry.ts). Keep shared selection and hover markers that cross arbitrary layout distances critically damped (zero overshoot) — `calm` for `Highlight` / `tab-pill`, `AnimatedBackground` and `Turn`; the faster 90 ms `follow` spring for `HoverFollow` / `hover-follow` and hover `AnimatedBackground` — proportional overshoot scales with travel and rebounds across tall lists — and keep `:active` press tints lighter than the committed selection fill when a shared marker slides in on release.
 - Give each animated property a single owner and a steady `transform-origin`: never pair CSS `:active { scale }` with JS `pressable()` or a release `@keyframes` starting at `0% { scale: 1 }`, never flip `transform-origin` only on `:active` / `:hover` / `:focus`, never scale items hosting a shared FLIP `layoutId` (use surface tint or `data-no-press-scale`), and isolate the shared group container (`isolate`) with `-z-10` for background pills or `z-10` for transparent border rings and edge bars.
 - Apply the new UI state as the action happens. When a gesture or state change interrupts the animation, continue from the current geometry and discard obsolete completion work. Never call parent `on*` callbacks inside a React `setState((prev) => ...)` updater.
 - Keep semantic state, focus and announcements tied to the action. The transition may finish later. Temporary visual copies stay out of the accessibility tree and pointer handling.

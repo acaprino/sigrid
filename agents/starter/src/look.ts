@@ -25,9 +25,10 @@ export const LOOK: SchemeCommandsOptions = {
   storageKey: `${APP.id}.scheme`,
 }
 
-/** Motion and sound are the person's choice, kept between visits under these keys. Both start off. */
+/** Motion, sound and action display are the person's choices, kept between visits under these keys. */
 export const MOTION = { storageKey: `${APP.id}.motion`, defaultEnabled: false }
 export const SOUND = `${APP.id}.sound`
+export const ACTION_DISPLAY = { storageKey: `${APP.id}.action-display` }
 
 /**
  * The language the toolkit's parts speak (`en` or `it`, `WORDS_BY_LANGUAGE`), the person's choice, kept under this key:

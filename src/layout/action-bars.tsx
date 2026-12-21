@@ -2,6 +2,7 @@
 // ToolbarButton, ToolbarMenu and ToolbarSplitButton keep their usual actions, states and hints in each.
 import * as React from 'react'
 import { Icon } from '../icons'
+import { ActionDisplayProvider } from '../internal/action-display'
 import { tintAttrs } from '../internal/tint'
 import { cn } from '../lib/utils'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../primitives/tabs'
@@ -27,7 +28,9 @@ export function ToolRail({ size = 'md', tint, children, className, onKeyDown, ..
         className,
       )}
     >
-      <ToolbarSizeContext.Provider value={size}>{children}</ToolbarSizeContext.Provider>
+      <ActionDisplayProvider value="icons">
+        <ToolbarSizeContext.Provider value={size}>{children}</ToolbarSizeContext.Provider>
+      </ActionDisplayProvider>
     </div>
   )
 }

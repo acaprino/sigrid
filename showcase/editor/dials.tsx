@@ -1,16 +1,16 @@
 // Validated per-role type and surface choices shared by the canvas and the generated app.
 import { useState } from 'react'
-import { DEFAULT_ROW_ACTIONS, DEFAULT_SUMMARY_WHEN, CANONICAL_TINT_SHADES, COLOR_HARMONIES, PALETTE_ROLES, THEME_TINT_REGIONS, TINT_MATERIALS,
+import { ACTION_DISPLAY_MODES, DEFAULT_ACTION_DISPLAY, DEFAULT_ROW_ACTIONS, DEFAULT_SUMMARY_WHEN, CANONICAL_TINT_SHADES, COLOR_HARMONIES, PALETTE_ROLES, THEME_TINT_REGIONS, TINT_MATERIALS,
   type FontId, type ThemeTintRegion, FONTS, SYSTEM_FONT, THEME_TYPE_SCALES, THEME_ELEVATIONS, THEME_CHROMES, THEME_ROOMS, THEME_CHARTS, THEME_NAV_MARKS, THEME_NAV_COUNTS, THEME_ROW_ACTIONS, THEME_SUMMARY_MODES,
   isFontId, type DisplayType, type HeadingWeight, type ThemeLook, type ThemePreset } from '../../src/index'
 import { Column, Select, Switch, Text } from '../../src/primitives'
 
 const choices = {
   material: ['solid', 'glass', 'clear'], typeScale: THEME_TYPE_SCALES, elevation: THEME_ELEVATIONS,
-  chrome: THEME_CHROMES, room: THEME_ROOMS, charts: THEME_CHARTS, navMark: THEME_NAV_MARKS, navCounts: THEME_NAV_COUNTS, rowActions: THEME_ROW_ACTIONS, summaryWhen: THEME_SUMMARY_MODES, attention: ['sheen', 'laser'],
+  chrome: THEME_CHROMES, room: THEME_ROOMS, charts: THEME_CHARTS, navMark: THEME_NAV_MARKS, navCounts: THEME_NAV_COUNTS, rowActions: THEME_ROW_ACTIONS, summaryWhen: THEME_SUMMARY_MODES, actionDisplay: ACTION_DISPLAY_MODES, attention: ['sheen', 'laser'],
 } as const
 const tints = [...CANONICAL_TINT_SHADES, ...PALETTE_ROLES, ...TINT_MATERIALS]
-const labels = { material: 'Surface', typeScale: 'Type scale', elevation: 'Elevation', chrome: 'Controls', room: 'Room', charts: 'Charts', navMark: 'Nav mark', navCounts: 'Nav counts', rowActions: 'Row actions', summaryWhen: 'Show summaries', attention: 'Attention' }
+const labels = { material: 'Surface', typeScale: 'Type scale', elevation: 'Elevation', chrome: 'Controls', room: 'Room', charts: 'Charts', navMark: 'Nav mark', navCounts: 'Nav counts', rowActions: 'Row actions', summaryWhen: 'Show summaries', actionDisplay: 'Action buttons', attention: 'Attention' }
 const keys = Object.keys(choices) as (keyof typeof choices)[]
 type Surface = Pick<ThemeLook, keyof typeof choices>
 export type Dials = {
@@ -67,16 +67,16 @@ function Dial({ label, options, value, onChange }: { label: string; options: rea
   </Column>
 }
 
-const behaviourKeys = ['rowActions', 'summaryWhen'] as const
-const behaviourLabels = { visible: 'Always visible', contextual: 'On hover or focus', always: 'Always', closed: 'Only when closed' }
+const behaviourKeys = ['rowActions', 'summaryWhen', 'actionDisplay'] as const
+const behaviourLabels = { visible: 'Always visible', contextual: 'On hover or focus', always: 'Always', closed: 'Only when closed', icons: 'Icons', both: 'Icons & labels', labels: 'Labels only' }
 
 // These are user choices. Carry only the explicit values when a different preset replaces the visual dials.
 export function behaviourOf(dials?: Dials): Dials | undefined {
-  return readDials({ look: { rowActions: dials?.look?.rowActions, summaryWhen: dials?.look?.summaryWhen } })
+  return readDials({ look: { rowActions: dials?.look?.rowActions, summaryWhen: dials?.look?.summaryWhen, actionDisplay: dials?.look?.actionDisplay } })
 }
 
 export function BehaviourFields({ value, preset, onChange }: { value?: Dials; preset?: ThemeLook | undefined; onChange: (value?: Dials) => void }) {
-  const defaults = { rowActions: preset?.rowActions ?? DEFAULT_ROW_ACTIONS, summaryWhen: preset?.summaryWhen ?? DEFAULT_SUMMARY_WHEN }
+  const defaults = { rowActions: preset?.rowActions ?? DEFAULT_ROW_ACTIONS, summaryWhen: preset?.summaryWhen ?? DEFAULT_SUMMARY_WHEN, actionDisplay: preset?.actionDisplay ?? DEFAULT_ACTION_DISPLAY }
   return <Column gap="sm">
     {behaviourKeys.map(key => <Column key={key} gap="xs">
       <Text variant="caption">{labels[key]}</Text>

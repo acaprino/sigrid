@@ -4,7 +4,7 @@
 // and all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,
 // `vivid`) while holding WCAG/APCA contrast.
 import { warnDevOnce } from './internal/dev-warn'
-import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, isSidebarKind, isThemeCharts, isThemeChrome, isThemeElevation, isThemeNavCounts, isThemeNavMark, isThemeRowActions, isThemeSummaryWhen, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, type ColorHarmony, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
+import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isActionDisplay, isColorHarmony, isSidebarKind, isThemeCharts, isThemeChrome, isThemeElevation, isThemeNavCounts, isThemeNavMark, isThemeRowActions, isThemeSummaryWhen, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, type ColorHarmony, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
 import { fit, fromHex, harmonyColors, isAccentColor, spotFor, toHex } from './theme-engine'
 
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, harmonyColors, isColorHarmony, spotFor, type ColorHarmony }
@@ -91,6 +91,8 @@ export interface ColorPalettePick {
   readonly rowActions?: ThemeDef['rowActions'] | undefined
   /** Default summary visibility on Disclosure, ToolCall and ToolCallCard. */
   readonly summaryWhen?: ThemeDef['summaryWhen'] | undefined
+  /** Default display mode for action buttons declaring a semantic icon (`'icons'`, `'both'`, or `'labels'`). */
+  readonly actionDisplay?: ThemeDef['actionDisplay'] | undefined
   /** Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast. */
   readonly surfaces?: { readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined } | undefined
 }
@@ -239,6 +241,7 @@ export function colorPalette(pick: ColorPalettePick): ThemeDef {
     ...(isThemeNavCounts(pick.navCounts) ? { navCounts: pick.navCounts } : {}),
     ...(isThemeRowActions(pick.rowActions) ? { rowActions: pick.rowActions } : {}),
     ...(isThemeSummaryWhen(pick.summaryWhen) ? { summaryWhen: pick.summaryWhen } : {}),
+    ...(isActionDisplay(pick.actionDisplay) ? { actionDisplay: pick.actionDisplay } : {}),
     // Keep auto spot unset on ThemeDef so switching `harmony` at runtime updates the derived spot dynamically.
     ...(customSpot ? { spot: customSpot } : pick.spot === null ? { spot: 'none' } : {}),
     surfaces,

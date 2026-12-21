@@ -494,6 +494,7 @@ export const CATALOG = {
     fields: {
       label: { kind: 'text', label: 'Name' },
       icon: { kind: 'icon', label: 'Icon' },
+      actionDisplay: { kind: 'choice', label: 'Display', options: [['theme', 'Inherit'], ['icons', 'Icon only'], ['both', 'Icon + label'], ['labels', 'Label only']], only: (p) => Boolean(icon(p['icon'])) },
       word: { kind: 'toggle', label: 'Show the name beside the icon' },
       keepWord: { kind: 'toggle', label: 'Keep the name on a narrow bar', only: (p) => flag(p['word']) },
       variant: { kind: 'choice', label: 'Look', options: [['ghost', 'Plain'], ['outline', 'Outline'], ['default', 'Solid']] },
@@ -501,16 +502,17 @@ export const CATALOG = {
       action: ACTION,
       said: SAID,
     },
-    fresh: { label: 'New', icon: 'plus', word: true, keepWord: false, variant: 'outline', shortcut: '', action: 'none', said: '' },
+    fresh: { label: 'New', icon: 'plus', actionDisplay: 'theme', word: true, keepWord: false, variant: 'outline', shortcut: '', action: 'none', said: '' },
     box: () => 'flex shrink-0 items-center',
     build: (p, ctx) => {
       const label = text(p['label'], 'Action')
       const variant = oneOf(p['variant'], ['ghost', 'outline', 'default'] as const)
       const drawn = icon(p['icon'])
+      const display = oneOf(p['actionDisplay'], ['theme', 'icons', 'both', 'labels'] as const)
       const word = flag(p['word']) || !drawn
       return h(
         'ToolbarButton',
-        { label, icon: drawn, shortcut: text(p['shortcut']) || undefined, variant: variant === 'ghost' ? undefined : variant, keepWord: flag(p['keepWord']) && word ? true : undefined, pressed: p['action'] === 'details' && ctx.details ? name('details') : undefined, disabled: waits(p, ctx) ?? idle(p, ctx), onClick: handler(ctx.act(p['action'], p['said'])) },
+        { label, icon: drawn, actionDisplay: drawn && display !== 'theme' ? display : undefined, shortcut: text(p['shortcut']) || undefined, variant: variant === 'ghost' ? undefined : variant, keepWord: flag(p['keepWord']) && word ? true : undefined, pressed: p['action'] === 'details' && ctx.details ? name('details') : undefined, disabled: waits(p, ctx) ?? idle(p, ctx), onClick: handler(ctx.act(p['action'], p['said'])) },
         word ? label : null,
       )
     },
@@ -861,6 +863,7 @@ export const CATALOG = {
       variant: { kind: 'select', label: 'Look', options: BUTTON_VARIANTS },
       size: { kind: 'choice', label: 'Size', options: [['default', 'Regular'], ['sm', 'Small']] },
       icon: { kind: 'icon', label: 'Icon' },
+      actionDisplay: { kind: 'choice', label: 'Display', options: [['theme', 'Inherit'], ['icons', 'Icon only'], ['both', 'Icon + label'], ['labels', 'Label only']], only: (p) => Boolean(icon(p['icon'])) },
       wide: { kind: 'toggle', label: 'As wide as its place' },
       effect: { kind: 'choice', label: 'Feedback', options: [['none', 'Standard'], ['morph', 'Morph'], ['hold', 'Hold to confirm']] },
       glass: { kind: 'choice', label: 'Glass (over media)', options: [['none', 'Off'], ['auto', 'Auto'], ['clear', 'Clear'], ['blur', 'Blur'], ['frosted', 'Frosted'], ['light', 'Light'], ['dark', 'Dark']] },
@@ -868,12 +871,14 @@ export const CATALOG = {
       action: ACTION,
       said: SAID,
     },
-    fresh: { label: 'Save', variant: 'default', size: 'default', icon: NO_ICON, wide: false, effect: 'none', glass: 'none', disabledReason: '', action: 'none', said: '' },
+    fresh: { label: 'Save', variant: 'default', size: 'default', icon: NO_ICON, actionDisplay: 'theme', wide: false, effect: 'none', glass: 'none', disabledReason: '', action: 'none', said: '' },
     box: (p) => (flag(p['wide']) ? BOX : `${BOX} w-fit`),
     build: (p, ctx) => {
       const variant = oneOf(p['variant'], ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const)
       const effect = oneOf(p['effect'], ['none', 'morph', 'hold'] as const)
       const glass = oneOf(p['glass'], ['none', 'auto', 'clear', 'blur', 'frosted', 'light', 'dark'] as const)
+      const display = oneOf(p['actionDisplay'], ['theme', 'icons', 'both', 'labels'] as const)
+      const drawn = icon(p['icon'])
       const disabledReason = text(p['disabledReason']) || undefined
       const trigger = handler(ctx.act(p['action'], p['said']))
       const button = h(
@@ -881,6 +886,8 @@ export const CATALOG = {
         {
           variant: variant === 'default' ? undefined : variant,
           size: p['size'] === 'sm' ? 'sm' : undefined,
+          icon: drawn,
+          actionDisplay: drawn && display !== 'theme' ? display : undefined,
           morph: effect === 'morph' ? true : undefined,
           hold: effect === 'hold' ? true : undefined,
           glass: glass === 'none' ? undefined : glass === 'auto' ? true : glass,
@@ -889,7 +896,6 @@ export const CATALOG = {
           onAction: effect === 'none' ? undefined : trigger,
           onClick: effect === 'none' ? trigger : undefined,
         },
-        icon(p['icon']),
         text(p['label'], 'Button'),
       )
       return flag(p['wide']) ? button : own(button)

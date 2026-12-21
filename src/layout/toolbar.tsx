@@ -46,6 +46,8 @@
 // Icons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.
 import * as React from "react"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "../internal/chrome-glyphs"
+import { resolveActionDisplay, useActionDisplay } from "../internal/action-display"
+import type { ActionDisplay } from "../theme-catalog"
 import { Icon } from "../icons"
 import { cn, isEmptyNode } from "../lib/utils"
 import { KEY_CAP } from "../primitives/kbd"
@@ -424,6 +426,8 @@ export type ToolbarButtonProps = Omit<React.ComponentProps<"button">, "aria-labe
   pressed?: boolean | undefined
   /** With an icon and a word: the word stays on a narrow bar too (by default it gives way under 448px). */
   keepWord?: boolean | undefined
+  /** Per-button override for how an icon toolbar button displays (`'icons'`, `'both'`, or `'labels'`). */
+  actionDisplay?: ActionDisplay | undefined
   /**
    * `stacked`: the icon over its word, at the label's size, as the labelled toolbar of a classic desktop program. The
    * key is in the hint, not beside the word. `inline` (the default): the icon beside the word.
@@ -456,8 +460,9 @@ const QUIET = "text-ink-mute hover:text-ink [[data-controls=strong]_&]:border-li
 // The icon over the word: as tall as two lines need, at least 56px wide so short and long words keep one rhythm.
 const STACKED = "h-auto min-w-14 flex-col gap-0.5 px-2 py-1 text-2xs font-normal [&_svg]:size-[1.125rem]"
 
-function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keepWord = false, layout = "inline", animated, absent = false, disabled, onClick, className, children, type = "button", ref, ...props }: ToolbarButtonProps) {
+function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keepWord = false, actionDisplay, layout = "inline", animated, absent = false, disabled, onClick, className, children, type = "button", ref, ...props }: ToolbarButtonProps) {
   const small = React.useContext(ToolbarSizeContext) === "sm"
+  const inheritedDisplay = useActionDisplay()
   const element = React.useRef<HTMLButtonElement | null>(null)
   // Known to the bar, which may fold it into its menu when it is short of room: there a choice presses this button.
   const fold = React.useContext(ToolbarFoldContext)
@@ -480,8 +485,17 @@ function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keep
     if (variant !== "default" || absent || !element.current) return
     return trackPrimary(element.current)
   }, [variant, absent])
-  const iconOnly = isEmptyNode(children)
-  const stacked = layout === "stacked" && !iconOnly
+  const hasIcon = icon !== undefined && icon !== null && icon !== false
+  const hasChildren = !isEmptyNode(children)
+  const pinnedWord = keepWord || variant === "quiet" || layout === "stacked"
+  const resolvedDisplay = hasIcon
+    ? resolveActionDisplay(actionDisplay, inheritedDisplay, { protectLabel: pinnedWord })
+    : undefined
+  const showIcon = hasIcon && resolvedDisplay !== "labels"
+  const showWord = !hasIcon || resolvedDisplay !== "icons"
+  const wordContent = hasChildren ? children : label
+  const iconOnly = !showWord
+  const stacked = layout === "stacked" && showWord && showIcon
   const withHint = iconOnly || (stacked && !!shortcut)
   const motion = useMotion(absent || disabled ? false : animated)
   React.useEffect(() => {
@@ -492,15 +506,15 @@ function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keep
   const look = cn(buttonVariants({ variant: variant === "quiet" ? "outline" : variant, size: iconOnly ? (small ? "icon-xs" : "icon-sm") : small ? "xs" : "sm" }), variant === "quiet" && QUIET, ITEM, stacked && STACKED, "data-folded:hidden", className)
   const body = (
     <>
-      {icon}
-      {iconOnly ? null : icon && !keepWord ? (
+      {showIcon ? icon : null}
+      {iconOnly ? null : showIcon && !keepWord ? (
         <span data-slot="toolbar-button-word" className={cn("flex min-w-0 items-center gap-2", stacked ? "justify-center" : "flex-1", NARROW_GONE)}>
-          {children}
+          {wordContent}
           {key}
         </span>
       ) : (
         <>
-          {children}
+          {wordContent}
           {key}
         </>
       )}
@@ -521,6 +535,7 @@ function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keep
       data-toolbar-nav=""
       data-toolbar-fold={fold ? foldId : undefined}
       data-variant={variant}
+      data-action-display={resolvedDisplay}
       data-disabled={disabled ? "" : undefined}
       aria-label={label}
       aria-pressed={pressed}

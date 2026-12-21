@@ -470,8 +470,10 @@ For example, the default export needs a selection, while a full report is always
   (`ToolbarBrand page`). On a narrow bar the name gives way and the place stays.
 - Order: the app and the place, then room that moves the window (`ToolbarSpacer`), then find (`ToolbarSearch`), then
   switches of the view, then actions, the solid one last.
-- An action used many times a day is an icon alone with its name as a hint and its key. An action used rarely, or one
-  whose icon nobody would guess, keeps its word, or goes in a menu.
+- An action with a clear semantic icon renders as an icon with its name in a `Tooltip` and its key by default, and
+  adapts automatically when the person switches `ActionDisplay` to `'both'` or `'labels'` (override a single control
+  with `actionDisplay`, or pin a word with `keepWord`). An action whose icon nobody would guess keeps its word alone, or
+  goes in a menu.
 - Rest the search as a field (`closed="field"`) where searching is the main way in, as the magnifier where it is one
   tool among others.
 - Two actions in one bar never share an icon. The magnifier is the search; the button that opens the command palette

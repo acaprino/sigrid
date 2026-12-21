@@ -561,14 +561,16 @@ The [app root](../agents/starter/src/App.tsx) connects the remaining choices.
 
 ### Row actions and summaries
 
-The theme can set two independent presentation defaults. A component prop takes priority. A
-theme change keeps the same fields, values and open panels. The app supplies any extra content.
+The theme can set three independent presentation defaults (including action buttons). A user preference (`ActionDisplayProvider` /
+`useKeptActionDisplay`) takes priority over the theme default for `actionDisplay`, and a local component prop takes
+priority over both. A theme change keeps the same fields, values and open panels. The app supplies any extra content.
 See [Summaries and secondary actions](patterns.md#summaries-and-secondary-actions) for placement.
 
-| Theme setting | Base and other presets | Built-in override | Local choice |
+| Theme setting | Base and other presets | Built-in override | Local / user choice |
 | --- | --- | --- | --- |
 | `look.rowActions` | `'visible'` | Ashfall uses `'contextual'` | `contextualActions={true}` or `contextualActions={false}` |
 | `look.summaryWhen` | `'always'` | Meridian uses `'closed'` | `summaryWhen="closed"` or `summaryWhen="always"` |
+| `look.actionDisplay` | `'icons'` | — | `ActionDisplayChoice` / `useKeptActionDisplay` / `ActionDisplayProvider`, or per-button `actionDisplay="icons" \| "both" \| "labels"` |
 
 The first setting applies to custom actions in `NavItem`, `SidebarGroup`, `ItemRow`, `ItemGroup`,
 `BoardCard` and `BoardColumn`. Touch, mixed input and forced colours keep commands visible.
@@ -576,40 +578,50 @@ Opt in locally with `contextualActions` on `Panel`, `NavPages` alongside Back, `
 `CodeBox`, `Dictation`, `Schedule` or a `DataColumn` containing only secondary buttons.
 The second applies to summaries supplied to `Disclosure`, `ToolCall` and `ToolCallCard`. The
 dedicated `details` slot uses a closed summary by default. Override it inside the slot.
+The third applies to `Button` (when passed a semantic `icon` prop alongside text `children`), `CopyButton` (when
+`showLabel` is omitted) and `ToolbarButton` (when passed `icon`). Under inherited `'icons'` mode, destructive
+(`variant="destructive"`) and `hold` buttons automatically keep their verb (`'both'`) per R3 unless overridden
+explicitly on that button with `actionDisplay="icons"`. `ToolRail` defaults to `'icons'` for its vertical icon track.
 
 ```tsx
 const workspace = extendTheme('ashfall', {
-  look: { rowActions: 'visible', summaryWhen: 'closed' },
+  look: { rowActions: 'visible', summaryWhen: 'closed', actionDisplay: 'both' },
 })
 applyThemePreset(document.documentElement, workspace, { scheme: 'light' })
 ```
 
-Keep an individual row command and a summary visible across every theme.
+Keep an individual row command, summary or single button display pinned across every theme and preference.
 
 ```tsx
 <Column gap="md">
   <ItemList aria-label="Files">
-    <ItemRow title="Report" contextualActions={false} actions={download} />
+    <ItemRow
+      title="Report"
+      contextualActions={false}
+      actions={<Button variant="ghost" size="xs" icon={<Icon name="check" />} actionDisplay="both">Done</Button>}
+    />
   </ItemList>
   <Disclosure label="Delivery" summary={time} summaryWhen="always">{options}</Disclosure>
 </Column>
 ```
 
-In the editor, **Rows and details** shows the active preset's defaults for **Row actions** and
-**Show summaries**. An explicit choice survives a preset change. Select **Theme default** to
-follow the preset again. On a list, enable **Copy button on each row** to choose a local setting.
+In the editor, **Rows and details** shows the active preset's defaults for **Row actions**,
+**Show summaries** and **Action buttons**. An explicit choice survives a preset change. Select **Theme default** to
+follow the preset again. On a `Button` or `BarButton` with an icon, choose **Display** to override a single control.
+On a list, enable **Copy button on each row** to choose a local setting.
 On a disclosure, enter a **Summary** and choose **Show summary**. The exported app leaves
 inherited props unset and preserves explicit choices, including `contextualActions={false}`.
 For a sidebar group with a rail menu the current place is shown by default. The editor can
 suppress it with `currentLabel={false}`.
 
 Compare the same editable report in **Components → Row actions and summaries**
-(`?view=components#adaptive-details`).
+(`?view=components#adaptive-details`) and try live action display switching in **Primitives → Button**
+(`?view=primitives#button`).
 
-With `colorPalette`, pass `rowActions` and `summaryWhen` directly. The engine copies
-`data-row-actions` and `data-summary-when` into secondary windows and clears the previous
-values when the theme changes. Keep rail search, count indicators, validation and width
-thresholds with the component.
+With `colorPalette`, pass `rowActions`, `summaryWhen` and `actionDisplay` directly. The engine copies
+`data-row-actions`, `data-summary-when` and `data-action-display` into secondary windows and clears previous
+theme-only values when the theme changes without clobbering a saved user `ActionDisplay` choice. Keep rail search,
+count indicators, validation and width thresholds with the component.
 
 ### Profiles
 
@@ -703,9 +715,9 @@ where it went, or that a press was felt. See [choosing motion](motion.md#choosin
 - the `Inspector`, docked, slides in from the edge it stands at (the end, or the start beside the sidebar with
   `inspectorAt="sidebar"`) and out to it, and the page takes the room it leaves; the panel
   of a tab changes immediately unless its keyboard movement has been enabled.
-- the hover background of a `Sidebar`, a `Rail` or a `NavList` follows the pointer from row to row, while the chosen
-  row takes its tint at once, with nothing sliding to it; the hover background of an `ItemList` follows the pointer
-  too, and `HoverFollow` gives the same to a list whose rows are the app's own (it gets the element that holds them
+- the hover, press and selection of a `Sidebar`, a `Rail`, a `Drawer` or a `NavList` change at once on the row
+  itself, with nothing gliding or sliding between rows; the hover background of an `ItemList` follows the pointer
+  from row to row, and `HoverFollow` gives the same to a list whose rows are the app's own (it gets the element that holds them
   and a selector of a row);
 - a folded decision of a `DecisionInbox` and the answers of a waiting step of an `AgentTrail` reveal in place when the
   person opens them, and a `SpeedDial` closes with one short fade;

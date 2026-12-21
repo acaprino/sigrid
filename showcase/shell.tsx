@@ -36,7 +36,7 @@ import {
   ToolbarButton,
   ToolbarSpacer,
 } from '../src/layout'
-import { CommandPalette, useCommandPalette, useKeptSound, useSchemeCommands, type KeptMotion, type SchemeChoice } from '../src/assemblies'
+import { CommandPalette, useActionDisplayCommands, useCommandPalette, useKeptSound, useSchemeCommands, type KeptMotion, type SchemeChoice } from '../src/assemblies'
 import {
   DEFAULT_SHOWCASE_SEED,
   DEFAULT_SHOWCASE_SHAPE,
@@ -398,6 +398,7 @@ function ShowcaseShellBody({
     if (event.kind === 'commit' && event.commandId?.startsWith('sigrid.scheme.')) setLinkScheme(null)
   })
   const [sound, setSound] = useKeptSound('sigrid.showcase.sound.global')
+  useActionDisplayCommands({ storageKey: 'sigrid.showcase.action-display' })
 
   // Local isolated state for Guided Tour lessons and cross-page Theme stage jumps (never applied to the outer shell).
   const [tutorialLook, setTutorialLook] = React.useState<{

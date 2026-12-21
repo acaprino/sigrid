@@ -30,8 +30,10 @@ import * as React from "react"
 import { ownColorAttrs } from "../internal/own-color"
 import { clsx, type ClassValue } from "clsx"
 import { ark } from "@ark-ui/react/factory"
-import { cn } from "../lib/utils"
+import { cn, isEmptyNode } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
+import { resolveActionDisplay, useActionDisplay } from "../internal/action-display"
+import type { ActionDisplay } from "../theme-catalog"
 import { moves, useMotionSettings, useMotionState } from "../internal/motion"
 import { MOTION_TIMING, movementPlays } from "../internal/motion-registry"
 import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCommandId, type SigridCueId } from "../internal/interaction"
@@ -39,6 +41,7 @@ import { useMergedRef } from "../lib/refs"
 import { SwapLabel } from "../internal/swap-label"
 import { trackPrimary } from "../internal/primary-actions"
 import { Icon } from "../icons"
+import { Kbd, Shortcut } from "./kbd"
 import { MorphIcon } from "./morph-icon"
 import { Tooltip } from "./tooltip"
 import { isGlyph } from "../internal/glyph"
@@ -176,6 +179,44 @@ const TRAIL: Partial<Record<string, string>> = {
 }
 
 const isIcon = (node: unknown): boolean => React.isValidElement(node) && (node.type === Icon || node.type === MorphIcon || isGlyph(node.type))
+
+const ICON_SIZE_OF: Partial<Record<ButtonSize, ButtonSize>> = {
+  default: "icon",
+  sm: "icon-sm",
+  xs: "icon-xs",
+  lg: "icon-lg",
+}
+
+function extractActionLabel(node: React.ReactNode): { label: string; shortcut?: string | undefined } {
+  const words: string[] = []
+  let shortcut: string | undefined
+  const walk = (item: React.ReactNode): void => {
+    if (item == null || typeof item === "boolean") return
+    if (typeof item === "string" || typeof item === "number") {
+      words.push(String(item))
+      return
+    }
+    if (Array.isArray(item)) {
+      for (const child of item) walk(child)
+      return
+    }
+    if (!React.isValidElement<{ children?: React.ReactNode; keys?: readonly string[]; separator?: React.ReactNode }>(item)) return
+    if (item.type === Kbd) {
+      const text = extractActionLabel(item.props.children).label
+      if (text) shortcut = text
+      return
+    }
+    if (item.type === Shortcut && Array.isArray(item.props.keys)) {
+      const sep = typeof item.props.separator === "string" ? item.props.separator : "+"
+      shortcut = item.props.keys.join(sep === "+" ? " " : ` ${sep} `)
+      return
+    }
+    if (isIcon(item)) return
+    walk(item.props.children)
+  }
+  walk(node)
+  return { label: words.join("").replace(/\s+/g, " ").trim(), shortcut }
+}
 
 const EXPAND_PAD: Partial<Record<string, string>> = {
   default: "w-auto gap-0 px-2.5",
@@ -332,6 +373,19 @@ export type ButtonProps = React.ComponentProps<"button"> & {
      */
     disabledReason?: string | undefined
     /**
+     * Clear semantic action icon for this button (e.g. `<Icon name="check" />` for Done, `<Icon name="close" />` for
+     * Remove). When paired with text `children`, display follows Sigrid's `ActionDisplay` setting (`'icons'` renders a
+     * square icon button with an accessible name and `Tooltip`; `'both'` renders icon + label; `'labels'` renders the
+     * label alone). Destructive and `hold` buttons keep their verb label under inherited `'icons'` mode (R3) unless
+     * explicitly overridden via `actionDisplay`.
+     */
+    icon?: React.ReactNode
+    /**
+     * Per-button override for how an `icon` + label button displays (`'icons'`, `'both'`, or `'labels'`), taking
+     * precedence over the user preference and theme default.
+     */
+    actionDisplay?: ActionDisplay | undefined
+    /**
      * The side on which what the button holds (its icon, its words) stands on the line of what is around it: the
      * button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the
      * title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button
@@ -345,6 +399,8 @@ function Button({
   variant = "default",
   size = "default",
   shape,
+  icon,
+  actionDisplay,
   asChild = false,
   animated,
   hoverScale,
@@ -384,6 +440,7 @@ function Button({
   ...props
 }: ButtonProps) {
   const { allowed: motionAllowed, motion } = useMotionState(animated)
+  const inheritedDisplay = useActionDisplay()
   const holdMs = resolveHoldMs(hold)
   const magneticPx = resolveMagneticPx(magnetic)
   const hasExpandLabel = expandLabel !== undefined && !asChild
@@ -565,13 +622,6 @@ function Button({
   const isDisabled = props.disabled ?? (command && snapshot ? !snapshot.when : undefined)
   const explained = isDisabled === true && typeof disabledReason === "string" && disabledReason.trim() !== ""
   const ref = useMergedRef(keepFocus, gestures, element, outer)
-  React.useLayoutEffect(() => {
-    if (!focusLeft.current) return
-    focusLeft.current = false
-    const node = element.current
-    const active = node?.ownerDocument.activeElement
-    if (node?.isConnected && (!active || active === node.ownerDocument.body)) node.focus({ preventScroll: true })
-  }, [explained])
   React.useEffect(() => {
     if (!motion || !el) return
     return motion.pressable(el, { ...(hoverScale === undefined ? {} : { hoverScale }), ...(tapScale === undefined ? {} : { tapScale }) })
@@ -593,14 +643,18 @@ function Button({
   React.useEffect(() => {
     if (!explained) hideDisabledReason()
   }, [explained, hideDisabledReason])
-  // The one solid action of a region (R3): counted while the app is made (internal/primary-actions.ts), and counted
-  // again when a reason redraws the button, so the node counted is the one on the page.
-  React.useEffect(() => {
-    if (variant !== "default" || !element.current) return
-    return trackPrimary(element.current)
-  }, [variant, explained])
 
   const content = children === undefined && snapshot ? snapshot.label : children
+  const hasIcon = icon !== undefined && icon !== null && icon !== false
+  const hasLabel = !isEmptyNode(content)
+  const adaptiveDisplay = hasIcon && hasLabel && !asChild && !hasExpandLabel
+  const resolvedDisplay = adaptiveDisplay
+    ? resolveActionDisplay(actionDisplay, inheritedDisplay, { protectLabel: variant === "destructive" || holdMs > 0 })
+    : undefined
+  const iconOnlyAction = resolvedDisplay === "icons"
+  const showSemanticIcon = hasIcon && resolvedDisplay !== "labels"
+  const effectiveSize = iconOnlyAction && size ? (ICON_SIZE_OF[size] ?? size) : size
+  const extractedAction = iconOnlyAction ? extractActionLabel(content) : null
   const morphActive = morph && !asChild && !hasExpandLabel
   const morphState: "idle" | "busy" | "done" = isBusy ? "busy" : confirmed ? "done" : "idle"
   const morphMotion = morphActive && motionAllowed && movementPlays("button-morph", motionSettings)
@@ -608,10 +662,40 @@ function Button({
   const glassAttr = glass === true ? "" : glass || undefined
   const actionLabel =
     props["aria-label"] ??
+    (extractedAction?.label || undefined) ??
     (typeof content === "string" ? content : typeof expandLabel === "string" ? expandLabel : undefined)
+  const iconSecondLabel =
+    holding && holdText !== undefined
+      ? holdText
+      : busyWord && loadingText !== undefined
+        ? loadingText
+        : !isBusy && confirmed && confirmText !== undefined
+          ? confirmText
+          : undefined
+  const iconTooltipLabel = iconOnlyAction
+    ? (typeof iconSecondLabel === "string" ? iconSecondLabel : (actionLabel ?? ""))
+    : ""
+  const iconTooltipShortcut = iconOnlyAction && iconSecondLabel === undefined ? (extractedAction?.shortcut ?? snapshot?.shortcut) : undefined
+  const hasActionTooltip = iconOnlyAction && !explained && iconTooltipLabel !== ""
+  React.useLayoutEffect(() => {
+    if (!focusLeft.current) return
+    focusLeft.current = false
+    const node = element.current
+    const active = node?.ownerDocument.activeElement
+    if (node?.isConnected && (!active || active === node.ownerDocument.body)) node.focus({ preventScroll: true })
+  }, [explained, hasActionTooltip])
+  // The one solid action of a region (R3): counted while the app is made (internal/primary-actions.ts), and counted
+  // again when a reason or action tooltip redraws the button, so the node counted is the one on the page.
+  React.useEffect(() => {
+    if (variant !== "default" || !element.current) return
+    return trackPrimary(element.current)
+  }, [variant, explained, hasActionTooltip])
   // With `asChild` the icon and the words are the child's own.
   const held = asChild && React.isValidElement<{ children?: React.ReactNode }>(content) ? content.props.children : content
-  const edges = variant === "link" || hasExpandLabel ? { lead: false, trail: false } : iconEdges(held)
+  const rawEdges = variant === "link" || hasExpandLabel || iconOnlyAction ? NO_EDGES : iconEdges(held)
+  const edges = showSemanticIcon && !iconOnlyAction && hasLabel && variant !== "link" && !hasExpandLabel
+    ? { lead: true, trail: rawEdges.trail }
+    : rawEdges
   const magneticOn = magneticPx > 0 && motionAllowed && !isBusy && !isDisabled && movementPlays("magnetic", motionSettings)
   const expandMotion = hasExpandLabel && motionAllowed && movementPlays("button-expand", motionSettings)
 
@@ -630,7 +714,8 @@ function Button({
     ...colorData,
     "data-slot": "button",
     "data-variant": variant,
-    "data-size": size,
+    "data-size": effectiveSize,
+    "data-action-display": resolvedDisplay,
     "data-shape": shape === "pill" ? "pill" : undefined,
     "data-command": command,
     "data-icon-side": edges.lead && edges.trail ? "both" : edges.lead ? "start" : edges.trail ? "end" : undefined,
@@ -641,7 +726,7 @@ function Button({
     "data-morph": morphActive ? "" : undefined,
     "data-morph-state": morphActive ? morphState : undefined,
     "data-morph-motion": morphMotion ? "" : undefined,
-    "data-morph-has-text": morphActive && confirmText !== undefined ? "" : undefined,
+    "data-morph-has-text": morphActive && !iconOnlyAction && confirmText !== undefined ? "" : undefined,
     "data-pop": pop && !asChild ? "" : undefined,
     "data-pop-burst": pop && popping ? "" : undefined,
     "data-pop-motion": popMotion ? "" : undefined,
@@ -652,15 +737,15 @@ function Button({
     "data-interaction": feedback ?? undefined,
     "data-interaction-motion": feedback && motionAllowed ? "" : undefined,
     className: cn(
-      buttonVariants({ variant, size }),
-      edges.lead && LEAD[size ?? "default"],
-      edges.trail && TRAIL[size ?? "default"],
-      hasExpandLabel && (EXPAND_PAD[size ?? "default"] ?? "w-auto gap-0 px-2.5"),
+      buttonVariants({ variant, size: effectiveSize }),
+      edges.lead && LEAD[effectiveSize ?? "default"],
+      edges.trail && TRAIL[effectiveSize ?? "default"],
+      hasExpandLabel && (EXPAND_PAD[effectiveSize ?? "default"] ?? "w-auto gap-0 px-2.5"),
       className,
       (holdMs > 0 || morphActive || (pop && !asChild)) && "relative",
       morphActive && "isolate",
       isBusy && BUSY,
-      isBusy && !morphActive && loadingText === undefined && WAITING,
+      isBusy && !morphActive && (iconOnlyAction || loadingText === undefined) && WAITING,
     ),
   }
 
@@ -933,6 +1018,7 @@ function Button({
     ...pointerHandlers,
     ...(isDisabled !== undefined && !explained ? { disabled: isDisabled } : {}),
     ...(explained ? { disabled: undefined, "aria-disabled": true as const, "data-disabled": "", "aria-description": disabledReason } : {}),
+    ...(iconOnlyAction && props["aria-label"] === undefined && actionLabel ? { "aria-label": actionLabel } : {}),
     ...(pressed !== undefined ? { "aria-pressed": pressed } : {}),
   }
 
@@ -953,6 +1039,14 @@ function Button({
           {reasonShown ? disabledReason : ""}
         </span>
       </>
+    ) : hasActionTooltip ? (
+      <Tooltip
+        label={iconTooltipLabel}
+        shortcut={iconTooltipShortcut}
+        animated={animated}
+      >
+        {node}
+      </Tooltip>
     ) : (
       node
     )
@@ -969,7 +1063,7 @@ function Button({
     )
   }
 
-  const hasSwap = loadingText !== undefined || confirmText !== undefined || (holdMs > 0 && holdText !== undefined)
+  const hasSwap = !iconOnlyAction && (loadingText !== undefined || confirmText !== undefined || (holdMs > 0 && holdText !== undefined))
   const secondLabel =
     holding && holdText !== undefined
       ? holdText
@@ -982,7 +1076,16 @@ function Button({
       : busyWord
         ? loadingText !== undefined
         : !isBusy && confirmed && confirmText !== undefined
-  const label = oneLabel(content)
+  const label = iconOnlyAction
+    ? icon
+    : showSemanticIcon
+      ? (
+        <>
+          {icon}
+          {oneLabel(content)}
+        </>
+      )
+      : oneLabel(content)
   const popBurst = pop ? (
     <span aria-hidden="true" data-slot="button-pop-burst" className="pointer-events-none">
       <svg viewBox="0 0 36 36" fill="none" className="size-9 overflow-visible">
@@ -1015,7 +1118,7 @@ function Button({
             <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" aria-hidden="true" data-slot="button-morph-check">
               <path d="M4.5 10.5 8.25 14.25 15.5 6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            {confirmText !== undefined ? <span>{oneLabel(confirmText)}</span> : null}
+            {!iconOnlyAction && confirmText !== undefined ? <span>{oneLabel(confirmText)}</span> : null}
           </>
         ) : null}
       </span>

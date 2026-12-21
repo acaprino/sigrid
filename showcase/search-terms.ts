@@ -2,7 +2,7 @@
 import type { DemoId } from './catalog'
 
 export const patterns: Record<DemoId, string> = {
-  button: 'call to action CTA pulsante azione conferma',
+  button: 'call to action CTA pulsante azione conferma action display tasti azione solo icone icon only',
   'toggle-group': 'segmented control pulsanti segmentati selezione multipla',
   checkbox: 'checklist casella spunta seleziona tutti',
   switch: 'toggle interruttore attiva disattiva preferenze',

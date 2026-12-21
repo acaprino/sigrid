@@ -75,6 +75,8 @@ export type MotionSpringName = keyof typeof MOTION_SPRINGS
  */
 export const MOTION_PHYSICS = {
   calm: { stiffness: 460, damping: 41, mass: 0.9 },
+  // Critically damped (ζ ≈ 1.01, zero overshoot) fast pointer follower matching `hover-follow`'s 90 ms `faster` budget.
+  follow: { stiffness: 1500, damping: 35, mass: 0.2 },
   press: MOTION_SPRINGS.lively,
   digit: { stiffness: 280, damping: 18, mass: 0.3 },
   magnetic: { stiffness: 180, damping: 16, mass: 0.35 },

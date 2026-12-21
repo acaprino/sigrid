@@ -118,24 +118,25 @@ pass `{ motion: 'premium' }` to `openBench`.
 #### Navigation marks
 
 Use the [sidebar test](../test/browser/components/sidebar-rail-drawer.spec.ts) for the
-[navigation row behaviour](../docs/motion.md#navigation-rows). A check of the final state alone misses a
-frame with the tint on the wrong row, or on none.
+[navigation row behaviour](../docs/motion.md#navigation-rows) and the
+[motion system test](../test/browser/systems/motion-system.spec.ts) for `HoverFollow`. A check of the final
+state alone misses a frame with the tint on the wrong row, a double hover fill, or a stall on inter-row gaps.
 
-1. Enable Rich in place. Press a distant row in another group for about 80 ms, then travel back.
-   Include a row with trailing controls. While held, the current row keeps its whole tint, the pressed row
-   has a lighter one and the hover tint disappears.
-2. Record from `pointerup` and on each animation frame after it, with the pointer still. From the first
+1. Enable Rich in place (test both base chrome and `ashfall` quiet chrome). Verify navigation containers mount
+   no `[data-slot="hover-highlight"]`, no `[data-hover-follow]` and no `[data-slot="highlight"]`. Hover unselected
+   rows (including a row with trailing controls) and confirm the hovered row paints its own tint immediately while
+   the row left clears to transparent.
+2. Press a distant row in another group for about 80 ms, then travel back (including a row with trailing controls).
+   While held, the current row keeps its whole tint and the pressed row has a lighter press tint.
+3. Record from `pointerup` and on each animation frame after it, with the pointer still. From the first
    frame after the release the chosen row has the whole selection fill (on its surface when it has
-   controls), the row left has lost it, no `[data-slot="highlight"]` is in the navigation and no frame
-   shows the hover tint. Check `aria-current` on activation.
-3. Reverse hover between two unselected rows before the first glide finishes, once in each direction.
-   Sample from `pointerover` through settlement. Each frame must stay within 1 CSS pixel of the closest
-   distance reached so far or get closer. A pending frame of the previous spring can slip through before
-   React commits the new target. To reproduce an intermittent failure, repeat at different points in the
-   glide with Chromium CPU throttling at 4×. Keep the same tolerance.
-4. Change the movement settings without a reload and repeat the first press: the selection still changes in one frame.
+   controls), the row left has lost it, and no `[data-slot="highlight"]` or `[data-slot="hover-highlight"]`
+   appears. Check `aria-current` on activation.
+4. For `HoverFollow` (`ItemList` and standalone lists), verify fast critically-damped settling in Rich, zero
+   opacity dip across inter-row gaps, monotonic pointer reversal without stepping backward (within 1.5 CSS px),
+   and transparent row `:hover` fills under `[data-chrome="quiet"]` (`ashfall`) so `HoverFollow` never doubles up.
 
-Run `npm run test:browser -- sidebar-rail-drawer.spec.ts` from the repository root.
+Run `npm run test:browser -- sidebar-rail-drawer.spec.ts motion-system.spec.ts` from the repository root.
 
 ---
 

@@ -145,8 +145,7 @@ export function App() {
   const actions: Partial<Record<Screen, ReactNode>> = {
     cleanup: (
       <>
-        <Button variant="outline" disabled={busy} onClick={() => runJob()}>
-          <Icon name="refresh" />
+        <Button variant="outline" icon={<Icon name="refresh" />} disabled={busy} onClick={() => runJob()}>
           Analyze
         </Button>
         <Button onClick={() => say('2 items cleaned')}>Clean 2 items</Button>

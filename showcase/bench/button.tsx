@@ -1,5 +1,6 @@
 // Isolated bench for `Button` (variants, sizes, async morph/lock, hold, pop, magnetic, expandLabel, disabledReason, glass, inline truncation).
 import * as React from 'react'
+import { ACTION_DISPLAY_MODES, ActionDisplayProvider, type ActionDisplay } from '../../src/index'
 import { Button, Cluster, Column, Heading, Icon, Separator, Text } from '../../src/primitives'
 
 type Deferred = {
@@ -18,6 +19,7 @@ export default function ButtonBench() {
   const [liked, setLiked] = React.useState(false)
   const [running, setRunning] = React.useState(true)
   const [blockedClicks, setBlockedClicks] = React.useState(0)
+  const [actionMode, setActionMode] = React.useState<ActionDisplay>('icons')
 
   const startAsyncSave = React.useCallback(() => {
     setAsyncCalls((n) => n + 1)
@@ -175,6 +177,43 @@ export default function ButtonBench() {
             Plain control
           </Button>
         </Cluster>
+      </Column>
+
+      <Separator decorative />
+
+      {/* Configurable ActionDisplay (icons / both / labels, R3 destructive verb protection, per-button override) */}
+      <Column gap="sm">
+        <Heading level={2}>Action display</Heading>
+        <Cluster gap="xs" wrap>
+          {ACTION_DISPLAY_MODES.map((mode) => (
+            <Button
+              key={mode}
+              variant="outline"
+              size="xs"
+              aria-pressed={actionMode === mode}
+              onClick={() => setActionMode(mode)}
+              data-testid={`action-mode-${mode}`}
+            >
+              {mode === 'icons' ? 'Mode: icons' : mode === 'both' ? 'Mode: both' : 'Mode: labels'}
+            </Button>
+          ))}
+        </Cluster>
+        <ActionDisplayProvider value={actionMode}>
+          <Cluster gap="sm" wrap align="center">
+            <Button variant="ghost" size="sm" icon={<Icon name="check" />} onClick={() => setClicks((n) => n + 1)} data-testid="action-done">
+              Done
+            </Button>
+            <Button variant="ghost" size="sm" icon={<Icon name="close" />} onClick={() => setClicks((n) => n + 1)} data-testid="action-remove">
+              Remove
+            </Button>
+            <Button variant="destructive" size="sm" icon={<Icon name="delete" />} onClick={() => setClicks((n) => n + 1)} data-testid="action-delete">
+              Delete item
+            </Button>
+            <Button variant="outline" size="sm" icon={<Icon name="check" />} actionDisplay="both" onClick={() => setClicks((n) => n + 1)} data-testid="action-override">
+              Pinned both
+            </Button>
+          </Cluster>
+        </ActionDisplayProvider>
       </Column>
     </Column>
   )

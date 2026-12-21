@@ -139,7 +139,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 - **Starter** — [`src/look.ts`](agents/starter/src/look.ts) defines the theme and keys,
   [`src/main.tsx`](agents/starter/src/main.tsx) applies them before paint and
   [`src/App.tsx`](agents/starter/src/App.tsx) wires the frame, providers, routes, palette and Undo.
-  Replace the sample steps and keep the wiring. [Settings](agents/starter/src/Settings.tsx) saves sound,
+  Replace the sample steps and keep the wiring. [Settings](agents/starter/src/Settings.tsx) saves action display, sound,
   motion and the toolkit language.
 - **Editor export** — `src/main.tsx` holds the look and providers. `src/App.tsx` contains the screens and
   state-driven navigation. `app.json` reopens the design in the editor. Edit the TypeScript for runtime changes.
@@ -165,6 +165,11 @@ long names, 200% text and copying across hosts. Recover clipped labels with touc
 
 Pass the same scheme options to `applyKeptScheme` before paint and `useSchemeCommands` inside
 `CommandsProvider`. The command palette offers Light, Dark and System. Keep motion and sounds opt-in.
+Pair action buttons that carry a clear semantic meaning with `icon={<Icon name="…" />}` so they follow
+`ActionDisplay` (`'icons'` with `Tooltip` by default, `'both'`, or `'labels'`), wired via
+`applyKeptActionDisplay`, `useKeptActionDisplay`, `ActionDisplayProvider`, `ActionDisplayChoice` and
+`useActionDisplayCommands` (with optional `look.actionDisplay` theme default, R3 verb protection on destructive
+and `hold` actions, and per-button `actionDisplay` overrides).
 Pass the language's words and locale to `WordsProvider` and update `document.documentElement.lang`.
 
 The starter pairs Ashfall with an explicit `AppShell` and a Lucide `IconProvider`. If you change the base
@@ -444,16 +449,18 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
        sibling labels and icons, and use `z-10` (`pointer-events-none`) on transparent border rings or edge bars
        (`ChoiceCards`, `ToolbarTabs`, `BottomTabs`) so later `position: relative` siblings never paint over backward
        travel.
-     - *[Navigation rows](docs/motion.md#navigation-rows).* Keep `HoverFollow` off pressed and current rows,
-       including rows with actions. Nothing travels on selection: the chosen row draws its own tint and bar in the
-       frame it becomes current, with no `Highlight` (and, with the hover glide, no colour easing). A hover
-       reversal starts at the visible position without momentum towards the old target.
-       [Trace both](maintainers/testing.md#navigation-marks)
-       when changing the hover glide, the selection, the shared row or its container.
-     - *Bounded physics and pure React updaters:* keep unbounded-travel markers (`Highlight`, `HoverFollow`,
-       `AnimatedBackground`, `Turn`) critically damped (`calm`, ζ >= 1, zero overshoot), keep contained elastic thumbs
-       (`Switch bouncy`) strictly inside their track inset (`travel * overshoot < inset`), and never invoke parent
-       `on*` callbacks inside React `setState((prev) => ...)` render-phase updaters.
+     - *[Navigation rows](docs/motion.md#navigation-rows).* Hover, press and selection on `Sidebar`, `Rail`, `Drawer`
+       and `NavList` rows all change in one frame with no `HoverFollow`, no `Highlight` and no colour easing: the
+       hovered row paints its own tint at once, a pressed unselected row darkens below the chosen fill, and the chosen
+       row draws its own tint and bar in the frame it becomes current (the owner's choices of 2026-12-18 and
+       2026-12-21). [Trace them](maintainers/testing.md#navigation-marks) when changing navigation rows, `HoverFollow`,
+       the shared row or its container.
+     - *Bounded physics and pure React updaters:* keep unbounded-travel markers critically damped (`calm` for
+       `Highlight`, `AnimatedBackground` and `Turn`; `follow` matching the 90 ms `faster` budget for `HoverFollow` and
+       hover `AnimatedBackground`, ζ >= 1, zero overshoot), keep `HoverFollow` free of inter-row gap flicker and double
+       CSS `:hover` fills under `[data-hover-follow]`, keep contained elastic thumbs (`Switch bouncy`) strictly inside
+       their track inset (`travel * overshoot < inset`), and never invoke parent `on*` callbacks inside React
+       `setState((prev) => ...)` render-phase updaters.
   7. Exercise the trigger in Rich, Calm, Minimal, off and system reduced motion — using realistic held pointer presses
      (~80 ms `mouse.down` → `mouse.up`, not 0 ms synthetic clicks alone) whenever press and release transitions meet.
      Check the individual switch, speed and pace. Interrupt or repeat the action and confirm focus, text, hit targets

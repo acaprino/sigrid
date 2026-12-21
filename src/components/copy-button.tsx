@@ -7,6 +7,8 @@
 import * as React from "react"
 import { Button, type ButtonProps } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
+import { resolveActionDisplay, useActionDisplay } from "../internal/action-display"
+import type { ActionDisplay } from "../theme-catalog"
 import { useInputGroup } from "./input-group"
 import { Icon } from "../icons"
 import { useWords } from "../words"
@@ -16,15 +18,17 @@ import { useInteractionBridge } from "../internal/interaction"
 /** How long the button says «Copied» before it is the copy button again. */
 export const COPIED_MS = 2000
 
-export type CopyButtonProps = Omit<ButtonProps, "children" | "onClick" | "asChild" | "loading" | "loadingText" | "value"> & {
+export type CopyButtonProps = Omit<ButtonProps, "children" | "onClick" | "asChild" | "loading" | "loadingText" | "value" | "icon"> & {
   /** The text put on the clipboard. */
   value: string
   /** The name of the action («Copy the link»): the accessible name, the hint, and the word with `showLabel`. Absent: the toolkit's word («Copy»). */
   label?: string | undefined
   /** Custom confirmation text while copied. Absent: the toolkit's word («Copied»). */
   copiedLabel?: string | undefined
-  /** The word beside the icon. Without it the button shows the icon alone. */
+  /** Explicitly pins the word beside the icon (`true`) or hides it (`false`). Omit to inherit Sigrid's `ActionDisplay` setting. */
   showLabel?: boolean | undefined
+  /** Per-button override for icon/label presentation (`'icons'`, `'both'`, or `'labels'`). */
+  actionDisplay?: ActionDisplay | undefined
   /**
    * Opt-in tactile success fill: while copied, smoothly transitions the button surface to Sigrid's contrast-verified
    * `--color-success` / `--color-success-foreground` tokens for `duration` ms before reverting cleanly to rest.
@@ -54,10 +58,18 @@ async function write(text: string, doc: Document): Promise<void> {
   if (!done) throw new Error("copy refused")
 }
 
-function CopyButton({ value, label, copiedLabel, showLabel = false, confirmFill = false, duration = COPIED_MS, onCopied, onCopyError, variant = "ghost", size, disabled, animated, ...props }: CopyButtonProps) {
+function CopyButton({ value, label, copiedLabel, showLabel, actionDisplay, confirmFill = false, duration = COPIED_MS, onCopied, onCopyError, variant = "ghost", size, disabled, animated, ...props }: CopyButtonProps) {
   const words = useWords()
   const group = useInputGroup()
   const bridge = useInteractionBridge()
+  const inheritedDisplay = useActionDisplay()
+  const resolvedDisplay = actionDisplay !== undefined
+    ? actionDisplay
+    : showLabel !== undefined
+      ? (showLabel ? "both" : "icons")
+      : resolveActionDisplay(undefined, inheritedDisplay)
+  const showWord = resolvedDisplay !== "icons"
+  const showIcon = resolvedDisplay !== "labels"
   const [state, setState] = React.useState<"idle" | "copied" | "failed">("idle")
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   // A confirmation belongs to one clipboard write of one version, even if writes resolve out of order.
@@ -99,25 +111,28 @@ function CopyButton({ value, label, copiedLabel, showLabel = false, confirmFill 
     <Button
       data-slot="copy-button"
       data-state={state}
+      data-action-display={resolvedDisplay}
       data-confirm-fill={confirmFill ? "" : undefined}
       variant={variant}
-      size={size ?? (showLabel ? (group ? "xs" : "sm") : group ? "icon-xs" : "icon-sm")}
+      size={size ?? (showWord ? (group ? "xs" : "sm") : group ? "icon-xs" : "icon-sm")}
       disabled={disabled || group?.disabled === true}
       animated={animated}
       aria-label={name}
       {...props}
       onClick={copy}
     >
-      <span key={icon} data-slot="copy-button-icon" data-copied={copied ? "" : undefined} className="inline-flex items-center justify-center">
-        <Icon name={icon} />
-      </span>
+      {showIcon ? (
+        <span key={icon} data-slot="copy-button-icon" data-copied={copied ? "" : undefined} className="inline-flex items-center justify-center">
+          <Icon name={icon} />
+        </span>
+      ) : null}
       {/* The two words in one cell, each from the start (beside the icon): the width never changes. */}
-      {showLabel ? <SwapLabel slot="copy-button-label" first={name} second={doneWord} showSecond={copied} align="start" /> : null}
+      {showWord ? <SwapLabel slot="copy-button-label" first={name} second={doneWord} showSecond={copied} align="start" /> : null}
     </Button>
   )
   return (
     <>
-      <Tooltip label={showLabel ? "" : copied ? doneWord : name} feedback={failed ? words.copy.failed : undefined} animated={animated}>
+      <Tooltip label={showWord ? "" : copied ? doneWord : name} feedback={failed ? words.copy.failed : undefined} animated={animated}>
         {button}
       </Tooltip>
       {/* Beside the button, not in it: a status inside a named button is not read everywhere. */}

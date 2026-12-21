@@ -972,6 +972,9 @@ svg[data-local-sec-tone="muted"] {
         background-color: color-mix(in srgb, currentColor 4%, transparent);
       }
     }
+    &:not([aria-current="page"], [data-current]):active {
+      background-color: color-mix(in srgb, currentColor 5.5%, transparent);
+    }
     &:is([aria-current="page"], [data-current]) {
       background-color: color-mix(in srgb, currentColor 6.5%, transparent);
       font-weight: 500;
@@ -993,6 +996,21 @@ svg[data-local-sec-tone="muted"] {
       background-color: color-mix(in srgb, var(--color-ink) 5.5%, transparent);
       color: var(--color-ink);
     }
+  }
+  /* When HoverFollow owns the shared hover tint (`data-hover-follow`), rows drop their CSS :hover fill so the two never double up. */
+  @media (hover: hover) {
+    & [data-hover-follow] [data-slot="item-row"]:not([aria-current="true"], [data-current], [data-plain]):hover {
+      background-color: transparent;
+    }
+    & [data-hover-follow] [data-slot="nav-item"]:not([data-in-surface], [aria-current="page"]):hover {
+      background-color: transparent;
+    }
+    & [data-hover-follow] [data-slot="nav-item-surface"]:not([data-current]):hover {
+      background-color: transparent;
+    }
+  }
+  & [data-slot="item-list"] > [data-slot="hover-highlight"] {
+    background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
   }
   & :is([data-slot="sidebar"], [data-slot="drawer"]) [data-slot="count"] {
     background-color: transparent;

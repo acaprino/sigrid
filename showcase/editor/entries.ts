@@ -4,23 +4,23 @@
 // exports, so a part added to the toolkit is added here too.
 export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@acaprino/sigrid': [
-    'accentSuggestions', 'activeOf', 'apca', 'APP_HEIGHT_VAR', 'APP_OFFSET_TOP_VAR', 'applyDensity', 'applyDisplayType', 'applyFont', 'applyHeadingFont', 'applyIconSettings', 'applyMotionFeel', 'applyNumericFont', 'applyTheme', 'applyThemePreset', 'ASHFALL_THEME', 'BACKDROP',
+    'accentSuggestions', 'ACTION_DISPLAY_ATTR', 'ACTION_DISPLAY_MODES', 'ActionDisplayProvider', 'activeOf', 'apca', 'APP_HEIGHT_VAR', 'APP_OFFSET_TOP_VAR', 'applyActionDisplay', 'applyDensity', 'applyDisplayType', 'applyFont', 'applyHeadingFont', 'applyIconSettings', 'applyMotionFeel', 'applyNumericFont', 'applyTheme', 'applyThemePreset', 'ASHFALL_THEME', 'BACKDROP',
     'BASE_THEME', 'BOTTOM_BAR_ROOM_VAR', 'BUNDLED_FONT_IDS', 'cn', 'COARSE', 'COLOR_HARMONIES', 'COLOR_NAMES', 'colorHue', 'COLORS', 'colorPalette',
-    'contrast', 'copyTheme', 'createInteractionBridge', 'CHROME_GLYPH_NAMES', 'CUE_COOLDOWN_MS', 'DARK_DEPTHS', 'DARK_POLARITY_LC', 'DARK_TINTS', 'DEFAULT_COLOR_HARMONY', 'DEFAULT_DARK_DEPTH', 'DEFAULT_DARK_TINT',
+    'contrast', 'copyTheme', 'createInteractionBridge', 'CHROME_GLYPH_NAMES', 'CUE_COOLDOWN_MS', 'DARK_DEPTHS', 'DARK_POLARITY_LC', 'DARK_TINTS', 'DEFAULT_ACTION_DISPLAY', 'DEFAULT_COLOR_HARMONY', 'DEFAULT_DARK_DEPTH', 'DEFAULT_DARK_TINT',
     'DEFAULT_CHARTS', 'DEFAULT_CHROME', 'DEFAULT_DENSITY', 'DEFAULT_ELEVATION', 'DEFAULT_FONT', 'DEFAULT_MOTION_FEEL', 'DEFAULT_NAV_COUNTS', 'DEFAULT_NAV_MARK', 'DEFAULT_ROW_ACTIONS', 'DEFAULT_SUMMARY_WHEN', 'DEFAULT_ROOM', 'DEFAULT_SHAPE', 'DEFAULT_SOUND_VOLUME', 'DEFAULT_TONE_INTENSITY', 'DEFAULT_TYPE_SCALE',
     'DEFAULT_TONE_LIGHT', 'DEFAULT_WORDS', 'defineTheme', 'DENSITIES', 'DENSITY_LIMITS', 'DENSITY_VARIABLES', 'densityById',
     'densityOf', 'densityVariables', 'densityWith', 'DirectionProvider', 'DISPLAY_FONT', 'DREAMDIVER_ICONS', 'DREAMDIVER_THEME', 'EMOJI_PACK_IDS', 'EmojiProvider', 'emojiToHexcode', 'eventToSoundCue', 'extendFrame', 'extendTheme', 'fillLabel', 'fit', 'FIXED', 'focusContent', 'focusCurrent', 'focusInvalid', 'FONT_VARIABLE', 'fontById', 'FONTS', 'FRAME_IDS', 'FRAME_PRESETS', 'frameById', 'fromHex',
     'grayScale', 'guardDesktop', 'harmonyColors', 'hasMarkdown', 'HEADING_FONT_VARIABLE', 'HEADING_STRETCH_VARIABLE', 'HEADING_WEIGHT_VARIABLE', 'hoverOf', 'HUE_NAMES', 'hueColor', 'hueScale', 'ICON_SECONDARY_OPACITY_LIMITS', 'ICON_SECONDARY_TONES', 'ICON_SETTING_VARIABLES', 'ICON_STROKE_CAPS', 'ICON_STROKE_JOINS', 'ICON_STROKE_LIMITS', 'ICON_STROKE_PRESETS', 'IconProvider', 'ignoreToasts', 'INTERACTION_SOUND_CUES', 'INTERACTION_SOUND_PACK_IDS', 'INTERACTION_SOUND_PACKS', 'INTERACTION_SOUNDS', 'interactionSoundFor', 'INTERACTION_TRACE_LIMIT', 'InteractionProvider', 'InteractionSound', 'isAccentColor', 'isBrowserKey', 'isColorHarmony', 'isDensityId', 'isEmojiPackId',
-    'isFontId', 'isFrameId', 'isHueName', 'isIconSecondaryTone', 'isIconStrokeCap', 'isIconStrokeJoin', 'isInteractionSoundPackId', 'isMotionEase', 'isPalettePresetId', 'isProfileId', 'isSidebarKind', 'isThemeCharts', 'isThemeChrome', 'isThemeElevation', 'isThemeNavCounts', 'isThemeNavMark', 'isThemeRowActions', 'isThemeSummaryWhen', 'isThemePreset', 'isThemePresetId', 'isThemeRadii', 'isThemeRoom', 'isThemeShape', 'isThemeTypeScale', 'ITALIAN_WORDS', 'kindIcon', 'kindLabel', 'KINETIC_THEME', 'LABEL_LC', 'LABEL_WCAG', 'labelReads', 'limitLabel',
+    'isActionDisplay', 'isFontId', 'isFrameId', 'isHueName', 'isIconSecondaryTone', 'isIconStrokeCap', 'isIconStrokeJoin', 'isInteractionSoundPackId', 'isMotionEase', 'isPalettePresetId', 'isProfileId', 'isSidebarKind', 'isThemeCharts', 'isThemeChrome', 'isThemeElevation', 'isThemeNavCounts', 'isThemeNavMark', 'isThemeRowActions', 'isThemeSummaryWhen', 'isThemePreset', 'isThemePresetId', 'isThemeRadii', 'isThemeRoom', 'isThemeShape', 'isThemeTypeScale', 'ITALIAN_WORDS', 'kindIcon', 'kindLabel', 'KINETIC_THEME', 'LABEL_LC', 'LABEL_WCAG', 'labelReads', 'limitLabel',
     'loadMotion', 'LOCALE_BY_LANGUAGE', 'luminance', 'MARGIN_THEME', 'MERIDIAN_THEME', 'BRERA_THEME', 'ANDANTE_THEME', 'VELINA_THEME', 'LUME_THEME', 'CORALLO_THEME', 'markdownHeadings', 'markHueAttrs', 'MAX_FILE_BYTES', 'MONO_FONT_VARIABLE', 'MOTION_EASE_NAMES', 'MOTION_EASES', 'MOTION_PACE', 'MOTION_PRESET_EASES', 'MOTION_SPRING',
     'motionFeel', 'MotionProvider', 'motionVariables', 'namedTheme', 'NARROW', 'NEOTOKYO_THEME', 'NUMERIC_FONT_VARIABLE', 'NUMERIC_STRETCH_VARIABLE', 'over', 'overLimitNotice', 'OWN_BACKGROUNDS',
     'OWN_SECONDS', 'OWN_SIDEBARS', 'OWN_TINTS', 'ownTheme', 'pageTint', 'PALETTE_PRESET_IDS', 'PALETTE_PRESETS', 'paletteDef', 'palettePresetById',
     'parseBlocks', 'parseInline', 'payloadFromDataTransfer', 'plainText', 'playInteractionSound', 'PortalContainerProvider',
-    'preloadMotion', 'presetEase', 'presetTone', 'PROFILE_IDS', 'profileById', 'profileMotion', 'PROFILES', 'profileTone', 'readIconSettings', 'resolveEmojiAsset', 'restoreFocus', 'SHAPE_RADII', 'SHEET_TOASTS_ROOM', 'SHORT', 'SIDEBAR_KINDS', 'solveFill', 'solveMark', 'SOUND_COOLDOWN_MS', 'splitLines',
+    'preloadMotion', 'presetEase', 'presetTone', 'PROFILE_IDS', 'profileById', 'profileMotion', 'PROFILES', 'profileTone', 'readIconSettings', 'resolveActionDisplay', 'resolveEmojiAsset', 'restoreFocus', 'SHAPE_RADII', 'SHEET_TOASTS_ROOM', 'SHORT', 'SIDEBAR_KINDS', 'solveFill', 'solveMark', 'SOUND_COOLDOWN_MS', 'splitLines',
     'spotFor', 'spotOf', 'springEasing', 'STATUS', 'SYNTAX_ROLES', 'SYSTEM_FONT', 'TAG_COLOR', 'TAG_HUES', 'TAG_PILL', 'tagColorAttrs',
     'tagHue', 'THEME_ATTRIBUTES', 'THEME_CHARTS', 'THEME_CHROMES', 'THEME_ELEVATIONS', 'THEME_NAV_COUNTS', 'THEME_NAV_MARKS', 'THEME_ROW_ACTIONS', 'THEME_SUMMARY_MODES', 'THEME_PRESET_IDS', 'THEME_PRESETS', 'THEME_ROOMS', 'THEME_SHAPES', 'THEME_TYPE_SCALES', 'THEME_VARIABLES', 'themeDark', 'themePalettes', 'themePresetById', 'themePresetTone', 'themeProfile', 'themeSounds', 'themeSpec', 'themeTokens', 'themeTone',
     'themeVariables', 'TOASTS_ATTR', 'TOASTS_LAYER', 'TOASTS_ROOM_VAR', 'toHex', 'tokensFor', 'TONE_GRADE_RANGE', 'TONE_INTENSITIES',
-    'TONE_LIGHTS', 'TONE_PRESETS', 'TONE_SATURATION_RANGE', 'toneHasEffect', 'tonePresetOf', 'toneValues', 'TOUCH_TARGET', 'useAppHeight', 'useDesktopGuard',
+    'TONE_LIGHTS', 'TONE_PRESETS', 'TONE_SATURATION_RANGE', 'toneHasEffect', 'tonePresetOf', 'toneValues', 'TOUCH_TARGET', 'useActionDisplay', 'useAppHeight', 'useDesktopGuard',
     'useDropTarget', 'useEdgeAutoScroll', 'useEmojiPack', 'useIconPack', 'useIconSettings', 'useInteraction', 'useInteractionBridge', 'useInteractionCue', 'useInteractionEvents', 'useInteractionSound', 'useLocale', 'useMedia', 'useMotion', 'usePhone', 'usePortalContainer', 'useSwipePages', 'useWords',
     'withinLimit', 'withWords', 'WORDS_BY_LANGUAGE', 'WordsProvider', 'WritingDirectionProvider',
     'applyThemeRegionTints', 'CANONICAL_TINT_SHADES', 'CONTROL_PALETTE_ROLES', 'DEFAULT_THEME_TINTS', 'isControlPaletteRole', 'isPaletteRole', 'isThemeTintRegion', 'isTintMaterial', 'isTintShade', 'normalizeTint', 'PALETTE_ROLES', 'THEME_REGION_TINT_ATTR', 'THEME_REGION_TINT_VARIABLES', 'THEME_TINT_REGIONS', 'themeTints', 'TINT_GRADE_RANGE', 'TINT_MATERIALS', 'TINT_SATURATION_RANGE', 'TINT_SHADES', 'tintAttrs',
@@ -146,6 +146,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'radioArrows', 'SOUND_SETTINGS_TEXT_BY_LANGUAGE', 'SoundChoice', 'SoundSettings', 'stateText', 'SWIPE_DISTANCE_PX', 'SWIPE_FLICK', 'SwipeDeck', 'ThemeCatalogChoice',
     'ThemeGallery', 'TonePresetChoice', 'TonePreview', 'TraceWaterfall', 'typedUrl', 'UNDO_COMMAND', 'UNDO_STACK_MAX', 'useCommand', 'useCommandKey',
     'useCommandPalette', 'useCommands', 'useInteractionUndo', 'useSchemeCommands', 'VIEWER_ZOOMS', 'Wizard',
+    'ActionDisplayChoice', 'ACTION_DISPLAY_TEXT_BY_LANGUAGE', 'applyKeptActionDisplay', 'DEFAULT_ACTION_DISPLAY_TEXT', 'ITALIAN_ACTION_DISPLAY_TEXT', 'useActionDisplayCommands', 'useKeptActionDisplay',
     'applyKeptMotion', 'MOTION_SPEED_STEPS', 'MotionChoice', 'useKeptMotion', 'useKeptSound', 'useMotionCommands',
     'SCHEDULE_EVENT_TYPE', 'Schedule', 'ScheduleEventItem', 'ScheduleSpanBar', 'ScheduleTimeBlock',
     'addDays', 'addMonths', 'buildAgendaDays', 'dayOfWeek', 'diffDays', 'formatISODate', 'formatMinutes',
@@ -157,6 +158,11 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
 
 /** The types the code export names, which no module holds when it runs, and the part each comes with. */
 const TYPE_WITH: Readonly<Record<string, string>> = {
+  ActionDisplay: 'DEFAULT_ACTION_DISPLAY',
+  ActionDisplayProviderProps: 'ActionDisplayProvider',
+  ResolveActionDisplayOptions: 'resolveActionDisplay',
+  ActionDisplayText: 'ActionDisplayChoice',
+  KeptActionDisplayOptions: 'useKeptActionDisplay',
   FileChange: 'FileChangesReview',
   FileChangesReviewProps: 'FileChangesReview',
   ShaderArtworkProps: 'ShaderArtwork',

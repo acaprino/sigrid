@@ -82,7 +82,7 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 | 2 | Pareto: most use comes from few features | The `actions` region is read to its end, where the main action goes (`docs/patterns.md`); `OverflowList` cuts from the end | Ranks its actions by use; gives the primary action, if any, the solid button and moves infrequent actions into a menu |
 | 2 | Occam: fewer parts are easier | No decoration to add: no eyebrow, no illustration in `Empty`, no caption under a heading | Covers each element in turn: if every task still works, it goes. A key shown on a control in sight is not repeated at the foot |
 | 2 | Progressive disclosure | `Disclosure`: one row that opens in place and keeps what was written; `Inspector` for the details of one thing | Keeps in view what most people need on most visits; never hides a price, a required field or what a delete removes |
-| 2 | Cognitive load | Units inside the field (`InputGroupText`); `Count`, `Badge` and `Steps` say their fact in words | Names, not codes. An icon alone only where everyone reads it the same way; otherwise the word. One task per screen |
+| 2 | Cognitive load | Units inside the field (`InputGroupText`); `Count`, `Badge` and `Steps` say their fact in words; `Button icon`, `CopyButton` and `ToolbarButton` follow `ActionDisplay` (`icons` with `Tooltip` by default, `both`, or `labels`) | Names, not codes. Pair frequent or clear actions with a semantic `icon` so ADHD scanning lands on the glyph first, keeping the label in `Tooltip` and letting the person switch to `both` or `labels` in Settings; keep explicit verbs where no icon is obvious or on irreversible R3 actions. One task per screen |
 | 2 | Prägnanz: the simplest form is read first | One edge per surface (R4), one radius per size (R7), one icon set, flat fills | Draws nothing of its own |
 | 3 | Tesler: the app carries what it can | `DateField`, `DurationField`, `Combobox`, `Select`: controls that hold the format | Fills in what it knows, shown and editable. Asks only what it cannot know |
 | 3 | Default effect | A component chooses nothing by itself: the value is the app's | Preselects what is best for most people; never what costs, shares or signs up; nothing where a wrong guess hurts |
@@ -102,12 +102,15 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 
 ## Where the toolkit chooses otherwise
 
-- **An icon on every navigation row and menu entry (R6).** Occam's razor counts «an icon beside every
-  label» among the usual extras. Here it is a function: the suite is made for people who find a row by its drawing
-  before its word, and a row without one keeps the slot so the words stay in one column. A group or section heading
-  without an icon omits that slot so its title starts directly on the row icons' vertical edge (0px), and the column's
-  header/brand and search magnifier share that same vertical line. An icon never stands alone where its meaning is not
-  common to everyone.
+- **An icon on every navigation row, menu entry and clear semantic action (R6).** Occam's razor counts «an icon beside every
+  label» among the usual extras. Here it is a function: the suite is made for people who recognize a clear drawing
+  (a check for Done, a cross for Remove) faster than reading a word, and a navigation row without one keeps the slot so
+  labels stay in one column. A group or section heading without an icon omits that slot so its title starts directly on
+  the row icons' vertical edge (0px), and the column's header/brand and search magnifier share that same vertical line.
+  Action buttons that pass a semantic `icon` default to `'icons'` with an accessible name and `Tooltip`, stay
+  user-configurable (`'icons' | 'both' | 'labels'` via `ActionDisplayChoice`, `useKeptActionDisplay`,
+  `useActionDisplayCommands`), protect destructive and `hold` verbs under R3, and accept per-button `actionDisplay`
+  overrides. Never add decorative icons that carry no meaning, and keep text-only buttons when no icon is clear.
 - **A notice at the end of an action (R12).** Peak-end asks never to end on a notice that fades. A routine reversible change
   offers Undo after success. Confirm a sensitive or irreversible decision once. A task of
   several steps is a different thing and ends on its result.

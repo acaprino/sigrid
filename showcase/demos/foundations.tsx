@@ -299,13 +299,13 @@ export function MotionPieces({ animated }: { animated: boolean }) {
   const item = (id: number) => (
     <>
       <span>Entry {id}</span>
-      <Button variant="ghost" size="xs" onClick={() => setItems((now) => now.filter((i) => i.id !== id))}>Remove</Button>
+      <Button variant="ghost" size="xs" icon={<Icon name="close" />} onClick={() => setItems((now) => now.filter((i) => i.id !== id))}>Remove</Button>
     </>
   )
   const row = (name: string) => (
     <>
       <span>{name}</span>
-      <Button variant="ghost" size="xs" onClick={() => setRows((now) => now.filter((r) => r !== name))}>Done</Button>
+      <Button variant="ghost" size="xs" icon={<Icon name="check" />} onClick={() => setRows((now) => now.filter((r) => r !== name))}>Done</Button>
     </>
   )
   const chevron = <Icon name="chevron" />

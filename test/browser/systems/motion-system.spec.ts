@@ -385,15 +385,27 @@ test('Motion system covers MotionChoice, EaseCurveChoice, Attention, HoverFollow
       return box ? Math.abs(box.y - row0Box.y) : Number.POSITIVE_INFINITY
     }).toBeLessThanOrEqual(2)
 
-    // Moving pointer to row 2 glides the same highlight down to row 2's vertical position without overshooting past it.
+    // Moving pointer to row 2 glides swiftly (~90 ms follow spring, not a 350 ms surface spring) without overshooting past it.
+    const row1 = rows.nth(1)
+    const row3 = rows.nth(3)
+    const row1Box = (await row1.boundingBox())!
     const row2Box = (await row2.boundingBox())!
+    const row3Box = (await row3.boundingBox())!
     await hoverList.evaluate((el) => {
       const tops: number[] = []
+      const times: number[] = []
+      let t0: number | null = null
       let active = true
-      ;(window as unknown as { __stopHover?: () => number[] }).__stopHover = () => ((active = false), tops)
+      ;(window as unknown as { __stopHover?: () => { tops: number[]; times: number[] } }).__stopHover = () => ((active = false), { tops, times })
+      el.addEventListener('pointerover', () => { if (t0 === null) t0 = performance.now() }, { once: true })
       const tick = () => {
-        const hh = el.querySelector('[data-slot="hover-highlight"]')
-        if (hh) tops.push(hh.getBoundingClientRect().top)
+        if (t0 !== null) {
+          const hh = el.querySelector('[data-slot="hover-highlight"]')
+          if (hh) {
+            tops.push(hh.getBoundingClientRect().top)
+            times.push(performance.now() - t0)
+          }
+        }
         if (active) requestAnimationFrame(tick)
       }
       requestAnimationFrame(tick)
@@ -403,9 +415,67 @@ test('Motion system covers MotionChoice, EaseCurveChoice, Attention, HoverFollow
       const box = await highlight.boundingBox()
       return box ? Math.abs(box.y - row2Box.y) : Number.POSITIVE_INFINITY
     }).toBeLessThanOrEqual(2)
-    await page.waitForTimeout(180)
-    const hoverTops = await page.evaluate(() => (window as unknown as { __stopHover: () => number[] }).__stopHover())
+    await waitFrames(page, 2)
+    const { tops: hoverTops, times: hoverTimes } = await page.evaluate(() => (window as unknown as { __stopHover: () => { tops: number[]; times: number[] } }).__stopHover())
     expect(Math.max(...hoverTops)).toBeLessThanOrEqual(row2Box.y + 1.5)
+    const settledIdx = hoverTops.findIndex((top) => Math.abs(top - row2Box.y) <= 2)
+    expect(settledIdx).toBeGreaterThanOrEqual(0)
+    expect(hoverTimes[settledIdx]!, 'Rich hover-follow settles quickly on the follow spring').toBeLessThanOrEqual(220)
+
+    // Sweeping slowly across the inter-row gap (`gap-1`) between row 0 and row 1 must not dip opacity or drop the highlight.
+    await page.mouse.move(row0Box.x + row0Box.width / 2, row0Box.y + row0Box.height / 2)
+    await expect.poll(async () => Math.abs(((await highlight.boundingBox())?.y ?? -999) - row0Box.y)).toBeLessThanOrEqual(1.5)
+    await hoverList.evaluate((el) => {
+      const opacities: number[] = []
+      let active = true
+      ;(window as unknown as { __stopGap?: () => number[] }).__stopGap = () => ((active = false), opacities)
+      const tick = () => {
+        const hh = el.querySelector('[data-slot="hover-highlight"]')
+        opacities.push(hh ? Number(getComputedStyle(hh).opacity) : 0)
+        if (active) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    const gapYMid = (row0Box.y + row0Box.height + row1Box.y) / 2
+    const centerX = row0Box.x + row0Box.width / 2
+    await page.mouse.move(centerX, row0Box.y + row0Box.height - 1)
+    await waitFrames(page, 1)
+    await page.mouse.move(centerX, gapYMid)
+    await waitFrames(page, 2)
+    await page.mouse.move(centerX, row1Box.y + 4)
+    await expect.poll(async () => Math.abs(((await highlight.boundingBox())?.y ?? -999) - row1Box.y)).toBeLessThanOrEqual(1.5)
+    const gapOpacities = await page.evaluate(() => (window as unknown as { __stopGap: () => number[] }).__stopGap())
+    expect(Math.min(...gapOpacities), 'Crossing the inter-row gap keeps solid opacity without flicker').toBeGreaterThanOrEqual(0.99)
+
+    // Reversing pointer direction mid-glide starts from the visible position without stepping backward.
+    for (const [home, away] of [[row1Box, row3Box], [row3Box, row0Box]] as const) {
+      await page.mouse.move(centerX, home.y + home.height / 2)
+      await expect.poll(async () => Math.abs(((await highlight.boundingBox())?.y ?? -999) - home.y)).toBeLessThanOrEqual(1.5)
+      await page.mouse.move(centerX, away.y + away.height / 2)
+      await waitFrames(page, 2)
+      await hoverList.evaluate((el) => {
+        const tops: number[] = []
+        let active = true
+        ;(window as unknown as { __stopRev?: () => number[] }).__stopRev = () => ((active = false), tops)
+        const tick = () => {
+          const hh = el.querySelector('[data-slot="hover-highlight"]')
+          if (hh) tops.push(hh.getBoundingClientRect().top)
+          if (active) requestAnimationFrame(tick)
+        }
+        el.addEventListener('pointerover', tick, { once: true })
+      })
+      await page.mouse.move(centerX, home.y + home.height / 2)
+      await expect.poll(async () => Math.abs(((await highlight.boundingBox())?.y ?? -999) - home.y)).toBeLessThanOrEqual(1.5)
+      const returning = await page.evaluate(() => (window as unknown as { __stopRev: () => number[] }).__stopRev())
+      if (returning.length > 0) {
+        let closest = Math.abs(returning[0]! - home.y)
+        for (const top of returning) {
+          const distance = Math.abs(top - home.y)
+          expect(distance).toBeLessThanOrEqual(closest + 1.5)
+          closest = Math.min(closest, distance)
+        }
+      }
+    }
 
     // Clicking a row selects it cleanly while pointer tracking is active.
     await row2.getByRole('button').click()

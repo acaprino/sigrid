@@ -85,10 +85,11 @@ describe('shared motion timings', () => {
   })
 
   test('unbounded selection and hover markers are critically damped while local layout springs stay bounded', () => {
-    const { calm, layout } = MOTION_PHYSICS
+    const { calm, follow, layout } = MOTION_PHYSICS
     expect(dampingRatio(calm.stiffness, calm.damping, calm.mass)).toBeGreaterThanOrEqual(1)
+    expect(dampingRatio(follow.stiffness, follow.damping, follow.mass)).toBeGreaterThanOrEqual(1)
     expect(resolveMotionSpring('tab-pill', 'calm', DEFAULT_MOTION_SETTINGS, 1)).toEqual({ type: 'spring', ...calm })
-    expect(resolveMotionSpring('hover-follow', 'calm', DEFAULT_MOTION_SETTINGS, 1)).toEqual({ type: 'spring', ...calm })
+    expect(resolveMotionSpring('hover-follow', 'follow', DEFAULT_MOTION_SETTINGS, 1)).toEqual({ type: 'spring', ...follow })
 
     const ratio = dampingRatio(layout.stiffness, layout.damping, layout.mass)
     const overshoot = ratio >= 1 ? 0 : Math.exp(-Math.PI * ratio / Math.sqrt(1 - ratio ** 2))

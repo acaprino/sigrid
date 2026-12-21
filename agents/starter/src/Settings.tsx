@@ -4,8 +4,8 @@
 import { useLayoutEffect, useState } from 'react'
 import { WORDS_BY_LANGUAGE, type SigridLanguage } from '@acaprino/sigrid'
 import { Cluster, Column, Icon, Section, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives'
-import { MotionChoice, SoundSettings, useKeptMotion, useKeptSound } from '@acaprino/sigrid/assemblies'
-import { LANGUAGE, MOTION, SOUND, THEME } from './look'
+import { ActionDisplayChoice, MotionChoice, SoundSettings, useKeptActionDisplay, useKeptMotion, useKeptSound } from '@acaprino/sigrid/assemblies'
+import { ACTION_DISPLAY, LANGUAGE, MOTION, SOUND, THEME } from './look'
 
 /** Each language the toolkit speaks, named in itself, so a person finds their own whatever the page speaks now. */
 const LANGUAGES: Record<SigridLanguage, string> = { en: 'English', it: 'Italiano' }
@@ -44,9 +44,13 @@ export function Settings({ language, onLanguage }: { language: SigridLanguage; o
   // The same keys the root reads: a change here is heard and seen at once.
   const [sound, changeSound] = useKeptSound(SOUND)
   const [motion, changeMotion] = useKeptMotion(MOTION)
+  const [actionDisplay, changeActionDisplay] = useKeptActionDisplay(ACTION_DISPLAY)
   // The words of these choices are the toolkit's, in the language chosen below: the app passes none.
   return (
     <Column gap="lg" pad="lg" width="prose">
+      <Section title="Action buttons" icon={<Icon name="changeIcon" />}>
+        <ActionDisplayChoice value={actionDisplay} onChange={changeActionDisplay} />
+      </Section>
       <Section title="Sound" icon={<Icon name="notifications" />}>
         <SoundSettings value={sound} pack={THEME.soundPack ?? undefined} onChange={changeSound} />
       </Section>
