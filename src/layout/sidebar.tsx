@@ -26,7 +26,7 @@ import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { rowActionAttrs, GROUP_LABEL } from "../lib/rows"
-import { NARROW, useMedia } from "../internal/media"
+import { COARSE, NARROW, useMedia } from "../internal/media"
 import { useMotion, useMotionAllowed, useMotionState } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
 import { useWords } from "../words"
@@ -46,6 +46,20 @@ const SIDEBAR_DEFAULT_WIDTH = 256
 const SIDEBAR_MIN_WIDTH = 180
 const SIDEBAR_MAX_WIDTH = 420
 const SHELL_MIN_CONTENT = 240
+
+/** Keeps `ToolbarBrand` names, breadcrumb pages and separators legible on dark or solid sidebars (`sidebar-*` tokens). */
+export const SIDEBAR_BRAND_INK_CLASS =
+  "[&_[data-slot=toolbar-brand-name]]:text-sidebar-ink [&_[data-slot=toolbar-brand-page]]:text-sidebar-mute [&_[data-slot=toolbar-brand-page][aria-current=page]]:text-sidebar-ink [&_[data-slot=toolbar-brand]>svg]:text-sidebar-mute"
+
+/** Aligns a direct `ToolbarBrand` to the column's `--row-pad` axis and maps brand text onto `sidebar-*` tokens. */
+export const SIDEBAR_HEADER_CLASS = cn(
+  "[&>[data-slot=toolbar-brand]]:px-(--row-pad) [&>[data-slot=toolbar-brand]]:py-1",
+  SIDEBAR_BRAND_INK_CLASS,
+)
+
+/** Calm, contrast-safe inset search styling on `sidebar-paper` across both light (`tenue`) and dark/solid (`piena`/`scura`) sidebars. */
+export const SIDEBAR_SEARCH_CLASS =
+  "shrink-0 [&_input]:bg-sidebar-ink/7 [&_input]:text-sidebar-ink [&_input]:placeholder:text-sidebar-mute [&_input]:not-aria-invalid:hover:border-sidebar-ink/18 [&_input]:focus:bg-sidebar-ink/11 [&_input]:focus-visible:border-sidebar-place-mark [&_input]:focus-visible:outline-sidebar-place-mark [&_[data-slot=search-field-clear]]:text-sidebar-mute [&_[data-slot=search-field-clear]]:hover:bg-sidebar-ink/10 [&_[data-slot=search-field-clear]]:hover:text-sidebar-ink [&_svg]:text-sidebar-mute"
 
 export type SidebarProps = {
   /** Name of the navigation for screen readers («Main»); also the title of the drawer. */
@@ -90,7 +104,7 @@ export type SidebarProps = {
   onWidthChange?: ((width: number | null) => void) | undefined
   /** Optional `localStorage` key where the sidebar keeps its resized width when uncontrolled. */
   storageKey?: string | undefined
-  /** Above the groups: the app's name, a menu that changes workspace. On the rail it is not shown. */
+  /** Above the groups: a `SidebarRow`, `ToolbarBrand` or `WorkspaceSwitcher` sharing the column's 0px icon axis. On the rail it is not shown. */
   header?: React.ReactNode
   /** Compact header on a rail, e.g. the same WorkspaceSwitcher as in header. */
   railHeader?: React.ReactNode
@@ -135,6 +149,14 @@ export function useSidebarFilter(enabled: boolean, drawerOpen?: boolean) {
   return [enabled ? typed : "", change, memory] as const
 }
 
+function resolveTouchFocus(list: HTMLElement | null): HTMLElement | null {
+  return (
+    list?.querySelector<HTMLElement>('[aria-current="page"]:not([hidden] *)') ??
+    list?.querySelector<HTMLElement>('[data-slot="nav-item"]:not([hidden] *, :disabled, [aria-disabled="true"])') ??
+    null
+  )
+}
+
 /** Internal shared navigation body for `Sidebar` and `Drawer`: contexts, hover glide, empty search notice and item selection. */
 export type SidebarNavProps = {
   "aria-label": string
@@ -145,11 +167,12 @@ export type SidebarNavProps = {
   navSlot: string
   emptySlot: string
   results?: boolean
+  touchFocusRef?: React.RefObject<HTMLElement | null> | undefined
   onItemSelect?: (() => void) | undefined
   children?: React.ReactNode
 }
 
-export function SidebarNav({ "aria-label": label, memory, rail, query, animated, navSlot, emptySlot, results = false, onItemSelect, children }: SidebarNavProps) {
+export function SidebarNav({ "aria-label": label, memory, rail, query, animated, navSlot, emptySlot, results = false, touchFocusRef, onItemSelect, children }: SidebarNavProps) {
   const words = useWords()
   const nav = React.useRef<HTMLElement>(null)
   const resultQuery = results ? query : ""
@@ -174,14 +197,16 @@ export function SidebarNav({ "aria-label": label, memory, rail, query, animated,
   const [navEl, setNavEl] = React.useState<HTMLElement | null>(null)
   const setNav = React.useCallback((el: HTMLElement | null) => {
     nav.current = el
+    if (touchFocusRef) touchFocusRef.current = resolveTouchFocus(el)
     setNavEl(el)
-  }, [])
+  }, [touchFocusRef])
   // Nothing left to show: read from the page after the rows have hidden themselves, so it holds for any row, however
   // deep the app nests it.
   const [none, setNone] = React.useState(false)
   React.useLayoutEffect(() => {
+    if (touchFocusRef) touchFocusRef.current = resolveTouchFocus(nav.current)
     setNone(query !== "" && nav.current !== null && nav.current.querySelector('[data-slot="nav-item-row"]:not([hidden])') === null)
-  }, [query, children, navEl])
+  }, [query, children, navEl, touchFocusRef])
   const context = React.useMemo(() => ({ rail, query, animated }), [rail, query, animated])
   const motion = useMotion(animated)
   const followed = motion !== null
@@ -249,7 +274,7 @@ function RailPanel({ label, current, icon, value, onValueChange, onSelect, anima
           <span aria-hidden="true" className="inline-flex size-4 items-center justify-center">{icon}</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent aria-label={label} animated={animated} side="right" align="start" className="flex flex-col gap-2 p-2"
+      <PopoverContent aria-label={label} animated={animated} side="right" align="start" className="flex flex-col gap-2 p-2 [--search-pad:var(--row-pad)]"
         onKeyDown={event => {
           if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
           const input = event.target instanceof HTMLInputElement
@@ -349,6 +374,8 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   const shell = React.useContext(AppShellContext)
   const shellResize = React.useContext(ShellResizeContext)
   const media = useMedia(NARROW)
+  const coarse = useMedia(COARSE)
+  const touchFocus = React.useRef<HTMLElement | null>(null)
   const narrow = shell ? shell.sidebar === "drawer" : media
   const forced = shell?.sidebar === "rail"
   const rail = (collapsed || forced) && !narrow
@@ -451,7 +478,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       {...(narrow ? {} : tintAttrs(tint, { region: "sidebar", style: widthStyle }))}
       // design-check-ignore-next-line dimension-value: the rail is one row wide (or wide enough to align with the macOS titlebar start cell when unified) and the sidebar's own 8px of padding on each side
       className={cn(
-        "flex h-full shrink-0 flex-col text-sm text-sidebar-ink",
+        "flex h-full shrink-0 flex-col text-sm text-sidebar-ink [--search-pad:var(--row-pad)]",
         rail ? "gap-2 p-2" : "gap-(--sidebar-gap) p-(--sidebar-pad)",
         !narrow && "bg-sidebar-paper",
         rail ? (owned ? "w-[max(calc(var(--row-height)_+_1rem),calc(var(--titlebar-start,0px)_+_var(--control-xs)_+_1rem))]" : "w-[calc(var(--row-height)_+_1rem)]") : autoWidth ? "w-fit min-w-(--sidebar-min) max-w-(--sidebar-max)" : customWidth ? "w-(--sidebar-width)" : "w-64",
@@ -465,7 +492,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
         // In this row the name of the list (a `SidebarRow`) has a title's weight, and its `Count` is the pill a count is
         // on a row of the navigation (`COUNT_PILL`, the sidebar's neutral colours): no part of its own.
         <div data-slot="sidebar-head" className={cn("flex shrink-0 items-center gap-1 [&_[data-slot=sidebar-row]]:font-semibold", COUNT_PILL, COUNT_PILL_ON_SIDEBAR, rail ? "justify-center" : "justify-end")}>
-          {header && !rail ? <div data-slot="sidebar-header" className="min-w-0 flex-1">{header}</div> : null}
+          {header && !rail ? <div data-slot="sidebar-header" className={cn("min-w-0 flex-1", SIDEBAR_HEADER_CLASS)}>{header}</div> : null}
           {toggle}
         </div>
       ) : toggle && place === "head-start" ? (
@@ -476,12 +503,12 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
           {header && !rail ? (
             <>
               <span data-slot="sidebar-head-divider" aria-hidden="true" className="h-4 w-px shrink-0 bg-sidebar-ink/15" />
-              <div data-slot="sidebar-header" className="min-w-0 flex-1">{header}</div>
+              <div data-slot="sidebar-header" className={cn("min-w-0 flex-1", SIDEBAR_BRAND_INK_CLASS)}>{header}</div>
             </>
           ) : null}
         </div>
       ) : header && !rail && (!owned || narrow) ? (
-        <div data-slot="sidebar-header" className="shrink-0">{header}</div>
+        <div data-slot="sidebar-header" className={cn("shrink-0", SIDEBAR_HEADER_CLASS)}>{header}</div>
       ) : null}
       {rail && railHeader ? (
         <div data-slot="sidebar-rail-header" className="flex shrink-0 flex-col items-center">
@@ -500,7 +527,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
           onValueChange={setTyped}
           aria-label={words.sidebar.search}
           placeholder={words.sidebar.search}
-          className="shrink-0 [&_input]:bg-sidebar-ink/7 [&_input]:text-sidebar-ink [&_input]:placeholder:text-sidebar-mute [&_input]:focus:bg-raised [&_input]:focus:text-ink [&_input]:focus:placeholder:text-muted-foreground [&_svg]:text-sidebar-mute focus-within:[&_svg]:text-ink-mute"
+          className={SIDEBAR_SEARCH_CLASS}
         />
       ) : null}
       <SidebarNav
@@ -511,6 +538,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
         animated={animated}
         navSlot="sidebar-nav"
         emptySlot="sidebar-empty"
+        touchFocusRef={narrow ? touchFocus : undefined}
         onItemSelect={narrow || rail ? () => {
           if (typed) setTyped("")
           if (narrow) onOpenChange?.(false)
@@ -550,7 +578,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   if (narrow) {
     return (
       <Sheet open={open} onOpenChange={(next) => onOpenChange?.(next)}>
-        <SheetContent side="left" showCloseButton={false} animated={animated} {...tintAttrs(tint, { region: "sidebar" })} className="gap-0 bg-sidebar-paper">
+        <SheetContent side="left" showCloseButton={false} initialFocus={coarse ? touchFocus : undefined} animated={animated} {...tintAttrs(tint, { region: "sidebar" })} className="gap-0 bg-sidebar-paper">
           <SheetTitle className="sr-only">{props["aria-label"]}</SheetTitle>
           {body}
         </SheetContent>

@@ -86,7 +86,10 @@ with `summaryWhen="always"`.
    Keep identifiers copyable. If a control shortens a label, show the full value in its details.
    Take every space from the
    scale (4, 8, 12, 16, 24, 32px through the `gap` of `Column`, `Cluster` and `Grid`) and keep three levels
-   on a screen: inside a group, between siblings, between sections. Preserve the toolkit's focus,
+   on a screen: inside a group, between siblings, between sections. Align group titles, section headings,
+   sidebar/drawer headers (`SidebarRow`, `ToolbarBrand`, `WorkspaceSwitcher`) and list search magnifiers at 0px
+   with the inline-start edge of the row content below them (icons or labels), ignoring hover/selection highlight
+   padding (`group-align`). Preserve the toolkit's focus,
    text selection, touch and keyboard behaviour. Keep the extra settings in closed `Disclosure` sections.
    On a phone, where the installed catalogue has them (`sigrid-catalog ScrollArea ItemGroup PillBar`),
    pull to refresh is `ScrollArea onRefresh`, a list settles on the start of a group with `ItemGroup settle`, and the frame fades its content before a `PillBar` in `AppShell bottomBar` by itself.

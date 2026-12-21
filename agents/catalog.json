@@ -18787,7 +18787,7 @@
     },
     {
      "file": "src/components/search-field.tsx",
-     "about": "A search box: the toolkit's `Input` as a `type=\"search\"` field, with the magnifier at the start (functional chrome,\n16px, muted) and, while there is text, a button at the end that empties the field and gives it the focus back. The\nbrowser's own clear button is hidden, so there is one, with a name and the toolkit's focus ring. The field has no\nlabel of its own: the caller names it (`aria-label`, or a `FormField` around it).\n`variant=\"quiet\"` is the same field for a bar (a header, a toolbar), where the search is always there and must not\nweigh as much as the fields of the page: a well with round ends, a quiet fill in place of the border (`FIELD_QUIET`,\nlib/field.ts), the light divider only under the pointer; in focus it is the page's ground with the focus ring of\nevery field. Its height, its text and its parts are the same; what tells it from the bar is the fill, and what says\nit is a search is the magnifier and its words. The button that empties it is round as well.",
+     "about": "A search box: the toolkit's `Input` as a `type=\"search\"` field, with the magnifier at the start (functional chrome,\n16px, muted) and, while there is text, a button at the end that empties the field and gives it the focus back. The\nbrowser's own clear button is hidden, so there is one, with a name and the toolkit's focus ring. The field has no\nlabel of its own: the caller names it (`aria-label`, or a `FormField` around it). Inside a column of rows (`Sidebar`,\n`Drawer`, `Tree`) `--search-pad` steps to `--row-pad` so the magnifier shares the 0px vertical axis of headings and icons.\n`variant=\"quiet\"` is the same field for a bar (a header, a toolbar), where the search is always there and must not\nweigh as much as the fields of the page: a well with round ends, a quiet fill in place of the border (`FIELD_QUIET`,\nlib/field.ts), the light divider only under the pointer; in focus it is the page's ground with the focus ring of\nevery field. Its height, its text and its parts are the same; what tells it from the bar is the fill, and what says\nit is a search is the magnifier and its words. The button that empties it is round as well.",
      "components": [
       {
        "name": "SearchField",
@@ -21276,7 +21276,7 @@
         {
          "name": "header",
          "type": "React.ReactNode",
-         "doc": "Above the groups: the app's name, a workspace menu."
+         "doc": "Above the groups: a `SidebarRow`, `ToolbarBrand` or `WorkspaceSwitcher` sharing the column's 0px icon axis."
         },
         {
          "name": "footer",
@@ -22859,7 +22859,7 @@
         {
          "name": "header",
          "type": "React.ReactNode",
-         "doc": "Above the groups: the app's name, a menu that changes workspace. On the rail it is not shown."
+         "doc": "Above the groups: a `SidebarRow`, `ToolbarBrand` or `WorkspaceSwitcher` sharing the column's 0px icon axis. On the rail it is not shown."
         },
         {
          "name": "railHeader",
@@ -23227,7 +23227,7 @@
         {
          "name": "sidebarHeader",
          "type": "React.ReactNode",
-         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` on other frames (e.g. an account or workspace switcher)."
+         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` on other frames (a `SidebarRow`, `ToolbarBrand` or `WorkspaceSwitcher` aligned on the column's 0px icon axis)."
         },
         {
          "name": "sidebarExtra",
@@ -23467,7 +23467,7 @@
         {
          "name": "sidebarHeader",
          "type": "React.ReactNode",
-         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` on other frames (e.g. an account or workspace switcher)."
+         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` on other frames (a `SidebarRow`, `ToolbarBrand` or `WorkspaceSwitcher` aligned on the column's 0px icon axis)."
         },
         {
          "name": "sidebarExtra",

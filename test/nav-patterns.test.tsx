@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { AppShell, MultiPane, NavItem, NavPages, Sidebar, SidebarAccount, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, solveMultiPane, type MultiPaneColumn, type NavPage } from '../src/layout'
+import { Tree } from '../src/components'
 import { Button, Icon } from '../src/primitives'
 
 const PAGES: readonly NavPage[] = [
@@ -286,6 +287,35 @@ describe('NavPages and MultiPane', () => {
     expect(onAccount).toHaveBeenCalledTimes(1)
     expect(onNotify).toHaveBeenCalledTimes(1)
 
+    cleanup()
+  })
+
+  test('flat Tree omits empty chevron slots while branching Tree keeps chevrons aligned across leaves and branches', () => {
+    const flat = render(
+      <Tree
+        aria-label="Flat documents"
+        search
+        nodes={[
+          { id: 'readme', name: 'README.md' },
+          { id: 'license', name: 'LICENSE' },
+        ]}
+      />,
+    )
+    expect(flat.container.querySelectorAll('[data-slot="tree-chevron"]').length).toBe(0)
+    expect(flat.container.querySelectorAll('[data-slot="tree-icon-empty"]').length).toBe(0)
+    flat.unmount()
+
+    const nested = render(
+      <Tree
+        aria-label="Nested documents"
+        defaultExpanded={['src']}
+        nodes={[
+          { id: 'src', name: 'src', children: [{ id: 'index', name: 'index.ts' }] },
+          { id: 'readme', name: 'README.md' },
+        ]}
+      />,
+    )
+    expect(nested.container.querySelectorAll('[data-slot="tree-chevron"]').length).toBe(3)
     cleanup()
   })
 })

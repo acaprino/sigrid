@@ -6,6 +6,7 @@
 // menu, is a `SidebarAccount` (sidebar-account.tsx). The rail shows its avatar and any explicit compact
 // controls supplied by SidebarRow.
 import * as React from "react"
+import { cn } from "../lib/utils"
 
 /**
  * Said by a `Sidebar` to what is in its foot, and by a `Rail` to its own: the sidebar is shrunk to its rail, as wide as
@@ -29,10 +30,16 @@ function SidebarRow({ leading, end, rail: compact, children }: SidebarRowProps) 
   const rail = React.useContext(SidebarEdgeContext)
   if (rail) return compact ? <div data-slot="sidebar-row-compact" className="flex items-center justify-center">{compact}</div> : null
   return (
-    <div data-slot="sidebar-row" className="flex min-h-(--control-xs) min-w-0 items-center gap-2 px-(--row-pad) py-1 text-sm text-sidebar-ink pointer-coarse:min-h-11">
+    <div
+      data-slot="sidebar-row"
+      className={cn(
+        "flex min-h-(--control-xs) min-w-0 items-center gap-2 px-(--row-pad) py-1 text-sm text-sidebar-ink pointer-coarse:min-h-11",
+        !leading && "has-[>[data-slot=sidebar-row-body]>[data-slot=workspace-switcher]]:gap-1 has-[>[data-slot=sidebar-row-body]>[data-slot=workspace-switcher]]:px-0 has-[>[data-slot=sidebar-row-body]>[data-slot=workspace-switcher]]:py-0",
+      )}
+    >
       {leading ? <span className="flex shrink-0 items-center">{leading}</span> : null}
-      <span className="min-w-0 flex-1 truncate">{children}</span>
-      {end ? <span className="flex shrink-0 items-center gap-1">{end}</span> : null}
+      <span data-slot="sidebar-row-body" className="min-w-0 flex-1 [&:not(:has(>[data-slot=workspace-switcher]))]:truncate [&>[data-slot=workspace-switcher]]:w-full">{children}</span>
+      {end ? <span data-slot="sidebar-row-end" className="flex shrink-0 items-center gap-1">{end}</span> : null}
     </div>
   )
 }

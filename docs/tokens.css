@@ -475,11 +475,11 @@
   --text-xs--line-height: calc(1.125 / 0.8125);
 }
 @media (pointer: coarse) {
-  :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+  :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="workspace-switcher-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
     --spacing: calc(0.25rem * var(--glyph-step, 1.25));
   }
 }
-[data-touch-text] :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+[data-touch-text] :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="workspace-switcher-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
   --spacing: calc(0.25rem * var(--glyph-step, 1.25));
 }
 :root {

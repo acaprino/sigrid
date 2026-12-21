@@ -53,7 +53,7 @@ export function WorkspaceSwitcher({ workspaces, value, onValueChange, compact, t
             small && "w-(--row-height) shrink-0 justify-center px-0 pointer-coarse:min-w-11",
             className,
           )}>
-          <span aria-hidden="true" className="inline-flex size-5 shrink-0 items-center justify-center">
+          <span data-slot="workspace-switcher-icon" aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
             {active?.icon ?? <Icon name="layers" />}
           </span>
           {!small && (

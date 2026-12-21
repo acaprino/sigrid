@@ -201,6 +201,7 @@ function sameIds(a: Iterable<string>, b: Iterable<string>): boolean {
 function resolve(nodes: readonly TreeNode[], loaded: ReadonlyMap<string, Loaded>, canLoad: boolean) {
   const index = new Map<string, Inner>()
   let icons = false
+  let branches = false
   const walk = (list: readonly TreeNode[]): Inner[] =>
     list.map((node) => {
       if (node.icon !== undefined || node.openIcon !== undefined || node.image !== undefined) icons = true
@@ -208,11 +209,12 @@ function resolve(nodes: readonly TreeNode[], loaded: ReadonlyMap<string, Loaded>
       const lazy = toLoad && canLoad
       const entry = lazy ? loaded.get(node.id) : undefined
       const held = node.children ?? (lazy ? (entry?.node === node ? entry.children : undefined) : toLoad ? [] : undefined)
+      if (lazy || held !== undefined) branches = true
       const inner: Inner = { id: node.id, name: node.name, source: node, lazy, children: held ? walk(held) : undefined }
       index.set(node.id, inner)
       return inner
     })
-  return { nodes: walk(nodes), index, icons }
+  return { nodes: walk(nodes), index, icons, branches }
 }
 
 /**
@@ -240,6 +242,7 @@ function inSight(nodes: readonly Inner[], open: ReadonlySet<string>, into: Set<s
 }
 
 type Rows = {
+  branches: boolean
   icons: boolean
   /** The branches that load, and the node they load for. */
   loading: ReadonlyMap<string, TreeNode>
@@ -250,7 +253,7 @@ type Rows = {
   /** The branch the person last opened or closed, while motion is on: its rows glide open and shut. */
   pressed: { id: string; closing: boolean } | null
 }
-const RowsContext = React.createContext<Rows>({ icons: false, loading: new Map(), failed: new Map(), uid: "", motion: null, pressed: null })
+const RowsContext = React.createContext<Rows>({ branches: true, icons: false, loading: new Map(), failed: new Map(), uid: "", motion: null, pressed: null })
 
 // The row of a branch (Ark's `BranchControl`, made the `treeitem`) and the row of a leaf (Ark's `Item`). `--depth` is the
 // level: one level in is 20px, the chevron's slot and its 4px gap, so the chevron of a row sits under the icon of the
@@ -268,6 +271,7 @@ const ROW = cn(
 type BodyProps = {
   nameId: string
   name: string
+  branches: boolean
   branch: boolean
   open: boolean
   chosen: boolean
@@ -288,7 +292,7 @@ type BodyProps = {
  * What a row draws, from plain values: the same values, no paint. Ark's parts around it are painted again at each move
  * of the focus (Ark's context is new at each change); this is not.
  */
-const RowBody = React.memo(function RowBody({ nameId, name, branch, open, chosen, icons, icon, image, meta, count, lazy, status, motion }: BodyProps) {
+const RowBody = React.memo(function RowBody({ nameId, name, branches, branch, open, chosen, icons, icon, image, meta, count, lazy, status, motion }: BodyProps) {
   const words = useWords()
   // On the chosen row the muted ink would not keep its contrast on the tint: the row's own ink, a step quieter. Only the
   // ink is quieter, not the whole part: a `Badge` or a `Count` in `meta` keeps its own colours and contrast.
@@ -297,13 +301,17 @@ const RowBody = React.memo(function RowBody({ nameId, name, branch, open, chosen
   const detail = lazy || meta !== undefined || count !== undefined
   return (
     <>
-      <span className="flex shrink-0 items-center gap-1">
-        {/* The chevron of the sidebar's groups, at the start as in every tree; a leaf keeps its slot, empty. */}
-        <span aria-hidden="true" data-slot="tree-chevron" className={cn("pointer-events-none flex size-4 items-center justify-center", quiet)}>
-          {branch ? motion ? <motion.Turn open={open}>{arrow}</motion.Turn> : <span className={cn("inline-flex", open && "rotate-90")}>{arrow}</span> : null}
+      {branches || icons ? (
+        <span className="flex shrink-0 items-center gap-1">
+          {/* The chevron of the sidebar's groups, at the start when the tree has branches; a leaf keeps its slot, empty. */}
+          {branches ? (
+            <span aria-hidden="true" data-slot="tree-chevron" className={cn("pointer-events-none flex size-4 items-center justify-center", quiet)}>
+              {branch ? motion ? <motion.Turn open={open}>{arrow}</motion.Turn> : <span className={cn("inline-flex", open && "rotate-90")}>{arrow}</span> : null}
+            </span>
+          ) : null}
+          {icons ? image !== undefined ? <Logo src={image} icon={icon} decorative /> : icon !== undefined ? <Icon name={icon} /> : <span aria-hidden="true" data-slot="tree-icon-empty" className="size-4" /> : null}
         </span>
-        {icons ? image !== undefined ? <Logo src={image} icon={icon} decorative /> : icon !== undefined ? <Icon name={icon} /> : <span aria-hidden="true" data-slot="tree-icon-empty" className="size-4" /> : null}
-      </span>
+      ) : null}
       <span id={nameId} data-slot="tree-name" className={cn("min-w-0 flex-1 truncate", chosen && "font-semibold")}>
         {name}
       </span>
@@ -330,7 +338,7 @@ const RowBody = React.memo(function RowBody({ nameId, name, branch, open, chosen
 })
 
 function TreeRow({ node, indexPath, flat }: { node: Inner; indexPath: number[]; flat?: Flat | undefined }) {
-  const { icons, loading, failed, uid, motion, pressed } = React.useContext(RowsContext)
+  const { branches, icons, loading, failed, uid, motion, pressed } = React.useContext(RowsContext)
   const state = useTreeViewNodeContext()
   const source = node.source
   if (source === null) return null
@@ -353,6 +361,7 @@ function TreeRow({ node, indexPath, flat }: { node: Inner; indexPath: number[]; 
     <RowBody
       nameId={nameId}
       name={node.name}
+      branches={branches}
       branch={state.isBranch}
       open={open}
       chosen={state.selected}
@@ -535,7 +544,7 @@ function Tree({
   )
   // The one branch the person last opened or closed, kept only with motion on: without it nothing changes in the page.
   const [pressed, setPressed] = React.useState<Rows["pressed"]>(null)
-  const rows = React.useMemo(() => ({ icons: tree.icons, loading, failed, uid, motion, pressed: moving ? pressed : null }), [tree.icons, loading, failed, uid, motion, moving, pressed])
+  const rows = React.useMemo(() => ({ branches: tree.branches, icons: tree.icons, loading, failed, uid, motion, pressed: moving ? pressed : null }), [tree.branches, tree.icons, loading, failed, uid, motion, moving, pressed])
 
   // What a load that ends after the paint it started in reads: the person's list and the app's callbacks as they are now.
   const latest = React.useRef({ open, controlled: expanded !== undefined, onExpandedChange, loadChildren })
@@ -768,7 +777,7 @@ function Tree({
         if (followFocus) choose(id)
       }}
       translations={{ treeLabel: label }}
-      className={cn("flex min-h-0 flex-col gap-2", fill && "h-full flex-1", className)}
+      className={cn("flex min-h-0 flex-col gap-2 [--search-pad:var(--row-pad)]", fill && "h-full flex-1", className)}
     >
       {/* The tree's name: Ark names the tree by its label. Hidden, it is read as the name and nowhere else. */}
       <TreeViewPrimitive.Label asChild>

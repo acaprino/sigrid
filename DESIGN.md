@@ -49,7 +49,7 @@ x-zsd:
       - "R3: at most one solid primary action per region, including a BottomTabs action. None in menus. Name destructive actions and use the destructive variant."
       - "R4: monotonic elevation, no nested raised cards. The theme supplies the edge, including any combined finish."
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
-      - "R6: nav rows and menus carry a Sigrid icon or empty slot, weight-matched; iconless group headings omit the slot so titles align at 0px on the row content's edge."
+      - "R6: nav rows and menus carry a Sigrid icon or empty slot, weight-matched; iconless group headings omit the slot, and column headers/brands and list search magnifiers share the 0px inline-start edge of the row content below."
       - "R7: use typographic roles, theme corners and density. Base UI uses 12–24px, 400/500/600 and 4/6/10px corners. Use three spacing levels from 4/8/12/16/24/32px."
       - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
       - "R9: accent text >=4.5:1 on page surfaces. Use the engine’s accent-text role."
@@ -583,7 +583,7 @@ Each title, overline, button and figure is a typographic role (`type-display`, `
 
 ## Layout
 
-Space is one scale: `xs`–`2xl` (4, 8, 12, 16, 24, 32px), `3xl`/`4xl` (48, 64px) for a page read once, `hairline` (2px) only between the rows of one group. A screen keeps three levels: inside a group (4 or 8px), between siblings (12 or 16px), between sections (24 or 32px); the levels between groups are multiples of 8 and the room between two groups is at least twice the room inside one. Group titles and section headings align at 0px with the inline-start edge of the row content below them (icons, indicators or labels), never with a hover or selection highlight box; over visible bordered card grids they align with the card edge. Controls `control-md/sm/xs`, `pad-md/sm/xs`; rows `row-height`, `row-pad`: measures of a control, set by the density (`x-zsd.density` defines compact/large), not spaces between elements.
+Space is one scale: `xs`–`2xl` (4, 8, 12, 16, 24, 32px), `3xl`/`4xl` (48, 64px) for a page read once, `hairline` (2px) only between the rows of one group. A screen keeps three levels: inside a group (4 or 8px), between siblings (12 or 16px), between sections (24 or 32px); the levels between groups are multiples of 8 and the room between two groups is at least twice the room inside one. Align group headings, column headers/brands and list search magnifiers at 0px on the row content's inline-start edge. Ignore hover or selection highlight boxes; over visible bordered card grids, align headings to the card edge. Controls `control-md/sm/xs`, `pad-md/sm/xs`; rows `row-height`, `row-pad`: measures of a control, set by the density (`x-zsd.density` defines compact/large), not spaces between elements.
 
 Room inside a surface is the theme's `room`, which writes variables only (`--card-pad`, `--card-gap`, `--page-pad`, `--page-gap`, `--sidebar-pad`, `--sidebar-gap`, `--nav-icon-gap`, `--panel-pad`), each a step of the scale. The base values and what each dial may set are in [the technical reference](docs/reference.md#what-the-base-sets-and-what-a-theme-may-set).
 
@@ -693,7 +693,7 @@ Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-
 - Do draw the screen before its data (R15): hold the places in `Places`, import every screen, and let only the values wait in `Loading` skeletons.
 - Do write plain key hints (R5).
 - Do take every space between elements from the scale (`Column`, `Cluster`, `Grid` `gap`), and give larger titles more room above than below (R7).
-- Do align group titles and section headings at 0px with the row content's inline-start edge (icons or labels), ignoring hover or selection highlight boxes.
+- Do align group headings, sidebar/drawer headers and list search magnifiers at 0px on the row content's start edge.
 - Do not add manual colours or decorative gradients.
 
 ## Motion

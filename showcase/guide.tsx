@@ -115,7 +115,7 @@ const PRINCIPLES: readonly { icon: IconName; title: string; refs: string; text: 
   { icon: 'now', title: 'Show what matters first', refs: 'R2, R3', text: 'Use the palette’s accent for the main action. Keep other actions as outline or text buttons so the eye has one place to land.' },
   { icon: 'layers', title: 'Climb elevation, never invert it', refs: 'R4, Surfaces', text: 'Five monotonic levels from sunken chrome (paper-2) through page (paper) to raised cards, overlays and popovers. Cards stay clean raised surfaces separated inside by space or a hairline — never grey sunken trays or boxes inside boxes.' },
   { icon: 'tasks', title: 'Keep state in sight', refs: 'R1, R5', text: 'The chosen row has a tint, stronger text and a short place mark. What is on shows in the accent. Counts are tabular numbers, so they do not jump.' },
-  { icon: 'tag', title: 'Keep icons and labels aligned', refs: 'R6', text: "Use one official pack throughout the app. A navigation or menu row reserves the icon slot. An iconless heading starts at the edge of the row content. Check each drawing beside its label." },
+  { icon: 'tag', title: 'Keep icons and labels aligned', refs: 'R6', text: "Use one official pack throughout the app. A navigation or menu row reserves the icon slot. Iconless headings, sidebar/drawer headers and list search magnifiers share the 0px inline-start edge of the row content, never the hover box. Check each drawing beside its label." },
   { icon: 'animations', title: 'Show what changed', refs: 'Motion', text: 'Use built-in motion for gestures, changes of place and visible data. Respect the saved choice and system reduced motion. Keep idle controls and skeletons still. Show the result immediately, even with motion off.' },
   { icon: 'settings', title: 'Offer few choices first', refs: 'R11, R13', text: 'Each settings section shows its essential choices and keeps the rest under an Advanced fold, closed by default. Calm, Balanced and Vivid move all the accents at once.' },
   { icon: 'check', title: 'Stay readable and reachable', refs: 'R8, R9, R12', text: 'Text needs 4.5:1 contrast. Focus rings and essential control marks need 3:1. Touch targets are at least 44px even when the visible control is smaller. Offer Undo for reversible changes, with Z outside text fields.' },
@@ -464,7 +464,7 @@ const SCREEN_CHECKS = [
     title: 'Type, icons and motion',
     items: [
       'Check one page heading, nested levels, long labels and enlarged text with the active type scale.',
-      'Keep the icon slot on navigation and menu rows. Align iconless headings to the row content.',
+      'Keep the icon slot on navigation and menu rows. Align iconless headings, sidebar/drawer headers and list search magnifiers at 0px on the row content edge, never the hover pill.',
       'Check the icon and label together at their rendered size in light and dark.',
       'Keep decorative icons and emoji out of the interface.',
       'Check the same gesture in Rich, Calm, Minimal, off and system reduced motion. Focus and state update immediately. Skeletons stay still.',
@@ -693,8 +693,17 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
           >
             Use tabular counts on navigation rows only for actionable queues. Key hints are plain 12px text, hidden at phone widths. A theme can ask for boxed keys: 20px caps with a hairline.
           </Rule>
-          <Rule id="R6" title="Icons are anchors" see={<See view="typography" id="typography">See the icon and label pairing in Typography</See>}>
-            Choose one official icon pack at the root. Navigation and menu rows use its icon or reserve its slot. Iconless headings omit the slot and align with the leading row content. Check the icon and label together at their rendered size.
+          <Rule
+            id="R6"
+            title="Icons are anchors"
+            see={
+              <Cluster gap="md">
+                <See view="typography" id="typography">See the icon and label pairing in Typography</See>
+                <See view="layouts" id="drawer">See one 0px column axis in Drawer</See>
+              </Cluster>
+            }
+          >
+            Choose one official icon pack at the root. Navigation and menu rows use its icon or reserve its slot. Iconless group headings omit the slot, and column headers/brands (<Code>SidebarRow</Code>, <Code>ToolbarBrand</Code>, <Code>WorkspaceSwitcher</Code>) and list search magnifiers share the 0px inline-start edge of the leading row content — never the outer edge of the hover or selection highlight pill. Check the icon and label together at their rendered size.
           </Rule>
           <Rule id="R7" title="One scale" see={<See view="foundations" id="tokens">See the tokens</See>}>
             The theme sets corners and typographic roles. Choose heading size by role and level by document structure. Use numeric text for aligned values. Let long titles wrap. Check that people can read a shortened value with Tab or a tap and can copy the content. Keep three levels of space on the 4, 8, 12, 16, 24, 32px scale. Density sets control heights and padding.
@@ -997,7 +1006,7 @@ const PHONE_NAVIGATION: readonly (readonly [string, string, string])[] = [
 const AVOID = [
   'Two toolbars on one screen, or actions both in the toolbar and in an action bar.',
   'A modal inspector: the user loses the list they were choosing from.',
-  'A sidebar that mixes places and actions. Rows are places; actions are buttons.',
+  'A sidebar that mixes places and actions, or aligns titles and headers to the hover pill instead of the 0px icon axis (use SidebarRow, ToolbarBrand or WorkspaceSwitcher). Rows are places; actions are buttons.',
   'Sunken bg-paper-2 trays or nested Cards inside a raised card, or hand-rolled card markup where Sigrid provides Card or PreviewCard.',
   'Empty regions kept for symmetry. A frame with three regions is a good frame.',
 ]

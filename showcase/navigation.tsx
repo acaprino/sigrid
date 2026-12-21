@@ -2,7 +2,7 @@
 import * as React from 'react'
 import { Button, Column, Icon, Select } from '../src/primitives'
 import { Disclosure } from '../src/components'
-import { NavItem, Sidebar, SidebarGroup } from '../src/layout'
+import { NavItem, NavList, Sidebar, SidebarGroup } from '../src/layout'
 import { useCommand, useCommandPalette, type CommandDeclaration } from '../src/assemblies'
 import {
   ADHD_FLOWS,
@@ -269,12 +269,11 @@ export function ShowcaseIndex({
       onOpenChange={onOpenChange}
       animated={animated}
       footer={
-        <Button variant="ghost" size="sm" asChild className="min-w-0 flex-1 justify-start text-sidebar-ink hover:bg-sidebar-ink/10 hover:text-sidebar-ink">
-          <a href="builder.html" target="_blank" rel="noopener noreferrer">
-            <Icon name="external" />
+        <NavList aria-label="Showcase tools" tone="sidebar" animated={animated}>
+          <NavItem href="builder.html" target="_blank" rel="noopener noreferrer" icon={<Icon name="external" />}>
             App editor
-          </a>
-        </Button>
+          </NavItem>
+        </NavList>
       }
     >
       <SidebarGroup label="Base · Rules">

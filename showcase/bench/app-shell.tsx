@@ -5,7 +5,7 @@ import * as React from 'react'
 import { focusContent, focusCurrent, type FrameId } from '../../src/index'
 import { Button, Card, Cluster, Column, Heading, Icon, Input, Text } from '../../src/primitives'
 import { FormField, ItemList, ItemRow } from '../../src/components'
-import { AppShell, Inspector, NavItem, SidebarGroup, ThemeShell, ToolbarButton, type ThemePlace } from '../../src/layout'
+import { AppShell, Inspector, NavItem, SidebarGroup, SidebarRow, ThemeShell, ToolbarButton, type ThemePlace } from '../../src/layout'
 
 const FOUR_PLACES: readonly ThemePlace[] = [
   { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: (n) => (n === 1 ? 'task due' : 'tasks due') },
@@ -94,7 +94,7 @@ export default function AppShellBench() {
       place={place}
       onPlaceChange={setPlace}
       sidebarSearch="adaptive"
-      sidebarHeader={<Text variant="kicker">All accounts</Text>}
+      sidebarHeader={frame === 'feed' ? undefined : <SidebarRow>All accounts</SidebarRow>}
       sidebarExtra={
         <SidebarGroup label="Projects" icon={<Icon name="folder" />} rail="menu">
           <NavItem icon={<Icon name="file" />} onClick={() => setExtraPicked('project:kitchen')}>

@@ -31,9 +31,10 @@ import { DrawerButton } from "./drawer-button"
 import { NavItem } from "./nav-list"
 import { AppMenu } from "./toolbar-menu"
 import { NavDock, NavStrip, PlaceSwitcher, renderPlaceIcon } from "./place-navigation"
+import { cn } from "../lib/utils"
 import { PageHead, type PageHeadProps } from "./page-head"
 import { Rail } from "./rail"
-import { Sidebar, SidebarGroup, SidebarMemory } from "./sidebar"
+import { SIDEBAR_HEADER_CLASS, Sidebar, SidebarGroup, SidebarMemory } from "./sidebar"
 import { SidebarRow } from "./sidebar-row"
 import { Menubar, type MenubarMenu } from "./menubar"
 import { TitleBar, type TitleBarDragProps } from "./title-bar"
@@ -152,7 +153,8 @@ type ThemeShellBaseProps = {
   /** Optional `DocumentTabs` (in `top="unified"`) or view tabs strip under the title bar. */
   tabs?: React.ReactNode | undefined
   /**
-   * Optional header placed above primary places in `Sidebar` when docked and in `Drawer` on other frames (e.g. an account or workspace switcher).
+   * Optional header placed above primary places in `Sidebar` when docked and in `Drawer` on other frames (a `SidebarRow`,
+   * `ToolbarBrand` or `WorkspaceSwitcher` aligned on the column's 0px icon axis).
    */
   sidebarHeader?: React.ReactNode | undefined
   /**
@@ -590,8 +592,11 @@ function ThemeShell({
       )
       : (railHeader ?? (railOwnsMark ? <span data-slot="rail-brand" aria-hidden="true" className="grid size-8 place-items-center text-sidebar-ink">{brandMark}</span> : undefined))
   const framelessHeader = useFramelessTop ? (
-    <div data-slot="theme-shell-frameless-head" className="flex min-w-0 items-center justify-between gap-1 px-1 py-1">
-      <ToolbarBrand name={brandName} mark={railOwnsMark ? false : brandMark} className="shrink" />
+    <div
+      data-slot="theme-shell-frameless-head"
+      className="flex min-w-0 items-center justify-between gap-1 py-1 ps-(--row-pad) pe-1 text-sidebar-ink [&_button[data-slot=button]]:hover:bg-sidebar-selected/70 [&_button[data-slot=button]]:hover:text-sidebar-selected-ink [&_button[data-slot=button]]:aria-pressed:bg-sidebar-selected [&_button[data-slot=button]]:aria-pressed:text-sidebar-selected-ink"
+    >
+      <ToolbarBrand name={brandName} mark={railOwnsMark ? false : brandMark} className="shrink px-0" />
       {tools ? <Toolbar aria-label={brandName} className="min-w-(--control-sm) justify-end">{tools}</Toolbar> : null}
     </div>
   ) : undefined
@@ -615,7 +620,7 @@ function ThemeShell({
             className={lineBorder}
           >
             {useUnifiedTop && hasHeader && !sidebarIsRail ? (
-              <div data-slot="theme-shell-sidebar-header" className="shrink-0">
+              <div data-slot="theme-shell-sidebar-header" className={cn("shrink-0", SIDEBAR_HEADER_CLASS)}>
                 {sidebarHeader}
               </div>
             ) : null}
