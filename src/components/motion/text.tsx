@@ -8,7 +8,6 @@ import {
   type Target,
   type TargetAndTransition,
   type Transition,
-  type Variant,
   type VariantLabels,
   type Variants,
 } from 'motion/react'

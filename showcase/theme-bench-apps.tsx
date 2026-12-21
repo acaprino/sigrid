@@ -4,7 +4,7 @@
 // that exercises lists, fields, dialogs and feedback together.
 import * as React from 'react'
 import { useExampleState } from './example-state'
-import { type ThemePresetId, type ThemeScheme } from '../src/index'
+import { type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,

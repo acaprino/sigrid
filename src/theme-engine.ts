@@ -541,7 +541,7 @@ const DARK_LADDER: Readonly<Record<DarkDepth, { readonly page: number; readonly 
  * are anthracite, neutral, unless the theme sets its dark parameters (`ThemeDef.dark`): another depth, or its own hue at
  * a low chroma, so as not to turn muddy on warm tones nor tire those who have ADHD.
  */
-function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmony: ColorHarmony = DEFAULT_COLOR_HARMONY) {
+function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
   const [ac0, ah] = t.accent
   // The chosen tone multiplies the chroma of the accents and moves the lightness of the fills.
   const ac = ac0 * tone.k
@@ -960,7 +960,7 @@ function computeTokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     : theme.spot === 'none' || !hasHue
       ? 'monochromatic'
       : DEFAULT_COLOR_HARMONY
-  const s = startOf(theme, scheme, shift, harmony)
+  const s = startOf(theme, scheme, shift)
   // The surfaces are the theme's in every tone. A stronger tone sets the selected item further from the surface under
   // it; a calmer one fades its colour and leaves it where it is in light, so it never rises to the sidebar's level.
   if (theme.accent[0] > 0 && theme.selection !== 'neutral') {

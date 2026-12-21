@@ -1,6 +1,6 @@
 // Interactive surface and pointer motion primitives (`Magnetic`, `Spotlight`, `Tilt`, `BorderTrail`,
 // `GlowEffect`, `Cursor`, `ProgressiveBlur`) adapted from Motion Primitives (MIT) under Sigrid's configurability shell.
-import React, { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   AnimatePresence,
   m,

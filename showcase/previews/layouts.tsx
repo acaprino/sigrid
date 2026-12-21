@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import {
   AppMenu, Breadcrumbs, HistoryButtons, FullscreenMenu, NavDock, NavStrip, PlaceSwitcher, Ribbon, SelectionToolbar, ToolbarMenu, ToolbarSplitButton, ToolRail,
   AppShellContext, BottomTab, BottomTabs, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
-  NavItem, NavList, NavPages, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup,
+  NavItem, NavList, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup,
   MultiPane, ThemeShell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer, WorkspaceSwitcher,
   ToolbarTab, ToolbarTabs, WindowControls,
 } from '../../src/layout'

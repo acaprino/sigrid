@@ -37853,7 +37853,7 @@
         },
         {
          "name": "style",
-         "type": "React.CSSProperties"
+         "type": "CSSProperties"
         },
         {
          "name": "animated",
@@ -37867,7 +37867,7 @@
        "props": [
         {
          "name": "children",
-         "type": "React.ReactNode",
+         "type": "ReactNode",
          "required": true
         },
         {
@@ -37910,7 +37910,7 @@
         },
         {
          "name": "style",
-         "type": "React.CSSProperties"
+         "type": "CSSProperties"
         },
         {
          "name": "colors",
@@ -37948,7 +37948,7 @@
        "props": [
         {
          "name": "children",
-         "type": "React.ReactNode",
+         "type": "ReactNode",
          "required": true
         },
         {
@@ -38028,7 +38028,7 @@
        "props": [
         {
          "name": "children",
-         "type": "React.ReactNode",
+         "type": "ReactNode",
          "required": true
         },
         {

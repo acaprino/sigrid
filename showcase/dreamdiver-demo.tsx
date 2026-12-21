@@ -2,7 +2,7 @@
 // `ThemeShell theme="dreamdiver"` and standard primitives, components, layout, reorder and assemblies.
 import * as React from 'react'
 import { useExampleState } from './example-state'
-import { DEFAULT_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,
@@ -20,7 +20,6 @@ import {
   Separator,
   Switch,
   Text,
-  type IconName,
 } from '../src/primitives'
 import {
   ConfirmDialog,

@@ -4,7 +4,7 @@
 import * as React from 'react'
 import { useExampleState } from './example-state'
 import { useDashboardChartHeight } from './dashboard'
-import { ITALIAN_WORDS, WordsProvider, type FrameDef, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { ITALIAN_WORDS, WordsProvider, type FrameDef, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,

@@ -3,7 +3,7 @@ import type * as React from 'react'
 import { isHueName, type HueName } from '../hues'
 import { isIconName, Icon } from '../icons'
 import {
-  MAX_PRIMARY_CHOICES, createGenerativeLibrary, defineGenerativePart as defineCoreGenerativePart, g,
+  createGenerativeLibrary, defineGenerativePart as defineCoreGenerativePart, g,
   type AnyGenerativePart, type GenFieldSchema, type GenerativeLibrary, type GenerativePartSpec,
   type GenerativeRenderHelpers, type GenShape,
 } from '../internal/generative-lang'

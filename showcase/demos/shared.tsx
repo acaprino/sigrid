@@ -1,7 +1,7 @@
 // Shared sample data, forced-state helper, and reusable demo fragments for the Sigrid showcase.
 import * as React from 'react'
 import { COLORS } from '../../src/index'
-import { Button, Card as SampleCard, Checkbox, Cluster, Icon, Text, ToggleGroup, ToggleGroupItem } from '../../src/primitives'
+import { Button, Card as SampleCard, Checkbox, Cluster, Icon, ToggleGroup, ToggleGroupItem } from '../../src/primitives'
 import { ItemList, ItemRow, type ToastItem } from '../../src/components'
 import type { AttachmentView } from '../../src/assemblies'
 

@@ -247,7 +247,7 @@ export function useNativeMenu(options: NativeMenuOptions = {}): void {
   const host = readHost()
   const enabled = actsWhen(options.enabled, options.api, () => host.ownWindow)
   const fail = useMemo(() => reporter(() => latest.current.onError), [])
-  const [tick, setTick] = useState(0)
+  const [, setTick] = useState(0)
 
   useEffect(() => {
     if (!enabled || options.commands !== undefined || typeof window === 'undefined') return

@@ -3,7 +3,7 @@
 // composed exclusively from Sigrid primitives, components, chart, avatar-picker, layout and assemblies.
 import * as React from 'react'
 import { useExampleState } from './example-state'
-import { ITALIAN_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { ITALIAN_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,

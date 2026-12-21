@@ -23,7 +23,6 @@ import {
   type ColorHarmony,
   type InteractionSoundCue,
   type InteractionSoundPackId,
-  type MotionPresetName,
   type ThemePresetId,
   type TonePreset,
 } from '../src/index'

@@ -13,13 +13,15 @@ export type BoardFrame = {
 export const MIN_WIDTH = 320
 export const MIN_HEIGHT = 320
 export const MAX_SIZE = 4096
+const FRAME_GAP = 64
 export const PRESETS = { Phone: [390, 844], Tablet: [768, 1024], Laptop: [1280, 800], Desktop: [1440, 900] } as const
 const dimension = (value: unknown, fallback: number, min: number, max = MAX_SIZE) =>
   typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback
 
 export function defaultFrames(screens: Screen[]): BoardFrame[] {
+  const [width, height] = PRESETS.Phone
   return screens.map(({ id }, index) => ({
-    id: 'frame-' + (index + 1), screen: id, x: index * 454, y: 0, width: 390, height: 844, comments: [],
+    id: 'frame-' + (index + 1), screen: id, x: index * (width + FRAME_GAP), y: 0, width, height, comments: [],
   }))
 }
 
@@ -29,7 +31,7 @@ export function arrangeFrames(frames: BoardFrame[]): BoardFrame[] {
   let x = 0
   return frames.map(frame => {
     const placed = { ...frame, x, y: 0 }
-    x += frame.width + 64
+    x += frame.width + FRAME_GAP
     return placed
   })
 }
@@ -38,7 +40,7 @@ export function duplicateFrame(frames: BoardFrame[], frame: BoardFrame): BoardFr
   const ids = new Set(frames.map(f => f.id))
   let serial = 1
   while (ids.has('frame-' + serial)) serial++
-  const x = frames.reduce((right, f) => Math.max(right, f.x + f.width + 64), 0)
+  const x = frames.reduce((right, f) => Math.max(right, f.x + f.width + FRAME_GAP), 0)
   return { ...frame, id: 'frame-' + serial, x, comments: [] }
 }
 

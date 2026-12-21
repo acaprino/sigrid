@@ -190,7 +190,7 @@ function Board({ example, picker, history, dispatch }: {
     return () => window.removeEventListener('keydown', keydown)
   }, [travel])
 
-  // Keep the last comparisons available without mounting an iframe per imported frame.
+  // Prioritize the selection and recent frames when the board exceeds the preview limit.
   const [recent, setRecent] = React.useState<string[]>([])
   const loaded = React.useMemo(() => {
     const ids = frames.map(f => f.id)
@@ -246,9 +246,8 @@ function Board({ example, picker, history, dispatch }: {
     setLiveFrame(null)
     dispatch({ frames: [...frames, copy], selected: copy.id })
   }
-  const removable = frames.some(f => f.screen === frame.screen && f.id !== frame.id)
+  const other = frames.find(f => f.screen === frame.screen && f.id !== frame.id)
   const remove = () => {
-    const other = frames.find(f => f.screen === frame.screen && f.id !== frame.id)
     if (!other) return
     setLiveFrame(null)
     dispatch({ frames: frames.filter(f => f.id !== frame.id), selected: other.id })
@@ -294,7 +293,7 @@ function Board({ example, picker, history, dispatch }: {
           <CopyButton size="sm" label="Copy review prompt" value={REVIEW_PROMPT} showLabel />
           <a className="text-sm text-accent underline" href="./?view=agents#agents-canvas" target="_blank" rel="noreferrer">How to work with an agent</a>
         </div>
-        {removable && <Button variant="ghost" size="sm" onClick={remove}>Remove this frame</Button>}
+        {other && <Button variant="ghost" size="sm" onClick={remove}>Remove this frame</Button>}
       </div>
     </Inspector>}
     footer={<><span>{frames.length} {frames.length === 1 ? 'frame' : 'frames'} · {screen.name}</span><span className="ms-auto" role="status">{live ? 'Interact is on. Turn it off to reset the preview.' : 'Drag to move. Double-click to interact.'}</span></>}
