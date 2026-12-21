@@ -38,7 +38,8 @@ function trackExternalRequests(page: Page): string[] {
 }
 
 test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, keyboard/pointer interactions, RTL and responsive adaptivity', async ({ page }) => {
-  test.setTimeout(60_000)
+  // Three times its project's time (90 s in Chromium, 180 s in WebKit): a time written here is the same in both engines.
+  test.slow()
   const externalRequests = trackExternalRequests(page)
   const { stage, assertNoErrors } = await openBench(page, 'motion-primitives')
 
