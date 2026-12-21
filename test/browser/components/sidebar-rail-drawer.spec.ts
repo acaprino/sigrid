@@ -255,7 +255,15 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     const accountEndBox = await requireBox(sidebar.getByRole('button', { name: 'Account alerts', exact: true }))
     expect(headerRowBox.height).toBeCloseTo(36, 0)
     expect(Math.abs((headerEndBox.x + headerEndBox.width) - (groupEndBox.x + groupEndBox.width))).toBeLessThanOrEqual(0.5)
-    expect(Math.abs((headerEndBox.x + headerEndBox.width) - (accountEndBox.x + accountEndBox.width))).toBeLessThanOrEqual(0.5)
+    // The button that shrinks the sidebar is at the end of the account's row, after its alerts, never on a row
+    // of its own under the account (owner's rule of 2026-12-21). It ends where the other rows' actions end.
+    const footToggle = sidebar.locator('[data-slot="sidebar-collapse"]')
+    await expect(footToggle).toHaveCount(1)
+    const footToggleBox = await requireBox(footToggle)
+    const accountRowBox = await requireBox(sidebar.getByRole('button', { name: 'Elena Rossi', exact: true }))
+    expect(Math.abs((footToggleBox.y + footToggleBox.height / 2) - (accountRowBox.y + accountRowBox.height / 2))).toBeLessThanOrEqual(1)
+    expect(accountEndBox.x + accountEndBox.width).toBeLessThanOrEqual(footToggleBox.x + 0.5)
+    expect(Math.abs((headerEndBox.x + headerEndBox.width) - (footToggleBox.x + footToggleBox.width))).toBeLessThanOrEqual(0.5)
 
     await expect(inboxItem).toHaveAttribute('aria-current', 'page')
     await expect(inboxItem.locator('[data-slot="count"]')).toContainText('5')
@@ -459,6 +467,10 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(sidebar.getByRole('button', { name: 'Elena Rossi', exact: true })).toBeVisible()
 
     const expandBtn = sidebar.getByRole('button', { name: 'Expand the sidebar', exact: true })
+    // On the rail the button is under the avatar.
+    const railAvatarBox = await requireBox(sidebar.getByRole('button', { name: 'Elena Rossi', exact: true }))
+    const railToggleBox = await requireBox(expandBtn)
+    expect(railToggleBox.y).toBeGreaterThanOrEqual(railAvatarBox.y + railAvatarBox.height - 0.5)
     const workspace = sidebar.locator('[data-slot="workspace-switcher"]')
     await workspace.press('Enter')
     await expect(page.getByRole('menuitemradio', { name: 'Guest' })).toHaveAttribute('aria-disabled', 'true')
@@ -493,6 +505,15 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(sidebar.getByRole('button', { name: 'Specs' })).toHaveAttribute('aria-current', 'page')
     await expect(sidebar.locator('[data-slot="sidebar-row"]')).toHaveCount(1)
     await expect(sidebar.locator('[data-slot="sidebar-account-description"]')).toHaveText('elena@studio.example')
+
+    // From the keyboard the button keeps the focus through both forms: it is the same element beside the account and on the rail.
+    await collapseBtn.focus()
+    await page.keyboard.press('Enter')
+    await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+    await expect(expandBtn).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(sidebar).not.toHaveAttribute('data-collapsed', 'true')
+    await expect(collapseBtn).toBeFocused()
 
     // Keyboard resize handle widens the docked sidebar and double-click resets it to defaultWidth (196px).
     const resizeHandle = sidebarSection.getByRole('separator', { name: 'Resize the sidebar' })

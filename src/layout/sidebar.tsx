@@ -1,7 +1,8 @@
 // The sidebar of an app: its navigation as groups of rows (`NavItem`), on the theme's sidebar surface and inks
 // (`sidebar-*`). It puts together pieces the toolkit already has, so an app does not assemble them by hand:
 // - shrunk to a rail (`collapsed`) each row shows its icon alone, with its name as a hint beside it and still as its
-//   name for screen readers; the button at the foot shrinks and widens it (`onCollapsedChange`), or, with
+//   name for screen readers; the button at the foot shrinks and widens it (`onCollapsedChange`), in the row of what
+//   `footer` holds (at the end of the account's row, never on a row of its own under it), or, with
 //   `toggle="head"`, the button at the end of the header's row (the name of the list, its count and the button on one
 //   row; on the rail the button alone, at the top), or, with `toggle="head-start"`, the button first, at a start offset
 //   that is the same on the rail and in the column, then a hairline and the header (the rail keeps the button alone);
@@ -69,7 +70,8 @@ export type SidebarProps = {
   /** With it, a button at the foot shrinks and widens the sidebar. */
   onCollapsedChange?: ((collapsed: boolean) => void) | undefined
   /**
-   * Where that button is. `foot` (the default): alone at the foot, under the groups. `head`: at the end of the header's
+   * Where that button is. `foot` (the default): at the foot, under the groups, at the end of the row of what `footer`
+   * holds (a `SidebarAccount`), alone there only with no `footer`. `head`: at the end of the header's
    * row, beside `header` (a `SidebarRow` with the name of the list and its `Count`); with no `header` the row holds the
    * button alone; on the rail it is at the top, centred. `head-start`: the button first in that row, at one fixed offset
    * from the start (so it does not move when the sidebar shrinks), then a hairline and `header`; on the rail the button
@@ -441,7 +443,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   const [typed, setTyped, memory] = useSidebarFilter(Boolean(search))
   const query = rail ? "" : typed.trim().toLowerCase()
   // One icon at the foot, at its end on the column and in the middle of the rail: the name is a hint and the button's name, not
-  // a line of text that takes a row of the sidebar.
+  // a line of text that takes a row of the sidebar, and never a row of its own under what `footer` holds.
   const toggle = onCollapsedChange && !narrow && !forced && !owned ? (
     <Tooltip label={rail ? words.sidebar.expand : words.sidebar.collapse} side="right" animated={animated}>
       <button
@@ -554,7 +556,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
             rail
               ? "flex-col items-center"
               : footer
-                ? "items-center has-[[data-slot=sidebar-account]]:flex-col has-[[data-slot=sidebar-account]]:items-stretch has-[[data-slot=sidebar-account]]:[&>[data-slot=sidebar-collapse]]:self-end"
+                ? "items-center"
                 : "justify-end",
           )}
         >
