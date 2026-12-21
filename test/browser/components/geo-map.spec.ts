@@ -208,9 +208,12 @@ test('GeoMap keyboard pin, radius, zoom, read-only view, pointer pin and pan, cr
     await expect.poll(async () => (await readTelemetry(telemetry)).points).toBe(before.points + 4)
     const centreBefore = (await readTelemetry(telemetry)).pin!
     const views = (await readTelemetry(telemetry)).views
-    await page.mouse.move(box.x + 24, box.y + 24)
+    // From the top right corner leftwards, so that the whole drag and its release stay inside the page: a pointer let go
+    // past the viewport's edge reaches no element, and the engine would never end the pan.
+    const startX = box.x + box.width - 24
+    await page.mouse.move(startX, box.y + 24)
     await page.mouse.down()
-    await page.mouse.move(box.x + 24 - 120, box.y + 24, { steps: 10 })
+    await page.mouse.move(startX - 120, box.y + 24, { steps: 10 })
     await page.mouse.up()
     await expect.poll(async () => (await readTelemetry(telemetry)).views).toBeGreaterThan(views)
     const panned = await readTelemetry(telemetry)
