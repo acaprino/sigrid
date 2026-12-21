@@ -1028,8 +1028,7 @@ function fitFloor(minFitZoom: number, el: HTMLElement | null, boxes: readonly Bo
  * The room a fit has in the canvas `el`, from `room`: under the field (and the counts under it) at the head, clear of
  * the view's buttons and the words listed under them at the other end of the head, and clear of the small map at the
  * foot. Where the buttons and their list reach lower than the field, two rooms: one under them, one beside them; with
- * the map, two more ways round each: one beside it, one above it. The fit takes the one that leaves fewer things under
- * what lies over the canvas, then the one where the graph is larger.
+ * the map, two more ways round each: one beside it, one above it. The fit takes the view of `bestView`.
  */
 function roomsBeside(room: Room, el: HTMLElement | null): Room[] {
   if (!el) return [room]
@@ -1083,6 +1082,31 @@ function hiddenUnder(view: { x: number; y: number; zoom: number }, boxes: readon
     const bottom = top + b.height * view.zoom
     return over.some((it) => left < it.right && it.left < right && top < it.bottom && it.top < bottom)
   }).length
+}
+
+/** How many of `boxes` the `view` does not show whole in a canvas of `size`: past one of its edges, or under one of `over`. */
+function notWhole(view: { x: number; y: number; zoom: number }, boxes: readonly Box[], over: readonly DOMRect[], size: Size): number {
+  return boxes.filter((b) => {
+    const left = view.x + b.x * view.zoom
+    const top = view.y + b.y * view.zoom
+    const out = left < -0.5 || top < -0.5 || left + b.width * view.zoom > size.width + 0.5 || top + b.height * view.zoom > size.height + 0.5
+    return out || hiddenUnder(view, [b], over) > 0
+  }).length
+}
+
+/**
+ * Of the views a fit tries (one in each room, `roomsBeside`), the one that shows the most of the `aimed` things whole in
+ * a canvas of `size`, then the one that leaves fewer of `all` under what lies over it (`over`), then the larger. A view
+ * that is larger because it leaves an aimed thing out never wins over one that shows it.
+ */
+export function bestView<View extends { x: number; y: number; zoom: number }>(ways: readonly View[], aimed: readonly Box[], all: readonly Box[], over: readonly DOMRect[], size: Size): View {
+  return ways
+    .map((it) => ({ it, lost: notWhole(it, aimed, over, size), hidden: hiddenUnder(it, all, over) }))
+    .reduce((best, now) => {
+      if (now.lost !== best.lost) return now.lost < best.lost ? now : best
+      if (now.hidden !== best.hidden) return now.hidden < best.hidden ? now : best
+      return now.it.zoom > best.it.zoom + 0.001 ? now : best
+    }).it
 }
 
 /** The words on a line, on the canvas's own ground so the line stops around them. */
@@ -2322,10 +2346,9 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       // The first thing to read: the first of the things aimed at, or the first thing in sight.
       const leadId = ids.find((id) => at.has(id)) ?? now.sight.order.find((id) => at.has(id))
       const lead = leadId === undefined ? undefined : boxOf(leadId)
-      // The room the field and the small map leave: of the two ways round the map, the one that leaves fewer things
-      // under what lies over the canvas (a graph larger than the view runs past the room's edges), then the larger.
-      // Where they do not fit, each way round is also tried held at the room's start: the far edge then cuts a thing, which
-      // the person pans to, rather than the map covering one.
+      // The room the field and the small map leave: of the ways round the map, the one `bestView` takes (a graph larger
+      // than the view runs past the room's edges). Where they do not fit, each way round is also tried held at the room's
+      // start: the far edge then cuts a thing, which the person pans to, rather than the map covering one.
       const over = overlaysOf(box.current)
       const fitIn = (aimed: readonly Box[], base: Room) => {
         const rooms = roomsBeside(base, box.current)
@@ -2339,9 +2362,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
             if (held.x !== it.x || held.y !== it.y) ways.push(held)
           })
         }
-        return ways
-          .map((it) => ({ it, hidden: hiddenUnder(it, all, over) }))
-          .reduce((best, now) => (now.hidden < best.hidden || (now.hidden === best.hidden && now.it.zoom > best.it.zoom + 0.001) ? now : best)).it
+        return bestView(ways, aimed, all, over, now.size)
       }
       let fitted = fitIn(shown.length > 0 ? shown : all, room)
       // `keep` (the first chosen thing, when the box changes size) stays in sight: if the fit leaves it out, the view goes to it.
