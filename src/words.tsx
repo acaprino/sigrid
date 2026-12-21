@@ -555,6 +555,35 @@ export interface Words {
     /** The name of a count at the head of the canvas, a button that goes to the next thing in that state: the state's word and how many («Failed, 2: go to the next»). */
     readonly nextIn: (state: string, count: number) => string
   }
+  /** The words of a geographic map (`GeoMap`, `@acaprino/sigrid/geo-map`). */
+  readonly geoMap: {
+    /** The name screen readers hear of the map when the app gives none. */
+    readonly label: string
+    /** What screen readers call the kind of thing the map is: its `aria-roledescription`. */
+    readonly roleDescription: string
+    /** Under a map whose pin can be moved: how to move it and zoom from the keyboard. */
+    readonly hintEdit: string
+    /** Under a map that only shows: how to move the view and zoom from the keyboard. */
+    readonly hintView: string
+    readonly zoomIn: string
+    readonly zoomOut: string
+    /** The button that puts the pin at the centre of the view. */
+    readonly pinAtCentre: string
+    /** Where the coordinates of the pin go while there is none. */
+    readonly noPin: string
+    /** The coordinates of the pin, written as the locale writes numbers («Latitude 45.46420, longitude 9.19000»). */
+    readonly point: (lat: string, lon: string) => string
+    /** The name of the control of the radius around the pin. */
+    readonly radius: string
+    /** In place of the map when the device cannot draw it (no WebGL): what happened… */
+    readonly unavailable: string
+    /** …and what still works. */
+    readonly unavailableHint: string
+    /** The row that opens the list of the places marked on the map, with how many there are. */
+    readonly places: (count: number) => string
+    /** The words before the credits of the map's data. */
+    readonly credits: string
+  }
   readonly saveStatus: {
     readonly saving: string
     readonly unsaved: string
@@ -2009,6 +2038,22 @@ export const DEFAULT_WORDS: Words = {
     moreSteps: (count) => `+${count}`,
     state: { running: 'Running', waiting: 'Needs you', failed: 'Failed', done: 'Done' },
     nextIn: (state, count) => `${state}, ${count}: go to the next`,
+  },
+  geoMap: {
+    label: 'Map',
+    roleDescription: 'map',
+    hintEdit: 'Arrow keys move the pin, with Shift a longer step. Enter puts the pin at the centre. Plus and minus zoom.',
+    hintView: 'Arrow keys move the view, with Shift a longer step. Plus and minus zoom.',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    pinAtCentre: 'Pin at the centre',
+    noPin: 'No pin yet',
+    point: (lat, lon) => `Latitude ${lat}, longitude ${lon}`,
+    radius: 'Radius',
+    unavailable: 'The map cannot be drawn here',
+    unavailableHint: 'This device or browser has no WebGL. The keys, the coordinates and the radius still work.',
+    places: (count) => `Places on the map: ${count}`,
+    credits: 'Map data',
   },
   saveStatus: {
     saving: 'Saving…',

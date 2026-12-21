@@ -78,6 +78,10 @@
       "types": "./dist/mermaid.d.ts",
       "import": "./dist/mermaid.js"
     },
+    "./geo-map": {
+      "types": "./dist/geo-map.d.ts",
+      "import": "./dist/geo-map.js"
+    },
     "./shaders": {
       "types": "./dist/shaders.d.ts",
       "import": "./dist/shaders.js"
@@ -261,6 +265,7 @@
   },
   "peerDependencies": {
     "@tauri-apps/api": "^2.0.0",
+    "maplibre-gl": "6.23.0",
     "mermaid": "^12.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -268,6 +273,9 @@
   },
   "peerDependenciesMeta": {
     "@tauri-apps/api": {
+      "optional": true
+    },
+    "maplibre-gl": {
       "optional": true
     },
     "mermaid": {
@@ -292,6 +300,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^29.1.1",
+    "maplibre-gl": "6.23.0",
     "mermaid": "12.4.1",
     "playwright": "1.65.2",
     "react": "^19.3.1",

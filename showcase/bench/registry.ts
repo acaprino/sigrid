@@ -61,6 +61,7 @@ export const BENCH_PARTS = {
   schedule: () => import('./schedule'),
   dock: () => import('./dock'),
   'graph-canvas': () => import('./graph-canvas'),
+  'geo-map': () => import('./geo-map'),
   'rich-text': () => import('./rich-text'),
   terminal: () => import('./terminal'),
   'command-palette': () => import('./command-palette'),
