@@ -52,8 +52,10 @@ function SwipePager<T>({ "aria-label": label, items, getKey, renderPage, index: 
   const scrollTo = React.useCallback((i: number, smooth: boolean) => {
     const el = pages.current
     if (!el || typeof el.scrollTo !== "function") return
-    target.current = i
-    el.scrollTo({ top: i * el.clientHeight, behavior: smooth ? "smooth" : "auto" })
+    const top = i * el.clientHeight
+    // End followed by Home can cancel a glide before its first frame. A no-op emits no scroll event.
+    target.current = smooth && top !== el.scrollTop ? i : null
+    el.scrollTo({ top, behavior: target.current === null ? "instant" : "smooth" })
   }, [])
 
   const open = (next: number) => {
@@ -70,9 +72,28 @@ function SwipePager<T>({ "aria-label": label, items, getKey, renderPage, index: 
     const el = pages.current
     if (!el || placed.current === index) return
     const at = el.clientHeight > 0 ? Math.round(el.scrollTop / el.clientHeight) : index
-    if (at !== index && target.current !== index) scrollTo(index, false)
+    if ((target.current ?? at) !== index) scrollTo(index, false)
     placed.current = index
   }, [index, scrollTo])
+
+  const syncPosition = (el: HTMLDivElement) => {
+    if (el.clientHeight <= 0) return
+    const at = clamp(Math.round(el.scrollTop / el.clientHeight))
+    if (target.current !== null) {
+      if (at === target.current) target.current = null
+      return
+    }
+    if (at === index) return
+    placed.current = at
+    if (held === undefined) setOwn(at)
+    onIndexChange?.(at)
+  }
+
+  const interrupt = (event: React.SyntheticEvent<HTMLDivElement>) => {
+    if (target.current === null) return
+    target.current = null
+    syncPosition(event.currentTarget)
+  }
 
   return (
     <section data-slot="swipe-pager" aria-roledescription={words.pager.roleDescription} aria-label={label} className={cn("relative h-full min-h-0", className)}>
@@ -81,19 +102,10 @@ function SwipePager<T>({ "aria-label": label, items, getKey, renderPage, index: 
         data-slot="swipe-pager-pages"
         tabIndex={0}
         className={cn("h-full snap-y snap-mandatory overflow-y-auto overscroll-held", FOCUS_RING_INSET)}
-        onScroll={(event) => {
-          const el = event.currentTarget
-          if (el.clientHeight <= 0) return
-          const at = clamp(Math.round(el.scrollTop / el.clientHeight))
-          if (target.current !== null) {
-            if (at === target.current) target.current = null
-            return
-          }
-          if (at === index) return
-          placed.current = at
-          if (held === undefined) setOwn(at)
-          onIndexChange?.(at)
-        }}
+        onPointerDown={interrupt}
+        onWheel={interrupt}
+        onScroll={(event) => syncPosition(event.currentTarget)}
+        onScrollEnd={interrupt}
         onKeyDown={(event) => {
           if (event.defaultPrevented || event.target !== event.currentTarget) return
           const next = event.key === "ArrowDown" || event.key === "PageDown" ? index + 1 : event.key === "ArrowUp" || event.key === "PageUp" ? index - 1 : event.key === "Home" ? 0 : event.key === "End" ? last : null

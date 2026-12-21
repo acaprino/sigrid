@@ -544,7 +544,10 @@ function SwipeableShell({
       onPointerMove={onPointerMove}
       onPointerUp={(e) => finish(e, false)}
       onPointerCancel={(e) => finish(e, true)}
-      onLostPointerCapture={(e) => finish(e, true)}
+      onLostPointerCapture={(e) => {
+        // A touched child loses its implicit capture when the row takes over.
+        if (e.target === e.currentTarget) finish(e, true)
+      }}
       onClickCapture={(e) => {
         if (suppressClickRef.current) {
           e.preventDefault()

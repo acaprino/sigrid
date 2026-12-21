@@ -9,6 +9,7 @@ import { FOCUS_RING } from "../lib/focus"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import { ownColorAttrs } from "../internal/own-color"
+import { captureSwipe, releaseSwipe, usePinchCancel } from "../internal/gesture-target"
 import { useMotionAllowed } from "../internal/motion"
 import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCueId } from "../internal/interaction"
 
@@ -84,10 +85,11 @@ function SlideToConfirm({
   const [ratio, setRatio] = React.useState(isConfirmed ? 1 : 0)
   const [dragging, setDragging] = React.useState(false)
   const [armed, setArmed] = React.useState(false)
-  const [rejected, setRejected] = React.useState(false)
+  const [refusal, setRefusal] = React.useState<"recoil" | "rest" | null>(null)
   const trackRef = React.useRef<HTMLDivElement>(null)
   const thumbRef = React.useRef<HTMLButtonElement>(null)
-  const dragRef = React.useRef<{ pointerId: number; startX: number; maxTravel: number; rtl: boolean; armed: boolean } | null>(null)
+  const dragRef = React.useRef<{ pointerId: number; startX: number; startRatio: number; maxTravel: number; rtl: boolean; armed: boolean } | null>(null)
+  const watchPinch = usePinchCancel()
   const mountedRef = React.useRef(true)
   const recoilTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const resetTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -101,11 +103,20 @@ function SlideToConfirm({
     }
   }, [])
 
-  React.useEffect(() => {
-    if (confirmedProp === undefined) return
-    setRatio(confirmedProp ? 1 : 0)
+  const cancelDrag = React.useCallback(() => {
+    const current = dragRef.current
+    dragRef.current = null
+    if (current && thumbRef.current) releaseSwipe(thumbRef.current, current.pointerId)
+    setDragging(false)
+    setRatio(0)
     setArmed(false)
-  }, [confirmedProp])
+  }, [])
+
+  React.useLayoutEffect(() => {
+    if (dragRef.current) cancelDrag()
+    setRefusal(null)
+    setRatio(isConfirmed ? 1 : 0)
+  }, [disabled, isConfirmed, cancelDrag])
 
   const promptText = label ?? words.slide
   const doneText = confirmedLabel ?? words.confirmed
@@ -130,10 +141,10 @@ function SlideToConfirm({
       setArmed(false)
       setConfirmedValue(false)
       if (recoilTimer.current !== null) clearTimeout(recoilTimer.current)
-      setRejected(true)
+      setRefusal("recoil")
       recoilTimer.current = setTimeout(() => {
         recoilTimer.current = null
-        if (mountedRef.current) setRejected(false)
+        if (mountedRef.current) setRefusal((state) => state === "recoil" ? "rest" : state)
       }, RECOIL_MS)
     },
     [accessibleName, bridge, setConfirmedValue],
@@ -172,6 +183,7 @@ function SlideToConfirm({
         }
       }
 
+      setRefusal(null)
       setRatio(1)
       bridge?.emit({ ...base, kind: "start" })
       if (!onConfirm) {
@@ -210,18 +222,15 @@ function SlideToConfirm({
   const endDrag = (pointerId: number, shouldCommit: boolean) => {
     const current = dragRef.current
     if (!current || current.pointerId !== pointerId) return
+    if (!shouldCommit || !current.armed) return cancelDrag()
     dragRef.current = null
     setDragging(false)
-    if (shouldCommit && current.armed) {
-      commit("pointer")
-    } else {
-      setRatio(0)
-      setArmed(false)
-    }
+    commit("pointer")
   }
 
   const { style: colorStyle, ...colorData } = ownColorAttrs(variant === "default" ? color : undefined)
   const pct = Math.round(ratio * 100)
+  const stepped = !dragging && ratio > 0 && ratio < 1
   const trackStyle = {
     ...colorStyle,
     "--slide-ratio": String(ratio),
@@ -236,7 +245,7 @@ function SlideToConfirm({
       data-armed={armed ? "" : undefined}
       data-dragging={dragging ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
-      data-reject={rejected ? "" : undefined}
+      data-reject={refusal === "recoil" ? "" : undefined}
       data-motion={motionAllowed ? "" : undefined}
       {...colorData}
       style={trackStyle}
@@ -262,6 +271,7 @@ function SlideToConfirm({
       <span
         role="status"
         data-slot="slide-confirm-label"
+        data-side={stepped ? (ratio < 0.5 ? "end" : "start") : undefined}
         className={cn(
           "pointer-events-none relative z-1 flex w-full items-center justify-center gap-2 px-12 text-sm font-medium",
           isConfirmed ? "text-success-foreground" : "text-ink-soft",
@@ -276,8 +286,13 @@ function SlideToConfirm({
           </>
         ) : busy ? (
           <span className="truncate">{waitingText}</span>
+        ) : refusal && words.refused ? (
+          <span className="min-w-0 text-center">
+            <span className="block truncate">{promptText}</span>
+            <span className="block truncate text-xs">{words.refused}</span>
+          </span>
         ) : (
-          <span className="truncate">{promptText}</span>
+          <span className={stepped ? "line-clamp-2 wrap-anywhere" : "truncate"}>{promptText}</span>
         )}
       </span>
 
@@ -294,7 +309,8 @@ function SlideToConfirm({
           aria-valuenow={pct}
           aria-valuetext={busy ? (typeof waitingText === "string" ? waitingText : words.busy) : `${pct}%`}
           aria-busy={busy || undefined}
-          disabled={disabled || busy}
+          aria-disabled={busy || undefined}
+          disabled={disabled}
           data-slot="slide-confirm-thumb"
           className={cn(
             "relative z-2 inline-flex size-10 shrink-0 cursor-grab items-center justify-center rounded-full shadow-sm active:cursor-grabbing touch-none pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']",
@@ -304,25 +320,22 @@ function SlideToConfirm({
             FOCUS_RING,
           )}
           onPointerDown={(event) => {
-            if (disabled || busy || isConfirmed || event.button !== 0) return
+            if (disabled || busy || isConfirmed || dragRef.current || event.button !== 0 || event.isPrimary === false) return
             const track = trackRef.current
             if (!track) return
             const rtl = getComputedStyle(track).direction === "rtl"
             const maxTravel = measureMaxTravel()
-            dragRef.current = { pointerId: event.pointerId, startX: event.clientX, maxTravel, rtl, armed: false }
+            dragRef.current = { pointerId: event.pointerId, startX: event.clientX, startRatio: ratio, maxTravel, rtl, armed: false }
             setDragging(true)
-            setRejected(false)
-            try {
-              event.currentTarget.setPointerCapture?.(event.pointerId)
-            } catch {
-              // Ignore capture failure on synthetic test events.
-            }
+            setRefusal(null)
+            watchPinch(event, cancelDrag)
+            captureSwipe(event.currentTarget, event.pointerId)
           }}
           onPointerMove={(event) => {
             const current = dragRef.current
             if (!current || current.pointerId !== event.pointerId) return
             const delta = (event.clientX - current.startX) * (current.rtl ? -1 : 1)
-            const nextRatio = Math.max(0, Math.min(1, delta / current.maxTravel))
+            const nextRatio = Math.max(0, Math.min(1, current.startRatio + delta / current.maxTravel))
             setRatio(nextRatio)
             const nextArmed = nextRatio >= COMMIT_RATIO
             if (nextArmed !== current.armed) {
@@ -335,17 +348,25 @@ function SlideToConfirm({
           }}
           onPointerUp={(event) => endDrag(event.pointerId, true)}
           onPointerCancel={(event) => endDrag(event.pointerId, false)}
-          onLostPointerCapture={(event) => endDrag(event.pointerId, false)}
+          onLostPointerCapture={(event) => {
+            if (event.target === event.currentTarget) endDrag(event.pointerId, false)
+          }}
           onKeyDown={(event) => {
             if (disabled || busy || isConfirmed) return
             const rtl = trackRef.current ? getComputedStyle(trackRef.current).direction === "rtl" : false
             const forward = rtl ? "ArrowLeft" : "ArrowRight"
             const backward = rtl ? "ArrowRight" : "ArrowLeft"
-            if (event.key === "Enter" || event.key === " " || event.key === "End") {
+            if (event.key === backward || event.key === "Home" || event.key === "Escape") {
+              event.preventDefault()
+              cancelDrag()
+            } else if (dragRef.current || event.repeat) {
+              return
+            } else if (event.key === "Enter" || event.key === " " || event.key === "End") {
               event.preventDefault()
               commit("keyboard")
             } else if (event.key === forward) {
               event.preventDefault()
+              setRefusal(null)
               const next = Math.min(1, ratio + 0.25)
               if (next >= COMMIT_RATIO) {
                 commit("keyboard")
@@ -353,14 +374,10 @@ function SlideToConfirm({
                 setRatio(next)
                 bridge?.emit({ kind: "detent", source: "keyboard", tone: "detent", label: accessibleName })
               }
-            } else if (event.key === backward || event.key === "Home" || event.key === "Escape") {
-              event.preventDefault()
-              setRatio(0)
-              setArmed(false)
             }
           }}
         >
-          <Icon name="moveRight" className="rtl:scale-x-[-1]" />
+          <Icon name="moveRight" />
         </button>
       ) : null}
     </div>

@@ -384,7 +384,9 @@ export function CardCarousel<T>({
                 }}
                 onPointerUp={(event) => finishDrag(event, true)}
                 onPointerCancel={(event) => finishDrag(event, false)}
-                onLostPointerCapture={(event) => finishDrag(event, false)}
+                onLostPointerCapture={(event) => {
+                  if (event.target === event.currentTarget) finishDrag(event, false)
+                }}
               >
                 {children(item, { index: itemIndex, current: true })}
               </div>

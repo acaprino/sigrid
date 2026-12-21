@@ -10,6 +10,40 @@ export type BenchDir = 'ltr' | 'rtl'
 export type BenchMotion = 'off' | 'quiet' | 'calm' | 'premium'
 export type { AuditOptions }
 
+/** Start on the actual hit target so Chromium also exercises implicit touch capture and scrolling. */
+export async function touchSwipe(
+  page: Page,
+  from: Locator,
+  dx: number,
+  options: { steps?: number; inset?: number; secondFinger?: boolean; onBeforeRelease?: () => Promise<void> } = {},
+) {
+  await from.scrollIntoViewIfNeeded()
+  await waitFrames(page, 2)
+  const box = await from.boundingBox()
+  if (!box) throw new Error('Swipe target has no visible bounds')
+  const x = box.x + (options.inset ?? box.width / 2)
+  const y = box.y + box.height / 2
+  const steps = options.steps ?? 10
+  const cdp = await page.context().newCDPSession(page)
+  try {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] })
+    for (let i = 1; i <= steps; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / steps, y, id: 1 }] })
+    }
+    await options.onBeforeRelease?.()
+    if (options.secondFinger) {
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: x + dx, y, id: 1 }, { x: x + dx / 3, y, id: 2 }],
+      })
+    }
+    // Release a stationary finger. Chromium suppresses the next tap after a high-velocity fling.
+    await page.waitForTimeout(160)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  } finally {
+    await cdp.detach()
+  }
+}
+
 /** Exercise a real press with motion off, including the release spring that could outlive a click. */
 export async function pressWithoutMotion(trigger: Locator) {
   const page = trigger.page()

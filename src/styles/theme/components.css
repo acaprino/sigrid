@@ -915,15 +915,17 @@
 /* SlideToConfirm geometry driven purely by container width and `--slide-ratio` (0..1). */
 [data-slot="slide-confirm"] {
   container-type: inline-size;
+  /* The query width already excludes both track insets. Only subtract the thumb. */
+  --slide-travel: calc(100cqi - 2.5rem);
 }
 [data-slot="slide-confirm-thumb"] {
   position: absolute;
   inset-block: 0.25rem;
   inset-inline-start: 0.25rem;
-  translate: calc(var(--slide-ratio, 0) * (100cqi - 3rem)) 0;
+  translate: calc(var(--slide-ratio, 0) * var(--slide-travel)) 0;
 }
 :is([dir="rtl"] [data-slot="slide-confirm"], [data-slot="slide-confirm"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="slide-confirm-thumb"] {
-  translate: calc(var(--slide-ratio, 0) * (100cqi - 3rem) * -1) 0;
+  translate: calc(var(--slide-ratio, 0) * var(--slide-travel) * -1) 0;
 }
 [data-slot="progress-range"] {
   translate: calc((1 - var(--progress-fraction, 0)) * -100%) 0;
@@ -933,11 +935,18 @@
 }
 [data-slot="slide-confirm-fill"] {
   width: 100%;
-  translate: calc((var(--slide-ratio, 0) - 1) * (100cqi - 3rem) - 0.25rem) 0;
+  translate: calc((var(--slide-ratio, 0) - 1) * var(--slide-travel) - 0.25rem) 0;
   opacity: min(1, calc(var(--slide-ratio, 0) * 8));
 }
 :is([dir="rtl"] [data-slot="slide-confirm"], [data-slot="slide-confirm"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="slide-confirm-fill"] {
-  translate: calc(((var(--slide-ratio, 0) - 1) * (100cqi - 3rem) - 0.25rem) * -1) 0;
+  translate: calc(((var(--slide-ratio, 0) - 1) * var(--slide-travel) - 0.25rem) * -1) 0;
+}
+/* A keyboard step can stay at rest midway. Use the longer side of the track. */
+[data-slot="slide-confirm-label"][data-side="start"] {
+  padding-inline: 0.5rem calc(3rem + (1 - var(--slide-ratio)) * var(--slide-travel));
+}
+[data-slot="slide-confirm-label"][data-side="end"] {
+  padding-inline: calc(3rem + var(--slide-ratio) * var(--slide-travel)) 0.5rem;
 }
 [data-slot="slide-confirm"][data-state="dragging"] [data-slot="slide-confirm-label"] {
   opacity: max(0.15, calc(1 - var(--slide-ratio, 0) * 1.15));
