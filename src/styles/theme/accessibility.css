@@ -54,6 +54,13 @@
     border-color: GrayText;
     background: Canvas;
   }
+  [data-slot="media-hero-stage"],
+  [data-slot="media-hero"] :is([data-slot="media-hero-head"], [data-slot="media-hero-words"]) {
+    background: Canvas;
+  }
+  [data-slot="media-card-done"] {
+    border: 1px solid CanvasText;
+  }
   [data-slot="button"][data-morph] > [data-slot="button-morph-surface"],
   [data-slot="button"][data-glass],
   [data-slot="slide-confirm"],

@@ -19,7 +19,8 @@ closed row. With [optional details](patterns.md#summaries-and-secondary-actions)
 typing, rotate the device and verify that the same field retains focus and its value.
 At a width of 390px, two 8rem tracks and the standard gap fit inside a regular page.
 Choose `MediaGrid` for covers, `MediaShelf` for a horizontal row and `MediaStage` for tools around
-a viewfinder. Keep a visible subject between the two edges. Pair a value with its unit and let the person
+a viewfinder. Choose `MediaHero` for [a screen about one pictured thing](patterns.md#a-screen-about-one-pictured-thing).
+Keep a visible subject between the two edges. Pair a value with its unit and let the person
 tap a tick position or a neighbouring wheel option. A radial `SpeedDial` needs space toward the start
 edge and in its opening direction. Its actions remain available through the trigger and arrow keys.
 
@@ -207,7 +208,8 @@ The protagonist:
   a supporting fact.
 - Draw it with the part made for it. A figure with a target is a `ProgressRing size="lg"`: the figure inside the ring
   at 40px, what it is under it (`caption`). A figure alone is a `Metric size="lg"`, on the page itself
-  (`variant="plain"`) or in its quiet card. A title is the `Heading size="page"` of the page, or a `FocusCard`.
+  (`variant="plain"`) or in its quiet card, with what it is counted in as its `unit`. The thing itself, seen, is a
+  `MediaHero`: its name is the protagonist and a figure under it stays a supporting fact. A title is the `Heading size="page"` of the page, or a `FocusCard`.
 - One on a screen, first in the content, with room around it (`Column gap="xl"`). Not in a row with other figures,
   and not in a `Card` among cards.
 - Its supporting facts come right under it, smaller and quieter: a name in `Text variant="note"`, a value in
@@ -302,7 +304,8 @@ The first screen:
   asked after, one question a screen.
 - The words over the picture are of one fixed colour (`ink`, light or dark), never the scheme's: choose a picture
   that is calm where the words lie, and say where it keeps its centre when a phone crops it (`focus`). No veil and
-  no gradient is laid over it. A photograph under a licence that asks for it shows its credit in the small print.
+  no gradient is laid over it: its words are few and the picture is chosen for them. (A `MediaHero` takes any picture,
+  so it brings a ground of its own for its words.) A photograph under a licence that asks for it shows its credit in the small print.
 - A permission (alerts, the place) is asked on a screen of its own, with its reason, before the system's question,
   and «Not now» is as easy to press as the answer. A list that is empty at first says what goes there and how
   (`Empty` with one action). `agents/examples/farther.tsx` is the whole path: the first screen, the address, one

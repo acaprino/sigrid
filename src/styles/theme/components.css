@@ -1251,6 +1251,84 @@
   padding-bottom: var(--safe-area-max-inset-bottom, 0px);
 }
 
+/* MediaHero: a picture at the head of a screen, its words at the foot and a sheet over it. The ground under the words
+   belongs to the words (`media-hero-words`), so it is as tall as they are: from 72% of the picture's dark ink on white
+   gives 7:1. The head keeps at least 60% of it, 4.5:1, for its own row, and lets go slowly under it. Over the picture and on the primary colour the
+   tokens of the text and of the solid button are the pair `--hero-ground` and `--hero-on`, written on the stage and
+   read one level in, so neither name refers to itself. */
+[data-slot="media-hero-stage"] {
+  --hero-on: var(--color-picture-ink-light);
+  min-height: clamp(20rem, 62vh, 34rem);
+  min-height: clamp(20rem, 62svh, 34rem);
+  background-color: var(--color-picture-ink-dark);
+}
+[data-slot="media-hero"][data-state="empty"] > [data-slot="media-hero-stage"] {
+  --hero-ground: var(--color-primary);
+  --hero-on: var(--color-primary-foreground);
+  background-color: var(--color-primary);
+}
+[data-slot="media-hero-ink"] {
+  --color-ink: var(--hero-on);
+  --color-ink-soft: var(--hero-on);
+  --color-ink-mute: var(--hero-on);
+  --color-ring: var(--hero-on);
+  color: var(--hero-on);
+}
+[data-slot="media-hero"][data-state="empty"] [data-slot="media-hero-actions"] {
+  --color-primary: var(--hero-on);
+  --color-primary-foreground: var(--hero-ground);
+}
+/* A theme's primary can be as dark as the ground: the solid button keeps an edge there. */
+[data-slot="media-hero"]:not([data-state="empty"]) [data-slot="media-hero-actions"] [data-slot="button"][data-variant="default"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-picture-ink-light) 28%, transparent);
+}
+/* On a small phone a long name keeps to fewer lines, and the picture stays in sight over it. */
+@container media-hero (width < 22rem) {
+  [data-slot="media-hero-words"] [data-slot="heading"][data-size="display"] {
+    font-size: 1.625rem;
+  }
+}
+[data-slot="media-hero"][data-state="empty"] [data-slot="heading"][data-size="display"] {
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  line-height: 1.05;
+}
+[data-slot="media-hero-picture"],
+[data-slot="media-hero-media"] {
+  bottom: 4rem;
+}
+[data-slot="media-hero"][data-state="image"] [data-slot="media-hero-head"] {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-picture-ink-dark) 66%, transparent),
+    color-mix(in srgb, var(--color-picture-ink-dark) 60%, transparent) calc(100% - 4rem),
+    color-mix(in srgb, var(--color-picture-ink-dark) 34%, transparent) calc(100% - 2.5rem),
+    color-mix(in srgb, var(--color-picture-ink-dark) 10%, transparent) calc(100% - 1rem),
+    transparent
+  );
+}
+[data-slot="media-hero"][data-state="image"] [data-slot="media-hero-words"] {
+  padding-top: 5rem;
+  background-image: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-picture-ink-dark) 72%, transparent) 5rem, var(--color-picture-ink-dark) calc(100% - 5rem));
+}
+/* Beside a wide window the sheet is still under it: a lower picture, and words that keep a readable measure. */
+@container media-hero (width >= 48rem) {
+  [data-slot="media-hero-stage"] {
+    min-height: clamp(18rem, 48vh, 28rem);
+    min-height: clamp(18rem, 48svh, 28rem);
+  }
+  [data-slot="media-hero-words"] > * > * {
+    width: 100%;
+    max-width: 44rem;
+  }
+  [data-slot="media-hero"][data-state="empty"] [data-slot="heading"][data-size="display"] {
+    font-size: clamp(2.25rem, 6vw, 3.5rem);
+  }
+}
+/* The sheet covers the last of the solid ground by the height of its own corners. */
+[data-slot="media-hero-sheet"] {
+  margin-top: -1.5rem;
+}
+
 /* CoverLayout: the panel at the foot has the corners of a sheet that rises from the foot of a phone. Over the picture
    a ghost button takes the colour of the words, and under the pointer a veil of that colour.
    `surface="dissolve"` fades the hero image's own alpha via a 15-stop smoothstep mask directly into `bg-paper`

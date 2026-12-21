@@ -187,7 +187,7 @@ timers or animations by hand:
   its region (the screen's `AppShell`, a `Dialog`, a `Sheet`, a `Popover`, `CommandPalette`, `FilterPopover`, a notice; `data-primary-region` marks one of the
   app's own). Menus (`DropdownMenu`, `Menubar`) stay flat and neutral with zero solid buttons allowed (`tone: 'delete'` marks destructive commands in red). A region that breaks R3 says so once in the console, with the names of the buttons, and
   `window.__sigridPrimaryActions.conflicts()` gives the same to a test. Nothing is counted in production. Fix it by
-  making all but one `outline` or `ghost`; never silence it with `data-primary-free`, which is for a gallery of buttons.
+  making all but one `outline` or `ghost` (the central action of `BottomTabs` has `emphasis: 'quiet'`); never silence it with `data-primary-free`, which is for a gallery of buttons.
 - **Monotonic surface elevation, watched while you build (R4)**: elevation climbs in one direction only — sunken chrome
   (`paper-2`: sidebar, Kanban lanes, segment track, code blocks) → base page (`paper`) → raised cards (`raised`: `Card`,
   `PreviewCard`, `Metric`) → `overlay` → `popover`. A feed of cards may lie on the sunken ground instead of the page

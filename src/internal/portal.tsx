@@ -15,7 +15,7 @@ type OverlayPortalProps = {
 
 const INHERITED_ATTRIBUTES = new Set(['data-font', 'data-font-heading', 'data-font-numeric', 'data-density', 'data-icon-sec-opacity', 'data-icon-sec-tone'])
 const WATCHED_ATTRIBUTES = ['style', 'dir', ...THEME_ATTRIBUTES]
-const THEME_VAR_PREFIXES = ['--color-', '--font-', '--density-', '--elevation-', '--radius-', '--glass-', '--region-', '--poster-', '--shadow-', '--icon-']
+const THEME_VAR_PREFIXES = ['--color-', '--font-', '--density-', '--elevation-', '--radius-', '--glass-', '--region-', '--poster-', '--figure-', '--shadow-', '--icon-']
 const LAYER_INDEX = '--sigrid-layer-index'
 /** Where an overlay's portal host stands in Zag's stack of layers (NaN before Zag registers it): higher is above. */
 export const layerOrder = (host: HTMLElement): number => Number(host.style.getPropertyValue(LAYER_INDEX) || Number.NaN)

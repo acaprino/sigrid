@@ -5260,7 +5260,7 @@
         },
         {
          "name": "heading",
-         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string; } | null",
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; readonly displayOnly?: boolean; readonly stretch?: string; } | null",
          "required": true
         },
         {
@@ -5374,7 +5374,7 @@
         },
         {
          "name": "heading",
-         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string; } | null"
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; readonly displayOnly?: boolean; readonly stretch?: string; } | null"
         },
         {
          "name": "numeric",
@@ -5489,7 +5489,7 @@
       {
        "name": "applyDisplayType",
        "call": "(el: HTMLElement, display: DisplayType | null) => void",
-       "doc": "Override the display role without resizing page titles or figures. Passing null restores the type scale."
+       "doc": "Override the display role without resizing page titles or, unless `figure` asks for it, figures. Passing null restores the type scale."
       },
       {
        "name": "applyFont",
@@ -5498,8 +5498,8 @@
       },
       {
        "name": "applyHeadingFont",
-       "call": "(el: HTMLElement, font: FontId | null, weight?: HeadingWeight, stretch?: string | null) => void",
-       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight`, optional width stretch in `--font-heading-stretch`, and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An explicit font can use weights 400 through 800."
+       "call": "(el: HTMLElement, font: FontId | null, weight?: HeadingWeight, stretch?: string | null, { displayOnly }?: HeadingFontOptions) => void",
+       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight`, optional width stretch in `--font-heading-stretch`, and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An explicit font can use weights 400 through 800. With `displayOnly` the face and its stretch go to display titles (`Heading size=\"display\"`) alone and the other titles keep the interface font at `weight`; the weight of the display title is then `applyDisplayType`'s."
       },
       {
        "name": "applyNumericFont",
@@ -5550,6 +5550,11 @@
         {
          "name": "tracking",
          "type": "\"tight\" | \"normal\" | \"open\""
+        },
+        {
+         "name": "figure",
+         "type": "\"poster\" | \"hero\"",
+         "doc": "The size of the one figure a screen is about (`Metric size=\"lg\"`): `poster` up to 56px, `hero` up to 96px, for figures of a few digits. It takes `weight` and `tracking` too. Absent, figures keep the type scale."
         }
        ]
       },
@@ -5565,6 +5570,16 @@
          "name": "iconStroke",
          "type": "number",
          "doc": "Shared standard icon stroke in CSS pixels. Omit it to inherit the stroke (1.5px by default)."
+        }
+       ]
+      },
+      {
+       "name": "HeadingFontOptions",
+       "fields": [
+        {
+         "name": "displayOnly",
+         "type": "boolean",
+         "doc": "Limit this face to display titles, keeping the titles of pages, sections and cards in the interface font."
         }
        ]
       },
@@ -9162,6 +9177,11 @@
          "doc": "Horizontal and vertical percentages, measured from the top left."
         },
         {
+         "name": "eager",
+         "type": "boolean",
+         "doc": "The picture is in sight as the screen opens (a hero): it is asked for at once. Absent, when it comes near the view."
+        },
+        {
          "name": "size",
          "type": "\"md\" | \"sm\" | \"lg\"",
          "doc": "A square of 40, 56 or 80px, for the start of a row. Without it the picture is as wide as its place."
@@ -9558,23 +9578,25 @@
       },
       {
        "name": "ProgressSegments",
-       "doc": "Blocks that fill in one by one, like the level of a meter: `value` of `max` blocks (10 by default, at most 24).",
+       "doc": "Blocks that fill in one by one, like the level of a meter: `value` of `max` blocks (10 by default, at most 24). With `parts`, blocks as wide as what each is worth, filled in any order.",
        "props": [
         {
-         "name": "value",
-         "type": "number | null",
-         "required": true,
-         "doc": "How much is done, from 0 to `max`. `null`: it is not known how far it is."
+         "name": "status",
+         "type": "\"error\"",
+         "doc": "`error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure)."
         },
         {
-         "name": "max",
-         "type": "number",
-         "doc": "The value that means done. 100 by default; for `ProgressSegments`, 10, and it is the number of blocks."
+         "name": "color",
+         "type": "string",
+         "doc": "The colour of what is measured, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent."
+        },
+        {
+         "name": "className",
+         "type": "string"
         },
         {
          "name": "aria-label",
          "type": "string",
-         "required": true,
          "doc": "What is progressing («Upload», «Import»), for screen readers."
         },
         {
@@ -9594,33 +9616,49 @@
         },
         {
          "name": "size",
-         "type": "\"md\" | \"sm\""
+         "type": "\"md\" | \"sm\" | \"lg\"",
+         "doc": "`lg` is 8px: the bar under the one figure of a screen."
         },
         {
-         "name": "inline",
-         "type": "boolean",
-         "doc": "In a line of words (the frame's status row): 192px, and it never gives way, so the words around it keep their place. Absent: as wide as its place."
+         "name": "value",
+         "type": "number | null"
         },
         {
-         "name": "status",
-         "type": "\"error\"",
-         "doc": "`error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure)."
+         "name": "max",
+         "type": "number"
         },
         {
-         "name": "color",
-         "type": "string",
-         "doc": "The colour of what is measured, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent."
-        },
+         "name": "parts",
+         "type": "undefined"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ProgressPart",
+       "doc": "One part of a whole that `ProgressSegments` draws: as wide as its `value`, filled when it is `done`.",
+       "fields": [
         {
-         "name": "className",
+         "name": "id",
          "type": "string"
+        },
+        {
+         "name": "value",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "done",
+         "type": "boolean"
         }
        ]
       }
      ],
      "also": [
       "ProgressProps",
-      "ProgressRingProps"
+      "ProgressRingProps",
+      "ProgressSegmentsProps"
      ]
     },
     {
@@ -11139,6 +11177,7 @@
     "PopoverWidth",
     "ProgressProps",
     "ProgressRingProps",
+    "ProgressSegmentsProps",
     "RadioGroupItemProps",
     "RadioGroupProps",
     "RatingProps",
@@ -17500,6 +17539,87 @@
      ]
     },
     {
+     "file": "src/components/media-hero.tsx",
+     "about": "The picture a screen of an app is about, edge to edge at its head: the dish of the next meal, the place of today's\nbooking, the record that is playing. Its name lies over the foot of the picture with the one or two things to do with\nit, and the rest of the screen rises over it as a sheet (`children`).\n- The words are never on the bare picture. A ground tied to them, not to the picture, goes from nothing to solid as\n  they start, so a name of one line and one of four read the same over a white plate (4.5:1, DESIGN.md). It is the\n  one shade Sigrid lays over a picture for reading; the head (`start`, `end`) has its own, as tall as its row.\n- Three states of the picture, one height, so nothing below moves when it arrives or is not there (R14):\n  `image`; `pending`, the still dark ground while a picture is being made; `empty`, no picture at all. In `empty` the\n  name takes the picture's place: larger, on the theme's primary colour, and what stands on it takes the pair of\n  colours the other way round (a solid button is light on the brand, at the same contrast as the brand on light).\n- `media` puts something live in the picture's place, over the picture that holds it until it is ready: a model to\n  turn, a map, a viewfinder. A finger reaches it between the words and the buttons.\n- The solid button here is the screen's one (R3): the bar at the foot then takes a quiet action\n  (`BottomTabs action={{ emphasis: 'quiet' }}`). Any other button over the picture is `variant=\"outline\" glass=\"dark\"`.\nIt stands in the content of an `AppShell`, outside `Page`, which has margins of its own: put the `Page` inside, as its\n`children`. The first screen of an app before a person is in is a `CoverLayout`; a picture among others a `MediaCard`.",
+     "components": [
+      {
+       "name": "MediaHero",
+       "doc": "The one thing a screen is about, as large as its picture, with its name, what to do with it and the rest of the screen under it.",
+       "props": [
+        {
+         "name": "src",
+         "type": "string | null",
+         "doc": "The picture: an address (https, a path), a `blob:` or a `data:image/…`. Absent or refused: the name stands in its place."
+        },
+        {
+         "name": "alt",
+         "type": "string",
+         "doc": "What the picture shows, for who cannot see it. Empty (`\"\"`, the default) when the title already says it."
+        },
+        {
+         "name": "focus",
+         "type": "readonly [number, number]",
+         "doc": "Horizontal and vertical percentages the crop keeps in sight, measured from the top left."
+        },
+        {
+         "name": "media",
+         "type": "React.ReactNode",
+         "doc": "Something live in the picture's place (a model to turn, a map), over the picture. Supply its own accessible controls."
+        },
+        {
+         "name": "pending",
+         "type": "boolean",
+         "doc": "The picture is on its way: the same height, a still dark ground and the words, with no word about a missing picture."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the thing: the title of the screen, at the display size."
+        },
+        {
+         "name": "level",
+         "type": "3 | 1 | 2",
+         "doc": "The level of the title in the page's outline. Default 1."
+        },
+        {
+         "name": "kicker",
+         "type": "React.ReactNode",
+         "doc": "A few words over the title («Lunch, now»)."
+        },
+        {
+         "name": "credit",
+         "type": "React.ReactNode",
+         "doc": "Where the picture comes from, beside the kicker («Image made with AI»), only while there is one."
+        },
+        {
+         "name": "start",
+         "type": "React.ReactNode",
+         "doc": "At the start of the head, over the picture: the day, the way back."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "At the end of the head: a calendar, «more»."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "What to do with the thing: one solid button and at most one `outline glass=\"dark\"`."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "The rest of the screen, on a sheet that rises over the foot of the picture."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "MediaHeroProps"
+     ]
+    },
+    {
      "file": "src/components/media.tsx",
      "about": "Cover links, aligned collections and a stage for a picture or a live feed. Media never supplies the accessible name of a control.",
      "components": [
@@ -17553,6 +17673,16 @@
          "name": "row",
          "type": "boolean",
          "doc": "A compact row keeps the same target when a collection switches to list view."
+        },
+        {
+         "name": "captionAt",
+         "type": "\"over\" | \"below\"",
+         "doc": "Where the words are: `over` the picture on a dark band (the default), or `below` it on the page, for small tiles whose picture would be hidden by its own words (three across a phone)."
+        },
+        {
+         "name": "done",
+         "type": "boolean",
+         "doc": "The thing is done (a meal logged, a lesson finished): a mark on the picture, with its word for screen readers."
         }
        ]
       },
@@ -17567,7 +17697,7 @@
         },
         {
          "name": "items",
-         "type": "readonly (Omit<PictureProps, \"size\"> & { title: string; description?: string | undefined; href?: string | undefined; onClick?: React.MouseEventHandler<HTMLElement> | undefined; row?: boolean | undefi…",
+         "type": "readonly (Omit<PictureProps, \"size\" | \"eager\"> & { title: string; description?: string | undefined; href?: string | undefined; onClick?: React.MouseEventHandler<HTMLElement> | undefined; row?: boolea…",
          "required": true
         },
         {
@@ -17783,6 +17913,11 @@
          "doc": "The figure itself, rendered in tabular figures (`2xl` semibold; `4xl` with `size=\"lg\"`). Zero is always displayed."
         },
         {
+         "name": "unit",
+         "type": "string",
+         "doc": "What the figure is counted in, small on its baseline («kcal left», «kg»). A currency belongs in `format`."
+        },
+        {
          "name": "delta",
          "type": "MetricDelta",
          "doc": "Optional period-over-period change, always paired with a direction icon and accessible direction text."
@@ -17835,7 +17970,7 @@
         {
          "name": "size",
          "type": "\"md\" | \"lg\"",
-         "doc": "`lg`: the one figure a screen is about (a balance, what is left of a budget), at the display size (40px). One on a screen, at its head: the other figures of the screen stay `md`, so this is where the eye lands (docs/mobile.md, «One thing is the largest»)."
+         "doc": "`lg`: the one figure a screen is about (a balance, what is left of a budget), at the display size (40px, or the size `display.figure` gives it in the theme). One on a screen, at its head: the other figures of the screen stay `md`, so this is where the eye lands (docs/mobile.md, «One thing is the largest»)."
         },
         {
          "name": "className",
@@ -20318,6 +20453,7 @@
     "MarkdownBlocksProps",
     "MediaCardProps",
     "MediaGridProps",
+    "MediaHeroProps",
     "MediaShelfProps",
     "MediaStageProps",
     "MessageProps",
@@ -20968,7 +21104,7 @@
         {
          "name": "action",
          "type": "BottomTabsAction",
-         "doc": "Optional protruding round accent action placed at the center of the bar (e.g. quick-add `+` opening a `Sheet`). Counted as the screen's single solid primary action (R3)."
+         "doc": "Optional protruding round accent action placed at the center of the bar (e.g. quick-add `+` opening a `Sheet`). Counted as the screen's single solid primary action (R3), unless its `emphasis` is `quiet`."
         },
         {
          "name": "tint",
@@ -21036,6 +21172,11 @@
         {
          "name": "disabled",
          "type": "boolean"
+        },
+        {
+         "name": "emphasis",
+         "type": "\"quiet\" | \"primary\"",
+         "doc": "`quiet`: the same button on the raised surface, in the ink, for an app whose screens have a solid action of their own (a `MediaHero`). Then it is not counted as the screen's solid action (R3). Keep it the same in every place, so the bar never changes as the person moves. Default `primary`."
         }
        ]
       }

@@ -87,6 +87,9 @@ const FONT_ICON_STROKE_VARIABLE = '--font-icon-stroke'
 export const HEADING_FONT_VARIABLE = '--font-heading'
 export const HEADING_WEIGHT_VARIABLE = '--font-heading-weight'
 export const HEADING_STRETCH_VARIABLE = '--font-heading-stretch'
+/** The same for display titles alone, written by `applyHeadingFont` with `displayOnly`. */
+const DISPLAY_FONT_VARIABLE = '--font-poster'
+const DISPLAY_STRETCH_VARIABLE = '--font-poster-stretch'
 
 /** The numeric figures' font and optional width stretch, written by `applyNumericFont`; unset, figures inherit `--font-sans` with `tabular-nums`. */
 export const NUMERIC_FONT_VARIABLE = '--font-numeric'
@@ -100,7 +103,7 @@ export const NUMERIC_STRETCH_VARIABLE = '--font-numeric-stretch'
  */
 export const THEME_VARIABLES: readonly string[] = (() => {
   const t = themeTokens(BASE_THEME, 'light')
-  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, ...THEME_REGION_TINT_VARIABLES, ...ICON_SETTING_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, FIGURE_FONT_VARIABLE, '--poster-size', '--poster-weight', '--poster-tracking', ...DENSITY_VARIABLES]
+  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, ...THEME_REGION_TINT_VARIABLES, ...ICON_SETTING_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, FIGURE_FONT_VARIABLE, '--poster-size', '--poster-weight', '--poster-tracking', '--figure-size', '--figure-weight', '--figure-tracking', DISPLAY_FONT_VARIABLE, DISPLAY_STRETCH_VARIABLE, ...DENSITY_VARIABLES]
 })()
 
 export function isFontId(value: unknown): value is FontId {
@@ -232,17 +235,32 @@ export interface DisplayType {
   readonly size?: 'compact' | 'poster' | 'hero'
   readonly weight?: HeadingWeight
   readonly tracking?: 'tight' | 'normal' | 'open'
+  /**
+   * The size of the one figure a screen is about (`Metric size="lg"`): `poster` up to 56px, `hero` up to 96px, for figures of a few
+   * digits. It takes `weight` and `tracking` too. Absent, figures keep the type scale.
+   */
+  readonly figure?: 'poster' | 'hero'
 }
 
-/** Override the display role without resizing page titles or figures. Passing null restores the type scale. */
+/** Override the display role without resizing page titles or, unless `figure` asks for it, figures. Passing null restores the type scale. */
 export function applyDisplayType(el: HTMLElement, display: DisplayType | null): void {
   const size = display?.size && { compact: '2rem', poster: 'clamp(2.25rem, 6vw, 3.5rem)', hero: 'clamp(2.5rem, 8vw, 5rem)' }[display.size]
   const tracking = display?.tracking && { tight: '-0.04em', normal: '0em', open: '0.04em' }[display.tracking]
   const weight = display?.weight && String(display.weight)
-  for (const [key, value] of Object.entries({ size, weight, tracking })) {
-    if (value) el.style.setProperty('--poster-' + key, value)
-    else el.style.removeProperty('--poster-' + key)
+  const figure = display?.figure && { poster: 'clamp(2.75rem, 13vw, 3.5rem)', hero: 'clamp(3.5rem, 22vw, 6rem)' }[display.figure]
+  const role = (name: string, values: Record<string, string | undefined>) => {
+    for (const [key, value] of Object.entries(values)) {
+      if (value) el.style.setProperty(`--${name}-${key}`, value)
+      else el.style.removeProperty(`--${name}-${key}`)
+    }
   }
+  role('poster', { size, weight, tracking })
+  role('figure', figure ? { size: figure, weight, tracking } : { size: undefined, weight: undefined, tracking: undefined })
+}
+
+export interface HeadingFontOptions {
+  /** Limit this face to display titles, keeping the titles of pages, sections and cards in the interface font. */
+  readonly displayOnly?: boolean | undefined
 }
 
 export interface NumericFontOptions {
@@ -264,9 +282,17 @@ function validStretch(value: string | null | undefined): string | null {
  * Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in
  * `--font-heading-weight`, optional width stretch in `--font-heading-stretch`, and `data-font-heading`. Passing `null`
  * clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An
- * explicit font can use weights 400 through 800.
+ * explicit font can use weights 400 through 800. With `displayOnly` the face and its stretch go to display titles
+ * (`Heading size="display"`) alone and the other titles keep the interface font at `weight`; the weight of the display
+ * title is then `applyDisplayType`'s.
  */
-export function applyHeadingFont(el: HTMLElement, font: FontId | null, weight: HeadingWeight = 600, stretch?: string | null): void {
+export function applyHeadingFont(el: HTMLElement, font: FontId | null, weight: HeadingWeight = 600, stretch?: string | null, { displayOnly = false }: HeadingFontOptions = {}): void {
+  const poster = displayOnly && font !== null
+  if (poster) el.style.setProperty(DISPLAY_FONT_VARIABLE, fontById(font).stack)
+  else el.style.removeProperty(DISPLAY_FONT_VARIABLE)
+  const posterStretch = poster ? validStretch(stretch) : null
+  if (posterStretch) el.style.setProperty(DISPLAY_STRETCH_VARIABLE, posterStretch)
+  else el.style.removeProperty(DISPLAY_STRETCH_VARIABLE)
   if (font === null) {
     el.style.removeProperty(HEADING_FONT_VARIABLE)
     el.style.removeProperty(HEADING_WEIGHT_VARIABLE)
@@ -274,9 +300,10 @@ export function applyHeadingFont(el: HTMLElement, font: FontId | null, weight: H
     el.removeAttribute('data-font-heading')
     return
   }
-  el.style.setProperty(HEADING_FONT_VARIABLE, fontById(font).stack)
+  if (poster) el.style.removeProperty(HEADING_FONT_VARIABLE)
+  else el.style.setProperty(HEADING_FONT_VARIABLE, fontById(font).stack)
   el.style.setProperty(HEADING_WEIGHT_VARIABLE, String(weight))
-  const safeStretch = validStretch(stretch)
+  const safeStretch = poster ? null : validStretch(stretch)
   if (safeStretch) el.style.setProperty(HEADING_STRETCH_VARIABLE, safeStretch)
   else el.style.removeProperty(HEADING_STRETCH_VARIABLE)
   el.setAttribute('data-font-heading', font)

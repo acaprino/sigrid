@@ -65,7 +65,7 @@ export interface ThemePreset {
   readonly density: DensityDef
   /** The interface font, and the titles', figures' and code's where they have another. */
   readonly font: FontId
-  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string } | null
+  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight; readonly displayOnly?: boolean; readonly stretch?: string } | null
   readonly numeric: { readonly font: FontId; readonly displayOnly?: boolean; readonly stretch?: string } | null
   readonly display?: DisplayType | undefined
   readonly monoFont: FontId | null
@@ -99,7 +99,7 @@ export interface ThemePresetOverride {
   readonly profile?: ProfileId | undefined
   readonly density?: DensityId | DensityDef | undefined
   readonly font?: FontId | undefined
-  readonly heading?: { readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string } | null | undefined
+  readonly heading?: { readonly font: FontId; readonly weight: HeadingWeight; readonly displayOnly?: boolean; readonly stretch?: string } | null | undefined
   readonly numeric?: { readonly font: FontId; readonly displayOnly?: boolean; readonly stretch?: string } | null | undefined
   readonly display?: DisplayType | undefined
   readonly monoFont?: FontId | null | undefined
@@ -1002,7 +1002,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdI
       : def.iconSettings ?? null
   applyIconSettings(el, mergedIconSettings)
   applyDisplayType(el, def.display ?? null)
-  applyHeadingFont(el, def.heading?.font ?? null, def.heading?.weight, def.heading?.stretch)
+  applyHeadingFont(el, def.heading?.font ?? null, def.heading?.weight, def.heading?.stretch, { displayOnly: def.heading?.displayOnly })
   applyNumericFont(el, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly, stretch: def.numeric?.stretch })
   let chosenDensity = def.density
   if (options.density !== undefined) {

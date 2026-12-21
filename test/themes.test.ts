@@ -332,8 +332,18 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(cloned.style.getPropertyValue('--font-numeric-stretch')).toBe('108%')
   expect(cloned.style.getPropertyValue('--poster-tracking')).toBe('-0.04em')
   expect(cloned.style.getPropertyValue('--poster-weight')).toBe('800')
+  expect(cloned.style.getPropertyValue('--figure-size')).toBe('')
+  // `displayOnly` keeps the face for display titles; `display.figure` sizes the figure of a screen, and both are copied and cleared.
+  applyThemePreset(el, extendTheme(poster, { heading: { font: 'archivo', weight: 600, stretch: '118%', displayOnly: true }, display: { weight: 800, figure: 'poster' } }))
+  copyTheme(el, cloned)
+  expect(cloned.style.getPropertyValue('--font-heading')).toBe('')
+  expect(cloned.style.getPropertyValue('--font-heading-stretch')).toBe('')
+  expect(cloned.style.getPropertyValue('--font-poster')).toBe(fontById('archivo').stack)
+  expect(cloned.style.getPropertyValue('--font-poster-stretch')).toBe('118%')
+  expect(cloned.style.getPropertyValue('--figure-size')).toContain('clamp(')
+  expect(cloned.style.getPropertyValue('--figure-weight')).toBe('800')
   applyThemePreset(el, null)
-  expect(el.style.getPropertyValue('--poster-size')).toBe('')
+  for (const name of ['--poster-size', '--font-poster', '--font-poster-stretch', '--figure-size', '--figure-weight']) expect(el.style.getPropertyValue(name), name).toBe('')
 
   // `ashfall` accepts an explicit `density` override (e.g. `compact` for dense workbenches) and updates base dials even without `scheme`.
   applyThemePreset(el, 'ashfall', { density: 'compact' })

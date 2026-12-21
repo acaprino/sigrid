@@ -122,7 +122,8 @@ export function auditPage(options) {
     'display-sample': { sizes: [40] },
     // The display heading has two fluid sizes. Measure both at this viewport, including browser zoom.
     'display-heading': {
-      sizes: [32, 36, 40, unit(lengthOf('font-size', 'clamp(2.25rem, 6vw, 3.5rem)')), unit(lengthOf('font-size', 'clamp(2.5rem, 8vw, 5rem)'))],
+      // 26px: a `MediaHero` on a phone narrower than 352px.
+      sizes: [26, 32, 36, 40, unit(lengthOf('font-size', 'clamp(2.25rem, 6vw, 3.5rem)')), unit(lengthOf('font-size', 'clamp(2.5rem, 8vw, 5rem)'))],
       weights: [700, 800],
     },
     'sheet-pile-title': { sizes: [17] },
@@ -145,7 +146,11 @@ export function auditPage(options) {
     'toggle-group-item': { weights: [700] },
     // The one figure a screen is about, at the display size (`ProgressRing size="lg"`, `Metric size="lg"`).
     'progress-ring': { sizes: [40] },
-    metric: { sizes: [40] },
+    // With `display.figure` the metric's is fluid, and as heavy as the display title.
+    metric: {
+      sizes: [40, unit(lengthOf('font-size', 'clamp(2.75rem, 13vw, 3.5rem)')), unit(lengthOf('font-size', 'clamp(3.5rem, 22vw, 6rem)'))],
+      weights: [700, 800],
+    },
     button: { spaces: true },
     'agent-steering-now': { spaces: true },
     // A count is a mark as wide as its digits: its 6px sides keep one digit round; a badge keeps 10px sides (`px-2.5`) across densities.
