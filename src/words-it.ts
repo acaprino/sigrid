@@ -488,7 +488,7 @@ export const ITALIAN_WORDS: Words = {
     point: (lat, lon) => `Latitudine ${lat}, longitudine ${lon}`,
     radius: 'Raggio',
     unavailable: 'Qui la mappa non si può disegnare',
-    unavailableHint: 'Questo dispositivo o browser non ha WebGL. I tasti, le coordinate e il raggio funzionano lo stesso.',
+    unavailableHint: 'Ora questo dispositivo o browser non può disegnarla (manca WebGL, o la mappa non si è caricata). I tasti, le coordinate e il raggio funzionano lo stesso.',
     places: (count) => `Luoghi sulla mappa: ${count}`,
     credits: 'Dati della mappa',
   },

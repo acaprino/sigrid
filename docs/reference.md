@@ -2078,7 +2078,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       every move of the view, the person's or the app's (use it to load the streets of the area). An app that keeps
       the view gives `center` and `zoom` back as they came, so a later change of its own (a «Back to my place») moves
       the view; one that does not keep them leaves the person's view where it is. A pan never moves the pin, chooses
-      a mark, puts the view back or moves the focus. `readOnly` keeps the pin where it is.
+      a mark or puts the view back; a press on the map gives it the focus, as on any control. `readOnly` keeps the pin where it is.
     - The radius is drawn on the ground: a ring of points that many metres from the pin on the sphere of the mean
       Earth radius (`geoCircle`), so 100 m stays 100 m at every latitude and zoom. `geoDistance`, `geoDestination`,
       `geoOffset` and `metresPerPixel` come from the same entry, for the distances an app shows beside the map.
@@ -2088,8 +2088,12 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       (`credits`, `{ label, href }`, an `http(s)` address only) are written under it. Without WebGL the map's place
       shows a note, and the keys, the coordinates, the radius, the list and the credits keep working.
     - The colours are the page's tokens, read again when the look changes; names are drawn as text with the page's
-      font, never as markup. A view the app moves glides with the `graph` movement; with motion off or reduced it
-      jumps, names do not fade in and a pan has no inertia.
+      font, never as markup. A view the app moves glides with the `graph` movement; with that movement off (its
+      switch or the Minimal preset), motion off or reduced it jumps, names do not fade in and a pan has no inertia.
+      MapLibre keeps that choice for the whole page: the map made last decides the inertia of every map on it.
+    - A drag of the pin ends wherever it is let go, on the map or not, and asks for the last place it had on the
+      map; a touch the system cancels asks for nothing. The pin is then drawn from `point` again, so a point the
+      app refuses goes back.
 
   ```tsx
   import { GeoMap, type GeoPoint } from '@acaprino/sigrid/geo-map'

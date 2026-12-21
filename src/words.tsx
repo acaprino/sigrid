@@ -2051,7 +2051,7 @@ export const DEFAULT_WORDS: Words = {
     point: (lat, lon) => `Latitude ${lat}, longitude ${lon}`,
     radius: 'Radius',
     unavailable: 'The map cannot be drawn here',
-    unavailableHint: 'This device or browser has no WebGL. The keys, the coordinates and the radius still work.',
+    unavailableHint: 'This device or browser cannot draw it right now (no WebGL, or the map did not load). The keys, the coordinates and the radius still work.',
     places: (count) => `Places on the map: ${count}`,
     credits: 'Map data',
   },

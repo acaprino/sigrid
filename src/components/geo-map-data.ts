@@ -60,10 +60,17 @@ export const GEO_PIN_HIT_LAYER = 'sigrid-geo-pin-hit'
 /** The longest name drawn; a longer one is cut. */
 const MAX_TEXT = 200
 
-/** A name as it is drawn: without control characters, its blanks counted once, at most 200 characters. */
+/**
+ * A name as it is drawn: without control characters or marks that turn the direction of the text (an override left
+ * open in a name would turn the distance written after it), its blanks counted once, at most 200 characters.
+ */
 export function safeMapText(text: unknown): string {
   if (typeof text !== 'string') return ''
-  const clean = text.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim()
+  const clean = text
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
   return clean.length > MAX_TEXT ? `${clean.slice(0, MAX_TEXT - 1)}…` : clean
 }
 
