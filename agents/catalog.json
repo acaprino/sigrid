@@ -5942,6 +5942,12 @@
          "required": true
         },
         {
+         "name": "geoMap",
+         "type": "{ readonly label: string; readonly roleDescription: string; readonly hintEdit: string; readonly hintView: string; readonly zoomIn: string; readonly zoomOut: string; readonly pinAtCentre: string; read…",
+         "required": true,
+         "doc": "The words of a geographic map (`GeoMap`, `@acaprino/sigrid/geo-map`)."
+        },
+        {
          "name": "saveStatus",
          "type": "{ readonly saving: string; readonly unsaved: string; readonly saved: string; readonly failed: string; readonly retry: string; }",
          "required": true
@@ -6390,6 +6396,11 @@
         {
          "name": "graph",
          "type": "Partial<{ readonly view: string; readonly zoomIn: string; readonly zoomOut: string; readonly fit: string; readonly find: string; readonly map: string; readonly open: (item: string) => string; readonl…"
+        },
+        {
+         "name": "geoMap",
+         "type": "Partial<{ readonly label: string; readonly roleDescription: string; readonly hintEdit: string; readonly hintView: string; readonly zoomIn: string; readonly zoomOut: string; readonly pinAtCentre: stri…",
+         "doc": "The words of a geographic map (`GeoMap`, `@acaprino/sigrid/geo-map`)."
         },
         {
          "name": "saveStatus",
@@ -34954,6 +34965,346 @@
    ],
    "typeOnly": [
     "MermaidDiagramProps"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/geo-map",
+   "files": [
+    {
+     "file": "src/components/geo-map-data.ts",
+     "about": "What `GeoMap` hands its map engine, made from the app's data and the page's look, with no engine in it: the GeoJSON\nof each source (the streets, the names, the marks, the ring of the radius, the pin) and the style (the layers in the\ntoolkit's colours). Pure functions, so that the arithmetic of the ring and the safety of the names are tested without\na map. Every text of the app is data of a feature, drawn by the engine as text: it is never markup.",
+     "functions": [
+      {
+       "name": "safeMapText",
+       "call": "(text: unknown) => string",
+       "doc": "A name as it is drawn: without control characters or marks that turn the direction of the text (an override left open in a name would turn the distance written after it), its blanks counted once, at most 200 characters."
+      }
+     ],
+     "types": [
+      {
+       "name": "GeoLabel",
+       "doc": "A name of the ground the app supplies: a town, a square, a street, drawn at its point as text.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "point",
+         "type": "GeoPoint",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "rank",
+         "type": "\"feature\" | \"place\" | \"street\"",
+         "doc": "`place` (a town, a quarter: larger), `street` or `feature` (the default)."
+        }
+       ]
+      },
+      {
+       "name": "GeoLine",
+       "doc": "A line of the ground the app supplies: a street or a path, as the points it passes through.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "points",
+         "type": "readonly GeoPoint[]",
+         "required": true
+        },
+        {
+         "name": "rank",
+         "type": "\"path\" | \"major\" | \"minor\"",
+         "doc": "How much it weighs: `major` (a main road), `minor` (a street, the default) or `path` (a footway, dashed)."
+        }
+       ]
+      },
+      {
+       "name": "GeoMarker",
+       "doc": "A mark the app puts on the map: a place among results, a saved place. `label` is drawn beside it as text.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "The app's own key for it."
+        },
+        {
+         "name": "point",
+         "type": "GeoPoint",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Its name, drawn beside the mark and listed under the map."
+        },
+        {
+         "name": "emphasis",
+         "type": "boolean",
+         "doc": "Drawn in the accent: the one the app points at (the nearest, the chosen)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "src/components/geo-map-geometry.ts",
+     "about": "The arithmetic of a geographic map, with no drawing and no library: points in degrees on a sphere of the mean Earth\nradius (6,371,008.8 m, the IUGG mean radius), the great-circle distance between two of them, the point a distance\nand a bearing away, the ring of points at a distance around a centre (a radius drawn on the ground, so 100 m is\n100 m at the equator and in the north, at every zoom), and the size of a pixel of a Web Mercator view. `GeoMap`\ndraws with it, and an app can use the same functions for the distances it shows beside the map.\nLongitudes of a ring are kept continuous around its centre (a ring across the antimeridian goes past 180 rather than\njumping back to -180), which is what a map needs to draw one polygon; `geoDistance` reads them either way.",
+     "functions": [
+      {
+       "name": "geoCircle",
+       "call": "(center: GeoPoint, metres: number, steps?: number) => [number, number][]",
+       "doc": "The ring of points `metres` away from `center`, `steps` of them (at least 8, 64 by default) and the first again at the end, so that it closes: the outline of a radius on the ground, as GeoJSON wants a polygon's ring (`[longitude, latitude]` pairs, counter-clockwise). A radius that is not a positive finite number gives no ring."
+      },
+      {
+       "name": "geoDestination",
+       "call": "(from: GeoPoint, metres: number, degrees: number) => GeoPoint",
+       "doc": "The point `metres` away from `from` along the bearing `degrees` (0 north, 90 east), on the great circle. The longitude stays continuous with the start's (it may pass ±180); pass the result to `wrapLongitude` to bring it back."
+      },
+      {
+       "name": "geoDistance",
+       "call": "(a: GeoPoint, b: GeoPoint) => number",
+       "doc": "The great-circle distance between two points, in metres (haversine on the mean sphere)."
+      },
+      {
+       "name": "geoOffset",
+       "call": "(from: GeoPoint, east: number, north: number) => GeoPoint",
+       "doc": "The point `east` metres to the east and `north` metres to the north of `from` (negative for west and south): one step of a pin moved with the arrow keys. A step east or west at a pole stays where it is."
+      },
+      {
+       "name": "inBounds",
+       "call": "(point: GeoPoint, bounds: GeoBounds) => boolean",
+       "doc": "Whether a point is inside bounds (a pair of bounds across the antimeridian, west greater than east, is read as one)."
+      },
+      {
+       "name": "isGeoPoint",
+       "call": "(value: unknown) => value is GeoPoint",
+       "doc": "Whether a value is a usable point: finite numbers, the latitude within the poles."
+      },
+      {
+       "name": "metresPerPixel",
+       "call": "(lat: number, zoom: number) => number",
+       "doc": "How many metres of the ground one CSS pixel covers at a latitude and a zoom of the map (Web Mercator, 512px tiles)."
+      },
+      {
+       "name": "panCenter",
+       "call": "(center: GeoPoint, zoom: number, dx: number, dy: number) => GeoPoint",
+       "doc": "The centre of a view moved by `dx`, `dy` CSS pixels (right and down are positive) at `zoom`: a pan without a map."
+      },
+      {
+       "name": "viewBounds",
+       "call": "(center: GeoPoint, zoom: number, width: number, height: number) => GeoBounds",
+       "doc": "The part of the ground a Web Mercator view of `width` × `height` CSS pixels shows around `center` at `zoom`: what a map reports when it cannot draw (it has no WebGL) and still has a centre and a zoom."
+      },
+      {
+       "name": "wrapLongitude",
+       "call": "(lon: number) => number",
+       "doc": "A longitude brought into -180 … 180."
+      }
+     ],
+     "types": [
+      {
+       "name": "GeoBounds",
+       "doc": "A part of the ground seen by a map: its western and eastern longitudes, its southern and northern latitudes, in degrees.",
+       "fields": [
+        {
+         "name": "west",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "south",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "east",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "north",
+         "type": "number",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "GeoPoint",
+       "doc": "A point on the ground, in degrees: latitude from -90 to 90, longitude from -180 to 180 (east is positive).",
+       "fields": [
+        {
+         "name": "lat",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "lon",
+         "type": "number",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "EARTH_RADIUS_M"
+     ],
+     "alsoDocs": {
+      "EARTH_RADIUS_M": "The mean radius of the Earth, in metres: the one the distances of a map and of a geographic rule agree on."
+     }
+    },
+    {
+     "file": "src/components/GeoMap.tsx",
+     "about": "A geographic map the app controls: a centre and a zoom, a pin and a radius in metres around it, marks, and the\nstreets and names of the ground that the app supplies as data. It draws with MapLibre GL JS (its own entry of the\npackage, `./geo-map`; MapLibre is an optional peer the app installs, loaded when the first map is drawn, see\n`geo-map-engine.ts`) and fetches nothing itself: no tile server, no glyphs, no sprites, every source in memory.\n- Controlled. `center`, `zoom`, `point` and `radius` are the app's. The part reports what the person asks for and\n  changes nothing by itself: `onPointChange` (a click on the map, the pin dragged, the arrow keys, «Pin at the\n  centre»), `onRadiusChange` (the radius slider) and `onViewportChange` (the bounds, the zoom and the centre after every\n  move of the view, the person's or the app's; an app that keeps the view gives them back as `center` and `zoom`).\n  The view follows `center` and `zoom` when they change; a pan or a zoom of the person moves the view and is\n  reported, and never puts it back, moves the pin or chooses a mark (a press on the map gives it the focus, as on any\n  control).\n- The radius is drawn on the ground: a ring of points that many metres from the pin on the sphere\n  (`geo-map-geometry.ts`), which the engine projects, so 100 m is 100 m at every latitude and every zoom.\n- Without a pointer. The map is one tab stop (role `application`, described by the line of keys under it). Where the\n  pin can move (`onPointChange`, not `readOnly`) the arrows move it by a step of the view (16px of ground, Shift\n  64px), placing it at the centre first, and Enter or Space puts it at the centre; where it cannot the arrows move\n  the view. Plus and minus zoom. The coordinates of the pin are written under the map as text, and said when they\n  change; the radius has a slider; the marks are listed by name. All of it works without the map: a device without\n  WebGL 2 shows a note in its place, and keeps the keys, the coordinates, the radius, the list and the credits.\n- Credits: the sources of the data are written under the map (`credits`), with a link to each licence or page.\n- The names of the app are drawn as text by the engine and written as text by React: never as markup.\n- Motion. A change of the view the app asks for glides with the `graph` movement, for its time at the pace in use; with\n  the movement off (its switch, or the Minimal preset), motion off, or reduced by the system, the view jumps, the names\n  do not fade in and a pan stops where the finger leaves it. MapLibre keeps that last choice for the whole page (its\n  `reduceMotion` is global): the map made last decides the inertia of every map on the page.\n- The colours are the page's tokens (the ground, the lines, the ink, the accent), read again when the look changes.",
+     "components": [
+      {
+       "name": "GeoMap",
+       "doc": "A geographic map the app controls, with a pin, a radius in metres and its marks, usable with the keys alone.",
+       "props": [
+        {
+         "name": "center",
+         "type": "GeoPoint",
+         "required": true,
+         "doc": "The centre of the view. The view moves when it changes."
+        },
+        {
+         "name": "zoom",
+         "type": "number",
+         "required": true,
+         "doc": "The zoom of the view (0 the whole world, 18 a street). The view moves when it changes."
+        },
+        {
+         "name": "point",
+         "type": "GeoPoint | null",
+         "doc": "The pin, or none."
+        },
+        {
+         "name": "radius",
+         "type": "number | null",
+         "doc": "The radius around the pin, in metres; drawn on the ground."
+        },
+        {
+         "name": "radiusMin",
+         "type": "number",
+         "doc": "The ends of the radius slider and its step, in metres. Default 100 to 10,000 by 50."
+        },
+        {
+         "name": "radiusMax",
+         "type": "number"
+        },
+        {
+         "name": "radiusStep",
+         "type": "number"
+        },
+        {
+         "name": "markers",
+         "type": "readonly GeoMarker[]",
+         "doc": "Marks of the app: results, saved places. Listed by name under the map."
+        },
+        {
+         "name": "lines",
+         "type": "readonly GeoLine[]",
+         "doc": "Streets and paths of the ground, as the app has them for the area in view."
+        },
+        {
+         "name": "labels",
+         "type": "readonly GeoLabel[]",
+         "doc": "Names of the ground (towns, streets, places) at their points."
+        },
+        {
+         "name": "credits",
+         "type": "readonly GeoMapCredit[]",
+         "doc": "The sources of the data, written under the map. Data of OpenStreetMap must credit it."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "The name of the map for screen readers. Default: the toolkit's word («Map»)."
+        },
+        {
+         "name": "readOnly",
+         "type": "boolean",
+         "doc": "The pin cannot be moved (a preview): the arrows move the view."
+        },
+        {
+         "name": "onPointChange",
+         "type": "((point: GeoPoint) => void)",
+         "doc": "The person asks for the pin to be here."
+        },
+        {
+         "name": "onRadiusChange",
+         "type": "((metres: number) => void)",
+         "doc": "The person asks for this radius, in metres. Without it the radius is written, not offered."
+        },
+        {
+         "name": "onViewportChange",
+         "type": "((bounds: GeoBounds, zoom: number, center: GeoPoint) => void)",
+         "doc": "The view moved (by the person or the app): what it shows, its zoom and its centre. An app that keeps the view gives `center` and `zoom` back as they came; one that does not keeps its own, and the person's view stays where it is."
+        },
+        {
+         "name": "minZoom",
+         "type": "number",
+         "doc": "The zoom the view stays within. Default 2 to 19."
+        },
+        {
+         "name": "maxZoom",
+         "type": "number"
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"sm\" | \"lg\"",
+         "doc": "The height of the map: `sm` 192px, `md` 288px (the default), `lg` 384px."
+        },
+        {
+         "name": "notice",
+         "type": "React.ReactNode",
+         "doc": "A line the app writes under the map about its data («Zoom in for streets», «No data for this area»)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Glides of the view follow the `graph` movement. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "GeoMapCredit",
+       "doc": "A source of the map's data, credited under it: its name and, when it has one, the address of its licence or page.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "href",
+         "type": "string",
+         "doc": "An `http` or `https` address; anything else is written as plain text."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "GeoMapProps"
+     ]
+    }
+   ],
+   "typeOnly": [
+    "GeoMapProps"
    ]
   },
   {

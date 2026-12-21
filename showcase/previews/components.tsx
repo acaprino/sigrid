@@ -248,6 +248,13 @@ export const componentPreviews = {
       <Text as="div" variant="caption" mono pre>{'1  const theme = colorPalette(...)\n2  + applyTheme(root, { theme })'}</Text>
     </Card>
   ),
+  'geo-map': (
+    <Cluster>
+      <Icon name="location" />
+      <Text numeric variant="soft">45.46420, 9.19000</Text>
+      <Badge>300 m</Badge>
+    </Cluster>
+  ),
   'mermaid-diagram': (
     <Cluster>
       <Badge>develop</Badge>

@@ -5,7 +5,7 @@
 // (`src/components`), the frame of an app (`src/layout`) and the assemblies (`src/assemblies`). A level never imports
 // from one after it. And the entries of the levels stay light: what they reach by static imports takes nothing of the
 // libraries that have entries of their own (the table, the long list, the order by hand, the rich text, the graph, the
-// terminal, the dock, the code view) or
+// terminal, the dock, the code view, the map) or
 // of Motion, which loads only when an app turns animations on.
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -62,6 +62,7 @@ const SUBPATH_LEVELS: Readonly<Record<string, (typeof LEVELS)[number]>> = {
   code: 'assemblies',
   markdown: 'assemblies',
   mermaid: 'components',
+  'geo-map': 'components',
   shaders: 'components',
   chart: 'components',
   motion: 'components',
@@ -129,8 +130,26 @@ describe('the layers of the source', () => {
     }
   })
 
+  test('the map engine is loaded by one file only, with `import()`, and reached from no entry but `./geo-map`', () => {
+    const engine = join(src, 'components/geo-map-engine.ts')
+    const wrong: string[] = []
+    for (const file of sources) {
+      for (const { specifier, typeOnly } of importsOf(file)) {
+        if (/^maplibre-gl($|\/)/.test(specifier) && !typeOnly) wrong.push(`${rel(file)} → ${specifier}`)
+        const imported = target(file, specifier)
+        if (imported === engine && !['src/components/GeoMap.tsx'].includes(rel(file))) wrong.push(`${rel(file)} → ${rel(engine)}`)
+      }
+    }
+    // The engine file loads MapLibre, its worker and its stylesheet with dynamic imports, which `importsOf` leaves out.
+    const text = readFileSync(engine, 'utf8')
+    expect(text).toMatch(/import\('maplibre-gl'\)/)
+    expect(text).toMatch(/import\('maplibre-gl\/dist\/maplibre-gl-worker\.mjs\?worker&url'\)/)
+    expect(text).not.toMatch(/blob:|new Function|eval\(/)
+    expect(wrong).toEqual([])
+  })
+
   test('the main entry and the entries of the levels reach none of the heavy libraries or optional icon packs by a static import', () => {
-    const HEAVY = /^(@tanstack\/|@dnd-kit\/|@tiptap\/|@xyflow\/|@dagrejs\/|@xterm\/|dockview($|-|\/)|@codemirror\/|@lezer\/|recharts($|\/)|shaders($|\/)|motion($|\/))/
+    const HEAVY = /^(@tanstack\/|@dnd-kit\/|@tiptap\/|@xyflow\/|@dagrejs\/|@xterm\/|dockview($|-|\/)|@codemirror\/|@lezer\/|recharts($|\/)|shaders($|\/)|motion($|\/)|maplibre-gl($|\/))/
     const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?!dreamdiver\.)[\w-]+\.ts|emojis-[\w-]+\.ts|icon-variants\/|internal\/(?:(?!DreamdiverIcons\/)\w+Icons\/|emoji-packs\/))/
     const seen = new Set<string>()
     const found: string[] = []

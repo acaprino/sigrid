@@ -67,6 +67,7 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Choose a “popup”, report a result or ask for a decision | [Feedback and overlays](docs/screen-rules.md#feedback-and-overlays) and [generated interfaces](docs/ai-documents.md#feedback-in-generated-interfaces) |
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
 | Select a range, read a slider while dragging or keep a result over a workspace | [Direct manipulation](docs/patterns.md#direct-manipulation) and the installed catalogue for `DataSelection`, `Slider` and `MultiPaneColumn` |
+| Choose a place on a geographic map, with a pin and a radius in metres | The `./geo-map` entry in the [technical reference](docs/reference.md) and the installed catalogue for `GeoMap` |
 | Draw an architecture, a map of services or a pipeline | [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance) and the installed catalogue for `GraphCanvas` and `GraphLegend` |
 | Show a change in state, location or data | [Motion by component](docs/motion.md#transitions-by-component) and [saved preferences](agents/starter/src/Settings.tsx) |
 | Review an interface | [Design rules R1–R15](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
@@ -249,8 +250,8 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
-   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion`, `/generative`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
-   xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
+   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`, `/chart`, `/motion`, `/generative`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
+   xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; `/geo-map` (`GeoMap`, a map with a pin and a radius in metres) needs `npm install maplibre-gl@6.23.0`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
    Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
    `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.

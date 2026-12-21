@@ -17,6 +17,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#run-the-showcase">Showcase</a> ·
   <a href="#use-with-a-coding-agent">Coding agents</a> ·
+  <a href="#technologies-and-design-influences">Technologies</a> ·
   <a href="#documentation">Docs</a> ·
   <a href="https://github.com/acaprino/sigrid/issues/new">Report a bug</a>
 </p>
@@ -152,6 +153,20 @@ Try [Faro in dark mode](http://127.0.0.1:5180/theme-bench.html?theme=lume&device
 then open **Spegnimento** and **Ripeti** to see a menu above the time picker. The demo keeps changes in memory and controls no devices.
 
 Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a sidebar, a dock, a section strip and a compact place switcher.
+
+## Technologies and design influences
+
+| Project | Integration | Role in Sigrid |
+| --- | --- | --- |
+| [React 19](#quick-start) | Peer dependency | The host app renders Sigrid components with its own React installation. |
+| [Ark UI](docs/component-provenance.md#headless-control-implementation) | Runtime dependency | Handles control state, keyboard interaction and accessibility while Sigrid supplies the styles. |
+| [Tailwind CSS 4](agents/starter/src/app.css) | Build tool | Generates CSS from utility classes and Sigrid theme tokens. |
+| [Motion](docs/motion.md) | Runtime dependency | Animates components when enabled, respecting the system’s reduced motion setting. |
+| [React Flow](docs/design-canvas.md) | Runtime dependency | Handles panning, zooming, moving and resizing frames in Sigrid Canvas. |
+| [Antidraw](docs/component-provenance.md#sigrid-canvas) | Design reference | Inspired side-by-side screen comparisons in Sigrid Canvas, which can [import frame positions and sizes](docs/design-canvas.md#import-antidraw-positions-and-sizes) from Antidraw’s `canvas.json` v1. |
+| [Thesys OpenUI](https://github.com/thesysdev/openui) | Design reference | Inspired Sigrid’s `sigrid-ui` language for generative UI. [`GenerativeSurface`](docs/ai-documents.md#stream-interactive-interfaces-acaprinosigridgenerative) renders Sigrid components as a model streams its response. |
+| [Streamdown](https://github.com/vercel/streamdown) | Markdown reader architecture | The design pairs a lazily loaded engine based on Streamdown’s [Apache-2.0](https://github.com/vercel/streamdown/blob/main/LICENSE) code with Sigrid’s own code blocks, link handling and Mermaid diagrams. |
+| [Zero Slop Design](THIRD_PARTY.md#zero-slop-design) | Bundled tool | Checks [`DESIGN.md`](DESIGN.md) and flags code that violates its design rules. |
 
 ## Documentation
 
