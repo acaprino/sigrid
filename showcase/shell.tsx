@@ -465,8 +465,8 @@ function ShowcaseShellBody({
     [setAnimated, setMotionSettings, setEase, setPace],
   )
 
-  const openEditor = React.useCallback(() => {
-    window.open('builder.html', '_blank', 'noopener,noreferrer')
+  const openCanvas = React.useCallback(() => {
+    window.open('canvas.html', '_blank', 'noopener,noreferrer')
   }, [])
 
   // The outer showcase shell stays strictly on the invariant neutral gray (light) and anthracite (dark) baseline. It
@@ -915,7 +915,7 @@ function ShowcaseShellBody({
             animated={animated}
             onGo={go}
             onToggleAnimated={() => setAnimated((prev) => !prev)}
-            onOpenEditor={openEditor}
+            onOpenCanvas={openCanvas}
           />
           {shellHost.renderFrame({
             contentLabel,
@@ -948,7 +948,7 @@ function ShowcaseShellBody({
             animated={animated}
             onGo={go}
             onToggleAnimated={() => setAnimated((prev) => !prev)}
-            onOpenEditor={openEditor}
+            onOpenCanvas={openCanvas}
           />
           <AppShell
             frame="line"

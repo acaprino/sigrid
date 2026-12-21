@@ -1,4 +1,4 @@
-// Names shared by the live navigation sample, test bench and editor export.
+// Names shared by the live navigation sample and test bench.
 import type { FullscreenMenuLayout, FullscreenMenuTransition } from '../src/layout'
 
 export const MENU_LAYOUTS = [

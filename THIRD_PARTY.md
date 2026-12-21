@@ -815,14 +815,11 @@ SOFTWARE.
 `npm run design:check`). It comes with the package since `sigrid-check` runs it in an app. Its licence and the
 notices of what it bundles are in that folder: `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
-## Showcase editor
+## Test tools
 
-Sigrid Canvas in the showcase ([`showcase/builder.tsx`](showcase/builder.tsx),
-[`showcase/editor/puck.tsx`](showcase/editor/puck.tsx)) uses
-[`@puckeditor/core` 0.24.0](https://www.npmjs.com/package/@puckeditor/core/v/0.24.0)
-([upstream repository](https://github.com/puckeditor/puck)) under the **MIT** licence (Copyright (c) The Puck
-Contributors) as an exact development dependency for component drag-and-drop, selection and outline. The
-published npm toolkit has no runtime dependency on it.
+[`@types/node` 26.6.6](https://www.npmjs.com/package/@types/node/v/26.6.6) supplies the Node.js
+types used by the test compiler. It is a development dependency, licensed under MIT by
+[DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped).
 
 ## Showcase shaders
 

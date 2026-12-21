@@ -270,7 +270,7 @@ export function ShowcaseIndex({
       animated={animated}
       footer={
         <NavList aria-label="Showcase tools" tone="sidebar" animated={animated}>
-          <NavItem href="builder.html" target="_blank" rel="noopener noreferrer" icon={<Icon name="external" />}>
+          <NavItem href="canvas.html" target="_blank" rel="noopener noreferrer" icon={<Icon name="external" />}>
             Sigrid Canvas
           </NavItem>
         </NavList>
@@ -330,13 +330,13 @@ export function ShowcaseCommands({
   animated,
   onGo,
   onToggleAnimated,
-  onOpenEditor,
+  onOpenCanvas,
 }: {
   route: Destination
   animated: boolean
   onGo: (view: ViewId, id?: string) => void
   onToggleAnimated: () => void
-  onOpenEditor: () => void
+  onOpenCanvas: () => void
 }) {
   const { view, id } = route
   const { before, after } = adjacentDemos(findDemo(id))
@@ -379,12 +379,12 @@ export function ShowcaseCommands({
     run: onToggleAnimated,
   })
   useCommand({
-    id: 'showcase.tools.editor',
+    id: 'showcase.tools.canvas',
     label: 'Open Sigrid Canvas',
     group: 'Tools',
     icon: <Icon name="external" />,
-    keywords: 'antidraw design builder app editor layout studio prototype schermate prototipo confronto agent handoff MCP',
-    run: onOpenEditor,
+    keywords: 'antidraw review layout comments schermate confronto agent handoff MCP',
+    run: onOpenCanvas,
   })
 
   return (

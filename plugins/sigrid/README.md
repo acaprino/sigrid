@@ -9,7 +9,7 @@ Install it in the agent host. Install the toolkit in the app. A project can also
 |---|---|---|
 | Start in an empty folder | [`sigrid-new-app`](skills/sigrid-new-app/SKILL.md) | Create a Sigrid app for tracking invoices with a list and a detail screen. |
 | Change an existing screen | [`sigrid`](skills/sigrid/SKILL.md) | Add an Archive command and offer Undo from the notice. |
-| Compare frames or review an Antidraw layout | [`sigrid-canvas`](skills/sigrid-canvas/SKILL.md) | Review the selected button and propose a shorter label for the phone. |
+| Compare frames or review an Antidraw layout | [`sigrid-canvas`](skills/sigrid-canvas/SKILL.md) | Compare the phone and tablet frames and summarize the selected comments. |
 | Change appearance or preferences | [`sigrid-theme`](skills/sigrid-theme/SKILL.md) | Apply Ashfall and preview the brand colour in light and dark. |
 | Run as a native app in Tauri | [`sigrid-native`](skills/sigrid-native/SKILL.md) | Wrap the app for macOS and Android, with the system's menus, bars and share sheet. |
 | Review usability | [`sigrid-review`](skills/sigrid-review/SKILL.md) | Review the payment flow at phone and desktop widths without editing it. |
@@ -18,7 +18,7 @@ Install it in the agent host. Install the toolkit in the app. A project can also
 ## From a Sigrid Canvas selection
 
 Use `sigrid-canvas` with a `sigrid-canvas.json` file from **Canvas → Agent handoff**. For example, ask the agent to
-read the comments on the selected button and propose a shorter label. The toolkit’s `docs/design-canvas.md`
+read the selected frame’s comments and identify what to test on a phone. The toolkit’s `docs/design-canvas.md`
 describes the optional MCP command for Codex and other clients. The command ships with the toolkit.
 The plugin never starts it automatically. Follow the guide in the installed version.
 

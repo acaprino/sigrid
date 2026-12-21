@@ -2,7 +2,7 @@
 // status bar in cells, and a dock of panels the person arranges (a tree, tables, a chart, a feed, figures), each
 // opened and closed from the View menu, with a detail beside them; the layout is kept between visits. `?look=classic` (the default) is the dense chrome; `?look=plain` is the same
 // app with the toolkit's usual bar, to compare. `?scheme=light|dark`, `?env=prod` for the cell that must not be missed.
-import './run.css'
+import './full-window.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { applyDensity, applyFont, colorPalette, densityWith, type ThemeDef } from '../src/index'

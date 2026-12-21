@@ -2,7 +2,7 @@
 
 - **Status:** Approved (2026-11-27)
 - **Date:** 2026-11-27
-- **Scope:** `@acaprino/sigrid` (`src/layout`, `src/primitives`, `src/styles`, `src/words`, `showcase/editor`, `showcase`, `docs`, `agents`)
+- **Scope:** `@acaprino/sigrid` (`src/layout`, `src/primitives`, `src/styles`, `src/words`, `showcase`, `docs`, `agents`)
 
 ---
 
@@ -23,7 +23,7 @@ Document-centric apps (such as a notes or multi-document workspace) need a secon
 4. Scrollable tabs expose an explicit overflow scroll control (`>`) in a fixed slot so desktop mouse users can advance without shifting the trailing add button.
 5. A new-tab button (`+`) sits at the trailing end after a vertical divider, followed (in desktop/Tauri windows) by drag space and `WindowControls`.
 
-At the same time, Sigrid must remain **composable** across both layouts (in consumer apps, the visual editor `showcase/editor/`, exported JSX, and showcase examples) while preserving:
+At the same time, Sigrid must remain **composable** across both layouts (in consumer apps, and showcase examples) while preserving:
 - `AGENTS.md` ("One look for every app", zero custom app CSS / `own-class`),
 - `DESIGN.md` (R1–R14, especially ADHD-first accent guidance R1/R2, border-or-shadow R4, SigridIcons / no emoji R6, radii scale R7, fixed shared controls R14),
 - `docs/mobile.md` (thumb-first bottom navigation for 2–5 top-level views, no drawer on phone for this pattern, `44px` coarse touch targets, safe areas),
@@ -38,19 +38,19 @@ At the same time, Sigrid must remain **composable** across both layouts (in cons
 - Support both classic stacked-bar shells (`top="bar"`, default) and unified-top-row document shells (`top="unified"`, inside `frame="sheet"`) through a single `AppShell` component, with zero breaking changes to existing call sites.
 - Provide a reusable `DocumentTabs` / `DocumentTab` layout assembly in `src/layout/` (built on `src/primitives/tabs.tsx`) that supports closable/addable tabs, explicit overflow scroll controls (`>` / `<`), keyboard focus management, and attached-sheet geometry.
 - Keep responsive adaptation deterministic (`full -> rail -> drawer` at `850 / 620px`, `docked -> drawer` at `1000px`), supporting **no-drawer mobile** via `bottomBar` (`ToolbarTabs edge="top" layout="stacked"`) with full-width document tabs at the head.
-- Carry the composition cleanly through `showcase/editor/` (`model.ts`, `catalog.ts`, `builder.tsx`, `render.tsx`, `codegen.ts`, `entries.ts`), `showcase/` layout patterns, `docs/patterns.md`, and `agents/examples/`.
+- Carry the composition cleanly through `showcase/written/notes.tsx`, `showcase/` layout patterns, `docs/patterns.md`, and `agents/examples/`.
 
 ### Non-Goals
 - Replacing or deprecating `TitleBar` + `ToolbarTabs` (the stacked Xiox/Imago layout remains the default).
 - Replacing `Workspace` (`src/assemblies/workspace.tsx`) split-pane tiling (though `Workspace` may later adopt `TabsList`'s overflow buttons).
-- Building a Figma-style freeform CSS auto-layout editor (arbitrary padding/gap/flex controls in `builder.tsx`).
+- Building a Figma-style freeform CSS auto-layout editor (arbitrary padding/gap/flex controls).
 - Inferring `top="unified"` implicitly at runtime from filled slots (`tabs` + `sidebar`).
 
 ### Anti-Goals (Failure Conditions)
 - **Control jumping (R14 violation):** sidebar toggle shifting horizontally between column and rail, or `+` shifting when `>` appears/disappears.
 - **Broken Tauri desktop windowing:** dialogs/sheets covering window drag areas or `WindowControls`, or missing `app-region: drag` / `--titlebar-start` macOS traffic-light clearance.
 - **Layer violation:** `src/layout/` importing from `src/assemblies/` (must fail `test/layers.test.ts`).
-- **Token drift:** hardcoded off-scale radii (e.g. hardcoded `12px`), hardcoded colors, emojis in UI, or custom CSS classes in exported editor code (`sigrid-check` with `own-class`).
+- **Token drift:** hardcoded off-scale radii (e.g. hardcoded `12px`), hardcoded colors, emojis in UI, or custom CSS classes in app code (`sigrid-check` with `own-class`).
 - **Mixed mobile navigation:** showing both a drawer and a `bottomBar` listing the same places, or using a modal `Sheet` as primary mobile navigation.
 
 ---
@@ -59,9 +59,9 @@ At the same time, Sigrid must remain **composable** across both layouts (in cons
 
 | Approach | Summary | Trade-offs | Decision |
 |---|---|---|---|
-| **1. Explicit `top="bar" \| "unified"` on `AppShell` + `DocumentTabs` in `src/layout/`** | One `AppShell`, explicit opt-in geometry inside `frame="sheet"`. Single logical top band above `[data-slot="app-shell-overlays"]`. Shared `DocumentTabs` in `src/layout/`. Deterministic responsive matrix; no drawer on mobile when `sidebar` is omitted on narrow + `bottomBar` is provided. | Adds a small prop surface (`top`, `sidebarHead`, `sidebarCollapsed`/`onSidebarCollapsedChange`, `dragProps`, `windowControls`) and one new layout module (`document-tabs.tsx`). Preserves all Tauri, F6, R14, and editor/codegen invariants cleanly. | **Selected** |
+| **1. Explicit `top="bar" \| "unified"` on `AppShell` + `DocumentTabs` in `src/layout/`** | One `AppShell`, explicit opt-in geometry inside `frame="sheet"`. Single logical top band above `[data-slot="app-shell-overlays"]`. Shared `DocumentTabs` in `src/layout/`. Deterministic responsive matrix; no drawer on mobile when `sidebar` is omitted on narrow + `bottomBar` is provided. | Adds a small prop surface (`top`, `sidebarHead`, `sidebarCollapsed`/`onSidebarCollapsedChange`, `dragProps`, `windowControls`) and one new layout module (`document-tabs.tsx`). Preserves all Tauri, F6 and R14 invariants cleanly. | **Selected** |
 | **2. Full-height `Sidebar` column beside `TitleBar` + sheet** | Keep `Sidebar` reaching the top edge of the viewport and place `TitleBar` only over the right column. | Splits the top horizontal boundary: `[data-slot="app-shell-overlays"]` cannot sit cleanly below both columns' top chrome without duplicating overlay positioning, drag contexts, and macOS inset handling. | Rejected |
-| **3. Implicit "auto-layout" inference + Figma-like builder controls** | Auto-switch shell geometry when `sidebar` + `tabs` are present, and add freeform flex/gap/padding controls to `builder.tsx`. | Ambiguous between fixed view tabs (`ToolbarTabs`) and document tabs; produces opaque codegen; freeform builder controls conflict with `AGENTS.md` ("One look") and `own-class`. | Rejected |
+| **3. Implicit "auto-layout" inference** | Auto-switch shell geometry when `sidebar` + `tabs` are present. | Ambiguous between fixed view tabs (`ToolbarTabs`) and document tabs; produces opaque codegen; freeform controls conflict with `AGENTS.md` ("One look") and `own-class`. | Rejected |
 
 ---
 
@@ -118,7 +118,7 @@ topActions?: React.ReactNode
    - Renders `tabs` (typically `<DocumentTabs />`), followed by a flexible drag spacer (`flex-1 self-stretch`, carrying `dragProps`), optional `topActions`, and `windowControls` flush at the trailing corner outside any scroll area.
    - **Sheet top-start corner *(engineering call)*:** when `frame="sheet"`, `top="unified"`, and `tabs` is present, `[data-slot="app-shell-work"]` uses `rounded-ss-none` (square top-start corner) so the sheet's start border drops straight and cleanly under the tab strip regardless of which tab is active or scrolled (zero scroll-state coupling between `DocumentTabs` and `AppShell`). Without `tabs`, `rounded-ss-lg` remains.
 4. **Fallback when `frame="line"` and `top="unified"`:**
-   - Treated safely as `top="bar"` at runtime (no broken borderless geometry); `showcase/builder.tsx` only displays the `top` control when `frame === "sheet"`.
+   - Treated safely as `top="bar"` at runtime (no broken borderless geometry).
 
 ### 4.2 `Sidebar` (`src/layout/sidebar.tsx`)
 
@@ -131,7 +131,7 @@ topActions?: React.ReactNode
 
 - **Layering compliance (`test/layers.test.ts`):**
   - `src/primitives/tabs.tsx`: extend `TabsList` (or add a clean internal helper in `src/primitives/tabs.tsx`) with optional `overflow?: "shade" | "buttons"` (default `"shade"`). With `"buttons"`, `TabsList` observes `scrollWidth > clientWidth`, `scrollLeft`, and `ResizeObserver` on the scrolling track and exposes scroll-forward (`>`) — and scroll-backward (`<`) when scrolled past start, or deterministic step scrolling — without changing the outer slot width of trailing controls.
-  - `src/layout/document-tabs.tsx`: new module exported from `@acaprino/sigrid/layout` (and registered in `showcase/editor/entries.ts`):
+  - `src/layout/document-tabs.tsx`: new module exported from `@acaprino/sigrid/layout`:
     - **`DocumentTabs`**: wraps `Tabs` + `TabsList` with `overflow="buttons"`:
       - Props: `"aria-label"`, `value: string | null | undefined` *(engineering call: nullable so closing the last tab is type-safe; forwarded internally to Ark UI as `value ?? ""`)*, `onValueChange: (value: string) => void`, `onAdd?: () => void`, `addLabel?: string`, `appearance?: "auto" | "attached" | "pill"` (default `"auto"`: `"attached"` inside `AppShell frame="sheet" top="unified"`, `"pill"` elsewhere), `animated?: boolean`, `className`, `children`.
       - **Slot layout (R14):** `[scrollable tab track] [fixed overflow button slot (>)] [1px divider |] [+ button (when onAdd given)]`.
@@ -158,38 +158,17 @@ topActions?: React.ReactNode
 | `< 620px` (phone, **no drawer**, recommended for 2–5 places) | Omitted (`sidebar: 'wide'`) | **100% width `DocumentTabs`** (`Trip ×`, `Ideas ×`, `>`, `\|`, `+`), no `[|]` toggle, `44px` touch targets | `ToolbarTabs edge="top" layout="stacked"` (2–5 places, icon + label, safe-area inset) | `data-sheet="alone"`, full-width `border-t`, fused with active tab |
 | `< 620px` (6+ places app, optional drawer) | `Sidebar` as `Sheet` drawer (`sidebar: 'always'`) | Start icon button (`onSidebarOpen`) + `DocumentTabs` | Omitted (never duplicate places in drawer + bottomBar) | `data-sheet="alone"`, full-width `border-t` |
 
-### 4.5 Showcase Editor (`showcase/editor/`), Examples & Docs *(owner decision: Option A — interactive `DocTabs` + `bar` actions routed to `topActions`)*
+### 4.5 Examples and documentation
 
-1. **`showcase/editor/model.ts` & `showcase/editor/catalog.ts`:**
-   - Extend `Settings` with `top: 'bar' | 'unified'` (default `'bar'`; `readApp` defaults missing `top` to `'bar'` for full backward compatibility with saved apps). When `top === 'unified'`, `barSize` is ignored/hidden in `builder.tsx`.
-   - Add a `DocTabs` component kind in `showcase/editor/catalog.ts` (configurable initial tab titles, closable, addable) allowed in the `tabs` slot (alongside `ViewTabs` and toolbar items).
-   - **Slot routing in `top="unified"`:**
-     - `sidebarHead` receives `<ToolbarBrand name={app.name} page={undefined} />` automatically from the app's name.
-     - Non-brand, non-menu trailing items in `shared.bar` (e.g. `BarSearch`, `BarButton`, `BarGroup`) route automatically into `AppShell.topActions` wrapped in `<Toolbar aria-label={name}>` so switching any existing starter to `top="unified"` preserves its bar actions cleanly.
-     - `shared.tabs`: when it contains `DocTabs`, render `DocumentTabs` directly **without** a Base UI `<Toolbar>` wrapper (Ark UI `Tabs` is its own keyboard tablist); when `shared.tabs` holds `ViewTabs`/toolbar items (e.g. `test/editor-export.test.ts`'s `everything()`), keep the existing `<Toolbar aria-label="Views">` wrapper.
-   - **Interactive runtime & codegen for `DocTabs`:**
-     - In `RunApp` (`render.tsx`) and exported `App.tsx` (`codegen.ts`), `DocTabs` is genuinely interactive with independent React state (`const [docs, setDocs] = useState([...])` and `const [activeDoc, setActiveDoc] = useState(...)`), decoupled from `screen` navigation (sidebar/bottomBar): clicking `+` appends a new tab and activates it; clicking `×` removes the tab and updates `activeDoc` cleanly. Implemented in `plan.ts`/`codegen.ts` as a frame-level built-in state pattern (analogous to `notices`/`Toasts` and `job`), keeping `ir.ts` simple and readable.
-   - Add two starters to `STARTERS`:
-     - **`notes`** (`kind: 'app'`): unified sheet shell (`frame: 'sheet'`, `top: 'unified'`, `sidebar: 'wide'`, `bottom: 'narrow'`), 4 navigation places (`All notes`, `Travel`, `Home`, `Archive` with SigridIcons, no emoji), interactive document tabs (`Trip`, `Ideas`, addable/closable), note content + inspector.
-     - **`unified-sheet`** (`kind: 'layout'`): minimal starter with unified sheet + sidebar + interactive document tabs + mobile `bottomBar`.
-2. **`showcase/builder.tsx`:**
-   - Show `<Choice label="Top row" options={[['bar', 'Title bar'], ['unified', 'Unified sheet']]} />` when `s.frame === 'sheet'`; hide `Bar size` when `s.frame === 'sheet' && s.top === 'unified'`.
-   - Wire sidebar collapse toggle interactively in wide previews (`Laptop 1280px` / `Fill`) where the sidebar is full (not `Tablet 768px` forced rail) so the fixed-start `[|]` toggle can be tested live.
-3. **`showcase/editor/render.tsx` & `showcase/editor/codegen.ts`:**
-   - Render `AppShell` with `top="unified"`, `sidebarHead`, `sidebarCollapsed`/`onSidebarCollapsedChange`, `onSidebarOpen` (only when `sidebar === 'always'` on narrow), `dragProps`, `windowControls`, `topActions`, and `tabs={<DocumentTabs ... />}`.
-   - Export clean, idiomatic `@acaprino/sigrid` JSX with zero custom classes (`sigrid-check` with `own-class` passes).
-4. **`showcase/editor/entries.ts`:**
-   - Add `DocumentTabs` and `DocumentTab` to `@acaprino/sigrid/layout` (verified by `test/editor-export.test.ts`).
-5. **Showcase & Docs:**
-   - Add a live unified sheet shell pattern to `showcase/main.tsx` (Layout patterns) and `showcase/examples.tsx`.
-   - Document `top="unified"` and `DocumentTabs` in `docs/patterns.md`, `DESIGN.md` (if needed), and regenerate `agents/` via `npm run agents`.
+[Notes](../../showcase/written/notes.tsx) demonstrates the unified sheet. It keeps document tabs in
+`tabs`, the brand in `sidebarHead` and search in `topActions`. The document list and selection use
+React state. See the [layout patterns](../patterns.md) and [agent example](../../agents/examples/notes.tsx).
 
 ---
 
-## 5. Left to the Builder
+## 5. Implementation details
 
-The builder decides the cleanest implementation details within the constraints above:
 - **Concave fillet CSS technique:** choose the crispest zero-subpixel-seam method (e.g., `radial-gradient` corner masks on pseudo-elements or small inline `aria-hidden` SVG corner arcs sized to `var(--radius-lg)` — note `DESIGN.md` forbids visual `gradients` in `sigrid-check`, so verify `sigrid-check` does not flag the technique; an inline `1x1` / `viewBox` geometric corner or `box-shadow` radial clip/border-radius mask avoids `linear-gradient`/`radial-gradient` lint triggers cleanly!).
 - **Overflow scroll UX detail:** whether `<` appears alongside `>` or only when `scrollLeft > 0` (keeping the trailing `>` + `|` + `+` fixed so R14 holds).
 - **Exact `Words` keys (`src/words.ts`):** add localized strings for document tabs (`tabs`, `newTab`, `closeTab`, `scrollNext`, `scrollPrev`) reusing existing `workspace` word conventions where possible.
-- **Test coverage:** Playwright exercises navigation and overlays in the showcase at desktop and phone widths. Vitest checks layer boundaries and the editor's emitted source. Review the sheet frame and tabs in the browser at `390px`, `768px`, and `1280px` across the three shapes and both schemes.
+- **Test coverage:** Playwright exercises navigation and overlays in the showcase at desktop and phone widths. Vitest checks layer boundaries and the examples. Review the sheet frame and tabs in the browser at `390px`, `768px`, and `1280px` across the three shapes and both schemes.

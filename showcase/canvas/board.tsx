@@ -1,38 +1,19 @@
 // Sigrid Canvas. React Flow owns the viewport and transient drag geometry.
-// Only completed gestures go into AppModel, where every frame points to an existing screen.
+// Every frame displays a screen from a local example. Only geometry and review notes can change.
 import * as React from 'react'
-import { Background, NodeResizer, ReactFlow, ReactFlowProvider, useNodesState, useReactFlow, type Node, type NodeProps, type ResizeParams, type Viewport } from '@xyflow/react'
+import { Background, NodeResizer, ReactFlow, ReactFlowProvider, useNodesState, useReactFlow, type Node, type NodeProps, type ResizeParams } from '@xyflow/react'
 import { Button, Icon, Input, Select, Textarea } from '../../src/primitives'
 import { CopyButton, Disclosure, FormField } from '../../src/components'
-import { AppShell, Toolbar, ToolbarButton, ToolbarSeparator, ToolbarSpacer } from '../../src/layout'
-import { PROPOSAL_PROMPT, REVIEW_PROMPT } from './agent-prompts'
-import { arrangeFrames, duplicateFrame, handoff, intakeLayout, MAX_SIZE, MIN_HEIGHT, MIN_WIDTH, partsOf, PRESETS, proposedText, replaceText, type BoardFrame, type BoardPart } from './board-model'
-import type { AppModel } from './model'
-import { PreviewFrame } from './preview'
-import type { Selection } from './project'
-import type { HostKind } from './render'
+import { AppShell, Toolbar, ToolbarButton, ToolbarSeparator, ToolbarSpacer, Inspector, TitleBar, ToolbarBrand } from '../../src/layout'
+import { arrangeFrames, defaultFrames, duplicateFrame, handoff, intakeLayout, MAX_SIZE, MIN_HEIGHT, MIN_WIDTH, PRESETS, type BoardFrame, type Screen } from './layout'
+import { REVIEW_PROMPT } from './prompt'
 
-type CanvasProps = {
-  app: AppModel
-  host: HostKind
-  frames: BoardFrame[]
-  frame: BoardFrame
-  partId: string | null
-  preview: AppModel
-  viewport: React.RefObject<{ frame: string; view: Viewport } | null>
-  onChange: (app: AppModel) => void
-  onSelect: (selection: Partial<Selection>) => void
-  onAdd: () => void
-  titleBar: React.ReactNode
-  inspector: (content: React.ReactNode) => React.ReactNode
-  status: string
-  download: (name: string, data: string, type: string) => void
-}
+type Example = { id: string; name: string; screens: Screen[] }
 
 const CAPTION = 48
 type PreviewNode = Node<{
   name: string
-  preview: AppModel | null
+  loaded: boolean
   src: string
   live: boolean
   notes: number
@@ -51,7 +32,7 @@ function Preview({ id, data, selected, width, height }: NodeProps<PreviewNode>) 
         {data.notes > 0 && <span className="flex items-center gap-1"><Icon name="comment" />{data.notes}</span>}
         <span className="tabular-nums">{Math.round(width ?? 0)} × {Math.round((height ?? CAPTION) - CAPTION)}</span>
       </div>
-      {data.preview ? <PreviewFrame app={data.preview} title={data.name + ' preview · ' + id} src={data.src} inert={!data.live} tabIndex={data.live ? 0 : -1}
+      {data.loaded ? <iframe key={data.live ? 'live' : 'still'} title={data.name + ' preview · ' + id} src={data.src} inert={!data.live} tabIndex={data.live ? 0 : -1}
         className={`min-h-0 w-full flex-1 rounded-b-lg border-0 ${data.live ? 'nodrag nopan nowheel' : 'pointer-events-none'}`} />
         : <div className="flex flex-1 items-center justify-center p-4 text-ink-mute">Select to load preview</div>}
     </div>
@@ -91,67 +72,37 @@ function Dimensions({ frame, update }: { frame: BoardFrame; update: (change: Par
   </>
 }
 
-function Notes({ app, frames, frame, parts, part, choose, change, download }: {
-  app: AppModel; frames: BoardFrame[]; frame: BoardFrame; parts: BoardPart[]; part: BoardPart | undefined
-  choose: (part: string | null) => void; change: (app: AppModel) => void; download: CanvasProps['download']
-}) {
+function Notes({ frame, update }: { frame: BoardFrame; update: (comments: string[]) => void }) {
   const [draft, setDraft] = React.useState('')
-  const [proposal, setProposal] = React.useState('')
-  const after = proposedText(proposal, app, frame, part)
-  const save = (comments: BoardFrame['comments']) => change({ ...app, board: frames.map(f => f === frame ? { ...frame, comments } : f) })
   return <>
-    <FormField label="Comment on">
-      <Select value={part?.id ?? ''} options={[{ value: '', label: 'Whole frame' }, ...parts.map(p => ({ value: p.id, label: p.region + ' · ' + p.label }))]}
-        onValueChange={id => { choose(id || null); setProposal('') }} />
+    <FormField label="Frame comment">
+      <Textarea placeholder="What should change?" maxLength={2000} value={draft} onChange={event => setDraft(event.target.value)} />
     </FormField>
-    <div className="flex flex-col gap-2">
-      <Textarea aria-label="New comment" rows={2} placeholder="What should change?" maxLength={2000} value={draft} onChange={event => setDraft(event.target.value)} />
-      <Button variant="outline" size="sm" disabled={!draft.trim()} onClick={() => {
-        save([...frame.comments, { part: part?.id ?? null, text: draft.trim() }])
-        setDraft('')
-      }}>Add comment</Button>
-      {frame.comments.map((note, i) => {
-        const target = parts.find(p => p.id === note.part)
-        return <div key={i} className="flex flex-col items-start gap-1 border-b border-line py-2">
-          {target && target.id !== part?.id
-            ? <Button variant="ghost" size="sm" onClick={() => { choose(target.id); setProposal('') }}><span className="truncate">{target.label}</span></Button>
-            : <span className="text-xs text-ink-mute">{note.part ? target?.label ?? 'Part unavailable' : 'Whole frame'}</span>}
-          <p className="whitespace-pre-wrap text-sm wrap-anywhere">{note.text}</p>
-          <Button size="sm" variant="ghost" onClick={() => save(frame.comments.filter((_, n) => n !== i))}>Resolve</Button>
-        </div>
-      })}
-    </div>
-    <Disclosure label="Agent handoff">
-      <div className="flex flex-col gap-3 pt-2">
-        <p className="text-xs text-ink-mute">Download the app name, frame layouts, selected part and this frame’s comments for your agent. Review the file before sharing.</p>
-        <Button size="sm" variant="outline" onClick={() => download('sigrid-canvas.json', JSON.stringify(handoff(app, frames, frame, part), null, 2) + '\n', 'application/json')}>
-          <Icon name="download" /> Download selection
-        </Button>
-        <CopyButton size="sm" label="Copy review prompt" value={REVIEW_PROMPT} showLabel />
-        {part?.field && <CopyButton size="sm" label="Copy proposal prompt" value={PROPOSAL_PROMPT} showLabel />}
-        <a className="text-sm text-accent underline" href="./?view=agents#agents-canvas" target="_blank" rel="noreferrer">How to work with an agent</a>
-        {part?.field ? <>
-          <FormField label="Agent proposal" help="Paste the JSON from propose_text_edit.">
-            <Textarea rows={3} maxLength={20000} value={proposal} onChange={e => setProposal(e.target.value)} />
-          </FormField>
-          {after !== null ? <>
-            <div className="text-sm wrap-anywhere">
-              <p>Current</p><p className="whitespace-pre-wrap text-ink-mute">{part.value}</p>
-              <p className="mt-2">Proposed</p><p className="whitespace-pre-wrap">{after}</p>
-              {part.region.startsWith('Shared') && <p className="mt-2">This part is shared by all screens.</p>}
-            </div>
-            <Button onClick={() => { change(replaceText({ ...app, board: frames }, frame.screen, part, after)); setProposal('') }}>Apply text change</Button>
-          </> : proposal && <p role="status" className="text-sm">Invalid proposal or selection changed. Request a fresh proposal.</p>}
-        </> : <p className="text-xs text-ink-mute">Select a part with a text field or label to review a proposed edit.</p>}
-      </div>
-    </Disclosure>
+    <Button variant="outline" size="sm" disabled={!draft.trim()} onClick={() => {
+      update([...frame.comments, draft.trim()])
+      setDraft('')
+    }}>Add comment</Button>
+    {frame.comments.map((text, i) => <div key={i} className="flex flex-col items-start gap-1 border-b border-line pb-2">
+      <p className="whitespace-pre-wrap text-sm wrap-anywhere">{text}</p>
+      <Button size="sm" variant="ghost" onClick={() => update(frame.comments.filter((_, n) => n !== i))}>Resolve</Button>
+    </div>)}
   </>
 }
 
-function LayoutFile({ app, frames, apply }: { app: AppModel; frames: BoardFrame[]; apply: (next: BoardFrame[]) => void }) {
+function download(example: Example, frames: BoardFrame[], frame: BoardFrame) {
+  const json = JSON.stringify(handoff(example.name, frames, frame), null, 2)
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'sigrid-canvas.json'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function LayoutFile({ screens, frames, apply }: { screens: Screen[]; frames: BoardFrame[]; apply: (next: BoardFrame[]) => void }) {
   const input = React.useRef<HTMLInputElement>(null)
   const [file, setFile] = React.useState<{ data: unknown }>()
-  const parsed = React.useMemo(() => intakeLayout(file?.data, frames, app.screens), [file, frames, app.screens])
+  const parsed = React.useMemo(() => intakeLayout(file?.data, frames, screens), [file, frames, screens])
   return <Disclosure label="Antidraw layout">
     <div className="flex flex-col gap-2 pt-2">
       <p className="text-xs text-ink-mute">Match canvas.json v1 to screen names or IDs. Only the first frame of each match moves and resizes. Sizes stay within 320–4096 px.</p>
@@ -177,20 +128,68 @@ function LayoutFile({ app, frames, apply }: { app: AppModel; frames: BoardFrame[
   </Disclosure>
 }
 
-export function DesignCanvas(props: CanvasProps) {
-  return <ReactFlowProvider><Board {...props} /></ReactFlowProvider>
+type View = { frames: BoardFrame[]; selected: string }
+type History = { current: View; past: View[]; future: View[] }
+type Change = { select: string } | { frames: BoardFrame[]; selected?: string } | 'undo' | 'redo'
+
+function revise(history: History, action: Change): History {
+  const { current, past, future } = history
+  if ((action === 'undo' && !past.length) || (action === 'redo' && !future.length)) return history
+  if (action === 'undo') return { current: past[past.length - 1]!, past: past.slice(0, -1), future: [current, ...future] }
+  if (action === 'redo') return { current: future[0]!, past: [...past, current], future: future.slice(1) }
+  if ('select' in action) return { past, future, current: { ...current, selected: action.select } }
+  return { current: { ...current, ...action }, past: [...past.slice(-39), current], future: [] }
 }
 
-function Board({ app, host, frames, frame, preview, partId, viewport, onChange: commit, onSelect, onAdd, titleBar, inspector, status, download }: CanvasProps) {
-  const flow = useReactFlow<PreviewNode>()
-  const [liveFrame, setLiveFrame] = React.useState<string | null>(null)
-  const live = liveFrame === frame.id
+function initial(example: Example): History {
+  const frames = defaultFrames(example.screens)
+  return { current: { frames, selected: frames[0]!.id }, past: [], future: [] }
+}
 
-  const [restored] = React.useState(() => viewport.current?.frame === frame.id ? viewport.current.view : undefined)
-  const [zoom, setZoom] = React.useState(restored?.zoom ?? 1)
-  const screen = app.screens.find(s => s.id === frame.screen)!
-  const parts = React.useMemo(() => partsOf(app, screen), [app, screen])
-  const part = parts.find(p => p.id === partId)
+export function Comparison({ examples, first }: { examples: Example[]; first: Example }) {
+  const [example, choose] = React.useState(first)
+  const [reviews, setReviews] = React.useState(() => new Map(examples.map(item => [item.id, initial(item)])))
+  const dispatch = React.useCallback((change: Change) => {
+    setReviews(previous => new Map(previous).set(example.id, revise(previous.get(example.id)!, change)))
+  }, [example])
+  const picker = <Select aria-label="Example" value={example.id} options={examples.map(({ name, id }) => ({ label: name, value: id }))}
+    onValueChange={id => {
+      const next = examples.find(item => item.id === id)
+      if (!next) return
+      choose(next)
+      window.history.replaceState(null, '', '?example=' + next.id)
+    }} />
+  return <ReactFlowProvider key={example.id}>
+    <Board example={example} picker={picker} history={reviews.get(example.id)!} dispatch={dispatch} />
+  </ReactFlowProvider>
+}
+
+function Board({ example, picker, history, dispatch }: {
+  example: Example; picker: React.ReactNode; history: History; dispatch: (change: Change) => void
+}) {
+  const flow = useReactFlow<PreviewNode>()
+  const { frames, selected } = history.current
+  const frame = frames.find(f => f.id === selected)!
+  const [liveFrame, setLiveFrame] = React.useState<string | null>(null)
+  const [panel, setPanel] = React.useState(() => window.innerWidth >= 1000)
+  const [zoom, setZoom] = React.useState(1)
+  const live = liveFrame === frame.id
+  const screen = example.screens.find(s => s.id === frame.screen)!
+  const travel = React.useCallback((action: 'undo' | 'redo') => {
+    setLiveFrame(null)
+    dispatch(action)
+  }, [dispatch])
+  React.useEffect(() => {
+    const keydown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z' || event.defaultPrevented) return
+      if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]')) return
+      event.preventDefault()
+      travel(event.shiftKey ? 'redo' : 'undo')
+    }
+    window.addEventListener('keydown', keydown)
+    return () => window.removeEventListener('keydown', keydown)
+  }, [travel])
+
   // Keep the last comparisons available without mounting an iframe per imported frame.
   const [recent, setRecent] = React.useState<string[]>([])
   const loaded = React.useMemo(() => {
@@ -199,35 +198,31 @@ function Board({ app, host, frames, frame, preview, partId, viewport, onChange: 
   }, [frame.id, frames, recent])
 
   const update = React.useCallback((id: string, change: Partial<BoardFrame>) => {
-    commit({ ...app, board: frames.map(f => f.id === id ? { ...f, ...change } : f) })
-  }, [app, commit, frames])
+    dispatch({ frames: frames.map(f => f.id === id ? { ...f, ...change } : f) })
+  }, [dispatch, frames])
   const resize = React.useCallback((id: string, { x, y, width, height }: ResizeParams) => {
     update(id, { x, y, width, height: height - CAPTION })
   }, [update])
   const select = (id: string) => {
     if (frame.id === id) return
-    const next = frames.find(f => f.id === id)
     setLiveFrame(null)
     setRecent(previous => [frame.id, ...previous.filter(f => f !== frame.id)].slice(0, MAX_PREVIEWS - 1))
-    onSelect({ frameId: id, screenId: next?.screen ?? frame.screen, partId: null })
+    dispatch({ select: id })
   }
-  const names = React.useMemo(() => new Map(app.screens.map(s => [s.id, s.name || 'Screen'])), [app.screens])
+  const names = React.useMemo(() => new Map(example.screens.map(s => [s.id, s.name || 'Screen'])), [example.screens])
   const layout = React.useMemo(() => frames.map((f): PreviewNode => ({
     id: f.id, type: 'preview', position: { x: f.x, y: f.y }, width: f.width, height: f.height + CAPTION,
     selected: f.id === frame.id,
     data: {
-      name: names.get(f.screen)!, preview: loaded.has(f.id) ? preview : null, notes: f.comments.length, resize, live: live && f.id === frame.id,
-      src: `run.html?host=${host}&touch=${f.width < 620 ? 1 : 0}&screen=${encodeURIComponent(f.screen)}`,
+      name: names.get(f.screen)!, loaded: loaded.has(f.id), notes: f.comments.length, resize, live: live && f.id === frame.id,
+      src: `canvas.html?example=${example.id}&screen=${encodeURIComponent(f.screen)}`,
     },
-  })), [frames, frame.id, host, live, names, resize, loaded, preview])
+  })), [frames, frame.id, example.id, live, names, resize, loaded])
   const [initialFit] = React.useState(() => window.innerWidth < 620 ? { ...FOCUS, nodes: [{ id: frame.id }] } : FIT)
   const [nodes, setNodes, move] = useNodesState(layout)
   React.useLayoutEffect(() => setNodes(layout), [layout, setNodes])
   const focus = React.useCallback((id: string) => void flow.fitView({ ...FOCUS, nodes: [{ id }] }), [flow])
   const refit = React.useRef(false)
-  React.useEffect(() => {
-    viewport.current = { frame: frame.id, view: flow.getViewport() }
-  }, [flow, frame.id, viewport])
   const count = React.useRef(frames.length)
   React.useEffect(() => {
     if (!refit.current && count.current === frames.length) return
@@ -238,7 +233,7 @@ function Board({ app, host, frames, frame, preview, partId, viewport, onChange: 
   }, [frames, frame.id, flow, focus])
   const placeFrames = (board: BoardFrame[]) => {
     refit.current = true
-    commit({ ...app, board })
+    dispatch({ frames: board })
   }
   const sizeFrame = (patch: Partial<BoardFrame>) => {
     // When the frames line up, give a wider preview room. Preserve any manual placements.
@@ -248,22 +243,30 @@ function Board({ app, host, frames, frame, preview, partId, viewport, onChange: 
   }
   const duplicate = () => {
     const copy = duplicateFrame(frames, frame)
-    commit({ ...app, board: [...frames, copy] })
-    select(copy.id)
+    setLiveFrame(null)
+    dispatch({ frames: [...frames, copy], selected: copy.id })
   }
   const removable = frames.some(f => f.screen === frame.screen && f.id !== frame.id)
   const remove = () => {
     const other = frames.find(f => f.screen === frame.screen && f.id !== frame.id)
     if (!other) return
-    commit({ ...app, board: frames.filter(f => f.id !== frame.id) })
-    select(other.id)
+    setLiveFrame(null)
+    dispatch({ frames: frames.filter(f => f.id !== frame.id), selected: other.id })
   }
 
   return <AppShell className="text-ink" contentLabel="Design canvas" steps={{ sidebar: 0, rail: 0, inspector: 1000 }}
-    titleBar={titleBar}
+    titleBar={<TitleBar>
+      <Toolbar aria-label="Sigrid Canvas">
+        <ToolbarBrand name="Sigrid Canvas" className="hidden sm:flex" />
+        {picker}
+        <ToolbarSpacer />
+        <ToolbarButton label="Undo" icon={<Icon name="undo" />} disabled={!history.past.length} onClick={() => travel('undo')} />
+        <ToolbarButton label="Redo" icon={<Icon name="redo" />} disabled={!history.future.length} onClick={() => travel('redo')} />
+        <ToolbarButton label="Frame settings and comments" icon={<Icon name="sliders" />} pressed={panel} onClick={() => setPanel(!panel)} />
+      </Toolbar>
+    </TitleBar>}
     tabs={
       <Toolbar aria-label="Design canvas tools">
-        <ToolbarButton label="Add a screen" actionDisplay="both" icon={<Icon name="plus" />} onClick={onAdd}>New screen</ToolbarButton>
         <ToolbarButton label="Duplicate frame" actionDisplay="both" icon={<Icon name="copy" />} onClick={duplicate}>Duplicate</ToolbarButton>
         <ToolbarButton label="Arrange frames in a row" actionDisplay="both" icon={<Icon name="layout" />} onClick={() => placeFrames(arrangeFrames(frames))}>Arrange</ToolbarButton>
         <ToolbarSpacer />
@@ -275,17 +278,26 @@ function Board({ app, host, frames, frame, preview, partId, viewport, onChange: 
         <ToolbarButton label="Interact with selected frame" actionDisplay="both" pressed={live} icon={<Icon name="play" />} onClick={() => setLiveFrame(live ? null : frame.id)}>Interact</ToolbarButton>
       </Toolbar>
     }
-    inspector={inspector(<>
+    inspector={<Inspector title="Frame review" open={panel} onOpenChange={setPanel}>
+      <div className="flex flex-col gap-4">
         <FormField label="Selected frame">
           <Select value={frame.id} options={frames.map((f, index) => ({ value: f.id, label: `${index + 1} · ${names.get(f.screen)}` }))}
             onValueChange={id => { select(id); focus(id) }} />
         </FormField>
         <Dimensions frame={frame} update={sizeFrame} />
-        <Notes key={frame.id} app={app} frames={frames} frame={frame} parts={parts} part={part} choose={partId => onSelect({ partId })} change={commit} download={download} />
-        <LayoutFile app={app} frames={frames} apply={placeFrames} />
+        <LayoutFile screens={example.screens} frames={frames} apply={placeFrames} />
+        <Notes key={frame.id} frame={frame} update={comments => update(frame.id, { comments })} />
+        <div className="flex flex-col gap-2 border-t border-line pt-4">
+          <h2 className="text-sm font-medium">Agent handoff</h2>
+          <p className="text-xs text-ink-mute">Download frame sizes, positions and this frame’s comments. Changes last until reload. Check for private details before sharing.</p>
+          <Button size="sm" onClick={() => download(example, frames, frame)}><Icon name="download" /> Download selection</Button>
+          <CopyButton size="sm" label="Copy review prompt" value={REVIEW_PROMPT} showLabel />
+          <a className="text-sm text-accent underline" href="./?view=agents#agents-canvas" target="_blank" rel="noreferrer">How to work with an agent</a>
+        </div>
         {removable && <Button variant="ghost" size="sm" onClick={remove}>Remove this frame</Button>}
-    </>)}
-    footer={<><span>{frames.length} {frames.length === 1 ? 'frame' : 'frames'} · {screen.name}</span><span className="ms-auto" role="status">{status || (live ? 'Interact is on. Turn it off to arrange frames.' : 'Drag to move. Double-click to interact.')}</span></>}
+      </div>
+    </Inspector>}
+    footer={<><span>{frames.length} {frames.length === 1 ? 'frame' : 'frames'} · {screen.name}</span><span className="ms-auto" role="status">{live ? 'Interact is on. Turn it off to reset the preview.' : 'Drag to move. Double-click to interact.'}</span></>}
   >
     <div data-design-canvas="" className="size-full bg-paper-2">
       <span className="sr-only" id="canvas-keys">Use Alt and arrow keys to move the selected frame. Use the toolbar to adjust zoom.</span>
@@ -299,8 +311,8 @@ function Board({ app, host, frames, frame, preview, partId, viewport, onChange: 
             update(frame.id, { x: frame.x + (key === 'ArrowLeft' ? -16 : key === 'ArrowRight' ? 16 : 0), y: frame.y + (key === 'ArrowUp' ? -16 : key === 'ArrowDown' ? 16 : 0) })
           } else if (key === 'Escape') setLiveFrame(null)
         }}
-        defaultViewport={restored ?? { x: 0, y: 0, zoom: 1 }} fitView={!restored} fitViewOptions={initialFit} minZoom={0.05} maxZoom={2}
-        onMoveEnd={(_, view) => { setZoom(view.zoom); viewport.current = { frame: frame.id, view } }}
+        fitView fitViewOptions={initialFit} minZoom={0.05} maxZoom={2}
+        onMoveEnd={(_, view) => setZoom(view.zoom)}
         elementsSelectable={false} nodesFocusable={false} nodesConnectable={false} deleteKeyCode={null}
         selectNodesOnDrag={false} nodeDragThreshold={4} zoomOnDoubleClick={false} onlyRenderVisibleElements
         onNodeClick={(_, node) => select(node.id)}

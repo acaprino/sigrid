@@ -245,10 +245,8 @@ test('the document desk keeps work and focus through touch and keyboard navigati
     await expect(page.getByRole('meter')).toBeFocused()
   })
 
-  await test.step('switch among all four screens without storing private edits in the editor', async () => {
-    await page.goto('/builder.html?starter=document-desk')
-    await page.waitForFunction(() => localStorage.getItem('sigrid-app-editor-1')?.includes('Document desk'))
-    await page.goto('/run.html?host=web&screen=sources')
+  await test.step('switch among all four screens without storing private edits', async () => {
+    await page.goto('/canvas.html?example=document-desk&screen=sources')
     const visit = (label: string) => page.getByText(label, { exact: true }).last().tap()
     await page.getByText('Delivery note', { exact: true }).tap()
     await page.getByRole('button', { name: 'Search passages' }).tap()
@@ -256,7 +254,7 @@ test('the document desk keeps work and focus through touch and keyboard navigati
     await visit('Fields')
     const copies = page.getByRole('textbox', { name: 'Copies' })
     await copies.fill('917')
-    await page.locator('[data-slot="checkbox-label"]').first().tap()
+    await page.locator('[data-slot="checkbox-label"]').filter({ has: page.getByRole('checkbox', { name: 'Verify Copies' }) }).tap()
     await visit('Revisions')
     await page.getByRole('button', { name: 'Accept' }).first().tap()
     await visit('Privacy')
@@ -272,7 +270,7 @@ test('the document desk keeps work and focus through touch and keyboard navigati
     await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
     await visit('Privacy')
     await expect(page.getByRole('textbox').first()).toHaveValue('Private draft')
-    expect(await page.evaluate(() => localStorage.getItem('sigrid-app-editor-1'))).not.toContain('Private draft')
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('Private draft')
   })
 })
 

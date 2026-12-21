@@ -1,7 +1,6 @@
 // Triage: Sorting what came in, one item at a time, on one screen whose page never scrolls: how many are left in the row under the bar, a two-state switch and the item in a body that gives way, the answers at the foot.
-// A whole app in the toolkit's frame, written by Sigrid Canvas (scripts/agents.mjs). It is `src/App.tsx`
-// of the project the editor exports; where it runs and its window come from `@acaprino/sigrid/tauri`.
-// Triage: made with Sigrid Canvas. Every part is the toolkit's own; change anything.
+// A whole app in the toolkit's frame, written by hand (showcase/written/triage.tsx) and run in the showcase. It is `src/App.tsx`
+// of a project; where it runs and its window come from `@acaprino/sigrid/tauri`.
 import { useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import {
@@ -16,12 +15,12 @@ import {
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
 type Screen = 'sort' | 'write'
-const SCREENS: Record<Screen, string> = { sort: 'Sort', write: 'Write' }
+export const SCREENS: Record<Screen, string> = { sort: 'Sort', write: 'Write' }
 // Where the app runs: a Tauri window of its own on a computer, or a browser (or a phone, where the system draws the window).
 const HOST = readHost()
 
-export function App() {
-  const [screen, setScreen] = useState<Screen>('sort')
+export function App({ initialScreen = 'sort' }: { initialScreen?: Screen }) {
+  const [screen, setScreen] = useState<Screen>(initialScreen)
   const [notices, setNotices] = useState<ToastItem[]>([])
   const [choice, setChoice] = useState('new')
   const [choice2, setChoice2] = useState('home')

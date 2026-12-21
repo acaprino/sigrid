@@ -1,4 +1,4 @@
-// The editor stores its entries verbatim. Release bundles also use deflate.
+// Release bundles can contain stored and deflated entries.
 import assert from 'node:assert/strict'
 import { inflateRawSync } from 'node:zlib'
 

@@ -7,7 +7,7 @@
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Start a new app with Sigrid UI",
-    "Review my Sigrid Canvas selection and propose a shorter button label",
+    "Review my Sigrid Canvas frame and suggest checks at phone width",
     "Audit this app's adherence to Sigrid design, OKLCH colour and ADHD principles"
   ],
   "author": {
@@ -40,7 +40,7 @@
         "websiteURL": "https://github.com/acaprino/sigrid",
         "defaultPrompt": [
           "Start a new app with Sigrid UI",
-          "Review my Sigrid Canvas selection and propose a shorter button label",
+          "Review my Sigrid Canvas frame and suggest checks at phone width",
           "Run a Sigrid design check and review on this app"
         ],
         "brandColor": "#202522",

@@ -5,7 +5,6 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import * as MotionSubpath from '../src/motion'
-import { ENTRY_NAMES } from '../showcase/editor/entries'
 import { applyMotionFeel, applyMotionSettings, motionVariables } from '../src/internal/motion'
 import { animateChatArrival, morphDecisionStage, resolveChatArrival, tr } from '../src/internal/motion-impl'
 import {
@@ -223,11 +222,9 @@ describe('resolveMotionSpring bridges Motion Primitives physics to Sigrid settin
   })
 })
 
-describe('@acaprino/sigrid/motion subpath exposes all 33 Motion Primitives in sync with ENTRY_NAMES', () => {
-  test('every declared export exists on src/motion.ts and matches ENTRY_NAMES exactly', () => {
+describe('@acaprino/sigrid/motion subpath exposes all 33 Motion Primitives', () => {
+  test('every declared export exists on src/motion.ts', () => {
     const actual = Object.keys(MotionSubpath).sort()
-    const declared = [...(ENTRY_NAMES['@acaprino/sigrid/motion'] ?? [])].sort()
-    expect(actual).toEqual(declared)
     expect(actual).toEqual(
       expect.arrayContaining([
         'AnimatedBackground', 'AnimatedGroup', 'AnimatedNumber', 'BorderTrail', 'Cursor', 'GlowEffect',

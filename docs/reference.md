@@ -19,9 +19,6 @@ const theme = extendTheme('ashfall', {
 
 The display sizes are `compact`, `poster` and `hero`. Tracking is `tight`, `normal` or `open`.
 `applyDisplayType(root, null)` restores the scale. Stretch accepts 50% to 200% and depends on the loaded face.
-In the builder, open **Cover titles, figures and surfaces**. The project saves these choices, the type scale,
-elevation, material, room, chrome, charts and attention in the look. Code font, colour harmony and a tint or
-finish for each of the six regions also carry into the exported app. The app keeps its frame.
 `applyFont(root, font, { monoFont: 'geist-mono' })` picks the code face for a manual theme. Pass `null` for
 `monoFont` to clear it. Omitting the option preserves the current code face.
 
@@ -605,14 +602,9 @@ Keep an individual row command, summary or single button display pinned across e
 </Column>
 ```
 
-In the editor, **Rows and details** shows the active preset's defaults for **Row actions**,
-**Show summaries** and **Action buttons**. An explicit choice survives a preset change. Select **Theme default** to
-follow the preset again. On a `Button` or `BarButton` with an icon, choose **Display** to override a single control.
-On a list, enable **Copy button on each row** to choose a local setting.
-On a disclosure, enter a **Summary** and choose **Show summary**. The exported app leaves
-inherited props unset and preserves explicit choices, including `contextualActions={false}`.
-For a sidebar group with a rail menu the current place is shown by default. The editor can
-suppress it with `currentLabel={false}`.
+Leave inherited props unset. An explicit value such as `contextualActions={false}` overrides the preset.
+For a sidebar group with a rail menu the current place is shown by default. Use `currentLabel={false}`
+to suppress it.
 
 Compare the same editable report in **Components → Row actions and summaries**
 (`?view=components#adaptive-details`) and try live action display switching in **Primitives → Button**
@@ -2306,39 +2298,16 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   Open `?view=foundations#themes-colors` for the colour generator, `?view=agents` for setup and plugin
   instructions, or `?view=agents#agents-checks` for the verification commands. The showcase is a development
   tool in the repository.
-- [Sigrid Canvas](design-canvas.md) opens at `/builder.html` with the same `npm run showcase`. The workspace
-  compares frames of one project. Its history covers the canvas, screen edits, settings and file replacement.
-  Use **Edit** to compose the selected screen by
-  dragging the toolkit's parts into the regions of the one frame (`AppShell`): the bar at the head, the tabs under it,
-  the sidebar, the content, the details, the actions, the strip and the bar at the foot. A region takes only what
-  belongs there (a toolbar holds actions, a sidebar holds places), as `docs/patterns.md` says. An app has screens: the
-  bar, the sidebar, the tabs and the foot are shared, the content, the details and the actions are each screen's own,
-  and a button, a row or a tab can go to a screen, open the drawer, show the details or show a notice.
-  - One layout serves a computer and a phone: a region, and any component, is there always or only where the frame is
-    narrow (under 620px) or wide. The canvas shows the app at the width of a phone, a tablet, a laptop or the room there
-    is, in a browser tab or as a native window in Tauri; for a phone it is drawn with the 44px sizes of a finger.
-  - «Run» is the app running by itself (`/run.html`, which also opens in a tab of its own, or on a phone): its
-    state, its navigation and its notices work, from the same description the export prints.
-  - «Export» is the app as source: one React component made only of the toolkit's parts (`src/App.tsx`: no class, no
-    style and no element of its own, so it passes `sigrid-check` with `own-class` on), in a project
-    that runs in a browser as it is (Vite, Tailwind, the entry file with the look) and as a native app in Tauri after
-    the steps of its README (the window's bar and buttons, the browser's keys taken away, the safe areas of a phone).
-    `test/editor-export.test.ts` type-checks that source against the toolkit for the editor's starter apps and a
-    fixture covering the component catalogue. The app can also be saved as data and opened again.
-  - The inspector holds the component chosen, the screen, the app and the look: everything the toolkit lets an app
-    configure (scheme, the theme's two colours, the tone of the accents, the corner shape, the font, the density and
-    each of its measures, motion; the selected preset supplies its icon pack). What is made is kept in the browser.
-  - Development only. Component dragging, selection and the outline use Puck (`@puckeditor/core`, MIT, a
-    development dependency, pinned; with it come, for the showcase only, the packages it depends on, TipTap and one
-    Radix popover among them: none of it is in the package). Everything it draws is the toolkit's, and the editor
-    is itself an app in the one frame. Its pieces are in `showcase/editor/`.
+- [Sigrid Canvas](design-canvas.md) at `/canvas.html` compares the screens of local React examples.
+  Duplicate a frame to compare two widths, import Antidraw positions and sizes, or download a frame
+  selection for read-only review. Each preview runs the example in its own viewport.
 - `npm run design:check` checks the toolkit sources against the design rules using `design-check.config.json`
   and `design-check.known.json`. The CI job also runs the type checks, Vitest and Playwright.
 
 ## For coding agents
 
 Start with [AGENTS.md](../AGENTS.md) in the installed package. The [index](../llms.txt) links the examples
-by task, including the editor-generated apps and the hand-written examples from `showcase/written/`.
+by task, with source in `showcase/written/`.
 In the toolkit checkout, `npm run agents` writes `agents/catalog.json` and `agents/examples/`.
 `npm run agents:check` verifies both against their sources. The starter is maintained separately.
 

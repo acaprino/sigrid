@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { applyThemePreset, IconProvider, MotionProvider, type ThemeScheme } from '../../src/index'
 import { REMIX_ICONS } from '../../src/icons-remix'
 import { MeridianDemo, MERIDIAN_PLACES } from '../meridian-demo'
-import '../run.css'
+import '../full-window.css'
 
 const placeOf = () => MERIDIAN_PLACES.find(p => '#' + p.id === window.location.hash)?.id ?? 'map'
 function Atlante() {

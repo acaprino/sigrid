@@ -10,14 +10,14 @@ import tailwind from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { sigrid } from '../bin/css-optimize.mjs'
-import { exportPackage } from './export-package.mjs'
 
 export default defineConfig({
+  // Each HTML entry is a separate page. Unknown routes must not serve the showcase shell.
+  appType: 'mpa',
   root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [
     react(),
     tailwind(),
-    exportPackage(),
     // The showcase is built as an app is: its browser tests then run on the stylesheet the plugin leaves. It shows
     // every icon pack, Dreamdiver among them where no provider is mounted.
     sigrid({ defaultIcons: true }),
@@ -46,8 +46,7 @@ export default defineConfig({
       input: {
         index: fileURLToPath(new URL('./index.html', import.meta.url)),
         desktop: fileURLToPath(new URL('./desktop.html', import.meta.url)),
-        builder: fileURLToPath(new URL('./builder.html', import.meta.url)),
-        run: fileURLToPath(new URL('./run.html', import.meta.url)),
+        canvas: fileURLToPath(new URL('./canvas.html', import.meta.url)),
         settings: fileURLToPath(new URL('./settings.html', import.meta.url)),
         chromeLab: fileURLToPath(new URL('./chrome-lab.html', import.meta.url)),
         themeLab: fileURLToPath(new URL('./theme-lab.html', import.meta.url)),

@@ -7,15 +7,15 @@ The register covers the source and Git history available from [`f09a717`](https:
 ## Sigrid Canvas
 
 [Antidraw](https://github.com/AntidrawHQ/antidraw/tree/4ad3db0e229f260548a4cda7b5cf3151f8eff302) 0.0.25-alpha
-informed the editor workflow. The [MIT notice](../THIRD_PARTY.md#antidraw) identifies the pinned revision.
+informed the comparison workflow. The [MIT notice](../THIRD_PARTY.md#antidraw) identifies the pinned revision.
 
 | Upstream reference | Sigrid adaptation |
 | --- | --- |
-| [React Flow preview nodes](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/Canvas.tsx) and [frame sizes](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/frame-size.ts) | [DesignCanvas](../showcase/editor/board.tsx) uses React Flow 13, Sigrid controls and local `run.html` previews. Several frames may point to a single screen. |
-| [Published layout v1](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/canvas-file.ts) | [intakeLayout](../showcase/editor/board-model.ts) reads matching positions and sizes only. Sigrid Canvas keeps its own editable app model. |
-| [Agent workflow](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/main/mcp/instructions.ts) | [sigrid-canvas-mcp](../bin/sigrid-canvas-mcp.mjs) implements a local snapshot handoff with selection, comments and reviewed text proposals. |
+| [React Flow preview nodes](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/Canvas.tsx) and [frame sizes](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/frame-size.ts) | [Comparison](../showcase/canvas/board.tsx) uses React Flow 13, Sigrid controls and local React examples. Several frames may point to a single screen. |
+| [Published layout v1](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/canvas-file.ts) | [intakeLayout](../showcase/canvas/layout.ts) reads matching positions and sizes only. |
+| [Agent workflow](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/main/mcp/instructions.ts) | [sigrid-canvas-mcp](../bin/sigrid-canvas-mcp.mjs) implements a local snapshot handoff for read-only review of the selection and comments. |
 
-Sigrid implements the behaviours independently. No upstream shell, service, runtime, interface assets or workspace code ship with the editor.
+Sigrid implements the behaviours independently. No upstream shell, service, runtime, interface assets or workspace code ship with Sigrid Canvas.
 
 ## Full-screen navigation
 
@@ -517,7 +517,6 @@ These are integrations. Their UI decisions are recorded against the relevant com
 | [Tauri plugin layout](https://v2.tauri.app/develop/plugins/), read from `tauri-plugin-haptics` 2.4.2 and `tauri` 2.13.0 | [`tauri-plugin-sigrid`](../crates/tauri-plugin-sigrid/src/lib.rs). Adapted: the shape of a plugin crate (build script, permissions, the registration of the Android and iOS classes, Gradle and Swift package files). The commands, the insets owner, the first-frame cover and the share sheet are the toolkit's own code. |
 | [Tauri dialog plugin](https://v2.tauri.app/plugin/dialog/) (`@tauri-apps/plugin-dialog` 2.9.0, read for its commands) | [`createNativeDialogs`](../tauri/dialogs.ts). Integrated: the system's message, question, open and save windows through the plugin's `message`, `open` and `save` commands and their `buttons` shape; no code or dependency copied. |
 | [CVA](https://github.com/joe-bell/cva), [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/dcastil/tailwind-merge) and [Tailwind CSS](https://tailwindcss.com/) | [Button](../src/primitives/button.tsx), [Badge](../src/primitives/badge.tsx), [`cn`](../src/lib/utils.ts) and [theme stylesheet](../src/styles/theme.css). Variants, utility class composition and styling. |
-| [Puck](https://github.com/puckeditor/puck), including its transitive Radix Popover | [Showcase editor](https://github.com/acaprino/sigrid/blob/f09a71707be2a1d8e8f8fa94452476b103031440/showcase/editor/puck.tsx). Development-only drag, selection, outline and history. |
 | [zero-slop-design](https://www.zeroslop.design/) 0.2.1 | [Vendored tool and notices](../tools/zero-slop-design/THIRD_PARTY_NOTICES.md) · [`DESIGN.md`](../DESIGN.md). The design-file format and linting tooling. |
 
 ## Historical sources and replacements

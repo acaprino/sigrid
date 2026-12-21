@@ -6,9 +6,8 @@ description: Scaffold a new React app, prototype or UI mockup with @acaprino/sig
 # Start a Sigrid app
 
 For a prototype from Antidraw, use `sigrid-canvas` and the workflow in `docs/design-canvas.md` when available.
-Compose the screens with Sigrid parts before matching their names to a published `canvas.json`.
-A frame duplicate provides a second size of the same screen. A Sigrid Canvas ZIP is already a project.
-Keep its toolkit archive and follow its own instructions instead of scaffolding over it.
+In Canvas, compare the dimensions of matching example screens. Treat a published `canvas.json` as
+layout data only. Build the requested screens in the app’s React source using the installed toolkit.
 
 ## Choose the source
 
@@ -83,8 +82,7 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   the stage or measured progress even when motion and colour are unavailable. Follow “Actions,
   progress and navigation” in the installed `docs/screen-rules.md`.
 
-An editor export is already a project. Its look lives in `src/main.tsx` and screens in `src/App.tsx`.
-Use its own instructions and exercise the state-driven screens separately. For a native Tauri 2 desktop
+For a native Tauri 2 desktop
 and mobile app, scaffold with the separate `tauri-app-builder` plugin (`--ui sigrid`; where the host lacks it, say so
 and name it) and keep one `<TauriNative />` at the
 root (using `@acaprino/sigrid/tauri` hooks and `TAURI_PERMISSIONS` rather than ad-hoc Tauri IPC).

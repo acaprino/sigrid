@@ -7,7 +7,7 @@ Every Sigrid app chooses **one** official icon pack once at its root with `<Icon
 ## Choosing a family, style and live rendering parameters
 
 Use **Icons** in the showcase to compare the 15 families and tune their rendering parameters at `14px`, `16px`, `20px` and `24px`.
-**Themes → Customize → Icons & sound** and Sigrid Canvas also expose every style, corner, optical grid and live rendering
+**Themes → Customize → Icons & sound** also exposes every style, corner, optical grid and live rendering
 setting supported by the selected family. The first value in each column is the default. Copy the setup from the showcase
 or use `sigrid-catalog --packs` to inspect available entries and settings.
 

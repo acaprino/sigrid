@@ -20,7 +20,7 @@ selection overrides. Try a shortened name by touch and keyboard and check 16px f
 at default zoom. Distinguish device tests from browser emulation.
 
 For a Sigrid Canvas handoff, use `sigrid-canvas` and follow the installed `docs/design-canvas.md` when available.
-Compare the same screen at phone and desktop sizes in **Native** mode. Verify window controls, safe areas,
+Compare the example at phone and desktop sizes. Verify window controls, safe areas,
 insets and touch in the Tauri host. Keep preview results separate from device evidence.
 
 ## The native skeleton

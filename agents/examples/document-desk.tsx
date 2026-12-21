@@ -1,7 +1,6 @@
 // Document desk: Search passages locally, verify extracted fields, review suggested edits and mask contact details in plain text.
-// A whole app in the toolkit's frame, written by Sigrid Canvas (scripts/agents.mjs). It is `src/App.tsx`
-// of the project the editor exports; where it runs and its window come from `@acaprino/sigrid/tauri`.
-// Document desk: made with Sigrid Canvas. Every part is the toolkit's own; change anything.
+// A whole app in the toolkit's frame, written by hand (showcase/written/document-desk.tsx) and run in the showcase. It is `src/App.tsx`
+// of a project; where it runs and its window come from `@acaprino/sigrid/tauri`.
 import { useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import { Column, Heading, Icon } from '@acaprino/sigrid/primitives'
@@ -15,12 +14,12 @@ import {
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
 type Screen = 'sources' | 'fields' | 'revisions' | 'privacy'
-const SCREENS: Record<Screen, string> = { sources: 'Sources', fields: 'Fields', revisions: 'Revisions', privacy: 'Privacy' }
+export const SCREENS: Record<Screen, string> = { sources: 'Sources', fields: 'Fields', revisions: 'Revisions', privacy: 'Privacy' }
 // Where the app runs: a Tauri window of its own on a computer, or a browser (or a phone, where the system draws the window).
 const HOST = readHost()
 
-export function App() {
-  const [screen, setScreen] = useState<Screen>('sources')
+export function App({ initialScreen = 'sources' }: { initialScreen?: Screen }) {
+  const [screen, setScreen] = useState<Screen>(initialScreen)
   const [question, setQuestion] = useState('budget')
   const [selectedSources, setSelectedSources] = useState<string[]>(["0","1"])
   const [sourceResult, setSourceResult] = useState<import('@acaprino/sigrid/assemblies').DocumentResult | null>(null)

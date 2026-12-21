@@ -45,7 +45,7 @@ still trigger app behaviour. Use disposable data and isolated services for state
 
 | Goal | Command | What it covers |
 |---|---|---|
-| Check a new starter or an editor export | `npm run build && npm run audit && npm run look` | Types and build, static audit, then browser checks with a separate exit status |
+| Check a new starter | `npm run build && npm run audit && npm run look` | Types and build, static audit, then browser checks with a separate exit status |
 | Inspect the source rules alone | `npm exec --no -- sigrid-check` | Tokens, commands and surfaces, plus `own-class` when enabled |
 | Audit an existing app | `npm exec --no -- sigrid-audit --json` | Source rules plus theme, layout and flow checks. The browser step is skipped by default. |
 | Include all configured pages | `npm exec --no -- sigrid-audit --look --json` | Reads `pages` and optional `serve` from `sigrid-look.config.json` |
@@ -59,8 +59,7 @@ Repeat `--url` for each page. Explicit URLs replace the configured list. Omit `-
 npm exec --no -- sigrid-audit --url http://localhost:5173/ --url http://localhost:5173/#settings --serve 'npm run dev' --json
 ```
 
-The starter measures Start and Settings. An editor export initially has a single URL because navigation uses
-React state. Keep `pages` current as routes are added. To measure only one combination, use `--width 390 --scheme dark`.
+The starter measures Start and Settings. Keep `pages` current as routes are added. To measure only one combination, use `--width 390 --scheme dark`.
 `--width`, `--scheme`, `--wait` and `--browser` alone do not enable browser checks in `sigrid-audit`.
 
 ## Read the audit report
@@ -121,8 +120,7 @@ npm exec --no -- sigrid-check --json     # for a tool
 `--no` declines installation of missing commands. With local dependencies the direct equivalent is
 `node node_modules/@acaprino/sigrid/bin/sigrid-check.mjs`. The checker reads files without building the app.
 
-Enable the app-specific class rule in `sigrid-check.config.json` alongside `package.json`. The starter and
-editor export already include it.
+Enable the app-specific class rule in `sigrid-check.config.json` alongside `package.json`. The starter already includes it.
 
 ```json
 {

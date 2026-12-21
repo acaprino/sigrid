@@ -1,6 +1,6 @@
 // App setup, optional host integrations and CLI examples for the installed release.
 import * as React from 'react'
-import { PROPOSAL_PROMPT, REVIEW_PROMPT } from './editor/agent-prompts'
+import { REVIEW_PROMPT } from './canvas/prompt'
 import pkg from '../package.json'
 import { Card, Column, Select, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { CopyButton } from '../src/components'
@@ -105,7 +105,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['DESIGN.md', 'Rules R1–R15 and the base design tokens.'],
   ['docs/screen-rules.md', <>Choose feedback by what needs attention. <See view="guidelines" id="guidelines-feedback">Compare eight patterns</See></>],
   ['docs/patterns.md', <>Compare <See view="components" id="adaptive-details">theme defaults and overrides</See> and try <See view="components" id="pickers">responsive details</See>. Test keyboard focus, touch and validation.</>],
-  ['docs/design-canvas.md', <>Compare views in <a href="builder.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>, import Antidraw positions, and review a selected part and its comments over local MCP.</>],
+  ['docs/design-canvas.md', <>Compare views in <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>, import Antidraw positions, and review a selected frame and its comments over local MCP.</>],
   ['docs/ai-documents.md', 'Agent Chat (ChainOfThought, live steering, HIL Inquiry & PermissionRequest), cited document review, standalone panels, fenced Chat prompts, allowed actions and host validation. Use /generative/core for the parser alone.'],
   ['docs/reference.md', 'Setup, public entries and theme options. Follow the links in the installed AGENTS.md for screen rules and checks.'],
 ]
@@ -113,7 +113,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
 const SKILLS: readonly (readonly [string, React.ReactNode])[] = [
   ['sigrid-new-app', 'Start a project or mockup in a new or empty folder.'],
   ['sigrid', 'Build or change screens using the installed catalogue and examples.'],
-  ['sigrid-canvas', 'Match Antidraw layouts, compare frames and review a selection or propose copy with a file or local MCP.'],
+  ['sigrid-canvas', 'Match Antidraw layouts, compare frames and review a selection with a file or local MCP.'],
   ['sigrid-theme', 'Choose colours, density, typography, row actions, summaries, icons, motion, sound and language.'],
   ['sigrid-native', 'Wrap the app in Tauri: the window, the system bars, the menus and the share sheet of each system.'],
   ['sigrid-review', 'Review a task at phone and desktop widths and rank usability findings.'],
@@ -164,7 +164,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
   return (
     <Page
       title="For agents"
-      lead={<>Start with the instructions in your installed Sigrid package. The Canvas tab has prompts for reviewing a design with or without the optional plugin.</>}
+      lead={<>Start with the instructions in your installed Sigrid package. The Canvas tab has a prompt for reviewing a design with or without the optional plugin.</>}
     >
       <Tabs<AgentsTab> value={tab} onValueChange={setTab} className="gap-6">
         <TabsList
@@ -201,9 +201,6 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
                       <>
                         <Snippet label="Create the starter app (Bash)" text={NEW_APP} />
                         <Snippet label="Copy-ready prompt for your agent" text={PROMPT_NEW} />
-                        <Text as="p" variant="soft">
-                          <a className="text-accent underline" href="builder.html" target="_blank" rel="noreferrer">Sigrid Canvas</a> exports the look in <Code>src/main.tsx</Code> and screens in <Code>src/App.tsx</Code>. Keep the included <Code>sigrid.tgz</Code> beside <Code>package.json</Code> to install the toolkit used in the preview.
-                        </Text>
                       </>
                     ) : (
                       <>
@@ -246,15 +243,12 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
             note="Work with a selection file or a local MCP server. Review the file for private text before sharing it.">
             <div className="max-w-3xl">
               <Column gap="md">
-                <Text as="p">Open <a href="builder.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>. Choose a frame, then select a part under <strong>Comment on</strong>. Add a note and use <strong>Agent handoff → Download selection</strong>.</Text>
+                <Text as="p">Open <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>. Pick an example, select a frame and add a comment. Choose <strong>Download selection</strong> and share the file with the review prompt.</Text>
                 <Snippet label="Review a selection" text={REVIEW_PROMPT} />
-                <Snippet label="Propose a text change" text={PROPOSAL_PROMPT} />
-                <Text as="p" variant="soft">Paste the returned JSON under <strong>Agent proposal</strong> on the same part. Check the current and proposed wording, then apply or leave it unchanged. Undo works across Canvas, Edit and Run.</Text>
                 <Terms items={[
-                  ['Antidraw canvas.json', 'Use Frame → Antidraw layout to review positions and dimensions of matching screens. Create missing screens with New screen.'],
-                  ['sigrid-canvas.json', 'A selection and frame comments for review. For local MCP setup, read docs/design-canvas.md in a package that includes sigrid-canvas-mcp.'],
-                  ['Save as a file', 'The editable design with comments. Reopen through App → Open a file.'],
-                  ['Export', 'The React project and toolkit. Its app.json keeps the layout and omits review comments.'],
+                  ['Antidraw canvas.json', 'Open Antidraw layout to review positions and dimensions of matching screens. Unmatched screens are skipped.'],
+                  ['sigrid-canvas.json', 'The example name, frame geometry, selected screen and its frame comments. For local MCP setup, read docs/design-canvas.md.'],
+                  ['Live checks', 'Select Interact to test the example. Confirm the result at each size before recommending a source change.'],
                 ]} />
               </Column>
             </div>
@@ -275,7 +269,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
               <Section id="agents-checks" icon="check" title="Verify the changed pages" note="The audit includes sigrid-check. The browser check measures configured pages at 390px and 1440px in light and dark.">
                 <div className="max-w-3xl">
                   <Column gap="md">
-                    <Snippet label="Starter or editor export" text={CHECKS} />
+                    <Snippet label="Starter app" text={CHECKS} />
                     <Snippet label="Existing app with a dev server on port 5173" text={APP_CHECKS} />
                     <Text as="p" variant="soft">
                       Review the URLs and configured server command first. If supported, add <Code>--no-serve</Code> to prevent automatic startup. Use <Code>--look</Code> for configured pages or repeat <Code>--url</Code> for specific pages.
@@ -303,7 +297,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
                   <Terms items={READS} />
                 </Column>
               </Section>
-              <Section id="agents-look" icon="appearance" title="The look is set by functions" note="Start with src/look.ts in the starter or src/main.tsx in an editor export. Check the icon provider and frame when switching themes.">
+              <Section id="agents-look" icon="appearance" title="The look is set by functions" note="Start with src/look.ts in the starter. Check the icon provider and frame when switching themes.">
                 <Terms items={LOOK} />
                 <Text as="p" variant="soft">Explore the live controls in <See view="foundations" id="themes-colors">Themes &amp; Colors</See>.</Text>
               </Section>
