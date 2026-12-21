@@ -8932,8 +8932,8 @@
         },
         {
          "name": "size",
-         "type": "\"md\" | \"sm\" | \"lg\"",
-         "doc": "`sm` 16px (the default), `md` 20px, `lg` 44px: at the head of a card."
+         "type": "\"md\" | \"sm\" | \"lg\" | \"xl\"",
+         "doc": "`sm` 16px (the default), `md` 20px, `lg` 44px at the head of a card, `xl` 64px on an entry cover."
         },
         {
          "name": "icon",
@@ -21099,7 +21099,7 @@
     },
     {
      "file": "src/layout/cover-layout.tsx",
-     "about": "The first screen of an app on a phone, before a person is in: a picture as wide and as tall as the screen, the name\nof the app at its head, one sentence over the picture that says what the app is for, and at the foot a raised panel\nwith the one thing asked first (the ways to go on, «Continue with…», and the way in for who already has an account).\nIt asks for one thing: no fields here. What comes after (an address, a password, a name) is asked on the next\nscreen, an `AuthForm`, and what the app needs to know of the person after that, in a `Wizard`.\n- The picture is the screen's ground and runs under the panel's corners. Until it arrives, and where it does not,\n  a plain ground of the opposite of the words holds its place (dark under light words, light under dark ones), so\n  the title still reads. It is content: `alt` says what it shows, or is empty when it only sets a mood.\n- A picture given by a relative address is resolved against the page, not against the stylesheet that draws it.\n- The words over the picture are of one fixed colour, light (the default) or dark, never the scheme's ink, since the\n  picture is the same in light and in dark: the app chooses a picture calm where the words lie, and the colour of\n  the words that reads on it (`ink`). No veil and no gradient is laid over the picture. A ghost `Button` in the\n  head (the language, «Skip») takes the same colour.\n- The panel holds one solid button (R3): the way most people go on. The others are `outline`, and under them the\n  small print (`Text variant=\"note\"`) and the way in for who has an account (a `link` button).\nIt goes in the content of an `AppShell` with neither title bar nor bottom bar, and is at least as tall as the\ncontent; on a short screen, or with large text, the content scrolls and the panel stays whole under the picture.\nWhere it is wide (from 576px of its own width: a window, a tablet) the panel is a card of its own at the foot,\nunder the title, as wide as a form and no wider.",
+     "about": "The first screen of an app on a phone, before a person is in: a picture as wide and as tall as the screen, the name\nof the app at its head, one sentence over the picture that says what the app is for, and at the foot a raised panel\nwith the one thing asked first (the ways to go on, «Continue with…», and the way in for who already has an account).\nIt asks for one thing: no fields here. What comes after (an address, a password, a name) is asked on the next\nscreen, an `AuthForm`, and what the app needs to know of the person after that, in a `Wizard`.\n- `surface=\"cover\"` (the default): the picture is the screen's ground and runs under the panel's corners. Until it\n  arrives, and where it does not, a plain ground of the opposite of the words holds its place (dark under light words,\n  light under dark ones), so the title still reads. Words over the picture are of one fixed colour (`ink`), never the\n  scheme's ink, with no veil and no gradient laid over the picture.\n- `surface=\"dissolve\"`: an edge-to-edge top hero whose lower edge dissolves smoothly into `bg-paper` via a\n  smoothstep alpha mask (never a tinted overlay, so every light and dark palette blends without a muddy band), with\n  the brand mark, title and actions directly on the page ground; on wide screens it splits side by side.\n- `surface=\"sheet\"`: an edge-to-edge top hero overlapped by a raised rounded bottom sheet carrying the title,\n  description and actions, preserving contrast in both light and dark schemes; on wide screens it splits side by side.\n- A picture given by a relative address is resolved against the page, not against the stylesheet that draws it.\n- The panel holds one solid button (R3): the way most people go on. The others are `outline`, and under them the\n  small print (`Text variant=\"note\"`) and the way in for who has an account (a `link` button).\nIt goes in the content of an `AppShell` with neither title bar nor bottom bar, or directly as a full-screen entry,\nand is at least as tall as the content; on a short screen, or with large text, the content scrolls and the panel\nstays whole under the picture.\nWhere it is wide (from 576px of its own width in `cover`, from 768px in `dissolve` and `sheet`) it adapts to a card\nor a balanced two-column split so wide monitors never stretch a phone hero edge to edge.",
      "components": [
       {
        "name": "CoverLayout",
@@ -21123,9 +21123,19 @@
          "doc": "Where the picture keeps its centre when it is cropped to the screen, in percent of its width and height (`{ x: 72, y: 50 }`: the boats at the right of a wide photograph, on a phone held upright). Default the centre."
         },
         {
+         "name": "surface",
+         "type": "CoverLayoutSurface",
+         "doc": "How the hero picture meets the content area: - `cover` (the default): full-screen background picture behind the head and title, with a raised panel at the foot. - `dissolve`: edge-to-edge top hero whose lower edge dissolves into `bg-paper` with no card or lip, for calm entry gates. - `sheet`: edge-to-edge top hero overlapped by a raised rounded bottom sheet carrying the title, description and actions."
+        },
+        {
          "name": "ink",
          "type": "\"light\" | \"dark\"",
          "doc": "The colour of the words over the picture: `light` over a dark picture (the default), `dark` over a light one."
+        },
+        {
+         "name": "mark",
+         "type": "React.ReactNode",
+         "doc": "An optional brand mark (such as `<Logo size=\"lg\" />`) shown above the title in `dissolve` or `sheet`, framed with a quiet inset outline for dark-mode legibility."
         },
         {
          "name": "name",
@@ -21145,8 +21155,7 @@
         {
          "name": "title",
          "type": "React.ReactNode",
-         "required": true,
-         "doc": "The one sentence over the picture: what the app is for. The page's `h1`, or the level `headingLevel` gives."
+         "doc": "The headline of the screen: over the picture in `cover`, or inside the body/sheet in `dissolve` and `sheet`. The page's `h1`, or the level `headingLevel` gives."
         },
         {
          "name": "headingLevel",
@@ -21161,7 +21170,7 @@
         {
          "name": "children",
          "type": "React.ReactNode",
-         "doc": "The panel at the foot: the ways to go on, the way in for who has an account, the small print."
+         "doc": "The panel at the foot in `cover`, the content stack in `dissolve`, or the sheet body and actions in `sheet`."
         },
         {
          "name": "className",
@@ -21171,8 +21180,12 @@
       }
      ],
      "also": [
-      "CoverLayoutProps"
-     ]
+      "CoverLayoutProps",
+      "CoverLayoutSurface"
+     ],
+     "alsoDocs": {
+      "CoverLayoutSurface": "How the hero picture meets the content surface: full-bleed backdrop (`cover`), smooth bottom alpha fade (`dissolve`), or overlapped by a raised rounded sheet (`sheet`)."
+     }
     },
     {
      "file": "src/layout/document-tabs.tsx",
@@ -24697,6 +24710,7 @@
     "BreadcrumbsProps",
     "ContentSplitProps",
     "CoverLayoutProps",
+    "CoverLayoutSurface",
     "DocumentTabProps",
     "DocumentTabsProps",
     "DrawerButtonProps",
@@ -25802,8 +25816,8 @@
         },
         {
          "name": "askName",
-         "type": "boolean",
-         "doc": "Signing up, also ask for a name."
+         "type": "boolean | \"optional\"",
+         "doc": "Signing up, also ask for a name. Pass `'optional'` when the field is not required."
         },
         {
          "name": "providers",
@@ -37684,6 +37698,11 @@
          "name": "variants",
          "type": "({ enter: Variant; center: Variant; exit: Variant; } & Variants)",
          "doc": "Variants allow you to define animation states and organise them by name. They allow you to control animations throughout a component tree by switching a single `animate` prop. Using `transition` options like `delayChildren` and `when`, you can orchestrate when children animations play relative to their parent. After passing variants to one or more `motion` component's `variants` prop, these variants can be used in place of values on the `animate`, `initial`, `whileFocus`, `whileTap` and `whileHover` props. ```jsx const variants = { active: { backgroundColor: \"#f00\" }, inactive: { backgroundColor: \"#fff\", transition: { duration: 2 } } } <motion.div variants={variants} animate=\"active\" /> ```"
+        },
+        {
+         "name": "mode",
+         "type": "\"sync\" | \"popLayout\" | \"wait\"",
+         "doc": "AnimatePresence coordination mode. Default `'popLayout'`; pass `'wait'` for zero-overlap sequential swaps."
         },
         {
          "name": "animated",

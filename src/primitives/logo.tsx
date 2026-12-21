@@ -17,6 +17,8 @@ const SIZES = {
   md: "size-5",
   /** 44px: at the head of a card, where the picture is what the thing is recognised by among many. */
   lg: "size-11",
+  /** 64px: a hero brand mark on an entry or welcome cover. */
+  xl: "size-16",
 } as const
 
 /**
@@ -44,7 +46,7 @@ export type LogoProps = {
   name?: string | undefined
   /** The name is written beside the picture: hide it from screen readers even with a `name`. */
   decorative?: boolean | undefined
-  /** `sm` 16px (the default), `md` 20px, `lg` 44px: at the head of a card. */
+  /** `sm` 16px (the default), `md` 20px, `lg` 44px at the head of a card, `xl` 64px on an entry cover. */
   size?: keyof typeof SIZES | undefined
   /** One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size. */
   icon?: IconName | (string & {}) | undefined
@@ -71,7 +73,7 @@ function Logo({ src, name, decorative = false, size = "sm", icon, children, clas
       {...(named ? { role: "img", "aria-label": name } : { "aria-hidden": true })}
       className={cn("relative inline-flex shrink-0 items-center justify-center align-middle", SIZES[size], className)}
     >
-      {state === "shown" ? null : (children ?? (icon !== undefined ? <span className="inline-flex text-ink-mute"><Icon name={icon} className={size === "lg" ? "size-6" : undefined} /></span> : null))}
+      {state === "shown" ? null : (children ?? (icon !== undefined ? <span className="inline-flex text-ink-mute"><Icon name={icon} className={size === "xl" ? "size-8" : size === "lg" ? "size-6" : undefined} /></span> : null))}
       {state === "failed" ? null : (
         <img
           src={src}

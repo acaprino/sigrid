@@ -54,8 +54,8 @@ export type AuthFormProps = {
   error?: string | undefined
   /** In the `link` form, the address the link was sent to: the form then says where to look. Absent: the field. */
   sentTo?: string | undefined
-  /** Signing up, also ask for a name. */
-  askName?: boolean | undefined
+  /** Signing up, also ask for a name. Pass `'optional'` when the field is not required. */
+  askName?: boolean | 'optional' | undefined
   /** The accounts kept elsewhere, above the fields. */
   providers?: readonly AuthProvider[] | undefined
   onProvider?: ((id: string) => void) | undefined
@@ -91,7 +91,8 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
   const [shown, setShown] = React.useState(false)
   // What was wrong when the form was last sent; a field is cleared of it as soon as it is written in again.
   const [wrong, setWrong] = React.useState<Wrong>({})
-  const withName = mode === 'signUp' && askName
+  const withName = mode === 'signUp' && Boolean(askName)
+  const nameRequired = askName === true
   const withPassword = mode !== 'link'
   const heading = title ?? (mode === 'signIn' ? words.signIn : mode === 'signUp' ? words.signUp : words.link)
   const action = mode === 'signIn' ? words.signIn : mode === 'signUp' ? words.signUp : words.sendLink
@@ -99,7 +100,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
   const send = () => {
     if (busy) return
     const found: Wrong = {}
-    if (withName && name.trim() === '') found.name = words.missingName
+    if (withName && nameRequired && name.trim() === '') found.name = words.missingName
     if (!isEmailAddress(email)) found.email = words.invalidEmail
     // Signing in, any password is sent: only the server knows the right one. A new one has a least length.
     if (withPassword && (mode === 'signUp' ? password.length < passwordMin : password === '')) found.password = words.shortPassword(mode === 'signUp' ? passwordMin : 1)
@@ -109,7 +110,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       form.current?.ownerDocument.getElementById(`${id}-${first}`)?.focus()
       return
     }
-    onSubmit({ email: email.trim(), ...(withPassword ? { password } : {}), ...(withName ? { name: name.trim() } : {}) }, mode)
+    onSubmit({ email: email.trim(), ...(withPassword ? { password } : {}), ...(withName && name.trim() !== '' ? { name: name.trim() } : {}) }, mode)
   }
 
   const other = (to: AuthMode, question: string, link: string) => (
@@ -180,7 +181,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       {/* A failure that arrives after the form was shown is a refusal: its note swings once (`reject`). */}
       {error ? <Note key={error} tone="error" title={error} {...(error !== first.error ? { 'data-reject': '' } : {})} /> : null}
       {withName ? (
-        <FormField id={`${id}-name`} label={words.name} error={wrong.name} required>
+        <FormField id={`${id}-name`} label={words.name} error={wrong.name} required={nameRequired}>
           <Input value={name} placeholder={placeholders?.name} autoComplete="name" disabled={busy} onChange={(event) => { setName(event.target.value); setWrong((now) => ({ ...now, name: undefined })) }} />
         </FormField>
       ) : null}

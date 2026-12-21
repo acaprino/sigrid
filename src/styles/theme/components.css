@@ -1252,13 +1252,194 @@
 }
 
 /* CoverLayout: the panel at the foot has the corners of a sheet that rises from the foot of a phone. Over the picture
-   a ghost button takes the colour of the words, and under the pointer a veil of that colour. */
+   a ghost button takes the colour of the words, and under the pointer a veil of that colour.
+   `surface="dissolve"` fades the hero image's own alpha via a 15-stop smoothstep mask directly into `bg-paper`
+   (no tinted overlay, so every light and dark palette blends without a grey horizon band).
+   `surface="sheet"` rises a 28px rounded sheet overlapping the hero's lower edge. Both split into two columns on wide
+   screens (`>= 48rem`) so desktop viewports frame the photograph cleanly beside the content. */
+[data-slot="cover-layout"][data-unframed] {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
 [data-slot="cover-layout-panel"] {
   border-radius: 1.375rem 1.375rem 0 0;
 }
 @container cover (width >= 36rem) {
-  [data-slot="cover-layout-panel"] {
+  [data-slot="cover-layout"][data-surface="cover"] [data-slot="cover-layout-panel"] {
     border-radius: 1.375rem;
+  }
+}
+[data-slot="cover-layout"][data-surface="dissolve"] [data-slot="cover-layout-media"] {
+  flex: 999 1 0%;
+  min-height: clamp(7rem, 18vh, 11.5rem);
+  min-height: clamp(7rem, 18dvh, 11.5rem);
+  max-height: clamp(14rem, 45vh, 25rem);
+  max-height: clamp(14rem, 45dvh, 25rem);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 1) 54%,
+    rgb(0 0 0 / 0.985) 60%,
+    rgb(0 0 0 / 0.945) 65%,
+    rgb(0 0 0 / 0.875) 70%,
+    rgb(0 0 0 / 0.77) 75%,
+    rgb(0 0 0 / 0.635) 80%,
+    rgb(0 0 0 / 0.48) 84%,
+    rgb(0 0 0 / 0.325) 88%,
+    rgb(0 0 0 / 0.19) 92%,
+    rgb(0 0 0 / 0.085) 95%,
+    rgb(0 0 0 / 0.025) 98%,
+    rgb(0 0 0 / 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 1) 54%,
+    rgb(0 0 0 / 0.985) 60%,
+    rgb(0 0 0 / 0.945) 65%,
+    rgb(0 0 0 / 0.875) 70%,
+    rgb(0 0 0 / 0.77) 75%,
+    rgb(0 0 0 / 0.635) 80%,
+    rgb(0 0 0 / 0.48) 84%,
+    rgb(0 0 0 / 0.325) 88%,
+    rgb(0 0 0 / 0.19) 92%,
+    rgb(0 0 0 / 0.085) 95%,
+    rgb(0 0 0 / 0.025) 98%,
+    rgb(0 0 0 / 0) 100%
+  );
+}
+[data-scheme="dark"] [data-slot="cover-layout"][data-surface="dissolve"][data-ink="dark"] [data-slot="cover-layout-media"] {
+  filter: brightness(0.86) contrast(1.03);
+}
+[data-scheme="dark"] [data-slot="cover-layout"][data-surface="sheet"][data-ink="dark"] [data-slot="cover-layout-media"] {
+  filter: brightness(0.92) contrast(1.03);
+}
+[data-slot="cover-layout"][data-surface="dissolve"] [data-slot="cover-layout-body"] {
+  margin-top: -0.75rem;
+  padding: 0.25rem 1.5rem max(1.25rem, var(--safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  overflow-x: clip;
+}
+[data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-media"] {
+  flex: 999 1 0%;
+  min-height: clamp(7.5rem, 18vh, 11.5rem);
+  min-height: clamp(7.5rem, 18dvh, 11.5rem);
+  max-height: clamp(14rem, 45vh, 25rem);
+  max-height: clamp(14rem, 45dvh, 25rem);
+}
+[data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-media"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2.5rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--own-light, rgb(0 0 0 / 0.06)) var(--own-dark, rgb(0 0 0 / 0.28)));
+}
+[data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-panel"] {
+  margin-top: -1.375rem;
+  border-radius: 1.375rem 1.375rem 0 0;
+  padding: 1.25rem 1.5rem max(1.25rem, var(--safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  box-shadow: inset 0 1px 0 var(--color-line), var(--shadow-lg);
+  overflow-x: clip;
+}
+[data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-panel"] [data-slot="auth-form"] {
+  gap: 0.75rem;
+}
+[data-slot="cover-layout-mark"],
+[data-slot="cover-layout-body"] [data-slot="column"] > [data-slot="logo"],
+[data-slot="cover-layout-body"] [data-slot="cluster"] > [data-slot="logo"],
+[data-slot="cover-layout-panel"] [data-slot="column"] > [data-slot="logo"],
+[data-slot="cover-layout-panel"] [data-slot="cluster"] > [data-slot="logo"] {
+  border-radius: 22.2%;
+  overflow: hidden;
+  box-shadow: var(--own-light, 0 0 0 1px rgb(0 0 0 / 0.08), 0 4px 12px -4px rgb(0 0 0 / 0.14)) var(--own-dark, 0 0 0 1px rgb(255 255 255 / 0.2), 0 6px 18px -4px rgb(0 0 0 / 0.55));
+}
+[data-slot="cover-layout"][data-surface="dissolve"] [data-slot="cover-layout-head"],
+[data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-head"] {
+  padding-top: max(0.5rem, var(--safe-area-max-inset-top, env(safe-area-inset-top, 0px)));
+}
+[data-slot="cover-layout-content"] [data-slot="animated-group"] {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+[data-slot="cover-layout-content"] [data-slot="animated-group"] > div {
+  display: flex;
+  flex-direction: column;
+}
+[data-slot="cover-layout-content"] > [data-slot="transition-panel"] {
+  width: 100%;
+}
+@container cover (width >= 48rem) {
+  [data-slot="cover-layout"][data-surface="dissolve"] > [data-slot="cover-layout-stage"],
+  [data-slot="cover-layout"][data-surface="sheet"] > [data-slot="cover-layout-stage"] {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  [data-slot="cover-layout"][data-surface="dissolve"] [data-slot="cover-layout-frame"],
+  [data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-frame"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 1.06fr);
+    width: 100%;
+    max-width: 54rem;
+    min-height: 31rem;
+    flex: 0 0 auto;
+    border-radius: 1.375rem;
+    overflow: hidden;
+    background-color: var(--color-raised);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-lg);
+  }
+  [data-slot="cover-layout"][data-surface="dissolve"] [data-slot="cover-layout-media"],
+  [data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-media"] {
+    flex: initial;
+    height: auto;
+    min-height: 31rem;
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  [data-scheme="dark"] [data-slot="cover-layout"][data-surface="dissolve"][data-ink="dark"] [data-slot="cover-layout-media"],
+  [data-scheme="dark"] [data-slot="cover-layout"][data-surface="sheet"][data-ink="dark"] [data-slot="cover-layout-media"] {
+    filter: brightness(0.92) contrast(1.03);
+  }
+  [data-slot="cover-layout"][data-surface="dissolve"] [data-slot="cover-layout-body"],
+  [data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-panel"] {
+    flex: initial;
+    margin-top: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    padding: 2.25rem 2.5rem;
+    justify-content: center;
+  }
+  [data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-panel"] [data-slot="auth-form"] {
+    gap: 1rem;
+  }
+  [data-slot="cover-layout"][data-surface="dissolve"] [data-slot="cover-layout-inner"],
+  [data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-inner"] {
+    flex: 0 0 auto;
+    justify-content: center;
+    align-items: stretch;
+    max-width: 22rem;
+  }
+  [data-slot="cover-layout"][data-surface="dissolve"] [data-slot="cover-layout-intro"] {
+    align-items: flex-start;
+    text-align: start;
+  }
+  [data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-media"]::after {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="cover-layout"][data-surface="dissolve"][data-ink="dark"] [data-slot="cover-layout-media"],
+  [data-slot="cover-layout"][data-surface="sheet"][data-ink="dark"] [data-slot="cover-layout-media"] {
+    filter: none;
+  }
+  [data-slot="cover-layout"][data-surface="sheet"] [data-slot="cover-layout-panel"] {
+    border-top: 1px solid CanvasText;
   }
 }
 [data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"] {
