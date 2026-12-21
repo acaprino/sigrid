@@ -482,14 +482,18 @@ function GeoMap({
       >
         <div ref={canvasHost} data-slot="geo-map-canvas" aria-hidden="true" className={status === 'unavailable' ? 'hidden' : 'size-full'} />
         {status === 'unavailable' ? (
-          <Note data-slot="geo-map-unavailable" title={words.unavailable} announce={false}>
-            {words.unavailableHint}
-          </Note>
+          <div data-slot="geo-map-unavailable">
+            <Note title={words.unavailable} announce={false}>
+              {words.unavailableHint}
+            </Note>
+          </div>
         ) : null}
       </div>
-      <Text as="p" variant="caption" id={hintId} data-slot="geo-map-hint">
-        {editable ? words.hintEdit : words.hintView}
-      </Text>
+      <div id={hintId} data-slot="geo-map-hint">
+        <Text as="p" variant="caption">
+          {editable ? words.hintEdit : words.hintView}
+        </Text>
+      </div>
       <div data-slot="geo-map-controls" className="flex min-w-0 flex-wrap items-center gap-2">
         <Button variant="outline" size="icon-sm" aria-label={words.zoomOut} onClick={() => zoomBy(-1)}>
           <Icon name="zoomOut" />
@@ -503,9 +507,11 @@ function GeoMap({
             {words.pinAtCentre}
           </Button>
         ) : null}
-        <Text numeric variant="soft" role="status" data-slot="geo-map-point">
-          {validPoint ? formats.point(validPoint) : words.noPin}
-        </Text>
+        <span role="status" data-slot="geo-map-point" className="min-w-0">
+          <Text numeric variant="soft">
+            {validPoint ? formats.point(validPoint) : words.noPin}
+          </Text>
+        </span>
       </div>
       {validPoint && onRadiusChange && !readOnly ? (
         <div data-slot="geo-map-radius" className="flex min-w-0 items-center gap-3">
@@ -520,17 +526,23 @@ function GeoMap({
             formatValue={formats.distance}
             onValueChange={(metres) => onRadiusChange(metres)}
           />
-          <Text numeric data-slot="geo-map-radius-value">{formats.distance(clamp(shownRadius ?? radiusLow, radiusLow, radiusHigh))}</Text>
+          <span data-slot="geo-map-radius-value">
+            <Text numeric>{formats.distance(clamp(shownRadius ?? radiusLow, radiusLow, radiusHigh))}</Text>
+          </span>
         </div>
       ) : validPoint && shownRadius !== null ? (
-        <Text numeric variant="soft" data-slot="geo-map-radius-value">
-          {words.radius}: {formats.distance(shownRadius)}
-        </Text>
+        <div data-slot="geo-map-radius-value">
+          <Text numeric variant="soft">
+            {words.radius}: {formats.distance(shownRadius)}
+          </Text>
+        </div>
       ) : null}
       {notice ? (
-        <Text as="p" variant="note" data-slot="geo-map-notice">
-          {notice}
-        </Text>
+        <div data-slot="geo-map-notice">
+          <Text as="p" variant="note">
+            {notice}
+          </Text>
+        </div>
       ) : null}
       {places.length ? (
         <Disclosure label={words.places(places.length)}>
@@ -545,27 +557,29 @@ function GeoMap({
         </Disclosure>
       ) : null}
       {sources.length ? (
-        <Text as="p" variant="caption" data-slot="geo-map-credits">
-          {words.credits}:{' '}
-          {sources.map((credit, index) => {
-            const href = safeHref(credit.href)
-            const name = safeMapText(credit.label)
-            return (
-              <React.Fragment key={`${index}-${name}`}>
-                {index > 0 ? ', ' : null}
-                {href ? (
-                  <Button asChild variant="link" size="inline">
-                    <a href={href} target="_blank" rel="noopener noreferrer">
-                      {name}
-                    </a>
-                  </Button>
-                ) : (
-                  name
-                )}
-              </React.Fragment>
-            )
-          })}
-        </Text>
+        <div data-slot="geo-map-credits">
+          <Text as="p" variant="caption">
+            {words.credits}:{' '}
+            {sources.map((credit, index) => {
+              const href = safeHref(credit.href)
+              const name = safeMapText(credit.label)
+              return (
+                <React.Fragment key={`${index}-${name}`}>
+                  {index > 0 ? ', ' : null}
+                  {href ? (
+                    <Button asChild variant="link" size="inline">
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {name}
+                      </a>
+                    </Button>
+                  ) : (
+                    name
+                  )}
+                </React.Fragment>
+              )
+            })}
+          </Text>
+        </div>
       ) : null}
     </div>
   )
