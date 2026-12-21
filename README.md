@@ -165,6 +165,7 @@ Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a 
 | [React Flow](docs/design-canvas.md) | Runtime dependency | Handles panning, zooming, moving and resizing frames in Sigrid Canvas. |
 | [Antidraw](docs/component-provenance.md#sigrid-canvas) | Design reference | Inspired side-by-side screen comparisons in Sigrid Canvas, which can [import frame positions and sizes](docs/design-canvas.md#import-antidraw-positions-and-sizes) from Antidraw’s `canvas.json` v1. |
 | [Thesys OpenUI](https://github.com/thesysdev/openui) | Design reference | Inspired Sigrid’s `sigrid-ui` language for generative UI. [`GenerativeSurface`](docs/ai-documents.md#stream-interactive-interfaces-acaprinosigridgenerative) renders Sigrid components as a model streams its response. |
+| [Streamdown](https://github.com/vercel/streamdown) | Markdown reader architecture | The design pairs a lazily loaded engine based on Streamdown’s [Apache-2.0](https://github.com/vercel/streamdown/blob/main/LICENSE) code with Sigrid’s own code blocks, link handling and Mermaid diagrams. |
 | [Zero Slop Design](THIRD_PARTY.md#zero-slop-design) | Bundled tool | Checks [`DESIGN.md`](DESIGN.md) and flags code that violates its design rules. |
 
 ## Documentation
