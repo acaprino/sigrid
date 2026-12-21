@@ -234,6 +234,10 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
 - Use at most one solid primary button per region. A read-only region can have none. Choose `variant="destructive"` for deletion and label it with a specific verb. Other actions use `outline` or
   `ghost` (R3). Reserve `Button variant="link"` (permanent underline) strictly for inline links inside prose sentences;
   standalone navigation links below cards or sections use `Button variant="ghost" edge="start"`.
+- A small control never takes a row of its own under a row that has room at its end (owner's rule of 2026-12-21).
+  The button that shrinks the `Sidebar` is at the end of the `SidebarAccount` row in the foot (the sidebar places it:
+  do not add one), or in the header's row with `toggle="head"`; in a native window the frame's top row holds it
+  (`AppShell top="unified"`). It is alone at the foot only when `footer` is empty.
 - Keep the Home and `Sidebar` quiet and non-duplicative: never repeat sidebar destinations as clusters of pill buttons
   inside Overview cards (make each whole entry `Card` a single link with `href`/`onClick`), never duplicate toolbar
   inspectors inside page content, and place `<Count>` badges on sidebar rows **only for actionable queues** (unread,

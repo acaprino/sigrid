@@ -1592,6 +1592,8 @@ height, padding and inks, and every prop it does not know, with its `ref`, goes 
 `DropdownMenuTrigger asChild` as a `Button` is, and the menu is anchored to it. `end` holds buttons and popovers, not
 a `DropdownMenu`: beside the button, it is still drawn in the account's `DropdownMenu` tree, and Ark would make that
 menu a submenu of the account's. The rail shows the account avatar with the name as its hint.
+In the sidebar's foot the button that shrinks the sidebar (`onCollapsedChange`) is at the end of the account's row,
+after `end`, never on a row of its own under the account; on the rail it is under the avatar.
 A `SidebarRow` in the footer can supply one compact control through `rail`. Use `railHeader` for a workspace
 switcher above the groups. See [A collection on a narrow rail](patterns.md#a-collection-on-a-narrow-rail)
 for grouped menus, adaptive search and count indicators.

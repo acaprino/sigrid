@@ -329,6 +329,8 @@ ignoring hover/selection highlight padding; outer card edge only over visible bo
 toggles in `toggle="head-start"` and `top="unified"` keep inline-start per R14) across sidebars, drawers, trees, menus,
 selects, command palettes, lists, field groups and pickers (owner's rule of 2026-12-15, checked by `auditPage`
 `group-align`).
+A small control never takes a row of its own under a row with room at its end: the sidebar's collapse button sits in
+the `SidebarAccount` row, the header's row or the frame's top row (owner's rule of 2026-12-21).
 Take every space from the scale (4, 8, 12, 16, 24, 32px through `Column`, `Cluster` and `Grid` `gap`), keep three
 levels on a screen (inside a group, between siblings, between sections) and more room above a large title than under it.
 Maintain one page heading and use the component's heading level when nesting sections.
