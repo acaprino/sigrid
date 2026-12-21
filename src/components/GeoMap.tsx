@@ -44,6 +44,10 @@ import { openGeoMapEngine } from './geo-map-engine'
 import { geoDistance, geoOffset, inBounds, isGeoPoint, metresPerPixel, panCenter, viewBounds, type GeoBounds, type GeoPoint } from './geo-map-geometry'
 import { Note } from './note'
 
+// The engine types each paint and layout name; the look's names come from geoMapPaint, which writes only valid ones.
+type PaintName = Parameters<MapLibreMap['setPaintProperty']>[1]
+type LayoutName = Parameters<MapLibreMap['setLayoutProperty']>[1]
+
 /** A source of the map's data, credited under it: its name and, when it has one, the address of its licence or page. */
 export type GeoMapCredit = {
   readonly label: string
@@ -331,8 +335,8 @@ function GeoMap({
         stopWatching = watchLook(doc, () => {
           if (!m.isStyleLoaded()) return
           for (const { layer, paint, layout } of geoMapPaint(readLook(host))) {
-            for (const [name, value] of Object.entries(paint)) m.setPaintProperty(layer, name, value)
-            for (const [name, value] of Object.entries(layout ?? {})) m.setLayoutProperty(layer, name, value)
+            for (const [name, value] of Object.entries(paint)) m.setPaintProperty(layer, name as PaintName, value)
+            for (const [name, value] of Object.entries(layout ?? {})) m.setLayoutProperty(layer, name as LayoutName, value)
           }
         })
       },
