@@ -1,17 +1,31 @@
 // Pure contracts of the map (`./geo-map`): the ring of a radius on the sphere at two latitudes and every zoom, the
 // distances and steps of the pin, the bounds of a view, the cleaning of names and the sources and layers handed to the
-// engine. And the host boundary with the engine replaced: no WebGL, a map made and taken away twice under StrictMode,
-// a pan of the person that reports the view and changes nothing else. The keyboard, the pointer, the layout and the
+// engine. And the host boundary with the engine replaced: no WebGL, one live map under StrictMode, a map made again when
+// the `graph` movement starts or stops playing (the old one taken away), the motion the map is made with (the movement's
+// switch and preset, not only motion), a pin dragged and let go anywhere, cancelled, or refused by the app (drawn back
+// from the props), a radius that keeps its ring across zooms, and a pan of the person that reports the view and changes
+// nothing else. The keyboard, the pointer, the layout and the
 // audit of the drawn map are owned by `test/browser/components/geo-map.spec.ts`.
 import * as React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { EARTH_RADIUS_M, GeoMap, geoCircle, geoDistance, geoOffset, inBounds, metresPerPixel, panCenter, safeMapText, viewBounds, type GeoPoint } from '../src/geo-map'
-import { geoMapLayers, geoMapStyle, labelsData, linesData, markersData, ringData, type GeoMapLook } from '../src/components/geo-map-data'
+import { geoMapLayers, geoMapStyle, GEO_SOURCES, labelsData, linesData, markersData, pinData, ringData, type GeoMapLook } from '../src/components/geo-map-data'
+import { applyMotionSettings, MotionProvider } from '../src/internal/motion'
+import { DEFAULT_MOTION_SETTINGS } from '../src/internal/motion-registry'
 
 /** The engine as the tests want it: none (no WebGL), or a fake map that records what the part asks of it. */
 const engine = vi.hoisted(() => ({ mode: 'none' as 'none' | 'fake', maps: [] as FakeMapLike[] }))
-type FakeMapLike = { removed: boolean; jumps: unknown[]; eases: unknown[]; fire: (type: string) => void; view: { lat: number; lng: number; zoom: number } }
+type FakeMapLike = {
+  removed: boolean
+  jumps: unknown[]
+  eases: unknown[]
+  options: { reduceMotion?: boolean; fadeDuration?: number }
+  /** What each source was given with `setData`, in order. */
+  data: Record<string, unknown[]>
+  fire: (type: string, event?: unknown) => void
+  view: { lat: number; lng: number; zoom: number }
+}
 
 vi.mock('../src/components/geo-map-engine', () => {
   class FakeMap {
@@ -19,10 +33,13 @@ vi.mock('../src/components/geo-map-engine', () => {
     jumps: unknown[] = []
     eases: unknown[] = []
     view: { lat: number; lng: number; zoom: number }
+    options: { reduceMotion?: boolean; fadeDuration?: number }
+    data: Record<string, unknown[]> = {}
     listeners = new Map<string, ((event?: unknown) => void)[]>()
     canvas = document.createElement('canvas')
     touchZoomRotate = { disableRotation: () => {} }
-    constructor(options: { center: [number, number]; zoom: number; container: HTMLElement }) {
+    constructor(options: { center: [number, number]; zoom: number; container: HTMLElement; reduceMotion?: boolean; fadeDuration?: number }) {
+      this.options = options
       this.view = { lng: options.center[0], lat: options.center[1], zoom: options.zoom }
       this.canvas.setAttribute('tabindex', '0')
       options.container.appendChild(this.canvas)
@@ -36,17 +53,18 @@ vi.mock('../src/components/geo-map-engine', () => {
     once(type: string, listener: (event?: unknown) => void) {
       return this.on(type, listener)
     }
-    off() {
+    off(type: string, listener: (event?: unknown) => void) {
+      this.listeners.set(type, (this.listeners.get(type) ?? []).filter((other) => other !== listener))
       return this
     }
-    fire(type: string) {
-      for (const listener of this.listeners.get(type) ?? []) listener({ type })
+    fire(type: string, event?: unknown) {
+      for (const listener of [...(this.listeners.get(type) ?? [])]) listener(event ?? { type })
     }
     getCanvas() {
       return this.canvas
     }
-    getSource() {
-      return { setData: () => {} }
+    getSource(id: string) {
+      return { setData: (value: unknown) => void (this.data[id] = [...(this.data[id] ?? []), value]) }
     }
     getCenter() {
       const { lat, lng } = this.view
@@ -93,7 +111,19 @@ vi.mock('../src/components/geo-map-engine', () => {
 afterEach(() => {
   engine.mode = 'none'
   engine.maps = []
+  applyMotionSettings(DEFAULT_MOTION_SETTINGS)
+  vi.unstubAllGlobals()
 })
+
+/** A system that does not ask for less motion: without it jsdom counts as reduced, and nothing moves. */
+function systemAllowsMotion() {
+  vi.stubGlobal('matchMedia', vi.fn().mockImplementation((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+}
+
+/** The last thing a source of the map was given. */
+const lastData = (map: FakeMapLike, source: string) => map.data[source]?.at(-1)
+/** A place under the pointer, as MapLibre's events carry it. */
+const pointer = (type: string, lat: number, lng: number) => ({ type, lngLat: { lat, lng, wrap: () => ({ lat, lng }) }, originalEvent: { button: 0 }, points: [{ x: 0, y: 0 }], preventDefault: () => {} })
 
 const DEGREE = (Math.PI / 180) * EARTH_RADIUS_M
 
@@ -117,9 +147,8 @@ describe('the ring of a radius is drawn on the ground', () => {
         expect(east * DEGREE * Math.cos((lat * Math.PI) / 180)).toBeCloseTo(metres, 0)
       }
     }
-    // What the engine is given depends on the pin and the radius alone, never on the view: it projects the same ring at every zoom.
+    // What the engine is given is the ring on the ground around the pin (the zoom part is rendered below).
     const pin = { lat: 45.4642, lon: 9.19 }
-    expect(ringData(pin, 250)).toEqual(ringData({ ...pin }, 250))
     const polygon = ringData(pin, 250).features[0]!.geometry
     expect(polygon.type).toBe('Polygon')
     expect((polygon.coordinates as number[][][])[0]).toEqual(geoCircle(pin, 250, 96))
@@ -177,6 +206,10 @@ describe('the data handed to the engine', () => {
     expect(safeMapText('<img src=x onerror=alert(1)>')).toBe('<img src=x onerror=alert(1)>')
     expect(safeMapText('x'.repeat(500))).toHaveLength(200)
     expect(safeMapText(42)).toBe('')
+    // Direction overrides, isolates and marks go: one left open would reverse the distance written after the name.
+    expect(safeMapText('Bar\u202e 120 m')).toBe('Bar 120 m')
+    expect(safeMapText('\u2067Caffè\u2069\u200f \u202aRoma\u202c\u200e')).toBe('Caffè Roma')
+    expect(safeMapText('مقهى')).toBe('مقهى')
     const labels = labelsData([{ point: { lat: 1, lon: 2 }, text: '  ' }, { point: { lat: Number.NaN, lon: 2 }, text: 'Lost' }, { point: { lat: 1, lon: 2 }, text: 'Duomo', rank: 'place' }])
     expect(labels.features.map((f) => f.properties)).toEqual([{ text: 'Duomo', rank: 'place' }])
   })
@@ -221,6 +254,119 @@ describe('GeoMap at the boundary of its engine', () => {
     expect(screen.getByText(/Local/)).toBeTruthy()
     fireEvent.keyDown(surface, { key: 'Enter' })
     expect(onPointChange).toHaveBeenLastCalledWith(CENTER)
+  })
+
+  test('controlled_radius_survives_zoom: zooming the view keeps the ring the app asked for and asks for no radius', async () => {
+    engine.mode = 'fake'
+    const onRadiusChange = vi.fn()
+    for (const lat of [0, 60]) {
+      for (const metres of [100, 1000]) {
+        engine.maps = []
+        const pin = { lat, lon: 12.5 }
+        const view = (zoom: number) => <GeoMap center={pin} zoom={zoom} point={pin} radius={metres} onPointChange={() => {}} onRadiusChange={onRadiusChange} />
+        const { rerender, unmount } = render(view(15))
+        await vi.waitFor(() => expect(engine.maps).toHaveLength(1))
+        const map = engine.maps[0]!
+        await act(async () => map.fire('load'))
+        expect(lastData(map, GEO_SOURCES.ring)).toEqual(ringData(pin, metres))
+        for (const zoom of [12, 17]) {
+          rerender(view(zoom))
+          expect(map.view.zoom).toBe(zoom)
+          const ring = lastData(map, GEO_SOURCES.ring) as ReturnType<typeof ringData>
+          expect(ring).toEqual(ringData(pin, metres))
+          for (const [lon, vertexLat] of (ring.features[0]!.geometry.coordinates as number[][][])[0]!) {
+            expect(Math.abs(geoDistance(pin, { lat: vertexLat!, lon: lon! }) - metres)).toBeLessThan(1e-3)
+          }
+        }
+        unmount()
+      }
+    }
+    expect(onRadiusChange).not.toHaveBeenCalled()
+  })
+
+  test('the map is made with the motion of the `graph` movement: Minimal or its switch off keep the names and the pans still', async () => {
+    engine.mode = 'fake'
+    systemAllowsMotion()
+    const made = async (settings: Parameters<typeof applyMotionSettings>[0]) => {
+      engine.maps = []
+      applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, ...settings })
+      const { unmount } = render(
+        <MotionProvider animated>
+          <GeoMap center={CENTER} zoom={15} />
+        </MotionProvider>,
+      )
+      await vi.waitFor(() => expect(engine.maps.filter((map) => !map.removed)).toHaveLength(1))
+      const { options } = engine.maps.find((map) => !map.removed)!
+      unmount()
+      return options
+    }
+    const calm = await made({ preset: 'calm' })
+    expect(calm.reduceMotion).toBe(false)
+    expect(calm.fadeDuration).toBeGreaterThan(0)
+    for (const settings of [{ preset: 'quiet' as const }, { preset: 'calm' as const, off: ['graph' as const] }]) {
+      const still = await made(settings)
+      expect(still.reduceMotion).toBe(true)
+      expect(still.fadeDuration).toBe(0)
+    }
+  })
+
+  test('the map made again when its motion changes takes the old one away and leaves one live map', async () => {
+    engine.mode = 'fake'
+    systemAllowsMotion()
+    const { rerender, unmount } = render(<GeoMap center={CENTER} zoom={15} animated />)
+    await vi.waitFor(() => expect(engine.maps).toHaveLength(1))
+    const first = engine.maps[0]!
+    expect(first.options.reduceMotion).toBe(false)
+    rerender(<GeoMap center={CENTER} zoom={15} animated={false} />)
+    await vi.waitFor(() => expect(engine.maps).toHaveLength(2))
+    expect(first.removed).toBe(true)
+    expect(engine.maps.filter((map) => !map.removed)).toHaveLength(1)
+    expect(engine.maps[1]!.options.reduceMotion).toBe(true)
+    expect(document.querySelectorAll('canvas')).toHaveLength(1)
+    unmount()
+    expect(engine.maps.every((map) => map.removed)).toBe(true)
+  })
+
+  test('a drag of the pin ends wherever it is let go, a cancelled one asks for nothing, and the pin is drawn back from the props', async () => {
+    engine.mode = 'fake'
+    const onPointChange = vi.fn()
+    render(<GeoMap center={CENTER} zoom={15} point={CENTER} radius={250} onPointChange={onPointChange} />)
+    await vi.waitFor(() => expect(engine.maps).toHaveLength(1))
+    const map = engine.maps[0]!
+    await act(async () => map.fire('load'))
+    const pinned = pinData(CENTER)
+    expect(lastData(map, GEO_SOURCES.pin)).toEqual(pinned)
+
+    // Taken with the mouse and moved: drawn where it goes.
+    act(() => map.fire('mousedown', pointer('mousedown', CENTER.lat, CENTER.lon)))
+    act(() => map.fire('mousemove', pointer('mousemove', 45.47, 9.2)))
+    expect(lastData(map, GEO_SOURCES.pin)).toEqual(pinData({ lat: 45.47, lon: 9.2 }))
+    // Let go outside the map: the page hears it, the point is asked for, and the app (which keeps its own) draws its pin back.
+    act(() => void document.dispatchEvent(new Event('mouseup')))
+    expect(onPointChange).toHaveBeenCalledTimes(1)
+    expect(onPointChange).toHaveBeenLastCalledWith({ lat: 45.47, lon: 9.2 })
+    expect(lastData(map, GEO_SOURCES.pin)).toEqual(pinned)
+    expect(lastData(map, GEO_SOURCES.ring)).toEqual(ringData(CENTER, 250))
+    // The drag is over: hovering the map moves nothing, and a later release asks for nothing.
+    act(() => map.fire('mousemove', pointer('mousemove', 45.48, 9.21)))
+    expect(lastData(map, GEO_SOURCES.pin)).toEqual(pinned)
+    act(() => void document.dispatchEvent(new Event('mouseup')))
+    expect(onPointChange).toHaveBeenCalledTimes(1)
+
+    // A button other than the main one does not take the pin.
+    act(() => map.fire('mousedown', { ...pointer('mousedown', CENTER.lat, CENTER.lon), originalEvent: { button: 2 } }))
+    act(() => map.fire('mousemove', pointer('mousemove', 45.47, 9.2)))
+    expect(lastData(map, GEO_SOURCES.pin)).toEqual(pinned)
+
+    // Taken with a finger and cancelled by the system: nothing is asked for and the pin goes back.
+    act(() => map.fire('touchstart', pointer('touchstart', CENTER.lat, CENTER.lon)))
+    act(() => map.fire('touchmove', pointer('touchmove', 45.47, 9.2)))
+    expect(lastData(map, GEO_SOURCES.pin)).toEqual(pinData({ lat: 45.47, lon: 9.2 }))
+    act(() => void document.dispatchEvent(new Event('touchcancel')))
+    expect(onPointChange).toHaveBeenCalledTimes(1)
+    expect(lastData(map, GEO_SOURCES.pin)).toEqual(pinned)
+    act(() => map.fire('touchmove', pointer('touchmove', 45.48, 9.21)))
+    expect(lastData(map, GEO_SOURCES.pin)).toEqual(pinned)
   })
 
   test('StrictMode leaves one live map, with a canvas that is no tab stop, and unmounting takes it away', async () => {

@@ -7,7 +7,8 @@
 //   centre»), `onRadiusChange` (the radius slider) and `onViewportChange` (the bounds, the zoom and the centre after every
 //   move of the view, the person's or the app's; an app that keeps the view gives them back as `center` and `zoom`).
 //   The view follows `center` and `zoom` when they change; a pan or a zoom of the person moves the view and is
-//   reported, and never puts it back, moves the pin, chooses a mark or moves the focus.
+//   reported, and never puts it back, moves the pin or chooses a mark (a press on the map gives it the focus, as on any
+//   control).
 // - The radius is drawn on the ground: a ring of points that many metres from the pin on the sphere
 //   (`geo-map-geometry.ts`), which the engine projects, so 100 m is 100 m at every latitude and every zoom.
 // - Without a pointer. The map is one tab stop (role `application`, described by the line of keys under it). Where the
@@ -18,14 +19,17 @@
 //   WebGL 2 shows a note in its place, and keeps the keys, the coordinates, the radius, the list and the credits.
 // - Credits: the sources of the data are written under the map (`credits`), with a link to each licence or page.
 // - The names of the app are drawn as text by the engine and written as text by React: never as markup.
-// - Motion. A change of the view the app asks for glides with the `graph` movement when motion is on; with motion
-//   off, or reduced by the system, the view jumps, the names do not fade in and a pan stops where the finger leaves it.
+// - Motion. A change of the view the app asks for glides with the `graph` movement, for its time at the pace in use; with
+//   the movement off (its switch, or the Minimal preset), motion off, or reduced by the system, the view jumps, the names
+//   do not fade in and a pan stops where the finger leaves it. MapLibre keeps that last choice for the whole page (its
+//   `reduceMotion` is global): the map made last decides the inertia of every map on the page.
 // - The colours are the page's tokens (the ground, the lines, the ink, the accent), read again when the look changes.
 import * as React from 'react'
 import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent, MapLayerTouchEvent, MapMouseEvent, StyleSpecification } from 'maplibre-gl'
 import { Icon } from '../icons'
 import { readColor, readText, watchLook, type Hex } from '../internal/look'
 import { moveMs, useMotionAllowed, useMotionSettings } from '../internal/motion'
+import { movementPlays } from '../internal/motion-registry'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
@@ -191,10 +195,14 @@ function GeoMap({
   const [status, setStatus] = React.useState<'loading' | 'ready' | 'unavailable'>('loading')
   // A new number for each map the engine finishes drawing: what the effects below wait for.
   const [generation, setGeneration] = React.useState(0)
+  // A new number each time a drag of the pin ends: the sources are written again from the props the app has then.
+  const [dragEnds, setDragEnds] = React.useState(0)
 
-  useMotionSettings()
+  const motionSettings = useMotionSettings()
   const moves = useMotionAllowed(animated)
-  const glide = moves ? moveMs('graph') : 0
+  // The map moves by itself only where the `graph` movement plays: its switch and the preset count, not only motion.
+  const glides = moves && movementPlays('graph', motionSettings)
+  const glide = glides ? moveMs('graph') : 0
   const editable = onPointChange !== undefined && !readOnly
   const validPoint = point && isGeoPoint(point) ? point : null
   const validCenter = isGeoPoint(center) ? center : { lat: 0, lon: 0 }
@@ -208,7 +216,8 @@ function GeoMap({
     latest.current = { center: validCenter, zoom: viewZoom, point: validPoint, radius, markers, lines, labels, editable, onPointChange, onViewportChange, glide }
   })
 
-  // The map: made once, and again only when motion is turned on or off (MapLibre reads it when it is made).
+  // The map: made once, and again only when the `graph` movement starts or stops playing (MapLibre reads its motion when
+  // the map is made; the fade of the names takes the movement's time at the pace of that moment).
   React.useEffect(() => {
     const host = canvasHost.current
     if (!host) return
@@ -216,6 +225,7 @@ function GeoMap({
     let live = true
     let map: MapLibreMap | null = null
     let stopWatching = () => {}
+    let stopDrag = () => {}
     openGeoMapEngine(doc).then(
       (lib) => {
         if (!live) return
@@ -239,8 +249,8 @@ function GeoMap({
             pitchWithRotate: false,
             touchPitch: false,
             boxZoom: false,
-            reduceMotion: !moves,
-            fadeDuration: moves ? 300 : 0,
+            reduceMotion: !glides,
+            fadeDuration: glides ? latest.current.glide : 0,
           })
         } catch {
           // MapLibre could not get a context after all (the GPU refused it).
@@ -267,25 +277,43 @@ function GeoMap({
           latest.current.onPointChange?.({ lat: event.lngLat.lat, lon: event.lngLat.wrap().lng })
         })
 
-        // The pin taken with the mouse or a finger and moved: drawn where it goes, asked for where it is let go.
+        // The pin taken with the mouse or a finger and moved: drawn where it goes, asked for where it is let go. The drag
+        // ends wherever it is let go, on the map or anywhere in the page (the map hears only a release over itself); a
+        // touch the system cancels, or the window losing the focus, ends it without asking for anything. Then the pin is
+        // drawn again from the props: an accepted point arrives with them, a refused one goes back where it was.
         const startDrag = (event: MapLayerMouseEvent | MapLayerTouchEvent) => {
           if (!latest.current.editable) return
           if ('points' in event && event.points.length !== 1) return
-          event.preventDefault()
           const touch = event.type === 'touchstart'
+          if (!touch && (event.originalEvent as MouseEvent).button !== 0) return
+          event.preventDefault()
+          stopDrag()
           let at: GeoPoint | null = null
           const move = (e: MapMouseEvent | MapLayerTouchEvent) => {
             at = { lat: e.lngLat.lat, lon: e.lngLat.wrap().lng }
             ;(m.getSource(GEO_SOURCES.pin) as GeoJSONSource | undefined)?.setData(pinData(at) as never)
             ;(m.getSource(GEO_SOURCES.ring) as GeoJSONSource | undefined)?.setData(ringData(at, latest.current.radius) as never)
           }
-          const end = () => {
-            m.off(touch ? 'touchmove' : 'mousemove', move as never)
-            if (at) latest.current.onPointChange?.(at)
-            else syncData(m, latest.current)
+          const win = doc.defaultView
+          const end = touch ? 'touchend' : 'mouseup'
+          const finish = (ask: boolean) => {
+            stopDrag()
+            if (ask && at) latest.current.onPointChange?.(at)
+            setDragEnds((n) => n + 1)
           }
+          const release = () => finish(true)
+          const cancel = () => finish(false)
           m.on(touch ? 'touchmove' : 'mousemove', move as never)
-          m.once(touch ? 'touchend' : 'mouseup', end)
+          doc.addEventListener(end, release, true)
+          doc.addEventListener('touchcancel', cancel, true)
+          win?.addEventListener('blur', cancel)
+          stopDrag = () => {
+            m.off(touch ? 'touchmove' : 'mousemove', move as never)
+            doc.removeEventListener(end, release, true)
+            doc.removeEventListener('touchcancel', cancel, true)
+            win?.removeEventListener('blur', cancel)
+            stopDrag = () => {}
+          }
         }
         m.on('mousedown', GEO_PIN_HIT_LAYER, startDrag)
         m.on('touchstart', GEO_PIN_HIT_LAYER, startDrag)
@@ -315,13 +343,14 @@ function GeoMap({
     )
     return () => {
       live = false
+      stopDrag()
       stopWatching()
       if (mapRef.current === map) mapRef.current = null
       map?.remove()
     }
     // The bounds of the zoom are set below; the rest is read through `latest`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [moves])
+  }, [glides])
 
   React.useEffect(() => {
     const map = mapRef.current
@@ -330,13 +359,13 @@ function GeoMap({
     map.setMaxZoom(highZoom)
   }, [lowZoom, highZoom, generation])
 
-  // The data of the app, written into the map's sources as it changes.
+  // The data of the app, written into the map's sources as it changes, and again when a drag of the pin ends.
   React.useEffect(() => {
     const map = mapRef.current
     if (map) syncData(map, { point: validPoint, radius, markers, lines, labels })
     // The pin is followed by its coordinates, not by the object the app passes each time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [validPoint?.lat, validPoint?.lon, radius, markers, lines, labels, generation])
+  }, [validPoint?.lat, validPoint?.lon, radius, markers, lines, labels, generation, dragEnds])
 
   // The view follows the app's centre and zoom when they change, and only then.
   React.useEffect(() => {
