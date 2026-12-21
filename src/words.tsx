@@ -201,6 +201,7 @@ export interface Words {
     readonly slide: string
     readonly confirmed: string
     readonly busy: string
+    readonly refused?: string | undefined
     readonly roleDescription: string
   }
   /** What `SpeedDial` says by itself for its expandable `+` trigger. */
@@ -1741,6 +1742,7 @@ export const DEFAULT_WORDS: Words = {
     slide: 'Slide to confirm',
     confirmed: 'Confirmed',
     busy: 'Confirming…',
+    refused: 'Not confirmed',
     roleDescription: 'slide to confirm',
   },
   speedDial: {

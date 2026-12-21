@@ -1,8 +1,10 @@
-// Isolated fullscreen bench for `DayStrip`, `PageHead` (inside `AppShell titleBar` and standalone bare mode),
+// Isolated fullscreen bench for `DayStrip`, `PageHead` (inside `AppShell titleBar` and standalone bare mode, and a
+// head that follows the scroll: `collapse` with a `stickyBar` whose figures stand first in the content, over a long
+// list of groups whose headings stay),
 // and `DescriptionList` second-figure `note` column (`values="end"` with/without note, and `values="start"`).
 import * as React from 'react'
 import { Button, Cluster, Column, Heading, Separator, Text } from '../../src/primitives'
-import { DayStrip, DescriptionList, type DayStripItem } from '../../src/components'
+import { DayStrip, DescriptionList, ItemGroup, ItemList, ItemRow, type DayStripItem } from '../../src/components'
 import { AppShell, PageHead } from '../../src/layout'
 
 const DAYS: readonly DayStripItem[] = [
@@ -22,6 +24,10 @@ const FULL_WEEK: readonly DayStripItem[] = [
   { value: 'sun', label: 'Sun', note: '1,880' },
 ]
 
+/** The list under a head that follows the scroll: long enough to scroll well past the head's threshold. */
+const LOG_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
+const LOG_MEALS = ['breakfast', 'lunch', 'snack', 'dinner'] as const
+
 export default function DayStripBench() {
   const [mode, setMode] = React.useState<'plan' | 'bare-head'>('plan')
   const titleRef = React.useRef<HTMLHeadingElement>(null)
@@ -31,6 +37,9 @@ export default function DayStripBench() {
   const [weekDay, setWeekDay] = React.useState('mon')
   const [backClicks, setBackClicks] = React.useState(0)
   const [addClicks, setAddClicks] = React.useState(0)
+  const [follow, setFollow] = React.useState(false)
+  const [logged, setLogged] = React.useState('none')
+  const summaryRef = React.useRef<HTMLDivElement | null>(null)
 
   if (mode === 'bare-head') {
     return (
@@ -68,17 +77,56 @@ export default function DayStripBench() {
               Add
             </Button>
           }
+          collapse={follow || undefined}
+          stickySource={follow ? summaryRef : undefined}
+          stickyBar={follow ? <Text variant="caption" numeric>Week 8,215 kcal · 14 of 24 meals logged</Text> : undefined}
+          stickyBarLabel={follow ? 'Back to the week' : undefined}
         >
           <DayStrip aria-label="Day" items={DAYS} value={day} onValueChange={setDay} />
         </PageHead>
       }
     >
       <Column gap="lg" pad="lg">
+        {/* The figures the strip repeats come first, one short line at the top of the content: back in sight, the
+            strip leaves again although it would cover them. */}
+        {follow ? (
+          <div ref={summaryRef}>
+            <Text variant="muted" data-testid="follow-telemetry">
+              logged:{logged}
+            </Text>
+          </div>
+        ) : null}
+
         <Text variant="muted" data-testid="day-strip-telemetry">
           mode:{mode} day:{day} noneDay:{noneDay} weekDay:{weekDay} back:{backClicks} add:{addClicks}
         </Text>
 
+        {follow ? (
+          <Column as="section" gap="md" data-testid="follow-section">
+            {LOG_DAYS.map((name) => (
+              <ItemGroup key={name} title={name} sticky>
+                <ItemList aria-label={`Meals of ${name}`}>
+                  {LOG_MEALS.map((meal) => (
+                    <ItemRow
+                      key={meal}
+                      title={meal}
+                      actions={
+                        <Button variant="outline" size="xs" onClick={() => setLogged(`${name} ${meal}`)}>
+                          Log {name} {meal}
+                        </Button>
+                      }
+                    />
+                  ))}
+                </ItemList>
+              </ItemGroup>
+            ))}
+          </Column>
+        ) : null}
+
         <Cluster gap="sm" wrap>
+          <Button variant="outline" size="sm" aria-pressed={follow} onClick={() => setFollow((v) => !v)}>
+            Follow the scroll
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setMode('bare-head')}>
             Show bare PageHead
           </Button>

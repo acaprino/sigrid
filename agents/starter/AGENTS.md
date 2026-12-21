@@ -49,8 +49,9 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   Add no custom classes, inline styling, replacement controls or other UI library.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the `gap` of `Column`, `Cluster` and `Grid`.
   Keep three levels on a screen (inside a group, between siblings, between sections) and more room above a large title.
-- Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
-  labels). Ignore hover padding. Over visible bordered card grids, align to the card edge.
+- Align group titles, section headings, sidebar/drawer headers (`SidebarRow`, `ToolbarBrand`, `WorkspaceSwitcher`) and
+  list search magnifiers at 0px with the inline-start edge of the row content below them (icons or labels). Ignore hover
+  padding. Over visible bordered card grids, align to the card edge.
 - Keep the screen before its data (R15). Hold the places in `Places` (`src/App.tsx`), import every screen (no
   `React.lazy`), draw each screen's head, toolbar and regions at once and put a `Loading` of still `Skeleton` shapes
   only where a value has not arrived. Keep the old values in sight while they refresh. Never answer a pending load

@@ -456,8 +456,9 @@ test.describe('WidgetGrid springs follow the motion shell', () => {
         window.addEventListener('pointermove', (e) => w.__moves.push([performance.now(), e.clientX]), { capture: true, signal: w.__movesOff.signal })
       })
       await startTileFrames(page)
-      // Leftward, out of the grid: nothing reflows under the pointer. Pace moves at 60 Hz across >400 ms so the
-      // tilt spring (k=284, d=21, ~380 ms settle) reaches steady drag rather than ringing down from a 50 ms burst.
+      // Leftward, out of the grid: nothing reflows under the pointer. Pace the moves 16 ms apart (Chromium hands one over
+      // every other frame, WebKit nearly one a frame) across >400 ms so the tilt spring (k=284, d=21, ~380 ms settle)
+      // reaches steady drag rather than ringing down from a 50 ms burst.
       for (let i = 1; i <= 24; i++) {
         await page.mouse.move(x - i * 4.5, y)
         await page.waitForTimeout(16)
@@ -468,26 +469,39 @@ test.describe('WidgetGrid springs follow the motion shell', () => {
         w.__movesOff.abort()
         return w.__moves
       })
-      // The former engine's lean, replayed over the moves as they came: each move pulls the velocity 35% of the way to
-      // its own, and it fades by e^-10 a second (pace 1) from one move to the next and after the last; the cell leans 9°
-      // for each px/ms (clamped at 7°). Sampled during the active drag window so post-move CDP stalls do not mix ringdown.
-      let v = 0
+      // The former engine, replayed over the moves and the frames as they came: each move pulled the velocity 35% of the
+      // way to its own, and each frame (at most 50 ms of it) went by in steps of 1/120 s, in which the tilt sprang (k 260,
+      // ζ 0.6) toward 9° for each px/ms (clamped at 7°) and the velocity faded by e^-10 a second (pace 1). Its tilt
+      // followed the lean on a spring as the cell's does, so a move that comes a frame late on a busy runner lowers both
+      // alike, where the bare lean, without the spring, drops at once and leaves the cell's tilt above it. Sampled during
+      // the active drag window so post-move CDP stalls do not mix ringdown.
+      const former = new Map<TileFrame, number>()
+      let speed = 0
+      let tilt = 0
+      let spin = 0
       let last = moves[0]!
-      const after: [number, number][] = []
-      for (const move of moves.slice(1)) {
-        v = v * 0.65 * Math.exp(-(move[0] - last[0]) / 100) + (0.35 * Math.abs(move[1] - last[1])) / Math.max(1, move[0] - last[0])
-        after.push([move[0], v])
-        last = move
-      }
-      const leanAt = (t: number) => {
-        const at = after.filter(([tm]) => tm <= t).at(-1)
-        return at ? Math.min(7, 9 * at[1] * Math.exp(-(t - at[0]) / 100)) : 0
+      let lastFrame: number | undefined
+      const events = [...moves.slice(1).map(([t, clientX]) => ({ t, clientX })), ...frames.map((frame) => ({ t: frame.t, frame }))]
+      for (const event of events.sort((a, b) => a.t - b.t)) {
+        if ('clientX' in event) {
+          speed += (Math.abs(event.clientX - last[1]) / Math.max(1, event.t - last[0]) - speed) * 0.35
+          last = [event.t, event.clientX]
+          continue
+        }
+        for (let left = lastFrame === undefined ? 0 : Math.min(50, event.t - lastFrame) / 1000; left > 0; left -= 1 / 120) {
+          const dt = Math.min(1 / 120, left)
+          spin += (260 * (Math.min(7, 9 * speed) - tilt) - 2 * 0.6 * Math.sqrt(260) * spin) * dt
+          tilt += spin * dt
+          speed *= Math.exp(-10 * dt)
+        }
+        lastFrame = event.t
+        former.set(event.frame, tilt)
       }
       const active = frames.filter((f) => f.t <= last[0] + 16)
       const sample = active.length >= 4 ? active : frames
       const late = sample.slice(Math.floor(sample.length / 2))
       const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
-      const ratio = mean(late.map((f) => f.tilt)) / mean(late.map((f) => leanAt(f.t)))
+      const ratio = mean(late.map((f) => f.tilt)) / mean(late.map((f) => former.get(f)!))
       expect(ratio).toBeGreaterThan(0.85)
       expect(ratio).toBeLessThan(1.15)
       await page.waitForTimeout(700)

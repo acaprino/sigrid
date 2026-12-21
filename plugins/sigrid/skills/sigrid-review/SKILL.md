@@ -64,7 +64,9 @@ measurements after an interaction.
   source text. For a split view, verify that the menu follows the last focused pane.
 - Check the space: every gap is a step of the scale, a screen keeps three levels (inside a group, between
   siblings, between sections), the room between groups is at least twice the room inside one and a large
-  title has more room above than under it.
+  title has more room above than under it. Group headings, sidebar/drawer headers (`SidebarRow`, `ToolbarBrand`,
+  `WorkspaceSwitcher`) and list search magnifiers align at 0px with the inline-start edge of the row content
+  below them, ignoring hover/selection highlight padding (`group-align`).
 - Check keyboard order, focus after dismissal or validation, labels, heading levels, pressed and disabled
   states, touch targets, text selection and reduced motion.
 - On a touch screen, where the installed version has them: a list in groups rests on a whole heading when the

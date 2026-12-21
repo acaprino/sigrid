@@ -4,6 +4,7 @@ import {
   clearInteractionEvents, expectCleanAudit, expectNoHorizontalOverflow, expectResponsiveSweep, expectTouchTargets,
   getAudioSpy, getInteractionEvents, installAudioSpy, openBench, resetAudioSpy, setBenchState, waitFrames,
 } from '../helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
 
 // A rotated sample's geometric centre can be underneath the neighbouring card.
 async function exposedPoint(shade: Locator) {
@@ -216,7 +217,7 @@ test('ColorFan brings the chosen family forward without moving the pin or delayi
 test.describe('ColorFan on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('tap, drag to open, cancel and choose, with a large alternative for every shade', async ({ page }) => {
+  test('tap, drag to open, cancel and choose, with a large alternative for every shade', async ({ page, browserName }) => {
     const { stage, assertNoErrors } = await openBench(page, 'color-fan')
     const fan = stage.getByRole('group', { name: 'Paint' })
     const deck = fan.locator('[data-slot="color-fan-stage"]')
@@ -224,41 +225,48 @@ test.describe('ColorFan on a phone', () => {
     const red = deck.locator('[data-fan-shade="#e34432"]')
     await fan.getByRole('button', { name: 'Close colour fan' }).tap()
     expect(await spread(deck)).toBe(0)
-    const touch = await page.context().newCDPSession(page)
-    try {
-      const down = async () => touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await exposedPoint(red)] })
-      const move = async (point: { x: number; y: number }) => {
-        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] })
-        await waitFrames(page)
-      }
-      const up = async (type: 'touchCancel' | 'touchEnd') => touch.send('Input.dispatchTouchEvent', { type, touchPoints: [] })
-      const folded = await exposedPoint(red)
-      await down()
-      await move({ x: folded.x + 100, y: folded.y })
-      expect(await spread(deck)).toBeGreaterThan(0.5)
-      expect(await spread(deck)).toBeLessThan(1)
-      await up('touchEnd')
-      await expect(fan.getByRole('button', { name: 'Close colour fan' })).toBeVisible()
-      const green = await exposedPoint(deck.locator('[data-fan-shade="#78a271"]'))
-      for (const end of ['touchCancel', 'touchEnd'] as const) {
+    await test.step('a finger drags the fan open, cancels a preview and chooses one', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
+      const touch = await page.context().newCDPSession(page)
+      try {
+        const down = async () => touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await exposedPoint(red)] })
+        const move = async (point: { x: number; y: number }) => {
+          await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] })
+          await waitFrames(page)
+        }
+        const up = async (type: 'touchCancel' | 'touchEnd') => touch.send('Input.dispatchTouchEvent', { type, touchPoints: [] })
+        const folded = await exposedPoint(red)
         await down()
-        await move(green)
-        await expect(fan.getByRole('status')).toContainText('#78A271')
-        await expect(value).toHaveText('value:#e34432 changes:0')
-        // Hold the preview before lifting. A one-frame fling suppresses Chrome's next synthetic click.
-        await waitFrames(page, 10)
-        await up(end)
-        await expect(deck.locator('[data-preview]')).toHaveCount(0)
+        await move({ x: folded.x + 100, y: folded.y })
+        expect(await spread(deck)).toBeGreaterThan(0.5)
+        expect(await spread(deck)).toBeLessThan(1)
+        await up('touchEnd')
+        await expect(fan.getByRole('button', { name: 'Close colour fan' })).toBeVisible()
+        const green = await exposedPoint(deck.locator('[data-fan-shade="#78a271"]'))
+        for (const end of ['touchCancel', 'touchEnd'] as const) {
+          await down()
+          await move(green)
+          await expect(fan.getByRole('status')).toContainText('#78A271')
+          await expect(value).toHaveText('value:#e34432 changes:0')
+          // Hold the preview before lifting. A one-frame fling suppresses Chrome's next synthetic click.
+          await waitFrames(page, 10)
+          await up(end)
+          await expect(deck.locator('[data-preview]')).toHaveCount(0)
+        }
+      } finally {
+        await touch.detach()
       }
-    } finally {
-      await touch.detach()
-    }
-    await expect(value).toHaveText('value:#78a271 changes:1')
+      await expect(value).toHaveText('value:#78a271 changes:1')
+    })
+    // Where no finger could move, the fan opens with its button; then two choices more by tapping.
+    if (browserName !== 'chromium') await fan.getByRole('button', { name: 'Open colour fan' }).tap()
+    await expect.poll(() => spread(deck)).toBe(1)
+    const changes = Number(/changes:(\d+)/.exec(await value.innerText())![1])
     await fan.locator('[data-slot="radio-group-item"]').first().tap()
     await expect(fan.getByRole('radio').first()).toBeChecked()
     const point = await exposedPoint(red)
     await page.touchscreen.tap(point.x, point.y)
-    await expect(value).toHaveText('value:#e34432 changes:3')
+    await expect(value).toHaveText(`value:#e34432 changes:${changes + 2}`)
     for (const [scheme, dir] of [['light', 'ltr'], ['dark', 'ltr'], ['dark', 'rtl'], ['light', 'rtl']] as const) {
       await setBenchState(page, { scheme, dir })
       await expectNoHorizontalOverflow(stage)

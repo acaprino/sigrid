@@ -4,9 +4,10 @@ import {
   expectCleanAudit, expectNoHorizontalOverflow, expectResponsiveSweep, expectTouchTargets,
   getAudioSpy, getInteractionEvents, installAudioSpy, openBench, setBenchState, waitFrames,
 } from '../helpers/component-contract'
+import { allowClipboard } from '../helpers/engines'
 
 test('review patches with keyboard, pointer, copy, revisions and a controlled host', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   await installAudioSpy(page)
   const { stage, assertNoErrors } = await openBench(page, 'file-changes-review', { sound: true })
   const review = stage.locator('[data-slot="file-changes-review"]').first()

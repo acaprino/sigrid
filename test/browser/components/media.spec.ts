@@ -12,8 +12,10 @@ import {
   openBench,
   setBenchState,
   setStageWidth,
+  touchSwipe,
   waitFrames,
 } from '../helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
 
 async function requireBox(locator: Locator) {
   const box = await locator.boundingBox()
@@ -687,7 +689,7 @@ test('MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Card
 test.describe('Media components on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('touch taps, 44px hit targets, zero overflow and mobile audit pass in light, dark and RTL', async ({ page }) => {
+  test('touch taps, 44px hit targets, zero overflow and mobile audit pass in light, dark and RTL', async ({ page, browserName }) => {
     const { stage, audioRequests, assertNoErrors } = await openBench(page, 'media')
     const telemetry = stage.getByTestId('media-telemetry')
 
@@ -720,6 +722,15 @@ test.describe('Media components on touch mobile', () => {
     // Tap CardCarousel Next button.
     const fanCarousel = stage.getByTestId('carousel-fan-host').locator('[data-slot="card-carousel"]')
     await fanCarousel.scrollIntoViewIfNeeded()
+    await test.step('a swipe starting on a card heading moves the carousel', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
+      const active = fanCarousel.locator('[data-position="active"]')
+      await touchSwipe(page, active.getByRole('heading', { name: 'Nord' }), 120)
+      await expect(active).toHaveAttribute('aria-label', '4 of 4: Peak')
+      await touchSwipe(page, active.getByRole('heading', { name: 'Peak' }), -120)
+      await expect(active).toHaveAttribute('aria-label', '1 of 4: Nord')
+    })
+
     await fanCarousel.getByRole('button', { name: 'Next card', exact: true }).tap()
     await expect(fanCarousel.locator('[data-slot="card-carousel-count"]')).toHaveText('2 of 4')
 

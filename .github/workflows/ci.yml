@@ -93,9 +93,10 @@ jobs:
           path: agents
           retention-days: 3
 
-  # The browser suite in four parts on four machines, at the same time. Each machine builds the showcase it serves.
+  # The browser suite in the two engines of Tauri's web views, Chromium and WebKit, each in four parts on four machines,
+  # all at the same time. Each machine builds the showcase it serves.
   browser:
-    name: browser tests ${{ matrix.shard }}/4
+    name: browser tests ${{ matrix.project }} ${{ matrix.shard }}/4
     needs: plan
     if: ${{ !cancelled() && !needs.plan.outputs.run }}
     runs-on: ubuntu-latest
@@ -105,6 +106,7 @@ jobs:
       # Every part reports its own failures.
       fail-fast: false
       matrix:
+        project: [chromium, webkit]
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
@@ -117,25 +119,26 @@ jobs:
       - name: install
         run: npm ci
 
-      # The runner's image and Playwright's version choose the system packages.
+      # The engine, the runner's image and Playwright's version choose the system packages.
       - name: name the system packages
         id: packages
         run: echo "key=$ImageOS-$ImageVersion-playwright-$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
 
-      # Chromium's system packages come from Ubuntu's mirror, which sometimes sends them at 100 kB/s (6 minutes for
-      # 36 MB). The packages downloaded are kept between runs; apt takes from the mirror only what changed since.
+      # An engine's system packages come from Ubuntu's mirror, which sometimes sends them at 100 kB/s (6 minutes for
+      # Chromium's 36 MB). The packages downloaded are kept between runs, one set for each engine; apt takes from the
+      # mirror only what changed since.
       - uses: actions/cache@v4
         with:
           path: ~/.cache/playwright-apt
-          key: playwright-apt-${{ steps.packages.outputs.key }}
-          restore-keys: playwright-apt-
+          key: playwright-apt-${{ matrix.project }}-${{ steps.packages.outputs.key }}
+          restore-keys: playwright-apt-${{ matrix.project }}-
 
-      # The tests launch Chromium headless only: its headless shell is all they need.
-      - name: install Chromium for browser tests
+      # The tests launch Chromium headless only: its headless shell is all they need. WebKit has one build.
+      - name: install ${{ matrix.project }} for browser tests
         run: |
           mkdir -p ~/.cache/playwright-apt
           sudo cp ~/.cache/playwright-apt/*.deb /var/cache/apt/archives/ 2>/dev/null || true
-          npx --no playwright install --with-deps --only-shell chromium
+          npx --no playwright install --with-deps ${{ matrix.project == 'chromium' && '--only-shell chromium' || 'webkit' }}
           # Only what the mirror still serves: an older copy of a package would be kept forever.
           sudo apt-get autoclean -qq
           rm -f ~/.cache/playwright-apt/*.deb
@@ -143,13 +146,13 @@ jobs:
           echo "$(ls ~/.cache/playwright-apt | wc -l) system packages kept for the next run"
 
       - name: browser tests
-        run: npm run test:browser -- --shard=${{ matrix.shard }}/4
+        run: npm run test:browser -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/4
 
       - name: keep browser failure traces
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-test-results-${{ matrix.shard }}
+          name: browser-test-results-${{ matrix.project }}-${{ matrix.shard }}
           path: test-results
           if-no-files-found: ignore
           retention-days: 3

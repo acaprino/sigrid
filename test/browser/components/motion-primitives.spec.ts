@@ -38,7 +38,8 @@ function trackExternalRequests(page: Page): string[] {
 }
 
 test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, keyboard/pointer interactions, RTL and responsive adaptivity', async ({ page }) => {
-  test.setTimeout(60_000)
+  // Three times its project's time (90 s in Chromium, 180 s in WebKit): a time written here is the same in both engines.
+  test.slow()
   const externalRequests = trackExternalRequests(page)
   const { stage, assertNoErrors } = await openBench(page, 'motion-primitives')
 
@@ -223,11 +224,12 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
     await page.mouse.move(0, 0)
 
     // Pace (0.5x / 2x / 1x) and bounce effect toggle live in `useMotionBridge`.
-    await shellSection.getByRole('button', { name: '0.5x', exact: true }).click()
+    // Return by keyboard from the tilt demo while the pointer effects are still settling.
+    await shellSection.getByRole('button', { name: '0.5x', exact: true }).press('Enter')
     await expect(bridgeTelemetry).toContainText('pace:0.5 plays:true richPlays:true dur1:0.50')
-    await shellSection.getByRole('button', { name: '2x', exact: true }).click()
+    await shellSection.getByRole('button', { name: '2x', exact: true }).press('Enter')
     await expect(bridgeTelemetry).toContainText('pace:2 plays:true richPlays:true dur1:2.00')
-    await shellSection.getByRole('button', { name: '1x', exact: true }).click()
+    await shellSection.getByRole('button', { name: '1x', exact: true }).press('Enter')
     await expect(bridgeTelemetry).toContainText('pace:1 plays:true richPlays:true dur1:1.00')
 
     await bounceEffect.root.click()
@@ -706,7 +708,9 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
     const dot1 = carouselHost.getByRole('button', { name: 'Go to slide 1', exact: true })
     const dot2 = carouselHost.getByRole('button', { name: 'Go to slide 2', exact: true })
     const nextBtn = carouselHost.getByRole('button', { name: 'Next slide', exact: true })
-    await dot1.click()
+    // The 8px dot is pressed with the keys: in RTL WebKit puts the page's scroll bar on the left, and a point taken from
+    // a box is then off by the bar's width (12px in the headless build), past the dot.
+    await dot1.press('Enter')
     await expect(dot1).toHaveAttribute('aria-current', 'true')
     await nextBtn.click()
     await expect(dot2).toHaveAttribute('aria-current', 'true')
@@ -753,13 +757,16 @@ test('local and inherited animation obey the same movement, speed and reduced-mo
   await expectLoop(true)
   await switchControl(controls, 'Slow continuous motion').root.click()
   await expect(telemetry).toContainText('loop:2 tween:0.5 stiffness:100 damping:10')
-  await controls.getByRole('button', { name: '0.5x', exact: true }).click()
+  await controls.getByRole('button', { name: '0.5x', exact: true }).press('Enter')
   await expect(telemetry).toContainText('loop:1 tween:0.25 stiffness:400 damping:20')
-  await switchControl(controls, 'Continuous motion').root.click()
+  const loop = switchControl(controls, 'Continuous motion').input
+  await loop.press('Space')
+  await expect(loop).not.toBeChecked()
   await expectLoop(false)
   await controls.getByRole('button', { name: 'Calm', exact: true }).click()
   await expectLoop(false)
-  await switchControl(controls, 'Continuous motion').root.click()
+  await loop.press('Space')
+  await expect(loop).toBeChecked()
   await expectLoop(true)
   await expect(stage.locator('[data-slot="motion-spotlight"]')).toHaveCount(0)
   await controls.getByRole('button', { name: 'Minimal', exact: true }).click()

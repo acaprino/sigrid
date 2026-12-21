@@ -567,8 +567,9 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   Use \`@acaprino/sigrid/generative/core\` for parsing without React. Never inject model HTML.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the \`gap\` of \`Column\`, \`Cluster\` and \`Grid\`.
   Keep three levels on a screen: inside a group, between siblings, between sections.
-- Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
-  labels). Ignore hover padding. Over visible bordered card grids, align to the card edge.
+- Align group titles, section headings, sidebar/drawer headers (\`SidebarRow\`, \`ToolbarBrand\`, \`WorkspaceSwitcher\`) and
+  list search magnifiers at 0px with the inline-start edge of the row content below them (icons or labels). Ignore hover
+  padding. Over visible bordered card grids, align to the card edge.
 - \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
 - For a Tauri desktop or mobile build, keep one \`<TauriNative />\` from \`@acaprino/sigrid/tauri\` at the root
   (opt-in \`ready\`, \`nativeMenu\`, \`windowTheme\`, \`plugin\`) and look up \`useWindowState\`, \`useWindowReady\`,

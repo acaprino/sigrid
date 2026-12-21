@@ -234,6 +234,37 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     const tasksItem = sidebar.getByRole('button', { name: /^Tasks\b/ })
     const projectsItem = sidebar.getByRole('button', { name: 'Projects', exact: true })
 
+    // Unified 0px vertical axis: header WorkspaceSwitcher icon, SearchField magnifier, SidebarGroup leading mark,
+    // NavItem icon, and SidebarAccount avatar all share one inline-start edge while the selection pill bleeds outward.
+    const inboxIconBox = await requireBox(inboxItem.locator('[data-slot="nav-item-icon"]'))
+    const inboxRowBox = await requireBox(inboxItem)
+    const headerIconBox = await requireBox(headerRow.locator('[data-slot="workspace-switcher-icon"]'))
+    const searchMagBox = await requireBox(sidebar.locator(':scope > [data-slot="search-field"] > svg'))
+    const groupIconBox = await requireBox(sidebar.locator('[data-slot="sidebar-group-icon"]').first())
+    const accountAvatarBox = await requireBox(sidebar.locator('[data-slot="sidebar-account"] [data-slot="avatar"]'))
+    expect(Math.abs(headerIconBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(searchMagBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(groupIconBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(accountAvatarBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
+    expect(inboxIconBox.x - inboxRowBox.x).toBeCloseTo(10, 0)
+
+    // SidebarRow wrapping WorkspaceSwitcher sheds duplicate outer padding so height matches 36px and trailing actions align vertically.
+    const headerRowBox = await requireBox(headerRow)
+    const headerEndBox = await requireBox(headerRow.getByRole('button', { name: 'New workspace item', exact: true }))
+    const groupEndBox = await requireBox(sidebar.getByRole('button', { name: 'Add to library', exact: true }))
+    const accountEndBox = await requireBox(sidebar.getByRole('button', { name: 'Account alerts', exact: true }))
+    expect(headerRowBox.height).toBeCloseTo(36, 0)
+    expect(Math.abs((headerEndBox.x + headerEndBox.width) - (groupEndBox.x + groupEndBox.width))).toBeLessThanOrEqual(0.5)
+    // The button that shrinks the sidebar is at the end of the account's row, after its alerts, never on a row
+    // of its own under the account (owner's rule of 2026-12-21). It ends where the other rows' actions end.
+    const footToggle = sidebar.locator('[data-slot="sidebar-collapse"]')
+    await expect(footToggle).toHaveCount(1)
+    const footToggleBox = await requireBox(footToggle)
+    const accountRowBox = await requireBox(sidebar.getByRole('button', { name: 'Elena Rossi', exact: true }))
+    expect(Math.abs((footToggleBox.y + footToggleBox.height / 2) - (accountRowBox.y + accountRowBox.height / 2))).toBeLessThanOrEqual(1)
+    expect(accountEndBox.x + accountEndBox.width).toBeLessThanOrEqual(footToggleBox.x + 0.5)
+    expect(Math.abs((headerEndBox.x + headerEndBox.width) - (footToggleBox.x + footToggleBox.width))).toBeLessThanOrEqual(0.5)
+
     await expect(inboxItem).toHaveAttribute('aria-current', 'page')
     await expect(inboxItem.locator('[data-slot="count"]')).toContainText('5')
     await sidebarSection.getByRole('button', { name: 'Clear one unread', exact: true }).click()
@@ -389,6 +420,8 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(roadmapItem).toHaveCount(0)
     await sidebarSearch.fill('roadmap')
     await expect(roadmapItem).toBeVisible()
+    // Filtering down to a level-1 child alone still passes group-align against the column's true level-0 axis.
+    await expectCleanAudit(page)
     await roadmapItem.click()
     await sidebarSearch.fill('')
     await expect(roadmapItem).toBeVisible()
@@ -434,6 +467,10 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(sidebar.getByRole('button', { name: 'Elena Rossi', exact: true })).toBeVisible()
 
     const expandBtn = sidebar.getByRole('button', { name: 'Expand the sidebar', exact: true })
+    // On the rail the button is under the avatar.
+    const railAvatarBox = await requireBox(sidebar.getByRole('button', { name: 'Elena Rossi', exact: true }))
+    const railToggleBox = await requireBox(expandBtn)
+    expect(railToggleBox.y).toBeGreaterThanOrEqual(railAvatarBox.y + railAvatarBox.height - 0.5)
     const workspace = sidebar.locator('[data-slot="workspace-switcher"]')
     await workspace.press('Enter')
     await expect(page.getByRole('menuitemradio', { name: 'Guest' })).toHaveAttribute('aria-disabled', 'true')
@@ -468,6 +505,15 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(sidebar.getByRole('button', { name: 'Specs' })).toHaveAttribute('aria-current', 'page')
     await expect(sidebar.locator('[data-slot="sidebar-row"]')).toHaveCount(1)
     await expect(sidebar.locator('[data-slot="sidebar-account-description"]')).toHaveText('elena@studio.example')
+
+    // From the keyboard the button keeps the focus through both forms: it is the same element beside the account and on the rail.
+    await collapseBtn.focus()
+    await page.keyboard.press('Enter')
+    await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+    await expect(expandBtn).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(sidebar).not.toHaveAttribute('data-collapsed', 'true')
+    await expect(collapseBtn).toBeFocused()
 
     // Keyboard resize handle widens the docked sidebar and double-click resets it to defaultWidth (196px).
     const resizeHandle = sidebarSection.getByRole('separator', { name: 'Resize the sidebar' })
@@ -627,6 +673,11 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(rtlDrawer).toBeVisible()
     const rtlBox = await requireBox(rtlDrawer)
     expect(Math.abs(rtlBox.x + rtlBox.width - 1440)).toBeLessThanOrEqual(1.5)
+    const rtlRowIcon = await requireBox(rtlDrawer.locator('[data-slot="nav-item-icon"]').first())
+    const rtlHeaderIcon = await requireBox(rtlDrawer.locator('[data-slot="drawer-header"] svg').first())
+    const rtlSearchMag = await requireBox(rtlDrawer.locator('[data-slot="drawer"] > [data-slot="search-field"] > svg'))
+    expect(Math.abs(rtlHeaderIcon.x + rtlHeaderIcon.width - (rtlRowIcon.x + rtlRowIcon.width))).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(rtlSearchMag.x + rtlSearchMag.width - (rtlRowIcon.x + rtlRowIcon.width))).toBeLessThanOrEqual(0.5)
     await expectNoHorizontalOverflow(rtlDrawer)
     await expectCleanAudit(page)
 
@@ -749,6 +800,9 @@ test.describe('Sidebar, Rail, Drawer, Panel and StatusBar on touch mobile', () =
 
     await drawerBtn.tap()
     await expect(drawerDialog).toBeVisible()
+    // On touch devices, opening a navigation drawer focuses the active place rather than popping the OS virtual keyboard on search.
+    await expect(drawerDialog.getByRole('searchbox', { name: 'Search the menu' })).not.toBeFocused()
+    await expect(drawerDialog.locator('[aria-current="page"]')).toBeFocused()
     const rtlDrawerBox = await requireBox(drawerDialog)
     expect(Math.abs(rtlDrawerBox.x + rtlDrawerBox.width - 390)).toBeLessThanOrEqual(1.5)
     await expectNoHorizontalOverflow(drawerDialog)

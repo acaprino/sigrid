@@ -212,7 +212,7 @@ Verify the hierarchy in context and try copying an identifier in the work area a
 | `clipped-content` | a control, a label or a line of text cut by a box that hides what overflows it and does not scroll (a task cut by its widget); what is wholly hidden, inert or `aria-hidden` is not |
 | `one-primary` | multiple solid primary actions in a region, including the centre action of `BottomTabs` (R3), where the page is not a production build |
 | `surface-order` | a sunken tray or a card inside a raised card (R4), where the page is not a production build |
-| `group-align` | a group heading or menu/palette header horizontally offset (>1.5px) from the inline-start edge of the row content below it (icons, indicators or labels, ignoring hover/selection highlight boxes) |
+| `group-align` | a group heading, menu/palette/sidebar/drawer header or list search magnifier horizontally offset (>1.5px) from the inline-start edge of the row content below it (icons, indicators or labels, ignoring hover/selection highlight boxes) |
 | `place-blank` | after pressing another place of the navigation (the one marked `aria-current="page"`), a first frame with an empty content or a spinner alone, or a link that opens a new document (R15) |
 | `place-late` | the heading of the next place drawn more than 100ms after the press: a lazy screen, or a screen that waits for its data before its structure (R15) |
 | `place-shift` | a layout shift above 0.05 in the content after the press: skeletons not the size of what they stand for, or values that push the page when they land (R15). Measured where the browser reports layout shifts (Chromium) |

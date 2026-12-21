@@ -259,10 +259,6 @@ function textOf(node: React.ReactNode): string {
   return ""
 }
 
-// Drawn only where glass is drawn (the gate of theme.css): there the chosen tab is a thin layer, and a corner over it
-// would be a second one, with a seam. With less transparency asked, or forced colours, the corners are drawn.
-const NOT_UNDER_GLASS = "[@media(forced-colors:none)_and_(prefers-reduced-transparency:no-preference)]:[[data-material=glass]_&]:hidden"
-
 /**
  * A bottom corner of the chosen tab, curving out from its side into the sheet's top line: a square `--radius-lg` wide
  * against the tab's inner edge, whose 1px line is the tab's side at its top and the sheet's line at its foot, the paper
@@ -278,8 +274,7 @@ function Fillet({ side, flush, edge, surface }: { side: "start" | "end"; flush: 
       data-slot="document-tab-fillet"
       data-side={side}
       // The first tab of a strip flush with the sheet's start edge has no start corner: its side is the sheet's side.
-      // A `surface="raised"` tab floats on its own opaque panel and never paints `--glass-sheet`, so it keeps its fillets under glass.
-      className={cn("pointer-events-none absolute size-(--radius-lg)", top ? "top-0" : "bottom-0", start ? "end-full" : "start-full", start && flush && "group-first/document-tab:hidden", surface !== "raised" && NOT_UNDER_GLASS)}
+      className={cn("pointer-events-none absolute size-(--radius-lg)", top ? "top-0" : "bottom-0", start ? "end-full" : "start-full", start && flush && "group-first/document-tab:hidden")}
     >
       {/* Under its sheet the same corner is drawn upside down: it curves out into the sheet's bottom line. */}
       <svg viewBox="0 0 16 16" preserveAspectRatio="none" className={cn("block size-full [&:is([dir=rtl]_*):not([dir=ltr]_*)]:-scale-x-100", top && "-scale-y-100")}>

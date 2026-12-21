@@ -2,7 +2,7 @@
 // `PlaceSwitcher`, `Breadcrumbs`, `HistoryButtons`, `BottomTabs`/`BottomTab`, `NavPages` (superseding the
 // `NavPages origin` container-expand assertion from `test/interaction.test.tsx`), `PillBar` (with the swipe of its
 // pages on the pills), and `SheetPile` (keyboard navigation, resizing `[720, 360, 240]`, RTL, light/dark schemes, and 390px touch mobile adaptivity).
-import { expect, test, type Locator, type Page } from 'playwright/test'
+import { expect, test, type Locator } from 'playwright/test'
 import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
@@ -12,8 +12,10 @@ import {
   readTabLine,
   setBenchState,
   setStageWidth,
+  touchSwipe,
   waitFrames,
 } from '../helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
 
 async function requireBox(locator: Locator) {
   const box = await locator.boundingBox()
@@ -97,27 +99,11 @@ test('Dock and strip keep independent selection marks and the folder arrow follo
   assertNoErrors()
 })
 
-/** One finger through Chromium's CDP touch input: down on `from`, `steps` moves to `dx` sideways, up. */
-async function touchSwipe(page: Page, from: Locator, dx: number, steps = 10): Promise<void> {
-  const box = await requireBox(from)
-  const x = box.x + box.width / 2
-  const y = box.y + box.height / 2
-  const cdp = await page.context().newCDPSession(page)
-  try {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] })
-    for (let i = 1; i <= steps; i += 1)
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / steps, y, id: 1 }] })
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  } finally {
-    await cdp.detach()
-  }
-}
-
 test.describe('PillBar on a touch screen', () => {
   // Touch input on: Chromium turns a tap into a click and a moved finger into none, as on a phone.
   test.use({ hasTouch: true })
 
-  test('PillBar turns the page with a sideways swipe across the pills, presses no pill and keeps a tap a tap', async ({ page }) => {
+  test('PillBar turns the page with a sideways swipe across the pills, presses no pill and keeps a tap a tap', async ({ page, browserName }) => {
     const { stage, assertNoErrors } = await openBench(page, 'nav-controls', { width: 390 })
     const telemetry = stage.getByTestId('nav-controls-telemetry')
     const section = stage.getByTestId('pill-bar-section')
@@ -133,28 +119,38 @@ test.describe('PillBar on a touch screen', () => {
     await expect(tasks).toHaveAttribute('aria-current', 'page')
     await expect(telemetry).toContainText('pill:tasks pillReselect:0')
 
-    // Leftwards from the open pill: the next step opens, and the pill the finger started on is not pressed after it.
-    await touchSwipe(page, tasks, -160)
-    await expect(done).toHaveAttribute('aria-current', 'page')
-    await waitFrames(page, 6)
-    await expect(telemetry).toContainText('pill:done pillReselect:0')
-    await expect(section.getByTestId('pill-bar-active')).toHaveText('Done')
-    // The bar stays where it is: only the page moves.
-    expect(await requireBox(pills)).toMatchObject({ x: barBefore.x, y: barBefore.y })
+    await test.step('a sideways swipe across the pills turns the page and presses no pill', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
+      // Leftwards from the open pill: the next step opens, and the pill the finger started on is not pressed after it.
+      await touchSwipe(page, tasks, -160)
+      await expect(done).toHaveAttribute('aria-current', 'page')
+      await waitFrames(page, 6)
+      await expect(telemetry).toContainText('pill:done pillReselect:0')
+      await expect(section.getByTestId('pill-bar-active')).toHaveText('Done')
+      // The bar stays where it is: only the page moves.
+      expect(await requireBox(pills)).toMatchObject({ x: barBefore.x, y: barBefore.y })
 
-    // Rightwards from a pill that is not open: back one step, never to the pill under the finger.
-    await touchSwipe(page, inbox, 160)
-    await expect(tasks).toHaveAttribute('aria-current', 'page')
-    await waitFrames(page, 6)
-    await expect(telemetry).toContainText('pill:tasks pillReselect:0')
-    await touchSwipe(page, tasks, 160)
-    await expect(inbox).toHaveAttribute('aria-current', 'page')
+      // Rightwards from a pill that is not open: back one step, never to the pill under the finger.
+      await touchSwipe(page, inbox, 160)
+      await expect(tasks).toHaveAttribute('aria-current', 'page')
+      await waitFrames(page, 6)
+      await expect(telemetry).toContainText('pill:tasks pillReselect:0')
+      await touchSwipe(page, tasks, 160)
+      await expect(inbox).toHaveAttribute('aria-current', 'page')
 
-    // Rightwards from the first step: nothing before it, the page gives a little and comes back, and nothing is pressed.
-    await touchSwipe(page, inbox, 160)
-    await waitFrames(page, 6)
-    await expect(inbox).toHaveAttribute('aria-current', 'page')
-    await expect(telemetry).toContainText('pill:inbox pillReselect:0')
+      // Rightwards from the first step: nothing before it, the page gives a little and comes back, and nothing is pressed.
+      await touchSwipe(page, inbox, 160)
+      await waitFrames(page, 6)
+      await expect(inbox).toHaveAttribute('aria-current', 'page')
+      await expect(telemetry).toContainText('pill:inbox pillReselect:0')
+      const inboxPage = section.getByTestId('pill-bar-page')
+      await touchSwipe(page, inboxPage, -120, {
+        secondFinger: true,
+        onBeforeRelease: async () => { await expect(inboxPage).not.toHaveCSS('transform', 'none') },
+      })
+      await expect(inboxPage).toHaveCSS('transform', 'none')
+      await expect(inbox).toHaveAttribute('aria-current', 'page')
+    })
     assertNoErrors()
   })
 })
@@ -208,7 +204,12 @@ test('NavPages settles a cancelled edge swipe and clears it immediately with red
     return { shift, state: panel.getAttribute('data-swiping'), transition: getComputedStyle(panel).transitionProperty }
   })
   expect(await cancel()).toMatchObject({ shift: 24, state: 'settle', transition: 'transform' })
+  // The settle ends first: a transition still running when reduced motion turns on runs to its end (in WebKit, as CSS
+  // Transitions has it) and would still be moving the surface under the next swipe.
+  await expect.poll(() => surface.evaluate((node) => getComputedStyle(node).transform)).toBe('none')
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  // Let WebKit deliver the media query change before starting the next gesture.
+  await waitFrames(page, 2)
   await expect(surface).not.toHaveAttribute('data-swiping')
   expect(await cancel()).toMatchObject({ shift: 24, state: null })
   await expect(pages.locator('[data-slot="nav-pages-title"]')).toHaveText('Detail')
@@ -728,7 +729,7 @@ test('Navigation controls behavior, keyboard nav, NavPages origin FLIP, resizing
 test.describe('A grouped list under a floating PillBar on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('the list fades out before the bar while it has more to show, and a scroll at rest near a group settles on its start', async ({ page }) => {
+  test('the list fades out before the bar while it has more to show, and a scroll at rest near a group settles on its start', async ({ page, browserName }) => {
     const { stage, assertNoErrors } = await openBench(page, 'nav-controls')
     const section = stage.getByTestId('floating-list-section')
     const list = section.locator('[data-slot="app-shell-content"]')
@@ -779,7 +780,8 @@ test.describe('A grouped list under a floating PillBar on a phone', () => {
       })
     })
 
-    await test.step('a finger that drags the list and lets go near a group start is settled too', async () => {
+    await test.step('a finger that drags the list and lets go near a group start is settled too', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
       await scrollTo(second + 70)
       const box = await requireBox(list)
       const x = box.x + box.width / 2
@@ -840,7 +842,7 @@ test.describe('A grouped list under a floating PillBar on a phone', () => {
 test.describe('Navigation controls on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('touch taps on NavList, BottomTabs, PlaceSwitcher, PillBar, NavPages and SheetPile pass 44px touch targets, zero overflow and mobile audit in light, dark and RTL', async ({ page }) => {
+  test('touch taps on NavList, BottomTabs, PlaceSwitcher, PillBar, NavPages and SheetPile pass 44px touch targets, zero overflow and mobile audit in light, dark and RTL', async ({ page, browserName }) => {
     const { stage, assertNoErrors } = await openBench(page, 'nav-controls')
     const telemetry = stage.getByTestId('nav-controls-telemetry')
 
@@ -896,6 +898,17 @@ test.describe('Navigation controls on touch mobile', () => {
     await navPagesRoot.locator('[data-slot="nav-pages-back"]').tap()
     await expect(navPagesRoot).toHaveAttribute('data-depth', '1')
     await expect(navPagesRoot.locator('[data-slot="nav-pages-title"]')).toHaveText('Home')
+
+    await test.step('a finger navigates back from the header and the scrollable page', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
+      // Both the header and the inner scroll container must hand an edge swipe to the stack.
+      for (const slot of ['nav-pages-title', 'nav-pages-page']) {
+        await navPagesSection.getByRole('button', { name: 'Open Detail', exact: true }).tap()
+        await expect(navPagesRoot).toHaveAttribute('data-depth', '2')
+        await touchSwipe(page, navPagesRoot.locator('[data-slot="' + slot + '"]'), 120, { inset: 4 })
+        await expect(navPagesRoot).toHaveAttribute('data-depth', '1')
+      }
+    })
 
     // Tap SheetPile head to raise Today.
     await sheetPile.getByRole('navigation', { name: 'Flow sheets', exact: true }).getByRole('button', { name: /^Today/ }).tap()

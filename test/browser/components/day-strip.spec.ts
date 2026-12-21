@@ -1,7 +1,8 @@
-// Per-component Playwright E2E suite for `DayStrip`, `PageHead` (inside `AppShell titleBar` and standalone bare),
-// and `DescriptionList` second-figure `note` column (supersedes `test/day-strip.test.tsx`, plus live `[720, 360, 240]`
-// resizing, 7-day horizontal scroll reveal, RTL visual/arrow reversal, light/dark sweep, and touch mobile audit).
-import { expect, test } from 'playwright/test'
+// Per-component Playwright E2E suite for `DayStrip`, `PageHead` (inside `AppShell titleBar` and standalone bare, and
+// following the scroll with `collapse` and `stickyBar`), and `DescriptionList` second-figure `note` column (supersedes
+// `test/day-strip.test.tsx`, plus live `[720, 360, 240]` resizing, 7-day horizontal scroll reveal, RTL visual/arrow
+// reversal, light/dark sweep, and touch mobile audit).
+import { expect, test, type Locator } from 'playwright/test'
 import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
@@ -13,7 +14,7 @@ import {
   waitFrames,
 } from '../helpers/component-contract'
 
-test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navigation, RTL and resizing', async ({ page }) => {
+test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navigation, RTL and resizing', async ({ page, browserName }) => {
   const { stage, assertNoErrors } = await openBench(page, 'day-strip', { fullscreen: true })
   const telemetry = stage.getByTestId('day-strip-telemetry')
 
@@ -67,6 +68,115 @@ test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navi
 
     await stage.getByRole('button', { name: 'Back to weekly plan', exact: true }).click()
     await expect(stage.getByRole('heading', { level: 1, name: 'Weekly plan', exact: true })).toBeVisible()
+  })
+
+  await test.step('PageHead that follows the scroll keeps its room: nothing under the pointer moves, and focus and group headings stay clear of its strip', async () => {
+    const head = stage.locator('[data-slot="title-bar"]')
+    const content = stage.locator('[data-slot="app-shell-content"]')
+    const strip = head.locator('[data-slot="page-head-sticky"]')
+    const follow = stage.getByRole('button', { name: 'Follow the scroll', exact: true })
+    const logged = stage.getByTestId('follow-telemetry')
+    const last = stage.getByRole('button', { name: 'Log Saturday dinner', exact: true })
+    // The frame's content box, and where a row stands in the content whatever its scroll: neither changes unless
+    // something outside the content moves it.
+    const frame = () => content.evaluate((el) => {
+      const { top, height } = el.getBoundingClientRect()
+      return { top, height }
+    })
+    const placeOf = (button: Locator) => button.evaluate((el) => el.getBoundingClientRect().top + el.closest('[data-slot="app-shell-content"]')!.scrollTop)
+    await follow.click()
+    await expect(follow).toHaveAttribute('aria-pressed', 'true')
+    await expect(head).not.toHaveAttribute('data-collapsed')
+    const still = await frame()
+    const place = await placeOf(last)
+
+    // Brought into view as a click brings it and pressed at once for 80ms: the head turns compact and shows its strip a
+    // frame after the scroll, and what was under the pointer at the press is still under it at the release.
+    await last.scrollIntoViewIfNeeded()
+    const box = (await last.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(80)
+    await page.mouse.up()
+    await expect(logged).toHaveText('logged:Saturday dinner')
+    await expect(head).toHaveAttribute('data-collapsed', '')
+    await expect(strip).toBeVisible()
+    expect(await frame()).toEqual(still)
+    expect(await placeOf(last)).toBeCloseTo(place, 0)
+
+    // The strip lies over the top of the content: going back up with the keyboard, each button is brought into view
+    // under it, never behind it, and the heading of the group in sight holds under it too.
+    const seen = () => page.evaluate(() => {
+      const edge = document.querySelector('[data-bench-stage] [data-head="page"]')!.getBoundingClientRect().bottom
+      const focused = document.activeElement!
+      const heading = focused.closest('[data-slot="item-group"]')?.querySelector('[data-slot="item-group-heading"]')
+      return { edge, top: focused.getBoundingClientRect().top, heading: heading?.getBoundingClientRect().top ?? Infinity }
+    })
+    await last.focus()
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press('Shift+Tab')
+      const { edge, top, heading } = await seen()
+      expect(top).toBeGreaterThanOrEqual(edge - 0.5)
+      expect(heading).toBeGreaterThanOrEqual(edge - 0.5)
+    }
+    await expect(strip).toBeVisible()
+    expect(await frame()).toEqual(still)
+
+    // The strip is the frame over the content, as a pinned bar is: a button scrolled under it is not two controls drawn
+    // over each other for the page's audit.
+    await stage.getByRole('button', { name: 'Log Tuesday breakfast', exact: true }).evaluate((el) => {
+      const scroller = el.closest<HTMLElement>('[data-slot="app-shell-content"]')!
+      scroller.scrollTop += el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 4
+    })
+    await waitFrames(page, 2)
+    await expect(strip).toBeVisible()
+    await expectCleanAudit(page)
+
+    // A tap on the strip goes back to the top, and the head opens again in the same room.
+    await strip.click()
+    await expect(strip).toHaveCount(0)
+    await expect(head).not.toHaveAttribute('data-collapsed')
+    expect(await frame()).toEqual(still)
+    expect(await placeOf(last)).toBeCloseTo(place, 0)
+
+    // Scrolled down and back up a little at a time, as a finger does, the strip leaves once the figures it repeats are
+    // in sight again: they stand first in the content, where the strip lies, and are seen whole under the head.
+    const scroll = (from: number, to: number) => content.evaluate(async (el, [start, end]) => {
+      const step = start < end ? 10 : -10
+      for (let at = start; step > 0 ? at <= end : at >= end; at += step) {
+        el.scrollTop = at
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      }
+    }, [from, to] as const)
+    await scroll(0, 120)
+    await expect(strip).toBeVisible()
+    await scroll(120, 0)
+    await expect(strip).toHaveCount(0)
+    await expect(head).not.toHaveAttribute('data-collapsed')
+    const top = await page.evaluate(() => ({
+      edge: document.querySelector('[data-bench-stage] [data-head="page"]')!.getBoundingClientRect().bottom,
+      figures: document.querySelector('[data-testid="follow-telemetry"]')!.getBoundingClientRect().top,
+    }))
+    expect(top.figures).toBeGreaterThanOrEqual(top.edge - 0.5)
+    expect(await frame()).toEqual(still)
+
+    await setBenchState(page, { theme: 'lume', scheme: 'dark' })
+    const paper = await head.evaluate((el) => getComputedStyle(el).backgroundColor)
+    await content.evaluate((el) => { el.scrollTop = 200 })
+    await expect(head).toHaveAttribute('data-collapsed', '')
+    await expect(head).toHaveCSS('backdrop-filter', /blur\(20px\)/)
+    // Playwright exposes reduced transparency only through Chromium's media emulation.
+    if (browserName === 'chromium') {
+      const session = await page.context().newCDPSession(page)
+      await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] })
+      await expect(head).toHaveCSS('backdrop-filter', 'none')
+      await expect(head).toHaveCSS('background-color', paper)
+      await session.detach()
+    }
+    await content.evaluate((el) => { el.scrollTop = 0 })
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
+    await follow.click()
+    await expect(follow).toHaveAttribute('aria-pressed', 'false')
   })
 
   await test.step('DayStrip exposes radiogroup semantics, roving tabindex, accessible names, today dot, disabled skip, wrapping arrows and value="none"', async () => {

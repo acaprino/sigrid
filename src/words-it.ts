@@ -225,6 +225,7 @@ export const ITALIAN_WORDS: Words = {
     slide: 'Scorri per confermare',
     confirmed: 'Confermato',
     busy: 'Conferma in corso…',
+    refused: 'Non confermato',
     roleDescription: 'scorri per confermare',
   },
   speedDial: {

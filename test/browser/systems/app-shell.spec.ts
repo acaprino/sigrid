@@ -185,8 +185,11 @@ test('a folded secondary column hands focus to its own drawer beside the rail', 
   const trigger = stage.getByRole('button', { name: 'Workspace projects' })
   await expect(trigger).toBeFocused()
   await trigger.press('Enter')
+  // The drawer first puts focus in search. Move to the project after that handoff.
+  await expect(page.getByRole('dialog').getByRole('searchbox')).toBeFocused()
   const project = page.getByRole('button', { name: 'Kitchen renovation' })
   await project.focus()
+  await expect(project).toBeFocused()
   await page.setViewportSize({ width: 1440, height: 900 })
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(project).toBeFocused()
@@ -336,6 +339,27 @@ test('ThemeShell and AppShell adapt continuously across desktop, tablet and phon
 
     await expectCleanAudit(page)
   })
+
+  assertNoErrors()
+})
+
+test('ThemeShell passes contrast and group-align on solid dark sidebars (brera) across bar and frameless sidebar headers', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true, theme: 'brera' })
+  await expect(stage.locator('[data-slot="sidebar"]')).toBeVisible()
+  await expect(stage.locator('[data-slot="sidebar-header"]')).toContainText('All accounts')
+  await expectCleanAudit(page)
+
+  await stage.getByRole('button', { name: 'Frame: suite' }).click()
+  await expect(stage.locator('[data-slot="sidebar-header"]')).toContainText('All accounts')
+  await expectCleanAudit(page)
+
+  await stage.getByRole('button', { name: 'Frame: feed' }).click()
+  await expect(stage.locator('[data-slot="theme-shell-frameless-head"]')).toBeVisible()
+  await expectCleanAudit(page)
+
+  await stage.getByRole('button', { name: 'Frame: spaces' }).click()
+  await expect(stage.locator('[data-slot="rail-sidebar"]')).toBeVisible()
+  await expectCleanAudit(page)
 
   assertNoErrors()
 })

@@ -151,14 +151,14 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
       open={drawer === 'nav'} onOpenChange={open => setDrawer(current => open ? 'nav' : current === 'nav' ? null : current)}
       defaultWidth={196} minWidth={164} maxWidth={300} storageKey={standalone ? 'atlante.sidebar.width' : undefined}
       header={
-        <div className="flex items-center gap-2 pl-2">
+        <div className="flex items-center gap-2 ps-(--row-pad)">
           <img src={mark} width={34} height={34} alt="" />
           <Heading size="section" level={1}>Atlante</Heading>
-          {drawer === 'nav' && <Button variant="ghost" size="icon" className="ml-auto" aria-label="Chiudi menu" onAction={() => setDrawer(null)}><Icon name="close" /></Button>}
+          {drawer === 'nav' && <Button variant="ghost" size="icon" className="ms-auto" aria-label="Chiudi menu" onAction={() => setDrawer(null)}><Icon name="close" /></Button>}
         </div>
       }
       footer={
-        <div className="px-2 pt-2">
+        <div className="px-(--row-pad) pt-2">
           <Separator />
           <div className="pt-6"><Cluster><Badge variant="outline">Demo</Badge><Text variant="caption">Dati simulati</Text></Cluster></div>
         </div>

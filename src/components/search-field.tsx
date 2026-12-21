@@ -1,7 +1,8 @@
 // A search box: the toolkit's `Input` as a `type="search"` field, with the magnifier at the start (functional chrome,
 // 16px, muted) and, while there is text, a button at the end that empties the field and gives it the focus back. The
 // browser's own clear button is hidden, so there is one, with a name and the toolkit's focus ring. The field has no
-// label of its own: the caller names it (`aria-label`, or a `FormField` around it).
+// label of its own: the caller names it (`aria-label`, or a `FormField` around it). Inside a column of rows (`Sidebar`,
+// `Drawer`, `Tree`) `--search-pad` steps to `--row-pad` so the magnifier shares the 0px vertical axis of headings and icons.
 // `variant="quiet"` is the same field for a bar (a header, a toolbar), where the search is always there and must not
 // weigh as much as the fields of the page: a well with round ends, a quiet fill in place of the border (`FIELD_QUIET`,
 // lib/field.ts), the light divider only under the pointer; in focus it is the page's ground with the focus ring of
@@ -37,7 +38,7 @@ function SearchField({ value, onValueChange, clearLabel, variant = "outline", cl
   const setRef = useMergedRef(own, ref)
   return (
     <div data-slot="search-field" {...(variant !== "outline" ? { "data-variant": variant } : {})} className={cn("relative flex w-full min-w-0 items-center", className)}>
-      <Search aria-hidden="true" className="pointer-events-none absolute start-(--pad-sm) size-4 text-ink-mute" />
+      <Search aria-hidden="true" className="pointer-events-none absolute start-(--search-pad,var(--pad-sm)) size-4 text-ink-mute" />
       <Input
         {...props}
         ref={setRef}
@@ -47,7 +48,7 @@ function SearchField({ value, onValueChange, clearLabel, variant = "outline", cl
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
         // design-check-ignore-next-line dimension-value: the icon's 16px and its 8px gap after the field's own side padding
-        className={cn("text-ellipsis pe-(--control-md) ps-[calc(var(--pad-sm)_+_1.5rem)] pointer-coarse:ps-[calc(var(--pad-sm)_+_1.75rem)] [&::-webkit-search-cancel-button]:appearance-none", variant === "quiet" && FIELD_QUIET, variant === "inset" && FIELD_INSET)}
+        className={cn("text-ellipsis pe-(--control-md) ps-[calc(var(--search-pad,var(--pad-sm))_+_1.5rem)] pointer-coarse:ps-[calc(var(--search-pad,var(--pad-sm))_+_1.75rem)] [&::-webkit-search-cancel-button]:appearance-none", variant === "quiet" && FIELD_QUIET, variant === "inset" && FIELD_INSET)}
       />
       {value !== "" && !disabled ? (
         <Button

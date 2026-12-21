@@ -192,7 +192,8 @@ For an app or website background, check the installed `MaterialSurface` textures
 [motion guide](docs/motion.md#media-state-changes-and-feedback). `node-pulse` is decorative. For a graph
 people read or navigate, use `GraphCanvas` from `/graph` with the app’s nodes, edges and accessible label.
 For an architecture or a map of services follow [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance):
-kinds in colour (`colored`), areas, coloured lines, a `flow` only while something runs, `details` and a `GraphLegend`.
+kinds in colour (`colored`), areas, coloured lines, a `flow` on the lines of a process or route it shows (running or
+represented), `details` and a `GraphLegend`.
 
 ## How to build a screen
 
@@ -322,10 +323,14 @@ Consult [the detailed screen rules](docs/screen-rules.md#the-rules-that-are-brok
 you use. In particular, keep one clear visual priority and at most one solid action per region. Never nest
 raised cards. Keep navigation, shared tools and filters in place while content changes. Use `Count` on
 navigation only for actionable queues. Keep list rows aligned and group them with `ItemGroup`.
-Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons,
-indicators or labels, ignoring hover/selection highlight padding; outer card edge only over visible bordered card
-grids) across sidebars, menus, selects, command palettes, lists, field groups and pickers (owner's rule of 2026-12-15,
-checked by `auditPage` `group-align`).
+Align group titles, section headings, navigation column headers (`SidebarRow`, `ToolbarBrand`, `WorkspaceSwitcher`) and
+list search magnifiers at 0px with the inline-start edge of the row content below them (icons, indicators or labels,
+ignoring hover/selection highlight padding; outer card edge only over visible bordered card grids; leading collapse
+toggles in `toggle="head-start"` and `top="unified"` keep inline-start per R14) across sidebars, drawers, trees, menus,
+selects, command palettes, lists, field groups and pickers (owner's rule of 2026-12-15, checked by `auditPage`
+`group-align`).
+A small control never takes a row of its own under a row with room at its end: the sidebar's collapse button sits in
+the `SidebarAccount` row, the header's row or the frame's top row (owner's rule of 2026-12-21).
 Take every space from the scale (4, 8, 12, 16, 24, 32px through `Column`, `Cluster` and `Grid` `gap`), keep three
 levels on a screen (inside a group, between siblings, between sections) and more room above a large title than under it.
 Maintain one page heading and use the component's heading level when nesting sections.

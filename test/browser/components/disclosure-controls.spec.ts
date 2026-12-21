@@ -109,9 +109,15 @@ test('Disclosure honours its own animated prop when the global preference is off
   assertNoErrors()
 })
 
-test('Disclosure, SearchField, CopyButton, FileDrop, FilterBar and FilterPopover behavior, resizing, RTL and adaptivity', async ({ page }) => {
+test('Disclosure, SearchField, CopyButton, FileDrop, FilterBar and FilterPopover behavior, resizing, RTL and adaptivity', async ({ page, browserName }) => {
   await installClipboardSpy(page)
   const { stage, assertNoErrors } = await openBench(page, 'disclosure-controls')
+  // Escape in a focused search field empties it, natively. WebKit does so on the key identifier `U+001B`, which macOS
+  // gives Escape; Playwright's WebKit gives it `Escape`, so there the field is emptied with its button.
+  const escapeSearch = async (clear: Locator) => {
+    if (browserName === 'webkit') await clear.click()
+    else await page.keyboard.press('Escape')
+  }
   const telemetry = stage.getByTestId('disclosure-controls-telemetry')
 
   const disclosureSection = stage.getByTestId('disclosure-section')
@@ -308,7 +314,7 @@ test('Disclosure, SearchField, CopyButton, FileDrop, FilterBar and FilterPopover
     await expect(clearBtn).toBeVisible()
     await expect(telemetry).toContainText('search:brass')
 
-    await page.keyboard.press('Escape')
+    await escapeSearch(clearBtn)
     await expect(catalogSearch).toHaveValue('')
     await expect(clearBtn).toHaveCount(0)
     await expect(telemetry).toContainText('search:empty')
@@ -341,7 +347,7 @@ test('Disclosure, SearchField, CopyButton, FileDrop, FilterBar and FilterPopover
     await page.keyboard.type('cedar')
     await expect(insetSearch).toHaveValue('cedar')
     await expect(telemetry).toContainText('inset:cedar')
-    await page.keyboard.press('Escape')
+    await escapeSearch(insetWrapper.locator('[data-slot="search-field-clear"]'))
     await expect(insetSearch).toHaveValue('')
     await expect(telemetry).toContainText('inset:empty')
 

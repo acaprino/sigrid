@@ -1,7 +1,7 @@
 // Per-component Playwright E2E suite for `SlideToConfirm` (slider ARIA & keyboard End/Enter/Space/Arrow/Home,
 // refusal recoil vs commit, real pointer & touch partial/full drag, async busy/refuse/reject/resolve,
 // destructive & disabled variants, RTL geometry & drag, container resizing & mobile touch targets).
-import { expect, test, type Locator, type Page } from 'playwright/test'
+import { expect, test, type Locator } from 'playwright/test'
 import {
   clearInteractionEvents,
   expectCleanAudit,
@@ -12,8 +12,10 @@ import {
   openBench,
   setBenchState,
   setStageWidth,
+  touchSwipe,
   waitFrames,
 } from '../helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
 
 async function requireBox(locator: Locator) {
   const box = await locator.boundingBox()
@@ -28,42 +30,6 @@ function slideParts(section: Locator, name: string) {
   const label = track.locator('[data-slot="slide-confirm-label"]')
   const check = track.locator('[data-slot="slide-confirm-check"]')
   return { track, slider, label, check }
-}
-
-/** Dispatches a single-finger touch drag across a track via Chromium CDP touch events. */
-async function touchDragThumb(
-  page: Page,
-  slider: Locator,
-  deltaX: number,
-  options: { steps?: number; onBeforeRelease?: () => Promise<void> } = {},
-): Promise<void> {
-  await slider.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await waitFrames(page, 2)
-  const box = await requireBox(slider)
-  const startX = box.x + box.width / 2
-  const y = box.y + box.height / 2
-  const steps = options.steps ?? 10
-  const cdp = await page.context().newCDPSession(page)
-  try {
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [{ x: startX, y, id: 1 }],
-    })
-    for (let i = 1; i <= steps; i += 1) {
-      const nextX = startX + (deltaX * i) / steps
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [{ x: nextX, y, id: 1 }],
-      })
-    }
-    if (options.onBeforeRelease) await options.onBeforeRelease()
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchEnd',
-      touchPoints: [],
-    })
-  } finally {
-    await cdp.detach()
-  }
 }
 
 test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and adaptivity', async ({ page }) => {
@@ -104,7 +70,17 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
 
     await page.keyboard.press('ArrowRight')
     await expect(ticket.slider).toHaveAttribute('aria-valuenow', '50')
+    const halfway = await requireBox(ticket.slider)
+    const prompt = await requireBox(ticket.label.locator('span'))
+    expect(prompt.x + prompt.width).toBeLessThan(halfway.x)
+    // Taking hold midway through keyboard input continues from the displayed value.
+    await page.mouse.move(halfway.x + halfway.width / 2, halfway.y + halfway.height / 2)
+    await page.mouse.down()
+    await expect(ticket.slider).toHaveAttribute('aria-valuenow', '50')
+    await page.mouse.move(halfway.x + halfway.width / 2 + 20, halfway.y + halfway.height / 2)
+    expect((await requireBox(ticket.slider)).x).toBeCloseTo(halfway.x + 20, 0)
     await page.keyboard.press('Home')
+    await page.mouse.up()
     await expect(ticket.slider).toHaveAttribute('aria-valuenow', '0')
 
     await page.keyboard.press('ArrowRight')
@@ -176,7 +152,7 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
     expect(midValue).toBeLessThan(70)
     await expect(drag.track).not.toHaveAttribute('data-armed', '')
     const midThumb = await requireBox(drag.slider)
-    expect(midThumb.x).toBeGreaterThan(startThumb.x + maxTravel * 0.25)
+    expect(Math.abs(midThumb.x - startThumb.x - maxTravel * 0.4)).toBeLessThanOrEqual(1)
 
     await page.mouse.up()
     await expect(drag.track).toHaveAttribute('data-state', 'idle')
@@ -193,6 +169,8 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
     await page.mouse.move(thumbCenterX + maxTravel + 16, thumbCenterY, { steps: 14 })
     await expect(drag.track).toHaveAttribute('data-armed', '')
     await expect(drag.slider).toHaveAttribute('aria-valuenow', '100')
+    const full = await requireBox(drag.slider)
+    expect(Math.abs(full.x + full.width / 2 - thumbCenterX - maxTravel)).toBeLessThanOrEqual(1)
 
     await page.mouse.up()
     await expect(drag.track).toHaveAttribute('data-state', 'confirmed')
@@ -223,20 +201,25 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
     await expect(asyncSlide.label).toContainText('Submitting…')
     await expect(asyncSlide.slider).toHaveAttribute('aria-busy', 'true')
     await expect(asyncSlide.slider).toBeDisabled()
+    await expect(asyncSlide.slider).toBeFocused()
+    await page.keyboard.press('Enter')
     await expect(telemetry).toContainText('async:false asyncCalls:1')
 
-    await refuseBtn.click()
+    // Resolve in the background without transferring focus to the bench button.
+    await refuseBtn.evaluate((el: HTMLButtonElement) => el.click())
     await expect(asyncSlide.track).toHaveAttribute('data-state', 'idle')
     await expect(asyncSlide.slider).toHaveAttribute('aria-valuenow', '0')
     await expect(asyncSlide.slider).toBeEnabled()
+    await expect(asyncSlide.slider).toBeFocused()
+    await expect(asyncSlide.label).toContainText('Not confirmed')
     expect((await getInteractionEvents(page)).at(-1)?.kind).toBe('reject')
 
     // Space triggers async busy state; rejecting the promise resets cleanly without unhandled errors.
     await clearInteractionEvents(page)
-    await asyncSlide.slider.focus()
     await page.keyboard.press('Space')
     await expect(asyncSlide.track).toHaveAttribute('data-state', 'busy')
     await expect(telemetry).toContainText('asyncCalls:2')
+    await expect(asyncSlide.label).not.toContainText('Not confirmed')
 
     await rejectBtn.click()
     await expect(asyncSlide.track).toHaveAttribute('data-state', 'idle')
@@ -264,6 +247,23 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
     // Destructive variant commits with tone="delete".
     await expect(destructive.track).toHaveAttribute('data-variant', 'destructive')
     await clearInteractionEvents(page)
+    await destructive.track.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    const start = await requireBox(destructive.slider)
+    const track = await requireBox(destructive.track)
+    const y = start.y + start.height / 2
+    for (const reset of ['Escape', 'Home', 'ArrowLeft']) {
+      await page.mouse.move(start.x + start.width / 2, y)
+      await page.mouse.down()
+      await destructive.slider.focus()
+      await page.mouse.move(track.x + track.width - 30, y, { steps: 6 })
+      await expect(destructive.track).toHaveAttribute('data-armed', '')
+      await page.keyboard.press(reset)
+      await expect(destructive.slider).toHaveAttribute('aria-valuenow', '0')
+      await page.mouse.up()
+      await expect(destructive.track).toHaveAttribute('data-state', 'idle')
+      await expect(telemetry).toContainText('destructive:false')
+    }
+    expect((await getInteractionEvents(page)).some(e => e.kind === 'commit' || e.kind === 'start')).toBe(false)
     await destructive.slider.focus()
     await page.keyboard.press('End')
     await expect(destructive.track).toHaveAttribute('data-state', 'confirmed')
@@ -296,6 +296,7 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
     await setBenchState(page, { scheme: 'light', dir: 'rtl' })
     const rtlTrackBox = await requireBox(drag.track)
     const rtlRestThumb = await requireBox(drag.slider)
+    expect(await drag.slider.locator('svg').evaluate(svg => (svg as SVGSVGElement).getScreenCTM()!.a)).toBeLessThan(0)
     expect(rtlRestThumb.x).toBeGreaterThan(rtlTrackBox.x + rtlTrackBox.width / 2)
 
     // In RTL, ArrowLeft advances toward confirmation and visually translates the thumb leftward inside the track.
@@ -321,6 +322,8 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
     await page.mouse.down()
     await page.mouse.move(rtlCenterX - rtlTravel - 16, rtlCenterY, { steps: 14 })
     await expect(drag.track).toHaveAttribute('data-armed', '')
+    const rtlEnd = await requireBox(drag.slider)
+    expect(Math.abs(rtlEnd.x + rtlEnd.width / 2 - (rtlCenterX - rtlTravel))).toBeLessThanOrEqual(1)
     await page.mouse.up()
     await expect(drag.track).toHaveAttribute('data-state', 'confirmed')
     await expect(drag.label).toContainText('Dispatched')
@@ -356,7 +359,7 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
 test.describe('SlideToConfirm on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('touch drag partial/full confirmation, 44px touch targets and mobile audit pass in light, dark and RTL', async ({ page }) => {
+  test('touch drag partial/full confirmation, 44px touch targets and mobile audit pass in light, dark and RTL', async ({ page, browserName }) => {
     const { stage, assertNoErrors } = await openBench(page, 'slide-to-confirm')
     const telemetry = stage.getByTestId('slide-telemetry')
 
@@ -366,32 +369,43 @@ test.describe('SlideToConfirm on touch mobile', () => {
     await expect(ticket.slider).toHaveCSS('touch-action', 'none')
     await expect(drag.slider).toHaveCSS('touch-action', 'none')
 
-    // Real single-finger partial touch drag (< 86% threshold) snaps back to 0 without confirming.
-    const trackBox = await requireBox(drag.track)
-    const thumbBox = await requireBox(drag.slider)
-    const maxTravel = trackBox.width - 8 - thumbBox.width
+    await test.step('a finger drags the thumb part way, then all the way across', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
+      // Real single-finger partial touch drag (< 86% threshold) snaps back to 0 without confirming.
+      const trackBox = await requireBox(drag.track)
+      const thumbBox = await requireBox(drag.slider)
+      const maxTravel = trackBox.width - 8 - thumbBox.width
 
-    await touchDragThumb(page, drag.slider, maxTravel * 0.4, {
-      steps: 8,
-      onBeforeRelease: async () => {
-        await expect(drag.track).toHaveAttribute('data-state', 'dragging')
-        await expect(drag.track).not.toHaveAttribute('data-armed', '')
-      },
-    })
-    await expect(drag.track).toHaveAttribute('data-state', 'idle')
-    await expect(drag.slider).toHaveAttribute('aria-valuenow', '0')
-    await expect(telemetry).toContainText('drag:false dragCalls:0')
+      await touchSwipe(page, drag.slider, maxTravel * 0.4, {
+        steps: 8,
+        onBeforeRelease: async () => {
+          await expect(drag.track).toHaveAttribute('data-state', 'dragging')
+          await expect(drag.track).not.toHaveAttribute('data-armed', '')
+        },
+      })
+      await expect(drag.track).toHaveAttribute('data-state', 'idle')
+      await expect(drag.slider).toHaveAttribute('aria-valuenow', '0')
+      await expect(telemetry).toContainText('drag:false dragCalls:0')
 
-    // Real single-finger full touch drag across the track arms and confirms cleanly.
-    await touchDragThumb(page, drag.slider, maxTravel + 16, {
-      steps: 14,
-      onBeforeRelease: async () => {
-        await expect(drag.track).toHaveAttribute('data-armed', '')
-      },
+      // A second finger on the track, away from the captured thumb, must cancel an armed drag.
+      await touchSwipe(page, drag.slider, maxTravel * 0.94, {
+        secondFinger: true,
+        onBeforeRelease: async () => { await expect(drag.track).toHaveAttribute('data-armed', '') },
+      })
+      await expect(drag.slider).toHaveAttribute('aria-valuenow', '0')
+      await expect(telemetry).toContainText('drag:false dragCalls:0')
+
+      // Real single-finger full touch drag across the track arms and confirms cleanly.
+      await touchSwipe(page, drag.slider, maxTravel + 16, {
+        steps: 14,
+        onBeforeRelease: async () => {
+          await expect(drag.track).toHaveAttribute('data-armed', '')
+        },
+      })
+      await expect(drag.track).toHaveAttribute('data-state', 'confirmed')
+      await expect(drag.label).toContainText('Dispatched')
+      await expect(telemetry).toContainText('drag:true dragCalls:1')
     })
-    await expect(drag.track).toHaveAttribute('data-state', 'confirmed')
-    await expect(drag.label).toContainText('Dispatched')
-    await expect(telemetry).toContainText('drag:true dragCalls:1')
 
     await expectNoHorizontalOverflow(stage)
     await expectTouchTargets(stage, 44)

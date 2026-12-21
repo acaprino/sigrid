@@ -303,18 +303,20 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
       const ctm = path.getScreenCTM()!
       const bbox = path.getBBox()
       const pt = svg.createSVGPoint()
-      for (let fy = 0.15; fy <= 0.85; fy += 0.1) {
-        for (let fx = 0.15; fx <= 0.85; fx += 0.1) {
+      const inside: { x: number; y: number }[] = []
+      const outside: { x: number; y: number }[] = []
+      for (let fy = 0; fy <= 1; fy += 0.05) {
+        for (let fx = 0; fx <= 1; fx += 0.05) {
           pt.x = bbox.x + bbox.width * fx
           pt.y = bbox.y + bbox.height * fy
-          if (path.isPointInFill(pt)) {
-            const screen = pt.matrixTransform(ctm)
-            return { x: screen.x, y: screen.y }
-          }
+          const screen = pt.matrixTransform(ctm)
+          ;(path.isPointInFill(pt) ? inside : outside).push({ x: screen.x, y: screen.y })
         }
       }
-      const rect = path.getBoundingClientRect()
-      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
+      // The point of the slice farthest from its edges: WebKit moves the mouse in whole pixels, which can take a point
+      // on the edge out of the slice.
+      const room = (at: { x: number; y: number }) => Math.min(...outside.map((edge) => Math.hypot(at.x - edge.x, at.y - edge.y)))
+      return inside.reduce((best, at) => (room(at) > room(best) ? at : best))
     })
     await page.mouse.move(hitPoint.x, hitPoint.y)
     const pieTooltip = pieFigure.locator('[data-slot="chart-tooltip"]')

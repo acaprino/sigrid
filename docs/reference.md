@@ -1592,6 +1592,8 @@ height, padding and inks, and every prop it does not know, with its `ref`, goes 
 `DropdownMenuTrigger asChild` as a `Button` is, and the menu is anchored to it. `end` holds buttons and popovers, not
 a `DropdownMenu`: beside the button, it is still drawn in the account's `DropdownMenu` tree, and Ark would make that
 menu a submenu of the account's. The rail shows the account avatar with the name as its hint.
+In the sidebar's foot the button that shrinks the sidebar (`onCollapsedChange`) is at the end of the account's row,
+after `end`, never on a row of its own under the account; on the rail it is under the avatar.
 A `SidebarRow` in the footer can supply one compact control through `rail`. Use `railHeader` for a workspace
 switcher above the groups. See [A collection on a narrow rail](patterns.md#a-collection-on-a-narrow-rail)
 for grouped menus, adaptive search and count indicators.
@@ -2387,14 +2389,15 @@ npm run typecheck            # tsc --noEmit, the sources and tauri/
 npm run showcase:typecheck   # the showcase
 npm run typecheck:test       # the sources and the tests together
 npm run build                # dist/index.js (+ chunks/, Motion separate), dist/index.d.ts, dist/styles.css, dist/fonts/
-npm exec --no -- playwright install chromium
+npm exec --no -- playwright install chromium webkit
 npm test                     # Vitest and Playwright
 ```
 
 Use `npm run test:unit` for focused regressions and package contracts. `npm run test:browser` starts the built
-showcase and runs the interaction scenarios in Chromium, including touch scenarios at 390px. CI installs Chromium
-and its system dependencies before running both suites. For an installed Chrome or Edge, set `SIGRID_TEST_BROWSER`
-to `chrome` or `msedge`.
+showcase and runs the interaction scenarios, including touch scenarios at 390px, in the two engines of Tauri's web
+views: Chromium (WebView2, Android) and WebKit (macOS, iOS, Linux). Add `--project=chromium` or `--project=webkit`
+to run one of them. CI installs each engine and its system dependencies on machines of its own. For an installed
+Chrome or Edge in the Chromium project, set `SIGRID_TEST_BROWSER` to `chrome` or `msedge`.
 
 An app's product package bundles the toolkit from this `dist` (its build and tests can rebuild it when the sources are
 newer), and the app builds both before its own build.

@@ -203,6 +203,7 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
     // The result is a second link to a place. A ref or an explicit DOM id belongs to the original row alone.
     ...(results ? { id: undefined, ref: undefined } : {}),
     "data-slot": "nav-item",
+    "data-level": level > 0 ? level : undefined,
     "data-in-surface": withActions ? "" : undefined,
     "aria-current": current ? ("page" as const) : undefined,
     className: cn(ROW, (followed ? TONES_FOLLOWED : TONES)[tone], FOCUS_RING_INSET, "disabled:pointer-events-none disabled:opacity-50", rail && "justify-center px-0", !rail && LEVEL[level], twoLines && "py-1", withActions && cn("min-w-0 flex-1 pe-1", IN_SURFACE), className),

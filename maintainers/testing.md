@@ -73,6 +73,8 @@ Always import from `../helpers/component-contract`:
 - `expectCleanAudit(page, options?)` — runs Sigrid's real [`auditPage`](../bin/page-audit.mjs) and fails on any non-`known` finding (`type-size`, `type-weight`, `spacing`, `radius`, `inline-style`, `contrast`, `clipped-text`, `target-size`, `overlap`, `overflow`, `clipped-content`, `one-primary`, `surface-order`, `group-align`). Pass `{ touch: true }` inside mobile tests.
 - `expectResponsiveSweep(page, stage, options?)` — runs a complete live sweep across desktop (`1440×900`) → tablet (`768×1024`) → phone (`390×844`) → desktop (`1440×900`), then container widths (`[720, 360, 240]` or custom `containerWidths`), then `light`/`ltr`, `dark`/`ltr`, and `light`/`rtl` with `expectNoHorizontalOverflow`, `expectCleanAudit`, and optional `preserveState` callback after every step.
 
+What the two engines let a test do differently is in [`test/browser/helpers/engines.ts`](../test/browser/helpers/engines.ts): `FINGER_MOVES_IN_CHROMIUM_ONLY` (the reason for a step that moves a finger, see the pitfalls below), `allowClipboard(context)` (the clipboard permissions each engine knows) and `RESIZE_OBSERVER_LOOP`, which `openBench` leaves out of the errors because Playwright reports it in WebKit only.
+
 ---
 
 ## 3. Mandatory Verification Matrix
@@ -326,8 +328,13 @@ Never delete a legacy `test/*.test.tsx` blindly. Follow this exact checklist:
 ### Commands
 
 ```powershell
+# Every spec runs in two projects, the two engines of Tauri's web views: chromium (WebView2, Android) and webkit
+# (macOS, iOS, Linux). Install both once; --project=chromium or --project=webkit runs one of them.
+npx playwright install chromium webkit
+
 # Single component or system spec (Windows with system Chrome when Playwright's headless shell is not installed)
-$env:SIGRID_TEST_BROWSER='chrome'; npx playwright test test/browser/components/<part>.spec.ts
+$env:SIGRID_TEST_BROWSER='chrome'; npx playwright test --project=chromium test/browser/components/<part>.spec.ts
+npx playwright test --project=webkit test/browser/components/<part>.spec.ts
 
 # All component and system E2E suites
 $env:SIGRID_TEST_BROWSER='chrome'; npx playwright test test/browser/systems/ test/browser/components/
@@ -342,15 +349,17 @@ npm run showcase:typecheck
 npm run design:check
 ```
 
-On macOS / Linux / CI with Playwright's bundled Chromium installed, `SIGRID_TEST_BROWSER` can be omitted (or set to `chrome`). `playwright.config.ts` automatically builds the showcase (`npm run showcase:build`) and serves it on `http://127.0.0.1:5182` (`--strictPort`), so avoid running two Playwright commands concurrently in the same checkout.
+On macOS / Linux / CI with Playwright's bundled Chromium installed, `SIGRID_TEST_BROWSER` can be omitted (or set to `chrome`); it applies to the Chromium project only. On Linux, `npx playwright install-deps webkit` installs WebKit's system libraries. `playwright.config.ts` automatically builds the showcase (`npm run showcase:build`) and serves it on `http://127.0.0.1:5182` (`--strictPort`), so avoid running two Playwright commands concurrently in the same checkout.
 
 ### In CI
 
-`.github/workflows/ci.yml` runs the browser suite in four parts on four machines at once (`--shard=<n>/4`, two workers
-each), beside a job for the design check, the typechecks and the unit tests. A failed part keeps its traces in the
-artifact `browser-test-results-<n>`. Recording a trace of every test makes the suite about 20% slower, but without it
-two runs in two lost a key or measured a popup too early (the pitfalls below): the time it saves is not worth a red
-run. A spec that passes only under that load is a race all the same; fix it as the pitfalls say.
+`.github/workflows/ci.yml` runs the browser suite in each engine in four parts, on eight machines at once
+(`--project=<engine> --shard=<n>/4`, two workers each), beside a job for the design check, the typechecks and the unit
+tests. A failed part keeps its traces in the artifact `browser-test-results-<engine>-<n>`. WebKit runs the same
+scenarios about a third slower, so its project gives a test 60 s instead of 30. Recording a trace of every test makes
+the suite about 20% slower, but without it two runs in two lost a key or measured a popup too early (the pitfalls
+below): the time it saves is not worth a red run. A spec that passes only under that load is a race all the same; fix
+it as the pitfalls say.
 
 ### Known Browser & CSS Pitfalls (Use These Patterns)
 
@@ -360,7 +369,28 @@ run. A spec that passes only under that load is a race all the same; fix it as t
 - **Measuring a second sort or reorder.** For a settled baseline, poll the affected rows until their transforms return to rest. For an interruption, trigger the next action while they move. Finishing every animation in the document hides interruption bugs and can throw on infinite animations.
 - **Logical CSS values in Chrome**: Chrome returns `text-align: "end"` (not `"right"` / `"left"`) for Tailwind `text-end`. Assert `toHaveCSS('text-align', 'end')` plus physical text geometry via `document.createRange().selectNodeContents(cell)` when verifying RTL alignment.
 - **LightningCSS `:dir(rtl)` lowering**: LightningCSS lowers `:dir(rtl)` into `:lang(ar), :lang(he), …`, which breaks `<html dir="rtl" lang="en">`. In Sigrid stylesheets (`src/styles/theme/*.css`), write RTL rules with `[dir="rtl"]` (and `:not([dir="ltr"] *, [dir="ltr"])` where nested LTR overrides exist).
-- **ProseMirror textblock selection vs `Ctrl+A`**: `Ctrl+A` in TipTap/ProseMirror produces an `AllSelection` whose parent is `doc`, not the paragraph textblock. To select within a paragraph (e.g. for `SelectionReview`), use `Home` + `Shift+End`.
-- **Recharts 3 SVG hit-testing**: for `PieChart` slices or curved SVG paths whose bounding-box center falls in the donut hole, locate a point strictly inside the slice using `SVGPathElement.isPointInFill(svg.createSVGPoint())` before hovering.
+- **ProseMirror textblock selection vs `Ctrl+A`**: `Ctrl+A` in TipTap/ProseMirror produces an `AllSelection` whose parent is `doc`, not the paragraph textblock. To select within a paragraph (e.g. for `SelectionReview`), use `Home` + `Shift+End`. In a touch context Playwright's WebKit selects nothing on a select-all key: select the text with `locator.selectText()` there.
+- **Recharts 3 SVG hit-testing**: for `PieChart` slices or curved SVG paths whose bounding-box center falls in the donut hole, locate a point strictly inside the slice using `SVGPathElement.isPointInFill(svg.createSVGPoint())` before hovering. Take the inside point farthest from the edges: WebKit moves the mouse in whole pixels, which can take a point on the edge out of the slice.
 - **Subpixel mobile viewport assertions**: on fractional DPR / touch mobile viewports, use `toBeInViewport({ ratio: 0.99 })` instead of `ratio: 1` when an element sits flush against the viewport edge.
+- **Counting what a bench made**: a count kept in a render (a `useState` initializer) also counts a render React set aside and started again, which happens under load and more often in WebKit. Count when the part is committed, in a layout effect, as `showcase/bench/places.tsx` does.
 - **Standalone modifier keydowns on `FrameSurface`**: `page.keyboard.press('Control+Shift+K')` dispatches `Control`, then `Shift`, then `K`; `FrameSurface` intentionally forwards standalone modifier keydowns to `onKey` while intercepting the `K` chord via `appKeys`.
+
+### WebKit Pitfalls (the `webkit` project)
+
+A spec runs unchanged in both engines. Where an engine lets a test do less, or answers differently, follow these patterns;
+where Sigrid itself behaves differently in WebKit, fix the part. Two parts were fixed so: a tap that chose a short `Dock`
+tab also closed it, and Tab from a `RadioGroup` left out the next group, because WebKit takes every radio without a name
+for one group.
+
+- **A finger that moves**: Playwright moves a finger through Chromium's own protocol (CDP `Input.dispatchTouchEvent`); in WebKit it can only tap. Put the drag, swipe or pinch in its own `test.step` that starts with `step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)`, and keep the taps and keys of the same part outside it, so they run in both engines.
+- **Clipboard**: WebKit knows no `clipboard-write` permission and writes after a click without asking. Use `allowClipboard(context)`, never `grantPermissions(['clipboard-read', 'clipboard-write'])`.
+- **`user-select`**: WebKit computes the unprefixed property without inheritance (a child of `select-none` reads `auto`), while it selects the same way. Read `-webkit-user-select`, which both engines report as applied.
+- **Font stacks**: WebKit writes a family name without the quotes Chromium puts around it: match `/^"?Instrument Sans"?,/`.
+- **Glass and accessibility preferences** — Assert the [same glass](../docs/component-inventory.md) in both projects, even if neither value of `prefers-reduced-transparency` matches. Exercise forced colours in both. Chromium's CDP can also emulate a request for reduced transparency (see `day-strip.spec.ts`).
+- **Scroll bars**: headless Chromium hides them; headless WebKit draws classic ones, 12px wide. A layout measured near a container-query width can change by those 12px (read the bar as `offsetWidth - clientWidth`). In RTL WebKit puts the page's bar on the left, where a box can be off by its width from the point that reaches it: when the step is not about the pointer, press a small target with the keys (`locator.press('Enter')`) or send the event to it (`dispatchEvent`).
+- **Sandboxed frames**: WebKit reports each refused read of a sandboxed frame's document as a page error, and each event its sandbox keeps from Playwright's own listeners in the frame as blocked script; leave out exactly those messages, in WebKit only. A document whose form is named `querySelectorAll` breaks Playwright's queries in WebKit: read the frame's `srcdoc` through `DOMParser` instead.
+- **Escape in `<input type="search">`**: WebKit empties the field on the key identifier `U+001B`, which macOS gives Escape; Playwright's WebKit gives it `Escape`. Empty the field with its button there.
+- **Shift+Tab after a mouse click**: WebKit starts sequential navigation from the point the mouse pressed, also once a script focused the same control, so Shift+Tab can stay on the clicked button. Give the focus again (`blur()`, then `focus()`) before a keyboard path that starts from a control clicked earlier.
+- **Transitions under reduced motion**: a transition still running when reduced motion turns on runs to its end in WebKit, as CSS Transitions has it. Let a settle end (poll for `transform: none`) before switching.
+- **A viewport change** can reach the layout a moment after `setViewportSize` returns: poll a measure that depends on the new width instead of reading it once.
+- **Slower runs**: the same scenarios take about a third longer, and the `webkit` project gives each test 60 s. A single test that is long in Chromium too takes a multiple of its project's time, so WebKit keeps its extra room: `test.slow()` gives three times as much (90 s in Chromium, 180 s in WebKit), and a longer test sets `test.setTimeout(test.info().project.timeout * 10)`. A time written in seconds is the same in both engines. Count the room for CI: the three long tests took 1.4 to 2.1 times as long in WebKit as in Chromium on one machine, more than the third of the whole suite, and CI, with two workers, ran one of them up to 1.6 times slower again.

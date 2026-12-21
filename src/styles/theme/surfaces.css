@@ -711,32 +711,41 @@
      drawer, notices and hints are never named here: opaque.
    A palette that states the ground (`Surfaces.glass.ground`) gives `--glass-ground` its own colour; the engine raises
    the opacity of a stated level where its text would fall short (`glassLevels`).
-   Opaque again with forced colours and where the person asked for less transparency; an engine that cannot tell
-   (it has no `prefers-reduced-transparency`) draws opaque too. Outside the layers, to win over the utilities
-   (test/glass.test.ts). */
-@media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+   An unknown media feature matches neither value, even under `not`. Only a positive request turns glass off.
+   The two switches work like --own-light and --own-dark. Outside the layers, to win over the utilities. */
+:root, :host {
+  --when-glass: initial;
+  --when-opaque: ;
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root, :host {
+    --when-glass: ;
+    --when-opaque: initial;
+  }
+}
+@media (forced-colors: none) {
   :root[data-material="glass"] {
-    background-color: transparent;
+    background-color: var(--when-glass, transparent) var(--when-opaque, revert-layer);
   }
   :root[data-material="glass"] body {
-    background-color: var(--glass-ground, var(--color-paper));
+    background-color: var(--when-glass, var(--glass-ground, var(--color-paper))) var(--when-opaque, revert-layer);
   }
   :root[data-material="glass"] [data-slot="app-shell"]:not([data-slot="app-shell-work"] *):not([data-tint="toned"]),
-  :root[data-material="glass"]:not([data-region-tints~="titleBar"]) [data-slot="title-bar"]:not([data-slot="app-shell-work"] *):not([data-tint="toned"]),
-  :root[data-material="glass"][data-region-tints~="titleBar"] [data-slot="title-bar"][data-tint="classic"]:not([data-slot="app-shell-work"] *),
+  :root[data-material="glass"]:not([data-region-tints~="titleBar"]) [data-slot="title-bar"]:not([data-slot="app-shell-work"] *, [data-frame="sheet"] > *):not([data-tint="toned"]),
+  :root[data-material="glass"][data-region-tints~="titleBar"] [data-slot="title-bar"][data-tint="classic"]:not([data-slot="app-shell-work"] *, [data-frame="sheet"] > *),
   :root[data-material="glass"]:not([data-sidebar="own"]):not([data-region-tints~="sidebar"]) :is([data-slot="sidebar"], [data-slot="rail"]):not([data-slot="app-shell-work"] *):not([data-tint="toned"]),
   :root[data-material="glass"]:not([data-sidebar="own"])[data-region-tints~="sidebar"] :is([data-slot="sidebar"], [data-slot="rail"])[data-tint="classic"]:not([data-slot="app-shell-work"] *) {
-    background-color: transparent;
+    background-color: var(--when-glass, transparent) var(--when-opaque, revert-layer);
   }
   :root[data-material="glass"] [data-slot="app-shell-work"] {
-    background-color: var(--glass-sheet, var(--color-paper));
+    background-color: var(--when-glass, var(--glass-sheet, var(--color-paper))) var(--when-opaque, revert-layer);
   }
   /* Portals mirror the trigger's scope. An explicitly opaque nested theme clears the inherited material. */
   :where([data-theme], [data-sigrid-portal][data-scheme]) {
     --glass-overlay-background: initial;
   }
   :where([data-material="glass"][data-float="glass"]) {
-    --glass-overlay-background: var(--glass-float, var(--color-raised));
+    --glass-overlay-background: var(--when-glass, var(--glass-float, var(--color-raised))) var(--when-opaque, revert-layer);
   }
   :is([data-picker-surface], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="dialog-content"]) {
     background-color: var(--glass-overlay-background, revert-layer);
@@ -841,7 +850,7 @@
     --surface-base: var(--color-raised);
   }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+    @media (forced-colors: none) {
       background-color: color-mix(in srgb, var(--surface-base) var(--tint-opacity, 100%), transparent);
       background-image: var(--tint-texture, none);
       -webkit-backdrop-filter: var(--tint-filter, none);
@@ -852,11 +861,21 @@
       }
       @media (hover: hover) {
         &[data-slot="button"]:hover:not(:disabled, [data-disabled]) {
-          background-color: color-mix(in srgb, var(--surface-base) 90%, transparent);
+          background-color: var(--when-glass, color-mix(in srgb, var(--surface-base) 90%, transparent)) var(--when-opaque, var(--surface-base));
         }
       }
       &[data-slot="button"]:active:not(:disabled, [data-disabled]) {
         background-color: var(--surface-base);
+      }
+      @media (prefers-reduced-transparency: reduce) {
+        background-color: var(--surface-base);
+        background-image: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        &:not(:focus-visible) {
+          outline: revert-layer;
+          outline-offset: revert-layer;
+        }
       }
     }
   }
@@ -866,11 +885,14 @@
    work area's own surface: where the palette states the work area's glass (`--glass-sheet`, which the engine writes for
    a glass theme only) the tab paints that glass too, as the work area does (above); elsewhere it is the paper its class
    already paints. Under the same gate as glass, and outside the layers, to win over that class as the work area's rule
-   does. Its corners into the sheet are not drawn under glass (the tab's own classes): two thin layers would show a seam.
+   does. Its corners into the sheet are not drawn under glass: two thin layers would show a seam.
    A tab cut from a panel that floats (`surface="raised"`) keeps that panel's surface, which is no part of the work area. */
-@media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+@media (forced-colors: none) {
   [data-slot="document-tabs"][data-appearance="attached"]:not([data-surface="raised"]) [data-slot="document-tab"][data-selected] {
-    background-color: var(--glass-sheet, var(--color-paper));
+    background-color: var(--when-glass, var(--glass-sheet, var(--color-paper))) var(--when-opaque, var(--color-paper));
+  }
+  [data-material="glass"] [data-slot="document-tabs"]:not([data-surface="raised"]) [data-slot="document-tab-fillet"] {
+    display: var(--when-glass, none) var(--when-opaque, revert-layer);
   }
 }
 

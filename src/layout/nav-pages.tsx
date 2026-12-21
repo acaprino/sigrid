@@ -16,7 +16,7 @@ import { FOCUS_TARGET } from "../internal/focus-target"
 import { GROUP_LABEL } from "../lib/rows"
 import { FOCUS_RING } from "../lib/focus"
 import { useInteraction } from "../internal/interaction"
-import { captureSwipe, ownsSwipe, releaseSwipe } from "../internal/gesture-target"
+import { captureSwipe, ownsSwipe, releaseSwipe, usePinchCancel } from "../internal/gesture-target"
 import { moveMs, useMotionAllowed } from "../internal/motion"
 import { useContainerExpand } from "../internal/container-expand"
 import { Icon } from "../icons"
@@ -84,6 +84,7 @@ function NavPages({ pages, onBack, origin, animated, children, actions, contextu
   const swipe = React.useRef<EdgeSwipe | null>(null)
   const top = pages[pages.length - 1]
   const parent = pages.length > 1 ? pages[pages.length - 2] : undefined
+  const watchPinch = usePinchCancel()
   // Which way the page came: deeper (from the end) or back (from the start). The first page comes from nowhere.
   const depth = React.useRef(pages.length)
   const shown = React.useRef(top?.id)
@@ -137,11 +138,11 @@ function NavPages({ pages, onBack, origin, animated, children, actions, contextu
     if (settleTimer.current !== null) clearTimeout(settleTimer.current)
     settleTimer.current = setTimeout(clearSwipeVisual, duration)
   }
-  const cancelSwipe = (event: React.PointerEvent<HTMLElement>) => {
+  const cancelSwipe = (target: HTMLElement, pointerId: number) => {
     const start = swipe.current
-    if (!start || event.pointerId !== start.id) return
+    if (!start || pointerId !== start.id) return
     swipe.current = null
-    releaseSwipe(event.currentTarget, start.id)
+    releaseSwipe(target, start.id)
     if (start.locked) settleBack()
   }
 
@@ -163,11 +164,7 @@ function NavPages({ pages, onBack, origin, animated, children, actions, contextu
         if (!parent || (event.pointerType !== "touch" && event.pointerType !== "pen")) return
         const start = swipe.current
         if (start) {
-          if (start.id !== event.pointerId) {
-            swipe.current = null
-            releaseSwipe(event.currentTarget, start.id)
-            if (start.locked) settleBack()
-          }
+          if (start.id !== event.pointerId) cancelSwipe(event.currentTarget, start.id)
           return
         }
         if (event.isPrimary === false || ownsSwipe(event.target)) return
@@ -176,6 +173,8 @@ function NavPages({ pages, onBack, origin, animated, children, actions, contextu
         const fromEdge = rtl ? box.right - event.clientX : event.clientX - box.left
         if (fromEdge <= NAV_PAGES_SWIPE.edge) {
           clearSwipeVisual()
+          const { currentTarget, pointerId } = event
+          watchPinch(event, () => cancelSwipe(currentTarget, pointerId))
           swipe.current = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastT: event.timeStamp, speed: 0, rtl, locked: false, armed: false }
         }
       }}
@@ -227,8 +226,10 @@ function NavPages({ pages, onBack, origin, animated, children, actions, contextu
           settleBack()
         }
       }}
-      onPointerCancel={cancelSwipe}
-      onLostPointerCapture={cancelSwipe}
+      onPointerCancel={(event) => cancelSwipe(event.currentTarget, event.pointerId)}
+      onLostPointerCapture={(event) => {
+        if (event.target === event.currentTarget) cancelSwipe(event.currentTarget, event.pointerId)
+      }}
     >
       <div
         ref={surface}
@@ -271,7 +272,7 @@ function NavPages({ pages, onBack, origin, animated, children, actions, contextu
           </Title>
         </header>
         {/* A new element for each page, so it comes in and its scroll starts at the top. */}
-        <div key={top.id} data-slot="nav-pages-page" data-reveal={allowed && from && !expandedOrigin ? "page" : undefined} data-from={from} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-held px-4 pt-1 pb-4 scroll-py-1">
+        <div key={top.id} data-slot="nav-pages-page" data-reveal={allowed && from && !expandedOrigin ? "page" : undefined} data-from={from} className={cn("relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-held px-4 pt-1 pb-4 scroll-py-1", parent && "touch-pan-y touch-pinch-zoom")}>
           {children}
         </div>
       </div>

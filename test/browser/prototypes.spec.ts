@@ -235,6 +235,8 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     const colours = settings.getByRole('tab', { name: 'Colours' })
     const media = settings.getByRole('tab', { name: 'Icons & sound' })
     await expect(colours).toHaveAttribute('aria-selected', 'true')
+    // Measured in view: `press` focuses the tab first, and focus brings a tab out of view into it, which is not a move.
+    await colours.scrollIntoViewIfNeeded()
     const initialTab = await media.boundingBox()
     await colours.press('End')
     await expect(media).toHaveAttribute('aria-selected', 'true')
@@ -590,7 +592,8 @@ test('Atlante keeps the report dark and its scan intact across pane changes', as
   await expect(report.getByRole('button', { name: 'Esporta CSV' })).toBeEnabled()
 
   await page.setViewportSize({ width: 390, height: 844 })
-  const openReport = page.getByRole('button', { name: 'Risultati', exact: true })
+  // The desktop report has a second “Risultati” button while the panes resize.
+  const openReport = page.getByRole('region', { name: 'Mappa', exact: true }).getByRole('button', { name: 'Risultati', exact: true })
   await openReport.click()
   const results = page.getByRole('dialog')
   const search = results.getByRole('searchbox', { name: 'Cerca nei risultati' })
@@ -627,7 +630,7 @@ test.describe('phone flagship & R14 stability', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   test('theme-lab redirect, narrow BottomTabs labels, PillBar, and R14 still-frame checks pass', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.slow()
     await test.step('the guided tour keeps both actions in reach on a phone', () => checkTourFrame(page))
 
     await test.step('the bench wraps above the phone preview and keeps profile labels readable', async () => {

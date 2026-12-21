@@ -18,6 +18,7 @@ import {
   setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
 
 /** Resolves a `Slider`'s `[role="slider"]` thumb alongside its root, control, track and filled range slots. */
 function sliderParts(container: Locator, name: string) {
@@ -452,7 +453,7 @@ test('Slider keyboard, pointer drag, RTL direction, disabled guard, detent cue, 
 test.describe('Slider on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('touch track tap, 44px touch targets, zero overflow and mobile audit pass in light, dark and RTL', async ({ page }) => {
+  test('touch track tap, 44px touch targets, zero overflow and mobile audit pass in light, dark and RTL', async ({ page, browserName }) => {
     const { stage, assertNoErrors } = await openBench(page, 'slider')
     const telemetry = stage.getByTestId('slider-telemetry')
 
@@ -499,7 +500,8 @@ test.describe('Slider on touch mobile', () => {
 
     await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
     await waitFrames(page, 2)
-    await test.step('the value clears a finger at both RTL bounds and disappears on cancellation', async () => {
+    await test.step('the value clears a finger at both RTL bounds and disappears on cancellation', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
       await vol.control.scrollIntoViewIfNeeded()
       const box = (await vol.control.boundingBox())!
       const y = box.y + box.height / 2

@@ -234,6 +234,10 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
 - Use at most one solid primary button per region. A read-only region can have none. Choose `variant="destructive"` for deletion and label it with a specific verb. Other actions use `outline` or
   `ghost` (R3). Reserve `Button variant="link"` (permanent underline) strictly for inline links inside prose sentences;
   standalone navigation links below cards or sections use `Button variant="ghost" edge="start"`.
+- A small control never takes a row of its own under a row that has room at its end (owner's rule of 2026-12-21).
+  The button that shrinks the `Sidebar` is at the end of the `SidebarAccount` row in the foot (the sidebar places it:
+  do not add one), or in the header's row with `toggle="head"`; in a native window the frame's top row holds it
+  (`AppShell top="unified"`). It is alone at the foot only when `footer` is empty.
 - Keep the Home and `Sidebar` quiet and non-duplicative: never repeat sidebar destinations as clusters of pill buttons
   inside Overview cards (make each whole entry `Card` a single link with `href`/`onClick`), never duplicate toolbar
   inspectors inside page content, and place `<Count>` badges on sidebar rows **only for actionable queues** (unread,
@@ -262,15 +266,18 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   screen that answers a pending load with `null` or a spinner, a frame left empty after a tap and a place built again
   from nothing when it comes back are the defects. `sigrid-check` reports the first (`screen-first`) and `sigrid-look`
   measures the change of place (`place-*`).
-- Align every group title and section heading at **0px** with the inline-start edge of the row content below it
+- Align every group title, section heading, navigation column header/brand (`SidebarRow`, `ToolbarBrand`,
+  `WorkspaceSwitcher`) and list search magnifier at **0px** with the inline-start edge of the row content below it
   (the column of leading icons or check/radio marks when rows carry them, or the labels' start when iconless) — never
   with the outer edge of a hover or selection highlight pill (`docs/design-laws.md`, «What the eye corrects»). This
-  holds across sidebars (`SidebarGroup`), menus (`DropdownMenuLabel`, `DropdownMenuHeader`), pickers (`Select`,
-  `EmojiPicker`), `CommandPalette`, `ItemGroup`, and `FieldGroup`. When a heading has no icon of its own, omit the icon
-  slot so the title starts directly on the row content's edge; in open page columns, bleed interactive hover fills
-  outward (`ItemList flush`, `Button edge="start"`, `Select edge="start"`, `Disclosure`, clickable `SettingRow`) to keep
-  one vertical axis. Over visible bordered card grids (`Section` over `Card`s, `Select` with `renderPreview`), align
-  the heading to the card edge. Checked automatically by `auditPage` (`group-align`).
+  holds across sidebars (`Sidebar`, `SidebarGroup`), drawers (`Drawer`), trees (`Tree search`), menus
+  (`DropdownMenuLabel`, `DropdownMenuHeader`), pickers (`Select`, `EmojiPicker`), `CommandPalette`, `ItemGroup`, and
+  `FieldGroup` (except where a leading collapse toggle in `Sidebar toggle="head-start"` or `AppShell top="unified"`
+  holds inline-start over the rail's icon center under R14). When a heading has no icon of its own, omit the icon slot
+  so the title starts directly on the row content's edge; in open page columns, bleed interactive hover fills outward
+  (`ItemList flush`, `Button edge="start"`, `Select edge="start"`, `Disclosure`, clickable `SettingRow`) to keep one
+  vertical axis. Over visible bordered card grids (`Section` over `Card`s, `Select` with `renderPreview`), align the
+  heading to the card edge. Checked automatically by `auditPage` (`group-align`).
 - A list scanned many times a day is ordered by taking away and lining up, never by styling: every row the same
   height (a title of one line, one line under it), that line in fixed columns (`ItemRow ledger`: when, where with
   its dot, one mark), two answers and one optional mark with the rest in the row's page, titles at one quiet weight

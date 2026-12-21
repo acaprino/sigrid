@@ -175,6 +175,9 @@ content change inside it.
 - **A fixed frame.** The head of the screen (its name, its tools, what filters it) and the bar at the foot are the
   frame: they are there before, during and after every change of the content: a filter, a sort, a search, a scroll,
   a row that leaves. The content scrolls and changes between them; they never scroll away, and they keep their height.
+  A head that turns compact as the content scrolls (`PageHead collapse`) or shows a strip of figures under it
+  (`PageHead stickyBar`) keeps the room of its open form: what it draws beyond that room lies over the top of the
+  content, so nothing under a finger or the pointer moves while the content scrolls.
 - **Anchors that never move.** Inside the content, the same thing is at the same place on every item: the control at
   the start of a row, its menu at the end, the columns of its second line, the heading over each group. The eye
   learns the places once. An anchor that is there on one row and not on the next, or that moves with the length of a
@@ -724,9 +727,12 @@ An architecture, a map of services or a pipeline is read by its kinds and its fl
   deployment (`frame: 'dashed'`), nested as deep as the diagram needs. An area takes its `color` around its frame and
   is chosen by its title, as any thing: the app shows what it is in the inspector.
 - **Lines.** A line of the default tone takes a `color` of the same palette. Keep `tone` for what a line warns of.
-- **Flows.** Set `flow` while something runs along a line. A dot near the start stays visible and screen readers
-  announce the activity at both ends. With [continuous motion](motion.md#transitions-by-component), beads travel
-  behind the label on undimmed lines. Turn `flow` off when the process ends. Use `steps` or `path` to mark a route.
+- **Flows.** Set `flow` on the lines of a process or a route the diagram shows, running now or represented: the
+  request through an architecture, the calls a feature follows through the code, a run in progress (the owner's rule
+  of 2026-12-20). A dot near the start stays visible and screen readers announce it at both ends. With
+  [continuous motion](motion.md#transitions-by-component), beads travel behind the label on undimmed lines. Turn
+  `flow` off when the diagram stops showing that process or route. `steps` and `path` number and highlight a route,
+  and `flow` can run along it.
 - **What a thing is.** Use `details` for a short card beside the chosen thing. A press, Enter or Space opens it
   again. Tab reaches a link in the card. Escape, a press on the empty canvas or a manual pan or zoom closes the
   card and keeps the choice. A second press on empty canvas clears the choice. For longer details or editing,

@@ -3,11 +3,46 @@
 // live viewport & container resizing, touch targets, RTL, light/dark schemes, and Sigrid's `auditPage`.
 import { expect, type Locator, type Page } from 'playwright/test'
 import { auditPage, type AuditOptions } from '../../../bin/page-audit.mjs'
+import { RESIZE_OBSERVER_LOOP } from './engines'
 
 export type BenchScheme = 'light' | 'dark'
 export type BenchDir = 'ltr' | 'rtl'
 export type BenchMotion = 'off' | 'quiet' | 'calm' | 'premium'
 export type { AuditOptions }
+
+/** Start on the actual hit target so Chromium also exercises implicit touch capture and scrolling. */
+export async function touchSwipe(
+  page: Page,
+  from: Locator,
+  dx: number,
+  options: { steps?: number; inset?: number; secondFinger?: boolean; onBeforeRelease?: () => Promise<void> } = {},
+) {
+  await from.scrollIntoViewIfNeeded()
+  await waitFrames(page, 2)
+  const box = await from.boundingBox()
+  if (!box) throw new Error('Swipe target has no visible bounds')
+  const x = box.x + (options.inset ?? box.width / 2)
+  const y = box.y + box.height / 2
+  const steps = options.steps ?? 10
+  const cdp = await page.context().newCDPSession(page)
+  try {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] })
+    for (let i = 1; i <= steps; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / steps, y, id: 1 }] })
+    }
+    await options.onBeforeRelease?.()
+    if (options.secondFinger) {
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: x + dx, y, id: 1 }, { x: x + dx / 3, y, id: 2 }],
+      })
+    }
+    // Release a stationary finger. Chromium suppresses the next tap after a high-velocity fling.
+    await page.waitForTimeout(160)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  } finally {
+    await cdp.detach()
+  }
+}
 
 /** Exercise a real press with motion off, including the release spring that could outlive a click. */
 export async function pressWithoutMotion(trigger: Locator) {
@@ -169,7 +204,9 @@ function paceInput(page: Page): void {
 export async function openBench(page: Page, part: string, options: OpenBenchOptions = {}): Promise<BenchSession> {
   const errors: string[] = []
   const audioRequests: string[] = []
-  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`))
+  page.on('pageerror', (err) => {
+    if (err.message !== RESIZE_OBSERVER_LOOP) errors.push(`pageerror: ${err.message}`)
+  })
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`)
   })

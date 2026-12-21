@@ -161,11 +161,13 @@ test('DocumentTabs pill/attached looks, fillets, onReselect, close handling, ids
     const sheetBg = await sheetBody.evaluate((el) => getComputedStyle(el).backgroundColor)
     await expect(replyItem).toHaveCSS('background-color', sheetBg)
 
-    // Both fillets are in the DOM; under the default glass theme (`dreamdiver`), `surface="paper"` hides fillets via
-    // `NOT_UNDER_GLASS`, while under a solid theme (`ashfall`) the first tab hides only its start fillet and shows 1.
+    // Both corners are hidden on glass. On an opaque sheet only the first tab's start corner stays hidden.
     expect(await filletSides(replyItem)).toEqual(['start', 'end'])
     await expect(replyItem.locator('[data-slot="document-tab-fillet"][data-side="start"]')).toHaveClass(/group-first\/document-tab:hidden/)
     await expect(replyItem.locator('[data-slot="document-tab-fillet"]:visible')).toHaveCount(0)
+    await page.emulateMedia({ forcedColors: 'active' })
+    await expect(replyItem.locator('[data-slot="document-tab-fillet"]:visible')).toHaveCount(1)
+    await page.emulateMedia({ forcedColors: 'none' })
 
     await setBenchState(page, { theme: 'ashfall' })
     await expect(replyItem.locator('[data-slot="document-tab-fillet"]:visible')).toHaveCount(1)

@@ -69,7 +69,7 @@ const CARD = "col-start-1 row-start-1 flex min-w-0 flex-col gap-3 rounded-lg bg-
 const SIDE_WORD = "pointer-events-none absolute top-3 rounded-md bg-ink px-2 py-2 text-2xs font-semibold text-paper"
 const INTERACTIVE = "button, a, input, textarea, select, summary, [role='button'], [contenteditable='true']"
 
-type Drag = { id: number; touchPending: boolean; x0: number; y0: number; t: number; x: number; speed: number }
+type Drag = { id: number; touchPending: boolean; x0: number; y0: number; fromX: number; fromY: number; t: number; x: number; speed: number }
 
 /** Interpolates vertical peek, scale and opacity for a background card (`depth` 1 or 2) as the front card is dragged. */
 function stackStyle(depth: 1 | 2, progress: number): React.CSSProperties {
@@ -116,6 +116,7 @@ function SwipeDeck<T>({
   const back = layout === "stack" ? items[2] : undefined
   const topKey = top === undefined ? null : getKey(top)
   const card = React.useRef<HTMLDivElement>(null)
+  const actions = React.useRef<HTMLDivElement>(null)
   const emptied = React.useRef<HTMLDivElement>(null)
   const drag = React.useRef<Drag | null>(null)
   const crossedSide = React.useRef<SwipeDirection | null>(null)
@@ -125,7 +126,12 @@ function SwipeDeck<T>({
   const [revision, redraw] = React.useState(0)
   const busy = React.useRef(false)
   const release = React.useRef<(() => void) | null>(null)
-  const hadFocus = React.useRef(false)
+  const focusOwner = React.useRef<"card" | "action" | null>(null)
+  const settling = React.useRef<Animation | undefined>(undefined)
+  React.useLayoutEffect(() => () => {
+    settling.current?.cancel()
+    settling.current = undefined
+  }, [topKey, motion])
   const live = React.useRef(true)
   React.useEffect(() => {
     live.current = true
@@ -159,36 +165,37 @@ function SwipeDeck<T>({
   // cards were takes it, so the keyboard is not left nowhere. A card the app left in keeps what it had.
   const shown = React.useRef(topKey)
   React.useLayoutEffect(() => {
-    if (shown.current === topKey) {
-      // Not while the card is still leaving: its focus is for the one that comes after it.
-      if (!busy.current) hadFocus.current = false
-      return
-    }
+    const owner = focusOwner.current
+    focusOwner.current = null
+    if (shown.current === topKey) return
     shown.current = topKey
     drag.current = null
     crossedSide.current = null
     setOffset(null)
-    if (!hadFocus.current) return
-    hadFocus.current = false
-    ;(card.current ?? emptied.current)?.focus()
+    if (owner === "card") (card.current ?? emptied.current)?.focus()
+    else if (owner === "action") emptied.current?.focus()
   }, [topKey, revision])
 
   const rest = (el: HTMLElement | null) => {
     // Back to its place: with motion on, from where the finger left it.
-    if (motion && el && el.style.translate) motion.settleCard(el, { translate: el.style.translate, rotate: el.style.rotate || "0deg" })
+    if (motion && el && el.style.translate) settling.current = motion.settleCard(el, { translate: el.style.translate, rotate: el.style.rotate || "0deg" })
     setOffset(null)
   }
 
   /** Decides the card on top; false when nothing was decided (no card, off, one already leaving). */
-  const decide = (direction: SwipeDirection, source: InteractionSource = "pointer"): boolean => {
+  const decide = (direction: SwipeDirection, source: InteractionSource): boolean => {
     if (top === undefined || topKey === null || disabled || busy.current) return false
     const el = card.current
     const cardLabel = getLabel(top)
-    hadFocus.current = el !== null && el.ownerDocument.activeElement === el
+    settling.current?.cancel()
+    settling.current = undefined
     const finish = () => {
       busy.current = false
       // The deck went, or the app changed the card on top while this one was leaving: there is nothing to decide.
       if (!live.current || now.current.topKey !== topKey) return
+      // Tab may have moved focus while the card was leaving. Only replace focus that is about to disappear.
+      const active = el?.ownerDocument.activeElement
+      focusOwner.current = active === el ? "card" : active && actions.current?.contains(active) ? "action" : null
       crossedSide.current = null
       setOffset(null)
       setDecided(true)
@@ -216,10 +223,10 @@ function SwipeDeck<T>({
     drag.current = null
     crossedSide.current = null
     releaseSwipe(event.currentTarget, event.pointerId)
-    const far = Math.abs(held.x) >= SWIPE_DISTANCE_PX
+    const far = held.x !== held.fromX && Math.abs(held.x) >= SWIPE_DISTANCE_PX
     // A throw is judged by the last move only if the finger left right after it: held still, the card is not thrown.
     const speed = event.timeStamp - held.t <= SWIPE_FLICK.within ? held.speed : 0
-    const flick = Math.abs(held.x) >= SWIPE_FLICK.distance && Math.abs(speed) >= SWIPE_FLICK.speed && Math.sign(speed) === Math.sign(held.x)
+    const flick = Math.abs(held.x - held.fromX) >= SWIPE_FLICK.distance && Math.abs(speed) >= SWIPE_FLICK.speed && Math.sign(speed) === Math.sign(held.x)
     if (!(commit && (far || flick) && decide(held.x < 0 ? "left" : "right", "pointer"))) rest(event.currentTarget)
   }
 
@@ -303,20 +310,32 @@ function SwipeDeck<T>({
                 if (touch && event.isPrimary === false) return
                 if (event.target instanceof Element && event.target.closest(INTERACTIVE)) return
                 crossedSide.current = null
-                drag.current = { id: event.pointerId, touchPending: touch, x0: event.clientX, y0: event.clientY, t: event.timeStamp, x: 0, speed: 0 }
+                // Catch the returning card at its visible position. Its animation must not override this drag.
+                let fromX = 0
+                let fromY = 0
+                if (settling.current?.playState === "running") {
+                  const [x, y] = getComputedStyle(event.currentTarget).translate.split(" ")
+                  fromX = parseFloat(x ?? "") || 0
+                  fromY = parseFloat(y ?? "") || 0
+                  settling.current.cancel()
+                  setOffset({ x: fromX, y: fromY })
+                }
+                settling.current = undefined
+                drag.current = { id: event.pointerId, touchPending: touch, x0: event.clientX, y0: event.clientY, fromX, fromY, t: event.timeStamp, x: fromX, speed: 0 }
                 watchPinch(event, cancelDrag)
                 captureSwipe(event.currentTarget, event.pointerId)
               }}
               onPointerMove={(event) => {
                 const now = drag.current
                 if (!now || now.id !== event.pointerId) return
-                const x = event.clientX - now.x0
+                const dx = event.clientX - now.x0
                 const y = event.clientY - now.y0
                 if (now.touchPending) {
-                  if (Math.max(Math.abs(x), Math.abs(y)) < 8) return
-                  if (Math.abs(y) >= Math.abs(x)) return cancelDrag()
+                  if (Math.max(Math.abs(dx), Math.abs(y)) < 8) return
+                  if (Math.abs(y) >= Math.abs(dx)) return cancelDrag()
                   now.touchPending = false
                 }
+                const x = now.fromX + dx
                 const elapsed = event.timeStamp - now.t
                 if (elapsed > 0) now.speed = (x - now.x) / elapsed
                 now.x = x
@@ -337,11 +356,13 @@ function SwipeDeck<T>({
                   }
                 }
                 // Up and down it gives a little, so the throw has an arc and the card does not leave its row.
-                setOffset({ x, y: y / 5 })
+                setOffset({ x, y: now.fromY + y / 5 })
               }}
               onPointerUp={(event) => end(event, true)}
               onPointerCancel={(event) => end(event, false)}
-              onLostPointerCapture={(event) => end(event, false)}
+              onLostPointerCapture={(event) => {
+                if (event.target === event.currentTarget) end(event, false)
+              }}
             >
               {children(top)}
               <span
@@ -363,12 +384,12 @@ function SwipeDeck<T>({
         )}
       </div>
       {/* Left and right are the sides of the gesture, whatever the direction of the text. */}
-      <div data-slot="swipe-deck-actions" dir="ltr" className="flex items-center justify-center gap-2">
-        <Button variant="outline" animated={animated} disabled={top === undefined || disabled} onClick={() => decide("left")}>
+      <div ref={actions} data-slot="swipe-deck-actions" dir="ltr" className="flex items-center justify-center gap-2">
+        <Button variant="outline" animated={animated} disabled={top === undefined || disabled} onClick={(event) => decide("left", event.detail === 0 ? "keyboard" : "pointer")}>
           <Icon name={leftIcon} />
           {leftLabel}
         </Button>
-        <Button variant="outline" animated={animated} disabled={top === undefined || disabled} onClick={() => decide("right")}>
+        <Button variant="outline" animated={animated} disabled={top === undefined || disabled} onClick={(event) => decide("right", event.detail === 0 ? "keyboard" : "pointer")}>
           {rightLabel}
           <Icon name={rightIcon} />
         </Button>

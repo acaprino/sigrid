@@ -16,8 +16,10 @@ import {
   openBench,
   setBenchState,
   setStageWidth,
+  touchSwipe,
   waitFrames,
 } from '../helpers/component-contract'
+import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
 
 /** Mirrors `SWIPE_ROW_THRESHOLD_PX` exported by `src/components/item-list.tsx`. */
 const SWIPE_ROW_THRESHOLD_PX = 80
@@ -591,6 +593,28 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(pagerNext).toBeEnabled()
     await expect(telemetry).toContainText('pager:0')
 
+    // Cancel a smooth turn before the first scroll frame. The next native scroll must still select page 2.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'premium' })
+    await pagerScroll.focus()
+    await pagerScroll.evaluate(async el => {
+      for (const key of ['End', 'Home']) {
+        el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+        await Promise.resolve()
+      }
+    })
+    await waitFrames(page, 2)
+    await expect(pages.nth(0)).toHaveAttribute('data-current', '')
+    await pagerScroll.hover()
+    await page.mouse.wheel(0, 200)
+    await expect.poll(() => pagerScroll.evaluate(el => el.scrollTop / el.clientHeight)).toBe(1)
+    await expect(pages.nth(1)).toHaveAttribute('data-current', '')
+    await expect(pagerDots.getByRole('button', { name: 'Go to page 2' })).toHaveAttribute('aria-pressed', 'true')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await setBenchState(page, { motion: 'off' })
+    await pagerScroll.press('Home')
+    await expect(pages.nth(0)).toHaveAttribute('data-current', '')
+
     // Previous / Next buttons step through slides.
     await pagerNext.click()
     await expect(pages.nth(1)).toHaveAttribute('data-current', '')
@@ -906,7 +930,7 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
 test.describe('Lists and tree on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('touch taps on ItemRow, Tree, SwipePager, HubGrid, OverflowList, OnThisPage and VirtualList pass 44px touch targets and mobile audit in light, dark and RTL', async ({ page }) => {
+  test('touch taps on ItemRow, Tree, SwipePager, HubGrid, OverflowList, OnThisPage and VirtualList pass 44px touch targets and mobile audit in light, dark and RTL', async ({ page, browserName }) => {
     const { stage, assertNoErrors } = await openBench(page, 'lists-tree')
     const telemetry = stage.getByTestId('lists-tree-telemetry')
 
@@ -932,6 +956,12 @@ test.describe('Lists and tree on touch mobile', () => {
 
     await itemSection.locator('[data-slot="item-row-swipe"]').getByRole('button', { name: 'Complete', exact: true }).tap()
     await expect(telemetry).toContainText('swipe:complete-key:1')
+
+    await test.step('a swipe starting on row text completes the action once', async (step) => {
+      step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)
+      await touchSwipe(page, itemSection.getByText('Send signed NDA to partner', { exact: true }), 120, { inset: 40 })
+      await expect(telemetry).toContainText('swipe:complete:2')
+    })
 
     // Tap OverflowList `+N` trigger at 390px to reveal folded tags, then close cleanly.
     const cutCount = await overflowSection.locator('[data-slot="overflow-list-items"] > [data-cut]').count()
