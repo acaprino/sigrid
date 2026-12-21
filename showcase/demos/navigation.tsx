@@ -183,7 +183,7 @@ export function SelectionSample() {
     </SelectionToolbar>
   )
   return (
-    <Section id="selection-toolbar" title="SelectionToolbar" note="Select files to pin them together. Press Escape inside the toolbar to return to the first file. The action area disappears with the selection.">
+    <Section id="selection-toolbar" title="SelectionToolbar" note="Select files to pin them together. Press Escape inside the toolbar to return to the first file; a hint that shows closes first. The action area disappears with the selection.">
       <AppShell className="h-auto" contentLabel="Files" actions={actions}>
         <Column gap="md" pad="md">
           {files.map((file, index) => (

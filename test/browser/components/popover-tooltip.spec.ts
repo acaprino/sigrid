@@ -187,6 +187,27 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     await page.keyboard.press('Escape')
     await expect(tooltip).toBeHidden()
     await expect(archiveBtn).toBeFocused()
+
+    // Tab from an open hint to the next icon button hands the hint over: the next one opens, the first one closes.
+    await focusBefore.focus()
+    await page.keyboard.press('Tab')
+    await expect(tooltip).toContainText('Archive thread')
+    await page.keyboard.press('Tab')
+    await expect(stage.getByRole('button', { name: 'Share document', exact: true })).toBeFocused()
+    await expect(tooltip.filter({ hasText: 'Share document' })).toBeVisible()
+    await expect(tooltip).toHaveCount(1)
+    await page.keyboard.press('Escape')
+    await expect(tooltip).toBeHidden()
+
+    // Focus that lands on a hinted button without opening its hint (a script after a pointer move) still closes the
+    // first hint.
+    await page.keyboard.press('Shift+Tab')
+    await expect(tooltip).toContainText('Archive thread')
+    await page.mouse.move(4, 4)
+    const shareBtn = stage.getByRole('button', { name: 'Share document', exact: true })
+    await shareBtn.evaluate((el: HTMLElement) => el.focus())
+    await expect(shareBtn).toBeFocused()
+    await expect(tooltip).toBeHidden()
   })
 
   await test.step('deeply nested (22 levels) portaled overlays sync scoped dark theme, numeric font stretch, icon stroke and RTL direction', async () => {
