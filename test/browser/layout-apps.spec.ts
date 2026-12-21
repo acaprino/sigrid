@@ -70,7 +70,14 @@ test('every dedicated layout test app passes desktop audit, zero overflow, and i
 
     const selectionBar = stage.locator('[data-slot="selection-toolbar"]')
     await expect(selectionBar).toContainText('1 selected')
-    await selectionBar.getByRole('button', { name: 'Assign reviewer' }).press('Escape')
+    // The icon-only tool shows its name in a hint on focus: the first Escape dismisses the hint, the next clears the selection.
+    const assign = selectionBar.getByRole('button', { name: 'Assign reviewer' })
+    await assign.focus()
+    await expect(page.locator('[data-slot="tooltip-content"]')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-slot="tooltip-content"]')).toBeHidden()
+    await expect(selectionBar).toBeVisible()
+    await page.keyboard.press('Escape')
     await expect(selectionBar).toBeHidden()
     await expect(stage.getByRole('checkbox', { name: 'Select REC-101' })).toBeFocused()
   })

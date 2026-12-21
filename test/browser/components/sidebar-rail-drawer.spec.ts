@@ -144,9 +144,14 @@ test('Sidebar navigation paints hover, press and selection in one frame across b
   const unselectedJob = itemList.locator('[data-slot="item-row"]:not([aria-current="true"])').first()
   await itemList.scrollIntoViewIfNeeded()
   await expect(itemList).toHaveAttribute('data-hover-follow', '')
-  const jobBox = await requireBox(unselectedJob)
-  await page.mouse.move(jobBox.x + jobBox.width / 2, jobBox.y + jobBox.height / 2)
-  await expect(itemList.locator('[data-slot="hover-highlight"]')).toBeVisible()
+  // The scroll that brought the list into view lands a frame later and sends the highlight away under a still pointer:
+  // the pointer enters the row again until the highlight is there.
+  await expect(async () => {
+    const jobBox = await requireBox(unselectedJob)
+    await page.mouse.move(jobBox.x + jobBox.width / 2, jobBox.y - 40)
+    await page.mouse.move(jobBox.x + jobBox.width / 2, jobBox.y + jobBox.height / 2)
+    await expect(itemList.locator('[data-slot="hover-highlight"]')).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 10_000 })
   expect(await unselectedJob.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
   assertNoErrors()
 })
