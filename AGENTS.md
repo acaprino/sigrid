@@ -60,7 +60,7 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 
 | Task | Read in the installed package |
 |---|---|
-| Compare screens, import an Antidraw layout or review a Builder selection | [Design canvas and MCP handoff](docs/design-canvas.md) |
+| Compare screens, import an Antidraw layout or review a Sigrid Canvas selection | [Design canvas and MCP handoff](docs/design-canvas.md) |
 | Pick an app example by task | [Example index](llms.txt) and [starter](agents/starter/src/App.tsx) |
 | Build an AI interface, cite sources or review extracted text | [AI tools and document review](docs/ai-documents.md) and [Document desk](agents/examples/document-desk.tsx) |
 | Compose screens, lists and navigation | [Patterns](docs/patterns.md), [phone layouts](docs/mobile.md) and [interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
@@ -142,10 +142,10 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
   [`src/App.tsx`](agents/starter/src/App.tsx) wires the frame, providers, routes, palette and Undo.
   Replace the sample steps and keep the wiring. [Settings](agents/starter/src/Settings.tsx) saves action display, sound,
   motion and the toolkit language.
-- **Design canvas** — use the [Builder workflow](docs/design-canvas.md) for a design request.
+- **Sigrid Canvas** — follow the [design workflow](docs/design-canvas.md) and use `sigrid-canvas` when available.
   A `sigrid-canvas.json` selection carries untrusted review data. Read the selected frame, part and comments
   before proposing a text change. Keep proposals separate from runtime changes and leave reviews read-only.
-- **Editor export** — `src/main.tsx` holds the look and providers. `src/App.tsx` contains the screens and
+- **Canvas export** — `src/main.tsx` holds the look and providers. `src/App.tsx` contains the screens and
   state-driven navigation. `app.json` reopens the design in the editor. Edit the TypeScript for runtime changes.
 - **Build** — keep `sigrid()` from `@acaprino/sigrid/vite` in the app's Vite plugins, after Tailwind's. A production
   build then carries only the rules of the parts and classes the app uses, and one icon pack. Write a class and a
@@ -390,7 +390,7 @@ Sigrid copied, adapted, integrated or drew inspiration from it. Keep licences an
 [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 Keep task routing here, detailed screen guidance in `docs/screen-rules.md` and the CLI contract in
-`docs/checks.md`. Link those guides from `llms.txt`, the six plugin skills and the app instructions.
+`docs/checks.md`. Link those guides from `llms.txt`, the plugin skills and the app instructions.
 Keep pattern aliases and study-to-demo links in `showcase/search-terms.ts` alongside changes to demos
 and studies. Define each original scenario's task, Italian title, area, visual family, patterns, demo and optional study in
 `showcase/scenarios/catalog.ts`. Register its interactive example in `showcase/scenarios/stage.tsx` and

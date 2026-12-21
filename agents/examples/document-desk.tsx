@@ -1,7 +1,7 @@
 // Document desk: Search passages locally, verify extracted fields, review suggested edits and mask contact details in plain text.
-// A whole app in the toolkit's frame, written by the app editor of the showcase (scripts/agents.mjs). It is `src/App.tsx`
+// A whole app in the toolkit's frame, written by Sigrid Canvas (scripts/agents.mjs). It is `src/App.tsx`
 // of the project the editor exports; where it runs and its window come from `@acaprino/sigrid/tauri`.
-// Document desk: made with the Sigrid app editor. Every part is the toolkit's own; change anything.
+// Document desk: made with Sigrid Canvas. Every part is the toolkit's own; change anything.
 import { useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import { Column, Heading, Icon } from '@acaprino/sigrid/primitives'

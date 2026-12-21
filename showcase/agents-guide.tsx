@@ -1,5 +1,6 @@
 // App setup, optional host integrations and CLI examples for the installed release.
 import * as React from 'react'
+import { PROPOSAL_PROMPT, REVIEW_PROMPT } from './editor/agent-prompts'
 import pkg from '../package.json'
 import { Card, Column, Select, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { CopyButton } from '../src/components'
@@ -104,14 +105,15 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['DESIGN.md', 'Rules R1–R15 and the base design tokens.'],
   ['docs/screen-rules.md', <>Choose feedback by what needs attention. <See view="guidelines" id="guidelines-feedback">Compare eight patterns</See></>],
   ['docs/patterns.md', <>Compare <See view="components" id="adaptive-details">theme defaults and overrides</See> and try <See view="components" id="pickers">responsive details</See>. Test keyboard focus, touch and validation.</>],
-  ['docs/design-canvas.md', <>Compare views in the <a href="builder.html?mode=canvas" className="text-accent underline" target="_blank" rel="noreferrer">design canvas</a>, import Antidraw positions, and review a selected part and its comments over local MCP.</>],
+  ['docs/design-canvas.md', <>Compare views in <a href="builder.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>, import Antidraw positions, and review a selected part and its comments over local MCP.</>],
   ['docs/ai-documents.md', 'Agent Chat (ChainOfThought, live steering, HIL Inquiry & PermissionRequest), cited document review, standalone panels, fenced Chat prompts, allowed actions and host validation. Use /generative/core for the parser alone.'],
   ['docs/reference.md', 'Setup, public entries and theme options. Follow the links in the installed AGENTS.md for screen rules and checks.'],
 ]
 
 const SKILLS: readonly (readonly [string, React.ReactNode])[] = [
   ['sigrid-new-app', 'Start a project or mockup in a new or empty folder.'],
-  ['sigrid', 'Build or change screens using the installed catalogue and examples. Review a Builder selection and propose text edits.'],
+  ['sigrid', 'Build or change screens using the installed catalogue and examples.'],
+  ['sigrid-canvas', 'Match Antidraw layouts, compare frames and review a selection or propose copy with a file or local MCP.'],
   ['sigrid-theme', 'Choose colours, density, typography, row actions, summaries, icons, motion, sound and language.'],
   ['sigrid-native', 'Wrap the app in Tauri: the window, the system bars, the menus and the share sheet of each system.'],
   ['sigrid-review', 'Review a task at phone and desktop widths and rank usability findings.'],
@@ -138,8 +140,9 @@ const LOOK: readonly (readonly [string, React.ReactNode])[] = [
   ['Sound', <>Off until the person turns it on: <Code>useKeptSound</Code>, <Code>InteractionSound</Code>, <Code>SoundSettings</Code>. Sounds answer what a command does; none is played by hand.</>],
 ]
 
-type AgentsTab = 'start' | 'cli' | 'reference'
+type AgentsTab = 'start' | 'canvas' | 'cli' | 'reference'
 function agentsTabForHash(hash: string): AgentsTab {
+  if (hash === 'agents-canvas') return 'canvas'
   if (hash === 'agents-lookup' || hash === 'agents-checks') return 'cli'
   if (hash === 'agents-others' || hash === 'agents-look') return 'reference'
   return 'start'
@@ -161,7 +164,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
   return (
     <Page
       title="For agents"
-      lead={<>Start with the instructions in your installed Sigrid package. The optional plugin adds six skills to your coding agent.</>}
+      lead={<>Start with the instructions in your installed Sigrid package. The Canvas tab has prompts for reviewing a design with or without the optional plugin.</>}
     >
       <Tabs<AgentsTab> value={tab} onValueChange={setTab} className="gap-6">
         <TabsList
@@ -169,6 +172,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
           className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
         >
           <TabsTrigger value="start" className="shrink-0 whitespace-nowrap">Start</TabsTrigger>
+          <TabsTrigger value="canvas" className="shrink-0 whitespace-nowrap">Canvas</TabsTrigger>
           <TabsTrigger value="cli" className="shrink-0 whitespace-nowrap">CLI &amp; checks</TabsTrigger>
           <TabsTrigger value="reference" className="shrink-0 whitespace-nowrap">Reference</TabsTrigger>
         </TabsList>
@@ -198,7 +202,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
                         <Snippet label="Create the starter app (Bash)" text={NEW_APP} />
                         <Snippet label="Copy-ready prompt for your agent" text={PROMPT_NEW} />
                         <Text as="p" variant="soft">
-                          The <a className="text-accent underline" href="builder.html" target="_blank" rel="noreferrer">app editor</a> exports the look in <Code>src/main.tsx</Code> and screens in <Code>src/App.tsx</Code>. Keep the included <Code>sigrid.tgz</Code> beside <Code>package.json</Code> to install the toolkit used in the preview.
+                          <a className="text-accent underline" href="builder.html" target="_blank" rel="noreferrer">Sigrid Canvas</a> exports the look in <Code>src/main.tsx</Code> and screens in <Code>src/App.tsx</Code>. Keep the included <Code>sigrid.tgz</Code> beside <Code>package.json</Code> to install the toolkit used in the preview.
                         </Text>
                       </>
                     ) : (
@@ -237,6 +241,26 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
           ) : null}
         </TabsContent>
 
+        <TabsContent value="canvas" className="space-y-4">
+          {tab === 'canvas' && <Section id="agents-canvas" icon="layers" title="From a frame to an agent"
+            note="Work with a selection file or a local MCP server. Review the file for private text before sharing it.">
+            <div className="max-w-3xl">
+              <Column gap="md">
+                <Text as="p">Open <a href="builder.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>. Choose a frame, then select a part under <strong>Comment on</strong>. Add a note and use <strong>Agent handoff → Download selection</strong>.</Text>
+                <Snippet label="Review a selection" text={REVIEW_PROMPT} />
+                <Snippet label="Propose a text change" text={PROPOSAL_PROMPT} />
+                <Text as="p" variant="soft">Paste the returned JSON under <strong>Agent proposal</strong> on the same part. Check the current and proposed wording, then apply or leave it unchanged. Undo works across Canvas, Edit and Run.</Text>
+                <Terms items={[
+                  ['Antidraw canvas.json', 'Use Frame → Antidraw layout to review positions and dimensions of matching screens. Create missing screens with New screen.'],
+                  ['sigrid-canvas.json', 'A selection and frame comments for review. For local MCP setup, read docs/design-canvas.md in a package that includes sigrid-canvas-mcp.'],
+                  ['Save as a file', 'The editable design with comments. Reopen through App → Open a file.'],
+                  ['Export', 'The React project and toolkit. Its app.json keeps the layout and omits review comments.'],
+                ]} />
+              </Column>
+            </div>
+          </Section>}
+        </TabsContent>
+
         <TabsContent value="cli" className="space-y-4">
           {tab === 'cli' ? (
             <>
@@ -273,7 +297,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
         <TabsContent value="reference" className="space-y-4">
           {tab === 'reference' ? (
             <>
-              <Section id="agents-others" icon="terminal" title="Plugin skills and package files" note="The plugin provides the six skills. The app’s installed Sigrid package contains the files listed below them.">
+              <Section id="agents-others" icon="terminal" title="Plugin skills and package files" note="This checkout provides seven plugin skills. The app’s installed Sigrid package contains the files listed below them.">
                 <Column gap="lg">
                   <Terms items={SKILLS} />
                   <Terms items={READS} />

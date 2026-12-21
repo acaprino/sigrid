@@ -7,7 +7,7 @@
     {
       "name": "sigrid",
       "source": "./plugins/sigrid",
-      "description": "Six skills to scaffold, build, theme, make native in Tauri, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue."
+      "description": "Seven skills for @acaprino/sigrid apps. Scaffold, build, theme, integrate Tauri, work with Sigrid Canvas and Antidraw layouts, review usability and audit results."
     }
   ]
 }

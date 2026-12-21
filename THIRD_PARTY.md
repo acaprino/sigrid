@@ -817,11 +817,11 @@ notices of what it bundles are in that folder: `LICENSE` and `THIRD_PARTY_NOTICE
 
 ## Showcase editor
 
-The showcase visual app builder ([`showcase/builder.tsx`](showcase/builder.tsx),
+Sigrid Canvas in the showcase ([`showcase/builder.tsx`](showcase/builder.tsx),
 [`showcase/editor/puck.tsx`](showcase/editor/puck.tsx)) uses
 [`@puckeditor/core` 0.24.0](https://www.npmjs.com/package/@puckeditor/core/v/0.24.0)
 ([upstream repository](https://github.com/puckeditor/puck)) under the **MIT** licence (Copyright (c) The Puck
-Contributors) as an exact development dependency for canvas drag-and-drop, selection, outline and history. The
+Contributors) as an exact development dependency for component drag-and-drop, selection and outline. The
 published npm toolkit has no runtime dependency on it.
 
 ## Showcase shaders
@@ -903,8 +903,8 @@ desktop targets:
 ## Antidraw
 
 [Antidraw 0.0.25-alpha](https://github.com/AntidrawHQ/antidraw/tree/4ad3db0e229f260548a4cda7b5cf3151f8eff302)
-(Copyright 2026 AntidrawHQ) informed the Builder’s design canvas, layout reader and local agent handoff.
-See the [source mapping](docs/component-provenance.md#builder-design-canvas). The integration adds no Antidraw dependency.
+(Copyright 2026 AntidrawHQ) informed Sigrid Canvas, layout reader and local agent handoff.
+See the [source mapping](docs/component-provenance.md#sigrid-canvas). The integration adds no Antidraw dependency.
 
 ```text
 MIT License

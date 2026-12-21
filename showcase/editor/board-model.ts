@@ -78,31 +78,45 @@ export function intakeLayout(value: unknown, frames: BoardFrame[], screens: Scre
   if (!value || typeof value !== 'object') return null
   const data = value as Record<string, unknown>
   if (data.version !== 1 || typeof data.name !== 'string' || !Array.isArray(data.components) || !Array.isArray(data.layouts)) return null
-  const names = new Set(list(data.components).map(item => item.name))
+  const names = new Map<string, number>()
+  for (const { name } of list(data.components)) {
+    if (typeof name === 'string') names.set(name, (names.get(name) ?? 0) + 1)
+  }
   const byName = new Map<string, string | null>()
   for (const screen of screens) {
     for (const name of new Set([screen.id, screen.name])) {
       if (name) byName.set(name, byName.has(name) ? null : screen.id)
     }
   }
-  const boxes = new Map<string, Pick<BoardFrame, 'x' | 'y' | 'width' | 'height'> | null>()
-  for (const item of list(data.layouts)) {
-    const { componentName, x, y, width, height } = item
+  const layouts = list(data.layouts)
+  const counts = new Map<string, number>()
+  for (const { componentName } of layouts) {
     if (typeof componentName !== 'string' || !names.has(componentName)) continue
     const id = byName.get(componentName)
-    if (!id || typeof x !== 'number' || typeof y !== 'number' || typeof width !== 'number' || typeof height !== 'number' ||
-        ![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) continue
-    boxes.set(id, boxes.has(id) ? null : { x, y, width, height })
+    if (id) counts.set(id, (counts.get(id) ?? 0) + 1)
   }
-  let matched = 0
-  const placed = frames.map(frame => {
-    const box = boxes.get(frame.screen)
-    if (!box) return frame
-    boxes.delete(frame.screen)
-    matched++
-    return { ...frame, ...box }
-  })
-  return { frames: readBoard(placed, screens), matched, skipped: data.layouts.length - matched }
+  const first = new Map<string, number>()
+  frames.forEach((f, index) => { if (!first.has(f.screen)) first.set(f.screen, index) })
+  const placed = frames.slice()
+  const changes: string[] = []
+  const skippedNames: string[] = []
+  for (const { componentName, x, y, width, height } of layouts) {
+    if (typeof componentName !== 'string') continue
+    const id = byName.get(componentName)
+    const index = id ? first.get(id) : undefined
+    if (!id || index === undefined || names.get(componentName) !== 1 || counts.get(id) !== 1 ||
+        typeof width !== 'number' || typeof height !== 'number' || ![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+      skippedNames.push(componentName)
+      continue
+    }
+    const box = {
+      x: dimension(x, 0, -1000000, 1000000), y: dimension(y, 0, -1000000, 1000000),
+      width: dimension(width, MIN_WIDTH, MIN_WIDTH), height: dimension(height, MIN_HEIGHT, MIN_HEIGHT),
+    }
+    placed[index] = { ...frames[index]!, ...box }
+    changes.push(`${componentName} → #${index + 1} · ${box.width} × ${box.height} at ${box.x}, ${box.y}`)
+  }
+  return { frames: placed, changes, skippedNames, matched: changes.length, skipped: data.layouts.length - changes.length }
 }
 
 export type BoardPart = { id: string; type: string; region: string; label: string; field: 'label' | 'text' | null; value: string }

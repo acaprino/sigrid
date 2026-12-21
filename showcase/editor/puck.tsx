@@ -1,5 +1,5 @@
 // The canvas of the editor, on Puck (`@puckeditor/core`, MIT, a development dependency): the library gives the dragging
-// between places, the selection, the outline and the history; what is dragged, where it may land and what it draws
+// between places, selection and the outline; what is dragged, where it may land and what it draws
 // are the toolkit's and come from the catalogue (catalog.ts). Three things are made here:
 // - the configuration of the library from the catalogue: each component with its fields as controls, each slot with
 //   the list of what it takes, and the root, whose slots are the regions of `AppShell`;
@@ -10,7 +10,7 @@
 // - the document of the canvas (an iframe, so the width of a phone is a real width for the stylesheet): the look of the
 //   app is put on its root, and what a component opens mounts inside it.
 import * as React from 'react'
-import type { ComponentData, Config, Data, Field, Overrides } from '@puckeditor/core'
+import { ActionBar, type ComponentData, type Config, type Data, type Field, type Overrides } from '@puckeditor/core'
 import { MotionProvider, PortalContainerProvider, applyDensity, cn } from '../../src/index'
 import { Column, Icon, Input, Page, Select, Textarea, ToggleGroup, ToggleGroupItem, type IconName } from '../../src/primitives'
 import { FormField } from '../../src/components'
@@ -109,7 +109,7 @@ const YES_NO = [
   { label: 'Yes', value: true },
   { label: 'No', value: false },
 ]
-const SHOW: Field = { type: 'radio', label: 'Shown', options: [{ label: 'Always', value: 'always' }, { label: 'Narrow only', value: 'narrow' }, { label: 'Wide only', value: 'wide' }] }
+const SHOW: Field = { type: 'select', label: 'Shown', options: [{ label: 'Always', value: 'always' }, { label: 'Narrow only', value: 'narrow' }, { label: 'Wide only', value: 'wide' }] }
 
 function fieldOf(spec: FieldSpec, screens: AppModel['screens']): Field {
   switch (spec.kind) {
@@ -119,8 +119,11 @@ function fieldOf(spec: FieldSpec, screens: AppModel['screens']): Field {
       return { type: 'textarea', label: spec.label }
     case 'number':
       return { type: 'number', label: spec.label, ...(spec.min !== undefined ? { min: spec.min } : {}), ...(spec.max !== undefined ? { max: spec.max } : {}) }
-    case 'choice':
-      return { type: 'radio', label: spec.label, options: spec.options.map(([value, label]) => ({ value, label })) }
+    case 'choice': {
+      // Only short choices fit side by side in a docked inspector or a phone drawer.
+      const segmented = spec.options.length <= 3 && spec.options.every(([, label]) => label.length <= 8)
+      return { type: segmented ? 'radio' : 'select', label: spec.label, options: spec.options.map(([value, label]) => ({ value, label })) }
+    }
     case 'select':
       return { type: 'select', label: spec.label, options: spec.options.map(([value, label]) => ({ value, label })) }
     case 'toggle':
@@ -207,7 +210,7 @@ export const FIELD_CONTROLS = {
         <span className="text-sm font-medium text-ink">{field.label}</span>
         <ToggleGroup aria-label={field.label ?? 'Choice'} value={String(at)} onValueChange={(index) => set(onChange, options[Number(index)]?.value)} className="w-full flex-wrap">
           {options.map((option, index) => (
-            <ToggleGroupItem key={option.label} value={String(index)} className="min-w-0 flex-1 px-2">
+            <ToggleGroupItem key={option.label} value={String(index)} className="min-w-fit flex-1 px-2">
               {option.label}
             </ToggleGroupItem>
           ))}
@@ -401,6 +404,39 @@ export function configOf(screens: AppModel['screens'], slots: readonly RootSlot[
       render: (props: Record<string, unknown>) => <Root {...(props as unknown as RootProps)} />,
     },
   } as unknown as Config
+}
+
+// A restored selection can be narrower than its floating tools. Observe the unshifted
+// anchor so that moving the tools into view doesn't trigger a second correction.
+export const PartActions: Overrides['actionBar'] = ({ label, parentAction, children, dragHandle }) => {
+  const anchor = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    const node = anchor.current
+    const view = node?.ownerDocument.defaultView
+    if (!node || !view) return
+    const fit = () => {
+      const { left, right } = node.getBoundingClientRect()
+      const offset = Math.max(4 - left, Math.min(0, view.innerWidth - 4 - right))
+      node.style.setProperty('--actions-offset', offset + 'px')
+    }
+    const observer = new view.IntersectionObserver(fit, { threshold: 1 })
+    observer.observe(node)
+    view.addEventListener('resize', fit)
+    fit()
+    return () => {
+      observer.disconnect()
+      view.removeEventListener('resize', fit)
+    }
+  }, [])
+  return <div ref={anchor} className="w-max">
+    <div data-part-actions="" className="relative left-(--actions-offset)">
+      <ActionBar>
+        <ActionBar.Group>{parentAction}{label && <ActionBar.Label label={label} />}</ActionBar.Group>
+        <ActionBar.Group>{children}</ActionBar.Group>
+        {dragHandle && <ActionBar.Group>{dragHandle}</ActionBar.Group>}
+      </ActionBar>
+    </div>
+  </div>
 }
 
 /* ———— The document of the canvas ———— */

@@ -110,8 +110,8 @@ npm exec --no -- sigrid-catalog --search-icons "scontrino"
 Use [the verification guide](docs/checks.md) for build, audit and browser commands.
 [Release differences](docs/checks.md#release-differences) cover the older v0.0.34 catalogue and report.
 
-The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) supplies six skills
-for creating, building, theming, wrapping in Tauri, reviewing and auditing apps. The package includes the [agent instructions](AGENTS.md)
+The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) includes skills for creating, building, theming, wrapping in Tauri, reviewing and auditing apps.
+This checkout also includes [`sigrid-canvas`](docs/design-canvas.md#agent-handoff) for design handoffs. The package includes the [agent instructions](AGENTS.md)
 and [example index](llms.txt) independently of the plugin.
 
 ## Run the showcase
@@ -121,11 +121,11 @@ git clone https://github.com/acaprino/sigrid.git &&
   cd ./sigrid && npm ci && npm run showcase
 ```
 
-Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons, and interactive prototypes. Open the [visual editor](http://127.0.0.1:5180/builder.html) to compose a screen and export a React project. [For agents](http://127.0.0.1:5180/?view=agents) has prompts and installation commands for each supported host.
-
-Choose [Canvas](http://127.0.0.1:5180/builder.html?mode=canvas) to compare the same screen at several sizes.
-Drag a frame, try its controls with **Interact** and choose **Edit screen** to change the design.
-The [canvas guide](docs/design-canvas.md) covers Antidraw layout import, frame comments and the local MCP handoff.
+Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons and prototypes.
+[Sigrid Canvas](http://127.0.0.1:5180/builder.html) opens the saved project in a multi-frame workspace.
+Compare sizes in **Canvas**, compose a screen in **Edit**, then **Run** or **Export** the React project.
+The [canvas guide](docs/design-canvas.md) covers Antidraw layout import, frame comments and local MCP.
+[For agents → Canvas](http://127.0.0.1:5180/?view=agents#agents-canvas) has prompts for reviewing a selection.
 
 [Compare row actions and summaries](http://127.0.0.1:5180/?view=components#adaptive-details) on one editable report.
 Try Base, Ashfall and Meridian, then keep both elements visible with a local override.

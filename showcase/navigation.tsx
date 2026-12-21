@@ -271,7 +271,7 @@ export function ShowcaseIndex({
       footer={
         <NavList aria-label="Showcase tools" tone="sidebar" animated={animated}>
           <NavItem href="builder.html" target="_blank" rel="noopener noreferrer" icon={<Icon name="external" />}>
-            App editor
+            Sigrid Canvas
           </NavItem>
         </NavList>
       }
@@ -380,10 +380,10 @@ export function ShowcaseCommands({
   })
   useCommand({
     id: 'showcase.tools.editor',
-    label: 'Open App editor',
+    label: 'Open Sigrid Canvas',
     group: 'Tools',
     icon: <Icon name="external" />,
-    keywords: 'builder layout studio prototype',
+    keywords: 'antidraw design builder app editor layout studio prototype schermate prototipo confronto agent handoff MCP',
     run: onOpenEditor,
   })
 

@@ -1,7 +1,7 @@
 // Notes: A notes app in the sheet frame with its one top row: the places in a sidebar, the open notes as tabs joined to the sheet (a plus adds one, a cross closes it), the search at the row’s end, a note with its details; on a phone the places are tabs at the foot.
-// A whole app in the toolkit's frame, written by the app editor of the showcase (scripts/agents.mjs). It is `src/App.tsx`
+// A whole app in the toolkit's frame, written by Sigrid Canvas (scripts/agents.mjs). It is `src/App.tsx`
 // of the project the editor exports; where it runs and its window come from `@acaprino/sigrid/tauri`.
-// Notes: made with the Sigrid app editor. Every part is the toolkit's own; change anything.
+// Notes: made with Sigrid Canvas. Every part is the toolkit's own; change anything.
 import { useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import { Column, Count, Heading, Icon, Input, Select, Text } from '@acaprino/sigrid/primitives'

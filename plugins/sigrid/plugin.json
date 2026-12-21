@@ -3,11 +3,11 @@
   "name": "sigrid",
   "displayName": "Sigrid UI",
   "version": "0.0.62",
-  "description": "Six skills to scaffold, build, theme, make native in Tauri, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue.",
+  "description": "Seven skills for @acaprino/sigrid apps. Scaffold, build, theme, integrate Tauri, work with Sigrid Canvas and Antidraw layouts, review usability and audit results.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Start a new app with Sigrid UI",
-    "Choose Sigrid parts for a chat screen and show the imports for my installed version",
+    "Review my Sigrid Canvas selection and propose a shorter button label",
     "Audit this app's adherence to Sigrid design, OKLCH colour and ADHD principles"
   ],
   "author": {
@@ -30,7 +30,7 @@
       "interface": {
         "displayName": "Sigrid UI",
         "shortDescription": "Build and review React apps with @acaprino/sigrid",
-        "longDescription": "Choose primitives, components, assemblies and layouts by what they do. Use the installed Sigrid catalogue to build screens, configure a theme, review interactions and audit source and rendered pages.",
+        "longDescription": "Choose primitives, components, assemblies and layouts by what they do. Use the installed Sigrid catalogue to build screens, configure a theme, review Sigrid Canvas handoffs, test interactions and audit source and rendered pages.",
         "developerName": "acaprino",
         "category": "Developer Tools",
         "capabilities": [
@@ -40,7 +40,7 @@
         "websiteURL": "https://github.com/acaprino/sigrid",
         "defaultPrompt": [
           "Start a new app with Sigrid UI",
-          "Choose Sigrid parts for a chat screen and show the imports for my installed version",
+          "Review my Sigrid Canvas selection and propose a shorter button label",
           "Run a Sigrid design check and review on this app"
         ],
         "brandColor": "#202522",

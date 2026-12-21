@@ -1,7 +1,7 @@
 // Triage: Sorting what came in, one item at a time, on one screen whose page never scrolls: how many are left in the row under the bar, a two-state switch and the item in a body that gives way, the answers at the foot.
-// A whole app in the toolkit's frame, written by the app editor of the showcase (scripts/agents.mjs). It is `src/App.tsx`
+// A whole app in the toolkit's frame, written by Sigrid Canvas (scripts/agents.mjs). It is `src/App.tsx`
 // of the project the editor exports; where it runs and its window come from `@acaprino/sigrid/tauri`.
-// Triage: made with the Sigrid app editor. Every part is the toolkit's own; change anything.
+// Triage: made with Sigrid Canvas. Every part is the toolkit's own; change anything.
 import { useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import {

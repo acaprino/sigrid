@@ -2306,7 +2306,9 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   Open `?view=foundations#themes-colors` for the colour generator, `?view=agents` for setup and plugin
   instructions, or `?view=agents#agents-checks` for the verification commands. The showcase is a development
   tool in the repository.
-- `showcase/builder.html` (the same `npm run showcase`, at `/builder.html`): the app editor. A whole app is made by
+- [Sigrid Canvas](design-canvas.md) opens at `/builder.html` with the same `npm run showcase`. The workspace
+  compares frames of one project. Its history covers the canvas, screen edits, settings and file replacement.
+  Use **Edit** to compose the selected screen by
   dragging the toolkit's parts into the regions of the one frame (`AppShell`): the bar at the head, the tabs under it,
   the sidebar, the content, the details, the actions, the strip and the bar at the foot. A region takes only what
   belongs there (a toolbar holds actions, a sidebar holds places), as `docs/patterns.md` says. An app has screens: the
@@ -2326,7 +2328,7 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   - The inspector holds the component chosen, the screen, the app and the look: everything the toolkit lets an app
     configure (scheme, the theme's two colours, the tone of the accents, the corner shape, the font, the density and
     each of its measures, motion; the selected preset supplies its icon pack). What is made is kept in the browser.
-  - Development only. The dragging, the selection, the outline and the history are Puck's (`@puckeditor/core`, MIT, a
+  - Development only. Component dragging, selection and the outline use Puck (`@puckeditor/core`, MIT, a
     development dependency, pinned; with it come, for the showcase only, the packages it depends on, TipTap and one
     Radix popover among them: none of it is in the package). Everything it draws is the toolkit's, and the editor
     is itself an app in the one frame. Its pieces are in `showcase/editor/`.
@@ -2348,7 +2350,8 @@ for commands, report fields and [release differences](checks.md#release-differen
 
 The [installation guide](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) covers Claude Code,
 Antigravity, Codex, OpenCode, Pi, DeepSeek Harness and Hermes Agent. Use `sigrid-new-app` for scaffolding,
-`sigrid` for screens, `sigrid-theme` for appearance, `sigrid-native` for a Tauri window or phone,
+`sigrid` for screens, `sigrid-canvas` for [Antidraw layouts and agent handoffs](design-canvas.md),
+`sigrid-theme` for appearance, `sigrid-native` for a Tauri window or phone,
 `sigrid-review` for a design review and `sigrid-audit` for a report of measured findings and remaining manual checks. The showcase's **For agents** page has
 copyable prompts and host-specific commands. The generated apps also work with agents that read project
 instructions directly.
@@ -2363,7 +2366,7 @@ Every merge of `develop` into `main` publishes a [GitHub Release](https://github
   `agents/`, `docs/`, `tools/zero-slop-design/`, `AGENTS.md`, `DESIGN.md`, `llms.txt`, `LICENSE`, `THIRD_PARTY.md`,
   `README.md` and `provenance.json`, with `package.json` itself.
 - `sigrid-plugin-<version>.zip`: the self-contained agent plugin bundle (`plugins/sigrid/`), with its
-  host adapters, six skills and manifests aligned to `<version>`.
+  host adapters, seven skills and manifests aligned to `<version>`.
 - `manifest.json`: `{ "version", "packages": [{ "name", "file", "sha256" }], "plugin": { "name", "file", "sha256" } }`,
   the SHA-256 of the package and of the plugin bundle.
 - `SHA256SUMS`: `<sha256>  <file>` for every other file of the release.

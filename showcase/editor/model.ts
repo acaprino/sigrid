@@ -693,11 +693,12 @@ export function loadApp(): AppModel | null {
   }
 }
 
-export function saveApp(app: AppModel): void {
+export function saveApp(app: AppModel): boolean {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(app))
+    return true
   } catch {
-    // A browser that keeps nothing: the editor works, and forgets on reload.
+    return false
   }
 }
 

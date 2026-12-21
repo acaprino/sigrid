@@ -1,7 +1,7 @@
 // Tasks: A to-do list: a sidebar on a computer, tabs at the foot on a phone, a list with its details, a board and a settings page.
-// A whole app in the toolkit's frame, written by the app editor of the showcase (scripts/agents.mjs). It is `src/App.tsx`
+// A whole app in the toolkit's frame, written by Sigrid Canvas (scripts/agents.mjs). It is `src/App.tsx`
 // of the project the editor exports; where it runs and its window come from `@acaprino/sigrid/tauri`.
-// Tasks: made with the Sigrid app editor. Every part is the toolkit's own; change anything.
+// Tasks: made with Sigrid Canvas. Every part is the toolkit's own; change anything.
 import { useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import {

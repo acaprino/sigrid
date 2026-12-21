@@ -1,4 +1,4 @@
-// What scripts/agents.mjs takes from the showcase's app editor: the apps it starts with, each as the source its code
+// What scripts/agents.mjs takes from Sigrid Canvas: the apps it starts with, each as the source its code
 // export writes. A file of its own so the script can bundle the editor's TypeScript and run it.
 import { appSource } from '../showcase/editor/codegen'
 import { STARTERS } from '../showcase/editor/model'
@@ -11,6 +11,8 @@ export const apps = STARTERS.filter((starter) => starter.kind === 'app').map((st
 // Keep the installed search independent of React, the showcase bundle and any browser storage.
 const { demos, flows } = discovery()
 export const searchEntries = [
+  { kind: 'lesson', view: 'agents', id: 'agents-canvas', title: 'Sigrid Canvas · Antidraw layouts and agent handoff',
+    keywords: 'sigrid-canvas MCP app builder visual editor frame selection compare screens comments proposta testo importa layout schermate confronto commenti' },
   ...flows.map(({ flow, related, keywords, labels }) => ({
     kind: flow.exercise ? 'scenario' : 'flow', view: 'ux-flows', id: flow.id, title: flow.title,
     app: flow.exercise ? flows.find(f => f.flow.id === flow.exercise?.parent)?.flow.reference : flow.reference,

@@ -8,6 +8,7 @@ import { expect, test } from 'vitest'
 import { duplicateFrame, handoff, intakeLayout, partsOf, proposedText, readBoard, replaceText } from '../showcase/editor/board-model'
 import { appSource, exportFiles } from '../showcase/editor/codegen'
 import { STARTERS, readApp } from '../showcase/editor/model'
+import { project, revise } from '../showcase/editor/project'
 import { root } from './helpers'
 
 test('existing apps get one view per screen and a duplicate shares the same design', () => {
@@ -54,7 +55,10 @@ test('MCP returns a scoped proposal for a nested part. Only the matching current
   const dir = mkdtempSync(join(tmpdir(), 'sigrid-canvas-'))
   try {
     const file = join(dir, 'sigrid-canvas.json')
-    writeFileSync(file, JSON.stringify(snapshot))
+    writeFileSync(file, JSON.stringify({
+      ...snapshot, workspace: { ...snapshot.workspace, extra: 'private' },
+      selection: { ...snapshot.selection, extra: 'private' }, comments: snapshot.comments.map(note => ({ ...note, extra: 'private' })),
+    }))
     const call = (name: string, args = {}) => ({ method: 'tools/call', params: { name, arguments: args } })
     const messages = [
       { method: 'initialize', params: { protocolVersion: '2025-06-18' } },
@@ -92,6 +96,8 @@ test('MCP returns a scoped proposal for a nested part. Only the matching current
     expect(proposedText('invalid', app, frame, part)).toBeNull()
     expect(proposedText(JSON.stringify({ ...JSON.parse(raw), field: 'action' }), app, frame, part)).toBeNull()
     expect(replaceText(app, frame.screen, { ...part, field: 'text' }, 'Unknown')).toBe(app)
+    writeFileSync(file, JSON.stringify({ ...snapshot, workspace: { ...snapshot.workspace, frames: [...snapshot.workspace.frames, snapshot.workspace.frames[0]] } }))
+    expect(run().status).toBe(1)
     writeFileSync(file, JSON.stringify(app))
     expect(run().status).toBe(1)
   } finally {
@@ -111,10 +117,29 @@ test('Antidraw v1 applies geometry once per unique screen without accepting code
   }
   const imported = intakeLayout(file, frames, screens)!
   expect(imported.matched).toBe(1)
+  expect(imported.changes).toEqual(['Today → #1 · 768 × 960 at -40, 0'])
+  expect(imported.skippedNames).toEqual(['Missing', 'Board', 'Settings'])
+  expect(intakeLayout({ ...file, components: [...file.components, { name: 'Today' }] }, frames, screens)?.matched).toBe(0)
+  expect(intakeLayout({ ...file, layouts: [box, { ...box, width: 0 }] }, frames, screens)?.matched).toBe(0)
   expect(imported.skipped).toBe(3)
   expect(imported.frames[0]).toEqual({ ...frames[0], x: -40, width: 768, height: 960 })
   expect(imported.frames.slice(1)).toEqual(frames.slice(1))
   expect(intakeLayout({ ...file, version: 2 }, frames, screens)).toBeNull()
   expect(intakeLayout({ ...file, layouts: [box, box] }, frames, screens)?.matched).toBe(0)
   expect(intakeLayout(file, frames, [...screens, { ...screens[1]!, name: 'Today' }])?.matched).toBe(0)
+})
+
+test('the project restores the selected frame with each undo and branches after new work', () => {
+  const app = STARTERS[0]!.make()
+  const start = project(app)
+  const chosen = revise(start, { type: 'select', selection: { frameId: 'frame-1', partId: 'title' } })
+  expect(chosen.past).toHaveLength(0)
+  const replaced = revise(chosen, { type: 'change', update: STARTERS[1]!.make() })
+  const undo = revise(replaced, { type: 'undo' })
+  expect(undo.current).toEqual(chosen.current)
+  expect(revise(undo, { type: 'redo' }).current).toEqual(replaced.current)
+  let current = revise(undo, { type: 'change', update: old => ({ ...old, name: 'Edited' }) })
+  expect(current.future).toHaveLength(0)
+  for (let i = 0; i < 50; i++) current = revise(current, { type: 'change', update: { ...app, name: String(i) } })
+  expect(current.past).toHaveLength(40)
 })

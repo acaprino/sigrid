@@ -4,7 +4,7 @@
 //   passes on (those of a `<button>`, of an Ark or Base UI part) are not listed: `passesOn` says there are some.
 //   The object types a prop is made of (a column of the table, a notice, an option) are listed too, with their fields.
 // - `agents/examples/*.tsx`: whole apps in the frame of the toolkit (`AppShell`), written by the code export of the
-//   showcase's app editor from the apps it starts with. The same export is type-checked in test/editor-export.test.ts.
+//   showcase’s Sigrid Canvas from the apps it starts with. The same export is type-checked in test/editor-export.test.ts.
 // `node scripts/agents.mjs` writes them; with `--check` it leaves `agents/` as it is and fails if a file is not what
 // it would write (test/agents.test.ts runs it so). Run it after a change to a component's props or comments.
 import { build } from 'esbuild'
@@ -324,7 +324,7 @@ async function examples() {
   const index = { path: 'agents/discovery.json', text: '[\n' + searchEntries.map(entry => JSON.stringify(entry)).join(',\n') + '\n]\n' }
   return [index, ...apps.map((app) => ({
     path: `agents/examples/${app.id}.tsx`,
-    text: `// ${app.name}: ${app.about}\n// A whole app in the toolkit's frame, written by the app editor of the showcase (scripts/agents.mjs). It is \`src/App.tsx\`\n// of the project the editor exports; where it runs and its window come from \`@acaprino/sigrid/tauri\`.\n${app.source}`,
+    text: `// ${app.name}: ${app.about}\n// A whole app in the toolkit's frame, written by Sigrid Canvas (scripts/agents.mjs). It is \`src/App.tsx\`\n// of the project the editor exports; where it runs and its window come from \`@acaprino/sigrid/tauri\`.\n${app.source}`,
   }))]
 }
 

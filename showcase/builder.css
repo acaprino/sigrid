@@ -1,4 +1,4 @@
-/* The app editor: the showcase's Tailwind, then the stylesheet of the library that carries the canvas (Puck, without
+/* Sigrid Canvas: the showcase's Tailwind, then the stylesheet of the library that carries the canvas (Puck, without
    the font it would fetch from another site), then that library's own parts drawn with the toolkit's tokens, so the
    list of components, the outline and the fields follow the theme, the scheme and the density like every other part. */
 @import "./showcase.css";

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Local MCP stdio server for one explicitly exported Builder selection. No network or editor write access.
+// Local MCP stdio server for one explicitly exported Sigrid Canvas selection. No network or editor write access.
 import { readFileSync, statSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 
@@ -10,11 +10,28 @@ function readSnapshot(path) {
   const { workspace, selection, comments } = snapshot
   const { frame, screen, part } = selection
   if (snapshot.format !== 'sigrid-canvas-v1' || typeof workspace.name !== 'string' ||
-      !Array.isArray(workspace.frames) || !workspace.frames.some(f => f.id === frame && f.screen === screen) ||
-      typeof frame !== 'string' || typeof screen !== 'string' ||
-      !Array.isArray(comments) || !comments.every(note => typeof note.text === 'string' && (note.part === null || typeof note.part === 'string')) ||
-      (part !== null && (typeof part.id !== 'string' || typeof part.value !== 'string' || ![null, 'text', 'label'].includes(part.field)))) throw new Error()
-  return { workspace, selection, comments }
+      !Array.isArray(workspace.frames) || !Array.isArray(comments)) throw new Error()
+
+  // Only expose the documented snapshot fields, including when a hand-edited file contains extra data.
+  const seen = new Set()
+  const frames = workspace.frames.map(({ id, screen, x, y, width, height }) => {
+    if (typeof id !== 'string' || seen.has(id) || typeof screen !== 'string' ||
+        ![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) throw new Error()
+    seen.add(id)
+    return { id, screen, x, y, width, height }
+  })
+  if (!frames.some(f => f.id === frame && f.screen === screen)) throw new Error()
+  const notes = comments.map(({ text, part }) => {
+    if (typeof text !== 'string' || !(part === null || typeof part === 'string')) throw new Error()
+    return { text, part }
+  })
+  let selected = null
+  if (part !== null) {
+    const { id, type, region, label, value, field } = part
+    if (![id, type, region, label, value].every(item => typeof item === 'string') || ![null, 'text', 'label'].includes(field)) throw new Error()
+    selected = { id, type, region, label, field, value }
+  }
+  return { workspace: { name: workspace.name, frames }, selection: { frame, screen, part: selected }, comments: notes }
 }
 
 const usage = 'Usage: sigrid-canvas-mcp /absolute/path/to/sigrid-canvas.json'
@@ -26,7 +43,7 @@ let snapshot
 try {
   snapshot = readSnapshot(process.argv[2])
 } catch {
-  console.error('Expected a Builder selection downloaded from Agent handoff (up to 4 MiB). ' + usage)
+  console.error('Expected a Sigrid Canvas selection downloaded from Agent handoff (up to 4 MiB). ' + usage)
   process.exit(1)
 }
 

@@ -1,4 +1,4 @@
-// The app editor: a whole app made of the toolkit's parts, by dragging. What is edited is the frame every app of the
+// Sigrid Canvas: a whole app made of the toolkit's parts, by dragging. What is edited is the frame every app of the
 // suite has (`AppShell`): its regions are the places components are dropped into, and each region takes only what
 // belongs there (docs/patterns.md). An app has screens; the bar, and the regions the app chooses to have (a sidebar,
 // tabs, the bar and the strip at the foot), are shared by all of them and are the same on each (R14); the content,
@@ -10,7 +10,7 @@
 // - «Run» is the app running by itself (run.html), from the same description the export prints.
 // - «Export» is the app as source: one component that uses the toolkit as any app does, in a project that runs in a
 //   browser and, after a few steps, as a native app. The data of the app can be copied and read back.
-// The dragging, the selection, the outline and the history are Puck's (`@puckeditor/core`, MIT, a development
+// The dragging, the selection, and the outline are Puck's (`@puckeditor/core`, MIT, a development
 // dependency, pinned); everything it draws here is the toolkit's. The editor is itself an app in the one frame.
 // Development only, like the showcase it lives in. The pieces are in editor/: the catalogue of components
 // (catalog.ts), the app as data (model.ts), what it draws (plan.ts, ir.ts), the canvas (puck.tsx), the app running
@@ -19,18 +19,22 @@ import './builder.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Puck, createUsePuck, type Data } from '@puckeditor/core'
-import { BASE_THEME, applyTheme, cn } from '../src/index'
+import { BASE_THEME, applyTheme, cn, useMedia } from '../src/index'
 import { Button, Icon, Input, Select, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { FormField, SearchField } from '../src/components'
 import { APP_SHELL_STEPS, AppShell, Inspector, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs, appShellLayout } from '../src/layout'
+import type { Viewport } from '@xyflow/react'
 import { DesignCanvas } from './editor/board'
+import { readBoard } from './editor/board-model'
+import { PreviewFrame, usePreviewApp } from './editor/preview'
+import { project, revise, type Selection } from './editor/project'
 import { CATALOG, ICON_OPTIONS, isKind } from './editor/catalog'
 import { exportFiles, zip } from './editor/codegen'
 import { slug } from './editor/ir'
 import { LookPanel, type Look } from './editor/look'
-import { STARTERS, copyNodes, countNodes, freshScreenName, loadApp, readApp, saveApp, screen as newScreen, type AppModel, type Screen, type Settings, type Vis } from './editor/model'
+import { STARTERS, STORE_KEY, copyNodes, countNodes, freshScreenName, loadApp, readApp, saveApp, screen as newScreen, type AppModel, type Screen, type Settings, type Vis } from './editor/model'
 import { isUnified, overSidebar } from './editor/plan'
-import { CanvasDocument, EditEnvContext, FIELD_CONTROLS, configOf, fromData, paletteOf, rootSlots, toData, type EditEnv } from './editor/puck'
+import { CanvasDocument, EditEnvContext, FIELD_CONTROLS, PartActions, configOf, fromData, paletteOf, rootSlots, toData, type EditEnv } from './editor/puck'
 import type { HostKind } from './editor/render'
 import { Address, Clock, HomeIndicator } from './hosts'
 
@@ -40,6 +44,7 @@ const usePuck = createUsePuck()
 /* ———— The devices of the canvas ———— */
 
 const DEVICES = {
+  frame: { label: 'Frame', width: 0, height: 0 },
   phone: { label: 'Phone', width: 390, height: 780 },
   tablet: { label: 'Tablet', width: 768, height: 960 },
   laptop: { label: 'Laptop', width: 1280, height: 760 },
@@ -379,17 +384,6 @@ function ExportSheet({ app, open, onOpenChange }: { app: AppModel; open: boolean
 
 /* ———— The editor ———— */
 
-/** Undo and redo of what was done on the canvas: the library's own history. Keeps its slot when running (R14). */
-function History({ absent = false }: { absent?: boolean }) {
-  const history = usePuck((puck) => puck.history)
-  return (
-    <>
-      <ToolbarButton label="Undo" shortcut="Ctrl Z" icon={<Icon name="undo" />} absent={absent} disabled={!history.hasPast} onClick={() => history.back()} />
-      <ToolbarButton label="Redo" shortcut="Ctrl Y" icon={<Icon name="redo" />} absent={absent} disabled={!history.hasFuture} onClick={() => history.forward()} />
-    </>
-  )
-}
-
 /** The list of components shows only what holds the word being looked for: the library keeps the list, and is told. */
 function PaletteFilter({ find }: { find: string }) {
   const dispatch = usePuck((puck) => puck.dispatch)
@@ -416,27 +410,39 @@ function Chosen({ restore, onChosen }: { restore: React.RefObject<string | null>
 }
 
 const params = new URLSearchParams(location.search)
-const startDevice = (Object.keys(DEVICES) as Device[]).find((device) => device === params.get('device')) ?? 'fill'
+const startDevice = (Object.keys(DEVICES) as Device[]).find((device) => device === params.get('device')) ?? 'frame'
 /** `?starter=workspace`: the app to start from where this browser keeps none yet. What is kept is never replaced. */
 const firstStarter = STARTERS.find((starter) => starter.id === params.get('starter')) ?? STARTERS[0]!
 
 function Editor() {
-  const [app, setApp] = React.useState<AppModel>(() => loadApp() ?? firstStarter.make())
-  const [screenId, setScreenId] = React.useState(app.start)
-  // The canvas is made again for another screen and for another app: its history starts over.
-  const [epoch, setEpoch] = React.useState(0)
+  const [initial] = React.useState(loadApp)
+  const [history, dispatch] = React.useReducer(revise, initial, app => project(app ?? firstStarter.make()))
+  const { app, screenId, frameId, partId } = history.current
+  const setApp = React.useCallback((update: React.SetStateAction<AppModel>) => dispatch({ type: 'change', update }), [])
+  const select = React.useCallback((selection: Partial<Selection>) => dispatch({ type: 'select', selection }), [])
+  const setScreenId = (id: string) => select({ screenId: id, frameId: null, partId: null })
+  const frames = React.useMemo(() => readBoard(app.board, app.screens), [app.board, app.screens])
+  const frame = frames.find(f => f.screen === screenId && f.id === frameId) ?? frames.find(f => f.screen === screenId) ?? frames[0]!
+  const preview = usePreviewApp(app)
+  const viewport = React.useRef<{ frame: string; view: Viewport } | null>(null)
+  const compact = useMedia('(max-width: 899px)')
+  const [session, restartView] = React.useReducer((n: number) => n + 1, 0)
+  const epoch = session + history.epoch
   const [device, setDevice] = React.useState<Device>(startDevice)
   const [host, setHost] = React.useState<HostKind>(params.get('host') === 'native' ? 'native' : 'web')
-  const [board, setBoard] = React.useState(params.get('mode') === 'canvas')
-  const lastFrame = React.useRef<string | null>(null)
-  const chosenPart = React.useRef<string | null>(null)
+  const [mode, setMode] = React.useState<'canvas' | 'edit' | 'run'>(() => {
+    const view = params.get('mode')
+    if (view === 'edit' || view === 'run') return view
+    return !view && params.has('device') ? 'edit' : 'canvas'
+  })
   const restorePart = React.useRef<string | null>(null)
-  const running = React.useRef<HTMLIFrameElement>(null)
-  const [mode, setMode] = React.useState<'edit' | 'run'>(params.get('mode') === 'run' ? 'run' : 'edit')
+  const [saved, setSaved] = React.useState(true)
+  const [conflict, setConflict] = React.useState(false)
+  const previous = React.useRef(initial)
   const [panel, setPanel] = React.useState<'part' | 'screen' | 'app' | 'look'>('part')
   const [side, setSide] = React.useState<'add' | 'outline'>('add')
-  const [sideOpen, setSideOpen] = React.useState(() => typeof window === 'undefined' || window.innerWidth >= 1024)
-  const [panelOpen, setPanelOpen] = React.useState(() => typeof window === 'undefined' || window.innerWidth >= 1024)
+  const [sideOpen, setSideOpen] = React.useState(() => window.innerWidth >= 1024)
+  const [panelOpen, setPanelOpen] = React.useState(() => window.innerWidth >= 1000)
   const [menu, setMenu] = React.useState(false)
   const [details, setDetails] = React.useState(false)
   const [collapsed, setCollapsed] = React.useState(false)
@@ -448,10 +454,32 @@ function Editor() {
   const [canvas, setCanvas] = React.useState<HTMLDivElement | null>(null)
 
   const screen = app.screens.find((s) => s.id === screenId) ?? app.screens[0]!
-  const latest = React.useRef({ app, screen, mode })
-  latest.current = { app, screen, mode }
 
-  React.useEffect(() => saveApp(app), [app])
+  // Don't rewrite an existing project just by opening another tab. Pause on an external save
+  // so an older tab cannot silently replace the newer design on its next edit.
+  React.useEffect(() => {
+    const changed = (event: StorageEvent) => {
+      if ((event.key === STORE_KEY || event.key === null) && event.storageArea === localStorage) setConflict(true)
+    }
+    window.addEventListener('storage', changed)
+    return () => window.removeEventListener('storage', changed)
+  }, [])
+  React.useEffect(() => {
+    if (conflict || previous.current === app) return
+    previous.current = app
+    setSaved(saveApp(app))
+  }, [app, conflict])
+  React.useEffect(() => {
+    const url = new URL(location.href)
+    url.searchParams.set('mode', mode)
+    window.history.replaceState(null, '', url)
+    document.title = app.name + ' · Sigrid Canvas'
+  }, [mode, app.name])
+  React.useEffect(() => {
+    if (!said) return
+    const timer = setTimeout(() => setSaid(''), 4000)
+    return () => clearTimeout(timer)
+  }, [said])
   // The editor itself is drawn in the toolkit's gray baseline, in the scheme of the app: the colours are the app's.
   React.useLayoutEffect(() => applyTheme(document.documentElement, { theme: BASE_THEME, scheme: app.look.scheme }), [app.look.scheme])
   React.useLayoutEffect(() => {
@@ -462,21 +490,31 @@ function Editor() {
     observer.observe(canvas)
     return () => observer.disconnect()
   }, [canvas])
-  // The app running in the frame says where the user went: the canvas shows the same screen when editing again.
+  const travel = React.useCallback((type: 'undo' | 'redo') => {
+    const stack = type === 'undo' ? history.past : history.future
+    const next = stack[stack.length - 1]
+    if (!next) return
+    restorePart.current = next.partId
+    setSaid('')
+    dispatch({ type })
+  }, [history])
   React.useEffect(() => {
-    const told = (event: MessageEvent) => {
-      const data = event.data as { type?: string; id?: string } | null
-      if (running.current && event.source === running.current.contentWindow && event.origin === location.origin && data?.type === 'sigrid-run-screen' && typeof data.id === 'string' && latest.current.app.screens.some((s) => s.id === data.id)) {
-        // Only the screen is noted: the canvas is made again when editing starts again, not while the app runs in the frame.
-        setScreenId(data.id)
-      }
+    const shortcut = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || exporting || mode === 'run') return
+      const key = event.key.toLowerCase()
+      if (key !== 'z' && key !== 'y') return
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches('input,textarea'))) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      travel(key === 'y' || event.shiftKey ? 'redo' : 'undo')
     }
-    window.addEventListener('message', told)
-    return () => window.removeEventListener('message', told)
-  }, [])
+    window.addEventListener('keydown', shortcut, true)
+    return () => window.removeEventListener('keydown', shortcut, true)
+  }, [exporting, mode, travel])
 
-  const size = DEVICES[device]
-  const strips = (host === 'web' ? (device === 'phone' ? 44 : 36) : device === 'phone' ? 56 : 0)
+  const size = device === 'frame' ? frame : DEVICES[device]
+  const touch = device === 'phone' || (device === 'frame' && size.width < APP_SHELL_STEPS.rail)
+  const strips = host === 'web' ? (touch ? 44 : 36) : touch ? 56 : 0
   const frameWidth = device === 'fill' ? Math.max(320, room.width - 32) : size.width
   // The frame and the strips of its host fit the room there is; a phone and a tablet keep their own height, and the canvas scrolls.
   const frameHeight = device === 'fill' || device === 'laptop' ? Math.max(480, Math.min(room.height - 32, device === 'laptop' ? 760 : 4000) - strips) : size.height
@@ -488,21 +526,29 @@ function Editor() {
   // is); where the width forces the rail (a tablet) the button stays in its place, disabled.
   const railable = overSidebar(app.settings) && layout.sidebar === 'full'
 
-  const toggleRun = () => {
-    // Back to editing: the canvas is made again on the screen the app was left on.
-    if (mode === 'run') setEpoch((n) => n + 1)
-    setMode(mode === 'run' ? 'edit' : 'run')
+  const switchMode = (next: typeof mode) => {
+    if (next === mode) return
+    restorePart.current = partId
+    if (next === 'edit') restartView()
+    if (mode === 'canvas' && partId && next === 'edit') setPanel('part')
+    if (next === 'canvas') setPanel('part')
+    if (window.innerWidth < 1000) setPanelOpen(false)
+    setMenu(false)
+    setDetails(false)
+    setMode(next)
   }
   const goScreen = (id: string) => {
     if (id === screenId) return
+    restorePart.current = null
     setScreenId(id)
-    setEpoch((n) => n + 1)
+    restartView()
   }
   const replace = (next: AppModel) => {
-    lastFrame.current = null
+    viewport.current = null
+    restorePart.current = null
     setApp(next)
     setScreenId(next.start)
-    setEpoch((n) => n + 1)
+    restartView()
     setSaid(`«${next.name}» is on the canvas.`)
   }
   const onScreen = (change: Partial<Screen>) => setApp((now) => ({ ...now, screens: now.screens.map((s) => (s.id === screen.id ? { ...s, ...change } : s)) }))
@@ -510,22 +556,23 @@ function Editor() {
     const made = newScreen(freshScreenName(app), 'all')
     setApp((now) => ({ ...now, screens: [...now.screens, made] }))
     setScreenId(made.id)
-    setEpoch((n) => n + 1)
+    if (mode !== 'canvas') restartView()
     setPanel('screen')
+    setPanelOpen(true)
   }
   const duplicateScreen = () => {
     const name = freshScreenName(app, `${screen.name} copy`)
     const made: Screen = { ...screen, id: slug(name, 'screen'), name, content: copyNodes(screen.content), statusItems: copyNodes(screen.statusItems), detailsItems: copyNodes(screen.detailsItems), actions: copyNodes(screen.actions) }
     setApp((now) => ({ ...now, screens: [...now.screens, made] }))
     setScreenId(made.id)
-    setEpoch((n) => n + 1)
+    restartView()
   }
   const deleteScreen = () => {
     if (app.screens.length < 2) return
     const left = app.screens.filter((s) => s.id !== screen.id)
     setApp((now) => ({ ...now, ...(now.board ? { board: now.board.filter(frame => frame.screen !== screen.id) } : {}), screens: left, start: now.start === screen.id ? left[0]!.id : now.start }))
     setScreenId(left[0]!.id)
-    setEpoch((n) => n + 1)
+    restartView()
     setSaid(`«${screen.name}» is gone.`)
   }
 
@@ -566,88 +613,98 @@ function Editor() {
   }, [slotsKey])
   // The screen the canvas was made with. While the app runs in the frame the user goes to other screens, and the
   // canvas, still mounted, still holds this one: what it changes belongs here, not to the screen in sight.
-  const drawn = React.useRef(latest.current.screen.id)
+  const drawn = React.useRef(screen.id)
   const dataCache = React.useRef<{ key: string; value: Data } | null>(null)
   const dataKey = `${epoch}::${slotsKey}`
   if (!dataCache.current || dataCache.current.key !== dataKey) {
-    drawn.current = latest.current.screen.id
-    dataCache.current = { key: dataKey, value: toData(latest.current.app, latest.current.screen) }
+    drawn.current = screen.id
+    dataCache.current = { key: dataKey, value: toData(app, screen) }
   }
   const data = dataCache.current.value
-  const onChange = React.useCallback((next: Data) => setApp((now) => fromData(now, drawn.current, next)), [])
+  const onChange = React.useCallback((next: Data) => {
+    setApp(now => {
+      const updated = fromData(now, drawn.current, next)
+      // Puck can emit its initial data when the focused view remounts. Leave Redo intact.
+      return JSON.stringify(now.shared) === JSON.stringify(updated.shared) && JSON.stringify(now.screens) === JSON.stringify(updated.screens) ? now : updated
+    })
+  }, [setApp])
   const onChosen = React.useCallback((id: string | null) => {
-    chosenPart.current = id
+    select({ partId: id })
     if (id) {
       setPanel('part')
       setPanelOpen(true)
     }
-  }, [])
-  const env: EditEnv = { app, screen, host, width: frameWidth, touch: device === 'phone', menu: drawer && menu, details: panelOver && details, collapsed: railable && collapsed, onCollapsed: setCollapsed }
+  }, [select])
+  const env: EditEnv = { app, screen, host, width: frameWidth, touch, menu: drawer && menu, details: panelOver && details, collapsed: railable && collapsed, onCollapsed: setCollapsed }
 
   // The address of the app running: made when running starts, so going from screen to screen does not load it again.
   const runAddressCache = React.useRef<{ key: string; value: string } | null>(null)
-  const runKey = `${mode}::${host}::${device}`
+  const runKey = `${mode}::${host}::${device}::${epoch}`
   if (!runAddressCache.current || runAddressCache.current.key !== runKey) {
-    runAddressCache.current = { key: runKey, value: `run.html?host=${host}&touch=${device === 'phone' ? 1 : 0}&screen=${encodeURIComponent(screenId)}` }
+    runAddressCache.current = { key: runKey, value: `run.html?host=${host}&touch=${touch ? 1 : 0}&screen=${encodeURIComponent(screenId)}` }
   }
   const runAddress = runAddressCache.current.value
-  if (board) return (
-    <DesignCanvas app={app} host={host} initialScreen={screen.id} initialFrame={lastFrame.current} initialPart={chosenPart.current}
-      onChange={setApp} download={download} onEdit={(frame, part) => {
-        lastFrame.current = frame.id
-        restorePart.current = part
-        setScreenId(frame.screen)
-        setMode('edit')
-        setEpoch(n => n + 1)
-        setBoard(false)
-      }} />
+  const status = conflict ? 'Another tab changed the project. Save a file in App, then reload.' : saved ? said : 'Changes are in memory only. Use App → Save as a file before leaving.'
+  const board = mode === 'canvas'
+  const titleBar = <TitleBar>
+    <Toolbar aria-label="Sigrid Canvas" wrap className="py-1">
+      <ToolbarBrand name="Sigrid" page={[app.name]} className="hidden max-w-56 lg:flex" />
+      <ToolbarButton label="Open design canvas" keepWord pressed={board} icon={<Icon name="layers" />} onClick={() => switchMode('canvas')}>Canvas</ToolbarButton>
+      <ToolbarButton label="Edit selected screen" keepWord pressed={mode === 'edit'} icon={<Icon name="penTool" />} onClick={() => switchMode('edit')}>Edit</ToolbarButton>
+      <ToolbarButton label="Run the app" keepWord pressed={mode === 'run'} icon={<Icon name="play" />} onClick={() => switchMode('run')}>Run</ToolbarButton>
+      <ToolbarSpacer />
+      <ToggleGroup aria-label="Host" value={host} onValueChange={setHost}>
+        <ToggleGroupItem value="web">Web</ToggleGroupItem>
+        <ToggleGroupItem value="native">Native</ToggleGroupItem>
+      </ToggleGroup>
+      <ToolbarSeparator />
+      <ToolbarButton label="Undo" shortcut="Ctrl Z" icon={<Icon name="undo" />} disabled={!history.past.length} onClick={() => travel('undo')} />
+      <ToolbarButton label="Redo" shortcut="Ctrl Shift Z" icon={<Icon name="redo" />} disabled={!history.future.length} onClick={() => travel('redo')} />
+      <ToolbarButton label={board ? 'Frame settings and comments' : panelOpen ? 'Hide the settings' : 'Show the settings'} icon={<Icon name="sliders" />} pressed={panelOpen} onClick={() => setPanelOpen(!panelOpen)} />
+      <ToolbarButton label="Export the app as source" actionDisplay="both" variant="default" icon={<Icon name="download" />} onClick={() => setExporting(true)}>Export</ToolbarButton>
+    </Toolbar>
+  </TitleBar>
+  const inspector = (content: React.ReactNode) => (
+    <Inspector title={board ? 'Design' : 'Settings'} open={panelOpen} onOpenChange={setPanelOpen}>
+      <div className="flex flex-col gap-4">
+        <ToggleGroup aria-label="What to set" value={panel} onValueChange={setPanel} className="w-full">
+          <ToggleGroupItem value="part" className="min-w-0 flex-1 px-1">{board ? 'Frame' : 'Part'}</ToggleGroupItem>
+          <ToggleGroupItem value="screen" className="min-w-0 flex-1 px-1">Screen</ToggleGroupItem>
+          <ToggleGroupItem value="app" className="min-w-0 flex-1 px-1">App</ToggleGroupItem>
+          <ToggleGroupItem value="look" className="min-w-0 flex-1 px-1">Look</ToggleGroupItem>
+        </ToggleGroup>
+        <div className={panel === 'part' ? 'flex flex-col gap-4' : 'hidden'}>{content}</div>
+        {panel === 'screen' ? <ScreenPanel app={app} screen={screen} onScreen={onScreen} onDuplicate={duplicateScreen} onDelete={deleteScreen} onStart={() => setApp((now) => ({ ...now, start: screen.id }))} /> : null}
+        {panel === 'app' ? <AppPanel app={app} onApp={(change) => setApp((now) => ({ ...now, ...change }))} onSettings={(change) => setApp((now) => ({ ...now, settings: { ...now.settings, ...change } }))} onReplace={replace} onSay={setSaid} /> : null}
+        {panel === 'look' ? <LookPanel look={app.look} onLook={(change: Partial<Look>) => setApp((now) => ({ ...now, look: { ...now.look, ...change } }))} /> : null}
+      </div>
+    </Inspector>
   )
+  const heading = <h1 className="sr-only">Sigrid Canvas — {app.name}</h1>
+  const sheet = <ExportSheet app={app} open={exporting} onOpenChange={setExporting} />
+  if (board) return <>
+    {heading}
+    <DesignCanvas key={session} app={app} host={host} frames={frames} frame={frame} preview={preview} partId={partId} viewport={viewport} onSelect={select} onChange={setApp}
+      titleBar={titleBar} inspector={inspector} onAdd={addScreen} download={download} status={status} />
+    {sheet}
+  </>
   const total = countNodes(app)
 
   return (
     <EditEnvContext.Provider value={env}>
-      <Puck key={`${epoch}:${slotsKey}`} config={config} data={data} onChange={onChange} iframe={{ enabled: true }} overrides={{ iframe: CanvasDocument, fieldTypes: FIELD_CONTROLS, drawerItem: PaletteItem }}>
-        <Chosen restore={restorePart} onChosen={onChosen} />
+      <Puck key={`${epoch}:${slotsKey}`} config={config} data={data} onChange={onChange} iframe={{ enabled: true }} overrides={{ iframe: CanvasDocument, actionBar: PartActions, fieldTypes: FIELD_CONTROLS, drawerItem: PaletteItem }}>
+        {mode === 'edit' && <Chosen restore={restorePart} onChosen={onChosen} />}
         <PaletteFilter find={find} />
-        <h1 className="sr-only">Sigrid App Editor — {app.name}</h1>
+        {heading}
         <AppShell
           className="text-ink"
           contentLabel="Canvas"
           // Inspector docks from 1000px and overlays below it so narrow viewports keep canvas room.
           steps={{ sidebar: 0, rail: 0, inspector: 1000 }}
-          titleBar={
-            <TitleBar>
-              <Toolbar aria-label="App editor" wrap className="py-1">
-                <ToolbarButton label={sideOpen ? 'Hide the components' : 'Show the components'} icon={<Icon name={sideOpen ? 'sidebarClose' : 'sidebarOpen'} />} pressed={sideOpen} onClick={() => setSideOpen(!sideOpen)} />
-                <ToolbarBrand name="Sigrid" page={['App editor', app.name]} />
-                <ToolbarSpacer />
-                <ToggleGroup aria-label="Device" value={device} onValueChange={setDevice}>
-                  {(Object.keys(DEVICES) as Device[]).map((id) => (
-                    <ToggleGroupItem key={id} value={id}>
-                      {DEVICES[id].label}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-                <ToggleGroup aria-label="Host" value={host} onValueChange={setHost}>
-                  <ToggleGroupItem value="web">Web</ToggleGroupItem>
-                  <ToggleGroupItem value="native">Native</ToggleGroupItem>
-                </ToggleGroup>
-                <ToolbarSeparator />
-                <ToolbarButton label="Open design canvas" keepWord icon={<Icon name="layers" />} onClick={() => setBoard(true)}>Canvas</ToolbarButton>
-                <History absent={mode !== 'edit'} />
-                <ToolbarButton label={mode === 'run' ? 'Back to editing' : 'Run the app'} icon={<Icon name="play" />} pressed={mode === 'run'} onClick={toggleRun}>
-                  Run
-                </ToolbarButton>
-                <ToolbarButton label="Open the app in a tab of its own" icon={<Icon name="external" />} onClick={() => window.open(`run.html?host=${host}&screen=${encodeURIComponent(screenId)}`, '_blank', 'noopener,noreferrer')} />
-                <ToolbarButton label={panelOpen ? 'Hide the settings' : 'Show the settings'} icon={<Icon name="sliders" />} pressed={panelOpen} onClick={() => setPanelOpen(!panelOpen)} />
-                <ToolbarButton label="Export the app as source" variant="default" icon={<Icon name="download" />} onClick={() => setExporting(true)}>
-                  Export
-                </ToolbarButton>
-              </Toolbar>
-            </TitleBar>
-          }
+          titleBar={titleBar}
           tabs={
-            <Toolbar aria-label="Screens" wrap>
+            <Toolbar aria-label="Screens">
+              {mode === 'edit' && <ToolbarButton label={sideOpen ? 'Hide the components' : 'Show the components'} icon={<Icon name={sideOpen ? 'sidebarClose' : 'sidebarOpen'} />} pressed={sideOpen} onClick={() => setSideOpen(!sideOpen)}>Components</ToolbarButton>}
               <ToolbarTabs aria-label="Screens of the app" value={screen.id} onValueChange={goScreen}>
                 {app.screens.map((s) => (
                   <ToolbarTab key={s.id} value={s.id} icon={<Icon name={s.icon} />}>
@@ -672,10 +729,17 @@ function Editor() {
                   Rail
                 </ToolbarButton>
               ) : null}
+              {compact ? <div className="w-28">
+                <Select aria-label="Device" options={Object.entries(DEVICES).map(([value, { label }]) => ({ value, label }))}
+                  value={device} onValueChange={value => setDevice(value as Device)} />
+              </div> : <ToggleGroup aria-label="Device" value={device} onValueChange={setDevice}>
+                {(Object.keys(DEVICES) as Device[]).map(id => <ToggleGroupItem key={id} value={id}>{DEVICES[id].label}</ToggleGroupItem>)}
+              </ToggleGroup>}
+              <ToolbarButton label="Open the app in a tab of its own" disabled={!saved || conflict} icon={<Icon name="external" />} onClick={() => window.open(`run.html?host=${host}&screen=${encodeURIComponent(screenId)}`, '_blank', 'noopener,noreferrer')} />
             </Toolbar>
           }
           sidebar={
-            sideOpen ? (
+            mode === 'edit' && sideOpen ? (
               <aside aria-label="Components and outline" data-editor-side="" className="flex w-60 max-w-full shrink-0 flex-col border-e border-line bg-sidebar-paper">
                 <div className="shrink-0 p-2">
                   <ToggleGroup aria-label="What the panel shows" value={side} onValueChange={setSide} className="w-full">
@@ -699,57 +763,32 @@ function Editor() {
               </aside>
             ) : undefined
           }
-          inspector={
-            <Inspector title="Settings" open={panelOpen} onOpenChange={setPanelOpen}>
-              <div className="flex flex-col gap-4">
-                <ToggleGroup aria-label="What to set" value={panel} onValueChange={setPanel} className="w-full">
-                  <ToggleGroupItem value="part" className="min-w-0 flex-1 px-1">
-                    Part
-                  </ToggleGroupItem>
-                  <ToggleGroupItem value="screen" className="min-w-0 flex-1 px-1">
-                    Screen
-                  </ToggleGroupItem>
-                  <ToggleGroupItem value="app" className="min-w-0 flex-1 px-1">
-                    App
-                  </ToggleGroupItem>
-                  <ToggleGroupItem value="look" className="min-w-0 flex-1 px-1">
-                    Look
-                  </ToggleGroupItem>
-                </ToggleGroup>
-                <div className={panel === 'part' ? undefined : 'hidden'}>
-                  <PartPanel />
-                </div>
-                {panel === 'screen' ? <ScreenPanel app={app} screen={screen} onScreen={onScreen} onDuplicate={duplicateScreen} onDelete={deleteScreen} onStart={() => setApp((now) => ({ ...now, start: screen.id }))} /> : null}
-                {panel === 'app' ? <AppPanel app={app} onApp={(change) => setApp((now) => ({ ...now, ...change }))} onSettings={(change) => setApp((now) => ({ ...now, settings: { ...now.settings, ...change } }))} onReplace={replace} onSay={setSaid} /> : null}
-                {panel === 'look' ? <LookPanel look={app.look} onLook={(change: Partial<Look>) => setApp((now) => ({ ...now, look: { ...now.look, ...change } }))} /> : null}
-              </div>
-            </Inspector>
-          }
+          inspector={inspector(mode === 'edit' ? <PartPanel /> : <p className="text-sm text-ink-mute">Use the running app here. Choose Edit to change a component.</p>)}
           footer={
             <>
-              <span className="tabular-nums">
-                Frame {frameWidth}px: {narrow ? 'narrow' : 'wide'}
-              </span>
-              {app.settings.sidebar !== 'off' ? <span>sidebar {app.settings.sidebar === 'wide' && narrow ? 'not there here' : layout.sidebar === 'full' ? 'whole' : `a ${layout.sidebar}`}</span> : null}
-              {screen.details === 'on' ? <span>details {layout.inspector === 'docked' ? 'docked' : 'a panel'}</span> : null}
-              <span className="tabular-nums">
-                {app.screens.length} {app.screens.length === 1 ? 'screen' : 'screens'}, {total} {total === 1 ? 'component' : 'components'}
-              </span>
+              <span className="shrink-0 tabular-nums">{frameWidth} × {frameHeight} px</span>
+              {!compact && <>
+                {app.settings.sidebar !== 'off' && <span>Sidebar · {app.settings.sidebar === 'wide' && narrow ? 'hidden' : layout.sidebar}</span>}
+                {screen.details === 'on' && <span>Details · {layout.inspector === 'docked' ? 'docked' : 'panel'}</span>}
+                <span className="tabular-nums">
+                  {app.screens.length} {app.screens.length === 1 ? 'screen' : 'screens'} · {total} {total === 1 ? 'component' : 'components'}
+                </span>
+              </>}
               <span role="status" className="ms-auto">
-                {said || 'Kept in this browser as you go.'}
+                {status || 'Saved in this browser'}
               </span>
             </>
           }
         >
-          <div ref={setCanvas} data-editor-canvas="" className="flex h-full min-h-0 items-start justify-center overflow-auto bg-paper-2 p-4">
+          <div ref={setCanvas} data-editor-canvas="" className="flex h-full min-h-0 items-start justify-center-safe overflow-auto bg-paper-2 sm:p-4">
             <div data-canvas-device={device} data-canvas-host={host} data-canvas-mode={mode} style={{ width: frameWidth, height: frameHeight + strips }} className="flex shrink-0 flex-col overflow-hidden rounded-lg bg-paper shadow-lg">
-              {host === 'web' ? <Address address={`${slug(app.name, 'app')}.example/${screen.id}`} device={device === 'phone' ? 'phone' : 'desktop'} /> : device === 'phone' ? <Clock /> : null}
-              <div className="min-h-0 flex-1">{mode === 'edit' ? <Puck.Preview /> : <iframe ref={running} title={`${app.name}, running`} src={runAddress} data-run-frame="" className="size-full border-0" />}</div>
-              {host === 'native' && device === 'phone' ? <HomeIndicator /> : null}
+              {host === 'web' ? <Address address={`${slug(app.name, 'app')}.example/${screen.id}`} device={touch ? 'phone' : 'desktop'} /> : touch ? <Clock /> : null}
+              <div className="min-h-0 flex-1">{mode === 'edit' ? <Puck.Preview /> : <PreviewFrame app={preview} onScreen={id => { if (id !== screenId) setScreenId(id) }} title={`${app.name}, running`} src={runAddress} data-run-frame="" className="size-full border-0" />}</div>
+              {host === 'native' && touch ? <HomeIndicator /> : null}
             </div>
           </div>
         </AppShell>
-        <ExportSheet app={app} open={exporting} onOpenChange={setExporting} />
+        {sheet}
       </Puck>
     </EditEnvContext.Provider>
   )

@@ -6,9 +6,8 @@ across patterns. The [app checks](checks.md) cover a subset of those rules. Revi
 Run `npm run showcase` in the toolkit checkout and open the Layouts chapter to try the patterns at different
 widths. For working React examples, start with the [example index](../llms.txt).
 
-The app editor of the showcase (`/builder.html`) is these patterns as a tool: an app is made by dragging parts into the
-regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
-source.
+In [Sigrid Canvas](design-canvas.md) at `/builder.html`, choose **Edit** to drag parts into frame regions.
+The table below lists what belongs in each region. Choose **Run** to try the app and **Export** for React source.
 
 ## Finding a pattern
 
@@ -37,7 +36,7 @@ data. Payments, permissions, capture and messaging are simulated. The audio prev
 tones or an available local speech voice. Pausing case 013 remembers the selected role and team size
 in this tab until completion or restart when session storage is available.
 
-The app editor's component search narrows the results to parts it can insert.
+The editor’s component search narrows the results to parts it can insert.
 For terminal and agent use, see [search the showcase](checks.md#search-the-showcase).
 
 ## Browsing media
@@ -271,7 +270,7 @@ For an app whose person keeps several things open (notes, files, documents) the 
 with `top="unified"`. There is no separate title bar: one row, flush above the sheet, is the window's title bar, and
 the open things are tabs that rise from the sheet's top line as one piece with it. The gallery shows it: view
 Practices, «Layout patterns», the «Documents» pattern; view Examples, section «Notes», a whole app in its four hosts;
-view Components, section «DocumentTabs». The app editor starts it as the `Notes` app and the «One top row» layout.
+view Components, section «DocumentTabs». Sigrid Canvas offers it as the `Notes` app and the «One top row» layout.
 
 - The row is shared. At its start, over the sidebar and as wide as it, stand the button that shrinks and widens the
   sidebar, a hairline and the app (`sidebarHead`, a `ToolbarBrand`). After it come the open things (`tabs`, a
@@ -288,7 +287,7 @@ view Components, section «DocumentTabs». The app editor starts it as the `Note
   default: a sidebar the user widened stays wide.
 - `top="unified"` takes effect only with `frame="sheet"`. With `frame="line"` the frame draws the ordinary bar and
   ignores `windowControls`, `dragProps`, `topActions` and `sidebarHead`: do not pair them. The row is for an app with
-  a sidebar, which it shares the row with (the app editor offers it only then); an app without one keeps the ordinary
+  a sidebar, which it shares the row with (the editor offers it only then); an app without one keeps the ordinary
   bar with its `ToolbarBrand`.
 - The row is the first stop of F6, above the layers of what opens, so the window stays movable and closable while a
   dialog is open.

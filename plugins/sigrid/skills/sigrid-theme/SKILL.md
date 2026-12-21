@@ -9,7 +9,7 @@ Read the project's instructions and the installed `@acaprino/sigrid/AGENTS.md`, 
 under the same package root. Use the existing theme setup. The starter defines it in `src/look.ts` and
 applies it in `src/main.tsx`. An editor export keeps both in `src/main.tsx`.
 
-When comparing Builder frames, follow `docs/design-canvas.md` in the installed package when available.
+When comparing Sigrid Canvas frames, use `sigrid-canvas` and follow `docs/design-canvas.md` in the installed package when available.
 Check the same screen at both widths with one shared look. Apply requested appearance changes through
 the editor’s **Look** panel or the app’s theme. A canvas text proposal only changes copy.
 

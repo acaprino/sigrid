@@ -78,6 +78,7 @@ test('a live ribbon survives group edits and the editor ships the same tools in 
     await expect(page.getByRole('button', { name: 'Details', exact: true })).toBeEnabled()
   })
   await editor.goto('/builder.html')
+  await editor.getByRole('button', { name: 'Edit selected screen' }).click()
   await test.step('editor searches the same app examples as the showcase', async () => {
     const field = editor.getByLabel('Find a component')
     await field.fill('Airbnb prenotazione')
