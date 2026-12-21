@@ -491,6 +491,7 @@ export function IsolatedThemeStage({
   height,
   label,
   caption,
+  bare = false,
   children,
 }: {
   stageId?: string
@@ -503,6 +504,8 @@ export function IsolatedThemeStage({
   height: number
   label: string
   caption?: string
+  /** Fill a page of its own (a Canvas preview): no frame, no scroll gutter. */
+  bare?: boolean
   children: React.ReactNode
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -528,7 +531,7 @@ export function IsolatedThemeStage({
           <span>{caption}</span>
         </div>
       ) : null}
-      <div className="max-w-full overflow-x-auto pb-1">
+      <div className={bare ? 'max-w-full' : 'max-w-full overflow-x-auto pb-1'}>
         <div
           ref={ref}
           lang={lang}
@@ -542,7 +545,7 @@ export function IsolatedThemeStage({
             height: `${height}px`,
             ['--app-height' as string]: `${height}px`,
           }}
-          className={`relative overflow-hidden border border-line bg-paper text-ink ${desktop ? 'rounded-lg' : 'mx-auto rounded-lg'}`}
+          className={`relative overflow-hidden bg-paper text-ink ${bare ? '' : desktop ? 'rounded-lg border border-line' : 'mx-auto rounded-lg border border-line'}`}
         >
           <PreviewIcons id={iconPack} variant={pick.iconVariant} settings={pick.iconSettings}>
             <MotionScope.Provider value={preset?.motion ?? null}>
@@ -1296,6 +1299,12 @@ export default function ThemePage({
         >
           <Icon name="external" />
           <span className="hidden @3xl/showcase:inline">Open full window</span>
+        </Button>
+        <Button asChild size="sm" variant="ghost">
+          <a href={`canvas.html?source=app:${exampleApp}`} target="_blank" rel="noopener noreferrer" aria-label="Open in Canvas" title="Open in Canvas">
+            <Icon name="external" />
+            <span className="hidden @3xl/showcase:inline">Open in Canvas</span>
+          </a>
         </Button>
       </Cluster>
     </Cluster>

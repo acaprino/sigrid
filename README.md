@@ -122,9 +122,9 @@ git clone https://github.com/acaprino/sigrid.git &&
 ```
 
 Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons and prototypes.
-[Sigrid Canvas](http://127.0.0.1:5180/canvas.html) compares screens of six [React examples](showcase/written/).
-Choose **Interact** to try a screen, or duplicate its frame to check a different width.
-The [canvas guide](docs/design-canvas.md) covers Antidraw layouts, frame comments and read-only MCP.
+[Sigrid Canvas](http://127.0.0.1:5180/canvas.html) compares screens of the [React examples](showcase/written/), the test and theme apps
+and the UX flows. Choose **Interact** to try a screen, or duplicate its frame to check another width, theme or scheme.
+The [canvas guide](docs/design-canvas.md) covers Antidraw layouts, frame comments and the local MCP server, which reads a selection and resolves a comment an agent acted on.
 [For agents → Canvas](http://127.0.0.1:5180/?view=agents#agents-canvas) has a prompt for reviewing a selection.
 
 [Compare row actions and summaries](http://127.0.0.1:5180/?view=components#adaptive-details) on one editable report.

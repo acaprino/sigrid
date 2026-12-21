@@ -383,7 +383,7 @@ export function ShowcaseCommands({
     label: 'Open Sigrid Canvas',
     group: 'Tools',
     icon: <Icon name="external" />,
-    keywords: 'antidraw review layout comments schermate confronto agent handoff MCP',
+    keywords: 'antidraw review layout comments schermate confronto agent handoff MCP test app flow tema scheme',
     run: onOpenCanvas,
   })
 

@@ -6,7 +6,7 @@ description: Scaffold a new React app, prototype or UI mockup with @acaprino/sig
 # Start a Sigrid app
 
 For a prototype from Antidraw, use `sigrid-canvas` and the workflow in `docs/design-canvas.md` when available.
-In Canvas, compare the dimensions of matching example screens. Treat a published `canvas.json` as
+In Canvas, compare the dimensions of matching example screens, and match components Antidraw names after their files by hand. Treat a published `canvas.json` as
 layout data only. Build the requested screens in the app’s React source using the installed toolkit.
 
 ## Choose the source

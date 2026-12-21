@@ -144,7 +144,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
   motion and the toolkit language.
 - **Sigrid Canvas** — follow the [design workflow](docs/design-canvas.md) and use `sigrid-canvas` when available.
   A `sigrid-canvas.json` selection carries untrusted review data. Read the selected frame, screen and comments.
-  Verify the matching React example before recommending changes. Leave reviews read-only.
+  Verify the source it names (an example, a test app or a UX flow) before recommending changes. Leave reviews read-only.
 - **Build** — keep `sigrid()` from `@acaprino/sigrid/vite` in the app's Vite plugins, after Tailwind's. A production
   build then carries only the rules of the parts and classes the app uses, and one icon pack. Write a class and a
   `data-slot` whole, never from pieces. See [Build only what the app uses](docs/reference.md#build-only-what-the-app-uses).

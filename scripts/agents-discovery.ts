@@ -6,7 +6,7 @@ import { discovery } from '../showcase/discovery'
 const { demos, flows } = discovery()
 export const searchEntries = [
   { kind: 'lesson', view: 'agents', id: 'agents-canvas', title: 'Sigrid Canvas · Antidraw layouts and agent handoff',
-    keywords: 'sigrid-canvas MCP frame review compare screens comments importa layout schermate confronto commenti' },
+    keywords: 'sigrid-canvas MCP frame review compare screens comments test apps UX flows theme scheme importa layout schermate confronto commenti flussi app di prova tema' },
   ...flows.map(({ flow, related, keywords, labels }) => ({
     kind: flow.exercise ? 'scenario' : 'flow', view: 'ux-flows', id: flow.id, title: flow.title,
     app: flow.exercise ? flows.find(f => f.flow.id === flow.exercise?.parent)?.flow.reference : flow.reference,

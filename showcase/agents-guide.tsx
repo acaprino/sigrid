@@ -105,7 +105,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['DESIGN.md', 'Rules R1–R15 and the base design tokens.'],
   ['docs/screen-rules.md', <>Choose feedback by what needs attention. <See view="guidelines" id="guidelines-feedback">Compare eight patterns</See></>],
   ['docs/patterns.md', <>Compare <See view="components" id="adaptive-details">theme defaults and overrides</See> and try <See view="components" id="pickers">responsive details</See>. Test keyboard focus, touch and validation.</>],
-  ['docs/design-canvas.md', <>Compare views in <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>, import Antidraw positions, and review a selected frame and its comments over local MCP.</>],
+  ['docs/design-canvas.md', <>Compare examples, test apps and UX flows in <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a> at several sizes, themes and schemes, import Antidraw positions, review a selected frame and its comments over local MCP, and let an agent resolve a comment it acted on.</>],
   ['docs/ai-documents.md', 'Agent Chat (ChainOfThought, live steering, HIL Inquiry & PermissionRequest), cited document review, standalone panels, fenced Chat prompts, allowed actions and host validation. Use /generative/core for the parser alone.'],
   ['docs/reference.md', 'Setup, public entries and theme options. Follow the links in the installed AGENTS.md for screen rules and checks.'],
 ]
@@ -113,7 +113,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
 const SKILLS: readonly (readonly [string, React.ReactNode])[] = [
   ['sigrid-new-app', 'Start a project or mockup in a new or empty folder.'],
   ['sigrid', 'Build or change screens using the installed catalogue and examples.'],
-  ['sigrid-canvas', 'Match Antidraw layouts, compare frames and review a selection with a file or local MCP.'],
+  ['sigrid-canvas', 'Match Antidraw layouts, compare frames of examples, apps and flows, and review a selection with a file or local MCP.'],
   ['sigrid-theme', 'Choose colours, density, typography, row actions, summaries, icons, motion, sound and language.'],
   ['sigrid-native', 'Wrap the app in Tauri: the window, the system bars, the menus and the share sheet of each system.'],
   ['sigrid-review', 'Review a task at phone and desktop widths and rank usability findings.'],
@@ -249,6 +249,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
                   ['Antidraw canvas.json', 'Open Antidraw layout to review positions and dimensions of matching screens. Unmatched screens are skipped.'],
                   ['sigrid-canvas.json', 'The example name, frame geometry, selected screen and its frame comments. For local MCP setup, read docs/design-canvas.md.'],
                   ['Live checks', 'Select Interact to test the example. Confirm the result at each size before recommending a source change.'],
+                  ['Resolved by an agent', 'After making and checking a change you asked for, an agent can resolve that comment over local MCP. Canvas reads the reply from a file it keeps in sync, or from Read answers from a file. Undo reopens it.'],
                 ]} />
               </Column>
             </div>

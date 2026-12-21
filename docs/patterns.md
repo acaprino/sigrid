@@ -6,8 +6,8 @@ across patterns. The [app checks](checks.md) cover a subset of those rules. Revi
 Run `npm run showcase` in the toolkit checkout and open the Layouts chapter to try the patterns at different
 widths. For working React examples, start with the [example index](../llms.txt).
 
-In [Sigrid Canvas](design-canvas.md) at `/canvas.html`, choose a React example.
-Use **Duplicate** to compare widths and **Interact** to check navigation.
+In [Sigrid Canvas](design-canvas.md) at `/canvas.html`, choose a React example, a test app or a UX flow.
+Use **Duplicate** to compare widths, themes and schemes, and **Interact** to check navigation.
 
 ## Finding a pattern
 

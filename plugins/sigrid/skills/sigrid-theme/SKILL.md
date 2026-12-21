@@ -10,7 +10,7 @@ under the same package root. Use the existing theme setup. The starter defines i
 applies it in `src/main.tsx`.
 
 When comparing Sigrid Canvas frames, use `sigrid-canvas` and follow `docs/design-canvas.md` in the installed package when available.
-Check the same screen at both widths with one shared look. Apply requested appearance changes in the app’s theme.
+A frame may carry its own theme and scheme to compare looks. Check the chosen look on the same screen at both widths and apply it in the app’s theme, never per screen.
 
 ## Look up the installed API
 

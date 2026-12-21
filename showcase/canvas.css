@@ -25,3 +25,10 @@
   inset: -8px;
   content: "";
 }
+
+/* A finger needs a 44 px target around the 10 px handle. */
+@media (pointer: coarse) {
+  [data-design-canvas] .react-flow__resize-control.handle::after {
+    inset: -17px;
+  }
+}
