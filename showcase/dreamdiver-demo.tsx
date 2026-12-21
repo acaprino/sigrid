@@ -444,7 +444,7 @@ function DreamdiverDemoInner({
 
                     <FocusCard
                       eyebrow="Next in focus"
-                      badge={<Badge tone={focusDone ? 'success' : 'spot'}>{focusDone ? 'Done' : '25 min block'}</Badge>}
+                      badge={focusDone ? 'Done' : '25 min block'}
                       title={focusDone ? 'Imago release sign-off complete' : 'Sign off Imago 2.4 native frame'}
                       actions={[
                         {
@@ -482,8 +482,8 @@ function DreamdiverDemoInner({
                         />
                       ) : (
                         <div className="@container/tasks">
-                          {/* The first track reserves the checkbox column of each task row. */}
-                          <div aria-hidden="true" className="hidden grid-cols-[calc(4.5*var(--spacing))_minmax(0,1fr)_calc(24*var(--spacing))_calc(22*var(--spacing))] gap-3 border-b border-line py-2 text-xs text-ink-mute @lg/tasks:grid">
+                          {/* The first track reserves the checkbox column of each task row, the last one its chevron. */}
+                          <div aria-hidden="true" className="hidden grid-cols-[calc(4.5*var(--spacing))_minmax(0,1fr)_calc(24*var(--spacing))_calc(22*var(--spacing))_calc(3.5*var(--spacing))] gap-3 border-b border-line py-2 text-xs text-ink-mute @lg/tasks:grid">
                             <span className="col-start-2">Task</span><span>Project</span><span className="text-end">Due</span>
                           </div>
                           <ItemList aria-label="Other due tasks" flush divided animated={animated}>

@@ -689,6 +689,16 @@ test('DataTable, DataTableColumnsMenu and Table behavior, resizing, RTL and adap
         await expect(primitiveContainer).toHaveAttribute('role', 'region')
         await expect(primitiveContainer).toHaveAttribute('tabindex', '0')
         await expect(primitiveContainer).toHaveAttribute('data-shade-end', '')
+        // The table scrolls sideways before a column cuts a word in two.
+        expect(await primitiveTable.locator('tbody [data-slot="text"]').evaluateAll((cells) => cells.flatMap((cell) => {
+          const node = cell.firstChild!
+          return [...node.textContent!.matchAll(/[\p{L}\p{N}]+/gu)].filter((word) => {
+            const range = document.createRange()
+            range.setStart(node, word.index)
+            range.setEnd(node, word.index + word[0].length)
+            return range.getClientRects().length > 1
+          }).map((word) => word[0])
+        }))).toEqual([])
       }
     }
 

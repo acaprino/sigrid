@@ -196,7 +196,7 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     audience: 'AI engineering studios, multi-agent orchestrators, DevOps consoles, and real-time telemetry HUDs',
     originApp: 'Relay HUD · industrial agent & code studio',
     // design-check-ignore-next-line color-value: documented theme surface hex
-    surfacesSummary: 'Clinical ice-titanium (#edf2f7 / #ffffff) in light; abyssal blue-obsidian (#090e18 / #0e1625) in dark',
+    surfacesSummary: 'Clinical ice-titanium (#f1f4f6 / #ffffff) in light; abyssal blue-obsidian (#090e18 / #0e1625) in dark',
     physicsSummary: 'Zero drop shadows on cards — 45° machined chamfers, inset steel hairlines with anodized top rim, tracked Chakra Petch uppercase headings, phosphor active/focus glow in dark, a laser line as the passing light of what is new',
     cornersSummary: 'Machined 0 / 2 / 2 px edges with 45° card chamfers',
     selectionSummary: 'Electric Cyan and Solar Amber with a luminous rail indicator',
@@ -321,7 +321,7 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     audience: 'Executive dashboards, BI consoles, sales and finance reporting, account management and board packs',
     originApp: 'Brera Console · executive reporting',
     // design-check-ignore-next-line color-value: documented theme surface hex
-    surfacesSummary: 'Ivory paper (#f6f2ea) under warm white ruled cards with a navy title bar and status bar in light; midnight navy (#0a1120) under #111a2d cards in dark',
+    surfacesSummary: 'Ivory paper (#f6f2ea) under warm white ruled cards with a navy title bar and status bar in light; midnight navy (#0c111a) under #141925 cards in dark',
     physicsSummary: 'Flat ruled cards with no shadow, navy tinted title and status bars, bold tabs, roomy 24 px cards, quiet controls, serif titles and figures on a grotesque body',
     cornersSummary: 'Tight 2 / 3 / 4 px corners (3 px buttons, 2 px chips)',
     selectionSummary: 'Navy accent with a complementary brass spot for charts and highlights',

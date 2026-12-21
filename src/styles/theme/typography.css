@@ -135,6 +135,10 @@
 h1, h2, h3, h4, h5, h6, [data-slot="prose"], [data-slot="text"] {
   overflow-wrap: anywhere;
 }
+/* A column is never narrower than its longest word: `anywhere` lets the table shrink it until «Long» reads «Lon/g». */
+[data-slot="table-cell"] [data-slot="text"] {
+  overflow-wrap: break-word;
+}
 [data-long-heading] {
   line-height: 1.4;
 }

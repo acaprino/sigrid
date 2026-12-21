@@ -31,11 +31,11 @@ const MIN_WIDTH: f64 = 500.0;
 
 /// The ground the page of the suite draws in dark, for [`Material::Opaque`]: the sidebar Sigrid's
 /// engine makes from `shell/preset.ts` (a test of the package keeps the two equal).
-pub const DARK_GROUND: Color = Color(0x07, 0x0B, 0x14, 255);
+pub const DARK_GROUND: Color = Color(0x09, 0x0C, 0x11, 255);
 
 /// The ground the page of the suite draws in light, for [`Material::Opaque`]: the sidebar Sigrid's
 /// engine makes from `shell/preset.ts` (a test of the package keeps the two equal).
-pub const LIGHT_GROUND: Color = Color(0xF1, 0xF2, 0xF5, 255);
+pub const LIGHT_GROUND: Color = Color(0xF0, 0xF2, 0xF7, 255);
 
 /// What wry passes to WebView2 for a window that gives no arguments of its own, when Tauri builds
 /// it: a window that gives some replaces them all.
@@ -639,8 +639,8 @@ mod tests {
             let [_, red, green, blue] = hex.to_be_bytes();
             Color(red, green, blue, (percent / 100.0 * 255.0).round() as u8)
         };
-        assert_eq!(acrylic_tint(Theme::Dark), ground(0x070B14, 80.0));
-        assert_eq!(acrylic_tint(Theme::Light), ground(0xF1F2F5, 88.0));
+        assert_eq!(acrylic_tint(Theme::Dark), ground(0x090C11, 80.0));
+        assert_eq!(acrylic_tint(Theme::Light), ground(0xF0F2F7, 88.0));
     }
 
     #[test]

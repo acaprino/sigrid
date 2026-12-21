@@ -1201,7 +1201,7 @@
          "name": "pair",
          "type": "string",
          "required": true,
-         "doc": "Descriptive subtitle naming the curated colour pair (e.g. \"Cosmic Latte + Espresso\")."
+         "doc": "Descriptive subtitle naming the curated colour pair (e.g. \"Espresso + Cosmic Latte\")."
         },
         {
          "name": "color",

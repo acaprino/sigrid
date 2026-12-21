@@ -166,7 +166,7 @@ use the same spread value to lead with the outer cards, lift the active family a
 [Cosmic Latte](../src/color-palette.ts) uses the sRGB value `#fff8e7` listed by
 [wikipedia-color-names 1.14.0](https://cdn.jsdelivr.net/npm/wikipedia-color-names@1.14.0/colors.csv)
 and [color-names 2.0.0](https://cdn.jsdelivr.net/npm/color-names@2.0.0/color-names.json).
-These catalogues supplied the colour reference only. Espresso is Sigrid's companion colour.
+These catalogues supplied the colour reference only. It tints the paper, and Espresso is Sigrid's own action colour.
 Nitro Orange is the owner's name for the saturated orange used for sport and movement in Sigrid.
 The current seed and button fill are Sigrid choices, independent of the original Phazly values.
 

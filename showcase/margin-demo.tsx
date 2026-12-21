@@ -215,7 +215,7 @@ function OrdersPanel(_: IDockviewPanelProps<DockTabParams>) {
 function SignalsPanel(_: IDockviewPanelProps<DockTabParams>) {
   return (
     <ScrollArea fill aria-label="Signals, newest first">
-      <ItemList aria-label="Signals" divided flush>
+      <ItemList aria-label="Signals" divided>
         {SIGNALS.map((s) => (
           <ItemRow key={s.id} title={s.title} wrapTitle description={s.about} wrapDescription leading={<Icon name={s.icon} />} meta={s.when} />
         ))}
