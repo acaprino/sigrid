@@ -7,7 +7,7 @@
 # exactly would refuse the version the app already resolved.
 [package]
 name = "tauri-plugin-sigrid"
-version = "0.0.61"
+version = "0.0.62"
 description = "Native side of the Sigrid toolkit for Tauri 2: system bars, first frame, safe areas and keyboard, system accent, share sheet, and optional desktop shell, on desktop, Android and iOS."
 edition = "2021"
 rust-version = "1.87"
