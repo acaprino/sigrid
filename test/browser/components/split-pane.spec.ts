@@ -329,6 +329,29 @@ test('SplitPane, ContentSplit, MultiPane, CoverLayout and ReadingLayout behavior
     await coverSection.getByRole('button', { name: 'Switch cover ink', exact: true }).click()
     await coverSection.getByRole('button', { name: 'Show cover picture', exact: true }).click()
 
+    // CoverLayout dissolve and sheet surfaces: wide split into two side-by-side columns and pass clean audit.
+    await coverSection.getByRole('button', { name: 'Cycle cover surface', exact: true }).click()
+    await expect(coverLayout).toHaveAttribute('data-surface', 'dissolve')
+    await expect(coverLayout.locator('[data-slot="cover-layout-media"]')).toHaveAttribute('data-state', 'image')
+    await expect(coverLayout.locator('[data-slot="cover-layout-body"]')).toBeVisible()
+    const dissolveMediaBox = (await coverLayout.locator('[data-slot="cover-layout-media"]').boundingBox())!
+    const dissolveBodyBox = (await coverLayout.locator('[data-slot="cover-layout-body"]').boundingBox())!
+    expect(dissolveBodyBox.x).toBeGreaterThanOrEqual(dissolveMediaBox.x + dissolveMediaBox.width - 2)
+    await expectCleanAudit(page)
+
+    await coverSection.getByRole('button', { name: 'Cycle cover surface', exact: true }).click()
+    await expect(coverLayout).toHaveAttribute('data-surface', 'sheet')
+    await expect(coverLayout.locator('[data-slot="cover-layout-media"] img')).toBeVisible()
+    await expect(coverPanel).toBeVisible()
+    const sheetMediaBox = (await coverLayout.locator('[data-slot="cover-layout-media"]').boundingBox())!
+    const sheetPanelBox = (await coverPanel.boundingBox())!
+    expect(sheetPanelBox.x).toBeGreaterThanOrEqual(sheetMediaBox.x + sheetMediaBox.width - 2)
+    await expectCleanAudit(page)
+
+    // Restore default cover surface before narrow check below.
+    await coverSection.getByRole('button', { name: 'Cycle cover surface', exact: true }).click()
+    await expect(coverLayout).toHaveAttribute('data-surface', 'cover')
+
     // ReadingLayout on wide desktop (1440px >= 840px): data-beside active, comfortable measure, aside beside article, no folded disclosure.
     await expect(readingLayout).toHaveAttribute('data-beside', '')
     await expect(telemetry).toContainText('readingBeside:true')

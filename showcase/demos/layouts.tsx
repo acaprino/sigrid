@@ -1740,28 +1740,42 @@ export function CompositionPanes({ animated }: { animated: boolean }) {
 
 export function CoverLayouts({ animated }: { animated: boolean }) {
   const [ink, setInk] = React.useState<'light' | 'dark'>('dark')
+  const [surface, setSurface] = React.useState<'cover' | 'dissolve' | 'sheet'>('cover')
   const [started, setStarted] = React.useState(false)
   return (
     <Section
       id="cover-layout"
       title="CoverLayout"
-      note="A full-bleed first screen with a focal picture, one headline over it, optional start/end actions in the head, and a bottom panel for the primary entry action."
+      note="A full-bleed first screen with a focal picture (`cover`), smooth bottom alpha dissolve (`dissolve`), or overlapping raised sheet (`sheet`), splitting cleanly on wide screens."
     >
       <Row label="welcome screen">
         <div className="flex w-full max-w-3xl flex-col gap-3">
-          <ToggleGroup
-            aria-label="Cover ink"
-            value={ink}
-            onValueChange={(v) => (v === 'light' || v === 'dark') && setInk(v)}
-            animated={animated}
-          >
-            <ToggleGroupItem value="dark">Dark ink (light photo)</ToggleGroupItem>
-            <ToggleGroupItem value="light">Light ink (dark photo)</ToggleGroupItem>
-          </ToggleGroup>
+          <Cluster gap="sm" wrap>
+            <ToggleGroup
+              aria-label="Cover surface"
+              value={surface}
+              onValueChange={(v) => (v === 'cover' || v === 'dissolve' || v === 'sheet') && setSurface(v)}
+              animated={animated}
+            >
+              <ToggleGroupItem value="cover">Cover</ToggleGroupItem>
+              <ToggleGroupItem value="dissolve">Dissolve</ToggleGroupItem>
+              <ToggleGroupItem value="sheet">Sheet</ToggleGroupItem>
+            </ToggleGroup>
+            <ToggleGroup
+              aria-label="Cover ink"
+              value={ink}
+              onValueChange={(v) => (v === 'light' || v === 'dark') && setInk(v)}
+              animated={animated}
+            >
+              <ToggleGroupItem value="dark">Dark ink (light photo)</ToggleGroupItem>
+              <ToggleGroupItem value="light">Light ink (dark photo)</ToggleGroupItem>
+            </ToggleGroup>
+          </Cluster>
           <div className="h-140 w-full overflow-hidden rounded-lg border border-line shadow-sm">
             <CoverLayout
               picture={ink === 'dark' ? SAMPLE_PICTURE : null}
               alt=""
+              surface={surface}
               ink={ink}
               name="Farther"
               end={<Button variant="ghost" size="sm" onClick={() => setStarted(false)}>Skip</Button>}

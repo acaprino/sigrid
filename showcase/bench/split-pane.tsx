@@ -90,6 +90,7 @@ export default function SplitPaneBench() {
   const [multiPlacesWidth, setMultiPlacesWidth] = React.useState<number | null>(null)
 
   // 4. CoverLayout state
+  const [coverSurface, setCoverSurface] = React.useState<'cover' | 'dissolve' | 'sheet'>('cover')
   const [coverInk, setCoverInk] = React.useState<'light' | 'dark'>('light')
   const [coverHasPicture, setCoverHasPicture] = React.useState(true)
   const [coverStatus, setCoverStatus] = React.useState('idle')
@@ -341,6 +342,7 @@ export default function SplitPaneBench() {
         <CoverLayout
           picture={coverHasPicture ? (coverInk === 'light' ? COVER_DARK_SVG : COVER_LIGHT_SVG) : null}
           alt={coverHasPicture ? 'Layered horizon backdrop' : ''}
+          surface={coverSurface}
           ink={coverInk}
           name="Farther"
           start={
@@ -364,6 +366,13 @@ export default function SplitPaneBench() {
           <Text variant="note">Offline-first notes with zero tracking.</Text>
         </CoverLayout>
         <Cluster gap="sm" wrap>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCoverSurface((v) => (v === 'cover' ? 'dissolve' : v === 'dissolve' ? 'sheet' : 'cover'))}
+          >
+            Cycle cover surface
+          </Button>
           <Button
             variant="outline"
             size="sm"

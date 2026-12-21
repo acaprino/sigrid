@@ -289,6 +289,8 @@ export type TransitionPanelProps = {
   transition?: Transition | undefined
   activeIndex: number
   variants?: { enter: Variant; center: Variant; exit: Variant } | undefined
+  /** AnimatePresence coordination mode. Default `'popLayout'`; pass `'wait'` for zero-overlap sequential swaps. */
+  mode?: 'popLayout' | 'wait' | 'sync' | undefined
   animated?: boolean | undefined
 } & Omit<HTMLMotionProps<'div'>, 'children'>
 
@@ -299,6 +301,7 @@ export function TransitionPanel({
   transition,
   variants,
   activeIndex,
+  mode = 'popLayout',
   animated,
   ...motionProps
 }: TransitionPanelProps) {
@@ -322,7 +325,7 @@ export function TransitionPanel({
   return (
     <MotionEngineRoot>
       <div data-slot="transition-panel" className={cn('relative', className)}>
-        <AnimatePresence initial={false} mode="popLayout" custom={motionProps.custom}>
+        <AnimatePresence initial={false} mode={mode} custom={motionProps.custom}>
           <m.div
             key={activeIndex}
             variants={resolvedVariants}
