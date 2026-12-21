@@ -22,29 +22,6 @@ async function requireBox(locator: Locator) {
   return box!
 }
 
-// Record the hover tint from the input event itself, before the next frame can hide a step in the wrong direction.
-async function trackHover(nav: Locator) {
-  const trace = await nav.evaluateHandle((el) => {
-    const tops: number[] = []
-    let frame: number
-    const tick = () => {
-      const mark = el.querySelector('[data-slot="hover-highlight"]')
-      if (mark) tops.push(mark.getBoundingClientRect().top)
-      frame = requestAnimationFrame(tick)
-    }
-    el.addEventListener('pointerover', tick, { once: true })
-    return () => {
-      cancelAnimationFrame(frame)
-      return tops
-    }
-  })
-  return async () => {
-    const tops = await trace.evaluate((stop) => stop())
-    await trace.dispose()
-    return tops
-  }
-}
-
 /** The fill of a navigation row where it is drawn: on the surface it shares with its controls, or on the row itself. */
 const rowFill = (row: HTMLElement | SVGElement) => getComputedStyle(row.closest('[data-slot="nav-item-surface"]') ?? row).backgroundColor
 
@@ -100,6 +77,82 @@ test('Sidebar follows the resize handle directly and restores the rail transitio
   await expect(sidebar).toHaveCSS('transition-property', 'width')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(sidebar).toHaveCSS('transition-duration', '0s')
+  assertNoErrors()
+})
+
+test('Sidebar navigation paints hover, press and selection in one frame across base and quiet chrome, while ItemList suppresses quiet-chrome CSS hover', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer', { motion: 'premium' })
+  const sidebarSection = stage.getByTestId('sidebar-section')
+  const panelStatusSection = stage.getByTestId('panel-status-section')
+  const sidebar = sidebarSection.locator('[data-slot="sidebar"]')
+  const nav = sidebar.locator('[data-slot="sidebar-nav"]')
+  const inboxItem = sidebar.getByRole('button', { name: /^Inbox\b/ })
+  const tasksItem = sidebar.getByRole('button', { name: /^Tasks\b/ })
+  const projectsItem = sidebar.getByRole('button', { name: 'Projects', exact: true })
+  const archiveItem = sidebar.getByRole('button', { name: 'Archive', exact: true })
+
+  await nav.scrollIntoViewIfNeeded()
+  await expect(nav).not.toHaveAttribute('data-hover-follow', '')
+  await expect(nav.locator('[data-slot="hover-highlight"]')).toHaveCount(0)
+  await expect(nav.locator('[data-slot="highlight"]')).toHaveCount(0)
+
+  for (const theme of ['base', 'ashfall'] as const) {
+    await setBenchState(page, { theme, motion: 'premium' })
+    const selectedFill = await inboxItem.evaluate(rowFill)
+    expect(selectedFill).not.toBe('rgba(0, 0, 0, 0)')
+
+    // Hovering unselected rows (including unified action surfaces) paints the row's own tint immediately.
+    for (const [hovered, resting] of [[tasksItem, archiveItem], [archiveItem, tasksItem], [projectsItem, archiveItem]] as const) {
+      const box = await requireBox(hovered)
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      const hoverFill = await hovered.evaluate(rowFill)
+      expect(hoverFill, `${theme}: hovered row paints its own tint at once`).not.toBe('rgba(0, 0, 0, 0)')
+      expect(hoverFill, `${theme}: hovered tint stays lighter than selection`).not.toBe(selectedFill)
+      expect(await resting.evaluate(rowFill), `${theme}: unhovered row stays clear`).toBe('rgba(0, 0, 0, 0)')
+      await expect(nav.locator('[data-slot="hover-highlight"]')).toHaveCount(0)
+    }
+
+    // Held clicks across groups and on rows with controls paint press immediately and full selection from frame 1.
+    await inboxItem.hover()
+    let left = inboxItem
+    for (const target of [archiveItem, inboxItem, projectsItem, inboxItem]) {
+      const to = await requireBox(target)
+      await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2)
+      await page.mouse.down()
+      await page.waitForTimeout(50)
+      expect(await target.evaluate(rowFill)).not.toBe(selectedFill)
+      expect(await left.evaluate(rowFill)).toBe(selectedFill)
+      const stop = await trackSelection(nav, target, left)
+      await page.mouse.up()
+      await expect(target).toHaveAttribute('aria-current', 'page')
+      await waitFrames(page, 2)
+      const frames = (await stop()).slice(1)
+      expect(frames.length).toBeGreaterThan(0)
+      for (const frame of frames) {
+        expect(frame.to, `${theme}: chosen row has its whole tint from the first frame`).toBe(selectedFill)
+        expect(frame.from, `${theme}: row left loses its tint in that frame`).not.toBe(selectedFill)
+        expect(frame.marks, `${theme}: no mark travels between the rows`).toBe(0)
+        expect(frame.hover, `${theme}: no hover-highlight mounts in navigation`).toBe(false)
+      }
+      left = target
+    }
+  }
+
+  // Under quiet chrome (`ashfall`), `ItemList`'s HoverFollow suppresses CSS `:hover` on `ItemRow` so the two never double up.
+  const itemList = panelStatusSection.locator('[data-slot="item-list"]')
+  const unselectedJob = itemList.locator('[data-slot="item-row"]:not([aria-current="true"])').first()
+  await itemList.scrollIntoViewIfNeeded()
+  await expect(itemList).toHaveAttribute('data-hover-follow', '')
+  // The scroll that brought the list into view lands a frame later and sends the highlight away under a still pointer:
+  // the pointer enters the row again until the highlight is there.
+  await expect(async () => {
+    const jobBox = await requireBox(unselectedJob)
+    await page.mouse.move(jobBox.x + jobBox.width / 2, jobBox.y - 40)
+    await page.mouse.move(jobBox.x + jobBox.width / 2, jobBox.y + jobBox.height / 2)
+    await expect(itemList.locator('[data-slot="hover-highlight"]')).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 10_000 })
+  expect(await unselectedJob.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
   assertNoErrors()
 })
 
@@ -270,76 +323,6 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await sidebarSection.getByRole('button', { name: 'Clear one unread', exact: true }).click()
     await expect(inboxItem.locator('[data-slot="count"]')).toContainText('4')
     await expect(telemetry).toContainText('inboxCount:4')
-
-    // A held click across groups paints the selection on the chosen row in the first frame, in both directions and
-    // on a row with controls: nothing travels to it, and the row left loses its tint in that same frame.
-    const archiveItem = sidebar.getByRole('button', { name: 'Archive', exact: true })
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await setBenchState(page, { motion: 'premium' })
-    try {
-      const nav = sidebar.locator('[data-slot="sidebar-nav"]')
-      const hover = nav.locator('[data-slot="hover-highlight"]')
-      await nav.scrollIntoViewIfNeeded()
-      await expect(nav.locator('[data-slot="highlight"]')).toHaveCount(0)
-      const selectedFill = await inboxItem.evaluate(rowFill)
-      expect(selectedFill).not.toBe('rgba(0, 0, 0, 0)')
-      await inboxItem.hover()
-      let left = inboxItem
-      for (const target of [archiveItem, inboxItem, projectsItem, inboxItem]) {
-        const to = await requireBox(target)
-        await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2)
-        await page.mouse.down()
-        await page.waitForTimeout(80)
-        expect(await target.evaluate(rowFill)).not.toBe(selectedFill)
-        expect(await left.evaluate(rowFill)).toBe(selectedFill)
-        expect(await hover.isVisible()).toBe(false)
-        const stop = await trackSelection(nav, target, left)
-        await page.mouse.up()
-        await expect(target).toHaveAttribute('aria-current', 'page')
-        await waitFrames(page, 3)
-        // The first sample is the release, before the click: every frame after it already shows the new selection.
-        const frames = (await stop()).slice(1)
-        expect(frames.length).toBeGreaterThan(0)
-        for (const frame of frames) {
-          expect(frame.to, 'The chosen row has its whole tint from the first frame').toBe(selectedFill)
-          expect(frame.from, 'The row left loses its tint in that frame').not.toBe(selectedFill)
-          expect(frame.marks, 'No mark travels between the rows').toBe(0)
-          expect(frame.hover, 'Hover stays hidden as the selection changes').toBe(false)
-        }
-        left = target
-      }
-
-      // Interrupt an unselected hover in both directions. A stale spring can move for just one
-      // frame after pointerover, even though the mark eventually settles on the correct row.
-      const tasks = await requireBox(tasksItem)
-      const archive = await requireBox(archiveItem)
-      for (const [home, away] of [[tasks, archive], [archive, tasks]] as const) {
-        await page.mouse.move(home.x + home.width / 2, home.y + home.height / 2)
-        await expect(hover).toBeVisible()
-        await expect.poll(async () => Math.abs((await requireBox(hover)).y - home.y)).toBeLessThan(1)
-        await page.mouse.move(away.x + away.width / 2, away.y + away.height / 2)
-        await waitFrames(page, 3)
-        const stop = await trackHover(nav)
-        await page.mouse.move(home.x + home.width / 2, home.y + home.height / 2)
-        await expect.poll(async () => Math.abs((await requireBox(hover)).y - home.y)).toBeLessThan(1)
-        const returning = await stop()
-        expect(returning[0]).toBeGreaterThan(tasks.y + 1)
-        expect(returning[0]).toBeLessThan(archive.y - 1)
-        let closest = Math.abs(returning[0]! - home.y)
-        for (const top of returning) {
-          const distance = Math.abs(top - home.y)
-          expect(distance).toBeLessThanOrEqual(closest + 1)
-          closest = Math.min(closest, distance)
-        }
-      }
-
-      // The shared nav container owns `isolate`, never the active row, so the `-z-10` hover tint glides under earlier rows' labels.
-      await expect(nav).toHaveCSS('isolation', 'isolate')
-      await expect(inboxItem).toHaveCSS('isolation', 'auto')
-    } finally {
-      await setBenchState(page, { motion: 'off' })
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-    }
 
     // Selecting rows updates `aria-current="page"` and `data-current` on unified action/expand rows.
     await tasksItem.click()

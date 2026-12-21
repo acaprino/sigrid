@@ -11,7 +11,7 @@
  * light or the dark one, whichever reads better on it, and the accent as text stays a separate, readable tone.
  */
 import { COLORS } from './colors'
-import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_ROW_ACTIONS, DEFAULT_SUMMARY_WHEN, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isColorHarmony, isThemeCharts, isThemeChrome, isThemeElevation, isThemeNavCounts, isThemeNavMark, isThemeRowActions, isThemeSummaryWhen, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef, SYNTAX_ROLES } from './theme-catalog'
+import { COLOR_HARMONIES, DEFAULT_ACTION_DISPLAY, DEFAULT_COLOR_HARMONY, DEFAULT_ROW_ACTIONS, DEFAULT_SUMMARY_WHEN, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isActionDisplay, isColorHarmony, isThemeCharts, isThemeChrome, isThemeElevation, isThemeNavCounts, isThemeNavMark, isThemeRowActions, isThemeSummaryWhen, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef, SYNTAX_ROLES } from './theme-catalog'
 
 export interface Oklch {
   readonly L: number
@@ -541,7 +541,7 @@ const DARK_LADDER: Readonly<Record<DarkDepth, { readonly page: number; readonly 
  * are anthracite, neutral, unless the theme sets its dark parameters (`ThemeDef.dark`): another depth, or its own hue at
  * a low chroma, so as not to turn muddy on warm tones nor tire those who have ADHD.
  */
-function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmony: ColorHarmony = DEFAULT_COLOR_HARMONY) {
+function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
   const [ac0, ah] = t.accent
   // The chosen tone multiplies the chroma of the accents and moves the lightness of the fills.
   const ac = ac0 * tone.k
@@ -960,7 +960,7 @@ function computeTokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     : theme.spot === 'none' || !hasHue
       ? 'monochromatic'
       : DEFAULT_COLOR_HARMONY
-  const s = startOf(theme, scheme, shift, harmony)
+  const s = startOf(theme, scheme, shift)
   // The surfaces are the theme's in every tone. A stronger tone sets the selected item further from the surface under
   // it; a calmer one fades its colour and leaves it where it is in light, so it never rises to the sidebar's level.
   if (theme.accent[0] > 0 && theme.selection !== 'neutral') {
@@ -1371,6 +1371,7 @@ function computeTokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   if (isThemeNavCounts(theme.navCounts) && theme.navCounts !== 'pill') attributes['data-nav-counts'] = theme.navCounts
   if (isThemeRowActions(theme.rowActions) && theme.rowActions !== DEFAULT_ROW_ACTIONS) attributes['data-row-actions'] = theme.rowActions
   if (isThemeSummaryWhen(theme.summaryWhen) && theme.summaryWhen !== DEFAULT_SUMMARY_WHEN) attributes['data-summary-when'] = theme.summaryWhen
+  if (isActionDisplay(theme.actionDisplay) && theme.actionDisplay !== DEFAULT_ACTION_DISPLAY) attributes['data-action-display'] = theme.actionDisplay
   const shape = shapeOf(theme, scheme)
   // Subtle inset edge whenever a filled button sits under 3:1 against its surfaces (luminous fills on light paper, or
   // rare saturated red/magenta on lighter-charcoal dark cards like Nord/Everforest) so the button stays crisply framed

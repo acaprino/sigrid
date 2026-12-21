@@ -2,7 +2,7 @@
 // Sigrid's `ThemeShell theme="neotokyo"` and standard primitives, components, layout, code, terminal and assemblies.
 import * as React from 'react'
 import { ComparisonCopy, useExampleState } from './example-state'
-import { DEFAULT_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
 import {
   Attention,
   Badge,
@@ -22,7 +22,6 @@ import {
   ToggleGroupItem,
   PinInput,
   SlideToConfirm,
-  type IconName,
 } from '../src/primitives'
 import {
   ChangeSummary,
@@ -388,7 +387,7 @@ function NeoTokyoDemoInner({
   const [streamCount, setStreamCount] = useExampleState('streamCount', ALL_STREAM_WORDS.length)
   const [streamStatus, setStreamStatus] = useExampleState<'streaming' | 'stopped' | 'done'>('streamStatus', 'done')
   const [streamChips, setStreamChips] = useExampleState<readonly ResponseSteer[]>('streamChips', [])
-  const [streamBends, setStreamBends] = useExampleState<readonly ResponseBend[]>('streamBends', [
+  const [streamBends] = useExampleState<readonly ResponseBend[]>('streamBends', [
     { at: BEND_AT, text: 'Keep summary concise with test count' },
   ])
 

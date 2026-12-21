@@ -9,7 +9,7 @@
 // characters on a narrow window and the width the page gives on a wide one (`max-w-5xl`), with the examples allowed to be wider.
 import * as React from 'react'
 import { COLORS, DEFAULT_SHAPE, DENSITIES, COARSE, MOTION_PRESETS, MOTION_TIMES, MOTION_TIMING, NARROW, SHORT, SHAPE_RADII, THEME_SHAPES, TOUCH_TARGET, cn, densityVariables, densityWith } from '../src/index'
-import { Button, Card as SurfaceCard, Checkbox, Cluster, Column, Count, Dot, Icon, Input, Kbd, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
+import { Button, Card, Checkbox, Cluster, Column, Count, Dot, Icon, Input, Kbd, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { APP_SHELL_STEPS, NavItem, NavList, Toolbar, ToolbarButton } from '../src/layout'
 import { demoCount, type ViewTarget } from './catalog'
@@ -17,24 +17,6 @@ import { Code, Go, Page, Section, See } from './parts'
 import { StepStage, type StepMeta } from './step-stage'
 
 /* ———— Small parts ———— */
-
-/** A short point with its icon (R6), on a raised Sigrid Card: a shadow and no border (R4). */
-function Card({ icon, title, refs, children }: { icon: IconName; title: string; refs?: string; children: React.ReactNode }) {
-  return (
-    <SurfaceCard as="li" pad="lg" gap="sm">
-      <h3 className="flex items-center gap-2 text-sm font-heading text-ink">
-        <span aria-hidden="true" className="inline-flex text-ink-mute [&_svg]:size-4">
-          <Icon name={icon} />
-        </span>
-        {title}
-      </h3>
-      <p className="text-sm text-ink-soft">{children}</p>
-      {refs ? <p className="mt-auto pt-1 text-2xs text-ink-mute">{refs}</p> : null}
-    </SurfaceCard>
-  )
-}
-
-const CARDS = 'grid gap-4 @xl:grid-cols-2 @4xl:grid-cols-3'
 
 /** A list of short sentences with no marker: the divider between them is the structure. */
 function Lines({ items }: { items: readonly React.ReactNode[] }) {
@@ -70,7 +52,7 @@ function AccentDemo() {
   ] as const
   return (
     <div className="@container">
-      <SurfaceCard data-sample="accent" pad="lg" gap="md">
+      <Card data-sample="accent" pad="lg" gap="md">
         <div className="grid gap-4 @md:grid-cols-[13rem_minmax(0,1fr)]">
           <NavList aria-label="Sample views">
             {places.map((p) => (
@@ -105,7 +87,7 @@ function AccentDemo() {
             </div>
           </div>
         </div>
-      </SurfaceCard>
+      </Card>
     </div>
   )
 }
@@ -138,7 +120,7 @@ const LEVELS: readonly { name: string; text: string; view?: ViewTarget; id?: str
   { name: 'Primitives', text: 'One control or one surface each, with no idea of what it holds: buttons, fields, checks, menus, sheets, hints, icons, and the parts a screen is laid out with. From the entry /primitives.', view: 'primitives', id: 'button', see: 'the primitives' },
   { name: 'Components', text: 'Primitives put together for one need: a field with its label and its error, a date, a search box, a note, a row that opens, a list of items, a message, a prompt template, a cited answer, a notice. From the entry /components.', view: 'components', id: 'note', see: 'a component' },
   { name: 'Assemblies', text: 'Components that do a whole function together: the command palette, a conversation and its field, a document assistant, extraction and revision reviews, a recording with its transcript, a dictation, a deck decided one card at a time, a tree, the attachments; and, each on an entry of its own, a table, a long list, a list put in order by hand, a rich text field and a graph canvas.', view: 'assemblies', id: 'chat', see: 'a conversation' },
-  { name: 'Applications, as examples', text: 'Whole interactive apps composed strictly from the three levels above inside ThemeShell, wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it.', view: 'theme-dreamdiver', see: 'the generic themes & example apps' },
+  { name: 'Applications, as examples', text: 'Whole interactive apps composed strictly from the three levels above inside ThemeShell, wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri. Sigrid Canvas compares screens of the example apps, the test apps and the UX flows.', view: 'theme-dreamdiver', see: 'the generic themes & example apps' },
 ]
 
 /** What the toolkit rests on, as the README says it, each with where to see it. */
@@ -237,7 +219,7 @@ export function PhilosophyView({
       break
     case 'philosophy-principles':
       stage = (
-        <SurfaceCard pad="lg" gap="lg" data-primary-region="">
+        <Card pad="lg" gap="lg" data-primary-region="">
           <Column gap="md">
             <Text variant="note">One solid action (R3) — every other action stays outline or ghost</Text>
             <Cluster gap="sm" wrap>
@@ -257,14 +239,14 @@ export function PhilosophyView({
               </Column>
             ))}
           </div>
-        </SurfaceCard>
+        </Card>
       )
       takeaway = 'Fields and outline buttons wear a hairline border; raised cards wear a quiet shadow — never both on the same element (R4).'
       footerLink = <See view="guidelines" id="guidelines-rules">Read all rules R1–R15</See>
       break
     case 'philosophy-focus':
       stage = (
-        <SurfaceCard pad="lg" gap="lg">
+        <Card pad="lg" gap="lg">
           <Column gap="sm">
             <Text variant="note">Toggle List / Board — notice how Search leaves its empty slot instead of shifting Add</Text>
             <StableDemo />
@@ -280,7 +262,7 @@ export function PhilosophyView({
               </Column>
             ))}
           </div>
-        </SurfaceCard>
+        </Card>
       )
       takeaway = 'Interrupt only when the task needs a decision. After a move, offer Undo. If the move fails, keep the error beside the file. Before permanent deletion, ask once.'
       footerLink = (
@@ -294,7 +276,7 @@ export function PhilosophyView({
       stage = (
         <Column gap="md" data-primary-free="">
           <TouchDemo />
-          <SurfaceCard pad="lg" gap="md">
+          <Card pad="lg" gap="md">
             <div className="grid gap-4 sm:grid-cols-2">
               {PHONE_PRINCIPLES.slice(0, 4).map((p) => (
                 <Column key={p.title} gap="xs">
@@ -319,7 +301,7 @@ export function PhilosophyView({
                 ))}
               </div>
             </Disclosure>
-          </SurfaceCard>
+          </Card>
         </Column>
       )
       takeaway = 'Do not design a second app for mobile: AppShell collapses inspector → sidebar → labels in one predictable order.'
@@ -328,7 +310,7 @@ export function PhilosophyView({
     default:
       stage = (
         <Column gap="md">
-          <SurfaceCard pad="lg">
+          <Card pad="lg">
             <ol role="list" className="flex flex-col">
               {LEVELS.map((level) => (
                 <li key={level.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
@@ -342,7 +324,7 @@ export function PhilosophyView({
                 </li>
               ))}
             </ol>
-          </SurfaceCard>
+          </Card>
           <Disclosure label="Four underlying engine layers" animated={animated}>
             <ol role="list" className="flex flex-col">
               {LAYERS.map((layer) => (
@@ -396,9 +378,9 @@ function Rule({ id, title, example, bare = false, see, children }: { id: string;
         bare ? (
           <Column gap="sm">{example}</Column>
         ) : (
-          <SurfaceCard pad="md" gap="sm">
+          <Card pad="md" gap="sm">
             {example}
-          </SurfaceCard>
+          </Card>
         )
       ) : null}
     </li>
@@ -474,7 +456,7 @@ const SCREEN_CHECKS = [
 
 function ChecklistCard({ icon, title, items }: { icon: IconName; title: string; items: readonly string[] }) {
   return (
-    <SurfaceCard pad="lg" gap="sm">
+    <Card pad="lg" gap="sm">
       <h3 className="flex items-center gap-2 text-sm font-heading text-ink">
         <span aria-hidden="true" className="inline-flex text-ink-mute [&_svg]:size-4">
           <Icon name={icon} />
@@ -488,7 +470,7 @@ function ChecklistCard({ icon, title, items }: { icon: IconName; title: string; 
           </li>
         ))}
       </ul>
-    </SurfaceCard>
+    </Card>
   )
 }
 
@@ -540,16 +522,16 @@ function TouchDemo() {
     <div className="@container">
       <div className="grid gap-4 @2xl:grid-cols-2">
         <div data-sample="pointer-fine" data-density="normal" style={densityVariables('normal')}>
-          <SurfaceCard pad="md" gap="sm">
+          <Card pad="md" gap="sm">
             <Text variant="kicker">With a mouse: {DENSITIES.find((d) => d.id === 'normal')?.control.md}px and {DENSITIES.find((d) => d.id === 'normal')?.control.sm}px</Text>
             <Cluster gap="md">{controls(false)}</Cluster>
-          </SurfaceCard>
+          </Card>
         </div>
         <div data-sample="pointer-coarse" data-density={TOUCH.id} data-touch-text="" style={densityVariables(TOUCH)}>
-          <SurfaceCard pad="md" gap="sm">
+          <Card pad="md" gap="sm">
             <Text variant="kicker">With a finger: buttons {TOUCH_CONTROL}px with a {TOUCH_TARGET}px area, fields {TOUCH_TARGET}px</Text>
             <Cluster gap="md">{controls(true)}</Cluster>
-          </SurfaceCard>
+          </Card>
         </div>
       </div>
     </div>
@@ -667,9 +649,9 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
             example={
               <>
                 <Input aria-label="Sample field" placeholder="Search by name" className="w-full" />
-                <SurfaceCard pad="sm">
+                <Card pad="sm">
                   <Text>A raised card</Text>
-                </SurfaceCard>
+                </Card>
               </>
             }
           >

@@ -20,8 +20,8 @@
 // `header` and `footer`. A rail shows the optional `railHeader` and keeps compact footer controls. A
 // `SidebarAccount` is its avatar there, and a `SidebarRow` may keep a single control (`SidebarEdgeContext`).
 // A labelled group can instead collapse to a searchable popover. Its trigger keeps the current place in its name.
-// With `animated` one hover background glides between the rows under the pointer; the selection tint never slides:
-// the row chosen has it at once, in every group (`NavItem`, nav-list.tsx).
+// Hover, press and selection on rows change at once without a gliding background (`NavItem`, nav-list.tsx);
+// `animated` governs the drawer slide, sidebar width slide, group reveal and turning arrows.
 import * as React from "react"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
@@ -35,10 +35,9 @@ import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellC
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { AppShellContext } from "./app-shell"
-import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NAV_HOVER_ROWS, NAV_ROW_ON_SIDEBAR, NavContext, NavItem, ToneContext, type NavItemProps } from "./nav-list"
+import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NAV_ROW_ON_SIDEBAR, NavContext, NavItem, ToneContext, type NavItemProps } from "./nav-list"
 import { SidebarEdgeContext } from "./sidebar-row"
 import { SearchField } from "../components/search-field"
-import { HoverFollow } from "../primitives/hover-follow"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Tooltip } from "../primitives/tooltip"
 import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover"
@@ -118,8 +117,8 @@ export type SidebarProps = {
   /** Filter rows as the user types. "adaptive" also puts a search trigger on the rail. */
   search?: boolean | "adaptive" | undefined
   /**
-   * The drawer slides in, the arrows of the groups turn and one hover background glides between the rows (off by
-   * default, never with prefers-reduced-motion). The tint of the chosen row never moves: it is on the row chosen at once.
+   * The drawer slides in, the sidebar panel eases and group arrows turn (off by default, never with
+   * prefers-reduced-motion). Row hover and selection change at once without a gliding mark.
    */
   animated?: boolean | undefined
   /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
@@ -159,7 +158,7 @@ function resolveTouchFocus(list: HTMLElement | null): HTMLElement | null {
   )
 }
 
-/** Internal shared navigation body for `Sidebar` and `Drawer`: contexts, hover glide, empty search notice and item selection. */
+/** Internal shared navigation body for `Sidebar` and `Drawer`: contexts, empty search notice and item selection. */
 export type SidebarNavProps = {
   "aria-label": string
   memory: SidebarPosition | null
@@ -211,8 +210,7 @@ export function SidebarNav({ "aria-label": label, memory, rail, query, animated,
   }, [query, children, navEl, touchFocusRef])
   const context = React.useMemo(() => ({ rail, query, animated }), [rail, query, animated])
   const motion = useMotion(animated)
-  const followed = motion !== null
-  const rows = React.useMemo(() => ({ rail, query, results, onItemSelect, followed, Turn: motion?.Turn }), [rail, query, results, motion, followed, onItemSelect])
+  const rows = React.useMemo(() => ({ rail, query, results, onItemSelect, Turn: motion?.Turn }), [rail, query, results, motion, onItemSelect])
   return (
     <nav
       ref={setNav}
@@ -227,7 +225,7 @@ export function SidebarNav({ "aria-label": label, memory, rail, query, animated,
       // bar beside the rows is noise in the app's chrome): the wheel, a finger, the keys and focus still scroll it.
       data-scroll-shade=""
       className={cn(
-        "group/nav isolate relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]",
+        "relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]",
         results ? "max-h-80 flex-auto" : rail ? "-mx-2 px-2" : "-mx-(--sidebar-pad) px-(--sidebar-pad)",
       )}
     >
@@ -236,7 +234,6 @@ export function SidebarNav({ "aria-label": label, memory, rail, query, animated,
           <ToneContext.Provider value={results ? "page" : "sidebar"}>{children}</ToneContext.Provider>
         </NavContext.Provider>
       </SidebarContext.Provider>
-      {followed ? <HoverFollow container={navEl} rows={NAV_HOVER_ROWS} animated={animated} className={cn("group-active/nav:invisible", results ? "bg-selected/60" : "bg-sidebar-selected/70")} /> : null}
       {none ? (
         <p data-slot={emptySlot} role="status" className={cn("px-(--row-pad) py-2", results ? "text-ink-mute" : "text-sidebar-mute")}>
           {words.sidebar.empty}

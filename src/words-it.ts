@@ -287,6 +287,21 @@ export const ITALIAN_WORDS: Words = {
     quiet: 'Movimento minimo',
     keywords: 'movimento animazione animazioni transizioni riduci',
   },
+  actionDisplay: {
+    group: 'Tasti azione',
+    label: 'Tasti azione',
+    hint: 'Come si mostrano i pulsanti con un’icona chiara e parlante. Le azioni distruttive mantengono il verbo.',
+    icons: 'Tasti solo icone',
+    both: 'Tasti con icone e testo',
+    labels: 'Tasti solo testo',
+    keywords: 'tasti pulsanti bottoni azioni icone testo etichette tooltip',
+    modes: {
+      icons: { name: 'Solo icone', note: 'Icone chiare e parlanti con tooltip al passaggio o al focus.' },
+      both: { name: 'Icone e testo', note: 'Icona accanto al verbo: riconoscimento visivo e lettura insieme.' },
+      labels: { name: 'Solo testo', note: 'Solo etichette di testo, senza icone davanti ai pulsanti.' },
+    },
+    preview: { done: 'Fatto', remove: 'Rimuovi' },
+  },
   keys: {
     ctrl: 'Ctrl',
     cmd: 'Cmd',

@@ -4,6 +4,19 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Sigrid Canvas
+
+[Antidraw](https://github.com/AntidrawHQ/antidraw/tree/4ad3db0e229f260548a4cda7b5cf3151f8eff302) 0.0.25-alpha
+informed the comparison workflow. The [MIT notice](../THIRD_PARTY.md#antidraw) identifies the pinned revision.
+
+| Upstream reference | Sigrid adaptation |
+| --- | --- |
+| [React Flow preview nodes](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/Canvas.tsx) and [frame sizes](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/frame-size.ts) | [Comparison](../showcase/canvas/board.tsx) uses React Flow 13, Sigrid controls and local sources: the React examples, the test and theme apps and the UX flows. Several frames may point to a single screen. The Wide preset matches Antidraw's Desktop size. |
+| [Published layout v1](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/canvas-file.ts) | [intakeLayout](../showcase/canvas/layout.ts) reads matching positions and sizes only. The skip reasons, case-insensitive matching and matching by hand are Sigrid's. |
+| [Agent workflow](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/main/mcp/instructions.ts) | [sigrid-canvas-mcp](../bin/sigrid-canvas-mcp.mjs) implements a local snapshot handoff for review of the selection and comments. Resolving a comment the agent acted on, with a reply Canvas reads back from the same file, is Sigrid's. |
+
+Sigrid implements the behaviours independently. No upstream shell, service, runtime, interface assets or workspace code ship with Sigrid Canvas.
+
 ## Full-screen navigation
 
 [Ale's eight mobile menus](https://www.instagram.com/p/DhGdHwlJOSw/) inspired the eight examples
@@ -504,7 +517,6 @@ These are integrations. Their UI decisions are recorded against the relevant com
 | [Tauri plugin layout](https://v2.tauri.app/develop/plugins/), read from `tauri-plugin-haptics` 2.4.2 and `tauri` 2.13.0 | [`tauri-plugin-sigrid`](../crates/tauri-plugin-sigrid/src/lib.rs). Adapted: the shape of a plugin crate (build script, permissions, the registration of the Android and iOS classes, Gradle and Swift package files). The commands, the insets owner, the first-frame cover and the share sheet are the toolkit's own code. |
 | [Tauri dialog plugin](https://v2.tauri.app/plugin/dialog/) (`@tauri-apps/plugin-dialog` 2.9.0, read for its commands) | [`createNativeDialogs`](../tauri/dialogs.ts). Integrated: the system's message, question, open and save windows through the plugin's `message`, `open` and `save` commands and their `buttons` shape; no code or dependency copied. |
 | [CVA](https://github.com/joe-bell/cva), [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/dcastil/tailwind-merge) and [Tailwind CSS](https://tailwindcss.com/) | [Button](../src/primitives/button.tsx), [Badge](../src/primitives/badge.tsx), [`cn`](../src/lib/utils.ts) and [theme stylesheet](../src/styles/theme.css). Variants, utility class composition and styling. |
-| [Puck](https://github.com/puckeditor/puck), including its transitive Radix Popover | [Showcase editor](https://github.com/acaprino/sigrid/blob/f09a71707be2a1d8e8f8fa94452476b103031440/showcase/editor/puck.tsx). Development-only drag, selection, outline and history. |
 | [zero-slop-design](https://www.zeroslop.design/) 0.2.1 | [Vendored tool and notices](../tools/zero-slop-design/THIRD_PARTY_NOTICES.md) · [`DESIGN.md`](../DESIGN.md). The design-file format and linting tooling. |
 
 ## Historical sources and replacements
@@ -536,7 +548,7 @@ The [Ethel ADR-0009 v4][ethel-v4] records the six free **unlumen UI** registry i
 | [`button`](https://ui.unlumen.com/r/button.json) | Button motion | [`Button`](../src/primitives/button.tsx) · [motion implementation](../src/internal/motion-impl.tsx) |
 | [`animated-list`](https://ui.unlumen.com/r/animated-list.json) ([demo](https://ui.unlumen.com/components/animated-list)) | Stack list motion | [`ItemList`](../src/components/item-list.tsx) · [`ListRow`](../src/internal/motion-impl.tsx) |
 | [`tabs`](https://ui.unlumen.com/r/tabs.json) | Sliding highlight for the layout switch | [`ToggleGroup`](../src/primitives/toggle-group.tsx) · [`Tabs`](../src/primitives/tabs.tsx) |
-| [`sidebar-001`](https://ui.unlumen.com/r/sidebar-001.json) ([demo](https://ui.unlumen.com/components/sidebar-001)) | Gliding hover and turning disclosure arrow | [`Sidebar`](../src/layout/sidebar.tsx) · [`HoverFollow`](../src/primitives/hover-follow.tsx) |
+| [`sidebar-001`](https://ui.unlumen.com/r/sidebar-001.json) ([demo](https://ui.unlumen.com/components/sidebar-001)) | Turning disclosure arrow and gliding hover (now used by `ItemList` and standalone `HoverFollow`; navigation rows highlight immediately) | [`Sidebar`](../src/layout/sidebar.tsx) · [`HoverFollow`](../src/primitives/hover-follow.tsx) |
 | [`primitives-animate-tooltip`](https://ui.unlumen.com/r/primitives-animate-tooltip.json) | Hint entrance | [`Tooltip`](../src/primitives/tooltip.tsx) |
 
 **shadcn/ui** appears in [Ethel's early ADR][ethel-v2] as the planned base over Radix and was superseded by SmoothUI. Sigrid's [inventory finding F25](component-inventory.md#L75) explicitly traces the old narrow-screen `DialogHeader` centering to [shadcn/ui's DialogHeader](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/dialog.tsx). The [current dialog](../src/primitives/dialog.tsx) uses Sigrid's overlay tokens. The [bare-border compatibility rule](../src/styles/theme.css#L667) still mentions shadcn popovers.

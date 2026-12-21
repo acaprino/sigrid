@@ -6,9 +6,8 @@ across patterns. The [app checks](checks.md) cover a subset of those rules. Revi
 Run `npm run showcase` in the toolkit checkout and open the Layouts chapter to try the patterns at different
 widths. For working React examples, start with the [example index](../llms.txt).
 
-The app editor of the showcase (`/builder.html`) is these patterns as a tool: an app is made by dragging parts into the
-regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
-source.
+In [Sigrid Canvas](design-canvas.md) at `/canvas.html`, choose a React example, a test app or a UX flow.
+Use **Duplicate** to compare widths, themes and schemes, and **Interact** to check navigation.
 
 ## Finding a pattern
 
@@ -37,7 +36,6 @@ data. Payments, permissions, capture and messaging are simulated. The audio prev
 tones or an available local speech voice. Pausing case 013 remembers the selected role and team size
 in this tab until completion or restart when session storage is available.
 
-The app editor's component search narrows the results to parts it can insert.
 For terminal and agent use, see [search the showcase](checks.md#search-the-showcase).
 
 ## Browsing media
@@ -69,11 +67,11 @@ prompts demonstrate a flow and do not call a payment or permission service.
 **Stringers styles** accepts a style id or DESIGN.md. Family, material and typeface filters narrow the
 index. Only recognised fields are mapped to Sigrid settings. The companion scheme uses the same seed.
 The thumbnails and filters of untagged built-in examples use the screen kind and base theme as estimates.
-Choose the actual layout and assets separately. The builder exports the chosen settings.
+Choose the actual layout and assets separately.
 
 ## Build a document workspace
 
-Start with [Document desk](../agents/examples/document-desk.tsx) in the editor. Its four tabs hold local passage
+Start with [Document desk](../agents/examples/document-desk.tsx) in Sigrid Canvas. Its four tabs hold local passage
 search, field verification, revision decisions and plain-text masking. Each task stays in a reading column.
 Keep drafts, selections and review decisions in the parent so switching tabs preserves work until the app closes.
 Keep the source IDs stable between the selection, the answer and its numbered references.
@@ -271,7 +269,7 @@ For an app whose person keeps several things open (notes, files, documents) the 
 with `top="unified"`. There is no separate title bar: one row, flush above the sheet, is the window's title bar, and
 the open things are tabs that rise from the sheet's top line as one piece with it. The gallery shows it: view
 Practices, «Layout patterns», the «Documents» pattern; view Examples, section «Notes», a whole app in its four hosts;
-view Components, section «DocumentTabs». The app editor starts it as the `Notes` app and the «One top row» layout.
+view Components, section «DocumentTabs». The [Notes example](../agents/examples/notes.tsx) shows the unified top row.
 
 - The row is shared. At its start, over the sidebar and as wide as it, stand the button that shrinks and widens the
   sidebar, a hairline and the app (`sidebarHead`, a `ToolbarBrand`). After it come the open things (`tabs`, a
@@ -288,7 +286,7 @@ view Components, section «DocumentTabs». The app editor starts it as the `Note
   default: a sidebar the user widened stays wide.
 - `top="unified"` takes effect only with `frame="sheet"`. With `frame="line"` the frame draws the ordinary bar and
   ignores `windowControls`, `dragProps`, `topActions` and `sidebarHead`: do not pair them. The row is for an app with
-  a sidebar, which it shares the row with (the app editor offers it only then); an app without one keeps the ordinary
+  a sidebar, which it shares the row with; an app without one keeps the ordinary
   bar with its `ToolbarBrand`.
 - The row is the first stop of F6, above the layers of what opens, so the window stays movable and closable while a
   dialog is open.
@@ -470,8 +468,10 @@ For example, the default export needs a selection, while a full report is always
   (`ToolbarBrand page`). On a narrow bar the name gives way and the place stays.
 - Order: the app and the place, then room that moves the window (`ToolbarSpacer`), then find (`ToolbarSearch`), then
   switches of the view, then actions, the solid one last.
-- An action used many times a day is an icon alone with its name as a hint and its key. An action used rarely, or one
-  whose icon nobody would guess, keeps its word, or goes in a menu.
+- An action with a clear semantic icon renders as an icon with its name in a `Tooltip` and its key by default, and
+  adapts automatically when the person switches `ActionDisplay` to `'both'` or `'labels'` (override a single control
+  with `actionDisplay`, or pin a word with `keepWord`). An action whose icon nobody would guess keeps its word alone, or
+  goes in a menu.
 - Rest the search as a field (`closed="field"`) where searching is the main way in, as the magnifier where it is one
   tool among others.
 - Two actions in one bar never share an icon. The magnifier is the search; the button that opens the command palette
@@ -862,7 +862,7 @@ Pass `open` and `onOpenChange` together if another part of the app controls visi
 
 Choose the [entrance](motion.md#transitions-by-component) separately. The Showcase under
 Layouts → FullscreenMenu offers eight examples and lets you combine all three layouts with
-each of the six entrances. The editor exports the same choices from a full-screen menu in the bar.
+each of the six entrances.
 
 ## The settings of how it moves and sounds
 

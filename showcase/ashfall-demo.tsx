@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useExampleState } from './example-state'
 import { useDashboardChartHeight } from './dashboard'
-import { COLORS, ITALIAN_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { COLORS, ITALIAN_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,

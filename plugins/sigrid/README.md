@@ -9,10 +9,18 @@ Install it in the agent host. Install the toolkit in the app. A project can also
 |---|---|---|
 | Start in an empty folder | [`sigrid-new-app`](skills/sigrid-new-app/SKILL.md) | Create a Sigrid app for tracking invoices with a list and a detail screen. |
 | Change an existing screen | [`sigrid`](skills/sigrid/SKILL.md) | Add an Archive command and offer Undo from the notice. |
+| Compare frames or review an Antidraw layout | [`sigrid-canvas`](skills/sigrid-canvas/SKILL.md) | Compare the phone and tablet frames and summarize the selected comments. |
 | Change appearance or preferences | [`sigrid-theme`](skills/sigrid-theme/SKILL.md) | Apply Ashfall and preview the brand colour in light and dark. |
 | Run as a native app in Tauri | [`sigrid-native`](skills/sigrid-native/SKILL.md) | Wrap the app for macOS and Android, with the system's menus, bars and share sheet. |
 | Review usability | [`sigrid-review`](skills/sigrid-review/SKILL.md) | Review the payment flow at phone and desktop widths without editing it. |
 | Report measured coverage | [`sigrid-audit`](skills/sigrid-audit/SKILL.md) | Audit the configured pages and list any skipped checks. |
+
+## From a Sigrid Canvas selection
+
+Use `sigrid-canvas` with a `sigrid-canvas.json` file from **Canvas → Agent handoff**. For example, ask the agent to
+read the selected frame’s comments and identify what to test on a phone. The toolkit’s `docs/design-canvas.md`
+describes the optional MCP command for Codex and other clients. The command ships with the toolkit.
+The plugin never starts it automatically. Follow the guide in the installed version.
 
 ## With Tauri
 
@@ -41,7 +49,7 @@ npm exec --no -- sigrid-catalog --search-icons "scontrino"
 npm exec --no -- sigrid-audit --help
 ```
 
-All six skills use “How to apply the rules” in the installed `DESIGN.md`. Start there for shared
+All seven skills use “How to apply the rules” in the installed `DESIGN.md`. Start there for shared
 behaviour, theme defaults and the role of each guide. Follow the installed APIs for that version.
 
 For collapsible details and secondary actions, use “Summaries and secondary actions” in

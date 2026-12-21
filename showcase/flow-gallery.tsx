@@ -23,7 +23,6 @@ import {
   type ColorHarmony,
   type InteractionSoundCue,
   type InteractionSoundPackId,
-  type MotionPresetName,
   type ThemePresetId,
   type TonePreset,
 } from '../src/index'
@@ -54,7 +53,7 @@ import {
   THEME_LABELS,
   type FlowLook,
 } from './flow-look'
-import { decisionTrail, resolvePlates, type StudyInput } from './flow-responses'
+import { decisionTrail, resolvePlates, reviseInputs, type StudyInput } from './flow-responses'
 import { FlowPreviewThumbnail, FlowStage, stepLawFor } from './flow-stage'
 import { DesignPicker } from './stringers'
 import { studies, type FlowStudy } from './flow-studies'
@@ -420,6 +419,11 @@ function Walkthrough({
             <Icon name={soundEnabled ? 'volume' : 'mute'} />
             {soundEnabled ? 'Sound on' : 'Sound'}
           </Button>
+          <Button asChild size="sm" variant="ghost">
+            <a href={`canvas.html?source=flow:${encodeURIComponent(flow.id)}`} target="_blank" rel="noopener noreferrer">
+              <Icon name="external" /> Open in Canvas
+            </a>
+          </Button>
         </Cluster>
       </div>
 
@@ -578,19 +582,7 @@ function Walkthrough({
           setTask={setTask}
           position={position}
           setPosition={setPosition}
-          onInput={input => setInputs(current => {
-            const updated = { ...current, [index]: { ...current[index], ...input } }
-            const templates = flow.templates
-            if (!templates || input.committed !== undefined) return updated
-            const previous = current[index]?.picked ?? templates[index]?.initial?.picked ?? 0
-            if (input.picked !== undefined && input.picked === previous) return current
-
-            // Clear the entire dependent chain, stopping at the first independent step.
-            for (let i = index + 1; templates[i]?.branch; i++) delete updated[i]
-            const last = templates.length - 1
-            if (updated[last]?.committed) updated[last] = { ...updated[last], committed: false }
-            return updated
-          })}
+          onInput={input => setInputs(current => reviseInputs(current, index, input, flow.templates))}
           onSelectStep={stepIdx => go('ux-flows', stepId(stepIdx))}
           onAdvance={() => go('ux-flows', next)}
           onBack={() => prev && go('ux-flows', prev)}

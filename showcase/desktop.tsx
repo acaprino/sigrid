@@ -14,7 +14,7 @@ import {
   type ThemePresetId,
   type TonePreset,
 } from '@acaprino/sigrid'
-import { MotionChoice, SoundSettings } from '@acaprino/sigrid/assemblies'
+import { ActionDisplayChoice, MotionChoice, SoundSettings, useKeptActionDisplay } from '@acaprino/sigrid/assemblies'
 import { Places } from '@acaprino/sigrid/layout'
 import { DescriptionList, FieldGroup, ItemGroup, ItemList, ItemRow, Note, SettingRow } from '@acaprino/sigrid/components'
 import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Input, Page, Select, Switch, Text } from '@acaprino/sigrid/primitives'
@@ -76,6 +76,7 @@ function NativeShellWorkbench() {
   const notices = useNotices()
   const [motion, setMotion] = useMotionChoice()
   const [sound, setSound] = useSoundChoice()
+  const [actionDisplay, setActionDisplay] = useKeptActionDisplay({ storageKey: 'sigrid.showcase.action-display' })
 
   const [customTitle, setCustomTitle] = React.useState('')
   const [progress, setProgress] = useStateOrNull()
@@ -321,6 +322,12 @@ function NativeShellWorkbench() {
         </Card>
 
         <Grid min="lg" gap="lg">
+          <Card pad="lg">
+            <Column gap="md">
+              <Heading level={3}>Persisted action buttons</Heading>
+              <ActionDisplayChoice value={actionDisplay} onChange={setActionDisplay} />
+            </Column>
+          </Card>
           <Card pad="lg">
             <Column gap="md">
               <Heading level={3}>Persisted motion preference</Heading>

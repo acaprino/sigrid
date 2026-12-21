@@ -8,17 +8,15 @@
 // neither.
 // Two tones: `page` (the default) for a list on the page or on a raised sheet, `sidebar` for a list on the app's
 // sidebar, where the theme has its own ink and its own selection (`sidebar-*`, the solid sidebar among them).
-// With motion on (`animated` on the `NavList` or the `Sidebar`, or `MotionProvider`) one hover background glides
-// between the rows under the pointer. The tint and the bar of the chosen row never travel and never fade: the row
-// chosen has them in the frame it becomes current, and the row left loses them in that frame, however far apart the
-// two are and whatever the list does around them (the owner's choice of 2026-12-18: a mark that slid from row to row
-// crossed the rows between and lagged behind the click).
+// The hover, press and selection of a navigation row all change in one frame, with no gliding background and no colour
+// easing: a sidebar is swept and clicked all day, so the row under the pointer highlights at once, the row pressed
+// darkens at once, and the row chosen takes its full tint and bar in the frame it becomes current while the row left
+// loses them in that same frame (the owner's choices of 2026-12-18 and 2026-12-21).
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { rowActionAttrs } from "../lib/rows"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { useMotion, type MotionImpl } from "../internal/motion"
-import { HoverFollow } from "../primitives/hover-follow"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import { Tooltip } from "../primitives/tooltip"
@@ -34,34 +32,28 @@ export const ToneContext = React.createContext<Tone>("page")
  */
 export const NavContext = React.createContext<NavRows>({ rail: false, query: "" })
 
-type NavRows = { onItemSelect?: (() => void) | undefined; rail: boolean; query: string; results?: boolean; followed?: boolean | undefined; Turn?: MotionImpl["Turn"] | undefined }
+type NavRows = { onItemSelect?: (() => void) | undefined; rail: boolean; query: string; results?: boolean; Turn?: MotionImpl["Turn"] | undefined }
 
 export type NavListProps = {
   /** Name of the navigation for screen readers («Mail folders»). */
   "aria-label": string
   tone?: Tone | undefined
-  /** One hover background glides between the rows under the pointer (off by default, never with prefers-reduced-motion). The tint of the chosen row never moves: it is on the row chosen at once. */
+  /** Turns the chevron of expandable nested rows (off by default, never with prefers-reduced-motion). Hover and selection change at once. */
   animated?: boolean | undefined
   className?: string | undefined
   children?: React.ReactNode
 }
 
-// Only unselected rows need a hover tint. A row with actions shares the tint across its entire surface.
-export const NAV_HOVER_ROWS = '[data-slot="nav-item-surface"]:not([data-current]), [data-slot="nav-item"]:not([data-in-surface], [aria-current="page"])'
-
 function NavList({ tone = "page", animated, className, children, ...props }: NavListProps) {
   const motion = useMotion(animated)
-  const followed = motion !== null
-  const [list, setList] = React.useState<HTMLUListElement | null>(null)
   const around = React.useContext(NavContext)
-  const rows = React.useMemo(() => ({ ...around, followed, Turn: motion?.Turn }), [around, motion, followed])
+  const rows = React.useMemo(() => ({ ...around, Turn: motion?.Turn }), [around, motion])
   return (
     <nav data-slot="nav-list" data-tone={tone} {...props}>
-      <ul ref={setList} role="list" className={cn("group/nav isolate relative flex flex-col gap-0.5", className)}>
+      <ul role="list" className={cn("flex flex-col gap-0.5", className)}>
         <NavContext.Provider value={rows}>
           <ToneContext.Provider value={tone}>{children}</ToneContext.Provider>
         </NavContext.Provider>
-        {followed ? <HoverFollow container={list} rows={NAV_HOVER_ROWS} as="li" animated={animated} className={cn("group-active/nav:invisible", tone === "sidebar" ? "bg-sidebar-selected/70" : "bg-selected/60")} /> : null}
       </ul>
     </nav>
   )
@@ -90,25 +82,17 @@ const SURFACE = cn(
   "relative flex min-h-(--control-md) w-full items-center rounded-md pointer-coarse:min-h-11",
   "data-[current]:before:absolute data-[current]:before:top-1/2 data-[current]:before:start-0 data-[current]:before:h-3.5 data-[current]:before:w-0.5 data-[current]:before:-translate-y-1/2 data-[current]:before:rounded-full data-[current]:before:content-['']",
 )
+// Hover, press and selection change at once (no colour easing: motion.css eases every button and link while motion is
+// on), so the row under the pointer lights up immediately, a pressed row darkens slightly below the chosen fill, and
+// the chosen row paints its full tint and bar in the frame it becomes current while keeping it unchanged on press.
 const SURFACE_TONES: Record<Tone, string> = {
-  page: "text-ink-soft hover:bg-selected/60 hover:text-ink data-[current]:bg-selected data-[current]:text-selected-ink data-[current]:before:bg-place-mark",
-  sidebar: "text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
-}
-const SURFACE_TONES_FOLLOWED: Record<Tone, string> = {
-  page: "text-ink-soft hover:text-ink not-data-[current]:active:bg-selected/80 not-data-[current]:active:text-ink data-[current]:bg-selected data-[current]:text-selected-ink data-[current]:before:bg-place-mark",
-  sidebar: "text-sidebar-ink hover:text-sidebar-selected-ink not-data-[current]:active:bg-sidebar-selected/80 not-data-[current]:active:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
+  page: "text-ink-soft transition-none! not-data-[current]:hover:bg-selected/60 not-data-[current]:hover:text-ink not-data-[current]:active:bg-selected/80 not-data-[current]:active:text-ink data-[current]:bg-selected data-[current]:text-selected-ink data-[current]:before:bg-place-mark",
+  sidebar: "text-sidebar-ink transition-none! not-data-[current]:hover:bg-sidebar-selected/70 not-data-[current]:hover:text-sidebar-selected-ink not-data-[current]:active:bg-sidebar-selected/80 not-data-[current]:active:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
 }
 const IN_SURFACE = "bg-transparent! hover:bg-transparent! active:bg-transparent! aria-[current=page]:bg-transparent! aria-[current=page]:before:content-none!"
 const TONES: Record<Tone, string> = {
-  page: "text-ink-soft hover:bg-selected/60 hover:text-ink active:bg-selected active:text-selected-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
-  sidebar: `text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
-}
-// With the hover glide a row draws no hover tint of its own, and its press and its selection change at once: no
-// colour easing (motion.css eases the colours of every button and link while motion is on), so the tint is on the row
-// chosen in the frame it becomes current and gone from the row left in that frame. Pressed, the chosen row keeps its tint.
-const TONES_FOLLOWED: Record<Tone, string> = {
-  page: "text-ink-soft hover:text-ink transition-none! not-aria-[current=page]:active:bg-selected/80 not-aria-[current=page]:active:text-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
-  sidebar: `text-sidebar-ink hover:text-sidebar-selected-ink transition-none! not-aria-[current=page]:active:bg-sidebar-selected/80 not-aria-[current=page]:active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
+  page: "text-ink-soft transition-none! not-aria-[current=page]:hover:bg-selected/60 not-aria-[current=page]:hover:text-ink not-aria-[current=page]:active:bg-selected/80 not-aria-[current=page]:active:text-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
+  sidebar: `text-sidebar-ink transition-none! not-aria-[current=page]:hover:bg-sidebar-selected/70 not-aria-[current=page]:hover:text-sidebar-selected-ink not-aria-[current=page]:active:bg-sidebar-selected/80 not-aria-[current=page]:active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
 }
 /**
  * A row of the navigation on the sidebar, in form and inks: its height, its padding, its corners, the tint under the
@@ -181,7 +165,7 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
   const words = useWords()
   const tone = React.useContext(ToneContext)
   const rows = React.useContext(NavContext)
-  const { rail, query, results, followed, onItemSelect, Turn } = rows
+  const { rail, query, results, onItemSelect, Turn } = rows
   // The name of the row as text, for the search and for the hint of the rail: a row whose name is not plain text is
   // never hidden by a search, and has no hint.
   const name = typeof children === "string" ? children : undefined
@@ -206,7 +190,7 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
     "data-level": level > 0 ? level : undefined,
     "data-in-surface": withActions ? "" : undefined,
     "aria-current": current ? ("page" as const) : undefined,
-    className: cn(ROW, (followed ? TONES_FOLLOWED : TONES)[tone], FOCUS_RING_INSET, "disabled:pointer-events-none disabled:opacity-50", rail && "justify-center px-0", !rail && LEVEL[level], twoLines && "py-1", withActions && cn("min-w-0 flex-1 pe-1", IN_SURFACE), className),
+    className: cn(ROW, TONES[tone], FOCUS_RING_INSET, "disabled:pointer-events-none disabled:opacity-50", rail && "justify-center px-0", !rail && LEVEL[level], twoLines && "py-1", withActions && cn("min-w-0 flex-1 pe-1", IN_SURFACE), className),
   }
   const content = (
     <>
@@ -258,7 +242,7 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
         <div
           data-slot="nav-item-surface"
           data-current={current ? "" : undefined}
-          className={cn(SURFACE, (followed ? SURFACE_TONES_FOLLOWED : SURFACE_TONES)[tone])}
+          className={cn(SURFACE, SURFACE_TONES[tone])}
         >
           {row}
           <div data-slot="nav-item-actions" className="flex shrink-0 items-center gap-0.5 pe-1">

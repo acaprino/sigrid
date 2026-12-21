@@ -1,7 +1,6 @@
 // Workspace: Laid out as Xiox, in the sheet frame: the views as tabs in the bar with a «Commands» button, a sidebar of categories, a status row, a list in a panel, the details, the actions and the keys at the foot.
-// A whole app in the toolkit's frame, written by the app editor of the showcase (scripts/agents.mjs). It is `src/App.tsx`
-// of the project the editor exports; where it runs and its window come from `@acaprino/sigrid/tauri`.
-// Workspace: made with the Sigrid app editor. Every part is the toolkit's own; change anything.
+// A whole app in the toolkit's frame, written by hand (showcase/written/workspace.tsx) and run in the showcase. It is `src/App.tsx`
+// of a project; where it runs and its window come from `@acaprino/sigrid/tauri`.
 import { useEffect, useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import {
@@ -16,12 +15,12 @@ import { KeyHints } from '@acaprino/sigrid/assemblies'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
 type Screen = 'cleanup' | 'registry' | 'settings'
-const SCREENS: Record<Screen, string> = { cleanup: 'Cleanup', registry: 'Registry', settings: 'Settings' }
+export const SCREENS: Record<Screen, string> = { cleanup: 'Cleanup', registry: 'Registry', settings: 'Settings' }
 // Where the app runs: a Tauri window of its own on a computer, or a browser (or a phone, where the system draws the window).
 const HOST = readHost()
 
-export function App() {
-  const [screen, setScreen] = useState<Screen>('cleanup')
+export function App({ initialScreen = 'cleanup' }: { initialScreen?: Screen }) {
+  const [screen, setScreen] = useState<Screen>(initialScreen)
   const [menu, setMenu] = useState(false)
   // The details start open only where they are docked beside the content: on a narrow frame they would cover it.
   const [details, setDetails] = useState(() => window.matchMedia('(min-width: 1000px)').matches)
@@ -145,8 +144,7 @@ export function App() {
   const actions: Partial<Record<Screen, ReactNode>> = {
     cleanup: (
       <>
-        <Button variant="outline" disabled={busy} onClick={() => runJob()}>
-          <Icon name="refresh" />
+        <Button variant="outline" icon={<Icon name="refresh" />} disabled={busy} onClick={() => runJob()}>
           Analyze
         </Button>
         <Button onClick={() => say('2 items cleaned')}>Clean 2 items</Button>

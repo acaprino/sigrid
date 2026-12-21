@@ -17,7 +17,7 @@ import { MOTION_CAUSES, MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOT
 import type { KeptMotion } from './motion-commands'
 import { playInteractionSound } from '../internal/interaction-sound'
 import type { InteractionSoundName } from '../internal/interaction-sound-bank'
-import type { ThemeDef } from '../theme-catalog'
+import { ACTION_DISPLAY_MODES, type ActionDisplay, type ThemeDef } from '../theme-catalog'
 import { TONE_PRESETS, presetTone, tonePresetOf, type ThemeScheme, type ThemeTone, type TonePreset } from '../theme-engine'
 import { themeVariables, type ThemePick, toneHasEffect } from '../themes'
 import { useWords, type Words } from '../words'
@@ -1173,6 +1173,67 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
           ) : null}
         </>
       ) : null}
+    </ChoiceGroup>
+  )
+}
+
+/** The words of `ActionDisplayChoice`: optional override over the active `WordsProvider` pack. */
+export type ActionDisplayText = Pick<Words['actionDisplay'], 'label' | 'hint' | 'modes' | 'preview'>
+
+function ActionDisplayPreview({ mode, preview }: { mode: ActionDisplay; preview: ActionDisplayText['preview'] }) {
+  const pill = 'inline-flex h-6 items-center justify-center gap-1 rounded-sm border border-line bg-raised text-2xs font-medium text-ink'
+  const showIcon = mode !== 'labels'
+  const showWord = mode !== 'icons'
+  return (
+    <span aria-hidden="true" data-slot="action-display-preview" data-mode={mode} className="flex h-full items-center justify-center gap-2 bg-paper-2 px-2">
+      <span className={cn(pill, showWord ? 'px-2' : 'w-6')}>
+        {showIcon ? <Icon name="check" className="size-3.5" /> : null}
+        {showWord ? <span>{preview.done}</span> : null}
+      </span>
+      <span className={cn(pill, showWord ? 'px-2' : 'w-6')}>
+        {showIcon ? <Icon name="close" className="size-3.5" /> : null}
+        {showWord ? <span>{preview.remove}</span> : null}
+      </span>
+    </span>
+  )
+}
+
+/**
+ * Lets the person choose how action buttons with clear semantic icons display across the app: icons only with Tooltip
+ * (`'icons'`), icon beside label (`'both'`), or text labels only (`'labels'`). Each card renders a live anticipatory
+ * preview of `Done` and `Remove` before clicking. Reads its words from `WordsProvider` unless `text` is passed.
+ */
+export function ActionDisplayChoice({
+  value,
+  onChange,
+  text: given,
+}: {
+  value: ActionDisplay
+  onChange: (next: ActionDisplay) => void
+  /** The words of the choice; omit to take them from `WordsProvider` (English or Italian). */
+  text?: ActionDisplayText | undefined
+}) {
+  const words = useWords().actionDisplay
+  const text = given ?? words
+  const id = useId()
+  return (
+    <ChoiceGroup id={id} label={text.label} hint={text.hint}>
+      <ChoiceCards labelledBy={id}>
+        {ACTION_DISPLAY_MODES.map((mode) => (
+          <ChoiceCard
+            key={mode}
+            choice={value === mode}
+            name={text.modes[mode].name}
+            note={text.modes[mode].note}
+            onChoose={() => onChange(mode)}
+            preview={
+              <ChoicePreview kind={`action-display-${mode}`}>
+                <ActionDisplayPreview mode={mode} preview={text.preview} />
+              </ChoicePreview>
+            }
+          />
+        ))}
+      </ChoiceCards>
     </ChoiceGroup>
   )
 }

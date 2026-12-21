@@ -20,6 +20,7 @@ import {
   movementMs,
   movementPlays,
   registryVariables,
+  springEasing,
   withCause,
   withMovement,
   type MotionPresetName,
@@ -376,14 +377,27 @@ describe('global motion anti-collision invariants', () => {
       return z >= 1 ? 0 : Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z))
     }
 
-    // Critically damped `calm` spring: zero rebound regardless of 40px or 600px travel distance.
+    // Critically damped `calm` and `follow` springs: zero rebound regardless of 40px or 600px travel distance.
     expect(ratio(MOTION_PHYSICS.calm)).toBeGreaterThanOrEqual(1)
     expect(overshootFraction(MOTION_PHYSICS.calm)).toBe(0)
+    expect(ratio(MOTION_PHYSICS.follow)).toBeGreaterThanOrEqual(1)
+    expect(overshootFraction(MOTION_PHYSICS.follow)).toBe(0)
+    // Hover glide stays within its fast pointer budget (`faster`, ~90 ms) instead of dragging like a slow surface spring.
+    expect(springEasing(MOTION_PHYSICS.follow).ms).toBeLessThanOrEqual(110)
 
     const motionImpl = readFileSync(join(SRC_ROOT, 'internal', 'motion-impl.tsx'), 'utf8')
     expect(motionImpl).toContain("motionSpring('tab-pill', 'calm')")
-    expect(motionImpl).toContain("motionSpring('hover-follow', 'calm')")
+    expect(motionImpl).toContain("motionSpring('hover-follow', 'follow')")
     expect(motionImpl).toContain("motionSpring('reveal', 'calm')")
+
+    // Navigation lists (`Sidebar`, `Rail`, `Drawer`, `NavList`) paint hover immediately instead of mounting HoverFollow.
+    for (const file of ['sidebar.tsx', 'rail.tsx', 'drawer.tsx', 'nav-list.tsx']) {
+      expect(readFileSync(join(SRC_ROOT, 'layout', file), 'utf8'), file).not.toContain('<HoverFollow')
+    }
+
+    // Quiet chrome suppresses CSS `:hover` fills inside `[data-hover-follow]` so HoverFollow never doubles up.
+    const chromeCss = readFileSync(join(SRC_ROOT, 'styles', 'theme', 'chrome.css'), 'utf8')
+    expect(chromeCss).toContain('[data-hover-follow]')
 
     // `Switch bouncy` analytical peak overshoot across the widest thumb travel (`lg`: 26px - 2px = 24px) must be visible
     // (> 0.5px) yet strictly less than the 2px track inset (< 1.6px) so the thumb never pokes outside the border.

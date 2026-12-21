@@ -18,6 +18,7 @@ import type { InteractionSoundCue } from './internal/interaction-sound'
 import type { InteractionSoundName, InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { MotionEase } from './internal/motion'
 import { MOTION_TIMING, MOVEMENTS, MOVEMENT_NAMES, type MotionCause, type MotionEffect, type MotionPresetName, type MovementGroup, type MovementName } from './internal/motion-registry'
+import type { ActionDisplay } from './theme-catalog'
 
 /** The span the calendar's arrows move by, in its three views. */
 export type CalendarSpan = 'month' | 'year' | 'decade'
@@ -297,6 +298,23 @@ export interface Words {
     readonly quiet: string
     /** Other words the four are found by in the palette. */
     readonly keywords: string
+  }
+  /** What `ActionDisplayChoice` and `useActionDisplayCommands` say: how action buttons with clear semantic icons display. */
+  readonly actionDisplay: {
+    /** The heading in the command palette and in Settings. */
+    readonly group: string
+    readonly label: string
+    readonly hint: string
+    /** Command palette labels that stand alone without the heading. */
+    readonly icons: string
+    readonly both: string
+    readonly labels: string
+    /** Other words the three commands are found by in the palette. */
+    readonly keywords: string
+    /** Card titles and descriptions in `ActionDisplayChoice`. */
+    readonly modes: Readonly<Record<ActionDisplay, ChoiceWords>>
+    /** Sample action verbs shown inside the anticipatory preview cards. */
+    readonly preview: { readonly done: string; readonly remove: string }
   }
   /** The names of the keys that are held, where a key of a command is written out (`formatKeys`): Cmd and Option on a Mac. */
   readonly keys: {
@@ -1803,6 +1821,21 @@ export const DEFAULT_WORDS: Words = {
     calm: 'Calm motion',
     quiet: 'Minimal motion',
     keywords: 'motion animation animations movement transitions reduce',
+  },
+  actionDisplay: {
+    group: 'Action buttons',
+    label: 'Action buttons',
+    hint: 'How buttons with clear semantic icons display. Destructive actions keep their verb.',
+    icons: 'Action icons only',
+    both: 'Action icons and labels',
+    labels: 'Action labels only',
+    keywords: 'actions buttons icons labels text tooltip',
+    modes: {
+      icons: { name: 'Icons', note: 'Clear semantic icons with a tooltip on hover or focus.' },
+      both: { name: 'Icons & labels', note: 'Icon beside the action verb for visual scan and reading.' },
+      labels: { name: 'Labels only', note: 'Plain text verbs without leading action icons.' },
+    },
+    preview: { done: 'Done', remove: 'Remove' },
   },
   keys: {
     ctrl: 'Ctrl',

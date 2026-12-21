@@ -156,6 +156,21 @@ export function resolvePlates(plates: readonly SpecimenTemplate[], inputs: Recor
   })
 }
 
+/**
+ * Record an answer on a step. Changing a choice clears the steps that depend on it, up to the first independent one,
+ * and takes back a confirmation already given: the gallery and Sigrid Canvas share this rule.
+ */
+export function reviseInputs(current: Record<number, StudyInput>, index: number, input: StudyInput, templates?: readonly SpecimenTemplate[]) {
+  const updated = { ...current, [index]: { ...current[index], ...input } }
+  if (!templates || input.committed !== undefined) return updated
+  const previous = current[index]?.picked ?? templates[index]?.initial?.picked ?? 0
+  if (input.picked !== undefined && input.picked === previous) return current
+  for (let i = index + 1; templates[i]?.branch; i++) delete updated[i]
+  const last = templates.length - 1
+  if (updated[last]?.committed) updated[last] = { ...updated[last], committed: false }
+  return updated
+}
+
 export function decisionTrail(plates: readonly Specimen[], currentIndex: number): TrailEntry[] {
   const entries: TrailEntry[] = []
   for (let i = 0; i < currentIndex; i++) {

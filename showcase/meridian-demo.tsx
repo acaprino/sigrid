@@ -2,7 +2,7 @@
 import * as React from 'react'
 import { ComparisonCopy, useExampleState } from './example-state'
 import { ITALIAN_WORDS, WordsProvider, type ApplyThemePresetOptions, type ThemePresetId, type ThemeScheme } from '../src/index'
-import { Badge, Button, Cluster, Column, Heading, Icon, Separator, Spacer, Split, Switch, Text, Tooltip } from '../src/primitives'
+import { Badge, Button, Cluster, Heading, Icon, Separator, Spacer, Split, Switch, Text, Tooltip } from '../src/primitives'
 import { Disclosure, ItemList, ItemRow } from '../src/components'
 import { AppShell, MultiPane, NavItem, Sidebar, SidebarGroup, useAppShell, type MultiPaneColumn } from '../src/layout'
 import { CityMap } from './atlante/Map'

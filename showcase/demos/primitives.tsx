@@ -1,6 +1,6 @@
 // Live demos for @acaprino/sigrid/primitives.
 import * as React from 'react'
-import { COLORS, markHueAttrs, usePhone } from '../../src/index'
+import { ActionDisplayProvider, COLORS, DEFAULT_ACTION_DISPLAY, isActionDisplay, markHueAttrs, usePhone, type ActionDisplay } from '../../src/index'
 import {
   Avatar, Badge, Button, Card as SampleCard, Cell as LayoutCell, Checkbox, Cluster, Column, Combobox, Count, Dot,
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader,
@@ -14,7 +14,7 @@ import {
   type FrameSurfaceHandle,
 } from '../../src/primitives'
 import {
-  DescriptionList, Empty, FormField, ItemList, ItemRow, Metric, Note, SearchField,
+  CopyButton, DescriptionList, Empty, FormField, ItemList, ItemRow, Metric, Note, SearchField,
 } from '../../src/components'
 import { StatusBar, StatusCell } from '../../src/layout'
 import { CommandsProvider, KeyHints, PALETTE_COMMAND, useCommand } from '../../src/assemblies'
@@ -52,6 +52,7 @@ export function Buttons({ animated }: { animated: boolean }) {
   const [likes, setLikes] = React.useState(48)
   const [slot, setSlot] = React.useState('')
   const [playing, setPlaying] = React.useState(false)
+  const [actionMode, setActionMode] = React.useState<ActionDisplay>(DEFAULT_ACTION_DISPLAY)
   return (
     <Section id="button" title="Button" note="At most one solid primary action per region (R3), with outline, secondary, ghost, link, destructive, async loading, and press-and-hold confirmation built in." example={
         <Column gap="lg">
@@ -154,6 +155,29 @@ export function Buttons({ animated }: { animated: boolean }) {
             <a href="#button">Read the guide</a>
           </Button>
         </Cell>
+      </Row>
+      <Row label="action display">
+        <Column gap="sm" width="prose">
+          <ToggleGroup
+            aria-label="Action display mode"
+            value={actionMode}
+            onValueChange={(next) => { if (isActionDisplay(next)) setActionMode(next) }}
+            animated={animated}
+          >
+            <ToggleGroupItem value="icons">Icons</ToggleGroupItem>
+            <ToggleGroupItem value="both">Icons & labels</ToggleGroupItem>
+            <ToggleGroupItem value="labels">Labels only</ToggleGroupItem>
+          </ToggleGroup>
+          <ActionDisplayProvider value={actionMode}>
+            <Cluster gap="sm" wrap align="center" data-sample="button-action-display">
+              <Button variant="ghost" size="sm" icon={<Icon name="check" />} animated={animated}>Done</Button>
+              <Button variant="ghost" size="sm" icon={<Icon name="close" />} animated={animated}>Remove</Button>
+              <CopyButton value="sigrid" variant="outline" animated={animated} />
+              <Button variant="destructive" size="sm" icon={<Icon name="delete" />} animated={animated}>Delete</Button>
+              <Button variant="outline" size="sm" icon={<Icon name="check" />} actionDisplay="both" animated={animated}>Always both</Button>
+            </Cluster>
+          </ActionDisplayProvider>
+        </Column>
       </Row>
       <Row label="tactile motion">
         <Cell label="magnetic (Rich)">

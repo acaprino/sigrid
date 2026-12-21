@@ -2,17 +2,17 @@
 // commands and their palette, light and dark, motion, sound, the language of the toolkit's words, Undo in a notice).
 // The first screen is a placeholder: replace the `home` view with the app's own screens, add a place for each, and keep the rest.
 import { useEffect, useState, type ReactNode } from 'react'
-import { IconProvider, InteractionSound, LOCALE_BY_LANGUAGE, MotionProvider, WORDS_BY_LANGUAGE, WordsProvider, useMedia, type SigridLanguage } from '@acaprino/sigrid'
+import { ActionDisplayProvider, IconProvider, InteractionSound, LOCALE_BY_LANGUAGE, MotionProvider, WORDS_BY_LANGUAGE, WordsProvider, useMedia, type SigridLanguage } from '@acaprino/sigrid'
 import { LUCIDE_ICONS } from '@acaprino/sigrid/icons-lucide'
 import { Button, Card, Cluster, Column, Count, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
 import { Empty, ItemList, ItemRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, NavItem, Places, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer } from '@acaprino/sigrid/layout'
 import {
-  CommandPalette, CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, useCommand, useInteractionUndo,
-  useKeptMotion, useKeptSound, useMotionCommands, useSchemeCommands,
+  CommandPalette, CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, useActionDisplayCommands, useCommand, useInteractionUndo,
+  useKeptActionDisplay, useKeptMotion, useKeptSound, useMotionCommands, useSchemeCommands,
 } from '@acaprino/sigrid/assemblies'
 import { TauriNative } from '@acaprino/sigrid/tauri'
-import { APP, LOOK, MOTION, SOUND, THEME } from './look'
+import { ACTION_DISPLAY, APP, LOOK, MOTION, SOUND, THEME } from './look'
 import { Settings, useKeptLanguage } from './Settings'
 
 // The app's commands and cues by name: a typo in an id fails the typecheck.
@@ -43,18 +43,21 @@ const placeAt = (hash: string): Place => (Object.hasOwn(PLACES, hash.slice(1)) ?
 export function App() {
   const [motion] = useKeptMotion(MOTION)
   const [sound] = useKeptSound(SOUND)
+  const [actionDisplay] = useKeptActionDisplay(ACTION_DISPLAY)
   const [language, setLanguage] = useKeptLanguage()
   return (
     <IconProvider pack={LUCIDE_ICONS}>
-      <WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>
-        <MotionProvider animated={motion.enabled} ease={motion.ease} pace={motion.pace} settings={motion.settings}>
-          <CommandsProvider>
-            <InteractionSound {...sound} pack={THEME.soundPack ?? undefined} />
-            <Screens language={language} onLanguage={setLanguage} />
-            <CommandPalette />
-          </CommandsProvider>
-        </MotionProvider>
-      </WordsProvider>
+      <ActionDisplayProvider value={actionDisplay}>
+        <WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>
+          <MotionProvider animated={motion.enabled} ease={motion.ease} pace={motion.pace} settings={motion.settings}>
+            <CommandsProvider>
+              <InteractionSound {...sound} pack={THEME.soundPack ?? undefined} />
+              <Screens language={language} onLanguage={setLanguage} />
+              <CommandPalette />
+            </CommandsProvider>
+          </MotionProvider>
+        </WordsProvider>
+      </ActionDisplayProvider>
     </IconProvider>
   )
 }
@@ -82,8 +85,9 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
 
   // Light, dark and the system's look: three commands of the palette, the same in every app.
   useSchemeCommands(LOOK)
-  // The motion presets in the palette: the same choice as in Settings, from the keyboard.
+  // The motion presets and action display modes in the palette: the same choices as in Settings, from the keyboard.
   useMotionCommands(MOTION)
+  useActionDisplayCommands(ACTION_DISPLAY)
   // An action is declared once: its name in the palette, its key, what it does, how it is taken back.
   useCommand({
     id: 'step.done',
@@ -123,7 +127,7 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
           <Heading size="small">{next.title}</Heading>
           <Text as="p" variant="muted">{next.how}</Text>
           <Cluster>
-            <Button command="step.done">Done</Button>
+            <Button command="step.done" icon={<Icon name="check" />}>Done</Button>
           </Cluster>
         </Card>
         <ItemList aria-label="Steps left">

@@ -157,6 +157,14 @@ export function isThemeSummaryWhen(value: unknown): value is ThemeSummaryWhen {
   return (THEME_SUMMARY_MODES as readonly unknown[]).includes(value)
 }
 
+/** How action buttons that declare a clear semantic icon render by default: icon alone with Tooltip (`'icons'`), icon beside label (`'both'`), or label alone (`'labels'`). */
+export type ActionDisplay = 'icons' | 'both' | 'labels'
+export const ACTION_DISPLAY_MODES = ['icons', 'both', 'labels'] as const satisfies readonly ActionDisplay[]
+export const DEFAULT_ACTION_DISPLAY: ActionDisplay = 'icons'
+export function isActionDisplay(value: unknown): value is ActionDisplay {
+  return (ACTION_DISPLAY_MODES as readonly unknown[]).includes(value)
+}
+
 /**
  * The four classical colour-wheel harmonies supported by the theme engine.
  * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected`, `selected-ink`)
@@ -300,6 +308,8 @@ export interface ThemeDef {
   readonly rowActions?: ThemeRowActions | undefined
   /** Optional disclosure and tool summaries. A local summaryWhen prop takes precedence. */
   readonly summaryWhen?: ThemeSummaryWhen | undefined
+  /** Default display mode for action buttons declaring a semantic icon (`'icons'`, `'both'`, or `'labels'`). User preference and per-button `actionDisplay` take precedence. */
+  readonly actionDisplay?: ActionDisplay | undefined
   /**
    * What the page's ground is made of. Absent or `glass` (default): the window's own material (Windows' acrylic, which
    * the host gives a transparent window) shows through the ground of the page and of the frame (the title bar, the bars,

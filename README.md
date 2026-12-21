@@ -22,12 +22,12 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-builder-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/showcase-builder-light.png">
-  <img src="docs/images/showcase-builder-light.png" alt="Sigrid's visual editor showing the Aurora Studio task list between the component palette and appearance settings.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-canvas-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/showcase-canvas-light.png">
+  <img src="docs/images/showcase-canvas-light.png" alt="Sigrid Canvas comparing Today, Board and Settings in the Tasks example.">
 </picture>
 
-<sub>Aurora Studio, a fictional observatory dashboard assembled in Sigrid's editor.</sub>
+<sub>Tasks in Sigrid Canvas. Compare existing screens and share frame comments.</sub>
 
 Sigrid provides React 19 components, a responsive app frame, and tools that check how screens are built and rendered. Its design rules keep navigation predictable and limit each region to one solid primary action.
 
@@ -90,7 +90,7 @@ export function ReadyButton({ onReady }: { onReady: () => void }) {
 
 ## Use with a coding agent
 
-The starter and the visual editor export both include `AGENTS.md` and `CLAUDE.md`. In an existing app,
+The starter includes `AGENTS.md` and `CLAUDE.md`. In an existing app,
 point the agent to `node_modules/@acaprino/sigrid/AGENTS.md`. In a workspace, run
 `node -p "require.resolve('@acaprino/sigrid/package.json')"` to locate the installed copy.
 
@@ -110,8 +110,8 @@ npm exec --no -- sigrid-catalog --search-icons "scontrino"
 Use [the verification guide](docs/checks.md) for build, audit and browser commands.
 [Release differences](docs/checks.md#release-differences) cover the older v0.0.34 catalogue and report.
 
-The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) supplies six skills
-for creating, building, theming, wrapping in Tauri, reviewing and auditing apps. The package includes the [agent instructions](AGENTS.md)
+The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) includes skills for creating, building, theming, wrapping in Tauri, reviewing and auditing apps.
+This checkout also includes [`sigrid-canvas`](docs/design-canvas.md#agent-handoff) for design handoffs. The package includes the [agent instructions](AGENTS.md)
 and [example index](llms.txt) independently of the plugin.
 
 ## Run the showcase
@@ -121,11 +121,15 @@ git clone https://github.com/acaprino/sigrid.git &&
   cd ./sigrid && npm ci && npm run showcase
 ```
 
-Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons, and interactive prototypes. Open the [visual editor](http://127.0.0.1:5180/builder.html) to compose a screen and export a React project. [For agents](http://127.0.0.1:5180/?view=agents) has prompts and installation commands for each supported host.
+Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons and prototypes.
+[Sigrid Canvas](http://127.0.0.1:5180/canvas.html) compares screens of the [React examples](showcase/written/), the test and theme apps
+and the UX flows. Choose **Interact** to try a screen, or duplicate its frame to check another width, theme or scheme.
+The [canvas guide](docs/design-canvas.md) covers Antidraw layouts, frame comments and the local MCP server, which reads a selection and resolves a comment an agent acted on.
+[For agents → Canvas](http://127.0.0.1:5180/?view=agents#agents-canvas) has a prompt for reviewing a selection.
 
 [Compare row actions and summaries](http://127.0.0.1:5180/?view=components#adaptive-details) on one editable report.
 Try Base, Ashfall and Meridian, then keep both elements visible with a local override.
-The editor offers the same [theme defaults](docs/reference.md#row-actions-and-summaries) under **Rows and details**.
+See [theme defaults](docs/reference.md#row-actions-and-summaries) for the corresponding props.
 
 Open [Atlante](http://127.0.0.1:5180/atlante.html) to try the **Meridian** theme in a full-window workspace.
 Move the pin, choose a grid size and start a scan on an illustrated map of Barcelona with simulated businesses.
@@ -147,9 +151,7 @@ Open [Distinta](http://127.0.0.1:5180/theme-bench.html?theme=velina) to record a
 Try [Faro in dark mode](http://127.0.0.1:5180/theme-bench.html?theme=lume&device=phone&scheme=dark). Adjust a room’s brightness,
 then open **Spegnimento** and **Ripeti** to see a menu above the time picker. The demo keeps changes in memory and controls no devices.
 
-Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a sidebar, a dock, a section strip and a compact place switcher. In the editor, start with **Canvas**, **Sections** or **Studio** and try the same project at phone and desktop widths.
-
-The editor includes its own toolkit build in the project ZIP, so components are available before the next release. Extract the entire ZIP, keep `sigrid.tgz` beside `package.json`, then run `npm install` and `npm run dev`. The first download from a local server builds the package. A static showcase build includes the archive in `showcase/dist/`.
+Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a sidebar, a dock, a section strip and a compact place switcher.
 
 ## Documentation
 

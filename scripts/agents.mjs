@@ -3,8 +3,8 @@
 //   it exports and, for each, the props the toolkit itself declares, with their comments. The props a component only
 //   passes on (those of a `<button>`, of an Ark or Base UI part) are not listed: `passesOn` says there are some.
 //   The object types a prop is made of (a column of the table, a notice, an option) are listed too, with their fields.
-// - `agents/examples/*.tsx`: whole apps in the frame of the toolkit (`AppShell`), written by the code export of the
-//   showcase's app editor from the apps it starts with. The same export is type-checked in test/editor-export.test.ts.
+// - `agents/discovery.json`: the showcase search index.
+// - `agents/examples/*.tsx`: the React apps maintained in showcase/written.
 // `node scripts/agents.mjs` writes them; with `--check` it leaves `agents/` as it is and fails if a file is not what
 // it would write (test/agents.test.ts runs it so). Run it after a change to a component's props or comments.
 import { build } from 'esbuild'
@@ -305,12 +305,11 @@ function iconCategoryData() {
   return { categories, categoryMeta }
 }
 
-/** The apps the editor starts with, as the source its export writes. */
-async function examples() {
+async function discoveryIndex() {
   const out = `${root}node_modules/.cache/sigrid-agents/`
   mkdirSync(out, { recursive: true })
   await build({
-    entryPoints: { editor: `${root}scripts/agents-editor.ts` },
+    entryPoints: { discovery: `${root}scripts/agents-discovery.ts` },
     outdir: out,
     bundle: true,
     format: 'esm',
@@ -320,19 +319,11 @@ async function examples() {
     outExtension: { '.js': '.mjs' },
     logLevel: 'silent',
   })
-  const { apps, searchEntries } = await import(`${pathToFileURL(`${out}editor.mjs`).href}?${Date.now()}`)
-  const index = { path: 'agents/discovery.json', text: '[\n' + searchEntries.map(entry => JSON.stringify(entry)).join(',\n') + '\n]\n' }
-  return [index, ...apps.map((app) => ({
-    path: `agents/examples/${app.id}.tsx`,
-    text: `// ${app.name}: ${app.about}\n// A whole app in the toolkit's frame, written by the app editor of the showcase (scripts/agents.mjs). It is \`src/App.tsx\`\n// of the project the editor exports; where it runs and its window come from \`@acaprino/sigrid/tauri\`.\n${app.source}`,
-  }))]
+  const { searchEntries } = await import(`${pathToFileURL(`${out}discovery.mjs`).href}?${Date.now()}`)
+  return { path: 'agents/discovery.json', text: '[\n' + searchEntries.map(entry => JSON.stringify(entry)).join(',\n') + '\n]\n' }
 }
 
-/**
- * The example apps written by hand (showcase/written), which the showcase runs as they are: whole apps made of parts
- * the editor does not draw yet (a form to sign in, a path of steps). They import the package as an app does, so they
- * go out unchanged, with a line that says where they come from. Their first line is what they are, as the editor's.
- */
+// Keep examples directly usable as an App.tsx, with a pointer to the source file.
 function written() {
   const dir = `${root}showcase/written/`
   if (!existsSync(dir)) return []
@@ -345,7 +336,7 @@ function written() {
   })
 }
 
-const files = [{ path: 'agents/catalog.json', text: `${JSON.stringify(catalog(), null, 1)}\n` }, ...(await examples()), ...written()]
+const files = [{ path: 'agents/catalog.json', text: `${JSON.stringify(catalog(), null, 1)}\n` }, await discoveryIndex(), ...written()]
 const stale = files.filter((file) => !existsSync(`${root}${file.path}`) || readFileSync(`${root}${file.path}`, 'utf8').replace(/\r\n/g, '\n') !== file.text)
 const kept = new Set(files.map((file) => file.path))
 const gone = existsSync(`${root}agents/examples`) ? readdirSync(`${root}agents/examples`).map((name) => `agents/examples/${name}`).filter((path) => !kept.has(path)) : []

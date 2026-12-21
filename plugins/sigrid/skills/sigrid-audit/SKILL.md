@@ -11,6 +11,10 @@ Use `npm exec --no -- sigrid-audit --help` to confirm the installed options. Rev
 `serve` command and backend before opening a page. Skip browser work if it could affect real data.
 Use an isolated test environment for any state changes.
 
+For a Sigrid Canvas handoff, use `sigrid-canvas` and see the installed `docs/design-canvas.md` when available. Use frame sizes and
+comments to plan browser coverage. Record the measured routes, widths and states separately. A selection
+snapshot or Antidraw layout alone cannot establish contrast, target size or keyboard behaviour.
+
 Separate measured failures from judgements under “How to apply the rules” in the installed
 `DESIGN.md`. Review the active type scale, heading levels, enlarged text and clipped labels
 against “Typographic roles and type scales” in `docs/reference.md`. A theme may change Base

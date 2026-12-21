@@ -759,7 +759,7 @@ export function Turn({ open, children }: { open: boolean; children: ReactNode })
   )
 }
 
-type Box = { top: number; left: number; restart?: { top: number; left: number }; width: number; height: number; fromX: number; fromY: number; radius: string }
+type Box = { top: number; left: number; width: number; height: number; fromX: number; fromY: number; radius: string }
 
 /** A size ratio to start from, or 1 when there is nothing to start from or the difference is not worth a movement. */
 const ratio = (from: number | undefined, to: number) => (from && to && Math.abs(from / to - 1) > 0.001 ? from / to : 1)
@@ -767,16 +767,55 @@ const ratio = (from: number | undefined, to: number) => (from && to && Math.abs(
 /** The same place and size: nothing to draw again. */
 const sameBox = (a: Box, b: Box) => a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height && a.radius === b.radius
 
+/** The same box dimensions and corners: position moves imperatively via `x`/`y` without a React re-render. */
+const sameShape = (a: Box, b: Box) => a.width === b.width && a.height === b.height && a.radius === b.radius
+
+/** Maximum gap (px) between two adjacent matching rows bridged without dropping the hover highlight. */
+const MAX_ROW_GAP_PX = 16
+
+/** Whether `(px, py)` sits strictly in the gap between two adjacent rows (vertical or horizontal, LTR or RTL). */
+function inRowGap(container: HTMLElement, ancestor: Element, under: Element, selector: string, skip: Element | null, px: number, py: number): boolean {
+  let item: Element | null = under
+  while (item && item.parentElement !== ancestor) item = item.parentElement
+  if (!item) return false
+  const u = under.getBoundingClientRect()
+  const matchRow = (el: Element | null): Element | null => {
+    if (!el || el === skip || el.hasAttribute('inert')) return null
+    return el.matches(selector) ? el : el.querySelector(selector)
+  }
+  for (const sib of [item.previousElementSibling, item.nextElementSibling]) {
+    const other = matchRow(sib)
+    if (!other || !container.contains(other)) continue
+    const b = other.getBoundingClientRect()
+    const top = u.bottom <= b.top + 1 ? u : b.bottom <= u.top + 1 ? b : null
+    if (top) {
+      const bot = top === u ? b : u
+      if (bot.top - top.bottom <= MAX_ROW_GAP_PX && py >= top.bottom - 1 && py <= bot.top + 1 && px >= Math.min(u.left, b.left) && px <= Math.max(u.right, b.right)) {
+        return true
+      }
+      continue
+    }
+    const left = u.right <= b.left + 1 ? u : b.right <= u.left + 1 ? b : null
+    if (left) {
+      const right = left === u ? b : u
+      if (right.left - left.right <= MAX_ROW_GAP_PX && px >= left.right - 1 && px <= right.left + 1 && py >= Math.min(u.top, b.top) && py <= Math.max(u.bottom, b.bottom)) {
+        return true
+      }
+    }
+  }
+  return false
+}
+
 /**
  * One hover background for the whole container: it appears at once on the first row, glides with the pointer from row
- * to row (`MOTION.follow`) and fades when the pointer leaves. Only its transform moves: it takes the place and the size
- * of the new row at once, and is carried there from where and how large it was seen (a translation from the container's
- * corner, a scale from its own). So it also glides between rows of different heights, without animating a size, and it
- * has the corners of the row it is under. The rows are found by `selector` (delegation: no handler per row);
- * `container` must be positioned. A mouse or a pen: a finger has no hover. It never takes the pointer from the rows
- * under it. It follows its row: when rows come or go, or the list is resized, it is measured again, and it is gone
- * with a row that left; when anything scrolls the list under a still pointer it fades, since the row is no longer
- * under the pointer. `as` is the element it is drawn as: `li` inside a `<ul>` or an `<ol>`, which may hold nothing else.
+ * to row (`hover-follow`, critically damped `follow` spring matching the 90 ms `faster` budget) and fades when the
+ * pointer leaves. Position (`x`, `y`) is driven imperatively on `pointerover` with zero React commit stall, while size
+ * changes animate via `scaleX`/`scaleY` so rows of different heights morph cleanly without animating layout size.
+ * The rows are found by `selector` (delegation: no handler per row); `container` must be positioned. A mouse or a pen:
+ * a finger has no hover. It never takes the pointer from the rows under it. It follows its row: when rows come or go,
+ * or the list is resized, it is measured again, and it is gone with a row that left; when anything scrolls the list
+ * under a still pointer it fades, since the row is no longer under the pointer. `as` is the element it is drawn as:
+ * `li` inside a `<ul>` or an `<ol>`, which may hold nothing else.
  */
 export function HoverHighlight({ container, selector, className, as = 'div' }: { container: HTMLElement | null; selector: string; className?: string; as?: 'div' | 'li' }) {
   // null fades on leave. Drop the whole presence immediately when a selection takes over the row.
@@ -791,7 +830,15 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
     // The row the background is under, while there is one.
     let under: Element | null = null
     let target: Box | undefined
-    const measure = (row: Element): Box => {
+    let animX: { stop: () => void } | null = null
+    let animY: { stop: () => void } | null = null
+    const stopMotion = () => {
+      animX?.stop()
+      animY?.stop()
+      animX = null
+      animY = null
+    }
+    const measure = (row: Element): { next: Box; seen: DOMRect | undefined; originX: number; originY: number } => {
       const r = row.getBoundingClientRect()
       const c = container.getBoundingClientRect()
       const seen = mark.current?.getBoundingClientRect()
@@ -802,31 +849,57 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
         fromX: ratio(seen?.width, r.width), fromY: ratio(seen?.height, r.height),
         radius: getComputedStyle(row).borderRadius,
       }
-      // Keep momentum through consecutive rows. On a turn, stop both axes at the painted position
-      // during the input event. Otherwise the old spring can advance before React commits the new target.
-      if (seen && target) {
-        const top = seen.top - originY
-        const left = seen.left - originX
-        if ((next.top - target.top) * (target.top - top) < 0 || (next.left - target.left) * (target.left - left) < 0) {
-          x.jump(left)
-          y.jump(top)
-          next.restart = { top, left }
-        }
+      return { next, seen, originX, originY }
+    }
+    const moveTo = (next: Box, seen: DOMRect | undefined, originX: number, originY: number) => {
+      const transition = motionSpring('hover-follow', 'follow')
+      stopMotion()
+      if (!seen || ('duration' in transition && transition.duration === 0)) {
+        x.jump(next.left)
+        y.jump(next.top)
+        return
       }
-      target = next
-      return next
+      const curLeft = seen.left - originX
+      const curTop = seen.top - originY
+      // Keep momentum through consecutive rows. On a turn, freeze at the painted position inside the input event
+      // and restart with zero velocity so an old frame can never slip past the turn.
+      const reversed = Boolean(
+        target && (
+          (next.top - target.top) * (target.top - curTop) < 0 ||
+          (next.left - target.left) * (target.left - curLeft) < 0
+        ),
+      )
+      if (reversed) {
+        x.jump(curLeft)
+        y.jump(curTop)
+      }
+      const opts = reversed ? { ...transition, velocity: 0 } : transition
+      if (Math.abs(x.get() - next.left) < 0.05) x.jump(next.left)
+      else animX = animate(x, next.left, opts)
+      if (Math.abs(y.get() - next.top) < 0.05) y.jump(next.top)
+      else animY = animate(y, next.top, opts)
     }
     const leave = () => {
       under = null
+      target = undefined
       setBox(null)
     }
     const over = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return
       const row = e.target instanceof Element ? e.target.closest(selector) : null
-      if (!row || !container.contains(row)) return leave()
+      if (!row || !container.contains(row)) {
+        // Crossing the inter-row gap between two adjacent matching rows keeps the highlight solid at any speed.
+        if (under !== null && under.isConnected && e.target instanceof Element && e.target.contains(under) && inRowGap(container, e.target, under, selector, mark.current, e.clientX, e.clientY)) {
+          return
+        }
+        return leave()
+      }
       if (row === under) return
       under = row
-      setBox(measure(row))
+      const { next, seen, originX, originY } = measure(row)
+      moveTo(next, seen, originX, originY)
+      target = next
+      setBox((was) => (was && sameShape(was, next) ? was : next))
     }
     // Rows came or went, a row stopped being one (it became the chosen one), or the list changed size, under a still
     // pointer: the background stays on its row, or leaves at once the row that no longer is one.
@@ -834,12 +907,17 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
       if (!under) return
       if (!under.isConnected || !container.contains(under)) return leave()
       if (!under.matches(selector)) {
+        stopMotion()
         under = null
+        target = undefined
         setBox(undefined)
         return
       }
-      const next = measure(under)
-      setBox((was) => (was && sameBox(was, next) ? was : next))
+      const { next, seen, originX, originY } = measure(under)
+      if (target && sameBox(target, next)) return
+      moveTo(next, seen, originX, originY)
+      target = next
+      setBox((was) => (was && sameShape(was, next) ? was : next))
     }
     // A list scrolling under a still pointer (by itself, or with whatever holds it): the row is no longer where the
     // pointer is. Scrolling does not bubble, so it is heard on its way down from the document.
@@ -857,6 +935,7 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
     const size = typeof ResizeObserver === 'function' ? new ResizeObserver(follow) : null
     size?.observe(container)
     return () => {
+      stopMotion()
       container.removeEventListener('pointerover', over)
       container.removeEventListener('pointerleave', leave)
       page.removeEventListener('scroll', scrolled, true)
@@ -865,7 +944,7 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
     }
   }, [container, selector, x, y])
   if (box === undefined) return null
-  const spring = motionSpring('hover-follow', 'calm')
+  const spring = motionSpring('hover-follow', 'follow')
   // One element or the other, with the same props: the list item is told apart only by its name and its role.
   const Mark = (as === 'li' ? m.li : m.div) as typeof m.div
   return (
@@ -880,14 +959,12 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
             data-slot="hover-highlight"
             initial={false}
             animate={{
-              x: box.restart ? [box.restart.left, box.left] : box.left,
-              y: box.restart ? [box.restart.top, box.top] : box.top,
               scaleX: box.fromX === 1 ? 1 : [box.fromX, 1],
               scaleY: box.fromY === 1 ? 1 : [box.fromY, 1],
               opacity: 1,
             }}
             exit={{ opacity: 0, transition: tr('leave', 'hover-follow') }}
-            transition={box.restart ? { ...spring, velocity: 0 } : spring}
+            transition={spring}
             style={{ x, y, top: 0, left: 0, width: box.width, height: box.height, originX: 0, originY: 0, pointerEvents: 'none', ...(box.radius ? { '--row-radius': box.radius, borderRadius: 'var(--row-radius)' } : {}) }}
             className={className}
           />

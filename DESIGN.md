@@ -41,7 +41,7 @@ x-zsd:
     references:
       - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
       - "Motion 14.6.0 and Motion Primitives inside Sigrid's motion settings (owner's rule of 2026-12-15)."
-      - "Owner rules R1-R14 through 2026-12-07 (BASE_THEME, 600 headings, glass default, hairline borders, 90-340ms motion), R15 on 2026-12-17 (the screen before its data)."
+      - "Owner rules R1-R14 through 2026-12-07 (BASE_THEME, 600 headings, glass default, hairline borders, 90-340ms motion), R15 on 2026-12-17 (the screen before its data), ActionDisplay on 2026-12-21 (semantic action icons default with Tooltip, user-configurable icons/both/labels, R3 verb protection)."
   preferences:
     must-use:
       - "R1: chosen row uses calm selection tint and medium text. Mark the current destination with place-mark. Use one tint per view."
@@ -49,7 +49,7 @@ x-zsd:
       - "R3: at most one solid primary action per region, including a BottomTabs action. None in menus. Name destructive actions and use the destructive variant."
       - "R4: monotonic elevation, no nested raised cards. The theme supplies the edge, including any combined finish."
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
-      - "R6: nav rows and menus carry a Sigrid icon or empty slot, weight-matched; iconless group headings omit the slot, and column headers/brands and list search magnifiers share the 0px inline-start edge of the row content below."
+      - "R6: nav rows and menus carry a Sigrid icon or empty slot, weight-matched; iconless group headings omit the slot, and column headers/brands and list search magnifiers share the 0px inline-start edge of the row content below. Action buttons with a semantic `icon` follow `ActionDisplay` (`icons` with Tooltip by default, `both`, or `labels`; destructive/hold keep their verb under inherited `icons` per R3; per-button `actionDisplay` overrides)."
       - "R7: use typographic roles, theme corners and density. Base UI uses 12–24px, 400/500/600 and 4/6/10px corners. Use three spacing levels from 4/8/12/16/24/32px."
       - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
       - "R9: accent text >=4.5:1 on page surfaces. Use the engine’s accent-text role."
@@ -619,7 +619,7 @@ Themes pick `square`, `sharp`, `soft`, `round` or `ThemeDef.radii`; concentric c
 `surface-raised` (`xs` or hairline by direction; `variant="section"` flat); `PreviewCard` for tiles.
 
 ### Button
-`button-primary` (`-hover`, `-active`) for one solid action; `outline`/`secondary`/`ghost` for others; `destructive` deletes. `loading` holds size; opt-in `morph`, `hold`, `pop`, `glass`, `disabledReason`.
+`button-primary` (`-hover`, `-active`) for one solid action; `outline`/`secondary`/`ghost` for others; `destructive` deletes. `loading` holds size; opt-in `morph`, `hold`, `pop`, `glass`, `disabledReason`. Semantic `icon` adapts via `ActionDisplay` (`icons` with `Tooltip` default, `both`, `labels`; destructive/`hold` keep verbs under inherited `icons`; per-button `actionDisplay` overrides).
 
 ### Input
 `input` + label + `input-error` below; `FieldGroup` on phone.
@@ -709,7 +709,7 @@ Use [Motion Primitives through Sigrid](docs/motion.md) for new effects.
 
 ## Iconography
 
-`DREAMDIVER_ICONS` (R6) or root `IconProvider` pack (no fallback). Size via `x-zsd.icons`.
+`DREAMDIVER_ICONS` (R6) or root `IconProvider` pack (no fallback). Size via `x-zsd.icons`. Action buttons declaring a semantic `icon` follow `ActionDisplay` (`icons` default with `Tooltip`, `both`, or `labels`).
 
 ## Imagery
 

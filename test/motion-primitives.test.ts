@@ -5,7 +5,6 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import * as MotionSubpath from '../src/motion'
-import { ENTRY_NAMES } from '../showcase/editor/entries'
 import { applyMotionFeel, applyMotionSettings, motionVariables } from '../src/internal/motion'
 import { animateChatArrival, morphDecisionStage, resolveChatArrival, tr } from '../src/internal/motion-impl'
 import {
@@ -85,10 +84,11 @@ describe('shared motion timings', () => {
   })
 
   test('unbounded selection and hover markers are critically damped while local layout springs stay bounded', () => {
-    const { calm, layout } = MOTION_PHYSICS
+    const { calm, follow, layout } = MOTION_PHYSICS
     expect(dampingRatio(calm.stiffness, calm.damping, calm.mass)).toBeGreaterThanOrEqual(1)
+    expect(dampingRatio(follow.stiffness, follow.damping, follow.mass)).toBeGreaterThanOrEqual(1)
     expect(resolveMotionSpring('tab-pill', 'calm', DEFAULT_MOTION_SETTINGS, 1)).toEqual({ type: 'spring', ...calm })
-    expect(resolveMotionSpring('hover-follow', 'calm', DEFAULT_MOTION_SETTINGS, 1)).toEqual({ type: 'spring', ...calm })
+    expect(resolveMotionSpring('hover-follow', 'follow', DEFAULT_MOTION_SETTINGS, 1)).toEqual({ type: 'spring', ...follow })
 
     const ratio = dampingRatio(layout.stiffness, layout.damping, layout.mass)
     const overshoot = ratio >= 1 ? 0 : Math.exp(-Math.PI * ratio / Math.sqrt(1 - ratio ** 2))
@@ -222,11 +222,9 @@ describe('resolveMotionSpring bridges Motion Primitives physics to Sigrid settin
   })
 })
 
-describe('@acaprino/sigrid/motion subpath exposes all 33 Motion Primitives in sync with ENTRY_NAMES', () => {
-  test('every declared export exists on src/motion.ts and matches ENTRY_NAMES exactly', () => {
+describe('@acaprino/sigrid/motion subpath exposes all 33 Motion Primitives', () => {
+  test('every declared export exists on src/motion.ts', () => {
     const actual = Object.keys(MotionSubpath).sort()
-    const declared = [...(ENTRY_NAMES['@acaprino/sigrid/motion'] ?? [])].sort()
-    expect(actual).toEqual(declared)
     expect(actual).toEqual(
       expect.arrayContaining([
         'AnimatedBackground', 'AnimatedGroup', 'AnimatedNumber', 'BorderTrail', 'Cursor', 'GlowEffect',

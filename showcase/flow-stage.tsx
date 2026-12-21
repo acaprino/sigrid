@@ -71,6 +71,8 @@ type StageProps = {
   onBack: () => void
   animated: boolean
   soundEnabled: boolean
+  /** Fill a page of its own (a Canvas preview) in place of the gallery's fixed stage. */
+  fill?: boolean
 }
 
 function StageInner({
@@ -379,7 +381,7 @@ function StageInner({
 }
 
 export function FlowStage(props: StageProps) {
-  const { look, device, animated } = props
+  const { look, device, animated, fill } = props
   const hostRef = React.useRef<HTMLDivElement>(null)
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
   const [bridge] = React.useState(() => createInteractionBridge())
@@ -400,9 +402,11 @@ export function FlowStage(props: StageProps) {
       data-flow-stage={device}
       data-device={device}
       data-touch-text={isPhone ? '' : undefined}
-      style={{ height: isPhone ? '650px' : '620px' }}
+      style={{ height: fill ? '100dvh' : isPhone ? '650px' : '620px' }}
       className={
-        isPhone
+        fill
+          ? 'relative w-full overflow-hidden bg-paper text-ink'
+          : isPhone
           ? 'relative mx-auto w-full max-w-[24.5rem] overflow-hidden rounded-lg border border-line bg-paper text-ink shadow-md'
           : 'relative w-full overflow-hidden rounded-lg border border-line bg-paper text-ink shadow-md'
       }

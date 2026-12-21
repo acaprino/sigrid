@@ -7,7 +7,10 @@ description: Configure a theme, brand colour, palette, typography, density, icon
 
 Read the project's instructions and the installed `@acaprino/sigrid/AGENTS.md`, then `docs/reference.md`
 under the same package root. Use the existing theme setup. The starter defines it in `src/look.ts` and
-applies it in `src/main.tsx`. An editor export keeps both in `src/main.tsx`.
+applies it in `src/main.tsx`.
+
+When comparing Sigrid Canvas frames, use `sigrid-canvas` and follow `docs/design-canvas.md` in the installed package when available.
+A frame may carry its own theme and scheme to compare looks. Check the chosen look on the same screen at both widths and apply it in the app’s theme, never per screen.
 
 ## Look up the installed API
 
@@ -81,8 +84,7 @@ The `shader` prop requests WebGL 2. Keep motion opt-in and verify the static fal
 Use “Row actions and summaries” in the installed `docs/reference.md`. Ashfall sets
 `look.rowActions` to `contextual` and Meridian sets `look.summaryWhen` to `closed`.
 Use `extendTheme` for app defaults. Explicit component props take priority. Preserve omitted
-values through export. In the showcase compare **Components → Row actions and summaries** and
-the editor's **Rows and details** controls, including **Theme default**. Switch themes over an
+values when switching themes. In the showcase compare **Components → Row actions and summaries**. Switch themes over an
 open editor and verify the draft, focus and open state. Check both directions, keyboard focus,
 forced colours and touch. Keep fold thresholds and content local to the component.
 

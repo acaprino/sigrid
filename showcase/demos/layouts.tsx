@@ -1,19 +1,19 @@
 // Live demos for @acaprino/sigrid/layout (AppShell patterns, sidebars, toolbars, document tabs, panes).
 import * as React from 'react'
 import {
-  BASE_THEME, COLORS, FRAME_PRESETS, PortalContainerProvider, THEME_PRESETS,
-  applyDensity, applyTheme, applyThemePreset, cn, densityVariables, frameById, isFrameId, isThemePresetId, themePresetById, themePresetTone, themeSpec, themeVariables, useMedia, useWords,
+  BASE_THEME, FRAME_PRESETS, PortalContainerProvider, THEME_PRESETS,
+  applyDensity, applyTheme, applyThemePreset, cn, densityVariables, frameById, isFrameId, isThemePresetId, themePresetById, themePresetTone, themeSpec, themeVariables, useWords,
   type FrameId, type ThemePresetId, type ThemeScheme,
 } from '../../src/index'
 import { readThemePresetId } from '../../src/theme-presets'
 import {
-  Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
+  Badge, Button, Card as SampleCard, Cluster, Column, Count, Dot, DropdownMenu,
   DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger, Heading,
-  Icon, Input, Kbd, Loading, Select, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
-  Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
+  Icon, Input, Loading, Select, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
+  Skeleton, Switch, Text, ToggleGroup, ToggleGroupItem,
   type SelectOption, type SheetWidth,
 } from '../../src/primitives'
-import { DescriptionList, Disclosure, Empty, FieldGroup, FieldRow, FormField, ItemList, ItemRow, Note, SaveStatus, SearchField, SettingRow } from '../../src/components'
+import { DescriptionList, Disclosure, FieldGroup, FieldRow, FormField, ItemList, ItemRow, SaveStatus } from '../../src/components'
 import {
   AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
   FrameShell, Inspector, MultiPane, NavItem, NavList, Panel, Places, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
@@ -24,10 +24,10 @@ import { CommandPalette, useCommandKey, type SchemeChoice } from '../../src/asse
 import { VirtualList } from '../../src/virtual'
 import { PreviewIcons } from '../preview-icons'
 import { AccountMenu } from '../nav-components'
-import { Cell, ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
+import { ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
 import { APP_PATTERNS, AppPatternFrame, AppPatternMiniPreview, type AppPatternId, type AppPatternMeta } from '../app-patterns'
 import { touchDensity } from '../phone'
-import { Forced, SAMPLE_PICTURE, useSampleTaskRows } from './shared'
+import { SAMPLE_PICTURE, useSampleTaskRows } from './shared'
 
 
 const FRAME_META: Readonly<Record<FrameId, { label: string; description: string }>> = {

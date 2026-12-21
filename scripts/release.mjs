@@ -2,7 +2,7 @@
 // Builds, checks, then packs the toolkit and its multi-agent plugin into release/ with the proof of what is in it.
 // Usage: npm run release [-- --skip-test]     (--skip-test is for trying it locally: the release workflow runs the tests)
 //   release/acaprino-sigrid-<version>.tgz   the npm package, installable with `npm i ./file.tgz` or from any URL
-//   release/sigrid-plugin-<version>.zip     the plugin bundle with its host adapters and six skills
+//   release/sigrid-plugin-<version>.zip     the plugin bundle with its host adapters and seven skills
 //   release/manifest.json                    the version, and the file name and SHA-256 of the package and plugin zip
 //   release/SHA256SUMS                       `<sha256>  <file>` for every other file here (`sha256sum -c SHA256SUMS`)
 // Inside the package, provenance.json holds the commit and the SHA-256 of every other file of the package.
@@ -52,11 +52,10 @@ npm(['run', 'build'])
 // The checks CI runs (.github/workflows/ci.yml), so a release is never built from a commit CI would refuse.
 for (const check of ['design:check', 'typecheck', 'showcase:typecheck', 'typecheck:test']) npm(['run', check])
 if (!args.includes('--skip-test')) {
-  // The version bump changes the exported package. Exercise it even when the other browser tests already passed.
+  // A verified push already covered browser behavior. Recheck the versioned package and agent tools.
   if (process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_REF === 'refs/heads/main' &&
       /^\d+$/.test(process.env.SIGRID_VERIFIED_CI_RUN ?? '')) {
     npm(['run', 'test:unit'])
-    npm(['run', 'test:browser', '--', '--project=chromium', 'editor-export.spec.ts'])
   } else npm(['test'])
 }
 

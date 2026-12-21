@@ -6,10 +6,8 @@
 // keeps its start border at every width.
 import * as React from "react"
 import { cn } from "../lib/utils"
-import { useMotion } from "../internal/motion"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
-import { HoverFollow } from "../primitives/hover-follow"
-import { NAV_HOVER_ROWS, NavContext, ToneContext } from "./nav-list"
+import { NavContext, ToneContext } from "./nav-list"
 import { SidebarEdgeContext } from "./sidebar-row"
 
 export type RailProps = {
@@ -19,7 +17,7 @@ export type RailProps = {
   header?: React.ReactNode
   /** Optional compact control or avatar at the foot of the rail: a `SidebarAccount` is its avatar here, with the name as its hint. */
   footer?: React.ReactNode
-  /** One hover background glides between the rows under the pointer (off by default, never with prefers-reduced-motion). The tint of the chosen row never moves: it is on the row chosen at once. */
+  /** Reserved motion override for compatibility; rail row hover and selection always change at once. */
   animated?: boolean | undefined
   /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
@@ -28,13 +26,10 @@ export type RailProps = {
   children?: React.ReactNode
 }
 
-/** A standalone icon rail on the sidebar surface: compact navigation that stays a rail at every width. */
-function Rail({ "aria-label": label, header, footer, animated, tint, className, children }: RailProps) {
-  const [list, setList] = React.useState<HTMLUListElement | null>(null)
-  const motion = useMotion(animated)
-  const followed = motion !== null
-  const rows = React.useMemo(() => ({ rail: true, query: "", followed }), [followed])
+const RAIL_ROWS = { rail: true, query: "" } as const
 
+/** A standalone icon rail on the sidebar surface: compact navigation that stays a rail at every width. */
+function Rail({ "aria-label": label, header, footer, animated: _animated, tint, className, children }: RailProps) {
   return (
     <aside
       data-slot="rail"
@@ -48,11 +43,10 @@ function Rail({ "aria-label": label, header, footer, animated, tint, className, 
         </div>
       ) : null}
       <nav aria-label={label} data-slot="rail-nav" className="relative -mx-2 flex min-h-0 flex-1 flex-col self-stretch overflow-y-auto overscroll-held px-2 [scrollbar-width:none]">
-        <ul ref={setList} role="list" className="group/nav isolate relative flex flex-col gap-0.5">
-          <NavContext.Provider value={rows}>
+        <ul role="list" className="flex flex-col gap-0.5">
+          <NavContext.Provider value={RAIL_ROWS}>
             <ToneContext.Provider value="sidebar">{children}</ToneContext.Provider>
           </NavContext.Provider>
-          {followed ? <HoverFollow container={list} rows={NAV_HOVER_ROWS} as="li" animated={animated} className="group-active/nav:invisible bg-sidebar-selected/70" /> : null}
         </ul>
       </nav>
       {footer ? (

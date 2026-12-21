@@ -4,7 +4,6 @@ import { build } from 'esbuild'
 import { expect, test } from 'vitest'
 import * as shaders from '../src/shaders'
 import { definitionFor } from '../src/components/shaders/definition'
-import { byEntry } from '../showcase/editor/entries'
 import { root } from './helpers'
 
 test('each Sigrid study is available by name with valid dial defaults', () => {
@@ -12,7 +11,6 @@ test('each Sigrid study is available by name with valid dial defaults', () => {
   expect(typeof ShaderArtwork).toBe('function')
   expect(new Set(Object.values(presets).map(preset => preset.name)).size).toBe(44)
   expect(Object.values(presets).filter(preset => preset.name === 'Blue plasma')).toHaveLength(3)
-  expect(byEntry(Object.keys(shaders))).toEqual([['@acaprino/sigrid/shaders', Object.keys(shaders)]])
   for (const preset of Object.values(presets)) {
     expect(preset.paint || preset.filter, preset.name).toBeTruthy()
     for (const control of Object.values(preset.controls)) {

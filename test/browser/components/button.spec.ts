@@ -184,6 +184,46 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(stage.getByRole('button', { name: 'Plain control' })).not.toHaveAttribute('data-glass', /.+/)
   })
 
+  await test.step('ActionDisplay defaults semantic icons to square icon buttons with Tooltip, protects destructive verbs (R3) and supports per-button overrides', async () => {
+    const done = stage.getByTestId('action-done')
+    const remove = stage.getByTestId('action-remove')
+    const del = stage.getByTestId('action-delete')
+    const override = stage.getByTestId('action-override')
+
+    // Default 'icons': square target, accessible name, Tooltip on focus; R3 keeps destructive verb visible.
+    await expect(done).toHaveAttribute('data-action-display', 'icons')
+    await expect(done).toHaveAttribute('aria-label', 'Done')
+    const doneIconBox = (await done.boundingBox())!
+    expect(Math.round(doneIconBox.width)).toBe(Math.round(doneIconBox.height))
+    await done.focus()
+    await expect(page.locator('[data-slot="tooltip-content"]', { hasText: 'Done' })).toBeVisible()
+
+    await expect(remove).toHaveAttribute('data-action-display', 'icons')
+    await expect(del).toHaveAttribute('data-action-display', 'both')
+    await expect(del).toContainText('Delete item')
+    await expect(override).toHaveAttribute('data-action-display', 'both')
+    await expect(override).toContainText('Pinned both')
+
+    // Switch to 'both': Done widens to show icon + text; override stays 'both'.
+    await stage.getByTestId('action-mode-both').click()
+    await expect(done).toHaveAttribute('data-action-display', 'both')
+    await expect(done).toContainText('Done')
+    const doneBothBox = (await done.boundingBox())!
+    expect(doneBothBox.width).toBeGreaterThan(doneIconBox.width + 16)
+
+    // Switch to 'labels': Done drops icon SVG and renders label alone; per-button override stays 'both'.
+    await stage.getByTestId('action-mode-labels').click()
+    await expect(done).toHaveAttribute('data-action-display', 'labels')
+    await expect(done).toContainText('Done')
+    await expect(done.locator('svg')).toHaveCount(0)
+    await expect(override).toHaveAttribute('data-action-display', 'both')
+    await expect(override.locator('svg')).toHaveCount(1)
+
+    // Restore default 'icons' for subsequent responsive sweep.
+    await stage.getByTestId('action-mode-icons').click()
+    await expect(done).toHaveAttribute('data-action-display', 'icons')
+  })
+
   await test.step('resizing viewport and container preserves toggle state, focus and audit cleanliness in light, dark and RTL', async () => {
     const like = stage.getByRole('button', { name: 'Like' })
     await like.focus()

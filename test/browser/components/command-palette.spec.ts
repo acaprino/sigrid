@@ -77,7 +77,8 @@ test('CommandPalette, CommandMenubar, CommandToolbarItems, KeyHints, CommandsPro
 
     // Toggle command (`view.grid`) synchronizes ToolbarButton `aria-pressed` and CommandMenubar checkbox.
     const gridTool = toolbar.getByRole('button', { name: 'Show grid', exact: true })
-    await expect(gridTool).toContainText('Grid')
+    // Under the default `ActionDisplay` (`'icons'`) the tool shows its icon; the command's label is its name and hint.
+    await expect(gridTool).toHaveAttribute('data-action-display', 'icons')
     await expect(gridTool).toHaveAttribute('aria-pressed', 'false')
     await gridTool.click()
     await expect(gridTool).toHaveAttribute('aria-pressed', 'true')

@@ -815,14 +815,11 @@ SOFTWARE.
 `npm run design:check`). It comes with the package since `sigrid-check` runs it in an app. Its licence and the
 notices of what it bundles are in that folder: `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
-## Showcase editor
+## Test tools
 
-The showcase visual app builder ([`showcase/builder.tsx`](showcase/builder.tsx),
-[`showcase/editor/puck.tsx`](showcase/editor/puck.tsx)) uses
-[`@puckeditor/core` 0.24.0](https://www.npmjs.com/package/@puckeditor/core/v/0.24.0)
-([upstream repository](https://github.com/puckeditor/puck)) under the **MIT** licence (Copyright (c) The Puck
-Contributors) as an exact development dependency for canvas drag-and-drop, selection, outline and history. The
-published npm toolkit has no runtime dependency on it.
+[`@types/node` 26.6.6](https://www.npmjs.com/package/@types/node/v/26.6.6) supplies the Node.js
+types used by the test compiler. It is a development dependency, licensed under MIT by
+[DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped).
 
 ## Showcase shaders
 
@@ -899,3 +896,33 @@ desktop targets:
 - `webview2-com` `0.39` (MIT, Windows only) — WebView2 accelerator, context-menu and `ProcessFailed` recovery hooks.
 - `windows-core` `0.62` and `windows-sys` `0.61` (MIT OR Apache-2.0, Windows only) — Win32 DWM backdrop, Snap Layouts overlay, system-menu reload, session notifications and named single-instance events.
 - `tauri-winrt-notification` `0.8` (MIT OR Apache-2.0, Windows only) — unfocused desktop toast notifications.
+
+## Antidraw
+
+[Antidraw 0.0.25-alpha](https://github.com/AntidrawHQ/antidraw/tree/4ad3db0e229f260548a4cda7b5cf3151f8eff302)
+(Copyright 2026 AntidrawHQ) informed Sigrid Canvas, layout reader and local agent handoff.
+See the [source mapping](docs/component-provenance.md#sigrid-canvas). The integration adds no Antidraw dependency.
+
+```text
+MIT License
+
+Copyright (c) 2026 AntidrawHQ
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

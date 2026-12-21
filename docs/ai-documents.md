@@ -3,8 +3,10 @@
 Start with [Document desk](../agents/examples/document-desk.tsx) for a working four-screen app.
 In the showcase, open **Components → AI and documents** for parts such as `PromptInput`, `Conversation`, `Inquiry` and `ChainOfThought`.
 Open **Assemblies → AI and documents** for `Chat`, `ResponseStream`, `GenerativeSurface`, `PromptTemplate`, `AgentSteering`, `AgentTrail` and document reviews.
-Use **Assemblies → Workflows and communication** for `DecisionInbox`. The app editor exports React code.
-Use fictional data in editor fields because the editor saves and exports its inputs.
+Use **Assemblies → Workflows and communication** for `DecisionInbox`. In Sigrid Canvas choose **Document desk** and use **Interact** to try a screen.
+
+For feedback on a design in Sigrid Canvas, follow the [canvas handoff](design-canvas.md#agent-handoff).
+It scopes a local MCP session to an exported selection. The app’s own chat and tools are independent.
 
 The running example keeps drafts, selected passages, the last answer, verified fields and revision decisions in app state.
 Switching tabs preserves them. Reloading the app discards changes made while it was running.
@@ -256,9 +258,8 @@ program clears old fields and dialogs. Give distinct messages distinct React key
 
 Try **Assemblies → GenerativeSurface → Replay stream**. Open the revenue explanation and check that
 no intent fired. In Chat, open Worker logs, then cancel the simulated rollback. Only a confirmed rollback
-produces an event. In the Visual Builder, map each allowed intent to an action. Turn on **Show last
-intent and values** only with sample data. The Builder migrates the former shared action to the explicit intents in a valid saved program.
-Bind new intents separately.
+produces an event. Map each allowed intent to an explicit action in the host.
+Verify that unlisted intents stay disabled. Use sample data when displaying submitted values.
 
 ## Review a document
 

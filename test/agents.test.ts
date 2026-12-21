@@ -81,3 +81,8 @@ test('the published examples and the starter pass sigrid-check, the starter with
   expect(starter.status, starter.stdout + starter.stderr).toBe(0)
   expect(JSON.parse(starter.stdout).coverage.checked.join(' ')).toContain('own-class')
 })
+
+test('Antidraw discovery links to the agent handoff in the showcase', () => {
+  const result = execFileSync(process.execPath, [`${root}bin/sigrid-catalog.mjs`, '--search', 'Antidraw', '--json'], { encoding: 'utf8' })
+  expect(JSON.parse(result)[0]).toMatchObject({ href: '?view=agents#agents-canvas' })
+})

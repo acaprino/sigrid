@@ -19,9 +19,6 @@ const theme = extendTheme('ashfall', {
 
 The display sizes are `compact`, `poster` and `hero`. Tracking is `tight`, `normal` or `open`.
 `applyDisplayType(root, null)` restores the scale. Stretch accepts 50% to 200% and depends on the loaded face.
-In the builder, open **Cover titles, figures and surfaces**. The project saves these choices, the type scale,
-elevation, material, room, chrome, charts and attention in the look. Code font, colour harmony and a tint or
-finish for each of the six regions also carry into the exported app. The app keeps its frame.
 `applyFont(root, font, { monoFont: 'geist-mono' })` picks the code face for a manual theme. Pass `null` for
 `monoFont` to clear it. Omitting the option preserves the current code face.
 
@@ -561,14 +558,16 @@ The [app root](../agents/starter/src/App.tsx) connects the remaining choices.
 
 ### Row actions and summaries
 
-The theme can set two independent presentation defaults. A component prop takes priority. A
-theme change keeps the same fields, values and open panels. The app supplies any extra content.
+The theme can set three independent presentation defaults (including action buttons). A user preference (`ActionDisplayProvider` /
+`useKeptActionDisplay`) takes priority over the theme default for `actionDisplay`, and a local component prop takes
+priority over both. A theme change keeps the same fields, values and open panels. The app supplies any extra content.
 See [Summaries and secondary actions](patterns.md#summaries-and-secondary-actions) for placement.
 
-| Theme setting | Base and other presets | Built-in override | Local choice |
+| Theme setting | Base and other presets | Built-in override | Local / user choice |
 | --- | --- | --- | --- |
 | `look.rowActions` | `'visible'` | Ashfall uses `'contextual'` | `contextualActions={true}` or `contextualActions={false}` |
 | `look.summaryWhen` | `'always'` | Meridian uses `'closed'` | `summaryWhen="closed"` or `summaryWhen="always"` |
+| `look.actionDisplay` | `'icons'` | — | `ActionDisplayChoice` / `useKeptActionDisplay` / `ActionDisplayProvider`, or per-button `actionDisplay="icons" \| "both" \| "labels"` |
 
 The first setting applies to custom actions in `NavItem`, `SidebarGroup`, `ItemRow`, `ItemGroup`,
 `BoardCard` and `BoardColumn`. Touch, mixed input and forced colours keep commands visible.
@@ -576,40 +575,45 @@ Opt in locally with `contextualActions` on `Panel`, `NavPages` alongside Back, `
 `CodeBox`, `Dictation`, `Schedule` or a `DataColumn` containing only secondary buttons.
 The second applies to summaries supplied to `Disclosure`, `ToolCall` and `ToolCallCard`. The
 dedicated `details` slot uses a closed summary by default. Override it inside the slot.
+The third applies to `Button` (when passed a semantic `icon` prop alongside text `children`), `CopyButton` (when
+`showLabel` is omitted) and `ToolbarButton` (when passed `icon`). Under inherited `'icons'` mode, destructive
+(`variant="destructive"`) and `hold` buttons automatically keep their verb (`'both'`) per R3 unless overridden
+explicitly on that button with `actionDisplay="icons"`. `ToolRail` defaults to `'icons'` for its vertical icon track.
 
 ```tsx
 const workspace = extendTheme('ashfall', {
-  look: { rowActions: 'visible', summaryWhen: 'closed' },
+  look: { rowActions: 'visible', summaryWhen: 'closed', actionDisplay: 'both' },
 })
 applyThemePreset(document.documentElement, workspace, { scheme: 'light' })
 ```
 
-Keep an individual row command and a summary visible across every theme.
+Keep an individual row command, summary or single button display pinned across every theme and preference.
 
 ```tsx
 <Column gap="md">
   <ItemList aria-label="Files">
-    <ItemRow title="Report" contextualActions={false} actions={download} />
+    <ItemRow
+      title="Report"
+      contextualActions={false}
+      actions={<Button variant="ghost" size="xs" icon={<Icon name="check" />} actionDisplay="both">Done</Button>}
+    />
   </ItemList>
   <Disclosure label="Delivery" summary={time} summaryWhen="always">{options}</Disclosure>
 </Column>
 ```
 
-In the editor, **Rows and details** shows the active preset's defaults for **Row actions** and
-**Show summaries**. An explicit choice survives a preset change. Select **Theme default** to
-follow the preset again. On a list, enable **Copy button on each row** to choose a local setting.
-On a disclosure, enter a **Summary** and choose **Show summary**. The exported app leaves
-inherited props unset and preserves explicit choices, including `contextualActions={false}`.
-For a sidebar group with a rail menu the current place is shown by default. The editor can
-suppress it with `currentLabel={false}`.
+Leave inherited props unset. An explicit value such as `contextualActions={false}` overrides the preset.
+For a sidebar group with a rail menu the current place is shown by default. Use `currentLabel={false}`
+to suppress it.
 
 Compare the same editable report in **Components → Row actions and summaries**
-(`?view=components#adaptive-details`).
+(`?view=components#adaptive-details`) and try live action display switching in **Primitives → Button**
+(`?view=primitives#button`).
 
-With `colorPalette`, pass `rowActions` and `summaryWhen` directly. The engine copies
-`data-row-actions` and `data-summary-when` into secondary windows and clears the previous
-values when the theme changes. Keep rail search, count indicators, validation and width
-thresholds with the component.
+With `colorPalette`, pass `rowActions`, `summaryWhen` and `actionDisplay` directly. The engine copies
+`data-row-actions`, `data-summary-when` and `data-action-display` into secondary windows and clears previous
+theme-only values when the theme changes without clobbering a saved user `ActionDisplay` choice. Keep rail search,
+count indicators, validation and width thresholds with the component.
 
 ### Profiles
 
@@ -703,9 +707,9 @@ where it went, or that a press was felt. See [choosing motion](motion.md#choosin
 - the `Inspector`, docked, slides in from the edge it stands at (the end, or the start beside the sidebar with
   `inspectorAt="sidebar"`) and out to it, and the page takes the room it leaves; the panel
   of a tab changes immediately unless its keyboard movement has been enabled.
-- the hover background of a `Sidebar`, a `Rail` or a `NavList` follows the pointer from row to row, while the chosen
-  row takes its tint at once, with nothing sliding to it; the hover background of an `ItemList` follows the pointer
-  too, and `HoverFollow` gives the same to a list whose rows are the app's own (it gets the element that holds them
+- the hover, press and selection of a `Sidebar`, a `Rail`, a `Drawer` or a `NavList` change at once on the row
+  itself, with nothing gliding or sliding between rows; the hover background of an `ItemList` follows the pointer
+  from row to row, and `HoverFollow` gives the same to a list whose rows are the app's own (it gets the element that holds them
   and a selector of a row);
 - a folded decision of a `DecisionInbox` and the answers of a waiting step of an `AgentTrail` reveal in place when the
   person opens them, and a `SpeedDial` closes with one short fade;
@@ -796,6 +800,7 @@ See [Motion patterns](motion.md) for the controls, settings, and verification of
   If the current tab disappears or becomes disabled, the first enabled tab is shown. Tab passes through
   any shared controls in `end` before reaching the active toolbar.
 - `SelectionToolbar` announces its `summary` and calls `onClear` from its clear button or Escape.
+  While a focused button shows its hint, the first Escape closes the hint and the next one clears.
   Supply a `returnFocus` ref to a control that stays mounted. A null summary hides the bar and an
   otherwise empty `AppShell actions` region releases its space.
 - `NavDock`, `NavStrip` and `PlaceSwitcher` share `FramePlace[]`, `value` and `onValueChange`. The
@@ -2294,37 +2299,17 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   Open `?view=foundations#themes-colors` for the colour generator, `?view=agents` for setup and plugin
   instructions, or `?view=agents#agents-checks` for the verification commands. The showcase is a development
   tool in the repository.
-- `showcase/builder.html` (the same `npm run showcase`, at `/builder.html`): the app editor. A whole app is made by
-  dragging the toolkit's parts into the regions of the one frame (`AppShell`): the bar at the head, the tabs under it,
-  the sidebar, the content, the details, the actions, the strip and the bar at the foot. A region takes only what
-  belongs there (a toolbar holds actions, a sidebar holds places), as `docs/patterns.md` says. An app has screens: the
-  bar, the sidebar, the tabs and the foot are shared, the content, the details and the actions are each screen's own,
-  and a button, a row or a tab can go to a screen, open the drawer, show the details or show a notice.
-  - One layout serves a computer and a phone: a region, and any component, is there always or only where the frame is
-    narrow (under 620px) or wide. The canvas shows the app at the width of a phone, a tablet, a laptop or the room there
-    is, in a browser tab or as a native window in Tauri; for a phone it is drawn with the 44px sizes of a finger.
-  - «Run» is the app running by itself (`/run.html`, which also opens in a tab of its own, or on a phone): its
-    state, its navigation and its notices work, from the same description the export prints.
-  - «Export» is the app as source: one React component made only of the toolkit's parts (`src/App.tsx`: no class, no
-    style and no element of its own, so it passes `sigrid-check` with `own-class` on), in a project
-    that runs in a browser as it is (Vite, Tailwind, the entry file with the look) and as a native app in Tauri after
-    the steps of its README (the window's bar and buttons, the browser's keys taken away, the safe areas of a phone).
-    `test/editor-export.test.ts` type-checks that source against the toolkit for the editor's starter apps and a
-    fixture covering the component catalogue. The app can also be saved as data and opened again.
-  - The inspector holds the component chosen, the screen, the app and the look: everything the toolkit lets an app
-    configure (scheme, the theme's two colours, the tone of the accents, the corner shape, the font, the density and
-    each of its measures, motion; the selected preset supplies its icon pack). What is made is kept in the browser.
-  - Development only. The dragging, the selection, the outline and the history are Puck's (`@puckeditor/core`, MIT, a
-    development dependency, pinned; with it come, for the showcase only, the packages it depends on, TipTap and one
-    Radix popover among them: none of it is in the package). Everything it draws is the toolkit's, and the editor
-    is itself an app in the one frame. Its pieces are in `showcase/editor/`.
+- [Sigrid Canvas](design-canvas.md) at `/canvas.html` compares the screens of the React examples, the test and theme
+  apps and the UX flows. Duplicate a frame to compare two widths, themes or schemes, import Antidraw positions and sizes, or download a frame
+  selection for review. An agent that made and checked a requested change can resolve its comment, and Canvas reads
+  the reply back. Each preview runs the example in its own viewport.
 - `npm run design:check` checks the toolkit sources against the design rules using `design-check.config.json`
   and `design-check.known.json`. The CI job also runs the type checks, Vitest and Playwright.
 
 ## For coding agents
 
 Start with [AGENTS.md](../AGENTS.md) in the installed package. The [index](../llms.txt) links the examples
-by task, including the editor-generated apps and the hand-written examples from `showcase/written/`.
+by task, with source in `showcase/written/`.
 In the toolkit checkout, `npm run agents` writes `agents/catalog.json` and `agents/examples/`.
 `npm run agents:check` verifies both against their sources. The starter is maintained separately.
 
@@ -2336,7 +2321,8 @@ for commands, report fields and [release differences](checks.md#release-differen
 
 The [installation guide](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) covers Claude Code,
 Antigravity, Codex, OpenCode, Pi, DeepSeek Harness and Hermes Agent. Use `sigrid-new-app` for scaffolding,
-`sigrid` for screens, `sigrid-theme` for appearance, `sigrid-native` for a Tauri window or phone,
+`sigrid` for screens, `sigrid-canvas` for [Antidraw layouts and agent handoffs](design-canvas.md),
+`sigrid-theme` for appearance, `sigrid-native` for a Tauri window or phone,
 `sigrid-review` for a design review and `sigrid-audit` for a report of measured findings and remaining manual checks. The showcase's **For agents** page has
 copyable prompts and host-specific commands. The generated apps also work with agents that read project
 instructions directly.
@@ -2351,7 +2337,7 @@ Every merge of `develop` into `main` publishes a [GitHub Release](https://github
   `agents/`, `docs/`, `tools/zero-slop-design/`, `AGENTS.md`, `DESIGN.md`, `llms.txt`, `LICENSE`, `THIRD_PARTY.md`,
   `README.md` and `provenance.json`, with `package.json` itself.
 - `sigrid-plugin-<version>.zip`: the self-contained agent plugin bundle (`plugins/sigrid/`), with its
-  host adapters, six skills and manifests aligned to `<version>`.
+  host adapters, seven skills and manifests aligned to `<version>`.
 - `manifest.json`: `{ "version", "packages": [{ "name", "file", "sha256" }], "plugin": { "name", "file", "sha256" } }`,
   the SHA-256 of the package and of the plugin bundle.
 - `SHA256SUMS`: `<sha256>  <file>` for every other file of the release.

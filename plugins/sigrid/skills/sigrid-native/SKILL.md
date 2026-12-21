@@ -19,6 +19,10 @@ ID from content and the inspector. Preserve window dragging and control gestures
 selection overrides. Try a shortened name by touch and keyboard and check 16px fields on touch
 at default zoom. Distinguish device tests from browser emulation.
 
+For a Sigrid Canvas handoff, use `sigrid-canvas` and follow the installed `docs/design-canvas.md` when available.
+Compare the example at phone and desktop sizes. Verify window controls, safe areas,
+insets and touch in the Tauri host. Keep preview results separate from device evidence.
+
 ## The native skeleton
 
 This skill wires the page and adds the toolkit's own plugin. The rest of the native side (`src-tauri`, its config and
