@@ -380,6 +380,7 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `Waveform`, `Dictation` | A live wave draws the newest levels at its end, and the halo behind the microphone takes the size of the newest level. Both rest with motion off; the words and the time say what is going on. | `live` |
 | `OnThisPage` | Optional reading progress reflects the position of the article's scroll container as the user scrolls. | Direct value |
 | `GraphCanvas` | A layout change moves the nodes to their new places. When a path changes, newly active edges light in sequence. | `graph` |
+| `GeoMap` | A change of the view the app asks for (`center`, `zoom`), a zoom button or key, or a pin moved out of sight by the keys glides the camera for the time of the movement. With the movement off, motion off or reduced, the view jumps, the names drawn on the map appear without fading, and a pan stops where the pointer leaves it (no inertia). The person's own pan and pinch follow the pointer in every mode. | `graph` |
 | `GraphCanvas` (`flow` on a line) | A fixed dot marks a running line. When loops play, beads travel behind the label at the chosen pace. Dimmed lines keep only the fixed dot. | `loop` |
 
 ### Navigation rows

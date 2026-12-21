@@ -651,6 +651,27 @@ of a Markdown text).
   drawn, and the build keeps it out of the bundle. It is run in its `strict` security level and given the toolkit's
   tokens as the variables of its `base` theme.
 
+## MapLibre GL JS
+
+The `./geo-map` entry draws a geographic map the app controls (`GeoMap`).
+
+- **MapLibre GL JS**: `maplibre-gl` 6.23.0 (**BSD-3-Clause**, Copyright (c) 2023, MapLibre contributors; the notices it carries for
+  Mapbox GL JS (Copyright (c) 2020, Mapbox) and the code it includes, https://github.com/maplibre/maplibre-gl-js). Not a dependency: an optional peer pinned to the
+  same exact version (`6.23.0`), which an app installs only if it imports `@acaprino/sigrid/geo-map`, and a
+  development dependency pinned to the exact version, for the types, the showcase and the tests. Installed and
+  unmodified; its code is never copied. `src/components/geo-map-engine.ts` imports its ES module build, its worker
+  (`dist/maplibre-gl-worker.mjs`, handed to `setWorkerUrl` with the address the app's bundler gives it, so that no
+  worker is made from a Blob) and its stylesheet with `import()` when the first map is drawn on a device with WebGL 2;
+  the build keeps the library and its worker out of the bundle. Its own stylesheet (`dist/maplibre-gl.css`,
+  BSD-3-Clause, MapLibre contributors) is carried inside `./geo-map` as text and put in the page by the part, as
+  xterm's is in `./terminal`. Its own dependencies are bundled into its `dist` and come with it (licences as the lockfile records them):
+  `@mapbox/point-geometry`, `@maplibre/geojson-vt`, `@maplibre/maplibre-gl-style-spec`, `earcut`, `kdbush`,
+  `potpack`, `quickselect` and `tinyqueue` (ISC); `@mapbox/tiny-sdf` and `@mapbox/unitbezier` (BSD-2-Clause);
+  `@mapbox/vector-tile` and `pbf` (BSD-3-Clause); `@maplibre/vt-pbf`, `@types/geojson`, `bidi-js`, `gl-matrix`,
+  `murmurhash-js` and `zustand` (MIT); `@maplibre/mlt` (MIT OR Apache-2.0).
+- The map fetches nothing: no tiles, glyphs or sprites. The streets, names and marks are the app's data; their
+  credits (for OpenStreetMap data, «© OpenStreetMap contributors» and the ODbL) are the app's to pass in `credits`.
+
 ## Browser tests
 
 The showcase scenarios and isolated component and system bench suites in `test/browser/` use
