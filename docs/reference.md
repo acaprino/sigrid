@@ -800,6 +800,7 @@ See [Motion patterns](motion.md) for the controls, settings, and verification of
   If the current tab disappears or becomes disabled, the first enabled tab is shown. Tab passes through
   any shared controls in `end` before reaching the active toolbar.
 - `SelectionToolbar` announces its `summary` and calls `onClear` from its clear button or Escape.
+  While a focused button shows its hint, the first Escape closes the hint and the next one clears.
   Supply a `returnFocus` ref to a control that stays mounted. A null summary hides the bar and an
   otherwise empty `AppShell actions` region releases its space.
 - `NavDock`, `NavStrip` and `PlaceSwitcher` share `FramePlace[]`, `value` and `onValueChange`. The

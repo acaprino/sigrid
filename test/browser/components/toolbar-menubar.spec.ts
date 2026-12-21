@@ -604,12 +604,18 @@ test('TitleBar, Toolbar family, Menubar, ToolbarMenu, ToolbarSplitButton and Sel
     await expect(telemetry).toContainText('sel:0')
     await expect(alphaBtn).toBeFocused()
 
-    // Escape inside SelectionToolbar (on a labelled button without a tooltip) clears selection and returns focus.
+    // Escape inside SelectionToolbar clears selection and returns focus. Its actions are icon-only, so a keyboard
+    // focus shows a hint: the hint takes the first Escape and leaves the selection, the next one clears.
     await alphaBtn.click()
     await expect(selectionBar).toBeVisible()
-    const archiveBtn = selectionBar.getByRole('button', { name: 'Archive selected', exact: true })
-    await archiveBtn.focus()
-    await expect(archiveBtn).toBeFocused()
+    await selectionSection.getByRole('button', { name: 'Select Gamma', exact: true }).focus()
+    await page.keyboard.press('Tab')
+    await expect(selectionBar.getByRole('button', { name: 'Clear selection', exact: true })).toBeFocused()
+    const hint = page.locator('[data-slot="tooltip-content"]')
+    await expect(hint).toContainText('Clear selection')
+    await page.keyboard.press('Escape')
+    await expect(hint).toBeHidden()
+    await expect(telemetry).toContainText('sel:1')
     await page.keyboard.press('Escape')
     await expect(selectionBar).toHaveCount(0)
     await expect(telemetry).toContainText('sel:0')
