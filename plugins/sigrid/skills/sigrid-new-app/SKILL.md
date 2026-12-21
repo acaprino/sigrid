@@ -5,6 +5,11 @@ description: Scaffold a new React app, prototype or UI mockup with @acaprino/sig
 
 # Start a Sigrid app
 
+For a prototype from Antidraw, use the Builder workflow in `docs/design-canvas.md` when available.
+Compose the screens with Sigrid parts before matching their names to a published `canvas.json`.
+A frame duplicate provides a second size of the same screen. A Builder ZIP is already a project.
+Keep its toolkit archive and follow its own instructions instead of scaffolding over it.
+
 ## Choose the source
 
 Use the project's requested release or existing installation. Check the target folder first.

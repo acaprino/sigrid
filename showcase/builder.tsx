@@ -6,6 +6,7 @@
 // - The canvas is the app at the width of a device (a phone, a tablet, a laptop, or the room there is), in a browser
 //   tab or as a native window in Tauri. One layout serves them all: a region can be there always, or only where the
 //   frame is narrow or wide, and so can any component.
+// - «Canvas» compares live previews of the same screens, with editor-only layout and comments (editor/board.tsx).
 // - «Run» is the app running by itself (run.html), from the same description the export prints.
 // - «Export» is the app as source: one component that uses the toolkit as any app does, in a project that runs in a
 //   browser and, after a few steps, as a native app. The data of the app can be copied and read back.
@@ -22,6 +23,7 @@ import { BASE_THEME, applyTheme, cn } from '../src/index'
 import { Button, Icon, Input, Select, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { FormField, SearchField } from '../src/components'
 import { APP_SHELL_STEPS, AppShell, Inspector, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs, appShellLayout } from '../src/layout'
+import { DesignCanvas } from './editor/board'
 import { CATALOG, ICON_OPTIONS, isKind } from './editor/catalog'
 import { exportFiles, zip } from './editor/codegen'
 import { slug } from './editor/ir'
@@ -256,6 +258,7 @@ function AppPanel({ app, onApp, onSettings, onReplace, onSay }: { app: AppModel;
         </Button>
       </Group>
       <Group label="The app as data">
+        {app.board?.some(frame => frame.comments.length > 0) && <p className="text-xs text-ink-mute">Saved designs include frame comments. The project ZIP omits them.</p>}
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => download(`${slug(app.name, 'app')}.json`, `${JSON.stringify(app, null, 2)}\n`, 'application/json')}>
             <Icon name="download" />
@@ -397,7 +400,15 @@ function PaletteFilter({ find }: { find: string }) {
 }
 
 /** Tells the editor which component is chosen on the canvas, so its panel comes forward. */
-function Chosen({ onChosen }: { onChosen: (id: string | null) => void }) {
+function Chosen({ restore, onChosen }: { restore: React.RefObject<string | null>; onChosen: (id: string | null) => void }) {
+  const selector = usePuck(puck => puck.getSelectorForId)
+  const dispatch = usePuck(puck => puck.dispatch)
+  React.useEffect(() => {
+    if (!restore.current) return
+    const itemSelector = selector(restore.current)
+    restore.current = null
+    if (itemSelector) dispatch({ type: 'setUi', ui: { itemSelector }, recordHistory: false })
+  }, [dispatch, restore, selector])
   const selectedItem = usePuck((puck) => puck.selectedItem)
   const id = selectedItem ? String(selectedItem.props.id) : null
   React.useEffect(() => onChosen(id), [id, onChosen])
@@ -416,6 +427,11 @@ function Editor() {
   const [epoch, setEpoch] = React.useState(0)
   const [device, setDevice] = React.useState<Device>(startDevice)
   const [host, setHost] = React.useState<HostKind>(params.get('host') === 'native' ? 'native' : 'web')
+  const [board, setBoard] = React.useState(params.get('mode') === 'canvas')
+  const lastFrame = React.useRef<string | null>(null)
+  const chosenPart = React.useRef<string | null>(null)
+  const restorePart = React.useRef<string | null>(null)
+  const running = React.useRef<HTMLIFrameElement>(null)
   const [mode, setMode] = React.useState<'edit' | 'run'>(params.get('mode') === 'run' ? 'run' : 'edit')
   const [panel, setPanel] = React.useState<'part' | 'screen' | 'app' | 'look'>('part')
   const [side, setSide] = React.useState<'add' | 'outline'>('add')
@@ -450,7 +466,7 @@ function Editor() {
   React.useEffect(() => {
     const told = (event: MessageEvent) => {
       const data = event.data as { type?: string; id?: string } | null
-      if (event.origin === location.origin && data?.type === 'sigrid-run-screen' && typeof data.id === 'string' && latest.current.app.screens.some((s) => s.id === data.id)) {
+      if (running.current && event.source === running.current.contentWindow && event.origin === location.origin && data?.type === 'sigrid-run-screen' && typeof data.id === 'string' && latest.current.app.screens.some((s) => s.id === data.id)) {
         // Only the screen is noted: the canvas is made again when editing starts again, not while the app runs in the frame.
         setScreenId(data.id)
       }
@@ -483,6 +499,7 @@ function Editor() {
     setEpoch((n) => n + 1)
   }
   const replace = (next: AppModel) => {
+    lastFrame.current = null
     setApp(next)
     setScreenId(next.start)
     setEpoch((n) => n + 1)
@@ -506,7 +523,7 @@ function Editor() {
   const deleteScreen = () => {
     if (app.screens.length < 2) return
     const left = app.screens.filter((s) => s.id !== screen.id)
-    setApp((now) => ({ ...now, screens: left, start: now.start === screen.id ? left[0]!.id : now.start }))
+    setApp((now) => ({ ...now, ...(now.board ? { board: now.board.filter(frame => frame.screen !== screen.id) } : {}), screens: left, start: now.start === screen.id ? left[0]!.id : now.start }))
     setScreenId(left[0]!.id)
     setEpoch((n) => n + 1)
     setSaid(`«${screen.name}» is gone.`)
@@ -559,6 +576,7 @@ function Editor() {
   const data = dataCache.current.value
   const onChange = React.useCallback((next: Data) => setApp((now) => fromData(now, drawn.current, next)), [])
   const onChosen = React.useCallback((id: string | null) => {
+    chosenPart.current = id
     if (id) {
       setPanel('part')
       setPanelOpen(true)
@@ -573,12 +591,23 @@ function Editor() {
     runAddressCache.current = { key: runKey, value: `run.html?host=${host}&touch=${device === 'phone' ? 1 : 0}&screen=${encodeURIComponent(screenId)}` }
   }
   const runAddress = runAddressCache.current.value
+  if (board) return (
+    <DesignCanvas app={app} host={host} initialScreen={screen.id} initialFrame={lastFrame.current} initialPart={chosenPart.current}
+      onChange={setApp} download={download} onEdit={(frame, part) => {
+        lastFrame.current = frame.id
+        restorePart.current = part
+        setScreenId(frame.screen)
+        setMode('edit')
+        setEpoch(n => n + 1)
+        setBoard(false)
+      }} />
+  )
   const total = countNodes(app)
 
   return (
     <EditEnvContext.Provider value={env}>
       <Puck key={`${epoch}:${slotsKey}`} config={config} data={data} onChange={onChange} iframe={{ enabled: true }} overrides={{ iframe: CanvasDocument, fieldTypes: FIELD_CONTROLS, drawerItem: PaletteItem }}>
-        <Chosen onChosen={onChosen} />
+        <Chosen restore={restorePart} onChosen={onChosen} />
         <PaletteFilter find={find} />
         <h1 className="sr-only">Sigrid App Editor — {app.name}</h1>
         <AppShell
@@ -604,6 +633,7 @@ function Editor() {
                   <ToggleGroupItem value="native">Native</ToggleGroupItem>
                 </ToggleGroup>
                 <ToolbarSeparator />
+                <ToolbarButton label="Open design canvas" keepWord icon={<Icon name="layers" />} onClick={() => setBoard(true)}>Canvas</ToolbarButton>
                 <History absent={mode !== 'edit'} />
                 <ToolbarButton label={mode === 'run' ? 'Back to editing' : 'Run the app'} icon={<Icon name="play" />} pressed={mode === 'run'} onClick={toggleRun}>
                   Run
@@ -714,7 +744,7 @@ function Editor() {
           <div ref={setCanvas} data-editor-canvas="" className="flex h-full min-h-0 items-start justify-center overflow-auto bg-paper-2 p-4">
             <div data-canvas-device={device} data-canvas-host={host} data-canvas-mode={mode} style={{ width: frameWidth, height: frameHeight + strips }} className="flex shrink-0 flex-col overflow-hidden rounded-lg bg-paper shadow-lg">
               {host === 'web' ? <Address address={`${slug(app.name, 'app')}.example/${screen.id}`} device={device === 'phone' ? 'phone' : 'desktop'} /> : device === 'phone' ? <Clock /> : null}
-              <div className="min-h-0 flex-1">{mode === 'edit' ? <Puck.Preview /> : <iframe title={`${app.name}, running`} src={runAddress} data-run-frame="" className="size-full border-0" />}</div>
+              <div className="min-h-0 flex-1">{mode === 'edit' ? <Puck.Preview /> : <iframe ref={running} title={`${app.name}, running`} src={runAddress} data-run-frame="" className="size-full border-0" />}</div>
               {host === 'native' && device === 'phone' ? <HomeIndicator /> : null}
             </div>
           </div>

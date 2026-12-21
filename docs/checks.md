@@ -3,6 +3,9 @@
 Run commands in the app workspace where the dependency and check configurations belong.
 Use `npm exec --no --` to run the local tools. The final `--` passes flags such as `--json` to Sigrid. The toolkit repository has its own [maintainer commands](../AGENTS.md#work-on-the-toolkit-itself).
 
+For the optional `sigrid-canvas-mcp` stdio command and its input file, see
+[Agent handoff](design-canvas.md#agent-handoff). Measure the actual app when checking a design request.
+
 ## Search the showcase
 
 `sigrid-catalog --search QUERY [--json]` searches the installed [showcase index](../agents/discovery.json)

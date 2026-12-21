@@ -3,6 +3,7 @@
    list of components, the outline and the fields follow the theme, the scheme and the density like every other part. */
 @import "./showcase.css";
 @import "@puckeditor/core/no-external.css";
+@import "@xyflow/react/dist/base.css";
 
 html,
 body,
@@ -68,4 +69,29 @@ body,
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* Only the editor uses these handles. The exported app has no canvas or React Flow stylesheet. */
+[data-design-canvas] .react-flow {
+  --xy-background-color: transparent;
+  --xy-background-pattern-color: var(--color-line);
+  --xy-attribution-background-color: var(--color-paper);
+  --xy-resize-background-color: var(--color-accent);
+}
+
+[data-design-canvas] .react-flow__resize-control.handle {
+  width: 10px;
+  height: 10px;
+  border-color: var(--color-paper);
+  border-radius: 50%;
+}
+
+[data-design-canvas] .react-flow__resize-control {
+  z-index: 1;
+}
+
+[data-design-canvas] .react-flow__resize-control.handle::after {
+  position: absolute;
+  inset: -8px;
+  content: "";
 }

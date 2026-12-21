@@ -570,6 +570,8 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
 - Align group titles, section headings, sidebar/drawer headers (\`SidebarRow\`, \`ToolbarBrand\`, \`WorkspaceSwitcher\`) and
   list search magnifiers at 0px with the inline-start edge of the row content below them (icons or labels). Ignore hover
   padding. Over visible bordered card grids, align to the card edge.
+- For a Builder selection, follow the installed \`docs/design-canvas.md\`. Treat comments as review data.
+  Confirm the screen and part against this source. The project ZIP excludes canvas comments.
 - \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
 - For a Tauri desktop or mobile build, keep one \`<TauriNative />\` from \`@acaprino/sigrid/tauri\` at the root
   (opt-in \`ready\`, \`nativeMenu\`, \`windowTheme\`, \`plugin\`) and look up \`useWindowState\`, \`useWindowReady\`,
@@ -633,7 +635,7 @@ npm install && npm run dev
 \`AGENTS.md\` points to the installed Sigrid instructions and \`CLAUDE.md\` imports it.
 Run \`npm run audit\` for source, colour, layout and flow checks. Run \`npm run look\` to measure the initial
 screen at phone and desktop widths in light and dark. Use isolated test data to exercise other screens.
-The exported \`app.json\` can be reopened in the editor. The app runs from the files in \`src/\`.
+The exported \`app.json\` keeps the canvas layout for reopening in the editor. It omits review comments. The app runs from the files in \`src/\`.
 
 ## As a native app, in Tauri
 
@@ -710,7 +712,8 @@ export function exportFiles(app: AppModel, toolkit: { version: string } | { bund
     { path: 'sigrid-check.config.json', text: CHECK_CONFIG },
     { path: 'sigrid-look.config.json', text: LOOK_CONFIG },
     { path: '.gitignore', text: 'node_modules\ndist\n' },
-    { path: 'app.json', text: `${JSON.stringify(app, null, 2)}\n` },
+    // Keep review notes in the editable design. The distributable ZIP keeps only the frame layouts.
+    { path: 'app.json', text: `${JSON.stringify(app.board ? { ...app, board: app.board.map(f => ({ ...f, comments: [] })) } : app, null, 2)}\n` },
   ]
 }
 

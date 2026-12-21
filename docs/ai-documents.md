@@ -6,6 +6,9 @@ Open **Assemblies → AI and documents** for `Chat`, `ResponseStream`, `Generati
 Use **Assemblies → Workflows and communication** for `DecisionInbox`. The app editor exports React code.
 Use fictional data in editor fields because the editor saves and exports its inputs.
 
+For feedback on a design in the Builder, follow the [canvas handoff](design-canvas.md#agent-handoff).
+It scopes a local MCP session to an exported selection. The app’s own chat and tools are independent.
+
 The running example keeps drafts, selected passages, the last answer, verified fields and revision decisions in app state.
 Switching tabs preserves them. Reloading the app discards changes made while it was running.
 

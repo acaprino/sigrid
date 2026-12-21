@@ -123,6 +123,10 @@ git clone https://github.com/acaprino/sigrid.git &&
 
 Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons, and interactive prototypes. Open the [visual editor](http://127.0.0.1:5180/builder.html) to compose a screen and export a React project. [For agents](http://127.0.0.1:5180/?view=agents) has prompts and installation commands for each supported host.
 
+Choose [Canvas](http://127.0.0.1:5180/builder.html?mode=canvas) to compare the same screen at several sizes.
+Drag a frame, try its controls with **Interact** and choose **Edit screen** to change the design.
+The [canvas guide](docs/design-canvas.md) covers Antidraw layout import, frame comments and the local MCP handoff.
+
 [Compare row actions and summaries](http://127.0.0.1:5180/?view=components#adaptive-details) on one editable report.
 Try Base, Ashfall and Meridian, then keep both elements visible with a local override.
 The editor offers the same [theme defaults](docs/reference.md#row-actions-and-summaries) under **Rows and details**.

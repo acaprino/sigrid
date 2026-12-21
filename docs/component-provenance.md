@@ -4,6 +4,19 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Builder design canvas
+
+[Antidraw](https://github.com/AntidrawHQ/antidraw/tree/4ad3db0e229f260548a4cda7b5cf3151f8eff302) 0.0.25-alpha
+informed the editor workflow. The [MIT notice](../THIRD_PARTY.md#antidraw) identifies the pinned revision.
+
+| Upstream reference | Sigrid adaptation |
+| --- | --- |
+| [React Flow preview nodes](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/Canvas.tsx) and [frame sizes](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/frame-size.ts) | [DesignCanvas](../showcase/editor/board.tsx) uses React Flow 13, Sigrid controls and local `run.html` previews. Several frames may point to a single screen. |
+| [Published layout v1](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/canvas-file.ts) | [intakeLayout](../showcase/editor/board-model.ts) reads matching positions and sizes only. The Builder keeps its own editable app model. |
+| [Agent workflow](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/main/mcp/instructions.ts) | [sigrid-canvas-mcp](../bin/sigrid-canvas-mcp.mjs) implements a local snapshot handoff with selection, comments and reviewed text proposals. |
+
+Sigrid implements the behaviours independently. No upstream shell, service, runtime, interface assets or workspace code ship with the editor.
+
 ## Full-screen navigation
 
 [Ale's eight mobile menus](https://www.instagram.com/p/DhGdHwlJOSw/) inspired the eight examples

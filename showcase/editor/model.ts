@@ -4,6 +4,7 @@
 // bar and the content are always there: every other region is the app's choice. It is plain data: kept in the browser,
 // copied and read back as JSON, and the one thing the run page and the export are given. Also here: the apps and the
 // layouts to start from, and where the data is kept.
+import { readBoard, type BoardFrame } from './board-model'
 import type { IconName } from '../../src/primitives'
 import { parseGenerativeProgram, type GenExpr } from '../../src/generative/core'
 import { CATALOG, iconName, isKind, type FieldSpec, type Kind, type Region } from './catalog'
@@ -78,7 +79,7 @@ export type Screen = {
   actions: Node[]
 }
 
-export type AppModel = { version: 1; name: string; look: Look; settings: Settings; shared: Record<SharedSlot, Node[]>; screens: Screen[]; start: string }
+export type AppModel = { version: 1; board?: BoardFrame[]; name: string; look: Look; settings: Settings; shared: Record<SharedSlot, Node[]>; screens: Screen[]; start: string }
 
 /* ———— Making components and screens ———— */
 
@@ -657,6 +658,7 @@ export function readApp(value: unknown): AppModel | null {
   if (screens.length === 0) return null
   return {
     version: 1,
+    ...(Array.isArray(data['board']) ? { board: readBoard(data['board'], screens) } : {}),
     name: text(data['name'], 'My app'),
     look: readLook(data['look']),
     start: screens.some((s) => s.id === data['start']) ? (data['start'] as string) : screens[0]!.id,

@@ -228,6 +228,7 @@
   ],
   "bin": {
     "sigrid-audit": "./bin/sigrid-audit.mjs",
+    "sigrid-canvas-mcp": "./bin/sigrid-canvas-mcp.mjs",
     "sigrid-catalog": "./bin/sigrid-catalog.mjs",
     "sigrid-check": "./bin/sigrid-check.mjs",
     "sigrid-colors": "./bin/sigrid-colors.mjs",

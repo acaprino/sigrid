@@ -14,6 +14,13 @@ Install it in the agent host. Install the toolkit in the app. A project can also
 | Review usability | [`sigrid-review`](skills/sigrid-review/SKILL.md) | Review the payment flow at phone and desktop widths without editing it. |
 | Report measured coverage | [`sigrid-audit`](skills/sigrid-audit/SKILL.md) | Audit the configured pages and list any skipped checks. |
 
+## From a Builder selection
+
+Use `sigrid` with a `sigrid-canvas.json` file from **Canvas → Agent handoff**. For example, ask the agent to
+read the comments on the selected button and propose a shorter label. The toolkit’s `docs/design-canvas.md`
+describes the optional MCP command for Codex and other clients. The command ships with the toolkit.
+The plugin never starts it automatically. Follow the guide in the installed version.
+
 ## With Tauri
 
 The [`tauri-app-builder`](https://github.com/acaprino/tauri-app-builder) plugin supplies the native skeleton of a
