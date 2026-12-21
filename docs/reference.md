@@ -107,7 +107,7 @@ Use `defaultMode="source"` to start with the source, or control `mode` with `onM
 Use `sigrid-catalog` to find the current import. Optional entries group related dependencies and can
 span levels. For example, `/terminal` exports the `OverviewStrip` component and the `Terminal` assembly.
 The other dedicated entries are `/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`,
-`/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion`, `/generative` and `/generative/core`.
+`/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`, `/chart`, `/motion`, `/generative` and `/generative/core`.
 
 The main entry (`@acaprino/sigrid`) provides themes, tokens, fonts, words and helpers. The page side
 of a Tauri window lives in `@acaprino/sigrid/tauri` (`TauriNative`, `useWindowReady`, `useWindowControls`,
@@ -2060,6 +2060,51 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   const PLUGINS: readonly MarkdownPlugin[] = [mermaidPlugin]
 
   <MarkdownBlocks variant="article" text={source} plugins={PLUGINS} />
+  ```
+
+  - `./geo-map`: `GeoMap`, a geographic map the app controls, for choosing a place and a distance around it or
+    previewing an area. MapLibre GL JS is an optional peer dependency the app installs at the pinned version
+    (`npm install maplibre-gl@6.23.0`); it is loaded when the first map is drawn, and only on a device with WebGL 2.
+    The app's bundler gives its worker an address of the app's own origin (Vite's `?worker&url`), so the map needs no
+    worker made from a Blob and no `eval`: a policy with `worker-src 'self'` (or `script-src 'self'`) holds; its
+    stylesheet is put in the page by the part, which needs `style-src 'unsafe-inline'` as the terminal does.
+    - Controlled: `center` and `zoom` (the view moves when they change), `point` (the pin) and `radius` (metres),
+      `markers` (`{ id, point, label, emphasis }`), and the ground the app supplies for the area in view: `lines`
+      (streets and paths, `rank` `major`, `minor` or `path`) and `labels` (names at points). Points are
+      `{ lat, lon }` in degrees. Nothing is fetched by the part: no tiles, glyphs or sprites.
+    - Callbacks report what the person asks for and change nothing by themselves: `onPointChange(point)` (a click,
+      the pin dragged, the arrow keys, «Pin at the centre»), `onRadiusChange(metres)` (the slider between
+      `radiusMin` and `radiusMax`, 100 to 10,000 by 50 by default) and `onViewportChange(bounds, zoom, center)` after
+      every move of the view, the person's or the app's (use it to load the streets of the area). An app that keeps
+      the view gives `center` and `zoom` back as they came, so a later change of its own (a «Back to my place») moves
+      the view; one that does not keep them leaves the person's view where it is. A pan never moves the pin, chooses
+      a mark, puts the view back or moves the focus. `readOnly` keeps the pin where it is.
+    - The radius is drawn on the ground: a ring of points that many metres from the pin on the sphere of the mean
+      Earth radius (`geoCircle`), so 100 m stays 100 m at every latitude and zoom. `geoDistance`, `geoDestination`,
+      `geoOffset` and `metresPerPixel` come from the same entry, for the distances an app shows beside the map.
+    - Keys: the map is one tab stop; where the pin can move, the arrows move it (Shift for a longer step), Enter or
+      Space puts it at the centre; otherwise the arrows move the view. Plus and minus zoom. The coordinates are
+      written as text under the map and said when they change, the marks are listed by name, and the credits
+      (`credits`, `{ label, href }`, an `http(s)` address only) are written under it. Without WebGL the map's place
+      shows a note, and the keys, the coordinates, the radius, the list and the credits keep working.
+    - The colours are the page's tokens, read again when the look changes; names are drawn as text with the page's
+      font, never as markup. A view the app moves glides with the `graph` movement; with motion off or reduced it
+      jumps, names do not fade in and a pan has no inertia.
+
+  ```tsx
+  import { GeoMap, type GeoPoint } from '@acaprino/sigrid/geo-map'
+
+  const OSM = [{ label: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' }]
+
+  <GeoMap
+    center={view.center} zoom={view.zoom} point={pin} radius={radius} lines={streets} labels={names}
+    credits={OSM} label="Where to remind you"
+    onPointChange={setPin} onRadiusChange={setRadius}
+    onViewportChange={(bounds, zoom, center) => {
+      setView({ center, zoom })
+      loadStreets(bounds, zoom)
+    }}
+  />
   ```
 
   - `./generative` exports `GenerativeSurface` and `generativePlugin` for `sigrid-ui` fences in `Chat`,
