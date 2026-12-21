@@ -2,6 +2,8 @@
 // Profilo and Quick-Add Sheet with live Voice Dictation & Undo notices) plus Coach AI (`Chat` & `CardCarousel`),
 // composed exclusively from Sigrid primitives, components, chart, avatar-picker, layout and assemblies.
 import * as React from 'react'
+import { DatePicker } from '@ark-ui/react/date-picker'
+import { parseDate } from '@internationalized/date'
 import { useExampleState } from './example-state'
 import { ITALIAN_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
 import {
@@ -38,6 +40,7 @@ import {
 } from '../src/primitives'
 import {
   Calendar,
+  calendarWords,
   ChipStrip,
   DayStrip,
   FieldDefaults,
@@ -829,7 +832,10 @@ function KineticDemoInner({
 
               <Column gap="xs">
                 <Text variant="caption">Calendario costanza (28 giorni streak)</Text>
-                <Calendar aria-label="Calendario costanza dicembre" />
+                {/* Calendar is the grid of a date picker: the root holds the month shown and the chosen day. */}
+                <DatePicker.Root inline locale="it-IT" startOfWeek={1} fixedWeeks defaultFocusedValue={parseDate('2026-12-10')} translations={calendarWords(ITALIAN_WORDS)} className="w-fit">
+                  <Calendar />
+                </DatePicker.Root>
               </Column>
             </Column>
           </div>
