@@ -1,9 +1,11 @@
 // Per-component Playwright E2E suite for `GeoMap`: the keyboard does all a pointer does (`map_keyboard_can_replace_drag`:
 // Enter puts the pin at the centre, the arrows move it by a step of the view and Shift by a longer one, plus and minus
 // zoom, the radius has a slider, the focus stays on the map), a read-only preview whose arrows move the view, a click and
-// a drag of the pin and a pan of the view where the engine draws (a pan never puts the view back nor moves the pin), the
-// credits as a safe link, the marks listed by name, the Italian words, the map without WebGL (a note in its place, the
-// keys, the coordinates and the credits still there), live resizing, light, dark, RTL and a 390x844 touch audit.
+// a drag of the pin and a pan of the view where the engine draws (a pan never puts the view back nor moves the pin; a
+// drag let go outside the map ends there), the credits as a safe link, the marks listed by name, the Italian words, the
+// map made again when motion is turned on and off (one canvas), the map without WebGL (a note in its place, the keys,
+// the coordinates and the credits still there), live resizing, light, dark, RTL (east stays on the right) and a 390x844
+// touch audit.
 // The engine draws only where the browser has WebGL 2: the steps that need the canvas read `data-state` and run on a
 // map that is `ready`; everything else runs in both states.
 import { expect, test, type Locator, type Page } from 'playwright/test'
@@ -39,6 +41,11 @@ async function readTelemetry(telemetry: Locator): Promise<Telemetry> {
 async function settled(root: Locator): Promise<'ready' | 'unavailable'> {
   await expect(root).toHaveAttribute('data-state', /^(ready|unavailable)$/, { timeout: 20_000 })
   return (await root.getAttribute('data-state')) as 'ready' | 'unavailable'
+}
+
+/** The bench's switch by its name: Ark's input is hidden, so the press goes to its label, as a person's does. */
+function benchSwitch(stage: Locator, name: string): Locator {
+  return stage.getByRole('switch', { name, exact: true }).locator('..')
 }
 
 /** Takes WebGL away from every canvas of the page before it loads: the device that cannot draw the map. */
@@ -139,7 +146,7 @@ test('GeoMap keyboard pin, radius, zoom, read-only view, pointer pin and pan, cr
 
   await test.step('read only: the arrows move the view, the pin stays, Enter asks for nothing', async () => {
     const before = await readTelemetry(telemetry)
-    await stage.getByRole('switch', { name: 'Read only' }).click()
+    await benchSwitch(stage, 'Read only').click()
     await expect(telemetry).toContainText('readonly:yes')
     await expect(root.getByRole('slider', { name: 'Radius' })).toHaveCount(0)
     await expect(root.getByRole('button', { name: 'Pin at the centre' })).toHaveCount(0)
@@ -151,7 +158,7 @@ test('GeoMap keyboard pin, radius, zoom, read-only view, pointer pin and pan, cr
     await waitFrames(page, 2)
     expect((await readTelemetry(telemetry)).points).toBe(before.points)
     await expect(surface).toBeFocused()
-    await stage.getByRole('switch', { name: 'Read only' }).click()
+    await benchSwitch(stage, 'Read only').click()
     await expect(telemetry).toContainText('readonly:no')
   })
 
@@ -180,11 +187,25 @@ test('GeoMap keyboard pin, radius, zoom, read-only view, pointer pin and pan, cr
     const dragged = (await readTelemetry(telemetry)).pin!
     expect(dragged.lat).toBeLessThan(clicked.lat)
 
+    // The pin taken again and let go below the map: the drag ends there, asking for the last place it had on the map.
+    await page.mouse.move(midX + 40, midY + 60)
+    await page.mouse.down()
+    await page.mouse.move(midX + 40, box.y + box.height + 40, { steps: 8 })
+    await page.mouse.up()
+    await expect.poll(async () => (await readTelemetry(telemetry)).points).toBe(before.points + 3)
+    const letGo = (await readTelemetry(telemetry)).pin!
+    expect(letGo.lat).toBeLessThan(dragged.lat)
+    // With no button held, a pointer passing over the map leaves the pin where it is (the pan below checks that its
+    // release asks for nothing either).
+    await page.mouse.move(midX - 60, midY - 40, { steps: 6 })
+    await waitFrames(page, 4)
+    expect((await readTelemetry(telemetry)).points).toBe(before.points + 3)
+
     // A pan from an empty corner: the view is reported, the pin and the focus stay, and the view is not put back.
     // The pin put at the centre before and after the pan measures how far the view went.
     await surface.focus()
     await page.keyboard.press('Enter')
-    await expect.poll(async () => (await readTelemetry(telemetry)).points).toBe(before.points + 3)
+    await expect.poll(async () => (await readTelemetry(telemetry)).points).toBe(before.points + 4)
     const centreBefore = (await readTelemetry(telemetry)).pin!
     const views = (await readTelemetry(telemetry)).views
     await page.mouse.move(box.x + 24, box.y + 24)
@@ -193,14 +214,14 @@ test('GeoMap keyboard pin, radius, zoom, read-only view, pointer pin and pan, cr
     await page.mouse.up()
     await expect.poll(async () => (await readTelemetry(telemetry)).views).toBeGreaterThan(views)
     const panned = await readTelemetry(telemetry)
-    expect(panned.points).toBe(before.points + 3)
+    expect(panned.points).toBe(before.points + 4)
     expect(panned.pin).toEqual(centreBefore)
     await expect(surface).toBeFocused()
     await waitFrames(page, 6)
     expect((await readTelemetry(telemetry)).views).toBe(panned.views)
     // The pin put at the centre now lands at the centre the person panned to: 120px east, about 200 m at zoom 15.
     await page.keyboard.press('Enter')
-    await expect.poll(async () => (await readTelemetry(telemetry)).points).toBe(before.points + 4)
+    await expect.poll(async () => (await readTelemetry(telemetry)).points).toBe(before.points + 5)
     const centreAfter = (await readTelemetry(telemetry)).pin!
     expect(centreAfter.lon - centreBefore.lon).toBeGreaterThan(0.0015)
     expect(Math.abs(centreAfter.lat - centreBefore.lat)).toBeLessThan(0.0002)
@@ -208,7 +229,7 @@ test('GeoMap keyboard pin, radius, zoom, read-only view, pointer pin and pan, cr
     await stage.getByRole('button', { name: 'Reset', exact: true }).click()
     await surface.focus()
     await page.keyboard.press('Enter')
-    await expect.poll(async () => (await readTelemetry(telemetry)).points).toBe(before.points + 5)
+    await expect.poll(async () => (await readTelemetry(telemetry)).points).toBe(before.points + 6)
     const home = (await readTelemetry(telemetry)).pin!
     expect(Math.abs(home.lon - 9.19)).toBeLessThan(0.0002)
     expect(Math.abs(home.lat - 45.4642)).toBeLessThan(0.0002)
@@ -229,24 +250,61 @@ test('GeoMap keyboard pin, radius, zoom, read-only view, pointer pin and pan, cr
     await expect(list).toContainText('Bakery')
     await expect(list).toContainText('Library')
 
-    await stage.getByRole('switch', { name: 'Italian words' }).click()
+    await benchSwitch(stage, 'Italian words').click()
     const italian = stage.getByRole('application', { name: 'Meeting place', exact: true })
     await expect(italian).toHaveAttribute('aria-roledescription', 'mappa')
     await expect(stage.locator('[data-slot="geo-map-credits"]')).toContainText('Dati della mappa')
     await settled(stage.locator('[data-slot="geo-map"]'))
-    // The map made again in its new words leaves one canvas, never the old one beside it.
+    // The words change in place: still one canvas.
     if (state === 'ready') await expect(stage.locator('[data-slot="geo-map"] canvas')).toHaveCount(1)
-    await stage.getByRole('switch', { name: 'Italian words' }).click()
+    await benchSwitch(stage, 'Italian words').click()
     await expect(surface).toHaveAttribute('aria-roledescription', 'map')
     await settled(root)
   })
 
-  await test.step('resizing, light, dark and RTL keep the map inside its place', async () => {
-    await expectResponsiveSweep(page, stage, { containerWidths: [720, 360, 260] })
+  await test.step('the map made again when motion is turned on and off takes the old canvas away', async () => {
+    if (state !== 'ready') return
+    const canvas = root.locator('canvas')
+    await canvas.evaluate((el) => el.setAttribute('data-old', ''))
+    // The config asks every page for less motion: this step lets it move, so the `graph` movement starts playing.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'premium' })
+    await expect(root.locator('canvas:not([data-old])')).toHaveCount(1, { timeout: 20_000 })
+    await expect(canvas).toHaveCount(1)
+    await canvas.evaluate((el) => el.setAttribute('data-old', ''))
+    await setBenchState(page, { motion: 'off' })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(root.locator('canvas:not([data-old])')).toHaveCount(1, { timeout: 20_000 })
+    await expect(canvas).toHaveCount(1)
+    await settled(root)
+  })
+
+  await test.step('resizing, light, dark and RTL keep the map inside its place, its pin and its radius', async () => {
+    const kept = await readTelemetry(telemetry)
+    expect(kept.pin).not.toBeNull()
+    await expectResponsiveSweep(page, stage, {
+      containerWidths: [720, 360, 240],
+      preserveState: async () => {
+        const now = await readTelemetry(telemetry)
+        expect(now.pin).toEqual(kept.pin)
+        expect(now.radius).toBe(kept.radius)
+      },
+    })
     await setBenchState(page, { scheme: 'dark' })
     await waitFrames(page, 2)
     await expect(surface).toBeVisible()
     await setBenchState(page, { scheme: 'light' })
+
+    // Written from the right, the map is not mirrored: ArrowRight still moves the pin east.
+    await setBenchState(page, { dir: 'rtl' })
+    await surface.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(telemetry).toContainText(`points:${kept.points + 1}`)
+    expect((await readTelemetry(telemetry)).pin!.lon).toBeGreaterThan(kept.pin!.lon)
+    await page.keyboard.press('ArrowLeft')
+    await expect(telemetry).toContainText(`points:${kept.points + 2}`)
+    expect(Math.abs((await readTelemetry(telemetry)).pin!.lon - kept.pin!.lon)).toBeLessThan(0.00001)
+    await setBenchState(page, { dir: 'ltr' })
   })
 
   assertNoErrors()
