@@ -630,7 +630,7 @@ test.describe('phone flagship & R14 stability', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   test('theme-lab redirect, narrow BottomTabs labels, PillBar, and R14 still-frame checks pass', async ({ page }) => {
-    test.setTimeout(90_000)
+    test.slow()
     await test.step('the guided tour keeps both actions in reach on a phone', () => checkTourFrame(page))
 
     await test.step('the bench wraps above the phone preview and keeps profile labels readable', async () => {

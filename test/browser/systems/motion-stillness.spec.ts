@@ -44,7 +44,8 @@ async function openPart(page: Page, part: string, motion: 'off' | 'premium') {
 }
 
 test('every bench part stands still with motion off and with reduced motion', async ({ page }) => {
-  test.setTimeout(300_000)
+  // Ten times its project's time (300 s in Chromium, 600 s in WebKit): it opens every part of the bench twice.
+  test.setTimeout(test.info().project.timeout * 10)
   const kept: Record<string, Kept[]> = {}
   for (const part of Object.keys(BENCH_PARTS)) {
     const found: Kept[] = []
