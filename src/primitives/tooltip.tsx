@@ -21,6 +21,7 @@ import { SharedTriggerIdContext } from "../internal/trigger-id"
 export const TOOLTIP_DELAY_MS = MOTION_TIMING.tooltip.open
 
 const ESCAPE_SCOPE = ':is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"])[data-state="open"]'
+const HINT_TRIGGER = '[data-scope="tooltip"][data-part="trigger"]'
 
 export type TooltipProps = {
   /** The hint text: the button's accessible name, in English. */
@@ -77,7 +78,20 @@ function Tooltip({ label, feedback, icon, shortcut, children, side = "bottom", s
     positioning,
   })
   const { open, setOpen } = tooltip
-  const { "aria-describedby": _hintDescription, ...triggerProps } = tooltip.getTriggerProps()
+  const { "aria-describedby": _hintDescription, onBlur: closeOnBlur, ...triggerProps } = tooltip.getTriggerProps()
+  // Focus moved by a key handler (the arrows of a toolbar) queues this hint's close before the next hint's open, and
+  // that close leaves the next hint a stale close of its own (zag-js 1.45 to 1.49). The next hint's open closes this
+  // one, as the pointer's does; this one closes itself only if no hint took over.
+  const handOver = (event: React.FocusEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget
+    if (!open || !(event.relatedTarget instanceof Element) || !event.relatedTarget.closest(HINT_TRIGGER)) {
+      closeOnBlur?.(event)
+      return
+    }
+    button.ownerDocument.defaultView?.setTimeout(() => {
+      if (button.ownerDocument.activeElement !== button) setOpen(false)
+    })
+  }
   const previousFeedback = React.useRef<string | undefined>(undefined)
 
   React.useLayoutEffect(() => {
@@ -106,7 +120,7 @@ function Tooltip({ label, feedback, icon, shortcut, children, side = "bottom", s
 
   return (
     <TooltipPrimitive.RootProvider value={tooltip} lazyMount unmountOnExit>
-      <ark.button ref={trigger} asChild {...triggerProps}>
+      <ark.button ref={trigger} asChild {...triggerProps} onBlur={handOver}>
         {children}
       </ark.button>
       <PresentOverlayPortal kind="hint">
