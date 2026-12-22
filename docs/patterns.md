@@ -411,7 +411,7 @@ changes any field. The showcase's example apps use these (Atlante composes `AppS
 The showcase shows these structures apart from the apps, with neutral content, under «Layout patterns» in the Layouts
 chapter: Explorer (Atlante's four columns on `AppShell`), Suite, Workstation, Report console, Monitor (`hud`), Dashboard
 (`WidgetGrid` in `workspace`), Panels (`Dock` in `workstation`), Feed, Spaces, Canvas, Studio, Sections, Scoreboard,
-Reading and Directory (7 places).
+Reading and Directory.
 
 - **No hidden default.** `frame` is required: a `FrameId` or a complete `FrameDef`. No theme supplies one.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).
@@ -743,7 +743,7 @@ An architecture, a map of services or a pipeline is read by its kinds and its fl
 
 The showcase draws one under **GraphCanvas → an architecture read at a glance**.
 
-**Sidebar and page.** For settings and documents. One column of text no wider than 65 characters, centred. Each
+**Page.** A sidebar and one page. For settings and documents. One column of text no wider than 65 characters, centred. Each
 choice is a row with its name at the start and its control at the end; a choice takes effect at once, with no Save
 button, unless it can fail. Each section shows its essential choices and keeps the rest under Advanced (R13).
 

@@ -23,6 +23,27 @@ test('desktop navigation connects sidebar, browser Back, keyboard search and rel
   await expect(navigation.getByRole('link', { name: 'Components' })).toHaveCSS('-webkit-user-select', 'none')
   await page.evaluate(() => document.querySelector('[data-slot="app-shell"]')!.removeAttribute('data-desktop'))
 
+  await test.step('the live app changes theme in place and opens its chapter where it was left', async () => {
+    const themes = page.getByRole('group', { name: 'Theme of the live app' })
+    await expect(themes.getByRole('button')).toHaveCount(10)
+    const brera = page.getByRole('group', { name: 'Brera Console live app' })
+    await expect(brera.getByRole('heading', { name: 'Andamento del trimestre' })).toBeVisible()
+    const frame = (await brera.locator('[data-stage-id="overview"]').boundingBox())!
+    await themes.getByRole('button', { name: 'Velina' }).click()
+    await expect(themes.getByRole('button', { name: 'Velina' })).toHaveAttribute('aria-pressed', 'true')
+    const velina = page.getByRole('group', { name: 'Distinta live app' })
+    await expect(velina.locator('[data-stage-id="overview"]')).toHaveAttribute('data-theme', 'velina')
+    // The frame keeps its place and size (R14), and the page around it keeps the neutral look.
+    expect(await velina.locator('[data-stage-id="overview"]').boundingBox()).toEqual(frame)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
+    await velina.getByText('Registro', { exact: true }).first().click()
+    await page.getByRole('link', { name: 'Open Velina' }).click()
+    await expect(page).toHaveURL(/view=theme-velina/)
+    await expect(page.getByRole('group', { name: 'Distinta live preview' }).locator('[aria-current="page"], [aria-selected="true"]').first()).toHaveText('Registro')
+    await page.goBack()
+    await expect(overviewHeading).toBeVisible()
+  })
+
   await navigation.getByRole('link', { name: 'Components' }).click()
   await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeVisible()
   await page.getByLabel('Filter Components', { exact: true }).fill('Airbnb date')
@@ -514,6 +535,10 @@ test.describe('narrow shell', () => {
   test('the drawer opens the Icons navigator, which finds and copies icons by meaning', async ({ context, page }) => {
     await allowClipboard(context)
     await page.goto('/?view=overview')
+    // The strip of themes scrolls on a phone and starts with the chosen one in sight.
+    await expect(page.getByRole('group', { name: 'Theme of the live app' }).getByRole('button', { pressed: true })).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('[data-stage-id="overview"]')).toHaveAttribute('data-device', 'phone')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
     const opener = page.getByRole('button', { name: 'Open navigation' })
     await opener.tap()
     const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
@@ -614,6 +639,11 @@ test.describe('narrow shell', () => {
 })
 
 test('the chosen scheme survives a section change, a reload and browsing shader presets', async ({ page }) => {
+  // A link's scheme wins over the system's, on the shell as in the app it holds.
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/?view=overview&scheme=dark')
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
+  await expect(page.locator('[data-stage-id="overview"]')).toHaveAttribute('data-scheme', 'dark')
   await page.goto('/?view=overview&scheme=light')
   // A key pressed before the showcase has mounted reaches no shortcut.
   await expect(page.getByRole('heading', { name: 'Build with Sigrid', level: 1 })).toBeVisible()

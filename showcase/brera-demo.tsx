@@ -368,7 +368,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
                 <div className="grid min-w-0 order-2 @7xl/brera:order-none">
                 <Card pad="lg" gap="sm" title="Da fare oggi" description={<><Count figure value={todos.length} showZero /> in attesa di te</>}>
                   {todos.length ? (
-                    <ItemList aria-label="Da fare oggi" divided flush className="flex-1 [&>li]:flex [&>li]:items-center [&>li]:flex-1">
+                    <ItemList aria-label="Da fare oggi" divided flush className="flex-1 [&>li]:flex [&>li]:items-center [&>li]:grow">
                       {todos.map((todo) => (
                         <ItemRow
                           key={todo.id}
@@ -438,7 +438,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
                 </div>
                 <div className="grid min-w-0 order-6 @3xl/brera:col-span-3 @7xl/brera:col-span-1">
                 <Card pad="lg" gap="sm" title="Chiusure attese" description="Le trattative più vicine alla firma" end={<Button variant="ghost" size="sm" onClick={() => setPlace('pipeline')}>Pipeline</Button>}>
-                  <ItemList aria-label="Chiusure attese" divided flush className="flex-1 [&>li]:flex [&>li]:items-center [&>li]:flex-1">
+                  <ItemList aria-label="Chiusure attese" divided flush className="flex-1 [&>li]:flex [&>li]:items-center [&>li]:grow">
                     {CLOSING.map((deal) => (
                       <ItemRow
                         key={deal.id}

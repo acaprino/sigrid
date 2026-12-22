@@ -1,7 +1,7 @@
-// The showcase's two-tier navigation map:
-// - Tier 1 · Base (invariant engine): Rules (R1–R15 & ADHD flows), Parts (Primitives, Components, Assemblies, Layouts),
+// The showcase's navigation map:
+// - Base (the same in every theme): Rules (R1–R15 & ADHD flows), Parts (Primitives, Components, Assemblies, Layouts),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
-// - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
+// - Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
 //   Kinetic, Ashfall, Meridian, Brera, Andante, Velina, Lume) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import { PALETTE_PRESETS, type ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
@@ -17,7 +17,7 @@ export const OVERVIEW = {
   id: 'overview',
   label: 'Overview',
   icon: 'home',
-  description: 'Start here: two-tier map of the Base engine and the generic Themes.',
+  description: 'A working app in every theme, then the parts, the engines and the rules.',
 } as const satisfies Chapter
 
 export const TUTORIAL = {
@@ -148,7 +148,7 @@ export const SHADERS = {
   description: 'ShaderArtwork · 44 Sigrid WebGPU backgrounds and photo effects. Web apps, Iris fold, Porcelain, Silk current, Daybreak, Lunar grid, Meduse, ASCII jellyfish, sea life, hands, Creation of Adam, Michelangelo, people, sports, stars, satellite, headphones, network graph, computer, database, microchip, terminal, cloud, digital, follow pointer. Pixel art, ASCII, Bayer dither, halftone, Fluted glass, Frosted figure, Ember glow, Fibra, Night atlas, Node pulse, Dot ripple, Nebula, Blue plasma, gradients, particles and landscapes. Foto, grafo a nodi, vetro rigato, sfumature, onda, Unicorn.',
 } as const satisfies Chapter
 
-/** Tier 1 · Rules & principles (capped at 5 items in the sidebar). */
+/** Start here · Rules & principles (capped at 5 items in the sidebar). */
 export const BASE_RULES_CHAPTERS = [
   OVERVIEW,
   TUTORIAL,
@@ -157,16 +157,16 @@ export const BASE_RULES_CHAPTERS = [
   PHILOSOPHY,
 ] as const satisfies readonly Chapter[]
 
-/** Tier 1 · Parts by architectural level (never shows whole apps). */
+/** Parts by architectural level (never shows whole apps). */
 export const BASE_PARTS_CHAPTERS = [
   { id: 'primitives', label: 'Primitives', icon: 'package', description: 'Individual controls and surfaces: buttons, fields, overlays, and layout primitives.' },
   { id: 'components', label: 'Components', icon: 'layers', description: 'Parts for local tasks, including date pickers, media controls, lists, and charts.' },
   { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, agent steering, data tables, kanban, schedules, graphs, and terminal.' },
   { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
-  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Explore onboarding, surveys, wizards and hands-on Sigrid scenarios. Search by app, pattern, task or case number.' },
+  { id: 'ux-flows', label: 'UX flow gallery', icon: 'footprints', description: 'Explore onboarding, surveys, wizards and hands-on Sigrid scenarios. Search by app, pattern, task or case number.' },
 ] as const satisfies readonly Chapter[]
 
-/** Tier 1 · Interactive engines (Color & Palettes, Motion, Sound, Typography, Icons — capped at 5 items). */
+/** Look and feel · Interactive engines (Color & Palettes, Motion, Sound, Typography, Icons — capped at 5 items). */
 export const BASE_ENGINES_CHAPTERS = [
   { id: 'foundations', label: 'Color & Palettes', icon: 'colors', description: 'OKLCH palette generator, colour harmonies, curated palettes, semantic tokens, and hue scales.' },
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
@@ -184,7 +184,7 @@ export type ThemeChapter = Chapter & {
   readonly origin: string
 }
 
-/** Tier 2 · Generic complete themes (uniform pages: Spec Card, Frame, Example App, Comparison). */
+/** Generic complete themes (uniform pages: Spec Card, Frame, Example App, Comparison). */
 export const THEME_CHAPTERS: readonly ThemeChapter[] = [
   {
     id: 'theme-dreamdiver',
@@ -706,7 +706,7 @@ const openDemo: Record<string, string> = {
 }
 const demoForOpen = (name: string) => findDemo(openDemo[name] ?? '')
 
-/** Maps legacy `#examples-*` bookmarks to the closest Tier 2 Theme page. */
+/** Maps legacy `#examples-*` bookmarks to the closest theme page. */
 const LEGACY_EXAMPLE_THEME: Readonly<Record<string, ThemeViewId>> = {
   'examples-runbench': 'theme-neotokyo',
   'examples-plate': 'theme-kinetic',

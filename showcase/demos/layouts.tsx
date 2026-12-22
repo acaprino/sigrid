@@ -696,7 +696,7 @@ export function Toolbars({ animated }: { animated: boolean }) {
 /** What each example recommends, in one sentence: the same words as docs/patterns.md. */
 const PATTERNS = {
   'list-detail': { name: 'List and detail', advice: 'For things to read and act on (mail, tasks, files). The sidebar says where, the list what, the inspector the details; the views are a row of tabs directly under the bar; Commands (Ctrl K) opens the palette.' },
-  page: { name: 'Sidebar and page', advice: 'For settings and documents. One column of text no wider than 65 characters; each choice is a row with its control at the end; the rest sits under Advanced.' },
+  page: { name: 'Page', advice: 'For settings and documents. One column of text no wider than 65 characters; each choice is a row with its control at the end; the rest sits under Advanced.' },
   board: { name: 'Board', advice: 'For work that moves through stages. Lanes on the quiet fill, cards raised with the smallest shadow, a data colour as a dot; the views are tabs: in the bar after the app as in Xiox, under the bar, in a bottom bar on a narrow window, or small in the status bar.' },
   focus: { name: 'Focus', advice: 'For one thing at a time. No sidebar and no inspector: what to do, how many are left, and the way out.' },
   documents: { name: 'Documents', advice: 'For several things kept open (notes, files, pages). The sheet frame with one top row (AppShell frame="sheet" top="unified"): the row is the title bar of the window. Over the sidebar, as wide as it, the button that shrinks it to the rail (always in the same place; at 700px the frame forces the rail and the button waits, disabled) and the app; then the open notes (DocumentTabs), which rise from the sheet as one piece with it, room that moves the window, the tools and the buttons of the window. Add notes with the plus until the row scrolls. At 480px there is no drawer: the places are tabs at the foot and the notes take the row.' },
@@ -1186,11 +1186,12 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
         <ChoiceGallery<PatternId>
           label="Pattern"
           narrow="wrap"
+          // No description: the tiles are too narrow for one, and the step above says what the chosen pattern is for.
           value={pattern}
           onValueChange={setPattern}
           groups={[
-            { label: 'Common patterns', options: CORE_PATTERN_IDS.map((id) => ({ value: id, label: patternName(id), description: patternUse(id), preview: <PatternMiniPreview id={id} /> })) },
-            { label: 'The structures of the example apps', options: APP_PATTERN_IDS.map((id) => ({ value: id, label: patternName(id), description: patternUse(id), preview: <AppPatternMiniPreview id={id} /> })) },
+            { label: 'Common patterns', options: CORE_PATTERN_IDS.map((id) => ({ value: id, label: patternName(id), preview: <PatternMiniPreview id={id} /> })) },
+            { label: 'The structures of the example apps', options: APP_PATTERN_IDS.map((id) => ({ value: id, label: patternName(id), preview: <AppPatternMiniPreview id={id} /> })) },
           ]}
         />
       </Step>
