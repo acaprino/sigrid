@@ -327,6 +327,8 @@ test('ThemeShell and AppShell adapt continuously across desktop, tablet and phon
     await expect(shell).toHaveAttribute('data-frame', 'sheet')
     await stage.getByRole('button', { name: 'Toggle quiet ground' }).click()
     await expect(main).toHaveAttribute('data-ground', 'quiet')
+    // What draws a ground of its own inside the content takes the content's.
+    expect(await main.evaluate((el) => getComputedStyle(el.querySelector('[data-slot="item-row-swipe-fg"]')!).backgroundColor === getComputedStyle(el).backgroundColor)).toBe(true)
 
     // focusContent moves focus to <main> without drawing a full-viewport outline.
     await stage.getByRole('button', { name: 'Focus content' }).click()

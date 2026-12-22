@@ -85,7 +85,7 @@ function SilkStage({ level = 0, lit = false, form = 'screen', children, animated
   const fold = cn('absolute inset-x-0', (lit || lift > 0) && 'will-change-transform')
   return (
     <div data-slot="silk-stage" data-lit={lit || undefined} className="relative isolate flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-      <div aria-hidden="true" data-slot="silk-stage-ground" className="pointer-events-none absolute inset-0 -z-10">
+      <div aria-hidden="true" data-slot="silk-stage-ground" className={cn('pointer-events-none absolute inset-0 -z-10', form === 'screen' && 'mask-t-from-[calc(100%-3rem)] mask-t-to-100%')}>
         {form === 'card' ? (
           <div data-slot="silk-stage-end" className="absolute inset-y-0 end-0 w-3/5 rtl:-scale-x-100">
             <Folds folds={TOP} box="0 24 390 180" whole />

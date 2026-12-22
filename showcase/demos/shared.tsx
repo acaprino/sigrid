@@ -124,7 +124,7 @@ export const PEOPLE = [
 export const PANE_TASKS = [
   { id: 'terms', title: 'Read the terms of the new contract', facts: [{ text: '@home', color: COLORS[3] }, { text: 'Electricity contract' }, { text: 'Today', tone: 'accent' as const }, { text: '1/3', numeric: true }, { text: 'P1', tone: 'strong' as const }] },
   { id: 'quote', title: 'Ask the carpenter for a quote', facts: [{ text: 'Kitchen renovation' }, { text: 'Today', tone: 'accent' as const }] },
-  { id: 'pass', title: 'Renew the transit pass', facts: [{ text: 'Fri 20 Nov' }, { text: 'P2', tone: 'strong' as const }] },
+  { id: 'pass', title: 'Renew the transit pass', facts: [{ text: 'Fri 20 Nov', mark: <Icon name="date" /> }, { text: 'P2', tone: 'strong' as const }] },
 ]
 
 /**

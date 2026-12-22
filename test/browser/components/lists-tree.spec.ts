@@ -140,6 +140,24 @@ test('A moving ItemList brings added rows in one after the other, holds a remove
     await expect(row('Added 2')).toHaveCSS('opacity', '1')
   })
 
+  await test.step('a row that can be swiped has the ground it lies on, on the page and on a card, in both schemes', async () => {
+    const ground = (locator: Locator) => locator.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const card = section.locator('[data-slot="item-group-rows"][data-variant="raised"]')
+    for (const scheme of ['dark', 'light'] as const) {
+      await setBenchState(page, { scheme })
+      await expect.poll(async () => (await ground(card.locator('[data-slot="item-row-swipe-fg"]'))) === (await ground(card))).toBe(true)
+    }
+    const onPage = list.locator('[data-slot="item-row-swipe-fg"]').first()
+    const paper = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('div'))
+      probe.style.background = 'var(--color-paper)'
+      const colour = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return colour
+    })
+    expect(await ground(onPage)).toBe(paper)
+  })
+
   await test.step('a removed row leaves inert, holds its empty room, then closes up', async () => {
     const below = await requireBox(row('Book the train'))
     const watching = watch()
@@ -316,6 +334,13 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(invoiceRow.locator('[data-slot="item-row-figure-total"]')).toHaveText('EUR')
     await expect(briefRow.locator('[data-slot="item-row-unread"]')).toBeVisible()
     await expect(briefRow.locator('[data-slot="item-row-fact"]')).toHaveCount(3)
+    // The icon of a fact is centred on the line of its words.
+    const offLine = await briefRow.locator('[data-slot="item-row-fact-mark"]').evaluate((mark) => {
+      const icon = mark.firstElementChild!.getBoundingClientRect()
+      const words = mark.nextElementSibling!.getBoundingClientRect()
+      return Math.abs(icon.top + icon.height / 2 - (words.top + words.height / 2))
+    })
+    expect(offLine).toBeLessThanOrEqual(1)
 
     // Only the main action carries an opening cue, including alongside a menu, checkbox or amount.
     const cue = '[data-slot="item-row-chevron"]'
@@ -956,6 +981,11 @@ test.describe('Lists and tree on touch mobile', () => {
 
     await itemSection.locator('[data-slot="item-row-swipe"]').getByRole('button', { name: 'Complete', exact: true }).tap()
     await expect(telemetry).toContainText('swipe:complete-key:1')
+
+    // The empty place of a missing icon grows with the icons under a finger: the titles stay in one column.
+    const starts = await stage.getByRole('list', { name: 'On a card', exact: true }).locator('[data-slot="item-row-title"]').evaluateAll((titles) => titles.map((title) => title.getBoundingClientRect().left))
+    expect(starts).toHaveLength(2)
+    expect(Math.abs(starts[0]! - starts[1]!)).toBeLessThanOrEqual(0.5)
 
     await test.step('a swipe starting on row text completes the action once', async (step) => {
       step.skip(browserName !== 'chromium', FINGER_MOVES_IN_CHROMIUM_ONLY)

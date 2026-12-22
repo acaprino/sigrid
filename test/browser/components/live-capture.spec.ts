@@ -124,6 +124,8 @@ test('LiveCapture carries the words heard to the title, and every movement gives
 
   await test.step('the silk of the screen rises with the voice and comes down with it', async () => {
     const top = () => stage.locator('[data-slot="silk-stage-foot"]').evaluate((fold) => Math.round(fold.getBoundingClientRect().top))
+    // It fades in under what is above the page (a title bar): no hard edge there.
+    await expect(stage.locator('[data-slot="silk-stage-ground"]')).toHaveCSS('mask-image', /linear-gradient/)
     await press(page, 'quiet')
     await expect.poll(async () => { const a = await top(); await waitFrames(page, 3); return a === (await top()) }).toBe(true)
     const low = await top()
