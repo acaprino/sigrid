@@ -63,6 +63,7 @@ export const BENCH_PARTS = {
   dock: () => import('./dock'),
   'graph-canvas': () => import('./graph-canvas'),
   'geo-map': () => import('./geo-map'),
+  'body-progress': () => import('./body-progress'),
   'rich-text': () => import('./rich-text'),
   terminal: () => import('./terminal'),
   'command-palette': () => import('./command-palette'),

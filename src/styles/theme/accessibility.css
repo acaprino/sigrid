@@ -59,6 +59,25 @@
   [data-slot="media-hero"][data-state] [data-slot="media-hero-words"] {
     background: Canvas;
   }
+  /* The figure in 3D keeps its own colours: its outline takes those of the system. */
+  [data-slot="body-progress"] {
+    background: Canvas;
+  }
+  [data-slot="body-progress"][data-slot] [data-slot="body-progress-still"] {
+    visibility: visible;
+  }
+  [data-slot="body-progress"] :is([data-slot="body-progress-figure"], [data-slot="body-progress-glow"], [data-slot="body-progress-turn"]) {
+    display: none;
+  }
+  [data-slot="body-progress-still"] [data-half="rest"] {
+    fill: GrayText;
+  }
+  [data-slot="body-progress-still"] [data-half="lit"] {
+    fill: Highlight;
+  }
+  [data-slot="body-progress-line"] path {
+    stroke: CanvasText;
+  }
   [data-slot="media-card-done"] {
     border: 1px solid CanvasText;
   }

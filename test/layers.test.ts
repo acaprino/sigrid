@@ -5,7 +5,7 @@
 // (`src/components`), the frame of an app (`src/layout`) and the assemblies (`src/assemblies`). A level never imports
 // from one after it. And the entries of the levels stay light: what they reach by static imports takes nothing of the
 // libraries that have entries of their own (the table, the long list, the order by hand, the rich text, the graph, the
-// terminal, the dock, the code view, the map) or
+// terminal, the dock, the code view, the map), of the packed figures of `BodyProgress`, or
 // of Motion, which loads only when an app turns animations on.
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -63,6 +63,7 @@ const SUBPATH_LEVELS: Readonly<Record<string, (typeof LEVELS)[number]>> = {
   markdown: 'assemblies',
   mermaid: 'components',
   'geo-map': 'components',
+  'body-progress': 'components',
   shaders: 'components',
   chart: 'components',
   motion: 'components',
@@ -146,6 +147,29 @@ describe('the layers of the source', () => {
     expect(text).toMatch(/import\('maplibre-gl\/dist\/maplibre-gl-worker\.mjs\?worker&url'\)/)
     expect(text).not.toMatch(/blob:|new Function|eval\(/)
     expect(wrong).toEqual([])
+  })
+
+  test('the packed figures of a body are loaded one at a time with `import()` by one file, and only `./body-progress` reaches it', () => {
+    const FIGURE = /^src\/components\/body-figures\/(?!outlines\.ts$)/
+    const engine = 'src/components/body-progress-engine.ts'
+    const PART = ['src/body-progress.ts', 'src/components/body-progress.tsx', 'src/components/body-progress-scene.ts', engine]
+    const wrong: string[] = []
+    for (const file of sources) {
+      const from = rel(file)
+      if (from !== engine && /import\(\s*['"`][^'"`]*body-figures\//.test(readFileSync(file, 'utf8'))) wrong.push(`${from} → import() of a figure`)
+      for (const { specifier, typeOnly } of importsOf(file)) {
+        const imported = target(file, specifier)
+        if (!imported || typeOnly) continue
+        if (FIGURE.test(rel(imported))) wrong.push(`${from} → ${rel(imported)}`)
+        // The outlines (about 17 kB) and the drawing stay in the entry too: no other file of the toolkit takes them.
+        if (/^src\/components\/body-(?:progress|figures\/)/.test(rel(imported)) && !PART.includes(from)) wrong.push(`${from} → ${rel(imported)}`)
+      }
+    }
+    expect(wrong).toEqual([])
+    const packed = sources.map(rel).filter((file) => FIGURE.test(file)).map((file) => file.replace(/^src\/components\/body-figures\/|\.ts$/g, ''))
+    const loaded = [...readFileSync(join(root, engine), 'utf8').matchAll(/import\('\.\/body-figures\/([\w-]+)'\)/g)].map(([, name]) => name)
+    expect(packed.length).toBeGreaterThan(0)
+    expect(loaded.sort()).toEqual(packed.sort())
   })
 
   test('the main entry and the entries of the levels reach none of the heavy libraries or optional icon packs by a static import', () => {

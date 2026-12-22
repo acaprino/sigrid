@@ -15,12 +15,37 @@ import {
 } from '../../src/components'
 import type { ReactNode } from 'react'
 import { COLORS } from '../../src/index'
+import { BODY_OUTLINES } from '../../src/components/body-figures/outlines'
 import {
   Badge, Button, Card, Checkbox, Cluster, Column, Heading, Icon, Input, Split, Switch, Text, Thumbnail, Waveform,
 } from '../../src/primitives'
 import { ContactPreview, ProjectPicker } from '../interaction-examples'
 
 const noop = () => {}
+
+/** The outline the part itself falls back on, still and with no graphics context, lit up to 62%. The lit half takes the ink of the dark ground: an accent can be too dark for it, and only the part itself lightens one. */
+const BodyFigureStill = () => {
+  const { path } = BODY_OUTLINES['neutral-relaxed']
+  return (
+    <div className="flex w-52 items-end gap-3 rounded-lg bg-(--color-picture-ink-dark) p-3 text-(--color-picture-ink-light)">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="font-numeric text-2xl">62%</span>
+        <span className="text-xs">of the way to 76 kg</span>
+      </div>
+      <svg viewBox="-210 -5 420 1015" className="h-32 shrink-0">
+        <defs>
+          <pattern id="body-still-slices" x="-500" width="1000" height="20" patternUnits="userSpaceOnUse"><rect width="1000" height="12" y="4" fill="white" /></pattern>
+          <mask id="body-still" maskUnits="userSpaceOnUse" x="-500" y="-5" width="1000" height="1015"><rect x="-500" y="-5" width="1000" height="1015" fill="url(#body-still-slices)" /></mask>
+          <clipPath id="body-still-level"><rect x="-500" y="380" width="1000" height="640" /></clipPath>
+        </defs>
+        <g mask="url(#body-still)">
+          <path d={path} fill="currentColor" opacity="0.35" />
+          <path d={path} fill="currentColor" clipPath="url(#body-still-level)" />
+        </g>
+      </svg>
+    </div>
+  )
+}
 
 const tree = [
   {
@@ -248,6 +273,7 @@ export const componentPreviews = {
       <Text as="div" variant="caption" mono pre>{'1  const theme = colorPalette(...)\n2  + applyTheme(root, { theme })'}</Text>
     </Card>
   ),
+  'body-progress': <BodyFigureStill />,
   'geo-map': (
     <Cluster>
       <Icon name="location" />

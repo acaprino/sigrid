@@ -39,8 +39,10 @@ export const MOTION_RESIST = { rubber: 0.35, edge: 0.25 } as const
  * `popupItems`: the choices of a menu that opens come this many milliseconds apart, the first `max` of them; the gap
  * is half the rows' own, so the last choice is there within a quarter of a second of the press.
  * `attention`: how long the one pass of light of `Attention` takes to cross its part, by the form a theme asks for
- * (`ThemeDef.attention`): the soft `sheen`, or the thin `laser` line, which is quicker. It is the one movement far
+ * (`ThemeDef.attention`): the soft `sheen`, or the thin `laser` line, which is quicker. It is a movement far
  * longer than `peak`, because it is a thing to notice and not an answer to a gesture: it plays once and never loops.
+ * `figure`: how long the figure of `BodyProgress` takes to turn twice while it fills, the first time it is in sight on a
+ * page. It is the other movement longer than `peak`, for the same reason and with the same limit: once, never a loop.
  */
 export const MOTION_TIMING = {
   stagger: { gap: 32, max: 6 },
@@ -53,6 +55,7 @@ export const MOTION_TIMING = {
   gap: { row: 240, quick: 160, table: 200 },
   magnetic: { maxPx: 10, strength: 0.25 },
   attention: { sheen: 1360, laser: 1020 },
+  figure: 1900,
 } as const
 
 /**
@@ -242,6 +245,7 @@ export const MOVEMENTS = {
   pop: { label: 'Turned on', group: 'moments', time: 'peak', spring: 'lively', frequency: 'rare', tells: 'it is on' },
   'pop-burst': { label: 'Reaction burst', group: 'moments', time: 'peak', spring: 'lively', frequency: 'rare', tells: 'a reaction pops with a brief burst' },
   'switch-bounce': { label: 'Bouncy switch', group: 'moments', time: 'peak', spring: 'bouncy', frequency: 'often', richOnly: true, tells: 'a switch thumb settles with a tactile bounce' },
+  'figure-fill': { label: 'Figure filling', group: 'moments', time: 'peak', frequency: 'rare', richOnly: true, tells: 'how far you have come: the figure turns twice as it fills, the first time it is seen' },
   peak: { label: 'End of a path', group: 'moments', time: 'peak', spring: 'lively', frequency: 'rare', tells: 'you finished' },
 } as const satisfies Record<string, MovementSpec>
 
@@ -371,7 +375,7 @@ export function withMovement(name: MovementName, on: boolean, settings: MotionSe
 
 /**
  * What makes a thing move when the person did not decide it, the three a person who is easily pulled away may want
- * still: `itself` (it keeps going while it is in view), `pointer` (the pointer only passed over it) and `elsewhere`
+ * still: `itself` (it keeps going while it is in view, or starts the first time it is), `pointer` (the pointer only passed over it) and `elsewhere`
  * (something changed away from where they act). Everything else in the registry answers a press, a choice or a drag.
  */
 export type MotionCause = 'itself' | 'pointer' | 'elsewhere'
@@ -381,7 +385,7 @@ export const MOTION_CAUSES: readonly MotionCause[] = ['itself', 'pointer', 'else
 
 /** The movements of each cause: one switch of `MotionChoice` holds them all. */
 export const MOVEMENTS_BY_CAUSE: Readonly<Record<MotionCause, readonly MovementName[]>> = {
-  itself: ['loop'],
+  itself: ['loop', 'figure-fill'],
   pointer: ['hover-follow', 'magnetic', 'spotlight', 'button-expand'],
   elsewhere: ['cue', 'attention', 'note-transfer'],
 }
@@ -414,6 +418,7 @@ export function attentionDuration(form: keyof typeof MOTION_TIMING.attention, se
 export function movementMs(name: MovementName, settings: MotionSettings = DEFAULT_MOTION_SETTINGS): number {
   if (name === 'attention') return Math.round(attentionDuration('sheen', settings))
   if (!movementPlays(name, settings)) return 0
+  if (name === 'figure-fill') return Math.round(MOTION_TIMING.figure * (settings.speed[name] ?? 1))
   const spec: MovementSpec = MOVEMENTS[name]
   const preset = MOTION_PRESETS[settings.preset]
   const spring = (spec.spring === 'lively' || spec.spring === 'bouncy') && !effectPlays('bounce', settings) ? 'calm' : spec.spring

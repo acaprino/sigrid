@@ -102,6 +102,7 @@ export const patterns: Record<DemoId, string> = {
   treemap: 'hierarchy distribution mappa gerarchica',
   heatmap: 'activity calendar streak calendario intensità attività',
   'mermaid-diagram': 'flowchart diagramma di flusso',
+  'body-progress': 'corpo sagoma figura manichino fase percentuale peso obiettivo allenamento palestra dieta fisioterapia avanzamento body silhouette figure goal phase weight progress 3D',
   'geo-map': 'mappa luogo posizione puntina raggio metri distanza coordinate location place pin radius geofence',
   'attachment-marks': 'markup annotazioni allegati',
   'code-box': 'code snippet copy copia codice',
