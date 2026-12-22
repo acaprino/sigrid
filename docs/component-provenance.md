@@ -324,6 +324,7 @@ See the [icon licence notices](../THIRD_PARTY.md#icons).
 | [`FileDrop`](../src/components/file-drop.tsx) | [File Upload][ark-upload] |
 | [`HtmlFileViewer`](../src/components/html-file-viewer.tsx) | Original composition using Sigrid’s [Tabs](../src/primitives/tabs.tsx) over [Ark Tabs][ark-tabs], [CopyButton](../src/components/copy-button.tsx) and the [HTML iframe sandbox](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#attr-iframe-sandbox). |
 | [`Input`](../src/primitives/input.tsx), [`InputGroup`](../src/components/input-group.tsx), [`Textarea`](../src/primitives/textarea.tsx) | [Field][ark-field] |
+| [`NumberField`](../src/primitives/number-field.tsx) | [Number Input][ark-number] |
 | [`PinInput`](../src/primitives/pin-input.tsx) | [Pin Input][ark-pin-input] |
 | [`Popover` parts](../src/primitives/popover.tsx) · [`EmojiPicker`](../src/components/emoji-picker.tsx) | [Popover][ark-popover] |
 | [`Progress`](../src/primitives/progress.tsx#L1) | Native `progressbar` semantics implemented in Sigrid |
@@ -607,6 +608,7 @@ The optional desktop application shell (`shell/` and `crates/tauri-plugin-sigrid
 [ark-field]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/field/index.js
 [ark-locale]: https://unpkg.com/@ark-ui/react@5.39.3/dist/providers/locale/index.js
 [ark-menu]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/menu/index.js
+[ark-number]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/number-input/index.js
 [ark-pin-input]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/pin-input/index.js
 [ark-popover]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/popover/index.js
 [ark-portal]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/portal/index.js

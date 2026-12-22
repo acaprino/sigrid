@@ -1,7 +1,7 @@
 // Real targets and local artwork for the media, instrument and motion pages. Previews never request a graphics context.
 import * as React from 'react'
 import { ChipStrip, MediaGrid, MediaCard, MediaShelf, MediaHero, MediaStage, ImageCompare, FlipCard, Lightbox, type MediaGridProps } from '../../src/components'
-import { Button, Cell, Cluster, Column, Heading, Select, Text, RotaryDial, RulerSlider, WheelPicker, Rating, MotionText, DotMatrix, Milestone, MaterialSurface, VoiceOrb } from '../../src/primitives'
+import { Button, Cell, Cluster, Column, Heading, Select, Text, ToggleGroup, ToggleGroupItem, RotaryDial, RulerSlider, WheelPicker, Rating, MotionText, DotMatrix, Milestone, MaterialSurface, VoiceOrb } from '../../src/primitives'
 import { Section, useShowcaseLinks } from '../parts'
 
 const covers = ([
@@ -35,12 +35,12 @@ function Hero({ preview }: { preview: boolean }) {
         </Cell>)}</Cluster>
       </Column>}
     </MediaHero>
-    {!preview && <Cluster wrap>{(['Picture', 'On its way', 'No picture'] as const).map(s => <Button key={s} variant="outline" aria-pressed={s === state} onAction={() => setState(s)}>{s}</Button>)}</Cluster>}
+    {!preview && <ToggleGroup aria-label="Picture state" value={state} onValueChange={setState}>{(['Picture', 'On its way', 'No picture'] as const).map(s => <ToggleGroupItem key={s} value={s}>{s}</ToggleGroupItem>)}</ToggleGroup>}
   </Column>
 }
 
 function Collection({ id, animated, preview }: SampleProps) {
-  const [layout, setLayout] = React.useState<MediaGridProps['layout']>('grid')
+  const [layout, setLayout] = React.useState<NonNullable<MediaGridProps['layout']>>('grid')
   const [filter, setFilter] = React.useState('All')
   const [selected, setSelected] = React.useState(covers[0]!.id)
   const [open, setOpen] = React.useState(false)
@@ -59,7 +59,7 @@ function Collection({ id, animated, preview }: SampleProps) {
   })), [images, preview, layout])
   return <Column gap="md">
     {id === 'media-grid' && <>
-      {!preview && <Cluster wrap>{layouts.map(l => <Button key={l} variant="outline" aria-pressed={l === layout} onAction={() => setLayout(l)}>{l[0]!.toUpperCase() + l.slice(1)}</Button>)}</Cluster>}
+      {!preview && <ToggleGroup aria-label="Layout" value={layout} onValueChange={setLayout}>{layouts.map(l => <ToggleGroupItem key={l} value={l}>{l[0]!.toUpperCase() + l.slice(1)}</ToggleGroupItem>)}</ToggleGroup>}
       {!preview && <ChipStrip aria-label="Guide type" surface="sheet" wrap animated={animated} onToggle={setFilter}
         items={['All', 'Walks', 'Field notes'].map(value => ({ value, label: value, pressed: filter === value }))} />}
       <MediaGrid aria-label="Island guides" layout={layout} items={items} animated={animated} maxColumns={3} />

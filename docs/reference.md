@@ -1677,7 +1677,7 @@ list below goes by what a part is for, and names parts of every level):
 - `.`: the ground, with nothing that draws: the theme engine and catalog, the colour palette, the density, `cn`, the
   words (`WordsProvider`), the Motion loader (`MotionProvider`), the direction of writing (`DirectionProvider`),
   Markdown as data, drop payloads, media queries and overlay layers.
-- `/primitives`: `Button`, `Input`, `Textarea`, `Checkbox`, `Select`, `Switch`, `Slider`, `RadioGroup*`,
+- `/primitives`: `Button`, `Input`, `Textarea`, `Checkbox`, `Select`, `Switch`, `Slider`, `NumberField`, `RadioGroup*`,
   `ToggleGroup*`, `Tabs*`, `Sheet*`, `DialogRoot`/`Dialog*` parts, `DropdownMenu*`, `Popover*`, `Tooltip`, `Kbd`,
   `Badge`, `Count`, `LevelMeter`, `Waveform`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Picture`, `Heading`, `Dot`, `Swatches`, `Separator`, `Thumbnail`, `Icon`, and
   the layout parts (`Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text`).

@@ -29,6 +29,12 @@ when the installed version supports showcase search (see `docs/checks.md` in the
 related demos and look up exact exports before composing the screen. A `scenario` is a local exercise.
 Follow its optional `relatedStudy` to find the source for a product comparison.
 
+Before writing the screen, list each thing the person chooses, sets, filters or rates, and find it in
+“Choose the control by the need” in the installed `docs/screen-rules.md`. Where that section is missing, look up
+`sigrid-catalog ChipStrip ToggleGroup ChoiceCards Slider RulerSlider RotaryDial WheelPicker Rating DayStrip Suggestions`.
+Keep `Button` for an action named by a verb. A row of pressed buttons that stands for one choice is a
+`ToggleGroup` or a `ChipStrip`. Prefer the simpler part when both serve the task.
+
 - **Primitives** provide one control, gesture, surface or display, such as `Avatar` or `Swatches`.
 - **Components** combine parts for one local need, such as `AvatarGroup` or `ColorPicker`.
 - **Assemblies** coordinate a complete task, such as `AvatarPicker` or `ColorMatch`.

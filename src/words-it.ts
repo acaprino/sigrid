@@ -237,6 +237,10 @@ export const ITALIAN_WORDS: Words = {
     label: 'Codice di verifica',
     digit: (position, total) => `Carattere ${position} di ${total}`,
   },
+  numberField: {
+    decrease: (name) => (name ? `Diminuisci ${name}` : 'Diminuisci'),
+    increase: (name) => (name ? `Aumenta ${name}` : 'Aumenta'),
+  },
   loading: {
     label: 'Caricamento',
   },
