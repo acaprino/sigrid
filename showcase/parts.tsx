@@ -159,7 +159,7 @@ export function Page({
 }) {
   return (
     <div data-showcase-page={title.toLowerCase()}>
-      <header className="flex flex-col gap-4 pt-6 pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 pt-6 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <Column gap="xs">
             <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>

@@ -1,4 +1,4 @@
-// Calm, spatially stable (R14) two-tier showcase navigation, sibling switcher, and unified Ctrl+K / `/` command palette.
+// Calm, spatially stable (R14) showcase navigation, sibling switcher, and unified Ctrl+K / `/` command palette.
 import * as React from 'react'
 import { Button, Column, Icon, Select } from '../src/primitives'
 import { Disclosure } from '../src/components'
@@ -201,10 +201,8 @@ export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDe
 }
 
 /**
- * Spatially stable (R14) two-tier showcase navigation:
- * - Tier 1 · Base: `Base · Rules`, `Base · Parts`, `Base · Engines` (each capped at <=5 items, zero apps).
- * - Tier 2 · Archetypes: `Directions` (5 closed skins, each with its flagship model app).
- * - Tools: `For agents` + standalone studio links at the foot.
+ * Spatially stable (R14) showcase navigation, in the words of the central page: where to start, the parts, the look and
+ * feel (each at most five places), then the themes with their apps, the agents and Sigrid Canvas at the foot.
  */
 export function ShowcaseIndex({
   route,
@@ -276,23 +274,23 @@ export function ShowcaseIndex({
         </NavList>
       }
     >
-      <SidebarGroup label="Base · Rules">
+      <SidebarGroup label="Start here">
         {BASE_RULES_CHAPTERS.map((entry) =>
           entry.id === TUTORIAL.id ? nav(entry, tutorialProgress) : nav(entry),
         )}
       </SidebarGroup>
 
-      <SidebarGroup label="Base · Parts">
+      <SidebarGroup label="Parts">
         {BASE_PARTS_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
 
-      <SidebarGroup label="Base · Engines">
+      <SidebarGroup label="Look and feel">
         {BASE_ENGINES_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
 
-      <SidebarGroup label="Themes & artwork">
+      <SidebarGroup label="Themes and artwork">
         {/* One place for every theme: the page holds the theme, the example app and the colours. */}
-        <NavItem {...link(themeHome)} current={themeOpen} icon={<Icon name="layers" />}>
+        <NavItem {...link(themeHome)} current={themeOpen} icon={<Icon name="appearance" />}>
           Themes &amp; apps
         </NavItem>
         {nav(SHADERS)}

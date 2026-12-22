@@ -28,7 +28,8 @@ function ShortcutPreview() {
   )
 }
 
-const swatchColors = COLORS.slice(0, 5)
+/** One colour from each stretch of the palette, so the five read apart. */
+const swatchColors = COLORS.filter((_, index) => index % 4 === 0)
 
 export const primitivePreviews = {
   combobox: <Combobox aria-label="Assignee" options={[{ value: 'ada', label: 'Ada Lovelace' }]} value="ada" onValueChange={keepSample} />,
