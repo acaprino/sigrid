@@ -27754,7 +27754,7 @@
     },
     {
      "file": "src/assemblies/dictation-body.tsx",
-     "about": "The body of a `Dictation`: the words as they are caught and, with `items`, the things a model has made of them so far,\nthe newest first. It answers three questions while the person talks: am I heard (the words come in as they are\ntranscribed), am I understood (what the app recognized in them, a date or a place, is tinted at once, and the same tint\nis on the fact of the thing it became) and is it safe (the thing joins the list and stays there).\nThe moment the list is made for is the handoff: when a thing lands, the words it came from leave the text and travel to\nits title, the things already caught make room, its facts show themselves and one pass of light crosses its row. A\nthing that a later sentence corrects changes where it is: the new fact shows itself, the light passes and a label\nsays «Updated», so a correction is never a second thing.\nThe settled words are announced where they are all there is; with a list the list is told instead («Added: Call the\ndentist»), once, since the words read back would reach the microphone again.\nNothing here moves while things arrive (R14). On the page the words have a fixed height and grow upward from their last\nline, so the newest word is always at the same height, and the list scrolls by itself.",
+     "about": "The body of a `Dictation`: the words as they are caught and, with `items`, the things a model has made of them so far,\nthe newest first. It answers three questions while the person talks: am I heard (the words come in as they are\ntranscribed), am I understood (what the app recognized in them, a date or a place, is tinted at once, and the same tint\nis on the fact of the thing it became) and is it safe (the thing joins the list and stays there).\nThe moment the list is made for is the handoff: when a thing lands, the words it came from leave the text and travel to\nits title, the things already caught make room, its facts show themselves and one pass of light crosses its row. A\nthing that a later sentence corrects changes where it is: the new fact shows itself, the light passes and a label\nsays «Updated», so a correction is never a second thing.\nWhat has just settled is announced where the words are all there is; with a list the list is told instead («Added: Call\nthe dentist»). Both are said once, from a line of their own: the words drawn are split again when a mark arrives, and a\nlive region would read them a second time, into the open microphone.\nNothing here moves while things arrive (R14). On the page the words have a fixed height and grow upward from their last\nline, so the newest word is always at the same height, and the list scrolls by itself.",
      "types": [
       {
        "name": "DictationFact",
@@ -27852,12 +27852,12 @@
         {
          "name": "busy",
          "type": "string",
-         "doc": "What the app is still doing after the stop («Transcribing…», «Saving…»), shown in the heading where «Listening» stands. While it is given the one button keeps its stop form in the same place, cannot be pressed and says it is busy (`aria-busy`), and the card is not dimmed. It is read only while `listening` is false (listening wins)."
+         "doc": "What the app is doing while it does not listen («Transcribing…», «Saving…», or «Starting…» while the microphone opens). The card says it in the heading, where «Listening» stands, the page in the line under the button. The one button waits in its place as «Stop» («Pause»), as «Resume» while `paused` and as «Dictate» over the page's `children`: it cannot be pressed and says it is busy (`aria-busy`), and nothing is dimmed. It is read only while `listening` is false (listening wins)."
         },
         {
          "name": "paused",
          "type": "boolean",
-         "doc": "One session that stops and goes on. While it is given, `true` or `false`, the button pauses and resumes («Pause», «Resume») instead of ending: `onStop` closes the microphone, `onStart` opens it again. End it with `finish`."
+         "doc": "One session that stops and goes on. While it is given, `true` or `false`, the button pauses and resumes («Pause», «Resume») instead of ending: `onStop` closes the microphone, `onStart` opens it again. End it with `finish`. `useDictation` counts `elapsed` and `levels` again from each start: the time of the whole session is the app's to keep."
         },
         {
          "name": "onStart",
@@ -27970,7 +27970,7 @@
         {
          "name": "children",
          "type": "React.ReactNode",
-         "doc": "On the page at rest, in the place of the words: what it shows before the dictation starts and after it is closed."
+         "doc": "On the page, in the place of the words and the list whenever it is not listening: pass them only at rest, before the dictation starts and after it is closed."
         },
         {
          "name": "startButton",
@@ -27985,7 +27985,7 @@
         {
          "name": "primary",
          "type": "boolean",
-         "doc": "The card's button is the screen's one solid action (R3). Absent: `outline`."
+         "doc": "The card's button is the screen's one solid action (R3), where there is no `finish`. Absent: `outline`. The page's round button is always the accent's soft pair."
         },
         {
          "name": "disabled",

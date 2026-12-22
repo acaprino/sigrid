@@ -6,8 +6,9 @@
 // its title, the things already caught make room, its facts show themselves and one pass of light crosses its row. A
 // thing that a later sentence corrects changes where it is: the new fact shows itself, the light passes and a label
 // says «Updated», so a correction is never a second thing.
-// The settled words are announced where they are all there is; with a list the list is told instead («Added: Call the
-// dentist»), once, since the words read back would reach the microphone again.
+// What has just settled is announced where the words are all there is; with a list the list is told instead («Added: Call
+// the dentist»). Both are said once, from a line of their own: the words drawn are split again when a mark arrives, and a
+// live region would read them a second time, into the open microphone.
 // Nothing here moves while things arrive (R14). On the page the words have a fixed height and grow upward from their last
 // line, so the newest word is always at the same height, and the list scrolls by itself.
 'use client'
@@ -16,7 +17,7 @@ import * as React from 'react'
 import { ItemGroup, ItemList, ItemRow } from '../components/item-list'
 import { Icon } from '../icons'
 import { useInteractionBridge } from '../internal/interaction'
-import { passageStart } from '../internal/spoken-words'
+import { newWords, passageStart } from '../internal/spoken-words'
 import { useMotionState } from '../internal/motion'
 import { ownColorAttrs } from '../internal/own-color'
 import { runsOf, type TextMark } from '../internal/text-mirror'
@@ -68,6 +69,11 @@ export type DictationBodyProps = {
   animated?: boolean | undefined
 }
 
+/** Something to draw: `cond && <…/>` and an empty string are nothing. */
+export function isGiven(node: React.ReactNode): boolean {
+  return node !== undefined && node !== null && typeof node !== 'boolean' && node !== ''
+}
+
 const NO_MARKS: readonly TextMark[] = []
 const NO_ITEMS: readonly DictationItem[] = []
 
@@ -111,10 +117,18 @@ const Words = React.memo(function Words({ heard, marks, follow, quiet }: { heard
     at += run.text.length
     const past = follow && at <= passage.start
     // Before the live words only what is out of sight: no element for each of its words.
-    const inside = at <= live ? run.text : piecesOf(run.text, from).map((piece) => piece.word
-      ? <span key={piece.at} data-slot="dictation-word" className={cn('inline-block', EASE_COLOURS, follow && !quiet && piece.at < passage.start && 'text-ink-mute')}>{piece.text}</span>
-      : piece.text)
-    if (!run.mark) return <span key={index} className={follow && at <= live ? 'text-ink-mute' : undefined}>{inside}</span>
+    const cut = Math.min(Math.max(live - from, 0), run.text.length)
+    const inside = (
+      <>
+        {cut > 0 ? <span className={follow ? 'text-ink-mute' : undefined}>{run.text.slice(0, cut)}</span> : null}
+        {/* The words stay inline: as boxes they would follow the direction of the page, not of their own script, and a
+            long one would not wrap. */}
+        {piecesOf(run.text.slice(cut), from + cut).map((piece) => piece.word
+          ? <span key={piece.at} data-slot="dictation-word" className={cn(EASE_COLOURS, follow && !quiet && piece.at < passage.start && 'text-ink-mute')}>{piece.text}</span>
+          : piece.text)}
+      </>
+    )
+    if (!run.mark) return <span key={index}>{inside}</span>
     // Once the talk has gone on, the tint is on the thing: here the words go back to being words.
     return (
       <span key={index} data-slot="dictation-recognized" data-past={past || undefined} {...ownColorAttrs(run.mark.color)} className={cn('rounded-sm box-decoration-clone', EASE_COLOURS, past || quiet ? 'text-ink-mute' : 'bg-accent-soft text-accent')}>
@@ -129,7 +143,7 @@ export const DictationBody = React.memo(function DictationBody({ text, interim, 
   const words = useWords().dictation
   const items = given ?? NO_ITEMS
   const listed = given !== undefined
-  const done = summary !== undefined && summary !== null
+  const done = isGiven(summary)
   const bridge = useInteractionBridge()
   const { motion } = useMotionState(animated)
   const root = React.useRef<HTMLDivElement>(null)
@@ -138,11 +152,13 @@ export const DictationBody = React.memo(function DictationBody({ text, interim, 
   const list = React.useRef<HTMLDivElement>(null)
   // The light passes over a row when it lands, when it is corrected and at the end: the number of the pass, by thing.
   const [lights, setLights] = React.useState<Readonly<Record<string, number>>>({})
-  const [said, setSaid] = React.useState('')
+  // Each announcement is a new element: the same words said twice are read twice.
+  const [said, setSaid] = React.useState({ turn: 0, text: '' })
+  const say = React.useCallback((text: string) => setSaid((now) => ({ turn: now.turn + 1, text })), [])
   const running = React.useRef(new Set<Animation>())
   const timers = React.useRef(new Set<number>())
   // What was on the page at the last commit: the first drawing is still, whatever it holds.
-  const last = React.useRef<{ items: readonly DictationItem[]; tops: Map<string, number>; facts: Map<string, string>; words: number; done: boolean } | null>(null)
+  const last = React.useRef<{ items: readonly DictationItem[]; tops: Map<string, number>; facts: Map<string, string>; text: string; words: number; done: boolean } | null>(null)
 
   const light = React.useCallback((ids: readonly string[], after: number, apart: number) => {
     ids.forEach((id, order) => {
@@ -179,18 +195,20 @@ export const DictationBody = React.memo(function DictationBody({ text, interim, 
     const tops = new Map(Array.from(rows, ([id, row]) => [id, row.offsetTop]))
     const facts = new Map<string, string>(items.flatMap((item) => (item.facts ?? []).map((fact) => [`${item.id}/${fact.id}`, fact.text] as const)))
     const spoken = Array.from(box.current?.querySelectorAll<HTMLElement>('[data-slot="dictation-word"]') ?? [])
-    last.current = { items, tops, facts, words: text.trim() === '' ? 0 : text.trim().split(/\s+/).length, done }
+    last.current = { items, tops, facts, text, words: text.trim() === '' ? 0 : text.trim().split(/\s+/).length, done }
     if (!before) return
     const known = new Set(before.items.map(({ id }) => id))
     const landed = items.filter(({ id }) => !known.has(id))
     const wasUpdated = new Set(before.items.filter(({ updated }) => updated).map(({ id }) => id))
     const corrected = items.filter(({ id, updated }) => updated && known.has(id) && !wasUpdated.has(id))
     if (landed.length > 0) {
-      setSaid(words.added(landed.map(({ title }) => title).join(', ')))
+      say(words.added(landed.map(({ title }) => title).join(', ')))
       bridge?.emit({ kind: 'commit', source: 'program', tone: 'commit', label: words.added(landed.length === 1 ? landed[0]!.title : String(landed.length)) })
     } else if (corrected.length > 0) {
-      setSaid(corrected.map(({ title }) => words.corrected(title)).join(', '))
+      say(corrected.map(({ title }) => words.corrected(title)).join(', '))
       bridge?.emit({ kind: 'commit', source: 'program', tone: 'toggle', label: words.corrected(corrected[0]!.title) })
+    } else if (!listed && text !== before.text) {
+      say(newWords(before.text, text))
     }
     if (!motion) return
     const run = (animation: Animation | undefined) => {
@@ -231,7 +249,7 @@ export const DictationBody = React.memo(function DictationBody({ text, interim, 
       })
       light([id], 0, 0)
     }
-  }, [items, text, done, motion, words, bridge, light])
+  }, [items, listed, text, done, motion, words, bridge, light, say])
 
   // In the card the end of the text stays in sight as words arrive; on the page it is filled from its foot.
   React.useEffect(() => {
@@ -263,7 +281,7 @@ export const DictationBody = React.memo(function DictationBody({ text, interim, 
             <div className={cn('wrap-break-word', SIZE[page ? 'page' : 'card'][size], page && 'pt-16 text-pretty', page && beside && listed && !done && SIZE.beside[size], !done && (blank || (listed && !listening)) ? 'text-ink-mute' : 'text-ink')}>
               {done ? summary : null}
               {!done && blank ? placeholder : null}
-              <span data-slot="dictation-final" aria-live={listed ? undefined : 'polite'} className="whitespace-pre-wrap">
+              <span data-slot="dictation-final" className="whitespace-pre-wrap">
                 {done ? null : <Words heard={text} marks={marks} follow={listed} quiet={listed && !listening} />}
               </span>
               {done || interim === '' ? null : (
@@ -318,7 +336,7 @@ export const DictationBody = React.memo(function DictationBody({ text, interim, 
         ) : null}
       </div>
       <div ref={layer} aria-hidden="true" data-slot="dictation-layer" className="pointer-events-none absolute inset-0 z-10 text-ink" />
-      {listed ? <output aria-live="polite" className="sr-only">{said}</output> : null}
+      <output aria-live="polite" className="sr-only"><span key={said.turn}>{said.text}</span></output>
     </div>
   )
 })

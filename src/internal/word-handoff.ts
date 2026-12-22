@@ -3,7 +3,7 @@
 // Part of the lazy motion chunk. The page is already in its final state when these start: they only draw the way there,
 // so stopping one at any moment leaves the title, the rows and the facts where they belong.
 import { motionCurve, motionMs, motionSettings, moveMs, type MotionKind } from './motion'
-import { MOTION_SCALE, MOTION_TIMING, MOTION_TRAVEL, effectPlays } from './motion-registry'
+import { MOTION_SCALE, MOTION_TIMING, effectPlays } from './motion-registry'
 import { matchWords } from './spoken-words'
 
 const curve = (kind: MotionKind) => `cubic-bezier(${motionCurve(kind).join(', ')})`
@@ -18,14 +18,14 @@ const LEFT_BEHIND = 0.25
 
 const groundOf = (el: HTMLElement) => el.ownerDocument.defaultView?.getComputedStyle(el).backgroundColor ?? 'transparent'
 
-/** Words that have just arrived come in one after the other, from below their line. */
+/** Words that have just arrived come in one after the other. Only by opacity: they are inline, and stay so (their order). */
 export function wordsIn(words: readonly HTMLElement[]): void {
   const duration = moveMs('note')
   if (!duration) return
   const tinted = new Set<HTMLElement>()
   words.forEach((word, order) => {
     const timing = { duration, delay: nth(order), easing: curve('enter'), fill: 'backwards' } as const
-    word.animate?.({ opacity: [0, 1], translate: [`0 ${MOTION_TRAVEL.hint}px`, '0 0'] }, timing)
+    word.animate?.({ opacity: [0, 1] }, timing)
     // The tint of what was recognized comes with the first of its words, never before them.
     const tint = word.closest<HTMLElement>('[data-slot="dictation-recognized"]')
     if (!tint || tinted.has(tint)) return
@@ -95,8 +95,9 @@ export function handWords({ title, heard, within, layer, order, lift, running }:
   matches.forEach((at, index) => {
     const word = heard[at]
     if (!word) return
-    const from = word.getBoundingClientRect()
-    // By its middle: a word that is still coming in stands a few pixels below its line.
+    // A long word can go on to a second line: it leaves from the first.
+    const from = word.getClientRects()[0]
+    if (!from) return
     const middle = from.top + from.height / 2
     if (from.width === 0 || middle < seen.top || middle > seen.bottom) return
     const to = targets[index]!.box

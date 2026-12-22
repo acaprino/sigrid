@@ -135,6 +135,8 @@ export function auditPage(options) {
     'cover-layout-frame': { radii: [22] },
     'cover-layout-panel': { radii: [22] },
     'cover-layout-title': { sizes: [30] },
+    // The words of a dictation at `size="lg"` on the page: read from arm's length while one talks.
+    'dictation-text': { sizes: [30] },
     // The optical centre of a window over the page: a share of the height, not a step of the grid.
     'dialog-positioner': { spaces: true },
     'steady-label': { weights: [700] },

@@ -50,6 +50,15 @@ export function matchWords(title: readonly string[], heard: readonly string[]): 
   return found
 }
 
+/** What there is to announce when the text goes from `before` to `heard`: from the first word that is not the same. */
+export function newWords(before: string, heard: string): string {
+  if (heard.startsWith(before)) return heard.slice(before.length).trim()
+  const known = before.trim().split(/\s+/)
+  const words = heard.trim().split(/\s+/)
+  const at = words.findIndex((word, index) => word !== known[index])
+  return at < 0 ? '' : words.slice(at).join(' ')
+}
+
 /** Where the newest passage starts in `heard`: after what was there before, or at the start when the text was rewritten. */
 export function passageStart(before: string, heard: string): number {
   return heard.startsWith(before) ? before.length : 0

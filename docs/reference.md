@@ -1417,7 +1417,8 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   shows the words as they are spoken (`text` settled, `interim` still changing), with the microphone, the voice as a
   wave (`levels`) and the time (`elapsed`); `useDictation()` gives it the browser's microphone and speech recognition,
   and an app with its own transcription passes the same props. Such an app passes `busy` («Transcribing…») while it
-  still works on the words after the stop: the heading says so and the button keeps its place, busy and not pressable.
+  still works on the words after the stop: the heading (on the page the line under the button) says so and the button
+  keeps its place and its name, busy and not pressable.
   With `autoFocus` the button takes the focus when the card appears, for a card that replaces the control that started
   it. `VoiceRecorder` captures a voice take from one stationary morphing control (`idle` → `recording` with a live
   scrolling waveform → `review` with condensed waveform seeking, playback, Discard and Send), switching automatically
@@ -1427,7 +1428,8 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 - `Dictation` has two layouts with the same props. `layout="card"` (the default) is a raised card. `layout="page"` fills
   its region, for speaking at length: give it a height. There the round button stands at the foot between `actions`
   (the way out that discards) and `finish` (the one solid button), `header` is above it on the same ground, and
-  `children` are what the page shows at rest, in the place of the words. The look is chosen with props:
+  `children` take the place of the words and the list whenever it is not listening: pass them only at rest, before the
+  dictation starts and after it is closed (`{atRest ? <Welcome /> : undefined}`). The look is chosen with props:
 
   | Prop | Values | Default |
   |---|---|---|
@@ -1440,7 +1442,8 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   To speak many things at once and see each understood, pass `items`: a list, the newest first, each with its `facts`,
   while `marks` tint what the app recognized in the words. An item keeps its `id` while later sentences correct it;
   `updated` shows the label «Updated» until the app takes it back. `summary` takes the place of the words at the end.
-  With `paused` (`true` or `false`) the button pauses and resumes one session instead of ending it. `levels` can be a
+  With `paused` (`true` or `false`) the button pauses and resumes one session instead of ending it; `useDictation` counts `elapsed`
+  and `levels` again from each start, so the time of the whole session is the app's to keep. `levels` can be a
   source (`{ subscribe, read }`), so that a new reading draws the voice alone and not the screen around it. It only
   draws: the app transcribes, understands and saves.
 

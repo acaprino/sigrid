@@ -36,7 +36,7 @@ import { Badge } from "../primitives/badge"
 import { SilkStage } from "../primitives/silk-stage"
 import { Waveform } from "../primitives/waveform"
 import { Note } from "../components/note"
-import { DictationBody, type DictationItem } from "./dictation-body"
+import { DictationBody, isGiven, type DictationItem } from "./dictation-body"
 
 export type { DictationFact, DictationItem } from "./dictation-body"
 
@@ -61,14 +61,16 @@ export type DictationProps = {
   /** It is listening now. */
   listening: boolean
   /**
-   * What the app is still doing after the stop («Transcribing…», «Saving…»), shown in the heading where «Listening»
-   * stands. While it is given the one button keeps its stop form in the same place, cannot be pressed and says it is
-   * busy (`aria-busy`), and the card is not dimmed. It is read only while `listening` is false (listening wins).
+   * What the app is doing while it does not listen («Transcribing…», «Saving…», or «Starting…» while the microphone
+   * opens). The card says it in the heading, where «Listening» stands, the page in the line under the button. The one
+   * button waits in its place as «Stop» («Pause»), as «Resume» while `paused` and as «Dictate» over the page's `children`:
+   * it cannot be pressed and says it is busy (`aria-busy`), and nothing is dimmed. It is read only while `listening` is false (listening wins).
    */
   busy?: string | undefined
   /**
    * One session that stops and goes on. While it is given, `true` or `false`, the button pauses and resumes («Pause»,
    * «Resume») instead of ending: `onStop` closes the microphone, `onStart` opens it again. End it with `finish`.
+   * `useDictation` counts `elapsed` and `levels` again from each start: the time of the whole session is the app's to keep.
    */
   paused?: boolean | undefined
   /** The microphone was pressed while at rest or paused: start listening. */
@@ -116,13 +118,13 @@ export type DictationProps = {
   caption?: string | undefined
   /** On the page, above everything and on the same ground: the head of the screen. */
   header?: React.ReactNode
-  /** On the page at rest, in the place of the words: what it shows before the dictation starts and after it is closed. */
+  /** On the page, in the place of the words and the list whenever it is not listening: pass them only at rest, before the dictation starts and after it is closed. */
   children?: React.ReactNode
   /** On the page, `false`: no round button beside the `children`, which have a control of their own that starts. */
   startButton?: boolean | undefined
   /** On the card, show the actions on hover and keyboard focus. Touch devices keep them visible. */
   contextualActions?: boolean | undefined
-  /** The card's button is the screen's one solid action (R3). Absent: `outline`. */
+  /** The card's button is the screen's one solid action (R3), where there is no `finish`. Absent: `outline`. The page's round button is always the accent's soft pair. */
   primary?: boolean | undefined
   disabled?: boolean | undefined
   /** The wave and the halo follow the voice, and the button answers the press. Absent: as `MotionProvider` says. */
@@ -250,11 +252,13 @@ function Dictation({ layout = "card", ground = "none", voice: seen = layout === 
   // After the stop, while the app still works on the words: the button keeps its place, busy.
   const working = !listening && busy !== undefined && busy !== ""
   const voice: Voice = { levels, listening, animated }
+  // While it listens the words are always shown.
+  const resting = page && !listening && isGiven(children)
   const halo = seen === "halo" || seen === "both"
   const waved = seen === "wave" || seen === "both"
   const wave = React.useMemo(() => (waved ? <Wave levels={levels} listening={listening} animated={animated} label={words.level} /> : null), [waved, levels, listening, animated, words.level])
   const command: CommandProps = {
-    form: listening || (working && !page) ? (paused === undefined ? "stop" : "pause") : paused ? "resume" : "start",
+    form: listening || (working && !paused && !resting) ? (paused === undefined ? "stop" : "pause") : paused ? "resume" : "start",
     working,
     autoFocus,
     disabled,
@@ -274,7 +278,8 @@ function Dictation({ layout = "card", ground = "none", voice: seen = layout === 
       itemsLabel={itemsLabel}
       empty={empty}
       onRemove={onRemove}
-      disabled={disabled || working}
+      // Resuming, the things can still be taken away: only the microphone is waited for.
+      disabled={disabled || (working && !paused)}
       page={page}
       size={size}
       beside={list === "beside"}
@@ -299,7 +304,6 @@ function Dictation({ layout = "card", ground = "none", voice: seen = layout === 
   }
 
   if (page) {
-    const resting = children !== undefined && children !== null && children !== false
     return (
       <div {...root} className={cn("@container/dictation relative isolate flex h-full min-h-0 min-w-0 flex-1 flex-col", className)}>
         {ground === "silk" ? <Silk {...voice} page /> : null}
@@ -324,8 +328,9 @@ function Dictation({ layout = "card", ground = "none", voice: seen = layout === 
               <RoundCommand {...command} />
             </div>
             <div data-slot="dictation-finish" className="grid">{finish}</div>
-            <p role="status" data-slot="dictation-caption" className="col-span-full min-h-5 text-center text-sm text-ink-soft">
-              {working ? busy : (caption ?? words[({ start: "tapToStart", resume: "tapToResume", stop: "tapToStop", pause: "tapToPause" } as const)[command.form]])}
+            {/* The time is beside the status, not in it: it would be said every second, over the person's own voice. */}
+            <p data-slot="dictation-caption" className="col-span-full min-h-5 text-center text-sm text-ink-soft">
+              <span role="status">{working ? busy : (caption ?? words[({ start: "tapToStart", resume: "tapToResume", stop: "tapToStop", pause: "tapToPause" } as const)[command.form]])}</span>
               {clock === null ? null : <span className="ms-2 text-ink-mute tabular-nums">{clock}</span>}
             </p>
           </div>
@@ -336,7 +341,7 @@ function Dictation({ layout = "card", ground = "none", voice: seen = layout === 
 
   const state = listening ? words.listening : working ? busy : paused ? words.paused : undefined
   return (
-    <div {...root} role="group" aria-label={title} className={cn("@container/dictation relative isolate flex min-w-0 flex-col rounded-lg bg-raised shadow-xs data-disabled:opacity-50 data-disabled:[&_button]:opacity-100", className)}>
+    <div {...root} role="group" aria-label={title} className={cn("@container/dictation relative isolate flex w-full min-w-0 flex-col rounded-lg bg-raised shadow-xs data-disabled:opacity-50 data-disabled:[&_button]:opacity-100", className)}>
       {ground === "silk" ? <Silk {...voice} page={false} /> : null}
       <div data-slot="dictation-head" className="flex min-w-0 items-center gap-3 px-4 py-3">
         <span className="relative inline-flex shrink-0">
