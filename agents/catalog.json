@@ -17591,6 +17591,11 @@
          "doc": "The level of the title in the page's outline. Default 1."
         },
         {
+         "name": "titleRef",
+         "type": "React.Ref<HTMLHeadingElement>",
+         "doc": "The title's element, to move the focus to it when the screen turns to another thing (it takes the focus without a Tab stop)."
+        },
+        {
          "name": "kicker",
          "type": "React.ReactNode",
          "doc": "A few words over the title («Lunch, now»)."

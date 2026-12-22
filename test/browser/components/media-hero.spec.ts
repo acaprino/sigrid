@@ -55,6 +55,9 @@ test('MediaHero keeps one height in every state, its action and Undo in one plac
     await stage.getByRole('button', { name: /^Dinner/ }).click()
     const title = hero.getByRole('heading', { level: 1 })
     await expect(title).toHaveText(/^Potato gnocchi/)
+    // The tile is gone from the list: the keyboard goes on from the name it has become, which is no Tab stop.
+    await expect(title).toBeFocused()
+    await expect(title).toHaveAttribute('tabindex', '-1')
     expect(await before!.evaluate((el) => el.isConnected)).toBe(false)
     expect(await title.evaluate((el) => {
       const line = parseFloat(getComputedStyle(el).lineHeight)

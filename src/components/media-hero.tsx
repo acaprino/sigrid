@@ -37,6 +37,8 @@ export type MediaHeroProps = {
   title: string
   /** The level of the title in the page's outline. Default 1. */
   level?: 1 | 2 | 3 | undefined
+  /** The title's element, to move the focus to it when the screen turns to another thing (it takes the focus without a Tab stop). */
+  titleRef?: React.Ref<HTMLHeadingElement> | undefined
   /** A few words over the title («Lunch, now»). */
   kicker?: React.ReactNode
   /** Where the picture comes from, beside the kicker («Image made with AI»), only while there is one. */
@@ -52,7 +54,7 @@ export type MediaHeroProps = {
 }
 
 /** The one thing a screen is about, as large as its picture, with its name, what to do with it and the rest of the screen under it. */
-function MediaHero({ src, alt = "", focus, media, pending = false, title, level = 1, kicker, credit, start, end, actions, children }: MediaHeroProps) {
+function MediaHero({ src, alt = "", focus, media, pending = false, title, level = 1, titleRef, kicker, credit, start, end, actions, children }: MediaHeroProps) {
   const safe = safePicture(src)
   const [failed, setFailed] = React.useState<string | null>(null)
   const pictured = safe !== null && failed !== safe
@@ -88,7 +90,7 @@ function MediaHero({ src, alt = "", focus, media, pending = false, title, level 
                   {credited ? <span data-slot="media-hero-credit" className="text-xs">{credit}</span> : null}
                 </div>
               ) : null}
-              <Heading size="display" level={level}>{title}</Heading>
+              <Heading ref={titleRef} size="display" level={level} tabIndex={titleRef ? -1 : undefined}>{title}</Heading>
             </div>
             {!isEmptyNode(actions) ? <div data-slot="media-hero-actions" className="pointer-events-auto flex max-w-[44rem] flex-wrap items-center gap-2">{actions}</div> : null}
             </div>

@@ -29,6 +29,13 @@ export default function MediaHeroBench() {
   const [turned, setTurned] = React.useState(0)
   const [place, setPlace] = React.useState('home')
   const meal = MEALS.find((m) => m.id === current) ?? MEALS[1]
+  // A tile leaves for the head of the screen: the focus goes with it, to the name it has become.
+  const title = React.useRef<HTMLHeadingElement>(null)
+  const chosen = React.useRef(false)
+  React.useEffect(() => {
+    if (chosen.current) title.current?.focus()
+    chosen.current = false
+  }, [current])
   const logged = done.includes(meal.id)
   const left = TOTAL - MEALS.reduce((sum, m) => sum + (done.includes(m.id) ? m.kcal : 0), 0)
   return (
@@ -48,6 +55,7 @@ export default function MediaHeroBench() {
         pending={picture === 'pending'}
         media={picture === 'media' ? <Button variant="outline" glass="dark" onAction={() => setTurned((n) => n + 1)}>{`Turn the plate · ${turned}`}</Button> : undefined}
         title={meal.title}
+        titleRef={title}
         kicker={logged ? `${meal.kind} logged` : `${meal.kind}, ${meal.at}`}
         credit="Image made with AI"
         start={picture === 'media' ? undefined : <Text variant="strong">Wednesday 16</Text>}
@@ -72,7 +80,7 @@ export default function MediaHeroBench() {
           <Cluster wrap={false} align="start" gap="sm">
             {MEALS.filter((m) => m.id !== meal.id).map((m) => (
               <Cell key={m.id} grow>
-                <MediaCard src={m.src} alt="" ratio="photo" captionAt="below" title={m.kind} description={done.includes(m.id) ? 'Logged' : m.at} done={done.includes(m.id)} onClick={() => setCurrent(m.id)} />
+                <MediaCard src={m.src} alt="" ratio="photo" captionAt="below" title={m.kind} description={done.includes(m.id) ? 'Logged' : m.at} done={done.includes(m.id)} onClick={() => { chosen.current = true; setCurrent(m.id) }} />
               </Cell>
             ))}
           </Cluster>
