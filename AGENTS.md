@@ -64,6 +64,7 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Pick an app example by task | [Example index](llms.txt) and [starter](agents/starter/src/App.tsx) |
 | Build an AI interface, cite sources or review extracted text | [AI tools and document review](docs/ai-documents.md) and [Document desk](agents/examples/document-desk.tsx) |
 | Compose screens, lists and navigation | [Patterns](docs/patterns.md), [phone layouts](docs/mobile.md) and [interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
+| Choose a control for a filter, an amount, a rating or another choice | [Choose the control by the need](docs/screen-rules.md#choose-the-control-by-the-need) |
 | Choose a “popup”, report a result or ask for a decision | [Feedback and overlays](docs/screen-rules.md#feedback-and-overlays) and [generated interfaces](docs/ai-documents.md#feedback-in-generated-interfaces) |
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
 | Select a range, read a slider while dragging or keep a result over a workspace | [Direct manipulation](docs/patterns.md#direct-manipulation) and the installed catalogue for `DataSelection`, `Slider` and `MultiPaneColumn` |
@@ -190,6 +191,9 @@ requested interaction. State, implementation size and the weight of a dependency
 | Components | A combination of parts for one local need | `AvatarGroup`, `ColorPicker`, `Tree`, `PromptInput`, `Conversation` |
 | Assemblies | A complete task coordinating parts, actions and states | `AvatarPicker`, `ColorMatch`, `Chat`, `DecisionInbox`, `ExtractionReview` |
 | Layouts | The frame, navigation and regions of the app | `AppShell`, `ThemeShell`, `Panel` |
+
+Before using a `Button`, `Select` or `Input` for a choice, find the need in
+[Choose the control by the need](docs/screen-rules.md#choose-the-control-by-the-need).
 
 Use the import returned by the **installed** `sigrid-catalog` for each name, including its types.
 For example, `AvatarPicker` is an assembly available from `/avatar-picker`. Charts are components
