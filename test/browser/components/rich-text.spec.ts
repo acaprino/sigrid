@@ -326,10 +326,11 @@ test('RichTextField, RichTextEditor and EmailComposer behavior, resizing, RTL an
     await searchBar.getByRole('button', { name: 'Close search', exact: true }).click()
     await expect(searchBar).toHaveCount(0)
 
-    // Move to a fresh line before inserting link and table so Paragraph 1 stays intact.
+    // Move to a fresh line before inserting link and table so Paragraph 1 stays intact, far enough that the inline toolbar
+    // of one never lies on the other.
     await docBox.getByText('omega BETA omega').click()
     await page.keyboard.press('End')
-    await page.keyboard.press('Enter')
+    for (let line = 0; line < 4; line += 1) await page.keyboard.press('Enter')
 
     // Hyperlink dialog rejects `javascript:alert(1)` with an error and inserts `https://sigrid.dev` + `Sigrid`.
     await mainToolbar.getByRole('button', { name: 'Hyperlink', exact: true }).click()
