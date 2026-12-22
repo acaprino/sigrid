@@ -965,8 +965,9 @@ function BoardCard({ eyebrow, title, titleLabel, description, onClick, done = fa
             ) : null}
           </div>
           {facts && facts.length > 0 ? (
-            // One line that wraps: what is only read first, then what answers a press.
-            <span data-slot="board-card-facts" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-ink-mute">
+            // One line that wraps: what is only read first, then what answers a press. With a finger it stands a little
+            // lower, so that the title keeps its own reach above it.
+            <span data-slot="board-card-facts" className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-ink-mute", pressed.length > 0 && "pointer-coarse:mt-1")}>
               {read.map((fact, at) => (
                 <React.Fragment key={at}>
                   {at > 0 && !fact.color ? <span aria-hidden="true">·</span> : null}
