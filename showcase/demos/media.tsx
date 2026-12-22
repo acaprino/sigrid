@@ -132,7 +132,7 @@ export function MediaSample({ id, animated = false, preview = false }: SamplePro
         </SilkStage>
       </div>
       {!preview && <RulerSlider {...dial} aria-label="Voice level" formatValue={v => v + '%'} />}
-      {!preview && <FocusCard aria-label="Now" silk eyebrow="Now" title="Send the draft to the team" subtitle="11:00 · 45 min" actions={[{ id: 'done', label: 'Complete', icon: <Icon name="check" /> }]} />}
+      {!preview && <FocusCard aria-label="Now" silk eyebrow="Now" title="Send the draft to the team" subtitle="11:00 · 45 min" actions={[{ id: 'done', label: 'Complete', icon: <Icon name="check" /> }, { id: 'timer', label: 'Start the timer', icon: <Icon name="focus" />, iconOnly: true }]} />}
     </Column>
     default: return <Collection id={id} animated={animated} preview={preview} />
   }

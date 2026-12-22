@@ -16239,6 +16239,11 @@
          "doc": "Variant for secondary actions (`outline` default, or `ghost` for quiet tertiary actions). Ignored when `primary` is set."
         },
         {
+         "name": "iconOnly",
+         "type": "boolean",
+         "doc": "Only the icon is drawn, for a last action that would not fit in the row: `label` becomes its name and its hint."
+        },
+        {
          "name": "pressed",
          "type": "boolean",
          "doc": "Pressed toggle state (such as an active focus timer): fills the button in the calm selection tint (R1/R3)."
@@ -17159,6 +17164,11 @@
          "name": "wrapTitle",
          "type": "boolean",
          "doc": "The title takes up to two lines before it is cut: a list on a narrow screen, where a long name would lose its end."
+        },
+        {
+         "name": "lead",
+         "type": "boolean",
+         "doc": "The one thing the view is about (what to do now), alone in its list and in a card of its own (`FocusCard`): its title is as large as the card's own would be, up to three lines, and the control stands beside its first line. The facts, the actions and `below` stay as on every row. Never on a row among others."
         },
         {
          "name": "wrapDescription",

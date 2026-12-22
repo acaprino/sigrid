@@ -8,6 +8,7 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   Cluster,
   Column,
   Count,
@@ -22,7 +23,7 @@ import {
   Text,
   Thumbnail,
 } from '../../src/primitives'
-import { DescriptionList, FocusCard, Metric, PreviewCard, SettingRow } from '../../src/components'
+import { DescriptionList, FocusCard, ItemList, ItemRow, Metric, PreviewCard, SettingRow } from '../../src/components'
 import { ToolbarSeparator } from '../../src/layout'
 
 type PictureMode = 'placeholder' | 'valid' | 'unsafe'
@@ -465,6 +466,30 @@ export default function CardBench() {
             href="#preview-board"
           />
         </Grid>
+      </Column>
+
+      {/* 7. The one thing to do now as a row with its own controls (`ItemRow lead`), and a last action drawn as its icon alone. */}
+      <Column gap="md" data-testid="lead-card-section">
+        <Heading level={2}>Focus card with a lead row</Heading>
+        <FocusCard
+          aria-label="Now"
+          silk
+          eyebrow="Now"
+          actions={[
+            { id: 'later', label: 'Later', icon: null, onClick: () => setFocusSkips((n) => n + 1) },
+            { id: 'timer', label: 'Start the timer', icon: <Icon name="focus" />, iconOnly: true, onClick: () => setFocusRunning((v) => !v) },
+          ]}
+        >
+          <ItemList aria-label="Now">
+            <ItemRow
+              lead
+              title="Send the quarterly report draft to the team before the meeting"
+              facts={[{ text: '45 min' }, { text: 'Quarterly report', color: 'emerald' }, { text: '1 of 3 steps' }]}
+              control={<Checkbox aria-label="Complete the report" />}
+              onClick={() => setLunchClicks((n) => n + 1)}
+            />
+          </ItemList>
+        </FocusCard>
       </Column>
     </Column>
   )

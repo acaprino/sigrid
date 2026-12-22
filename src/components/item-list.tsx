@@ -268,6 +268,12 @@ export type ItemRowProps = {
   title: React.ReactNode
   /** The title takes up to two lines before it is cut: a list on a narrow screen, where a long name would lose its end. */
   wrapTitle?: boolean | undefined
+  /**
+   * The one thing the view is about (what to do now), alone in its list and in a card of its own (`FocusCard`): its
+   * title is as large as the card's own would be, up to three lines, and the control stands beside its first line. The
+   * facts, the actions and `below` stay as on every row. Never on a row among others.
+   */
+  lead?: boolean | undefined
   /** Keep a second line of detail on a narrow row, for example beside a decision button. */
   wrapDescription?: boolean | undefined
   /** A second line under the title: who, where, the first words. */
@@ -606,7 +612,7 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
   setTimeout(() => badge.remove(), 0)
 }
 
-function ItemRow({ title, wrapTitle = false, wrapDescription = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, contextualActions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
+function ItemRow({ title, wrapTitle = false, lead = false, wrapDescription = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, contextualActions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
   const data = dataOf(rest)
   // The facts that are controls leave the row's button: a button holds no button.
   let read: readonly ItemFact[] | undefined
@@ -682,7 +688,7 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       {leading ? <span data-slot="item-row-leading" className="flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-4">{leading}</span> : null}
       <span className="flex min-w-0 flex-1 flex-col">
         {/* A title or a line of words that is cut where the row ends shows the whole of it under the pointer. */}
-        <span data-slot="item-row-title" data-done={done ? "" : undefined} title={typeof title === "string" ? title : undefined} className={clsx(wrapTitle ? "line-clamp-2" : "truncate", (unread || current) && "font-semibold", unread && !current && !done && "text-ink", done && "line-through", done && quiet)}>
+        <span data-slot="item-row-title" data-done={done ? "" : undefined} title={typeof title === "string" ? title : undefined} className={clsx(lead ? "line-clamp-3 text-ink type-title" : wrapTitle ? "line-clamp-2" : "truncate", !lead && (unread || current) && "font-semibold", unread && !current && !done && "text-ink", done && "line-through", done && quiet)}>
           {title}
         </span>
         {description ? (
@@ -707,7 +713,7 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
           </span>
         ) : null}
         {read && read.length > 0 ? (
-          <span data-slot="item-row-facts" className={clsx("flex min-w-0 flex-wrap items-center gap-x-2 text-xs", quiet)}>
+          <span data-slot="item-row-facts" className={clsx("flex min-w-0 flex-wrap items-center gap-x-2 text-xs", lead && "mt-1", lead && !current ? "text-ink-soft" : quiet)}>
             {read.map((fact, at) => (
               <span
                 // The facts are a row's own, in their order: their place is what tells them apart.
@@ -833,7 +839,7 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       )
     // The control keeps the row's 12px from its edge.
     const held = hasControl ? (
-      <span data-slot="item-row-control" className={cn("flex shrink-0 items-center", start ? "ps-3" : "pe-3")}>
+      <span data-slot="item-row-control" className={cn("flex shrink-0 items-center", lead && "h-12 self-start", start ? "ps-3" : "pe-3")}>
         {control}
       </span>
     ) : null
@@ -869,7 +875,8 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       "data-control": hasControl ? controlSide : undefined,
       "data-current": current ? "" : undefined,
       "data-plain": reads ? "" : undefined,
-      className: cn(reads ? ROW_BOX_READ : followed ? ROW_BOX_FOLLOWED : ROW_BOX, className),
+      // A lead row is alone in its card: its control and its words start where the card's do, and its tint goes past them.
+      className: cn(reads ? ROW_BOX_READ : followed ? ROW_BOX_FOLLOWED : ROW_BOX, lead && "-mx-3 w-[calc(100%+1.5rem)]", className),
     }
     if (exiting || hasSwipe || hasBelow) return wrap(<div {...box}>{parts}</div>)
     return (

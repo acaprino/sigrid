@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { Button } from "../primitives/button"
 import { SilkStage } from "../primitives/silk-stage"
+import { Tooltip } from "../primitives/tooltip"
 import { FOCUS_RING } from "../lib/focus"
 import { watchHeading } from "../internal/typography"
 import { cn } from "../lib/utils"
@@ -23,6 +24,8 @@ export type FocusCardAction = {
   primary?: boolean | undefined
   /** Variant for secondary actions (`outline` default, or `ghost` for quiet tertiary actions). Ignored when `primary` is set. */
   variant?: "outline" | "ghost" | undefined
+  /** Only the icon is drawn, for a last action that would not fit in the row: `label` becomes its name and its hint. */
+  iconOnly?: boolean | undefined
   /** Pressed toggle state (such as an active focus timer): fills the button in the calm selection tint (R1/R3). */
   pressed?: boolean | undefined
   /** Disabled state: dimmed and non-interactive. */
@@ -143,23 +146,25 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", silk = false, eyebr
 
 function FocusCardActionButton({ action }: { action: FocusCardAction }) {
   const variant = action.primary ? "default" : (action.variant ?? "outline")
-  return (
+  const button = (
     <Button
       type={action.type ?? "button"}
       form={action.form}
       variant={variant}
+      size={action.iconOnly ? "icon" : undefined}
       aria-pressed={action.pressed}
       disabled={action.disabled}
-      aria-label={action.ariaLabel}
+      aria-label={action.ariaLabel ?? (action.iconOnly ? action.label : undefined)}
       onClick={action.onClick}
       data-primary={action.primary ? "" : undefined}
       data-pressed={action.pressed ? "" : undefined}
       className={action.pressed ? "border-transparent" : undefined}
     >
       {action.icon}
-      <span>{action.label}</span>
+      {action.iconOnly ? null : <span>{action.label}</span>}
     </Button>
   )
+  return action.iconOnly ? <Tooltip label={action.ariaLabel ?? action.label}>{button}</Tooltip> : button
 }
 
 export { FocusCard }
