@@ -56,7 +56,8 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   access to the full value without hover.
 - Replace the sample steps in `src/App.tsx`. Keep the providers, palette, Undo and saved preferences.
   Follow `sigrid` to choose a primitive for one control, a component for a local need or an assembly
-  for a whole task. Keep the starter layout unless the task needs a different frame. For example, run
+  for a whole task. Match each choice, amount, filter and rating to “Choose the control by the need” in the
+  installed `docs/screen-rules.md` when available. Keep the starter layout unless the task needs a different frame. For example, run
   `npm exec --no -- sigrid-catalog Textarea PromptInput Chat Inquiry ChainOfThought` (or `GenerativeSurface generativePlugin`
   from `@acaprino/sigrid/generative` when an AI assistant streams structured UI) and use the installed import for each
   part you need. Mockups can use local sample data.

@@ -239,6 +239,7 @@ Resizing while the person types in the page should leave the caret in the field.
 ## Direct manipulation
 
 Start with the task and check the installed props. Keep the alternative to dragging available.
+For other choices see [Choose the control by the need](screen-rules.md#choose-the-control-by-the-need).
 The [motion guide](motion.md#transitions-by-component) describes the optional feedback.
 
 | Task | Part | Check |
