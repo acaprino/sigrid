@@ -135,6 +135,8 @@ export function auditPage(options) {
     'cover-layout-frame': { radii: [22] },
     'cover-layout-panel': { radii: [22] },
     'cover-layout-title': { sizes: [30] },
+    // The words of a dictation at `size="lg"` on the page: read from arm's length while one talks.
+    'dictation-text': { sizes: [30] },
     // The optical centre of a window over the page: a share of the height, not a step of the grid.
     'dialog-positioner': { spaces: true },
     'steady-label': { weights: [700] },
@@ -146,8 +148,6 @@ export function auditPage(options) {
     'toggle-group-item': { weights: [700] },
     // The one figure a screen is about, at the display size (`ProgressRing size="lg"`, `Metric size="lg"`).
     'progress-ring': { sizes: [40] },
-    // The words of a `LiveCapture` on a wide container: they are read from arm's length while the person talks.
-    'live-capture-heard': { sizes: [40] },
     // With `display.figure` the metric's is fluid, and as heavy as the display title.
     metric: {
       sizes: [40, unit(lengthOf('font-size', 'clamp(2.75rem, 13vw, 3.5rem)')), unit(lengthOf('font-size', 'clamp(3.5rem, 22vw, 6rem)'))],

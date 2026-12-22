@@ -27,13 +27,18 @@
 /* `SilkStage`: the accent's own soft tints, a little fuller while something is going on. The middle, where the text is
    read, stays the page's own ground. */
 [data-slot="silk-stage-ground"] {
-  --silk-a: var(--own-light, var(--color-selected)) var(--own-dark, color-mix(in oklab, var(--color-primary) 42%, var(--color-paper-2)));
-  --silk-b: var(--own-light, color-mix(in oklab, var(--color-accent-mark) 36%, var(--color-selected))) var(--own-dark, color-mix(in oklab, var(--color-primary) 58%, var(--color-paper-2)));
-  --silk-c: var(--own-light, color-mix(in oklab, var(--color-selected) 74%, var(--color-paper-2))) var(--own-dark, color-mix(in oklab, var(--color-accent-mark) 32%, var(--color-paper-2)));
+  --silk-tint: var(--color-selected);
+  --silk-a: var(--own-light, var(--silk-tint)) var(--own-dark, color-mix(in oklab, var(--color-primary) 42%, var(--color-paper-2)));
+  --silk-b: var(--own-light, color-mix(in oklab, var(--color-accent-mark) 36%, var(--silk-tint))) var(--own-dark, color-mix(in oklab, var(--color-primary) 58%, var(--color-paper-2)));
+  --silk-c: var(--own-light, color-mix(in oklab, var(--silk-tint) 74%, var(--color-paper-2))) var(--own-dark, color-mix(in oklab, var(--color-accent-mark) 32%, var(--color-paper-2)));
   --silk-main: var(--own-light, 0.6) var(--own-dark, 0.38);
   --silk-soft: var(--own-light, 0.4) var(--own-dark, 0.26);
   --silk-fold: var(--own-light, 0.56) var(--own-dark, 0.32);
   --silk-edge: var(--own-light, 0.12) var(--own-dark, 0.13);
+}
+/* Under a colour of its own (`Dictation color`) the selection is still the accent's: the tint comes from that colour. */
+[data-own-color] [data-slot="silk-stage-ground"] {
+  --silk-tint: color-mix(in oklab, var(--color-accent-mark) 18%, var(--color-paper));
 }
 [data-slot="silk-stage"][data-lit] > [data-slot="silk-stage-ground"] {
   --silk-main: var(--own-light, 0.82) var(--own-dark, 0.52);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchWords, passageStart, wordKey } from '../src/internal/live-capture-model'
+import { matchWords, newWords, passageStart, wordKey } from '../src/internal/spoken-words'
 
 const words = (text: string) => text.split(' ')
 const pairs = (title: string, heard: string) => matchWords(words(title), words(heard)).map((at) => (at < 0 ? null : words(heard)[at]))
@@ -30,5 +30,15 @@ describe('the newest passage', () => {
   it('starts where the text was before, and takes the whole of a text that was rewritten', () => {
     expect(passageStart('Domani', 'Domani chiamo')).toBe(6)
     expect(passageStart('Domani', 'Giovedì chiamo')).toBe(0)
+  })
+})
+
+describe('what there is to announce', () => {
+  it('is only what follows, or what comes from the first word that changed', () => {
+    expect(newWords('', 'call the dentist')).toBe('call the dentist')
+    expect(newWords('call the', 'call the dentist')).toBe('dentist')
+    expect(newWords('call the dentists now', 'call the dentist tomorrow')).toBe('dentist tomorrow')
+    expect(newWords('call the dentist', 'call the')).toBe('')
+    expect(newWords('call the dentist', '')).toBe('')
   })
 })

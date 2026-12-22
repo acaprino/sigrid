@@ -401,10 +401,12 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   and words spoken instead of typed are a `Dictation`. `Dictation` listens to nothing itself: spread `useDictation()`
   into it for the browser's microphone and speech recognition, or pass `listening`, `levels`, `text` and `interim`
   from the app's own transcription where the browser has none (`supported.speech` is false in many embedded
-  windows). Its button is `outline`, and solid (`primary`) only where dictating is the region’s primary action (R3). A
-  speaker's colour is a dot beside the name, never a fill (R10). The waves move only with motion on: the words, the
-  state and the time always say what is going on. Speaking that becomes several things (tasks, notes, expenses) is a
-  `LiveCapture` with its `LiveCaptureBar`, never a transcript over a list of the app's own.
+  windows). The card's button is `outline`, and solid (`primary`) only where dictating is the region’s primary action
+  (R3). Where a session ends with `finish`, that is the one solid button: no `primary` beside it. The page's round button
+  is always the accent's soft pair. A speaker's colour is a dot beside the name, never a fill (R10). The waves move only with motion on: the words, the
+  state and the time always say what is going on. Speaking that becomes several things (tasks, notes, expenses) is
+  the same `Dictation` with `items`, on the card or with `layout="page"`, never a transcript over a list of the app's own.
+  Its look is chosen with its props (`ground`, `voice`, `size`, `list`, `color`).
 
 ### Icons, focus, touch and locale
 

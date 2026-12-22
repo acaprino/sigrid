@@ -1,7 +1,7 @@
-// Voice and audio: a voice recorder, a turntable player, a record player, a recording with its transcript, dictation and the wave on its own.
+// Voice and audio: a voice recorder, a turntable player, a record player, a recording with its transcript and the wave on its own.
 // The samples are made in the page, so the showcase carries no audio files.
 import * as React from 'react'
-import { Dictation, TurntablePlayer, VoiceRecorder, useDictation, useVoiceRecorder, type TurntableTrack, type VoiceTake } from '../src/assemblies'
+import { TurntablePlayer, VoiceRecorder, useVoiceRecorder, type TurntableTrack, type VoiceTake } from '../src/assemblies'
 import { CopyButton, AudioPlayer, Transcript, type AudioPlayerHandle, type TranscriptSegment, type TranscriptSpeaker } from '../src/components'
 import { Button, Card, LevelMeter, Separator, Text, Waveform } from '../src/primitives'
 import { formatClock } from '../src/internal/clock-time'
@@ -152,90 +152,6 @@ function VoiceNote({ animated }: { animated: boolean }) {
   return src === null ? null : <AudioPlayer src={src} label="Voice note" duration={CALL_SECONDS} animated={animated} />
 }
 
-/** The browser's own microphone and speech recognition. */
-function LiveDictation({ animated }: { animated: boolean }) {
-  const dictation = useDictation()
-  return (
-    <div className="w-full">
-      <div className="max-w-xl">
-      <Dictation
-        {...dictation}
-        animated={animated}
-        placeholder={dictation.supported.speech ? 'Press the microphone and speak' : 'Press the microphone: this browser shows the voice, and an app adds its own transcription'}
-        actions={
-          <>
-            <CopyButton variant="ghost" size="icon-sm" value={dictation.text} disabled={dictation.text === ''} />
-            <Button variant="ghost" size="sm" disabled={dictation.text === ''} onClick={dictation.reset}>
-              Clear
-            </Button>
-          </>
-        }
-      />
-      </div>
-    </div>
-  )
-}
-
-const SAMPLE_WORDS = 'Remind me to send the invoice to Acme on Friday, and book the room for the review next week.'.split(' ')
-
-/** The same field driven by a sample voice: what an app with its own transcription passes. */
-function SampleDictation({ animated }: { animated: boolean }) {
-  const [listening, setListening] = React.useState(false)
-  const [levels, setLevels] = React.useState<number[]>([])
-  const [said, setSaid] = React.useState(0)
-  const [ticks, setTicks] = React.useState(0)
-  // After the stop the sample app «saves» the words for a moment, as one with a transcription on a server would.
-  const [saving, setSaving] = React.useState(false)
-  const saved = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  React.useEffect(() => () => {
-    if (saved.current !== null) clearTimeout(saved.current)
-  }, [])
-  React.useEffect(() => {
-    if (!listening) return
-    const timer = setInterval(() => {
-      setTicks((n) => {
-        const next = n + 1
-        // A level a tenth of a second, a word every four; the voice rests between phrases.
-        const speaking = Math.floor(next / 4) < SAMPLE_WORDS.length
-        setLevels((all) => [...all.slice(-95), speaking ? Math.abs(Math.sin(next * 0.9)) * (0.4 + 0.6 * Math.abs(Math.sin(next * 0.23))) : 0])
-        if (next % 4 === 0) setSaid((words) => Math.min(SAMPLE_WORDS.length, words + 1))
-        return next
-      })
-    }, 100)
-    return () => clearInterval(timer)
-  }, [listening])
-  // The last two words are still being heard; the ones before them have settled.
-  const settled = listening ? Math.max(0, said - 2) : said
-  return (
-    <div className="w-full">
-      <div className="max-w-xl">
-      <Dictation
-        listening={listening}
-        onStart={() => {
-          setLevels([])
-          setSaid(0)
-          setTicks(0)
-          setListening(true)
-        }}
-        busy={saving ? 'Saving…' : undefined}
-        onStop={() => {
-          setListening(false)
-          setSaving(true)
-          saved.current = setTimeout(() => setSaving(false), 1500)
-        }}
-        text={SAMPLE_WORDS.slice(0, settled).join(' ')}
-        interim={SAMPLE_WORDS.slice(settled, said).join(' ')}
-        levels={levels}
-        elapsed={Math.floor(ticks / 10)}
-        label="Voice memo"
-        placeholder="Press the microphone to hear the sample"
-        animated={animated}
-      />
-      </div>
-    </div>
-  )
-}
-
 /** Interactive VoiceRecorder with simulated speech levels: adapts automatically from stacked (desktop) to compact (mobile). */
 function VoiceRecorderDemo({ animated }: { animated: boolean }) {
   const [lastSent, setLastSent] = React.useState<VoiceTake | null>(null)
@@ -314,7 +230,7 @@ export function AudioPlayback({ animated }: { animated: boolean }) {
 
 export function Voice({ animated }: { animated: boolean }) {
   return (
-    <Section id="voice" title="VoiceRecorder, TurntablePlayer and Dictation" unframed note="Record and review a take before sending it, move through a playlist or dictate text. The recorder switches to compact controls on narrow screens.">
+    <Section id="voice" title="VoiceRecorder and TurntablePlayer" unframed note="Record and review a take before sending it, or move through a playlist. The recorder switches to compact controls on narrow screens.">
       <Row label="VoiceRecorder: capture, playback and send (auto responsive)">
         <VoiceRecorderDemo animated={animated} />
       </Row>
@@ -327,12 +243,6 @@ export function Voice({ animated }: { animated: boolean }) {
             <TurntableDemo animated={animated} />
           </div>
         </div>
-      </Row>
-      <Row label="Dictation with useDictation: the browser's microphone">
-        <LiveDictation animated={animated} />
-      </Row>
-      <Row label="Dictation from the app's own data (a sample voice)">
-        <SampleDictation animated={animated} />
       </Row>
       <Row label="Waveform">
         <Cell label="a recording, a third played" className="w-full max-w-64">

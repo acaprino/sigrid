@@ -1256,7 +1256,8 @@ Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458
   and gone, stays a `PromptInput`.
 - A recording to hear: `AudioPlayer` (`/assemblies`); with what was said beside it, a `Transcript` under it or in the
   other pane of a `SplitPane`, the player's time given to the transcript and a stamp sending the player there. Words
-  spoken instead of typed: `Dictation`, with `useDictation` or the app's own transcription. A level alone, in a row,
+  spoken instead of typed: `Dictation`, with `useDictation` or the app's own transcription; a whole screen of it is
+  `layout="page"`, and `items` list what the words became. A level alone, in a row,
   stays a `LevelMeter`.
 - One thing with a size (a file, an export): `Progress` under its name, with the speed or the size beside the name; at
   the end the text says «Complete» and the size takes the speed's place. A failure keeps the range where it stopped

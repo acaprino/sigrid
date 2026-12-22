@@ -88,7 +88,9 @@ function SilkStage({ level = 0, lit = false, form = 'screen', children, animated
       <div aria-hidden="true" data-slot="silk-stage-ground" className={cn('pointer-events-none absolute inset-0 -z-10', form === 'screen' && 'mask-t-from-[calc(100%-3rem)] mask-t-to-100%')}>
         {form === 'card' ? (
           <div data-slot="silk-stage-end" className="absolute inset-y-0 end-0 w-3/5 rtl:-scale-x-100">
-            <Folds folds={TOP} box="0 24 390 180" whole />
+            <div data-slot="silk-stage-fall" className={cn('size-full origin-top-right', lift > 0 && 'will-change-transform')} style={{ transform: `scale(${open.toFixed(3)})`, transition }}>
+              <Folds folds={TOP} box="0 24 390 180" whole />
+            </div>
           </div>
         ) : (
           <>

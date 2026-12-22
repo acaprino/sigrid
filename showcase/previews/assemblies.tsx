@@ -154,7 +154,7 @@ export const assemblyPreviews = {
       <Text variant="note">Maya: I was charged twice for the renewal.</Text>
     </Column>
   ),
-  'live-capture': (
+  dictation: (
     <Column gap="sm">
       <Text variant="strong">…then buy the paint for the railing</Text>
       <ItemGroup title="Caught" count={2} variant="raised">
