@@ -159,6 +159,18 @@ test('ChipsInput and ChipStrip behavior, keyboard, wrapping, scrolling and adapt
     await expect(recipientsField.locator('[data-slot="chip"][data-invalid]')).toHaveCount(0)
     await expect(recipientsField.getByRole('alert')).toHaveCount(0)
     await expect(recipientsField.locator('[data-slot="field-help"]')).toContainText('Separate addresses')
+
+    // Letters typed in the same instant as the separator belong to the next address and are all kept.
+    await recipientsInput.focus()
+    await recipientsInput.evaluate((box) => {
+      for (const text of ['fast@example.com', ';', 'n', 'e', 'xt']) box.ownerDocument.execCommand('insertText', false, text)
+    })
+    await waitFrames(page, 2)
+    await expect(recipientsInput).toHaveValue('next')
+    await expect(recipientsField.locator('[data-slot="chip-text"]')).toHaveText(['Ada Lovelace', 'Alan Turing', 'fast@example.com'])
+    await recipientsInput.fill('')
+    await page.keyboard.press('Backspace')
+    await expect(recipientsField.locator('[data-slot="chip"]')).toHaveCount(2)
   })
 
   await test.step('ChipStrip supports toggling, disabled guard, keyboard Tab/Space/Enter and narrow wrapping/scrolling at [720, 360, 240]', async () => {

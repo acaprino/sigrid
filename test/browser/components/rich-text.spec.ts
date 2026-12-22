@@ -348,6 +348,20 @@ test('RichTextField, RichTextEditor and EmailComposer behavior, resizing, RTL an
     await expect(docBox.locator('a[href="https://sigrid.dev"]')).toHaveText('Sigrid')
     await expect(editorSection).toHaveAttribute('data-editor-html', /href="https:\/\/sigrid\.dev"/)
 
+    // A right press on the link while other text is selected works on the link: the dialog holds its address and its
+    // words, and a new address leaves the words as they were.
+    await waitFrames(page, 1)
+    await docBox.getByText('omega BETA omega').dblclick()
+    await docBox.locator('a').click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'Link properties', exact: true }).click()
+    await expect(linkDialog.getByPlaceholder('Link text')).toHaveValue('Sigrid')
+    await expect(urlInput).toHaveValue('https://sigrid.dev')
+    await urlInput.fill('https://sigrid.dev/docs')
+    await linkDialog.getByRole('button', { name: 'Apply', exact: true }).click()
+    await expect(linkDialog).toHaveCount(0)
+    await expect(docBox.locator('a[href="https://sigrid.dev/docs"]')).toHaveText('Sigrid')
+    await expect(docBox).toContainText('omega BETA omega')
+
     // Wait past Dialog's async focus restoration (`useCloseFocus`), return focus to the editor, then insert a 2 × 2 table.
     await waitFrames(page, 1)
     await docBox.focus()
