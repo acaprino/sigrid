@@ -688,7 +688,7 @@ Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-
   Explicit component choices win. Preserve open state, values and focus across themes and widths. Keep the
   essential task and recovery visible. Touch users must see every action. Keep inline details within R13.
 - Do keep at most one solid primary action per region (R3) and monotonic elevation (R4).
-- Do use Sigrid components (`own-class`) and keep references clear.
+- Do use Sigrid components (`own-class`) for the base interface and keep references clear. A drawing that [belongs to one product](AGENTS.md#what-belongs-to-one-product) stays in its app.
 - Do add nav icons (R6) and keep shared controls still (R14).
 - Do draw the screen before its data (R15): hold the places in `Places`, import every screen, and let only the values wait in `Loading` skeletons.
 - Do write plain key hints (R5).

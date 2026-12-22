@@ -50,9 +50,10 @@ npm exec --no -- sigrid-catalog --packs
 Copy the exact import for each symbol from the installed catalogue. A part can have a dedicated
 entry such as `/avatar-picker` or `/chart`. Prefer the catalogue path over a compatibility export.
 Read the props and types. A partial match is a suggestion. For inherited props or shortened
-types, read the source named in the result. If a necessary part or icon is absent, describe the missing
+types, read the source named in the result. If a necessary base part or icon is absent, describe the missing
 function. Add it generically in Sigrid before using it. Never copy a control, add a second UI library
-or supply app-specific CSS. Keep all interface icons and chrome in one official pack with no fallback.
+or restyle a part with app-specific CSS. A drawing made for the subject of one product stays in that app, in a
+folder of its own (“What belongs to one product” in the installed `AGENTS.md`). Keep all interface icons and chrome in one official pack with no fallback.
 When an icon search finds nothing, search for the object people draw for that meaning. Never choose an icon by
 its name alone: look at it in the app's pack at the size it is shown, 16px in a menu, next to its words.
 
