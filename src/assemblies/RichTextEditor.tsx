@@ -851,10 +851,11 @@ function RichTextEditor({
         // Keep current selection when DOM lookup falls outside document bounds.
       }
     } else {
-      // A selection stays when the press is on it. Elsewhere the caret goes where the person pointed.
+      // A selection stays when the press is on it, on the empty room of the box or from the keyboard (both land on the box
+      // itself). On other text the caret goes where the person pointed.
       const hit = editor.view.posAtCoords({ left: event.clientX, top: event.clientY })
       const { from, to, empty } = editor.state.selection
-      if (hit && (empty || hit.pos < from || hit.pos > to)) {
+      if (hit && (empty || (target !== editor.view.dom && (hit.pos < from || hit.pos > to)))) {
         const resolved = editor.state.doc.resolve(Math.max(0, Math.min(editor.state.doc.content.size, hit.pos)))
         editor.view.dispatch(editor.state.tr.setSelection(TextSelection.near(resolved)))
       }
