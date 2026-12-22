@@ -56,7 +56,9 @@ const SIGHT = 0.35
 const PATIENCE = 1500
 
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), Math.max(min, max))
-const rgb = (hex: string) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255) as unknown as readonly [number, number, number]
+const channels = (hex: string) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255) as unknown as readonly [number, number, number]
+
+const WHITE: readonly [number, number, number] = [1, 1, 1]
 
 /** The figures whose first filling has begun on this page: a person who comes back to a screen finds them as they left them. */
 const filled = new Set<string>()
@@ -81,9 +83,9 @@ export class BodyScene {
   private frame = 0
   private before = 0
   private finger: { id: number; x: number; at: number } | null = null
-  private lit = '#ffffff'
-  private litRgb = rgb('#ffffff')
-  private hotRgb = rgb('#ffffff')
+  private lit = ''
+  private litRgb = WHITE
+  private hotRgb = WHITE
   private near = false
   private seen = false
   private gone = false
@@ -297,12 +299,12 @@ export class BodyScene {
   /** The lit colour: the theme's own accent, never darker than what glows on the dark ground of the part. */
   private colour(): void {
     const { root } = this.parts
-    const accent = fromHex(readColor(root, '--color-accent-mark', '#ff6418').slice(0, 7))
+    const accent = fromHex(readColor(root, '--color-accent-mark', '#ffffff').slice(0, 7))
     const grey = accent.C < 0.04
     const lit = fit({ ...accent, L: Math.max(accent.L, grey ? 0.9 : 0.7) })
     const hex = toHex(lit)
-    this.litRgb = rgb(hex)
-    this.hotRgb = rgb(toHex(fit({ ...lit, L: Math.min(0.97, lit.L + 0.13), C: lit.C * 0.75 })))
+    this.litRgb = channels(hex)
+    this.hotRgb = channels(toHex(fit({ ...lit, L: Math.min(0.97, lit.L + 0.13), C: lit.C * 0.75 })))
     if (hex === this.lit) return
     this.lit = hex
     root.style.setProperty('--body-lit', hex)
