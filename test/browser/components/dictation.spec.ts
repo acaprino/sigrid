@@ -214,6 +214,26 @@ test('Dictation carries the words heard to the title, and every movement gives w
     await expect(flights).toHaveCount(0)
   })
 
+  await test.step('the tint of what was recognized comes with its words, not before them', async () => {
+    await page.reload()
+    await expect(page.locator('[data-bench-ready="dictation"]')).toBeVisible()
+    await waitFrames(page, 4)
+    const grounds = await page.evaluate(async () => {
+      document.querySelector<HTMLElement>('[data-testid="say-first"]')!.click()
+      await new Promise(requestAnimationFrame)
+      const tint = document.querySelector<HTMLElement>('[data-slot="dictation-recognized"]')!
+      const ground = () => getComputedStyle(tint).backgroundColor
+      const [fade] = tint.getAnimations().filter((one) => !(one instanceof CSSTransition))
+      fade!.pause()
+      fade!.currentTime = 0
+      const before = ground()
+      fade!.finish()
+      return { before, after: ground() }
+    })
+    expect(grounds.before).toBe('rgba(0, 0, 0, 0)')
+    expect(grounds.after).not.toBe(grounds.before)
+  })
+
   await test.step('a copy is gone with its animation, not a frame later at the corner of the page', async () => {
     await setBenchState(page, { motion: 'premium' })
     await page.reload()

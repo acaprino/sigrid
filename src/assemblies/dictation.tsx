@@ -236,7 +236,7 @@ function CardCommand({ form, working, autoFocus, disabled, animated, onPress, pr
 function RoundCommand({ form, working, autoFocus, disabled, animated, onPress }: CommandProps) {
   const words = useWords().dictation
   return (
-    <Button ref={useFocusOnce(autoFocus)} type="button" data-dictation-command="" variant="secondary" size="icon" shape="pill" animated={animated} loading={working} disabled={disabled} aria-label={words[form]} onClick={onPress} className="relative size-20 bg-accent-soft text-accent hover:bg-selected active:bg-selected">
+    <Button ref={useFocusOnce(autoFocus)} type="button" data-dictation-command="" variant="secondary" size="icon" shape="pill" animated={animated} loading={working} disabled={disabled} aria-label={words[form]} onClick={onPress} className="relative size-20 bg-accent-soft text-accent inset-ring-accent-mark/20 hover:bg-accent-soft hover:inset-ring-accent-mark/50 active:bg-accent-soft active:inset-ring-accent-mark">
       {working ? null : <Icon name={form === "stop" || form === "pause" ? form : "mic"} className="size-7" />}
     </Button>
   )

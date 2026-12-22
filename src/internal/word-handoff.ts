@@ -16,14 +16,22 @@ const ARC = { at: 0.45, lift: 0.14 } as const
 /** How much of a word stays in the text while its copy travels. */
 const LEFT_BEHIND = 0.25
 
+const groundOf = (el: HTMLElement) => el.ownerDocument.defaultView?.getComputedStyle(el).backgroundColor ?? 'transparent'
+
 /** Words that have just arrived come in one after the other, from below their line. */
 export function wordsIn(words: readonly HTMLElement[]): void {
   const duration = moveMs('note')
   if (!duration) return
-  words.forEach((word, order) => word.animate?.(
-    { opacity: [0, 1], translate: [`0 ${MOTION_TRAVEL.hint}px`, '0 0'] },
-    { duration, delay: nth(order), easing: curve('enter'), fill: 'backwards' },
-  ))
+  const tinted = new Set<HTMLElement>()
+  words.forEach((word, order) => {
+    const timing = { duration, delay: nth(order), easing: curve('enter'), fill: 'backwards' } as const
+    word.animate?.({ opacity: [0, 1], translate: [`0 ${MOTION_TRAVEL.hint}px`, '0 0'] }, timing)
+    // The tint of what was recognized comes with the first of its words, never before them.
+    const tint = word.closest<HTMLElement>('[data-slot="dictation-recognized"]')
+    if (!tint || tinted.has(tint)) return
+    tinted.add(tint)
+    tint.animate?.({ backgroundColor: ['transparent', groundOf(tint)] }, timing)
+  })
 }
 
 /** What stays and changed place goes there from where it was drawn, also when it was still on its way. */
