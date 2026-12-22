@@ -3144,13 +3144,13 @@
       "MOTION_SPEED": "The limits of the speed of one movement, as a multiple of its own time.",
       "MOTION_SPRINGS": "The three springs, for what changes place or size after a gesture. `calm` is slightly underdamped (~0.3% overshoot). Shared layout markers use `MOTION_PHYSICS.calm` below for zero overshoot. `lively` adds a tight tactile snap (~4.9% overshoot) for rare completions and turns. `bouncy` adds a bounded elastic settle (~4.8% overshoot, strictly inside the 2px switch inset and within 340 ms) for opt-in bouncy controls.",
       "MOTION_TIMES": "The toolkit's times, in milliseconds: tight tactical steps for responsive feedback and calm moments.",
-      "MOTION_TIMING": "The rest of the numbers a movement needs. `stagger`: rows that arrive together after a gesture come this many milliseconds apart, the first `max` of them. `follow`: what is inside a moving container settles this long after it. `busy`: a waiting button says so only after `showAfter`, keeps saying it at least `holdFor` once shown, and its ring goes round once every `turn`. `hold`: a press that confirms. `tooltip`: how long before a hint opens and how long it stays warm for the next one. `reject`: how far a refusal swings, in pixels, in a calm and in a lively preset. `gap`: how long the place of a removed row stays empty before the rows below close it (a list row, a quick list, a table row), so the eye sees what went. `popupItems`: the choices of a menu that opens come this many milliseconds apart, the first `max` of them; the gap is half the rows' own, so the last choice is there within a quarter of a second of the press. `attention`: how long the one pass of light of `Attention` takes to cross its part, by the form a theme asks for (`ThemeDef.attention`): the soft `sheen`, or the thin `laser` line, which is quicker. It is the one movement far longer than `peak`, because it is a thing to notice and not an answer to a gesture: it plays once and never loops.",
+      "MOTION_TIMING": "The rest of the numbers a movement needs. `stagger`: rows that arrive together after a gesture come this many milliseconds apart, the first `max` of them. `follow`: what is inside a moving container settles this long after it. `busy`: a waiting button says so only after `showAfter`, keeps saying it at least `holdFor` once shown, and its ring goes round once every `turn`. `hold`: a press that confirms. `tooltip`: how long before a hint opens and how long it stays warm for the next one. `reject`: how far a refusal swings, in pixels, in a calm and in a lively preset. `gap`: how long the place of a removed row stays empty before the rows below close it (a list row, a quick list, a table row), so the eye sees what went. `popupItems`: the choices of a menu that opens come this many milliseconds apart, the first `max` of them; the gap is half the rows' own, so the last choice is there within a quarter of a second of the press. `attention`: how long the one pass of light of `Attention` takes to cross its part, by the form a theme asks for (`ThemeDef.attention`): the soft `sheen`, or the thin `laser` line, which is quicker. It is a movement far longer than `peak`, because it is a thing to notice and not an answer to a gesture: it plays once and never loops. `figure`: how long the figure of `BodyProgress` takes to turn twice while it fills, the first time it is in sight on a page. It is the other movement longer than `peak`, for the same reason and with the same limit: once, never a loop.",
       "MOTION_TRAVEL": "How far a thing travels as it enters or leaves, in pixels on the 4px grid: the larger the surface, the longer the way, and always a small part of its own size. `swipe` is how far a page waits beside the one under the finger; `exit` how far a row goes as it leaves.",
       "MOVEMENTS": "Every movement the toolkit makes, by name. The words are English placeholders, as every word a part says itself (`WordsProvider` changes them: `motionChoice.advanced.movements`). Order is the order of the settings.",
       "MOVEMENTS_BY_CAUSE": "The movements of each cause: one switch of `MotionChoice` holds them all.",
       "MOVEMENT_GROUPS": "The groups, in the order they are offered.",
       "MOVEMENT_NAMES": "Every movement's name, in the order of the settings.",
-      "MotionCause": "What makes a thing move when the person did not decide it, the three a person who is easily pulled away may want still: `itself` (it keeps going while it is in view), `pointer` (the pointer only passed over it) and `elsewhere` (something changed away from where they act). Everything else in the registry answers a press, a choice or a drag.",
+      "MotionCause": "What makes a thing move when the person did not decide it, the three a person who is easily pulled away may want still: `itself` (it keeps going while it is in view, or starts the first time it is), `pointer` (the pointer only passed over it) and `elsewhere` (something changed away from where they act). Everything else in the registry answers a press, a choice or a drag.",
       "MotionEffect": "The behaviours of a preset that a person may switch by themselves, whatever the preset says. `bounce`: a thing turned on or finished grows a little past its size and settles. `stagger`: rows that arrive together come one after the other. `follow`: what is inside a container that moves settles a moment after it. `swing`: a refusal swings wide.",
       "MotionFrequency": "How often one person meets a movement in a day: it decides whether it plays by default.",
       "MotionPresetName": "The presets, from the fullest to the quietest.",
@@ -3487,6 +3487,26 @@
         {
          "name": "m",
          "type": "(<Props, TagName extends keyof DOMMotionComponents | string = \"div\">(Component: TagName | string | ComponentType<Props>, { forwardMotionProps, type }?: MotionComponentOptions, preloadedFeatures?: Fea…",
+         "required": true
+        },
+        {
+         "name": "factIn",
+         "type": "(el: HTMLElement, delay?: number) => Animation",
+         "required": true
+        },
+        {
+         "name": "handWords",
+         "type": "({ title, heard, within, layer, order, lift, running }: { title: HTMLElement; heard: readonly HTMLElement[]; within: HTMLElement; layer: HTMLElement; order: number; lift: number; running: Set<Animati…",
+         "required": true
+        },
+        {
+         "name": "slideFrom",
+         "type": "(el: HTMLElement, dy: number) => Animation",
+         "required": true
+        },
+        {
+         "name": "wordsIn",
+         "type": "(words: readonly HTMLElement[]) => void",
          "required": true
         },
         {
@@ -5839,6 +5859,12 @@
          "doc": "What `PinInput` says by itself for verification code cells."
         },
         {
+         "name": "numberField",
+         "type": "{ readonly decrease: (name?: string) => string; readonly increase: (name?: string) => string; }",
+         "required": true,
+         "doc": "What the buttons of a `NumberField` are called. `name` is the field's own, when it was given one («Guests»)."
+        },
+        {
          "name": "loading",
          "type": "{ readonly label: string; }",
          "required": true,
@@ -5957,6 +5983,12 @@
          "name": "graph",
          "type": "{ readonly view: string; readonly zoomIn: string; readonly zoomOut: string; readonly fit: string; readonly find: string; readonly map: string; readonly open: (item: string) => string; readonly close:…",
          "required": true
+        },
+        {
+         "name": "bodyProgress",
+         "type": "{ readonly turn: string; readonly facing: (degrees: number) => string; }",
+         "required": true,
+         "doc": "The words of a figure lit by how much of a way is done (`BodyProgress`, `@acaprino/sigrid/body-progress`)."
         },
         {
          "name": "geoMap",
@@ -6090,6 +6122,12 @@
          "type": "{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicrophone: str…",
          "required": true,
          "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "liveCapture",
+         "type": "{ readonly heard: string; readonly items: string; readonly updated: string; readonly remove: (title: string) => string; readonly added: (titles: string) => string; readonly corrected: (title: string)…",
+         "required": true,
+         "doc": "What `LiveCapture` says by itself."
         },
         {
          "name": "voiceRecorder",
@@ -6317,6 +6355,11 @@
          "doc": "What `PinInput` says by itself for verification code cells."
         },
         {
+         "name": "numberField",
+         "type": "Partial<{ readonly decrease: (name?: string) => string; readonly increase: (name?: string) => string; }>",
+         "doc": "What the buttons of a `NumberField` are called. `name` is the field's own, when it was given one («Guests»)."
+        },
+        {
          "name": "loading",
          "type": "Partial<{ readonly label: string; }>",
          "doc": "What `Loading` says by itself."
@@ -6413,6 +6456,11 @@
         {
          "name": "graph",
          "type": "Partial<{ readonly view: string; readonly zoomIn: string; readonly zoomOut: string; readonly fit: string; readonly find: string; readonly map: string; readonly open: (item: string) => string; readonl…"
+        },
+        {
+         "name": "bodyProgress",
+         "type": "Partial<{ readonly turn: string; readonly facing: (degrees: number) => string; }>",
+         "doc": "The words of a figure lit by how much of a way is done (`BodyProgress`, `@acaprino/sigrid/body-progress`)."
         },
         {
          "name": "geoMap",
@@ -6522,6 +6570,11 @@
          "name": "dictation",
          "type": "Partial<{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicroph…",
          "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "liveCapture",
+         "type": "Partial<{ readonly heard: string; readonly items: string; readonly updated: string; readonly remove: (title: string) => string; readonly added: (titles: string) => string; readonly corrected: (title:…",
+         "doc": "What `LiveCapture` says by itself."
         },
         {
          "name": "voiceRecorder",
@@ -9145,6 +9198,84 @@
      ]
     },
     {
+     "file": "src/primitives/number-field.tsx",
+     "about": "A small quantity between two buttons, − and + (people, glasses of water, copies), on Ark UI's `NumberInput`\n(`@ark-ui/react/number-input`). The number can also be typed. It is one field with one border and one focus ring\n(R4), as wide as the largest number it takes, so nothing moves while the value changes (R14). A press changes the value by a step\nand holding it goes on; the arrows do the same from the number, the one tab stop. The buttons are off at the limits.\nWhat is typed is checked when the person leaves the field or presses Enter: an empty field takes its last value back\nand a number out of range takes the nearest limit. The app never receives a value outside `min` and `max`.",
+     "components": [
+      {
+       "name": "NumberField",
+       "doc": "A quantity with − and + at its sides, for a few units at a time. For a wide range use `Slider`, for any number `Input`.",
+       "props": [
+        {
+         "name": "value",
+         "type": "number",
+         "required": true,
+         "doc": "The quantity."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: number) => void",
+         "required": true,
+         "doc": "Called with a number between `min` and `max`, at each step and while a valid number is typed."
+        },
+        {
+         "name": "min",
+         "type": "number",
+         "doc": "The least it takes. Default `0`."
+        },
+        {
+         "name": "max",
+         "type": "number",
+         "required": true,
+         "doc": "The most it takes. It also sets the width of the number."
+        },
+        {
+         "name": "step",
+         "type": "number",
+         "doc": "What a press or an arrow adds or takes away; ten times as much with Shift. Default `1`."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "`outline` (default), `soft` or `quiet` (automatic inside `FieldRow`), as on `Input`."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "required",
+         "type": "boolean"
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "The name, when no `FormField` or `FieldRow` around it gives one. The buttons take it too."
+        },
+        {
+         "name": "aria-describedby",
+         "type": "string"
+        },
+        {
+         "name": "aria-invalid",
+         "type": "boolean | \"true\" | \"false\""
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "The id of the number, where the label of a `FormField` points."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "NumberFieldProps"
+     ]
+    },
+    {
      "file": "src/primitives/picture.tsx",
      "about": "A picture of the thing a card, a row or a page is about: the dish of a meal, the cover of an album, the place of a\nbooking. It is content, not decoration: on a phone it is often what tells one card from the next before a word is\nread. It keeps its place from the first render (the ratio, or the square of its size), so nothing moves when the\nfile arrives. A picture covers its place around a focal point or fits inside it without cropping.\n- By itself it is as wide as its place and as tall as its `ratio`, with the small corner and a hairline around it.\n- With `size` it is a square of that side, for the start of a row (`ItemRow leading`).\n- As the `media` of a `Card` it has no corner or line of its own: it runs to the card's edges and the card's corner\n  cuts it.\n`Thumbnail` is the other part with a picture in it: the preview of a file, from a data URL the app made. `Avatar` is a\nperson.",
      "components": [
@@ -10081,6 +10212,45 @@
       "SheetCloseReason": "Why a sheet asks to close: the Esc key, a press outside it, or anything else (a close button, the code).",
       "SheetWidth": "The widest a sheet at the side grows, from the `sm` width of the window up (under it, three quarters of the window): `sm` 384px, a form of a few fields (the default); `md` 448px, a message being written beside the mail; `lg` 512px, the width of a dialog. Steps of the scale, named with the toolkit's words for a size. A sheet at the top or the foot is as wide as the window, whatever its width."
      }
+    },
+    {
+     "file": "src/primitives/silk-stage.tsx",
+     "about": "The ground of a screen about one thing (a dictation, a capture, a sign-in): two folds of silk in the app's own colour,\none from the top edge and one from the bottom, behind the content. It is drawn, not filmed: vector shapes in tokens of\nthe theme, no canvas and no loop. It moves only with what the app gives it: `level`, a voice for instance, lifts the\nfolds as it is now and lets them down when it is quiet, so the whole screen says «I hear you» without a second meter.\n`lit` is the silk of a screen where something is going on (the microphone is open); without it the silk is quieter.\nThe folds are tied to the edges and stretch with the region, so a phone and a wide window both keep the middle clear,\nwhere the text is read.\n`form=\"card\"` is the silk of one wide card (`FocusCard silk`): it falls from the end side alone and is never stretched\ninto stripes, and the start, where the words are, stays clear.\nPut it at the root of a page that fills its region; the content lays itself out in it as in a `Column fill`.",
+     "components": [
+      {
+       "name": "SilkStage",
+       "doc": "Silk in the app's colour behind a screen, lifted by a level the app gives (a voice).",
+       "props": [
+        {
+         "name": "level",
+         "type": "number",
+         "doc": "From 0 (still) to 1: how far the folds are lifted now. A few readings a second are enough."
+        },
+        {
+         "name": "lit",
+         "type": "boolean",
+         "doc": "Something is going on on this screen: the silk is fuller."
+        },
+        {
+         "name": "form",
+         "type": "\"card\" | \"screen\"",
+         "doc": "What it is behind: a whole `screen` (default), from its top and bottom edges, or one wide `card`, from its end side."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The folds follow `level`. Absent: as `MotionProvider` says; without motion they stay where they are."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "SilkStageProps"
+     ]
     },
     {
      "file": "src/primitives/skeleton.tsx",
@@ -11177,6 +11347,7 @@
     "MorphIconName",
     "MorphIconProps",
     "MotionTextProps",
+    "NumberFieldProps",
     "PageProps",
     "PictureProps",
     "PinInputProps",
@@ -11196,6 +11367,7 @@
     "SheetCloseReason",
     "SheetWidth",
     "ShortcutProps",
+    "SilkStageProps",
     "SkeletonProps",
     "SliderProps",
     "SlideToConfirmProps",
@@ -16080,6 +16252,11 @@
          "doc": "Surface tone of the card. Default `soft` (calm raised surface)."
         },
         {
+         "name": "silk",
+         "type": "boolean",
+         "doc": "Silk in the app's colour behind the card's words (`SilkStage`): for the one card a screen opens with, the thing to do now. At most one in a view, and never in a list of cards. It stands still."
+        },
+        {
          "name": "eyebrow",
          "type": "React.ReactNode",
          "doc": "Short uppercase label at the top of the card (e.g. «Up next»)."
@@ -16161,6 +16338,11 @@
          "name": "variant",
          "type": "\"outline\" | \"ghost\"",
          "doc": "Variant for secondary actions (`outline` default, or `ghost` for quiet tertiary actions). Ignored when `primary` is set."
+        },
+        {
+         "name": "iconOnly",
+         "type": "boolean",
+         "doc": "Only the icon is drawn, for a last action that would not fit in the row: `label` becomes its name and its hint."
         },
         {
          "name": "pressed",
@@ -17083,6 +17265,11 @@
          "name": "wrapTitle",
          "type": "boolean",
          "doc": "The title takes up to two lines before it is cut: a list on a narrow screen, where a long name would lose its end."
+        },
+        {
+         "name": "lead",
+         "type": "boolean",
+         "doc": "The one thing the view is about (what to do now), alone in its list and in a card of its own (`FocusCard`): its title is as large as the card's own would be, up to three lines, and the control stands beside its first line. The facts, the actions and `below` stay as on every row. Never on a row among others."
         },
         {
          "name": "wrapDescription",
@@ -26159,6 +26346,11 @@
          "doc": "The level of each column's name in the page's outline. Default 3: the board sits under the page's title and a section heading; 2 where the board is the page's one section."
         },
         {
+         "name": "inset",
+         "type": "boolean",
+         "doc": "For a board that is as wide as its page, with nothing around it: the first lane starts at the page's own margin (as its title does, `Column pad=\"lg\"`), the last one ends at it, and between the two the lanes scroll up to the edges. Without it the board fills its holder, which gives it its room."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Enables the settling motion when a card reaches another column (off by default, never with prefers-reduced-motion). A removed card fades and its room closes up. Column chips show their lane immediately."
@@ -28010,6 +28202,198 @@
      ]
     },
     {
+     "file": "src/assemblies/live-capture.tsx",
+     "about": "Speaking, and seeing it understood: the words heard, large and alive, and beside them the things a model has made of\nthem so far, the newest first. It answers three questions while the person talks: am I heard (the words come in as\nthey are transcribed), am I understood (what the app recognized in them, a date or a place, is tinted at once, and the\nsame tint is on the fact of the thing it became) and is it safe (the thing joins the list and stays there).\nThe moment it is made for is the handoff: when a thing lands, the words it came from leave the text and travel to\nits title, the things already caught make room, its facts show themselves and one pass of light crosses its row. A\nthing that a later sentence corrects changes where it is: the new fact shows itself, the light passes and a label\nsays «Updated», so a correction is never a second thing.\nThe list is told once to screen readers («Added: Call the dentist»); the words are not read back, since they are the\nperson's own and would reach the microphone again.\nThe two parts keep their place while things arrive (R14): the words have a fixed height and grow upward from their\nlast line, so the newest word is always at the same height; the list scrolls by itself. On a wide container the words\nstand beside the list and are larger; on a narrow one they are above it. `state=\"done\"` puts `summary` where the\nwords were («4 things out of your head») and leaves the list where it is, for the end of the session.\nIt listens to nothing and saves nothing: the app gives `heard`, `marks` and `items`. Give it a height to fill (a\n`Page fit`, a flexible `Cell`), and set `LiveCaptureBar` under it: one round button that pauses and resumes, with the\nvoice as a halo around it, between the app's two ways out (discard, save), each always in its place.",
+     "components": [
+      {
+       "name": "LiveCapture",
+       "doc": "The words heard, alive, and the things made of them, which land in the list one after the other.",
+       "props": [
+        {
+         "name": "heard",
+         "type": "string",
+         "required": true,
+         "doc": "Everything heard so far. It grows at its end; the newest passage is in the ink and what came before is quieter."
+        },
+        {
+         "name": "marks",
+         "type": "readonly TextMark[]",
+         "doc": "What the app recognized in `heard`, tinted under the words (`{ start, end, color }`, as in `LinesComposer`)."
+        },
+        {
+         "name": "items",
+         "type": "readonly LiveCaptureItem[]",
+         "required": true,
+         "doc": "The things caught, in the order they were said. They are shown newest first."
+        },
+        {
+         "name": "state",
+         "type": "LiveCaptureState"
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "What the session ended with, in the place of the words when `state` is `done`: a short sentence."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Shown while nothing was heard yet («Go ahead…»)."
+        },
+        {
+         "name": "itemsLabel",
+         "type": "string",
+         "doc": "The heading of the list. Absent: the toolkit's word («Caught»)."
+        },
+        {
+         "name": "empty",
+         "type": "React.ReactNode",
+         "doc": "In place of the list while nothing was caught: one line that says what will come."
+        },
+        {
+         "name": "onRemove",
+         "type": "((id: string) => void)",
+         "doc": "Takes one thing away. Absent: the rows have no button. Undo is the app's to offer."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "The session is being saved or closed: the rows stay, their buttons are off."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "Under the list, scrolling with it (a `Disclosure` with the whole text)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The words come in, travel to their title and the light passes. Absent: as `MotionProvider` says."
+        }
+       ]
+      },
+      {
+       "name": "LiveCaptureBar",
+       "doc": "The commands of a `LiveCapture`: the round button that pauses and resumes, between the two ways out.",
+       "props": [
+        {
+         "name": "listening",
+         "type": "boolean",
+         "required": true,
+         "doc": "True while the microphone is open: the button pauses. False: it resumes."
+        },
+        {
+         "name": "onToggle",
+         "type": "() => void",
+         "required": true,
+         "doc": "The round button was pressed: close or open the microphone."
+        },
+        {
+         "name": "level",
+         "type": "number",
+         "doc": "The voice now, from 0 to 1: the halo around the button. A few readings a second are enough."
+        },
+        {
+         "name": "elapsed",
+         "type": "number",
+         "doc": "How long it has listened, in seconds, beside the caption. Absent: no time."
+        },
+        {
+         "name": "busy",
+         "type": "string",
+         "doc": "What the app is doing («Saving…», «Opening the microphone…»): said under the button, which waits."
+        },
+        {
+         "name": "caption",
+         "type": "string",
+         "doc": "The line under the button. Absent: «Tap to pause», «Tap to resume»."
+        },
+        {
+         "name": "start",
+         "type": "React.ReactNode",
+         "doc": "The way out at the start: a `Button` that discards. Its place is kept when there is none."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "The way out at the end, the bar's one solid action: a `Button` that saves («Save 3»)."
+        },
+        {
+         "name": "autoFocus",
+         "type": "boolean",
+         "doc": "Moves the focus to the round button when the bar appears in place of what started the session."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "LiveCaptureFact",
+       "doc": "Something the app understood about a thing: its day, its place, how urgent it is.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "What the fact is about («date», «place»): a correction that changes it is shown on the same fact."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The same colour as the `marks` it came from (`blue`, `red`…): a tint, never the only sign. Absent: neutral."
+        }
+       ]
+      },
+      {
+       "name": "LiveCaptureItem",
+       "doc": "One thing caught from what was said.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stays the same while the thing is corrected: a new id is a new thing, and lands again."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "facts",
+         "type": "readonly LiveCaptureFact[]"
+        },
+        {
+         "name": "updated",
+         "type": "boolean",
+         "doc": "A later sentence has just changed it. The app takes it back after a few seconds."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "LiveCaptureBarProps",
+      "LiveCaptureProps",
+      "LiveCaptureState"
+     ],
+     "alsoDocs": {
+      "LiveCaptureState": "`listening` and `paused` show the words; `done` shows the `summary` in their place."
+     }
+    },
+    {
      "file": "src/assemblies/look-text.ts",
      "about": "The words of the look settings in each language the toolkit speaks (`SigridLanguage`): the choices an app puts in\nits settings take their words as a prop (`text`), and here they are ready in English and in Italian, so no app\ntranslates them. `MotionChoice` and `SoundSettings` also read theirs from `WordsProvider`; the others (the base\ncolour, the combination, the tone, the themes, the density and the switch of the sounds) only from `text`. The notes\nof the themes are the app's (its themes are its own): an app adds them to `themeCatalog.notes`.",
      "types": [
@@ -29164,6 +29548,11 @@
          "doc": "Inside a `@container` under 72px wide the bar keeps only its dot (or the mark that it continues), centred: for a Timeline bar a day wide. The title is then not drawn, so give the bar its `aria-label`."
         },
         {
+         "name": "roomAfter",
+         "type": "number",
+         "doc": "With `markWhenNarrow`, the room free after the bar, in widths of the bar: a bar too narrow for its title writes it there, on the bar's own ground, and a press on it is a press on the bar. Absent, or 0: the bar keeps its dot alone."
+        },
+        {
          "name": "onDoneChange",
          "type": "((done: boolean) => void)",
          "doc": "Called with the new state when the person ticks the checkbox drawn at the start of the bar (checked when `done`). The checkbox lies over the bar but outside its button, in a frame that holds both: ticking it does not call `onClick` and does not start a drag. With `markWhenNarrow` a bar under 72px wide does not draw it: there is no room beside its dot. Absent: no checkbox, and the bar is its button alone."
@@ -30007,6 +30396,12 @@
          "type": "number",
          "required": true,
          "doc": "Zero-based vertical lane index (non-overlapping within the row)."
+        },
+        {
+         "name": "free",
+         "type": "number",
+         "required": true,
+         "doc": "Half-day columns free after the bar on its lane, up to the next bar or to the last date shown."
         },
         {
          "name": "continuesBefore",
@@ -31705,6 +32100,9 @@
     "HandoffTaskStatus",
     "KeyHintsProps",
     "LinesComposerProps",
+    "LiveCaptureBarProps",
+    "LiveCaptureProps",
+    "LiveCaptureState",
     "MotionSpeedStep",
     "PromptTemplateProps",
     "RedactionReviewProps",
@@ -35477,6 +35875,89 @@
    ],
    "typeOnly": [
     "GeoMapProps"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/body-progress",
+   "files": [
+    {
+     "file": "src/components/body-progress.tsx",
+     "about": "How far a person is on the way to a goal of the body, on the body itself: a figure in 3D cut into a hundred slices, one\nfor each point of a hundred, lit from the feet up, with the number riding the level. For a phase of training or of\nweight, a course of physiotherapy, a plan of the day's steps. Its own entry of the package (`./body-progress`).\n- The figure is a mannequin without a face, and never a picture of the person or a promise of what they will become:\n  `figure` is a man, a woman or, by default, neither; `stance` is how it stands, not a judgement of who looks at it.\n- The ground is dark in both schemes, as behind a picture (`MediaHero`), because the slices are light. What stands on\n  it (`children`) takes the ink of that ground: words, a `Metric variant=\"plain\"`, a `ProgressSegments`, and buttons\n  `variant=\"outline\" glass=\"dark\"`.\n- It reads without the figure. The number is a progress bar with a name and a value in words, and the outline of the\n  figure is drawn at once, still, in the page itself: it stays where there is no WebGL 2, and in forced colours.\n- A finger or the arrows turn the figure round; a vertical swipe still scrolls the page. Nothing turns by itself but\n  once: the first time the figure is in sight on this page it fills while it turns twice (`figure-fill`, Rich only).\n- `value={null}` is a phase with no way to measure (keeping a weight): the figure is unlit, with no number.",
+     "components": [
+      {
+       "name": "BodyProgress",
+       "doc": "A figure of a person lit from the feet up by how much of a way is done, with the number that rides the level.",
+       "props": [
+        {
+         "name": "value",
+         "type": "number | null",
+         "required": true,
+         "doc": "How much of the way is done, from 0 to 1 (what is outside is brought in). `null`: nothing to measure, no number."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "What the number measures, for who does not see the figure («Way to 76 kg»)."
+        },
+        {
+         "name": "valueText",
+         "type": "string",
+         "doc": "The value in words, instead of the percentage («29%, 1.9 kg of 6.5 kg»)."
+        },
+        {
+         "name": "figure",
+         "type": "BodyFigure",
+         "doc": "Who the figure is. Default `neutral`: also when the person has not said."
+        },
+        {
+         "name": "stance",
+         "type": "BodyStance",
+         "doc": "How the figure stands. Default `relaxed`."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "The name of the phase, at the head of the part."
+        },
+        {
+         "name": "level",
+         "type": "3 | 2 | 4",
+         "doc": "The level of the title in the page's outline. Default 3."
+        },
+        {
+         "name": "caption",
+         "type": "React.ReactNode",
+         "doc": "A few words under the number («of the way to 76 kg»), or under the title when there is no number."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion for this part only, over `MotionProvider`."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "What stands under the figure, on the same dark ground: the facts of the phase and what to do next."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "BodyFigure",
+      "BodyProgressProps",
+      "BodyStance"
+     ],
+     "alsoDocs": {
+      "BodyFigure": "Who the figure is: a man, a woman, or a figure that is neither.",
+      "BodyStance": "How the figure stands: arms raised, dry (`lean`) or powerful (`strong`), or at ease (`relaxed`)."
+     }
+    }
+   ],
+   "typeOnly": [
+    "BodyFigure",
+    "BodyProgressProps",
+    "BodyStance"
    ]
   },
   {

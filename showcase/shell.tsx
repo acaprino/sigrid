@@ -94,6 +94,7 @@ import { AvatarExample, SaveExample } from './editing-examples'
 import { MediaExample } from './demos/media'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
+import { LiveCaptureShowcase } from './live-capture'
 import { AudioPlayback, Voice } from './voice'
 import { ModelDemo, TemplateDemo, BranchDemo, AlternativeDemo, CitedDemo, SearchDemo, DiffDemo, FieldDemo, MaskDemo, AssistantDemo, RevisionDemo, ExtractionDemo, RedactionDemo } from './demos/ai-documents'
 import { ResponseStreamShowcase } from './response-stream'
@@ -110,6 +111,7 @@ import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
 import { CodeBoxes, CodeViews, FileChanges, Terminals } from './terminal-code'
 import { MarkdownDocuments, MermaidDiagrams } from './markdown-document'
+import { BodyProgressDemo } from './body-progress-demo'
 import { GeoMapDemo } from './geo-map-demo'
 import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
@@ -143,6 +145,7 @@ import {
   Keys,
   Logos,
   Menus,
+  NumberFields,
   PinInputs,
   Popovers,
   ProgressSection,
@@ -254,7 +257,7 @@ const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
 const SOUND_DEMOS = new Set<DemoId>([
   'adaptive-details',
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
-  'form-field', 'pickers', 'emoji-picker', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
+  'form-field', 'pickers', 'emoji-picker', 'number-field', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
   'nav-pages', 'sheet-pile', 'swipe-deck', 'card-carousel', 'color-fan', 'command-palette',
 ])
@@ -600,6 +603,7 @@ function ShowcaseShellBody({
       case 'milestone': return <MediaExample id="milestone" title="Milestone" animated={animated} />
       case 'material-surface': return <MediaExample id="material-surface" title="MaterialSurface" animated={animated} />
       case 'voice-orb': return <MediaExample id="voice-orb" title="VoiceOrb" animated={animated} />
+      case 'silk-stage': return <MediaExample id="silk-stage" title="SilkStage" animated={animated} />
       case 'slider': return <Sliders />
       case 'switch': return <Switches animated={animated} />
       case 'tabs': return <TabSets animated={animated} />
@@ -626,6 +630,7 @@ function ShowcaseShellBody({
       case 'hover-card': return <HoverCardExample animated={animated} />
       case 'date': return <Dates animated={animated} />
       case 'fields': return <OtherFields />
+      case 'number-field': return <NumberFields />
       case 'pin-input': return <PinInputs animated={animated} />
       case 'slide-to-confirm': return <SlideToConfirms animated={animated} />
       case 'speed-dial': return <SpeedDials animated={animated} />
@@ -678,6 +683,7 @@ function ShowcaseShellBody({
       case 'trace-waterfall': return <TraceWaterfallShowcase animated={animated} />
       case 'lines-composer': return <LinesComposers animated={animated} />
       case 'audio-player': return <AudioPlayback animated={animated} />
+      case 'live-capture': return <LiveCaptureShowcase animated={animated} />
       case 'voice': return <Voice animated={animated} />
       case 'statistical-charts': return <StatisticalCharts />
       case 'bar-list': return <BarLists />
@@ -736,6 +742,7 @@ function ShowcaseShellBody({
       case 'code-box': return <CodeBoxes animated={animated} />
       case 'markdown-document': return <MarkdownDocuments />
       case 'mermaid-diagram': return <MermaidDiagrams />
+      case 'body-progress': return <BodyProgressDemo />
       case 'geo-map': return <GeoMapDemo />
       case 'sound-sets': return <SoundSetsSection sound={sound} onSound={setSound} animated={animated} />
       case 'motion-navigation': return <MotionNavigation animated={animated} />

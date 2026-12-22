@@ -29,6 +29,12 @@ when the installed version supports showcase search (see `docs/checks.md` in the
 related demos and look up exact exports before composing the screen. A `scenario` is a local exercise.
 Follow its optional `relatedStudy` to find the source for a product comparison.
 
+Before writing the screen, list each thing the person chooses, sets, filters or rates, and find it in
+“Choose the control by the need” in the installed `docs/screen-rules.md`. Where that section is missing, look up
+`sigrid-catalog ChipStrip ToggleGroup ChoiceCards Slider RulerSlider RotaryDial WheelPicker Rating DayStrip Suggestions`.
+Keep `Button` for an action named by a verb. A row of pressed buttons that stands for one choice is a
+`ToggleGroup` or a `ChipStrip`. Prefer the simpler part when both serve the task.
+
 - **Primitives** provide one control, gesture, surface or display, such as `Avatar` or `Swatches`.
 - **Components** combine parts for one local need, such as `AvatarGroup` or `ColorPicker`.
 - **Assemblies** coordinate a complete task, such as `AvatarPicker` or `ColorMatch`.
@@ -137,6 +143,8 @@ If the installed texture list includes `node-pulse`, use `<MaterialSurface textu
 from `@acaprino/sigrid/primitives`. Inherit the app’s motion preference. Omit `shader` for the static version.
 Use the installed `docs/motion.md` for other textures. Keep gallery controls out of app props.
 For data people read or explore, use `GraphCanvas` with labelled nodes, edges and an accessible name.
+For the way to a goal of the body (a phase of weight or training, physiotherapy), look up `BodyProgress` and read
+“A goal of the body” in the installed `docs/patterns.md`. Any other progress is a `Progress`, `ProgressSegments` or `ProgressRing`.
 For an architecture, a map of services or a pipeline, read `docs/patterns.md` (A diagram read at a glance) in the
 installed package and check the installed props first: `colored` with a palette `color` per kind, open groups as areas
 (`frame: 'dashed'` for a boundary), `color` on lines, `flow` on the lines of a process or route the diagram shows

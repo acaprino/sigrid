@@ -244,6 +244,19 @@ test('Schedule navigation, unscheduled tray, done checkbox, HTML5 DnD, weekStart
     await expect(offsiteBar).toBeVisible()
     await expect(offsiteBar.getByText('Harbour house', { exact: true })).toBeVisible()
 
+    // A bar a day wide writes its title beside itself, up to the next bar, and a press on those words opens the event.
+    const reviewBar = schedule.getByRole('button', { name: 'Review', exact: true })
+    const beside = reviewBar.locator('[data-slot="schedule-span-bar-beside"]')
+    await expect(beside).toBeVisible()
+    await expect(beside).toHaveText('Review')
+    await expect(reviewBar.locator('[data-slot="schedule-span-bar-title"]')).toBeHidden()
+    const besideBox = (await beside.boundingBox())!
+    const reviewBox = (await reviewBar.boundingBox())!
+    expect(besideBox.x).toBeGreaterThanOrEqual(reviewBox.x + reviewBox.width - 1)
+    await beside.click()
+    expect((await readLog(stage)).selected.at(-1)).toBe('review')
+    await expect(offsiteBar.locator('[data-slot="schedule-span-bar-beside"]')).toBeHidden()
+
     // Roving keyboard navigation across timeline cells and Enter / Space activation of onSlotSelect.
     const currentCell = schedule.locator('[data-slot="schedule-timeline-cell"][tabindex="0"]')
     await expect(currentCell).toHaveAttribute('data-date', '2026-12-03')

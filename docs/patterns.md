@@ -71,6 +71,30 @@ rest of the screen as its `children`, on a sheet that rises over the picture.
 A live view of the thing (a model to turn, a map) goes in `media`, over the picture, which holds the place until the
 view is ready. See the `media-hero` example in the showcase.
 
+### A goal of the body
+
+When a screen follows a goal of the body itself (a phase of weight or training, a course of physiotherapy, the steps of
+the day), it can open with a `BodyProgress` (`@acaprino/sigrid/body-progress`): a figure cut into a hundred slices, lit
+from the feet up by how much of the way is done, with the number beside the level.
+
+1. **Use it for the body only.** A file, a course, a budget or a list of tasks is a `Progress`, a `ProgressSegments` or a
+   `ProgressRing`. So is a goal of the body in a row, a table or a small card: this part is about 400px tall and is seen whole.
+2. **One on a screen, as the protagonist of its section.** Never in the same view as a `MediaHero`, a large `ProgressRing` or another
+   figure: on a screen that opens with one, it has a section of its own further down. Everything around it stays quiet.
+3. **The figure is an illustration.** Never call it the person, their body today or how they will look, and never write
+   a promise about the result («you will look like this», «guaranteed»). Say what is measured: «29% of the way to 76 kg».
+4. **Ask, never guess.** `figure` follows what the person chose about themselves, and stays `neutral` when they have not
+   said. `stance` is how the figure stands in this phase. Never work either out from a weight, a measure or a photograph.
+5. **Keep the words free of blame.** A value that went back is a lower level with its fact beside it, never red. Past the goal
+   the figure stays full: say the rest in `caption` and `valueText`.
+6. **No way to measure is a state of its own.** Keeping a weight is `value={null}`: the figure is unlit and has no number,
+   and `caption` says how it is going. Do not write 0% or 100% for it.
+7. **Put the facts and what to do next inside.** On its dark ground go `Metric variant="plain"`, a `ProgressSegments` and
+   `Button variant="outline" glass="dark"`. The solid action of the screen, if it has one, stays outside (R3).
+
+It moves by itself once, in Rich: [the scope of that exception](motion.md#the-one-first-view-that-moves) is in the motion guide.
+The props and an example are in the [technical reference](reference.md) under `./body-progress`.
+
 ## Importing studies
 
 In the showcase, open **UX flow gallery → Import a flow**. Use a source URL from `stringers.io` or
@@ -239,12 +263,14 @@ Resizing while the person types in the page should leave the caret in the field.
 ## Direct manipulation
 
 Start with the task and check the installed props. Keep the alternative to dragging available.
+For other choices see [Choose the control by the need](screen-rules.md#choose-the-control-by-the-need).
 The [motion guide](motion.md#transitions-by-component) describes the optional feedback.
 
 | Task | Part | Check |
 |---|---|---|
 | Select several rows | [`DataTable` with `selection.onRangeChange`](reference.md#selecting-a-range-of-rows) | Reverse the drag over an earlier selection, cancel with Escape and repeat using Shift and the arrow keys. |
 | Read a value under a fingertip | [`Slider valueBubble`](reference.md#cover-type-and-instruments) | The readout and accessible value use the same units. Keep the current value visible beside the label when it matters after release. |
+| Set a small quantity | `NumberField` | Give the real `min` and `max` and name it with a `FormField` or `FieldRow`. Hold a button, type a number out of range and leave the field. Use `Slider` for a wide range where the exact figure matters less. |
 | Refer to a result while using the workspace | [`MultiPane` with a `bottomSheet` column](#a-pane-over-the-workspace) | Select an item and reduce the panel to its title. The workspace remains usable. |
 | Narrow a gallery | [`ChipStrip` and `MediaGrid`](#browsing-media) | Open a filtered photo, advance to the next one and close it. Check the focus returns to the opener. |
 | Refresh a list | [`ScrollArea onRefresh`](mobile.md#the-toolkit-does-it) | Offer a refresh button as well. Keep the data and filter in place on failure and allow a retry. |
@@ -775,6 +801,8 @@ that settles once `columns` holds the outcome: the card stays where it was let g
 puts it back. Render `moveAction(cardTitle)` in the card's actions so
 the same moves are available from the keyboard and on touch. On a narrow window people swipe between columns or
 choose one from the chips. If the screen also has a list view, put the view switch in the toolbar.
+A board that is as wide as its page takes `inset`: its first lane starts where the page's title does and the lanes
+scroll up to the edges. Never put a full-width board against the sidebar with no margin.
 
 **Focus.** For one thing at a time. No sidebar and no inspector: the thing, how many are left, the way out, and the
 actions with the main one first. It is the screen where the accent has the least to compete with. A focus screen that

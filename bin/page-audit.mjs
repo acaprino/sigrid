@@ -146,11 +146,15 @@ export function auditPage(options) {
     'toggle-group-item': { weights: [700] },
     // The one figure a screen is about, at the display size (`ProgressRing size="lg"`, `Metric size="lg"`).
     'progress-ring': { sizes: [40] },
+    // The words of a `LiveCapture` on a wide container: they are read from arm's length while the person talks.
+    'live-capture-heard': { sizes: [40] },
     // With `display.figure` the metric's is fluid, and as heavy as the display title.
     metric: {
       sizes: [40, unit(lengthOf('font-size', 'clamp(2.75rem, 13vw, 3.5rem)')), unit(lengthOf('font-size', 'clamp(3.5rem, 22vw, 6rem)'))],
       weights: [700, 800],
     },
+    // The number of a `BodyProgress` is the one figure of its screen, at the same display size.
+    'body-progress-value': { sizes: [40], weights: [700, 800] },
     button: { spaces: true },
     'agent-steering-now': { spaces: true },
     // A count is a mark as wide as its digits: its 6px sides keep one digit round; a badge keeps 10px sides (`px-2.5`) across densities.

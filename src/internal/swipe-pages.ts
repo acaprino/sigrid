@@ -5,7 +5,7 @@ import { moves, useMotion } from './motion'
 import { MOTION_RESIST, MOTION_TRAVEL, rubberBand } from './motion-registry'
 
 /** What a finger that starts here keeps for itself: a strip that scrolls sideways, a row that swipes, a field. */
-const OWN_GESTURE = '[data-scroll-x], [data-scroll-shade="x"], [data-slot="item-row-swipe"], [data-swipe-own], textarea, input, select, [contenteditable="true"]'
+const OWN_GESTURE = '[data-scroll-x], [data-scroll-shade="x"], [data-slot="item-row-swipe"], [data-swipe-own], textarea, input, select, [role="slider"], [contenteditable="true"]'
 /** How far the finger moves before the gesture is read as sideways or as the page's own scroll. */
 const SLOP = 10
 /** A page with no neighbour on that side gives a little and comes back: the registry's resistance at the end of a path. */

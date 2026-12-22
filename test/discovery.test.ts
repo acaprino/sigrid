@@ -67,8 +67,9 @@ test('each product example carries a changed answer to the review', () => {
   }
 })
 
+const run = (...args: string[]) => spawnSync(process.execPath, [root + 'bin/sigrid-catalog.mjs', '--search', ...args], { encoding: 'utf8' })
+
 test('the installed CLI returns ranked results with usable sources, routes and imports', () => {
-  const run = (...args: string[]) => spawnSync(process.execPath, [root + 'bin/sigrid-catalog.mjs', '--search', ...args], { encoding: 'utf8' })
   expect(JSON.parse(run('pagamento fallito', 'Stripe', '--json').stdout)[0]).toMatchObject({
     kind: 'scenario', id: 'case-071', app: 'Stripe', relatedStudy: 'flow-study-stripe', href: '?view=ux-flows#case-071',
   })
@@ -96,4 +97,18 @@ test('the installed CLI returns ranked results with usable sources, routes and i
   expect(run('zzznosuchstudy', '--json')).toMatchObject({ status: 1, stdout: '[]\n' })
   expect(run('   ').status).toBe(2)
   expect(run('--icons').status).toBe(2)
+})
+
+test('a need described in words leads to a part, marked partial when no entry has every word', () => {
+  // A need in a person's words reaches a part, in the first results.
+  for (const [need, id] of [
+    ['filtra per tipo', 'media-grid'], ['numero di persone', 'toggle-group'], ['spunti', 'chat'], ['choose one option', 'toggle-group'],
+    ['umore da 1 a 5', 'toggle-group'], ['obiettivo settimanale', 'ruler-slider'], ['scegliere minuti', 'wheel-picker'],
+    ['numero di persone', 'number-field'], ['contatore bicchieri', 'number-field'],
+  ] as const) expect(run(need).stdout.split('\n').filter(line => line.startsWith('[demo]')).slice(0, 3).join('\n'), need).toContain('#' + id)
+  // Every word missing from any one entry: the closest parts, said to be partial. One shared word is not enough.
+  const near = JSON.parse(run('valutare un posto zzznosuchword', '--json').stdout)
+  expect(near[0]).toMatchObject({ id: 'rating', partial: true })
+  expect(run('valutare un posto zzznosuchword').stdout).toContain('Closest parts')
+  expect(run('rating zzznosuchword')).toMatchObject({ status: 1 })
 })

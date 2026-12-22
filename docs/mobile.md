@@ -209,7 +209,8 @@ The protagonist:
 - Draw it with the part made for it. A figure with a target is a `ProgressRing size="lg"`: the figure inside the ring
   at 40px, what it is under it (`caption`). A figure alone is a `Metric size="lg"`, on the page itself
   (`variant="plain"`) or in its quiet card, with what it is counted in as its `unit`. The thing itself, seen, is a
-  `MediaHero`: its name is the protagonist and a figure under it stays a supporting fact. A title is the `Heading size="page"` of the page, or a `FocusCard`.
+  `MediaHero`: its name is the protagonist and a figure under it stays a supporting fact. The way to a goal of the body is a
+  [`BodyProgress`](patterns.md#a-goal-of-the-body), with its own number. A title is the `Heading size="page"` of the page, or a `FocusCard`.
 - One on a screen, first in the content, with room around it (`Column gap="xl"`). Not in a row with other figures,
   and not in a `Card` among cards.
 - Its supporting facts come right under it, smaller and quieter: a name in `Text variant="note"`, a value in

@@ -86,6 +86,9 @@ type TimelineGroup<T extends ScheduleEvent> = {
   readonly rows: ScheduleTimelineRow<T>[]
 }
 
+/** Free half-day columns a title needs after a bar too narrow for it: two days. With less the bar keeps its hint. */
+const MIN_TITLE_ROOM = 4
+
 /**
  * A bar's place on its row, with its name as a hint (on pointer hover and on focus) while the bar does not show its
  * title whole: cut short, or a bar too narrow for it that keeps only its dot. A bar the app draws (`renderEvent`) has
@@ -109,6 +112,11 @@ function TimelineBar({
     const el = ref.current
     if (!el) return
     const measure = () => {
+      const beside = el.querySelector<HTMLElement>('[data-slot="schedule-span-bar-beside"] > span')
+      if (beside && beside.offsetWidth > 0) {
+        setCut(beside.scrollWidth > beside.clientWidth + 1)
+        return
+      }
       const texts = [...el.querySelectorAll<HTMLElement>('[data-slot="schedule-span-bar-title"], [data-slot="schedule-span-bar-meta"]')]
       setCut(texts.length === 0 ? narrow : texts.some((text) => text.offsetWidth === 0 || text.scrollWidth > text.clientWidth + 1))
     }
@@ -447,6 +455,7 @@ export function TimelineView<T extends ScheduleEvent>({
                                 meta={meta}
                                 aria-label={name}
                                 markWhenNarrow
+                                roomAfter={placement.continuesAfter || placement.free < MIN_TITLE_ROOM ? 0 : placement.free / placement.halves}
                                 color={placement.event.color}
                                 tone={placement.event.tone}
                                 done={placement.event.done}

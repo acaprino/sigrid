@@ -85,6 +85,7 @@ export default function BoardBench() {
   const [columns, setColumns] = React.useState(INITIAL_COLUMNS)
   const [opened, setOpened] = React.useState<string>('none')
   const [addedCount, setAddedCount] = React.useState(0)
+  const [page, setPage] = React.useState(false)
 
   const moveItem = (key: string, columnId: string, beforeKey: string | null) => {
     // What a test asks of an app that saves elsewhere (`data-board-answer` on the page): a refusal, or an answer that
@@ -156,12 +157,16 @@ export default function BoardBench() {
         <Text variant="muted" data-testid="board-telemetry">
           opened:{opened} added:{addedCount} order:{columns.map((c) => `${c.id}(${c.items.map((i) => i.id).join(',')})`).join('|')}
         </Text>
+        <Cluster>
+          <Button variant="outline" size="sm" aria-pressed={page} onClick={() => setPage(!page)}>As wide as the page</Button>
+        </Cluster>
       </Column>
 
       <Board
         aria-label="Release workflow board"
         headingLevel={2}
-        columns={columns.map((col) => ({
+        inset={page}
+        columns={[...(page ? [{ id: 'none', title: 'No stage', items: [], dropOnly: true }] : []), ...columns.map((col) => ({
           ...col,
           count: col.items.length,
           footer: (
@@ -175,7 +180,7 @@ export default function BoardBench() {
               Add card to {col.title}
             </Button>
           ),
-        }))}
+        }))]}
         getKey={(task) => task.id}
         onItemReorder={moveItem}
         itemData={(task) => ({ 'application/x-bench-task': task.key })}
@@ -184,7 +189,7 @@ export default function BoardBench() {
           task.legacyFacts ? (
             <BoardCard
               title={task.title}
-              facts={[{ text: task.area }, { text: task.owner }]}
+              facts={[{ text: task.area }, { text: task.owner }, { text: '@keys', color: 'violet', label: 'All with @keys', onClick: () => setOpened('label') }]}
               onClick={() => setOpened(task.id)}
               actions={moveAction?.(task.title)}
             />

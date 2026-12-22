@@ -215,6 +215,11 @@ export interface Words {
     readonly label: string
     readonly digit: (position: number, total: number) => string
   }
+  /** What the buttons of a `NumberField` are called. `name` is the field's own, when it was given one («Guests»). */
+  readonly numberField: {
+    readonly decrease: (name?: string) => string
+    readonly increase: (name?: string) => string
+  }
   /** What `Loading` says by itself. */
   readonly loading: {
     /** What screen readers hear of an area that is loading, when the app names none. */
@@ -554,6 +559,13 @@ export interface Words {
     readonly state: { readonly running: string; readonly waiting: string; readonly failed: string; readonly done: string }
     /** The name of a count at the head of the canvas, a button that goes to the next thing in that state: the state's word and how many («Failed, 2: go to the next»). */
     readonly nextIn: (state: string, count: number) => string
+  }
+  /** The words of a figure lit by how much of a way is done (`BodyProgress`, `@acaprino/sigrid/body-progress`). */
+  readonly bodyProgress: {
+    /** The name of the control that turns the figure round. */
+    readonly turn: string
+    /** Which way the figure faces: 0 the person, 180 or -180 its back, over 0 toward the right of the screen. */
+    readonly facing: (degrees: number) => string
   }
   /** The words of a geographic map (`GeoMap`, `@acaprino/sigrid/geo-map`). */
   readonly geoMap: {
@@ -1190,6 +1202,26 @@ export interface Words {
     readonly noMicrophone: string
     readonly failed: string
   }
+  /** What `LiveCapture` says by itself. */
+  readonly liveCapture: {
+    /** The name of the words heard, a part that scrolls. */
+    readonly heard: string
+    /** The name of the list, when the app gives none. */
+    readonly items: string
+    /** The mark of a thing a correction just changed. */
+    readonly updated: string
+    /** The name of the button that takes a thing away. */
+    readonly remove: (title: string) => string
+    /** Said to screen readers when things land in the list, and when one is corrected. */
+    readonly added: (titles: string) => string
+    readonly corrected: (title: string) => string
+    /** The name of `LiveCaptureBar`, of its round button in its two states, and the line under it. */
+    readonly commands: string
+    readonly pause: string
+    readonly resume: string
+    readonly tapToPause: string
+    readonly tapToResume: string
+  }
   /** What `VoiceRecorder` and `useVoiceRecorder` say by themselves. */
   readonly voiceRecorder: {
     /** Default accessible name of the recorder group. */
@@ -1800,6 +1832,10 @@ export const DEFAULT_WORDS: Words = {
     label: 'Verification code',
     digit: (position, total) => `Character ${position} of ${total}`,
   },
+  numberField: {
+    decrease: (name) => (name ? `Decrease ${name}` : 'Decrease'),
+    increase: (name) => (name ? `Increase ${name}` : 'Increase'),
+  },
   loading: {
     label: 'Loading',
   },
@@ -2038,6 +2074,10 @@ export const DEFAULT_WORDS: Words = {
     moreSteps: (count) => `+${count}`,
     state: { running: 'Running', waiting: 'Needs you', failed: 'Failed', done: 'Done' },
     nextIn: (state, count) => `${state}, ${count}: go to the next`,
+  },
+  bodyProgress: {
+    turn: 'Turn the figure',
+    facing: (degrees) => (degrees === 0 ? 'Facing you' : Math.abs(degrees) === 180 ? 'Facing away' : `${Math.abs(degrees)}° to the ${degrees > 0 ? 'right' : 'left'}`),
   },
   geoMap: {
     label: 'Map',
@@ -2576,6 +2616,19 @@ export const DEFAULT_WORDS: Words = {
     noMicrophone: 'No microphone was found',
     failed: 'The microphone stopped',
   },
+  liveCapture: {
+    heard: 'What was said',
+    items: 'Caught',
+    updated: 'Updated',
+    remove: (title) => `Remove: ${title}`,
+    added: (titles) => `Added: ${titles}`,
+    corrected: (title) => `Updated: ${title}`,
+    commands: 'Voice',
+    pause: 'Pause',
+    resume: 'Resume',
+    tapToPause: 'Tap to pause',
+    tapToResume: 'Paused. Tap to resume',
+  },
   voiceRecorder: {
     label: 'Voice recorder',
     start: 'Start recording',
@@ -2898,7 +2951,7 @@ export const DEFAULT_WORDS: Words = {
     causes: {
       label: 'Movement you did not start',
       items: {
-        itself: { name: 'Moves by itself', note: 'A shimmer, a marquee or a living background keeps moving while it is in view.' },
+        itself: { name: 'Moves by itself', note: 'A shimmer, a marquee or a living background keeps moving while it is in view. A figure fills the first time you see it.' },
         pointer: { name: 'Follows the pointer', note: 'A control leans, lights up or opens its label as the pointer passes over it.' },
         elsewhere: { name: 'Signals from elsewhere', note: 'A count pulses or a light passes over a part away from where you act. Its still mark stays.' },
       },

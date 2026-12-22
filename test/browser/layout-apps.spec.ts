@@ -2,6 +2,7 @@
 // plus the expanded `Layout patterns` and `Compose a frame` galleries in `/?view=layouts`.
 import { expect, test, type Page } from 'playwright/test'
 import { auditPage } from '../../bin/page-audit.mjs'
+import { waitFrames } from './helpers/component-contract'
 
 const LAYOUT_APPS = [
   { id: 'spaces', theme: 'ashfall', brand: 'Product' },
@@ -15,13 +16,15 @@ const LAYOUT_APPS = [
   { id: 'directory', theme: 'margin', brand: 'Archive Directory' },
 ] as const
 
-const actionableFindings = async (page: Page, touch: boolean) =>
-  (
-    await page.evaluate(auditPage, {
-      touch,
-      ignore: [{ selector: '[data-gallery-option]', reason: 'A drawing of another theme, in the showcase around the example app' }],
-    })
-  ).findings.filter((finding) => !finding.known)
+const actionableFindings = async (page: Page, touch: boolean) => {
+  // A heading of three lines takes its wider leading a frame after it has been measured (`watchHeading`).
+  await waitFrames(page, 3)
+  const { findings } = await page.evaluate(auditPage, {
+    touch,
+    ignore: [{ selector: '[data-gallery-option]', reason: 'A drawing of another theme, in the showcase around the example app' }],
+  })
+  return findings.filter((finding) => !finding.known)
+}
 
 test('every dedicated layout test app passes desktop audit, zero overflow, and interactive layout wiring', async ({ page }) => {
   for (const app of LAYOUT_APPS) {

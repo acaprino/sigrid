@@ -100,12 +100,14 @@ const MOVEMENTS_IT: Readonly<Record<MovementName, string>> = {
   attention: 'Passata di luce',
   note: 'Note in arrivo',
   'note-transfer': 'Note applicate a un passaggio',
+  'word-handoff': 'Parole che diventano una voce',
   'result-arrival': 'Anteprima pronta',
   busy: 'Attesa',
   hold: 'Tieni premuto per confermare',
   pop: 'Attivazione',
   'pop-burst': 'Reazione vivace',
   'switch-bounce': 'Interruttore elastico',
+  'figure-fill': 'Figura che si riempie',
   peak: 'Fine di un percorso',
 }
 
@@ -235,6 +237,10 @@ export const ITALIAN_WORDS: Words = {
   pinInput: {
     label: 'Codice di verifica',
     digit: (position, total) => `Carattere ${position} di ${total}`,
+  },
+  numberField: {
+    decrease: (name) => (name ? `Diminuisci ${name}` : 'Diminuisci'),
+    increase: (name) => (name ? `Aumenta ${name}` : 'Aumenta'),
   },
   loading: {
     label: 'Caricamento',
@@ -475,6 +481,10 @@ export const ITALIAN_WORDS: Words = {
     moreSteps: (count) => `+${count}`,
     state: { running: 'In corso', waiting: 'Tocca a te', failed: 'Non riuscito', done: 'Fatto' },
     nextIn: (state, count) => `${state}, ${count}: vai al successivo`,
+  },
+  bodyProgress: {
+    turn: 'Gira la figura',
+    facing: (degrees) => (degrees === 0 ? 'Di fronte' : Math.abs(degrees) === 180 ? 'Di spalle' : `${Math.abs(degrees)}° verso ${degrees > 0 ? 'destra' : 'sinistra'}`),
   },
   geoMap: {
     label: 'Mappa',
@@ -1019,6 +1029,19 @@ export const ITALIAN_WORDS: Words = {
     noMicrophone: 'Nessun microfono trovato',
     failed: 'Il microfono si è fermato',
   },
+  liveCapture: {
+    heard: 'Quello che hai detto',
+    items: 'Raccolte',
+    updated: 'Corretta',
+    remove: (title) => `Togli: ${title}`,
+    added: (titles) => `Aggiunte: ${titles}`,
+    corrected: (title) => `Corretta: ${title}`,
+    commands: 'Voce',
+    pause: 'Metti in pausa',
+    resume: 'Riprendi',
+    tapToPause: 'Tocca per la pausa',
+    tapToResume: 'In pausa. Tocca per riprendere',
+  },
   voiceRecorder: {
     label: 'Registratore vocale',
     start: 'Avvia registrazione',
@@ -1341,7 +1364,7 @@ export const ITALIAN_WORDS: Words = {
     causes: {
       label: 'Movimento che non hai avviato tu',
       items: {
-        itself: { name: 'Si muove da solo', note: 'Un riflesso, uno scorrimento o uno sfondo animato continuano a muoversi finché sono in vista.' },
+        itself: { name: 'Si muove da solo', note: 'Un riflesso, uno scorrimento o uno sfondo animato continuano a muoversi finché sono in vista. Una figura si riempie la prima volta che la vedi.' },
         pointer: { name: 'Segue il puntatore', note: 'Un controllo si inclina, si illumina o apre la sua etichetta quando il puntatore ci passa sopra.' },
         elsewhere: { name: 'Segnali da altrove', note: 'Un contatore pulsa o una luce attraversa una parte lontana da dove agisci. Il segno fermo resta.' },
       },

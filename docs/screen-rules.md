@@ -4,6 +4,7 @@ Start with [AGENTS.md](../AGENTS.md) and [How to apply the rules](../DESIGN.md#h
 File paths in code spans start at the installed package root.
 
 - [Choosing parts](#choosing-parts)
+- [Choose the control by the need](#choose-the-control-by-the-need)
 - [Feedback and overlays](#feedback-and-overlays)
 - [Theme, type, icons, motion and language](#the-look-of-an-app)
 - [Commands and Undo](#commands-and-undo)
@@ -35,6 +36,42 @@ Choose the frame and navigation separately under **Layouts**. Run
 `npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker` to see the imports for the installed
 version. A single optional entry can contain parts with different jobs. For example, `/code` supplies
 both the `CodeBox` component and the `CodeView` assembly.
+
+## Choose the control by the need
+
+Name what the person decides, then start from this table. Look the part up in the installed catalogue
+before using it. When two parts fit, take the simpler one that shows the current value and its alternatives.
+
+| The person needs to | Start from | Another part fits when |
+|---|---|---|
+| Narrow a list, or pick tags and time slots, one or several | `ChipStrip` in one scrolling row, `wrap` to show them all | `FilterBar` when search and filters belong together, `FilterPopover` for rules with values |
+| Switch between two to five short options or views | `ToggleGroup`, with `fill` across a phone | `Select` in a dense form or for a longer set, `SearchableSelect` when people search it |
+| Choose an option that needs a preview or an explanation | `ChoiceCards` with a `ChoiceCard` each | `RadioGroup` when a line of text is enough |
+| Set an amount in a range where nearby values are fine | `Slider valueBubble` in a form | `RulerSlider` when the scale helps, `RotaryDial` when one amount leads the screen |
+| Adjust a small quantity by a few units, such as guests or glasses of water | `NumberField` with its real `max` | `ToggleGroup` when there are only two to five values |
+| Enter a long exact number | `Input` with `type="number"` | `DurationField` for hours and minutes |
+| Choose from an ordered set of values on a phone | `WheelPicker` | `ChipStrip` when some values are unavailable, since the wheel hides them |
+| Grade a thing they tried | `Rating` | `ToggleGroup` with a word for each step when they report a feeling or agreement |
+| Choose a day | `DayStrip` for the days of one week | `DateField` for any date, `DateRangeField` for a stay |
+| Choose a colour | `Swatches` | `ColorPicker` for any colour |
+| Start from a ready-made request | `Suggestions`, which fills the field and leaves sending to the person | `PromptTemplate` when the request has blanks to fill |
+| Release money or commit to something irreversible by touch | `SlideToConfirm` or `Button hold` after the consequence is explained | `ConfirmDialog` for a decision without a gesture. Use one gate only |
+| Correct an agent while it works | `AgentSteering` | `Chat` with `onSteer` when the exchange is a conversation |
+| See regular practice over time | `Heatmap` for months | `Tracker` for a short run with a state for each day |
+| See how far a goal of the body is, such as a weight or a phase of training | `BodyProgress`, once on a screen | `ProgressRing` or `Progress` for any other goal, or a second one on the same screen |
+
+Set `ChipStrip surface="sheet"` when the chips sit on the page or a white sheet, and `"card"` on a tinted card.
+On the wrong ground their fill disappears and they read as plain words. Group the questions of a form in a
+`FieldGroup` or a `Card`: choosing good controls does not replace the layout.
+
+For navigation use [Choosing how to move around](patterns.md#choosing-how-to-move-around), and for AI
+documents and prompts [AI tools and document review](ai-documents.md).
+
+`Button` is right for an action named by a verb (save, add, open), and one pressed `Button` for a single switch
+in a toolbar or beside a title. A row of buttons with `aria-pressed` that stands for one choice is a
+`ToggleGroup` or a `ChipStrip`. A richer control has to make the choice easier: keep `Switch` for a setting that is
+on or off, and use at most one large instrument such as `RotaryDial` on a screen. Do not record an untouched
+starting value as an answer: a range has no empty state, so ask with a part that can start unanswered.
 
 ## Feedback and overlays
 
@@ -161,7 +198,7 @@ timers or animations by hand:
   for FLIP container-transform expansion from the trigger element. `CommandsProvider` emits typed lifecycle events (`start`,
   `commit`, `reject`, `undo`, `cue`, `detent`) with the true `source` (`keyboard`, `palette`, `pointer`, `program`) and
   an auto-derived `tone`, and blocks duplicate triggers while an async action is busy. `FormField` error changes,
-  `PinInput` recoil, `Slider` step/boundary moves, `SlideToConfirm` and `SwipeDeck` threshold crossings emit
+  `PinInput` recoil, `Slider` step/boundary moves, `NumberField` steps, `SlideToConfirm` and `SwipeDeck` threshold crossings emit
   `reject`/`detent`/`commit` automatically.
 - **Undo (R12)**. Attach `undo: { label, run }` to `useCommand` or `Button onAction` for reversible actions. At the app
   or shell root, connect `useInteractionUndo` to `Toasts` with `onOffer`, `onConsumed` and `onFailed`. The hook keeps
@@ -222,7 +259,7 @@ Apply these five flow rules alongside R1 to R15 on every screen you design or ch
 
 1. **Zero-loss continuity & instant resume**: auto-save drafts instead of showing blocking "Discard changes?" modals or `window.confirm()`; leave a visible return anchor after interruptions; keep prior choices visible in multi-step flows and carry the identifying reference across views.
 2. **Capture-first start, ≤5 choices, anticipatory previews & single-step walkthroughs**: let a person save with one field and refine later; cap visible primary options per group (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`, quick choices, and open `Inspector`/settings controls per R13) to 5; never end an empty state or flow at a dead end (name one clear next action). **Anticipatory preview**: when an option changes appearance or behaviour (colour harmonies, themes, shapes, density, modes), show a compact live preview *inside* each option before clicking (e.g., actual colour combo dots on harmony choices) — never force users to click blindly through abstract labels to find out what a choice does. For tutorials, onboarding, and interactive illustrations, present **one concept and one interactive stage per single viewport** (never two demos side by side, walls of theory cards, open code blocks, or a "Show all" dump): put progress + quick step jump at the top, code/details inside closed `Disclosure` folds, and fixed `Previous` / `Next` navigation at the foot (`docs/patterns.md`, «Single-step guided flows»).
-3. **Unified sensory profile & clean completion**: coordinate colour `tone`, `MotionChoice` and `SoundSettings` without hand-played sounds; make completing a task feel distinct from an ordinary save; coalesce rapid `<Count cue>` bursts calmly Motion follows its own ten rules ([ADHD-first motion](motion.md#adhd-first-motion)): it answers a decision, nothing moves by itself, and a person can hold still what they did not start (loops, pointer effects, signals from elsewhere) with one switch each.
+3. **Unified sensory profile & clean completion**: coordinate colour `tone`, `MotionChoice` and `SoundSettings` without hand-played sounds; make completing a task feel distinct from an ordinary save; coalesce rapid `<Count cue>` bursts calmly Motion follows its own ten rules ([ADHD-first motion](motion.md#adhd-first-motion)): it answers a decision, nothing moves by itself, and a person can hold still what they did not start (loops and the [one filling of a `BodyProgress`](motion.md#the-one-first-view-that-moves), pointer effects, signals from elsewhere) with one switch each.
 4. **Concrete time & non-trapping waits**: lead with human time anchors ("in 20 min", "tomorrow 9:00") before raw timestamps; skip loading spinners under 300 ms; run long jobs in the background with progress rather than locking the screen.
 5. **Shame-free flows & focus shield**: never paint overdue counts or backlogs in destructive red (`tone="danger"` / `variant="destructive"` is reserved for destructive actions and real failures); validate fields only after a user gesture (blur/submit); silence non-urgent pings during focus states.
 
@@ -367,7 +404,8 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   from the app's own transcription where the browser has none (`supported.speech` is false in many embedded
   windows). Its button is `outline`, and solid (`primary`) only where dictating is the region’s primary action (R3). A
   speaker's colour is a dot beside the name, never a fill (R10). The waves move only with motion on: the words, the
-  state and the time always say what is going on.
+  state and the time always say what is going on. Speaking that becomes several things (tasks, notes, expenses) is a
+  `LiveCapture` with its `LiveCaptureBar`, never a transcript over a list of the app's own.
 
 ### Icons, focus, touch and locale
 

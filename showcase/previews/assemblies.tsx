@@ -9,7 +9,7 @@ import {
   LinesComposer, PromptTemplate, ResponseStream, RevisionReview, ScheduleEventItem, ScheduleSpanBar, SwipeDeck,
   TraceWaterfall,
 } from '../../src/assemblies'
-import { AttachmentMarks, ChainOfThought, Inquiry, ItemList, ItemRow, Message, RedactionPreview, SearchField, Steps } from '../../src/components'
+import { AttachmentMarks, ChainOfThought, Inquiry, ItemGroup, ItemList, ItemRow, Message, RedactionPreview, SearchField, Steps } from '../../src/components'
 import { WidgetGridExample } from '../widget-grid'
 import type { ReactNode } from 'react'
 import { ToolbarPager } from '../../src/layout'
@@ -152,6 +152,17 @@ export const assemblyPreviews = {
         <Text variant="caption">0:12 / 0:34</Text>
       </Cluster>
       <Text variant="note">Maya: I was charged twice for the renewal.</Text>
+    </Column>
+  ),
+  'live-capture': (
+    <Column gap="sm">
+      <Text variant="strong">…then buy the paint for the railing</Text>
+      <ItemGroup title="Caught" count={2} variant="raised">
+        <ItemList aria-label="Caught" animated={false}>
+          <ItemRow plain title="Buy the paint for the railing" facts={[{ text: 'Home' }]} />
+          <ItemRow plain title="Call the dentist" facts={[{ text: 'Tomorrow, 09:00' }]} />
+        </ItemList>
+      </ItemGroup>
     </Column>
   ),
   'command-palette': (

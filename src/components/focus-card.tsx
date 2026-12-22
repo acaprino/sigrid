@@ -5,6 +5,8 @@
 import * as React from "react"
 
 import { Button } from "../primitives/button"
+import { SilkStage } from "../primitives/silk-stage"
+import { Tooltip } from "../primitives/tooltip"
 import { FOCUS_RING } from "../lib/focus"
 import { watchHeading } from "../internal/typography"
 import { cn } from "../lib/utils"
@@ -22,6 +24,8 @@ export type FocusCardAction = {
   primary?: boolean | undefined
   /** Variant for secondary actions (`outline` default, or `ghost` for quiet tertiary actions). Ignored when `primary` is set. */
   variant?: "outline" | "ghost" | undefined
+  /** Only the icon is drawn, for a last action that would not fit in the row: `label` becomes its name and its hint. */
+  iconOnly?: boolean | undefined
   /** Pressed toggle state (such as an active focus timer): fills the button in the calm selection tint (R1/R3). */
   pressed?: boolean | undefined
   /** Disabled state: dimmed and non-interactive. */
@@ -40,6 +44,11 @@ export type FocusCardProps = {
   "aria-label"?: string | undefined
   /** Surface tone of the card. Default `soft` (calm raised surface). */
   tone?: FocusCardTone | undefined
+  /**
+   * Silk in the app's colour behind the card's words (`SilkStage`): for the one card a screen opens with, the thing to do
+   * now. At most one in a view, and never in a list of cards. It stands still.
+   */
+  silk?: boolean | undefined
   /** Short uppercase label at the top of the card (e.g. «Up next»). */
   eyebrow?: React.ReactNode
   /** Optional pill badge in the top-end corner (e.g. a countdown clock). */
@@ -68,7 +77,7 @@ const SURFACE: Record<FocusCardTone, string> = {
 }
 
 /** Focused hero card aligned to the page margin with calm inline actions. */
-function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, title, onTitleClick, titleLabel, subtitle, art, children, actions, className }: FocusCardProps) {
+function FocusCard({ "aria-label": ariaLabel, tone = "soft", silk = false, eyebrow, badge, title, onTitleClick, titleLabel, subtitle, art, children, actions, className }: FocusCardProps) {
   const hasActions = Boolean(actions && actions.length > 0)
   const onAccent = tone === "accent"
 
@@ -79,8 +88,13 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
         data-slot="focus-card"
         data-tone={tone}
         data-has-actions={hasActions ? "" : undefined}
-        className={cn("relative rounded-lg p-6", SURFACE[tone])}
+        className={cn("relative rounded-lg p-6", SURFACE[tone], silk && "isolate")}
       >
+        {silk ? (
+          <div aria-hidden="true" data-slot="focus-card-silk" className="pointer-events-none absolute inset-0 -z-10 flex overflow-hidden rounded-lg">
+            <SilkStage form="card" lit animated={false} />
+          </div>
+        ) : null}
         {eyebrow || badge ? (
           <div className="flex items-start justify-between gap-2">
             {eyebrow ? (
@@ -132,23 +146,25 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
 
 function FocusCardActionButton({ action }: { action: FocusCardAction }) {
   const variant = action.primary ? "default" : (action.variant ?? "outline")
-  return (
+  const button = (
     <Button
       type={action.type ?? "button"}
       form={action.form}
       variant={variant}
+      size={action.iconOnly ? "icon" : undefined}
       aria-pressed={action.pressed}
       disabled={action.disabled}
-      aria-label={action.ariaLabel}
+      aria-label={action.ariaLabel ?? (action.iconOnly ? action.label : undefined)}
       onClick={action.onClick}
       data-primary={action.primary ? "" : undefined}
       data-pressed={action.pressed ? "" : undefined}
       className={action.pressed ? "border-transparent" : undefined}
     >
       {action.icon}
-      <span>{action.label}</span>
+      {action.iconOnly ? null : <span>{action.label}</span>}
     </Button>
   )
+  return action.iconOnly ? <Tooltip label={action.ariaLabel ?? action.label}>{button}</Tooltip> : button
 }
 
 export { FocusCard }

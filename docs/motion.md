@@ -13,7 +13,7 @@ into by name in Calm. Recheck the still state after changing the theme.
 
 ## Choosing motion
 
-1. Keep the first view steady. Use movement to follow a gesture, retain the identity of a selected item or show what changed in a visible value. Keep the target, focus, accessible name and new value available throughout.
+1. Keep the first view steady. Use movement to follow a gesture, retain the identity of a selected item or show what changed in a visible value. Keep the target, focus, accessible name and new value available throughout. One part has [an exception](#the-one-first-view-that-moves).
 2. Prefer the component's built-in response. A drag tracks the pointer, a release settles from the current position and Escape cancels a preview. Repeated input takes effect immediately.
 3. Use a single motion setting for the app. A theme chooses the default pace, easing and figure treatment. The app enables motion, and the person's settings refine it. An explicit `animated={false}` disables the part's optional animation where that prop is offered.
 4. Keep a static cue. With system reduced motion or motion switched off, show the result immediately. Use repeating effects only for an explicitly chosen preview, a decorative surface or an active process. Keep skeletons and idle task controls still.
@@ -42,7 +42,8 @@ so a new movement that breaks one fails a test.
 2. **The action comes first.** The new state, the focus and the announcement happen on the gesture. The movement
    follows and can be interrupted. Nobody waits for an animation to finish before the next press.
 3. **A movement has a budget.** At base pace and speed, a registered gesture response takes at most 340 ms in Rich or 190 ms in Calm. A
-   movement met many times a day stays at 280 ms or less. What leaves is quicker than what arrives.
+   movement met many times a day stays at 280 ms or less. What leaves is quicker than what arrives. Two movements last
+   longer because they answer no gesture, and both play once: `attention`, and `figure-fill` ([its scope](#the-one-first-view-that-moves)).
 4. **The keyboard is still.** A change swept from the keyboard many times a day (the command palette, a tab panel)
    starts without travel in every preset, until the person turns that movement on.
 5. **One thing moves, where the eye already is.** At base pace and speed a surface grows from its trigger. Rows that arrive together come
@@ -55,8 +56,31 @@ so a new movement that breaks one fails a test.
 8. **The pointer passing is not a decision.** A control that leans, lights or opens its label under the pointer is
    a movement the person can hold, apart from the colour of the state under the pointer, which is essential.
 9. **The first view is steady.** Nothing animates on first paint. A part that opens later, by a press, may.
+   `BodyProgress` has [the one exception](#the-one-first-view-that-moves).
 10. **Finishing feels different from saving.** A completed path has its own movement (`peak`, `pop`, `stamp`),
     flat in Calm and absent in Minimal, with its still result in the content.
+
+### The one first view that moves
+
+`BodyProgress` fills its figure while it turns twice, in about 1.9 s, with the movement `figure-fill`. The owner chose it
+on 2026-12-22 among three animated prototypes. It is the one exception to rule 9 and, with `attention`, to the budget of
+rule 3. Its scope:
+
+- **Once.** It plays the first time a part is mounted with a figure (who it is and how it stands) not yet seen on the page, when it
+  comes in sight, and not again until the page is loaded again. Whoever comes back to the screen finds the figure at its
+  value, and a change of `figure` or `stance` in place is immediate.
+- **Rich only.** It starts off in Calm, where a person can opt in, and never plays in Minimal. With motion off or
+  reduced the figure and the number are at their value from the start. Where it does play, both start from zero, and the number appears with the first slice: it never reads a zero that is
+  not true. A figure that takes more than 1.5 s to arrive in sight does not fill, and the number is written at once. A tap, or a
+  scroll of the page that starts on the figure, does not end it.
+- **Held by a switch.** **Moves by itself** (`itself`) holds it together with the loops, and **Figure filling** holds it
+  alone. Theme pace and its own speed change its time, as for any movement.
+- **It gives way.** A finger that turns the figure or a press of its arrows ends it at once, at the full value. The rest of the
+  page never waits for it. A screen reader hears the real value from the start.
+- **Drawn, not styled.** The figure is pixels on a canvas, so its own scene asks for the frames, and only while something
+  changes. Times, presets and switches are still the registry's.
+- **Only there.** A later change of the value is an ordinary change (`count-up`, within the budget). No other part, and no
+  app, takes this as leave to animate a first view: a new exception is the owner's decision.
 
 ### What a person can hold still
 
@@ -65,9 +89,9 @@ start**. Each switch holds every movement of one cause and leaves the rest of th
 
 | Switch | Cause | Movements it holds | Rich | Calm |
 |---|---|---|---|---|
-| Moves by itself | `itself` | `loop` | on | off, opt-in |
+| Moves by itself | `itself` | `loop`, `figure-fill` | on | off, opt-in |
 | Follows the pointer | `pointer` | `hover-follow`, `magnetic`, `spotlight`, `button-expand` | on | glide and label on, lean and light opt-in |
-| Signals from elsewhere | `elsewhere` | `cue`, `attention`, `note-transfer` | on | count and note on, light opt-in |
+| Signals from elsewhere | `elsewhere` | `cue`, `attention`, `note-transfer`, `word-handoff` | on | count and note on, light opt-in |
 
 Turning a switch off turns its movements off. Turning it on returns them to what the preset says, and opts them
 in where the preset plays none. In Minimal the switches are disabled, because only the press, the colour of
@@ -141,6 +165,11 @@ Keep the completed state in its children. The animation alone cannot convey comp
 
 `DotMatrix` reads rows of intensities between zero and one. Give it a label that describes the data.
 `VoiceOrb` displays a host-supplied level and status. Neither reads a microphone.
+`SilkStage` is the ground of a whole screen about one thing: two folds of silk in the accent's soft tints, tied to its
+top and bottom edges, that rise with `level` and are fuller while `lit`. It is drawn once, with no canvas and no loop,
+and is still without motion. Use it once on a screen, never behind a list people work in all day. Behind one wide card it
+takes `form="card"`, which falls from the end side alone. `FocusCard silk` is that card: the thing to do now, at the top
+of its screen.
 `MaterialSurface` from `@acaprino/sigrid/primitives` offers six textures. Paper and mesh are static.
 Set `shader` to request WebGL 2 for the four textures below. Each keeps a static fallback when
 WebGL is disabled, unavailable or loses its context.
@@ -331,6 +360,7 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `Button` | Press compresses to 96% (max 2 px per edge) and returns on the lively spring in `Rich` (flat in `Calm`). Optional `magnetic` gently pulls toward a desktop pointer (up to 10 px); optional `expandLabel` reveals the label on hover or keyboard focus (always shown on touch); optional `morph` collapses the inner capsule into a busy ring and confirms in success green with a drawn checkmark (0 px outer shift, R14); optional `hold` + `holdText` sweeps a progress fill across the button; optional `pop` fires a radial burst and icon bounce when pressed flips on; optional `disabledReason` pops an anchored info pill on press; optional `glass` adds a frosted translucent surface over media with opaque fallbacks. | `press`, `magnetic`, `button-expand`, `button-morph`, `hold`, `pop-burst`, `reject` |
 | `Switch` | Thumb settles smoothly across the track. Optional `bouncy` uses the elastic `bouncy` spring with press squash-and-stretch when both `switch-bounce` and `effects.bounce` are enabled. Calm starts with both off. | `colour`, `pop`, `switch-bounce` |
 | `SlideToConfirm` | The thumb follows the pointer and signals the confirmation threshold. Releasing early, pressing Escape, Home or the backward arrow, or adding a second finger cancels the drag. The forward arrow advances in steps. Enter, Space and End confirm when no drag is active. A refused confirmation shows a status and keeps keyboard focus available for retry. Recoil follows the motion preference. | `press`, `detent`, `rubber`, `reject`, `stamp` |
+| `NumberField` | Each step changes the number at once. The buttons have the press of `Button`. Holding one repeats the step. | `press`, `detent` |
 | `PinInput`, `FormField` | Segmented OTP/PIN code entry and labelled fields trigger horizontal recoil on every failed attempt (`errorKey` re-triggers even identical messages). | `reject`, `colour`, `stamp` |
 | `SpeedDial` | Round plus button morphs 45° into a close icon and fans 2–5 labelled action pills out with staggered spring motion. Closing, the pills and the scrim fade together in 90 ms, with no stagger, and the menu is inert meanwhile. The fan and the exit are the chunk's `fan` (Motion's `AnimatePresence` and variants with `delayChildren: stagger`); until the chunk has loaded the dial opens and closes at once. | `speed-dial`, `icon-morph`, `press` |
 | `ColorFan` | Drag the folded deck or tap the pin. With stagger enabled, the outer cards lead through the middle of the arc. Selection raises the chosen family with bounce enabled and marks the exact shade. Cancelling restores the previous choice. | `color-fan`, `press`, `detent` |
@@ -372,6 +402,8 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `LineChart` | Filtering replaces values immediately. Keep categories, units and the comparison scale clear. The chart and tooltip keep Recharts animation disabled in every preset. | None |
 | `Lightbox` | A visible source thumbnail can expand into the same image. The source must still be visible and match the current image for the reverse transition. | `media-expand` |
 | `AgentSteering` | A queued note is matched to the receiving step by its ID after the step receives it. When the source is out of sight, the destination gets a local cue. | `note-transfer` |
+| `LiveCapture` | When a thing lands, copies of the words it came from travel from the text to the same words of its title, on a shallow arc and at most 32 ms apart. The things already there slide to make room, also when they were still moving, the facts show themselves with the last word and one pass of light crosses the row. A correction changes the fact where it is. The distance is not capped as for `note-transfer`: the person is looking at those words, and the list is beside them. A word that is out of sight or was never said does not travel. The title, the list and the announcement are final at once, and stopping leaves them there. | `word-handoff`, `note`, `row-enter`, `row-exit`, `row-close`, `attention`, stagger |
+| `LiveCaptureBar` | The halo behind the round button takes the size of the voice and rests in silence. | `live` |
 | `ResponseStream`, `Chat`, `Conversation` | In `ResponseStream`, newly arriving words fade in across a bounded 48-word tail window without blur or loops, the 3×3 agent pixel mark steps diagonally strictly as live chunks arrive, and Dismiss fades the stopped answer out through Motion's `AnimatePresence` (the chunk's `leaveUp`), calling `onDismiss` when the exit completes; until the answer has taken the chunk (not while the focus is inside it), Dismiss calls it at once. In `Chat` and `Conversation`, turns added after first paint spring in (`row-enter` via `animateChatArrival` in the lazy chunk, with subtle focus blur in `Rich`), mid-turn tool calls, steer bend dividers, newly streamed Markdown blocks and settled footer actions glide in (`note`), post-pause `Suggestions` chips cascade in with staggered `AnimatedGroup` timing (`chip` + stagger), and settled tool/step/inquiry marks stamp once (`stamp`). Both `ResponseStream` and `Chat` elevate mid-turn steer and queued chips (`ResponseStreamChips`) in after first paint. | `row-enter`, `note`, `chip`, stagger, `stamp`, `live`, `row-exit` |
 | `AttachmentsSection`, `FilterPopover` | The first six additions from a batch of files selected together arrive in sequence: each fades in and rises 8 px. A removed attachment or filter rule fades 12 px to the left, holds its empty room for a short pause, then closes up. Each row is a `ListRow` in Motion's `AnimatePresence` (the lazy chunk); until the list has taken the chunk (`useSteadyMotion`), changes are immediate. A thumbnail is asked for once per listed attachment. | `row-enter`, stagger, `row-exit`, `row-close` |
 | `HtmlFileViewer` | Switching between preview and source uses the existing `Tabs` selection and panel transitions. Loading keeps the panel still. | `tab-pill`, `tab-panel` |
@@ -381,6 +413,7 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `OnThisPage` | Optional reading progress reflects the position of the article's scroll container as the user scrolls. | Direct value |
 | `GraphCanvas` | A layout change moves the nodes to their new places. When a path changes, newly active edges light in sequence. | `graph` |
 | `GeoMap` | A change of the view the app asks for (`center`, `zoom`), a zoom button or key, or a pin moved out of sight by the keys glides the camera for the time of the movement. With the movement off, motion off or reduced, the view jumps, the names drawn on the map appear without fading, and a pan stops where the pointer leaves it (no inertia). The person's own pan and pinch follow the pointer in every mode. | `graph` |
+| `BodyProgress` | The first time the figure is in sight it fills from the feet up while it turns twice, once for each figure on a page ([scope](#the-one-first-view-that-moves)). A later change of `value` moves the level, the number and its line together, from where they are. The figure follows a finger directly and an arrow turns it 15° at once; let go in a flick, it goes on turning and slows down within about a second (where `figure-fill` plays, so in Rich). In Calm and Minimal, and with motion off or reduced, a figure let go stops. It draws a frame only when something changed. | `figure-fill`, `count-up` |
 | `GraphCanvas` (`flow` on a line) | A fixed dot marks a running line. When loops play, beads travel behind the label at the chosen pace. Dimmed lines keep only the fixed dot. | `loop` |
 
 ### Navigation rows
@@ -414,7 +447,7 @@ remains available for `ItemList` and custom app lists.
 
 ## Implementing a movement
 
-- Start from the component and the action or data change that triggers it. Keep the first render still.
+- Start from the component and the action or data change that triggers it. Keep the first render still ([one part is excepted](#the-one-first-view-that-moves)).
 - Reuse a named movement when it conveys the same thing. Add new timing or distance to the [registry](../src/internal/motion-registry.ts). Keep shared selection and hover markers that cross arbitrary layout distances critically damped (zero overshoot) — `calm` for `Highlight` / `tab-pill`, `AnimatedBackground` and `Turn`; the faster 90 ms `follow` spring for `HoverFollow` / `hover-follow` and hover `AnimatedBackground` — proportional overshoot scales with travel and rebounds across tall lists — and keep `:active` press tints lighter than the committed selection fill when a shared marker slides in on release.
 - Give each animated property a single owner and a steady `transform-origin`: never pair CSS `:active { scale }` with JS `pressable()` or a release `@keyframes` starting at `0% { scale: 1 }`, never flip `transform-origin` only on `:active` / `:hover` / `:focus`, never scale items hosting a shared FLIP `layoutId` (use surface tint or `data-no-press-scale`), and isolate the shared group container (`isolate`) with `-z-10` for background pills or `z-10` for transparent border rings and edge bars.
 - Apply the new UI state as the action happens. When a gesture or state change interrupts the animation, continue from the current geometry and discard obsolete completion work. Never call parent `on*` callbacks inside a React `setState((prev) => ...)` updater.

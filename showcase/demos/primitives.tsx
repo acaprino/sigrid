@@ -6,7 +6,7 @@ import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader,
   DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator,
   DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
-  FrameSurface, Grid, Heading, Icon, Input, Kbd, Loading, Logo, MorphIcon, Picture, PinInput, Popover, PopoverAnchor,
+  FrameSurface, Grid, Heading, Icon, Input, Kbd, Loading, Logo, MorphIcon, NumberField, Picture, PinInput, Popover, PopoverAnchor,
   PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, ProgressRing,
   ProgressSegments, RadioGroup, RadioGroupItem, Select, Separator, Sheet, SheetContent, SheetDescription,
   SheetFooter, SheetHeader, SheetTitle, Shortcut, Skeleton, Slider, SlideToConfirm, Sparkbars, Sparkline, Swatches, Switch,
@@ -14,7 +14,7 @@ import {
   type FrameSurfaceHandle,
 } from '../../src/primitives'
 import {
-  CopyButton, DescriptionList, Empty, FormField, ItemList, ItemRow, Metric, Note, SearchField,
+  CopyButton, DescriptionList, Empty, FieldGroup, FieldRow, FormField, ItemList, ItemRow, Metric, Note, SearchField,
 } from '../../src/components'
 import { StatusBar, StatusCell } from '../../src/layout'
 import { CommandsProvider, KeyHints, PALETTE_COMMAND, useCommand } from '../../src/assemblies'
@@ -1647,6 +1647,35 @@ export function SlideToConfirms({ animated }: { animated: boolean }) {
           />
           <Text variant="caption" role="status">{rejectedNote}</Text>
         </div>
+      </Row>
+    </Section>
+  )
+}
+
+export function NumberFields() {
+  const [guests, setGuests] = React.useState(2)
+  const [water, setWater] = React.useState(3)
+  const [hours, setHours] = React.useState(1.5)
+  return (
+    <Section id="number-field" title="NumberField" note="A small quantity with − and + at its sides. Press or hold a button, use the arrows, or type the number. Each button turns off at its limit.">
+      <Row label="In a form">
+        <div className="w-full max-w-md">
+          <SampleCard pad="md" gap="md">
+            <FormField label="Guests" help="Up to 12 at one table."><NumberField min={1} max={12} value={guests} onValueChange={setGuests} /></FormField>
+            <FormField label="Hours" help="Half an hour at a time."><NumberField min={0.5} max={8} step={0.5} value={hours} onValueChange={setHours} /></FormField>
+          </SampleCard>
+        </div>
+      </Row>
+      <Row label="In a settings row">
+        <div className="w-full max-w-md">
+          <FieldGroup>
+            <FieldRow label="Glasses of water"><NumberField max={20} value={water} onValueChange={setWater} /></FieldRow>
+          </FieldGroup>
+        </div>
+      </Row>
+      <Row label="Soft and disabled">
+        <NumberField aria-label="Copies" variant="soft" min={1} max={99} value={guests} onValueChange={setGuests} />
+        <NumberField aria-label="Locked copies" min={1} max={99} value={4} onValueChange={setGuests} disabled />
       </Row>
     </Section>
   )

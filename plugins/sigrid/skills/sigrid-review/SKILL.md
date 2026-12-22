@@ -30,6 +30,11 @@ closest example indexed by `llms.txt`. Use the installed `docs/screen-rules.md` 
 
 Check whether the chosen part covers the task. For example, a primitive enters text (`Textarea`),
 a component composes a message (`PromptInput`) and an assembly coordinates the exchange (`Chat`).
+Compare each choice, amount, filter and rating with “Choose the control by the need” in the installed
+`docs/screen-rules.md` when available. Flag a generic control when the listed part would show the options, the scale
+or the consequence better, such as pressed buttons standing for one choice or a number field for an approximate amount.
+Say what the person gains, and also flag a rich control that makes a simple choice slower. A plain control that
+serves the task is no finding.
 Review the app frame separately. Before recommending a replacement, verify its behaviour and import
 with the installed `sigrid-catalog`. A supported compatibility import alone is no usability defect.
 
@@ -108,6 +113,9 @@ measurements after an interaction.
   On a coloured diagram, check that a `GraphLegend` names every kind and line, that `flow` marks only what runs now and
   is still told with motion off. Check the first connection at phone width, Tab into a `details` link, Escape back
   to the thing and Enter or Space to reopen its card.
+- On a `BodyProgress`, check “A goal of the body” in the installed `docs/patterns.md`: one on a screen, a goal of the body
+  and nothing else, `neutral` unless the person has said, and words that promise nothing about how they will look. Its first
+  filling in Rich is allowed. The same on any other first view is a finding.
 - Check all five ADHD-first principles. Use test fixtures to check draft recovery, return anchors, one-field capture,
   five or fewer visible primary choices, previews before selection and one stage per walkthrough.
   Review opt-in feedback, concrete time cues, loading delays, neutral overdue states and validation timing.

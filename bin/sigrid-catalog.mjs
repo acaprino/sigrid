@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createIconIndex, searchIcons } from './icon-search.mjs'
-import { searchMatcher, searchText } from './discovery.mjs'
+import { needScore, searchMatcher, searchText } from './discovery.mjs'
 
 const USE = `sigrid-catalog NAME [NAME ...] [--json]               a component, a function or a type of @acaprino/sigrid, or a word to search
 sigrid-catalog --search QUERY [--json]                find patterns, UX flows, scenarios and example apps (EN/IT)
@@ -82,14 +82,19 @@ if (searching) {
     process.exit(2)
   }
   const matches = searchMatcher(query)
-  const hits = catalog.flatMap(({ keywords, ...item }) => {
-    const label = searchText([item.app, item.title, item.id].join(' '))
-    const text = searchText([item.view, keywords, item.screens?.join(' ')].join(' '))
-    if (!matches(label + ' ' + text)) return []
-    const rank = matches(label) ? 0 : searchText(keywords).startsWith(query) ? 1 : 2
-    const href = '?view=' + item.view + (item.id ? '#' + item.id : '')
-    return [{ rank, item: { ...item, href } }]
-  }).sort((a, b) => a.rank - b.rank).map(hit => hit.item)
+  const rows = catalog.map(({ keywords, ...item }) => ({
+    keywords, item: { ...item, href: '?view=' + item.view + (item.id ? '#' + item.id : '') },
+    label: searchText([item.app, item.title, item.id].join(' ')),
+    text: searchText([item.view, keywords, item.screens?.join(' ')].join(' ')),
+  }))
+  const exact = rows.filter(row => matches(row.label + ' ' + row.text)).map(row => ({
+    rank: matches(row.label) ? 0 : searchText(row.keywords).startsWith(query) ? 1 : 2, item: row.item,
+  })).sort((a, b) => a.rank - b.rank)
+  // A need told in a sentence rarely has every word in one entry: offer the parts that share most of its words.
+  const near = exact.length ? [] : rows.filter(row => row.item.kind === 'demo')
+    .map(row => ({ score: needScore(query, row.label + ' ' + row.text), item: { ...row.item, partial: true } }))
+    .filter(row => row.score).sort((a, b) => b.score - a.score).slice(0, 5)
+  const hits = (exact.length ? exact : near).map(hit => hit.item)
   const lines = hits.map(item => [
     `[${item.kind}] ${item.app ? item.app + ' · ' : ''}${item.title}  ${item.href}`,
     item.flowType && `  ${item.flowType} · Related demos: ${item.demos.join(', ')}`,
@@ -98,9 +103,9 @@ if (searching) {
     item.relatedStudy && `  Related study: ?view=ux-flows#${item.relatedStudy}`,
     item.scenarios?.length && `  Related scenarios: ${item.scenarios.join(', ')}`,
     item.apps?.length && `  Related studies: ${item.apps.join(', ')}`,
-    item.importSnippet && '  ' + item.importSnippet,
+    item.importSnippet && '  ' + item.importSnippet.replaceAll('\n', '\n  '),
   ].filter(Boolean).join('\n'))
-  console.log(json ? JSON.stringify(hits, null, 2) : lines.join('\n') || 'No showcase matches.')
+  console.log(json ? JSON.stringify(hits, null, 2) : (near.length ? 'No entry has every word. Closest parts:\n' : '') + lines.join('\n') || 'No showcase matches.')
   process.exitCode = hits.length ? 0 : 1
 } else if (listingPacks) {
   const packs = catalog.iconPacks ?? []

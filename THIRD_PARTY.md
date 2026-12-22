@@ -185,6 +185,7 @@ Sigrid implements these interactions and marks with Recharts and its own theme t
 | `src/assemblies/Attachments.tsx` | `file-upload` | `@ark-ui/react/file-upload` |
 | `src/components/file-drop.tsx` | `file-upload` | `@ark-ui/react/file-upload` |
 | `src/components/tree.tsx` | `tree-view` | `@ark-ui/react/tree-view` |
+| `src/primitives/number-field.tsx` | `number-input` | `@ark-ui/react/number-input` |
 | `src/primitives/pin-input.tsx` | `pin-input` | `@ark-ui/react/pin-input` |
 | `src/primitives/button.tsx` | `factory` | `@ark-ui/react/factory` |
 | `src/primitives/badge.tsx` | `factory` | `@ark-ui/react/factory` |
@@ -671,6 +672,28 @@ The `./geo-map` entry draws a geographic map the app controls (`GeoMap`).
   `murmurhash-js` and `zustand` (MIT); `@maplibre/mlt` (MIT OR Apache-2.0).
 - The map fetches nothing: no tiles, glyphs or sprites. The streets, names and marks are the app's data; their
   credits (for OpenStreetMap data, «© OpenStreetMap contributors» and the ODbL) are the app's to pass in `credits`.
+
+## MakeHuman figures
+
+The `./body-progress` entry draws a figure of a person (`BodyProgress`). Its nine figures and their outlines
+(`src/components/body-figures/`) are made from data of the MakeHuman project and ship with the package. The entry has no
+dependency: the code that draws them is the toolkit's.
+
+- **MakeHuman**: the base mesh (`data/3dobjs/base.obj`, hm08), shape targets (`data/targets/`) and the `game_engine` rig
+  with its weights (`data/rigs/standard/`), as shipped in the extension **MPFB 2.0.18** for Blender,
+  https://extensions.blender.org/add-ons/mpfb/ (zip sha256
+  `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`). Licence of the data: **CC0 1.0 Universal**. The
+  header of the base mesh says that it was released as CC0 in September 2020 and names the copyright holders at that
+  time: Copyright (C) 2020 Data Collection AB (https://www.datacollection.se), Joel Palmius and Jonas Hauquier. The file of the weights
+  names CC0 as its licence. The targets and the rig carry no notice of their own: the project's
+  [licence](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) (section C, read 2026-12-22) releases the
+  base mesh, the targets, the rigs and the JSON data as CC0.
+- **Adapted**: the shapes are mixed for each figure, posed, given a smooth head with no face or ears, dressed with
+  clothes drawn for Sigrid, simplified to 13,000 triangles and packed with the shade of each point worked out beforehand.
+- **MPFB**, the program that carries the data, is **GPL-3.0-or-later**. None of its code is used, copied or shipped.
+- `scripts/body-figures.py` builds the figures, by hand and only to change them. It uses Blender as a Python module
+  (`bpy` 5.3.1), NumPy, SciPy, scikit-image, Pillow and meshoptimizer. None of them is a dependency of the package, and
+  nothing of theirs ships.
 
 ## Browser tests
 
