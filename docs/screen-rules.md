@@ -161,7 +161,7 @@ timers or animations by hand:
   for FLIP container-transform expansion from the trigger element. `CommandsProvider` emits typed lifecycle events (`start`,
   `commit`, `reject`, `undo`, `cue`, `detent`) with the true `source` (`keyboard`, `palette`, `pointer`, `program`) and
   an auto-derived `tone`, and blocks duplicate triggers while an async action is busy. `FormField` error changes,
-  `PinInput` recoil, `Slider` step/boundary moves, `SlideToConfirm` and `SwipeDeck` threshold crossings emit
+  `PinInput` recoil, `Slider` step/boundary moves, `NumberField` steps, `SlideToConfirm` and `SwipeDeck` threshold crossings emit
   `reject`/`detent`/`commit` automatically.
 - **Undo (R12)**. Attach `undo: { label, run }` to `useCommand` or `Button onAction` for reversible actions. At the app
   or shell root, connect `useInteractionUndo` to `Toasts` with `onOffer`, `onConsumed` and `onFailed`. The hook keeps

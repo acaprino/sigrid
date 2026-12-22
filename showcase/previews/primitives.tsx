@@ -5,7 +5,7 @@ import { COLORS, usePhone } from '../../src'
 import { FormField } from '../../src/components'
 import {
   Avatar, Badge, Button, Card, Cell, Checkbox, Cluster, Column, Combobox, Dot, DropdownMenuShortcut, Heading, Icon,
-  Input, Kbd, Loading, Logo, PinInput, PopoverDescription, PopoverHeader, Progress, RadioGroup, RadioGroupItem,
+  Input, Kbd, Loading, Logo, NumberField, PinInput, PopoverDescription, PopoverHeader, Progress, RadioGroup, RadioGroupItem,
   Select, Separator, Shortcut, Skeleton, Slider, SlideToConfirm, Sparkbars, Sparkline, Split, Swatches, Switch, Table,
   TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea,
   ToggleGroup, ToggleGroupItem,
@@ -49,6 +49,7 @@ export const primitivePreviews = {
   'material-surface': <MediaSample id="material-surface" preview />,
   'voice-orb': <MediaSample id="voice-orb" preview />,
   swatches: <Swatches label="Project colour" colors={swatchColors} value={swatchColors[0]!} onChange={keepSample} />,
+  'number-field': <NumberField aria-label="Guests" min={1} max={12} value={2} onValueChange={keepSample} />,
   'pin-input': <PinInput label="Code" length={4} value="49" animated={false} onValueChange={keepSample} />,
   'slide-to-confirm': <div className="w-full"><SlideToConfirm label="Slide to confirm" animated={false} onConfirm={keepSample} /></div>,
   'frame-surface': (

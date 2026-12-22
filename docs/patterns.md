@@ -245,6 +245,7 @@ The [motion guide](motion.md#transitions-by-component) describes the optional fe
 |---|---|---|
 | Select several rows | [`DataTable` with `selection.onRangeChange`](reference.md#selecting-a-range-of-rows) | Reverse the drag over an earlier selection, cancel with Escape and repeat using Shift and the arrow keys. |
 | Read a value under a fingertip | [`Slider valueBubble`](reference.md#cover-type-and-instruments) | The readout and accessible value use the same units. Keep the current value visible beside the label when it matters after release. |
+| Set a small quantity | `NumberField` | Give the real `min` and `max` and name it with a `FormField` or `FieldRow`. Hold a button, type a number out of range and leave the field. Use `Slider` for a wide range where the exact figure matters less. |
 | Refer to a result while using the workspace | [`MultiPane` with a `bottomSheet` column](#a-pane-over-the-workspace) | Select an item and reduce the panel to its title. The workspace remains usable. |
 | Narrow a gallery | [`ChipStrip` and `MediaGrid`](#browsing-media) | Open a filtered photo, advance to the next one and close it. Check the focus returns to the opener. |
 | Refresh a list | [`ScrollArea onRefresh`](mobile.md#the-toolkit-does-it) | Offer a refresh button as well. Keep the data and filter in place on failure and allow a retry. |
