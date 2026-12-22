@@ -1162,9 +1162,11 @@ svg[data-local-sec-tone="muted"] {
 }
 /* The quiet centre action rises over the edge of its bar: opaque in every chrome, at rest and under the pointer. */
 [data-slot="bottom-tabs-action"][data-emphasis="quiet"] > [data-slot="button"][data-variant="outline"] {
-  &,
-  &:hover:not(:disabled, [data-disabled]) {
-    background-color: var(--color-raised);
+  background-color: var(--color-raised);
+  @media (hover: hover) {
+    &:hover:not(:disabled, [data-disabled]) {
+      background-color: var(--color-raised);
+    }
   }
   &:active:not(:disabled, [data-disabled]) {
     background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised));
