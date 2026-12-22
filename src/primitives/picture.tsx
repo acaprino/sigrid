@@ -64,7 +64,8 @@ function Picture({ src, alt, ratio = "photo", fit = "cover", focus, eager = fals
       )}
     >
       {shown ? (
-        <img src={safe} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} onError={() => setState({ src: safe, failed: true })} className={cn("absolute inset-0 size-full", fit === "contain" ? "object-contain" : "object-cover")}
+        // Keyed by its file: a browser goes on painting the old picture until the new one is in, under the new name.
+        <img key={safe} src={safe} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} onError={() => setState({ src: safe, failed: true })} className={cn("absolute inset-0 size-full", fit === "contain" ? "object-contain" : "object-cover")}
           style={focus ? { objectPosition: focus.map(n => `${Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 50}%`).join(" ") } : undefined} />
       ) : (
         <Icon name="image" />

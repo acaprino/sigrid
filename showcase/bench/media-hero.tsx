@@ -15,7 +15,7 @@ const MEALS = [
   { id: 'breakfast', kind: 'Breakfast', at: '08:00', title: 'Oat pancakes', kcal: 426, src: plate('#e7ddcf', '#b9793a') },
   { id: 'lunch', kind: 'Lunch', at: '13:00', title: 'Fusilli with chicken, peppers and rocket', kcal: 710, src: plate('#ffffff', '#c2632f') },
   { id: 'snack', kind: 'Snack', at: '16:30', title: 'Yogurt and mango', kcal: 266, src: plate('#f3ead9', '#f2b233') },
-  { id: 'dinner', kind: 'Dinner', at: '20:00', title: 'Salmon with polenta and green beans', kcal: 761, src: plate('#dfe4e2', '#e2795a') },
+  { id: 'dinner', kind: 'Dinner', at: '20:00', title: 'Potato gnocchi with turkey breast, tomatoes and peppers', kcal: 761, src: plate('#dfe4e2', '#e2795a') },
 ] as const
 
 const TOTAL = MEALS.reduce((sum, meal) => sum + meal.kcal, 0)

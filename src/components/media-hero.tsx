@@ -19,6 +19,9 @@ import { cn, isEmptyNode } from "../lib/utils"
 import { Heading } from "../primitives/heading"
 import { CardMediaContext, Picture, safePicture, type PictureProps } from "../primitives/picture"
 
+/** A name longer than this takes a step down, so it stays on two or three lines and the picture in sight over it. */
+const LONG_TITLE = 40
+
 export type MediaHeroProps = {
   /** The picture: an address (https, a path), a `blob:` or a `data:image/…`. Absent or refused: the name stands in its place. */
   src?: PictureProps["src"]
@@ -76,7 +79,7 @@ function MediaHero({ src, alt = "", focus, media, pending = false, title, level 
               </div>
             </div>
           ) : null}
-          <div data-slot="media-hero-words" className={cn("mt-auto min-w-0", sheeted ? "pb-10" : "pb-4")}>
+          <div data-slot="media-hero-words" data-long={title.length > LONG_TITLE || undefined} className={cn("mt-auto min-w-0", sheeted ? "pb-10" : "pb-4")}>
             <div className="mx-auto flex w-full max-w-(--content-max) flex-col gap-3 px-(--page-pad)">
             <div className="flex max-w-[44rem] min-w-0 flex-col gap-1">
               {!isEmptyNode(kicker) || credited ? (

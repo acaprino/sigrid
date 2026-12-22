@@ -50,6 +50,21 @@ test('MediaHero keeps one height in every state, its action and Undo in one plac
     await stage.evaluate((el) => { delete el.dataset.theme })
   })
 
+  await test.step('a long name stays on three close lines, and the picture before leaves with its name', async () => {
+    const before = await hero.locator('[data-slot="media-hero-picture"] img').elementHandle()
+    await stage.getByRole('button', { name: /^Dinner/ }).click()
+    const title = hero.getByRole('heading', { level: 1 })
+    await expect(title).toHaveText(/^Potato gnocchi/)
+    expect(await before!.evaluate((el) => el.isConnected)).toBe(false)
+    expect(await title.evaluate((el) => {
+      const line = parseFloat(getComputedStyle(el).lineHeight)
+      return { lines: Math.round(el.getBoundingClientRect().height / line) <= 3, close: line <= parseFloat(getComputedStyle(el).fontSize) * 1.15 }
+    })).toEqual({ lines: true, close: true })
+    expect(await fill(hero.locator('[data-slot="media-hero-picture"] > [data-slot="picture"]')), 'the ground of a picture on its way').toBe(await fill(heroStage))
+    await stage.getByRole('button', { name: /^Lunch/ }).click()
+    await expect(title).toHaveText('Fusilli with chicken, peppers and rocket')
+  })
+
   const full = await height()
   await test.step('a picture on its way, none, a broken one and a live view keep the height; only the last two differ in ground', async () => {
     const dark = await fill(heroStage)
@@ -101,7 +116,7 @@ test('MediaHero keeps one height in every state, its action and Undo in one plac
     // Out of order: undo lunch, log dinner. The two filled parts are the first and the last.
     await undo.click()
     await stage.locator('[data-slot="media-card"]').filter({ hasText: 'Dinner' }).click()
-    await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Salmon with polenta and green beans')
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Potato gnocchi with turkey breast, tomatoes and peppers')
     await actions.getByRole('button', { name: /^Log ·/ }).click()
     expect(await parts.evaluateAll((all) => all.map((el) => el.hasAttribute('data-filled')))).toEqual([true, false, false, true])
     const breakfast = stage.getByRole('button', { name: /Breakfast/ })

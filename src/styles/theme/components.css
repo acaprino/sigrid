@@ -1280,6 +1280,17 @@
   --color-accent-hover: var(--hero-on);
   --color-accent-active: var(--hero-on);
 }
+/* A picture still on its way is the ground, not a light band between two shades. */
+[data-slot="media-hero-picture"] > [data-slot="picture"] {
+  background-color: var(--color-picture-ink-dark);
+}
+/* Display lines stay close however many they are, and a long name is a step smaller. */
+[data-slot="media-hero-words"] [data-slot="heading"][data-size="display"] {
+  line-height: 1.1;
+}
+[data-slot="media-hero-words"][data-long] [data-slot="heading"][data-size="display"] {
+  font-size: 1.625rem;
+}
 /* A theme's primary can be as dark as the ground: the solid button keeps an edge there. */
 [data-slot="media-hero"]:not([data-state="empty"]) [data-slot="media-hero-actions"] {
   --primary-edge: inset 0 0 0 1px color-mix(in srgb, var(--color-picture-ink-light) 28%, transparent);
@@ -1288,13 +1299,22 @@
   font-size: 2.5rem;
   line-height: 1.05;
 }
+[data-slot="media-hero"][data-state="empty"] [data-slot="media-hero-words"][data-long] [data-slot="heading"][data-size="display"] {
+  font-size: 2rem;
+}
 /* On a small phone a long name keeps to fewer lines, and the picture stays in sight over it. */
 @container media-hero (width < 22rem) {
   [data-slot="media-hero-words"] [data-slot="heading"][data-size="display"] {
     font-size: 1.625rem;
   }
+  [data-slot="media-hero-words"][data-long] [data-slot="heading"][data-size="display"] {
+    font-size: 1.375rem;
+  }
   [data-slot="media-hero"][data-state="empty"] [data-slot="media-hero-words"] [data-slot="heading"][data-size="display"] {
     font-size: 2rem;
+  }
+  [data-slot="media-hero"][data-state="empty"] [data-slot="media-hero-words"][data-long] [data-slot="heading"][data-size="display"] {
+    font-size: 1.625rem;
   }
 }
 [data-slot="media-hero-picture"],
@@ -1320,6 +1340,12 @@
   [data-slot="media-hero-stage"] {
     min-height: clamp(18rem, 48vh, 28rem);
     min-height: clamp(18rem, 48svh, 28rem);
+  }
+  [data-slot="media-hero-words"][data-long] [data-slot="heading"][data-size="display"] {
+    font-size: 2rem;
+  }
+  [data-slot="media-hero"][data-state="empty"] [data-slot="media-hero-words"][data-long] [data-slot="heading"][data-size="display"] {
+    font-size: 2.5rem;
   }
   [data-slot="media-hero"][data-state="empty"] [data-slot="media-hero-words"] [data-slot="heading"][data-size="display"] {
     font-size: 3.5rem;
