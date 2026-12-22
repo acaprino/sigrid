@@ -233,17 +233,18 @@ function LiveCapture({ heard, marks = NO_MARKS, items, state = 'listening', summ
   const newest = [...items].reverse()
   return (
     <div ref={root} data-slot="live-capture" data-state={state} className="@container/live-capture relative flex h-full min-h-0 min-w-0 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col gap-4 @4xl/live-capture:grid @4xl/live-capture:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] @4xl/live-capture:gap-12">
-        {/* Filled from its foot: the last line stays at the same height, and scrolled up it is read back. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-4 @4xl/live-capture:grid @4xl/live-capture:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] @4xl/live-capture:gap-12">
+        {/* Filled from its foot: the last line stays at the same height, and scrolled up it is read back. Beside the list
+            the words are quieter: what is understood is the thing to look at, and large words that move pull the eye. */}
         <div
           ref={box}
           data-slot="live-capture-heard"
           role="group"
           aria-label={words.heard}
           tabIndex={heard === '' || done ? undefined : 0}
-          className={cn('flex h-44 shrink-0 flex-col-reverse overflow-y-auto overscroll-y-contain rounded-md [scrollbar-width:none] mask-t-from-55% mask-t-to-100% @4xl/live-capture:h-full @4xl/live-capture:max-h-112', FOCUS_RING_INSET)}
+          className={cn('flex h-44 shrink-0 flex-col-reverse overflow-y-auto overscroll-y-contain rounded-md [scrollbar-width:none] mask-t-from-55% mask-t-to-100% @4xl/live-capture:h-full @4xl/live-capture:max-h-64', FOCUS_RING_INSET)}
         >
-          <div className={cn('pt-16 text-2xl leading-snug font-medium text-pretty wrap-break-word whitespace-pre-wrap @4xl/live-capture:text-4xl @4xl/live-capture:leading-snug', !done && (state !== 'listening' || heard === '') ? 'text-ink-mute' : 'text-ink')}>
+          <div className={cn('pt-16 text-2xl leading-snug font-medium text-pretty wrap-break-word whitespace-pre-wrap', !done && '@4xl/live-capture:text-xl @4xl/live-capture:leading-normal @4xl/live-capture:font-normal', !done && (state !== 'listening' || heard === '') ? 'text-ink-mute' : 'text-ink')}>
             {done ? summary : heard === '' ? placeholder : <Words heard={heard} marks={marks} quiet={state !== 'listening'} />}
           </div>
         </div>

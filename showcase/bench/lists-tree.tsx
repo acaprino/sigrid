@@ -314,7 +314,7 @@ export default function ListsTreeBench() {
               facts={[
                 { text: 'Design', color: 'amber' },
                 { text: 'Due today', tone: 'accent' },
-                { text: '3/5', numeric: true },
+                { text: '3/5', numeric: true, mark: <Icon name="tasks" /> },
               ]}
               current={selectedRow === 'brief'}
               onClick={() => setSelectedRow('brief')}
@@ -628,6 +628,13 @@ function MovingList() {
           />
         ))}
       </ItemList>
+      {/* A row that can be swiped has a ground of its own, over its actions: the one it lies on, page or card. */}
+      <ItemGroup title="On a card" variant="raised">
+        <ItemList aria-label="On a card">
+          <ItemRow title="Swiped on a card" leading={<Icon name="mail" />} swipe={{ end: { label: 'Archive', icon: 'archive', onAction: () => {} } }} />
+          <ItemRow title="No icon of its own" leading={<Icon name="" />} />
+        </ItemList>
+      </ItemGroup>
       {/* Rows with no key of their own (shown together by a condition): they come in together. */}
       <ItemList aria-label="Unkeyed list">
         <ItemRow title="Always here" />

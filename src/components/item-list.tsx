@@ -180,6 +180,8 @@ export type ItemFact = {
   text: React.ReactNode
   /** A colour the person gave to it (a label's, a project's), one of the palette's: an 8px dot before the words (R10). */
   color?: string | undefined
+  /** An icon before the words, when they alone do not say what they are (a clock before «1h 30m»): 14px, on their line. */
+  mark?: React.ReactNode
   /**
    * `strong`: the medium weight, for the fact that matters most (a priority). `accent`: semibold in the accent, for one
    * of the accent's places only (today, R2); on the chosen row it is the row's own ink, as every fact there.
@@ -368,6 +370,11 @@ const FACT_CONTROL = cn(
   "relative inline-flex min-w-0 cursor-default items-center gap-1 rounded-sm text-ink-mute hover:text-ink active:text-ink after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] pointer-coarse:after:-inset-y-3",
   FOCUS_RING,
 )
+
+/** The icon before the words of a fact, centred on their line. */
+function FactMark({ children }: { children: React.ReactNode }) {
+  return <span data-slot="item-row-fact-mark" className="inline-flex shrink-0 items-center [&_svg]:size-3.5">{children}</span>
+}
 
 const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-3 rounded-md px-3 py-2 text-start text-sm text-ink-soft pointer-coarse:min-h-11"
 const ROW_STATES = cn(ROW_CHOSEN, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
@@ -583,7 +590,7 @@ function SwipeableShell({
         data-slot="item-row-swipe-fg"
         data-dragging={dragging || undefined}
         style={offset !== 0 ? { translate: `${offset}px 0` } : undefined}
-        className="relative rounded-md bg-paper"
+        className="relative rounded-md bg-(--ground-here,var(--color-paper))"
       >
         {children}
       </div>
@@ -727,6 +734,7 @@ function ItemRow({ title, wrapTitle = false, lead = false, wrapDescription = fal
                 )}
               >
                 {fact.color ? <Dot color={fact.color} /> : null}
+                {fact.mark ? <FactMark>{fact.mark}</FactMark> : null}
                 <span className="truncate">{fact.text}</span>
               </span>
             ))}
@@ -853,6 +861,7 @@ function ItemRow({ title, wrapTitle = false, lead = false, wrapDescription = fal
             {pressed.map((fact, at) => (
               <button key={at} type="button" data-slot="item-row-fact" aria-label={fact.label} disabled={disabled} onClick={fact.onClick} className={cn(FACT_CONTROL, fact.numeric && "tabular-nums", fact.tone === "strong" && "font-medium")}>
                 {fact.color ? <Dot color={fact.color} /> : null}
+                {fact.mark ? <FactMark>{fact.mark}</FactMark> : null}
                 <span className="truncate">{fact.text}</span>
               </button>
             ))}
@@ -1051,7 +1060,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, contextualActions, 
   )
   return (
     <section {...rest} ref={groupRef} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} data-flush={flush || undefined} data-variant={variant} className="flex min-w-0 flex-col gap-0.5">
-      <div data-slot="item-group-heading" data-sticky={sticky || undefined} data-prominent={prominent || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-paper")}>
+      <div data-slot="item-group-heading" data-sticky={sticky || undefined} data-prominent={prominent || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-(--ground-here,var(--color-paper))")}>
         <Heading id={headingId} className={cn("flex min-w-0 flex-1", prominent ? "type-subheading text-ink" : GROUP_LABEL)}>
           {collapsible ? (
             <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", flush ? "-mx-3 px-3" : raised ? "px-4" : "px-3", FOCUS_RING_INSET)}>
@@ -1076,7 +1085,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, contextualActions, 
           </span>
         )}
       </div>
-      <div ref={rowsRef} id={bodyId} data-slot="item-group-rows" data-variant={variant} hidden={!shown} inert={!shown} {...(allowed && reveal.attrs)} className={variant === undefined ? undefined : cn("min-w-0", raised ? "rounded-lg bg-raised p-1 shadow-xs" : "border-b border-line")}>
+      <div ref={rowsRef} id={bodyId} data-slot="item-group-rows" data-variant={variant} hidden={!shown} inert={!shown} {...(allowed && reveal.attrs)} className={variant === undefined ? undefined : cn("min-w-0", raised ? "rounded-lg bg-raised p-1 shadow-xs [--ground-here:var(--color-raised)]" : "border-b border-line")}>
         <GroupedRowsContext.Provider value={variant !== undefined}>{children}</GroupedRowsContext.Provider>
       </div>
     </section>

@@ -500,14 +500,14 @@
    part follows and none has a class for it. A glyph in a mark of a fixed size (the tick of a checkbox, the dot of a
    step) and a glyph already sized for a finger (the views at the foot) keep theirs: `--glyph-step: 1` on the part.
    A box that only holds a glyph and has its size (the icon of a heading, of a place, of a group, a chevron) steps
-   with it, so the glyph never leaves its box and the words beside it keep their gap. */
+   with it, as does the empty place of a missing icon, so the glyph never leaves its box and the words beside it keep their gap. */
 @layer theme {
   @media (pointer: coarse) {
-    :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="workspace-switcher-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+    :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-icon-empty], [data-slot="tree-icon-empty"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="workspace-switcher-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
       --spacing: calc(0.25rem * var(--glyph-step, 1.25));
     }
   }
-  [data-touch-text] :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="workspace-switcher-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+  [data-touch-text] :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-icon-empty], [data-slot="tree-icon-empty"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="workspace-switcher-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
     --spacing: calc(0.25rem * var(--glyph-step, 1.25));
   }
   /* The size of a glyph of 16px here, for what must line up with one (`Button edge`). */
