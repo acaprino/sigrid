@@ -55,8 +55,9 @@ an exact export. Use `import type` for results with `kind: "type"`. When reading
 directly, `typeOnly` identifies the types among `also` and `fromLibraries` in each entry.
 A type ending in `…` is shortened. Read the named file for its full definition and
 inherited props (`passesOn`). Search [the catalogue](agents/catalog.json) by name instead of reading it
-whole. If a necessary part is missing, describe the function and stop work on that part. Add it generically
+whole. If a necessary base part is missing, describe the function and stop work on that part. Add it generically
 in Sigrid before using it in an app. Never copy a control into the app or add a replacement library.
+A drawing that belongs to one product [stays in that app](#what-belongs-to-one-product).
 
 | Task | Read in the installed package |
 |---|---|
@@ -69,7 +70,6 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
 | Select a range, read a slider while dragging or keep a result over a workspace | [Direct manipulation](docs/patterns.md#direct-manipulation) and the installed catalogue for `DataSelection`, `Slider` and `MultiPaneColumn` |
 | Choose a place on a geographic map, with a pin and a radius in metres | The `./geo-map` entry in the [technical reference](docs/reference.md) and the installed catalogue for `GeoMap` |
-| Show how far a person is on the way to a goal of the body (a phase of weight or training, physiotherapy) | [A goal of the body](docs/patterns.md#a-goal-of-the-body), the `./body-progress` entry in the [technical reference](docs/reference.md) and the installed catalogue for `BodyProgress` |
 | Draw an architecture, a map of services or a pipeline | [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance) and the installed catalogue for `GraphCanvas` and `GraphLegend` |
 | Show a change in state, location or data | [Motion by component](docs/motion.md#transitions-by-component) and [saved preferences](agents/starter/src/Settings.tsx) |
 | Review an interface | [Design rules R1–R15](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
@@ -99,10 +99,16 @@ with `IconProvider` (alongside optional live rendering parameters `strokeWidth`,
 Use `sigrid-catalog --packs` for their entries, native variants and supported settings, and [the icon guide](docs/icons/README.md) for native variants.
 The app chooses one pack for its interface.
 
-- An app uses only Sigrid's components. It never makes a component of its own that draws: no stylesheet, no class,
-  no primitive, no copy or restyling of a part of Sigrid. Its own code composes Sigrid's components into its screens
-  and wires them to its data.
-- An app adapts to Sigrid, never the other way round. Sigrid changes only when a component or a primitive that a
+- An app takes its base interface from Sigrid: controls, rows, cards, overlays, layout and navigation. It never makes
+  its own version of them: no stylesheet, no class, no primitive, no copy or restyling of a part of Sigrid. Its own code
+  composes Sigrid's components into its screens and wires them to its data.
+- <a id="what-belongs-to-one-product"></a>**What belongs to one product stays in that app (the owner's rule of 2026-12-22).**
+  A drawing made for the subject of one app, such as a 3D body lit by how far a training phase is, has no place in a
+  design system. The app draws it in a folder of its own, with its classes and stylesheet, and excepts only that folder
+  from `own-class`. It still takes the colours, type and spacing from Sigrid's tokens, composes Sigrid's parts for the
+  words and buttons around the drawing and follows the person's motion settings, contrast and keyboard. Ask before
+  adding a part to Sigrid: would an app about something else use it? When it would not, it stays in the app.
+- An app adapts to Sigrid, never the other way round. Sigrid changes only when a base component or a primitive that a
   function needs is really missing: then it is added to Sigrid, generic, and every app takes it from there.
 - The same holds for an icon. Run `npm exec --no -- sigrid-catalog --search-icons "mettere da parte i soldi"` with the
   intended meaning in English or Italian. Use a result marked `<Icon name="…" />` directly in the app. Search first
@@ -255,8 +261,8 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
-   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`, `/body-progress`, `/chart`, `/motion`, `/generative`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
-   xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; `/geo-map` (`GeoMap`, a map with a pin and a radius in metres) needs `npm install maplibre-gl@6.23.0`, an optional peer; `/body-progress` (`BodyProgress`, a figure of a person in 3D lit by how much of a way is done) installs nothing and loads the one figure it shows; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
+   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`, `/chart`, `/motion`, `/generative`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
+   xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; `/geo-map` (`GeoMap`, a map with a pin and a radius in metres) needs `npm install maplibre-gl@6.23.0`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
    Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
    `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
@@ -304,8 +310,7 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
   For a separate effect, use the tree-shakeable `@acaprino/sigrid/motion` entry. Never duplicate a built-in cue
   or write app keyframes, animation loops or bare `motion` wrappers.
 - Keep motion [ADHD-first](docs/motion.md#adhd-first-motion): it explains a change and stays within its budget.
-  Keep idle controls and skeletons still. Optional continuous decoration uses the `loop` movement. The first view is steady,
-  with [one exception](docs/motion.md#the-one-first-view-that-moves) that belongs to `BodyProgress` and extends to nothing else. `MotionChoice` lets a person hold loops, pointer effects
+  Keep idle controls and skeletons still. Optional continuous decoration uses the `loop` movement. `MotionChoice` lets a person hold loops, pointer effects
   and signals from elsewhere with one switch each (`withCause` for an app's own Focus command).
 - Inherit `MotionProvider` by default. Where supported, `animated` overrides the provider's enable switch for
   that part. Keep the user’s opt-out intact. The named movement, preset and system reduced-motion preference still apply. Rich (`premium`)
@@ -407,7 +412,8 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
 
 ### Change toolkit code
 
-- Add a part only when an app needs a missing function that other apps can reuse. [Classify each part by
+- Add a part only when an app needs a missing function that other apps can reuse. A drawing that
+  [belongs to one product](#what-belongs-to-one-product) stays in that app. [Classify each part by
   its job](#choose-a-part-by-its-job), even when several share a demo or an optional entry. Keep the showcase
   sidebar in the order **Primitives → Components → Assemblies → Layouts**. Give each part a discoverable
   example in its own section.

@@ -33,8 +33,8 @@ import { ITALIAN_WORDS } from '../src/words-it'
 
 const settings = (preset: MotionPresetName, own: Partial<MotionSettings> = {}): MotionSettings => ({ ...DEFAULT_MOTION_SETTINGS, preset, ...own })
 const spec = (name: MovementName): MovementSpec => MOVEMENTS[name]
-/** What answers a gesture: everything but the pass of light (a notice, once), the first filling of a figure (once on a page) and what has no end. */
-const ANSWERS = MOVEMENT_NAMES.filter((name) => name !== 'attention' && name !== 'figure-fill' && spec(name).endless !== true)
+/** What answers a gesture: everything but the pass of light (a notice, once) and what has no end. */
+const ANSWERS = MOVEMENT_NAMES.filter((name) => name !== 'attention' && spec(name).endless !== true)
 
 describe('the budget of a movement', () => {
   test('nothing that answers a gesture outlasts 340 ms, and nothing in Calm outlasts 190 ms', () => {
@@ -80,28 +80,6 @@ describe('the budget of a movement', () => {
       // A menu, a window and a drawer leave in the toolkit's shortest time (`--motion-faster`, motion.css).
       for (const surface of ['popup', 'dialog', 'drawer'] as const) expect(MOTION_TIMES.faster).toBeLessThan(movementMs(surface, settings(preset)))
     }
-  })
-})
-
-describe('the figure that fills once is the other exception to the budget', () => {
-  test('it lasts at most two seconds in Rich, ends, and is still in Calm and in Minimal', () => {
-    expect(movementMs('figure-fill', settings('premium'))).toBe(MOTION_TIMING.figure)
-    expect(MOTION_TIMING.figure).toBeGreaterThan(MOTION_TIMES.peak)
-    expect(MOTION_TIMING.figure).toBeLessThanOrEqual(2000)
-    for (const preset of ['calm', 'quiet'] as const) expect(movementMs('figure-fill', settings(preset)), preset).toBe(0)
-    expect(spec('figure-fill').endless).toBeUndefined()
-    expect(spec('figure-fill').essential).toBeUndefined()
-    expect(spec('figure-fill').frequency).toBe('rare')
-  })
-
-  test('the person holds it by its name or with what moves by itself, and changes its speed', () => {
-    expect(MOVEMENTS_BY_CAUSE.itself).toContain('figure-fill')
-    expect(movementMs('figure-fill', withCause('itself', false, settings('premium')))).toBe(0)
-    expect(movementMs('figure-fill', withMovement('figure-fill', false, settings('premium')))).toBe(0)
-    expect(movementMs('figure-fill', settings('premium', { speed: { 'figure-fill': 0.5 } }))).toBe(MOTION_TIMING.figure / 2)
-    // In Calm it is asked for by name, and Minimal never plays it.
-    expect(movementMs('figure-fill', withMovement('figure-fill', true, settings('calm')))).toBe(MOTION_TIMING.figure)
-    expect(movementMs('figure-fill', withMovement('figure-fill', true, settings('quiet')))).toBe(0)
   })
 })
 
