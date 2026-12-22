@@ -1195,6 +1195,26 @@ export interface Words {
     readonly noMicrophone: string
     readonly failed: string
   }
+  /** What `LiveCapture` says by itself. */
+  readonly liveCapture: {
+    /** The name of the words heard, a part that scrolls. */
+    readonly heard: string
+    /** The name of the list, when the app gives none. */
+    readonly items: string
+    /** The mark of a thing a correction just changed. */
+    readonly updated: string
+    /** The name of the button that takes a thing away. */
+    readonly remove: (title: string) => string
+    /** Said to screen readers when things land in the list, and when one is corrected. */
+    readonly added: (titles: string) => string
+    readonly corrected: (title: string) => string
+    /** The name of `LiveCaptureBar`, of its round button in its two states, and the line under it. */
+    readonly commands: string
+    readonly pause: string
+    readonly resume: string
+    readonly tapToPause: string
+    readonly tapToResume: string
+  }
   /** What `VoiceRecorder` and `useVoiceRecorder` say by themselves. */
   readonly voiceRecorder: {
     /** Default accessible name of the recorder group. */
@@ -2584,6 +2604,19 @@ export const DEFAULT_WORDS: Words = {
     denied: 'The microphone is not allowed',
     noMicrophone: 'No microphone was found',
     failed: 'The microphone stopped',
+  },
+  liveCapture: {
+    heard: 'What was said',
+    items: 'Caught',
+    updated: 'Updated',
+    remove: (title) => `Remove: ${title}`,
+    added: (titles) => `Added: ${titles}`,
+    corrected: (title) => `Updated: ${title}`,
+    commands: 'Voice',
+    pause: 'Pause',
+    resume: 'Resume',
+    tapToPause: 'Tap to pause',
+    tapToResume: 'Paused. Tap to resume',
   },
   voiceRecorder: {
     label: 'Voice recorder',

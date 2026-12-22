@@ -241,6 +241,11 @@ export type ScheduleSpanBarProps = {
    */
   markWhenNarrow?: boolean | undefined
   /**
+   * With `markWhenNarrow`, the room free after the bar, in widths of the bar: a bar too narrow for its title writes it
+   * there, on the bar's own ground, and a press on it is a press on the bar. Absent, or 0: the bar keeps its dot alone.
+   */
+  roomAfter?: number | undefined
+  /**
    * Called with the new state when the person ticks the checkbox drawn at the start of the bar (checked when `done`).
    * The checkbox lies over the bar but outside its button, in a frame that holds both: ticking it does not call
    * `onClick` and does not start a drag. With `markWhenNarrow` a bar under 72px wide does not draw it: there is no
@@ -272,6 +277,7 @@ export function ScheduleSpanBar({
   continuesBefore = false,
   continuesAfter = false,
   markWhenNarrow = false,
+  roomAfter = 0,
   onDoneChange,
   doneLabel,
   onClick,
@@ -303,6 +309,7 @@ export function ScheduleSpanBar({
         continuesAfter && 'rounded-e-none pe-2',
         onDoneChange && 'ps-7 pointer-coarse:min-h-11 pointer-coarse:ps-11',
         markWhenNarrow && '@max-[4.5rem]:justify-center @max-[4.5rem]:px-0',
+        roomAfter > 0 && 'relative',
         selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
         FOCUS_RING_INSET,
         className,
@@ -330,6 +337,15 @@ export function ScheduleSpanBar({
         </span>
       ) : null}
       {continuesAfter ? <Icon name="chevron" className={cn('size-3.5 text-ink-mute', hideWhenNarrow)} /> : null}
+      {markWhenNarrow && roomAfter > 0 ? (
+        <span
+          data-slot="schedule-span-bar-beside"
+          style={{ maxWidth: `${roomAfter * 100}%` }}
+          className={cn('absolute inset-y-0 start-full hidden items-center ps-1 font-medium @max-[4.5rem]:flex', done ? 'text-ink-mute line-through' : 'text-ink')}
+        >
+          <span className="truncate rounded-sm bg-paper px-1">{title}</span>
+        </span>
+      ) : null}
     </button>
   )
   if (!onDoneChange) return button

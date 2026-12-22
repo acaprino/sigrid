@@ -1,7 +1,7 @@
 // Real targets and local artwork for the media, instrument and motion pages. Previews never request a graphics context.
 import * as React from 'react'
-import { ChipStrip, MediaGrid, MediaCard, MediaShelf, MediaHero, MediaStage, ImageCompare, FlipCard, Lightbox, type MediaGridProps } from '../../src/components'
-import { Button, Cell, Cluster, Column, Heading, Select, Text, ToggleGroup, ToggleGroupItem, RotaryDial, RulerSlider, WheelPicker, Rating, MotionText, DotMatrix, Milestone, MaterialSurface, VoiceOrb } from '../../src/primitives'
+import { ChipStrip, FocusCard, MediaGrid, MediaCard, MediaShelf, MediaHero, MediaStage, ImageCompare, FlipCard, Lightbox, type MediaGridProps } from '../../src/components'
+import { Button, Icon, Cell, Cluster, Column, Heading, Select, Text, ToggleGroup, ToggleGroupItem, RotaryDial, RulerSlider, WheelPicker, Rating, MotionText, DotMatrix, Milestone, MaterialSurface, SilkStage, VoiceOrb } from '../../src/primitives'
 import { Section, useShowcaseLinks } from '../parts'
 
 const covers = ([
@@ -125,6 +125,15 @@ export function MediaSample({ id, animated = false, preview = false }: SamplePro
     </Column>
     case 'voice-orb': return <Column><VoiceOrb label={value > 0 ? 'Listening' : 'Silent'} level={value / 100} animated={animated} />
       {!preview && <RulerSlider {...dial} aria-label="Input level" formatValue={v => v + '%'} />}</Column>
+    case 'silk-stage': return <Column>
+      <div className="h-80 w-full">
+        <SilkStage lit={value > 0} level={value / 100} animated={animated}>
+          <Column gap="xs" pad="lg"><Heading size="display" level={3}>{value > 0 ? 'I’m listening' : 'What’s on your mind?'}</Heading><Text variant="soft">Say it all as it comes</Text></Column>
+        </SilkStage>
+      </div>
+      {!preview && <RulerSlider {...dial} aria-label="Voice level" formatValue={v => v + '%'} />}
+      {!preview && <FocusCard aria-label="Now" silk eyebrow="Now" title="Send the draft to the team" subtitle="11:00 · 45 min" actions={[{ id: 'done', label: 'Complete', icon: <Icon name="check" /> }, { id: 'timer', label: 'Start the timer', icon: <Icon name="focus" />, iconOnly: true }]} />}
+    </Column>
     default: return <Collection id={id} animated={animated} preview={preview} />
   }
 }

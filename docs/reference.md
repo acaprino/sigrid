@@ -1424,6 +1424,12 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   from a centered `stacked` stage to a thumb-first `compact` layout below 400px (or locked with `layout`); pair it with
   `useVoiceRecorder()` for browser `MediaRecorder` capture, or pass `mode`, `level`, `src` and `duration` from a native
   recorder. `Waveform` (`/primitives`) is the wave on its own.
+- `LiveCapture` (`/assemblies`) is for speaking many things at once and seeing each understood: the words `heard`, large,
+  with what the app recognized in them tinted (`marks`), and the `items` made of them, newest first, each with its
+  `facts`. An item keeps its `id` while later sentences correct it; `updated` shows the label «Updated» until the app
+  takes it back. `state` is `listening`, `paused` or `done`, which puts a `summary` in the place of the words. Give it a
+  height. `LiveCaptureBar` goes under it: the round button that pauses and resumes, the voice as a halo (`level`) and
+  the time, between the app's two ways out (`start`, `end`). Both only draw: the app transcribes, understands and saves.
 
 ```tsx
 const player = useRef<AudioPlayerHandle>(null)
@@ -1437,6 +1443,9 @@ const [time, setTime] = useState(0)
 <Dictation {...useDictation({ lang: 'it-IT' })} placeholder="Press the microphone and speak" />
 
 <VoiceRecorder {...useVoiceRecorder({ onSend: (take) => uploadVoice(take.blob) })} primary />
+
+<LiveCapture heard={text} marks={recognized} items={caught} state={paused ? 'paused' : 'listening'} placeholder="Go ahead…" onRemove={remove} />
+<LiveCaptureBar listening={!paused} level={level} elapsed={seconds} onToggle={toggle} start={<Button variant="outline" onAction={discard}>Discard</Button>} end={<Button onAction={save}>Save {caught.length}</Button>} />
 ```
 
 ```tsx

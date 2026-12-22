@@ -777,6 +777,8 @@ that settles once `columns` holds the outcome: the card stays where it was let g
 puts it back. Render `moveAction(cardTitle)` in the card's actions so
 the same moves are available from the keyboard and on touch. On a narrow window people swipe between columns or
 choose one from the chips. If the screen also has a list view, put the view switch in the toolbar.
+A board that is as wide as its page takes `inset`: its first lane starts where the page's title does and the lanes
+scroll up to the edges. Never put a full-width board against the sidebar with no margin.
 
 **Focus.** For one thing at a time. No sidebar and no inspector: the thing, how many are left, the way out, and the
 actions with the main one first. It is the screen where the accent has the least to compete with. A focus screen that

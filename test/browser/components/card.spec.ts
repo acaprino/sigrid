@@ -483,6 +483,17 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     const focusCard = featuredCardsSection.locator('[data-slot="focus-card"]')
     expect(await focusCard.evaluate((el) => el.closest('[data-slot="card"]') === null)).toBe(true)
     await expect(focusCard.locator('[data-slot="focus-card-badge"]')).toHaveText('25:00')
+    // Its silk is a decoration that falls from the end side: out of the way of the pointer, of the reader and of the title.
+    const silk = focusCard.locator('[data-slot="focus-card-silk"]')
+    await expect(silk).toHaveAttribute('aria-hidden', 'true')
+    await expect(silk).toHaveCSS('pointer-events', 'none')
+    const reach = await focusCard.evaluate((el) => {
+      const card = el.getBoundingClientRect()
+      const end = el.querySelector('[data-slot="silk-stage-end"]')!.getBoundingClientRect()
+      return { start: end.left - card.left, end: card.right - end.right, width: card.width }
+    })
+    expect(reach.end).toBeLessThanOrEqual(1)
+    expect(reach.start).toBeGreaterThan(reach.width / 3)
     const startFocusBtn = focusCard.getByRole('button', { name: 'Start focus', exact: true })
     await startFocusBtn.click()
     const pauseFocusBtn = focusCard.getByRole('button', { name: 'Pause focus', exact: true })
@@ -492,6 +503,20 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
 
     await focusCard.getByRole('button', { name: 'Skip', exact: true }).click()
     await expect(telemetry).toContainText('skips:1')
+
+    // A lead row: the title of a focus card, with the row's own control beside its first line.
+    const lead = stage.getByTestId('lead-card-section')
+    const leadTitle = lead.locator('[data-slot="item-row-title"]')
+    const [leadSize, cardTitleSize] = await Promise.all([leadTitle, focusCard.locator('[data-slot="focus-card-title"]')].map((title) => title.evaluate((el) => getComputedStyle(el).fontSize)))
+    expect(leadSize).toBe(cardTitleSize)
+    const [tick, words] = await Promise.all([requireBox(lead.locator('[data-slot="item-row-control"] [data-slot="checkbox"]')), requireBox(leadTitle)])
+    const line = await leadTitle.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+    expect(Math.abs(tick.y + tick.height / 2 - (words.y + line / 2))).toBeLessThanOrEqual(3)
+    // An action drawn as its icon alone keeps its name.
+    const timer = lead.getByRole('button', { name: 'Start the timer', exact: true })
+    await expect(timer).toHaveText('')
+    const timerBox = await requireBox(timer)
+    expect(Math.abs(timerBox.width - timerBox.height)).toBeLessThanOrEqual(1)
 
     // PreviewCard: outside any outer `Card` (R4), inert preview stage, clickable button & link cards.
     const previewButtonCard = featuredCardsSection.getByTestId('preview-card-button')

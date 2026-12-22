@@ -55,5 +55,6 @@ export { Swatches, type SwatchesProps } from './primitives/Swatches'
 export { RotaryDial, type RotaryDialProps, RulerSlider, type RulerSliderProps, Rating, type RatingProps, WheelPicker, type WheelPickerProps } from './primitives/instruments'
 export { MotionText, type MotionTextProps, DotMatrix, type DotMatrixProps, Milestone, type MilestoneProps } from './primitives/motion-display'
 export { MaterialSurface, type MaterialSurfaceProps, VoiceOrb, type VoiceOrbProps } from './primitives/material-surface'
+export { SilkStage, type SilkStageProps } from './primitives/silk-stage'
 
 export * from './compat/primitives'

@@ -105,6 +105,12 @@ export type BoardProps<T> = {
    * section heading; 2 where the board is the page's one section. */
   headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
   /**
+   * For a board that is as wide as its page, with nothing around it: the first lane starts at the page's own margin (as
+   * its title does, `Column pad="lg"`), the last one ends at it, and between the two the lanes scroll up to the edges.
+   * Without it the board fills its holder, which gives it its room.
+   */
+  inset?: boolean | undefined
+  /**
    * Enables the settling motion when a card reaches another column (off by default, never with prefers-reduced-motion).
    * A removed card fades and its room closes up. Column chips show their lane immediately.
    */
@@ -238,7 +244,7 @@ function ignoreNextPress(view: Window, letGo: boolean): void {
 }
 
 /** The columns of one flow side by side, each a lane of cards carried from one to another. */
-function Board<T>({ "aria-label": label, columns: given, getKey, renderItem, onItemMove, onItemReorder, itemData, onColumnMove, onExternalDrop, after, column: heldColumn, onColumnChange, headingLevel = 3, animated }: BoardProps<T>) {
+function Board<T>({ "aria-label": label, columns: given, getKey, renderItem, onItemMove, onItemReorder, itemData, onColumnMove, onExternalDrop, after, column: heldColumn, onColumnChange, headingLevel = 3, inset = false, animated }: BoardProps<T>) {
   const words = useWords()
   // The cards whose move the app has not answered yet: each stays where it was let go.
   const [places, setPlaces] = React.useState<readonly HeldPlace[]>([])
@@ -692,7 +698,7 @@ function Board<T>({ "aria-label": label, columns: given, getKey, renderItem, onI
         }}
         className={cn(
           // A held card stays pressed until it is let go: the pressed tint is for a press, not for the card left behind.
-          "relative isolate rounded-md bg-raised shadow-xs data-held:opacity-35 data-held:shadow-none data-held:ring-1 data-held:ring-line data-held:ring-inset not-data-held:has-[[data-slot=board-card-title]:active]:bg-selected",
+          "relative isolate rounded-md bg-raised shadow-xs hover:shadow-sm data-held:opacity-35 data-held:shadow-none data-held:ring-1 data-held:ring-line data-held:ring-inset not-data-held:has-[[data-slot=board-card-title]:active]:bg-selected",
           canDrag && "cursor-grab select-none active:cursor-grabbing active:shadow-xs",
           "data-insert:before:pointer-events-none data-insert:before:absolute data-insert:before:inset-x-0 data-insert:before:h-0.5 data-insert:before:rounded-full data-insert:before:bg-accent-mark",
           "data-[insert=before]:before:-top-1 data-[insert=after]:before:-bottom-1",
@@ -736,7 +742,7 @@ function Board<T>({ "aria-label": label, columns: given, getKey, renderItem, onI
   return (
     <div ref={root} data-slot="board" data-dragging={dragging ? "" : undefined} className="flex min-h-0 w-full min-w-0 max-w-full flex-1 flex-col">
       {narrow && real.length > 1 ? (
-        <div data-slot="board-chips" className="pb-3">
+        <div data-slot="board-chips" className={cn("pb-3", inset && "px-4")}>
           <ChipStrip aria-label={words.board.columns} surface="sheet" animated={false} items={real.map((c) => ({ value: c.id, label: c.title, color: c.color, pressed: c.id === shown }))} onToggle={goTo} />
         </div>
       ) : null}
@@ -748,7 +754,7 @@ function Board<T>({ "aria-label": label, columns: given, getKey, renderItem, onI
         onDragEnd={() => setMark(null)}
         data-scroll-x=""
         data-scroll-shade="x"
-        className={cn("flex min-h-0 flex-1 items-stretch gap-3 overflow-x-auto overscroll-x-contain px-0.5 pt-0.5 pb-2 scroll-px-0.5", !dragging && "pointer-coarse:snap-x pointer-coarse:snap-mandatory")}
+        className={cn("flex min-h-0 flex-1 items-stretch gap-3 overflow-x-auto overscroll-x-contain pt-0.5", inset ? "px-4 pb-4 scroll-px-4" : "px-0.5 pb-2 scroll-px-0.5", !dragging && "pointer-coarse:snap-x pointer-coarse:snap-mandatory")}
       >
         {columns.map((col) =>
           col.dropOnly ? (
@@ -762,7 +768,9 @@ function Board<T>({ "aria-label": label, columns: given, getKey, renderItem, onI
               onDragOver={over(col)}
               onDragLeave={leave(col.id)}
               onDrop={drop(col)}
-              className="flex w-10 shrink-0 snap-start items-center justify-center self-stretch rounded-lg border border-dashed border-line bg-paper-2/40 data-lit:border-accent-mark/50 data-lit:bg-paper-2/80 data-item-target:bg-selected/60"
+              // A lane folded on its side: the same ground and the name where the others have theirs. It is dashed, as a place that
+              // waits for something, only while a card is carried.
+              className="flex w-10 shrink-0 snap-start items-start justify-center self-stretch rounded-lg border border-line/70 bg-paper-2/65 py-4 data-lit:border-dashed data-lit:border-accent-mark/50 data-lit:bg-paper-2/80 data-item-target:bg-selected/60"
             >
               <span className="rotate-180 text-2xs font-medium whitespace-nowrap text-ink-soft [writing-mode:vertical-rl]">{col.title}</span>
             </section>
@@ -844,7 +852,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
         draggable={headingDrag ? true : undefined}
         onDragStart={headingDrag}
         className={cn(
-          "flex min-h-(--control-sm) shrink-0 items-center gap-2 px-1 py-1 text-ink pointer-coarse:min-h-11",
+          "group/heading relative flex min-h-(--control-sm) shrink-0 items-center gap-2 px-1 py-1 text-ink pointer-coarse:min-h-11",
           headingDrag && "cursor-grab active:cursor-grabbing",
         )}
       >
@@ -854,12 +862,14 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
           {col.title}
         </Name>
         {col.count === undefined ? null : <Count value={col.count} showZero rolling={false} className="font-medium" />}
-        {col.actions || headingDrag ? (
-          <span className="ms-auto flex shrink-0 items-center gap-1">
-            {col.contextualActions !== false && col.actions ? <span {...rowActionAttrs(col.contextualActions, "group")} className="flex items-center gap-1">{col.actions}</span> : col.actions}
-            {headingDrag ? <GripVertical aria-hidden="true" data-slot="board-column-grip" className="size-3.5 shrink-0 text-ink-mute" /> : null}
+        {/* Its last button is in line with the ones of the cards under it. */}
+        {col.actions ? (
+          <span {...(col.contextualActions !== false ? rowActionAttrs(col.contextualActions, "group") : {})} className="ms-auto me-1 flex shrink-0 items-center gap-1">
+            {col.actions}
           </span>
         ) : null}
+        {/* In the lane's own margin, so that it takes no room from the name nor moves the actions. */}
+        {headingDrag ? <GripVertical aria-hidden="true" data-slot="board-column-grip" className="absolute -start-2 size-3 text-ink-mute opacity-0 group-hover/heading:opacity-100" /> : null}
       </div>
       {/* Leave room for the focus ring, the top insertion bar, and a card settling above its final position. */}
       <div data-slot="board-items" data-scroll-shade="" className="min-h-0 flex-initial overflow-y-auto overscroll-held px-0.5 pt-2 pb-1">
@@ -954,8 +964,10 @@ function BoardCard({ eyebrow, title, titleLabel, description, onClick, done = fa
               </p>
             ) : null}
           </div>
-          {read.length > 0 ? (
-            <span data-slot="board-card-facts" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-ink-mute">
+          {facts && facts.length > 0 ? (
+            // One line that wraps: what is only read first, then what answers a press. With a finger it stands a little
+            // lower, so that the title keeps its own reach above it.
+            <span data-slot="board-card-facts" className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-ink-mute", pressed.length > 0 && "pointer-coarse:mt-1")}>
               {read.map((fact, at) => (
                 <React.Fragment key={at}>
                   {at > 0 && !fact.color ? <span aria-hidden="true">·</span> : null}
@@ -965,12 +977,8 @@ function BoardCard({ eyebrow, title, titleLabel, description, onClick, done = fa
                   </span>
                 </React.Fragment>
               ))}
-            </span>
-          ) : null}
-          {pressed.length > 0 ? (
-            <span data-slot="board-card-fact-controls" className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-2xs", ABOVE)}>
               {pressed.map((fact, at) => (
-                <button key={at} type="button" data-slot="board-card-fact" aria-label={fact.label} onClick={fact.onClick} className={cn("inline-flex min-w-0 touch-manipulation cursor-default items-center gap-1 rounded-sm text-ink-mute hover:text-ink active:bg-selected active:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11", FOCUS_RING)}>
+                <button key={`press-${at}`} type="button" data-slot="board-card-fact" aria-label={fact.label} onClick={fact.onClick} className={cn("inline-flex min-w-0 touch-manipulation cursor-default items-center gap-1 rounded-sm text-ink-mute hover:text-ink active:bg-selected active:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11", ABOVE, FOCUS_RING)}>
                   {fact.color ? <Dot color={fact.color} /> : null}
                   <span className="truncate">{fact.text}</span>
                 </button>

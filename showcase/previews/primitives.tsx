@@ -48,6 +48,7 @@ export const primitivePreviews = {
   'milestone': <MediaSample id="milestone" preview />,
   'material-surface': <MediaSample id="material-surface" preview />,
   'voice-orb': <MediaSample id="voice-orb" preview />,
+  'silk-stage': <MediaSample id="silk-stage" preview />,
   swatches: <Swatches label="Project colour" colors={swatchColors} value={swatchColors[0]!} onChange={keepSample} />,
   'number-field': <NumberField aria-label="Guests" min={1} max={12} value={2} onValueChange={keepSample} />,
   'pin-input': <PinInput label="Code" length={4} value="49" animated={false} onValueChange={keepSample} />,
