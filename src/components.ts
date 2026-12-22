@@ -58,6 +58,7 @@ export { DocumentSearch, type DocumentSearchProps } from './components/document-
 export { TextDiff, type TextDiffProps } from './components/text-diff'
 export { ExtractionField, type ExtractedValue, type ExtractedField, type ExtractionFieldProps } from './components/extraction-field'
 export { redactText, RedactionPreview, type RedactionOptions, type RedactionPreviewProps } from './components/redaction-preview'
+export { MediaHero, type MediaHeroProps } from './components/media-hero'
 export { MediaCard, type MediaCardProps, MediaGrid, type MediaGridProps, MediaShelf, type MediaShelfProps, MediaStage, type MediaStageProps } from './components/media'
 export { ImageCompare, type ImageCompareProps } from './components/image-compare'
 export { FlipCard, type FlipCardProps } from './components/flip-card'

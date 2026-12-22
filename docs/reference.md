@@ -18,6 +18,10 @@ const theme = extendTheme('ashfall', {
 ```
 
 The display sizes are `compact`, `poster` and `hero`. Tracking is `tight`, `normal` or `open`.
+`heading.displayOnly` keeps the face for display titles: the titles of pages, sections and cards stay in the
+interface font. `display.figure` (`poster` up to 56px, `hero` up to 96px) enlarges the one figure of a screen,
+`Metric size="lg"`, with the same weight and tracking. Choose it when that figure has a few digits. Archivo ships
+weights 400 to 800.
 `applyDisplayType(root, null)` restores the scale. Stretch accepts 50% to 200% and depends on the loaded face.
 `applyFont(root, font, { monoFont: 'geist-mono' })` picks the code face for a manual theme. Pass `null` for
 `monoFont` to clear it. Omitting the option preserves the current code face.
@@ -342,7 +346,7 @@ only when a face is rendered. Inter and the system stack supply missing glyphs.
 `applyFont(el, 'plex', { iconStroke: 1.75 })` pairs the face with a 1.75px stroke on standard interface icons.
 The stroke applies within that scope and survives theme changes. Omit `iconStroke` to inherit it (1.5px by default).
 `applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 600)` sets bundled
-Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108%'` for variable-width `archivo`) for that scope.
+Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108%'` for variable-width `archivo`) for that scope. A last argument `{ displayOnly: true }` limits it to `Heading size="display"`.
 `applyNumericFont(el, 'archivo', { stretch: '108%' })` sets a dedicated tabular face for numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`) without affecting prose (`--font-sans`) or code (`--font-mono`). Load any face outside `BUNDLED_FONT_IDS` locally.
 Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherited role. See **Foundations → Typography** in the showcase.
 

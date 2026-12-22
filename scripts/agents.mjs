@@ -107,6 +107,10 @@ const typeText = (type, at) => short(checker.typeToString(type, at, ts.TypeForma
 
 /** The fields of an object type that the toolkit declares, with their comments; and whether it has others, from a library or the browser. */
 function fieldsOf(type, at) {
+  const needs = (side, name) => {
+    const field = checker.getPropertyOfType(checker.getApparentType(side), name)
+    return field !== undefined && !(field.flags & ts.SymbolFlags.Optional)
+  }
   // Each side of a union has its own fields (`AttachmentMarks` takes a summary, or the attachments themselves).
   const sides = type.isUnion() ? type.types : [type]
   const listed = new Map()
@@ -119,12 +123,15 @@ function fieldsOf(type, at) {
         continue
       }
       if (listed.has(prop.name)) continue
+      const kind = checker.getTypeOfSymbolAtLocation(prop, at)
+      // A side that only shuts a field out (`parts?: undefined`) leaves it to the side that has it.
+      if (sides.length > 1 && kind.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Never)) continue
       const text = say(prop.getDocumentationComment(checker))
       listed.set(prop.name, {
         name: prop.name,
-        type: typeText(checker.getTypeOfSymbolAtLocation(prop, at), at),
-        // In a union a field is needed only on its own side.
-        ...(prop.flags & ts.SymbolFlags.Optional || sides.length > 1 ? {} : { required: true }),
+        type: typeText(kind, at),
+        // In a union a field is needed only when every side needs it.
+        ...(sides.every((other) => needs(other, prop.name)) ? { required: true } : {}),
         ...(text ? { doc: text } : {}),
       })
     }

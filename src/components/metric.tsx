@@ -30,6 +30,8 @@ export type MetricProps = {
   label: string
   /** The figure itself, rendered in tabular figures (`2xl` semibold; `4xl` with `size="lg"`). Zero is always displayed. */
   value: number | string
+  /** What the figure is counted in, small on its baseline («kcal left», «kg»). A currency belongs in `format`. */
+  unit?: string | undefined
   /** Optional period-over-period change, always paired with a direction icon and accessible direction text. */
   delta?: MetricDelta | undefined
   /** Short context beside the delta or under the value («vs last 30 days»). */
@@ -54,7 +56,8 @@ export type MetricProps = {
    */
   variant?: "raised" | "quiet" | "plain" | undefined
   /**
-   * `lg`: the one figure a screen is about (a balance, what is left of a budget), at the display size (40px). One on a
+   * `lg`: the one figure a screen is about (a balance, what is left of a budget), at the display size (40px, or
+   * the size `display.figure` gives it in the theme). One on a
    * screen, at its head: the other figures of the screen stay `md`, so this is where the eye lands
    * (docs/mobile.md, «One thing is the largest»).
    */
@@ -96,6 +99,7 @@ function isNumberSeries(value: readonly number[] | React.ReactNode): value is re
 export function Metric({
   label,
   value,
+  unit,
   delta,
   caption,
   rolling,
@@ -120,6 +124,7 @@ export function Metric({
   const deltaTone = delta ? (delta.tone ?? defaultTone(delta.direction)) : undefined
   const sparkTone: SparklineTone = deltaTone === "success" ? "success" : deltaTone === "danger" ? "danger" : "accent"
   const series = isNumberSeries(sparkline) ? sparkline : null
+  const figure = <Count figure value={value} showZero rolling={rolling} interpolate={interpolate} format={format} animated={animated} className={cn("text-ink", FIGURE[size])} />
   const hasSparkline = series ? series.filter(Number.isFinite).length >= 2 : !isEmptyNode(sparkline)
 
   return (
@@ -138,7 +143,12 @@ export function Metric({
 
       <div className="flex items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <Count figure value={value} showZero rolling={rolling} interpolate={interpolate} format={format} animated={animated} className={cn("text-ink", FIGURE[size])} />
+          {unit ? (
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              {figure}
+              <span data-slot="metric-unit" className={cn("text-ink-soft", size === "lg" ? "text-base" : "text-sm")}>{unit}</span>
+            </p>
+          ) : figure}
           {delta || caption ? (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {delta && deltaTone ? (

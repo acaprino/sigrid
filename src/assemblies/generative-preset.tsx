@@ -468,6 +468,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
       props: {
         label: g.string({ description: 'What the figure measures' }),
         value: g.value({ description: 'Formatted or numeric value' }),
+        unit: g.optional(g.string({ description: 'What the figure is counted in, such as "kcal"; a currency stays in value' })),
         delta: g.optional(g.string({ description: 'Change text such as "+12%"' })),
         direction: g.optional(g.enum(DELTA_DIRECTIONS, { default: 'flat' })),
         tone: g.optional(g.enum(DELTA_TONES)),
@@ -491,6 +492,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
           <Metric
             label={props.label}
             value={props.value}
+            unit={props.unit}
             delta={delta}
             caption={props.caption}
             sparkline={props.sparkline}

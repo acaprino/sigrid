@@ -587,6 +587,7 @@ function ShowcaseShellBody({
       case 'media-grid': return <MediaExample id="media-grid" title="MediaGrid" animated={animated} />
       case 'media-card': return <MediaExample id="media-card" title="MediaCard" animated={animated} />
       case 'media-shelf': return <MediaExample id="media-shelf" title="MediaShelf" animated={animated} />
+      case 'media-hero': return <MediaExample id="media-hero" title="MediaHero" animated={animated} />
       case 'media-stage': return <MediaExample id="media-stage" title="MediaStage" animated={animated} />
       case 'image-compare': return <MediaExample id="image-compare" title="ImageCompare" animated={animated} />
       case 'rotary-dial': return <MediaExample id="rotary-dial" title="RotaryDial" animated={animated} />

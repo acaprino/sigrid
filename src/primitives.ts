@@ -27,7 +27,7 @@ export { MorphIcon, type MorphIconName, type MorphIconProps } from './primitives
 export { Kbd, Shortcut, type KbdProps, type KbdSize, type ShortcutProps } from './primitives/kbd'
 export { Cell, Cluster, Column, Grid, Page, ScrollArea, Section, Spacer, Split, Text, TextList, type CellProps, type ClusterProps, type ColumnProps, type GridProps, type LayoutAttributes, type LayoutElement, type PageProps, type ScrollAreaProps, type SectionProps, type Space, type SplitProps, type TextListProps, type TextProps } from './primitives/layout'
 export { Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, type PopoverWidth } from './primitives/popover'
-export { Progress, ProgressRing, ProgressSegments, type ProgressProps, type ProgressRingProps } from './primitives/progress'
+export { Progress, ProgressRing, ProgressSegments, type ProgressPart, type ProgressProps, type ProgressRingProps, type ProgressSegmentsProps } from './primitives/progress'
 export { RadioGroup, RadioGroupItem, type RadioGroupItemProps, type RadioGroupProps } from './primitives/radio-group'
 export { Select, type SelectGroup, type SelectOption, type SelectProps } from './primitives/select'
 export { Picture, safePicture, type PictureProps } from './primitives/picture'

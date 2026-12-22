@@ -1,7 +1,7 @@
 // Real targets and local artwork for the media, instrument and motion pages. Previews never request a graphics context.
 import * as React from 'react'
-import { ChipStrip, MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Lightbox, type MediaGridProps } from '../../src/components'
-import { Button, Cluster, Column, Heading, Select, Text, RotaryDial, RulerSlider, WheelPicker, Rating, MotionText, DotMatrix, Milestone, MaterialSurface, VoiceOrb } from '../../src/primitives'
+import { ChipStrip, MediaGrid, MediaCard, MediaShelf, MediaHero, MediaStage, ImageCompare, FlipCard, Lightbox, type MediaGridProps } from '../../src/components'
+import { Button, Cell, Cluster, Column, Heading, Select, Text, RotaryDial, RulerSlider, WheelPicker, Rating, MotionText, DotMatrix, Milestone, MaterialSurface, VoiceOrb } from '../../src/primitives'
 import { Section, useShowcaseLinks } from '../parts'
 
 const covers = ([
@@ -16,6 +16,28 @@ const covers = ([
 }))
 const layouts = ['grid', 'list', 'mosaic', 'masonry'] as const
 const lens = ['18 mm', '28 mm', '35 mm', '50 mm', '85 mm'].map(label => ({ value: label, label }))
+
+function Hero({ preview }: { preview: boolean }) {
+  const [at, setAt] = React.useState(0)
+  const [saved, setSaved] = React.useState<readonly string[]>(['faroe'])
+  const [state, setState] = React.useState<'Picture' | 'On its way' | 'No picture'>('Picture')
+  const guide = covers[at]!
+  const kept = saved.includes(guide.id)
+  return <Column gap="md">
+    <MediaHero level={3} src={state === 'Picture' ? guide.src : null} pending={state === 'On its way'} focus={[45, 50]} title={guide.title}
+      kicker={kept ? 'Saved for the weekend' : guide.description} start={<Text variant="strong">This week</Text>}
+      actions={kept
+        ? <Button shape="pill" variant="outline" glass="dark" onAction={() => setSaved(saved.filter(id => id !== guide.id))}>Undo</Button>
+        : <Button shape="pill" onAction={() => setSaved([...saved, guide.id])}>Save the walk</Button>}>
+      {preview ? undefined : <Column pad="md">
+        <Cluster wrap={false} align="start" gap="sm">{covers.slice(0, 4).map((cover, i) => i === at ? null : <Cell key={cover.id} grow>
+          <MediaCard src={cover.src} alt="" title={cover.title} ratio="photo" captionAt="below" done={saved.includes(cover.id)} onClick={() => setAt(i)} />
+        </Cell>)}</Cluster>
+      </Column>}
+    </MediaHero>
+    {!preview && <Cluster wrap>{(['Picture', 'On its way', 'No picture'] as const).map(s => <Button key={s} variant="outline" aria-pressed={s === state} onAction={() => setState(s)}>{s}</Button>)}</Cluster>}
+  </Column>
+}
 
 function Collection({ id, animated, preview }: SampleProps) {
   const [layout, setLayout] = React.useState<MediaGridProps['layout']>('grid')
@@ -67,6 +89,7 @@ export function MediaSample({ id, animated = false, preview = false }: SamplePro
   const dial = { value, onValueChange: setValue, min: 0, max: 100, formatValue: (n: number) => n + ' mm', 'aria-label': 'Focal length' }
   const matrix = Array.from({ length: 7 }, (_, y) => Array.from({ length: 17 }, (_, x) => y >= 4 - 2 * Math.cos((x + count) / 2) ? 1 : 0))
   switch (id) {
+    case 'media-hero': return <Hero preview={preview} />
     case 'image-compare': return <ImageCompare aria-label="Reveal the first island" before={covers[0]!} after={covers[2]!} value={value} onValueChange={setValue} />
     case 'rotary-dial': return <Column><RotaryDial {...dial} /><Text variant="note">Focal length in millimetres</Text></Column>
     case 'ruler-slider': return <RulerSlider {...dial} />
