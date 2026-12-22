@@ -143,7 +143,9 @@ Keep the completed state in its children. The animation alone cannot convey comp
 `VoiceOrb` displays a host-supplied level and status. Neither reads a microphone.
 `SilkStage` is the ground of a whole screen about one thing: two folds of silk in the accent's soft tints, tied to its
 top and bottom edges, that rise with `level` and are fuller while `lit`. It is drawn once, with no canvas and no loop,
-and is still without motion. Use it once on a screen, never behind a list people work in all day.
+and is still without motion. Use it once on a screen, never behind a list people work in all day. Behind one wide card it
+takes `form="card"`, which falls from the end side alone. `FocusCard silk` is that card: the thing to do now, at the top
+of its screen.
 `MaterialSurface` from `@acaprino/sigrid/primitives` offers six textures. Paper and mesh are static.
 Set `shader` to request WebGL 2 for the four textures below. Each keeps a static fallback when
 WebGL is disabled, unavailable or loses its context.

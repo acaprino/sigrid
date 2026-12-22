@@ -5,6 +5,8 @@
 // `lit` is the silk of a screen where something is going on (the microphone is open); without it the silk is quieter.
 // The folds are tied to the edges and stretch with the region, so a phone and a wide window both keep the middle clear,
 // where the text is read.
+// `form="card"` is the silk of one wide card (`FocusCard silk`): it falls from the end side alone and is never stretched
+// into stripes, and the start, where the words are, stays clear.
 // Put it at the root of a page that fills its region; the content lays itself out in it as in a `Column fill`.
 import * as React from 'react'
 import { moveMs, useMotionAllowed } from '../internal/motion'
@@ -15,6 +17,8 @@ export type SilkStageProps = {
   level?: number | undefined
   /** Something is going on on this screen: the silk is fuller. */
   lit?: boolean | undefined
+  /** What it is behind: a whole `screen` (default), from its top and bottom edges, or one wide `card`, from its end side. */
+  form?: 'screen' | 'card' | undefined
   children?: React.ReactNode
   /** The folds follow `level`. Absent: as `MotionProvider` says; without motion they stay where they are. */
   animated?: boolean | undefined
@@ -37,10 +41,10 @@ const FOOT: readonly Fold[] = [
 /** How far, in pixels, the folds go toward the middle with the loudest voice, and how much they open. */
 const REACH = { top: 28, foot: 40, open: 0.14 } as const
 
-const Folds = React.memo(function Folds({ folds, box }: { folds: readonly Fold[]; box: string }) {
+const Folds = React.memo(function Folds({ folds, box, whole = false }: { folds: readonly Fold[]; box: string; whole?: boolean }) {
   const id = React.useId()
   return (
-    <svg viewBox={box} preserveAspectRatio="none" focusable="false" className="size-full overflow-visible">
+    <svg viewBox={box} preserveAspectRatio={whole ? 'xMaxYMin slice' : 'none'} focusable="false" className="size-full overflow-visible">
       <defs>
         <linearGradient id={`${id}main`} x1="0" y1=".7" x2="1" y2=".25">
           <stop offset="0" stopColor="var(--silk-a)" stopOpacity="0" />
@@ -72,7 +76,7 @@ const Folds = React.memo(function Folds({ folds, box }: { folds: readonly Fold[]
 })
 
 /** Silk in the app's colour behind a screen, lifted by a level the app gives (a voice). */
-function SilkStage({ level = 0, lit = false, children, animated }: SilkStageProps) {
+function SilkStage({ level = 0, lit = false, form = 'screen', children, animated }: SilkStageProps) {
   const moving = useMotionAllowed(animated)
   const lift = moving && Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0
   // Twice the time between two readings: the silk is always on its way to the last one, and never arrives in steps.
@@ -82,12 +86,20 @@ function SilkStage({ level = 0, lit = false, children, animated }: SilkStageProp
   return (
     <div data-slot="silk-stage" data-lit={lit || undefined} className="relative isolate flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <div aria-hidden="true" data-slot="silk-stage-ground" className="pointer-events-none absolute inset-0 -z-10">
-        <div data-slot="silk-stage-top" className={cn(fold, 'top-0 h-2/5 origin-top')} style={{ transform: `translateY(${(lift * REACH.top).toFixed(1)}px) scaleY(${open.toFixed(3)})`, transition }}>
-          <Folds folds={TOP} box="0 0 390 300" />
-        </div>
-        <div data-slot="silk-stage-foot" className={cn(fold, 'bottom-0 h-1/2 origin-bottom')} style={{ transform: `translateY(${(-lift * REACH.foot).toFixed(1)}px) scaleY(${open.toFixed(3)})`, transition }}>
-          <Folds folds={FOOT} box="0 0 390 384" />
-        </div>
+        {form === 'card' ? (
+          <div data-slot="silk-stage-end" className="absolute inset-y-0 end-0 w-3/5 rtl:-scale-x-100">
+            <Folds folds={TOP} box="0 24 390 180" whole />
+          </div>
+        ) : (
+          <>
+            <div data-slot="silk-stage-top" className={cn(fold, 'top-0 h-2/5 origin-top')} style={{ transform: `translateY(${(lift * REACH.top).toFixed(1)}px) scaleY(${open.toFixed(3)})`, transition }}>
+              <Folds folds={TOP} box="0 0 390 300" />
+            </div>
+            <div data-slot="silk-stage-foot" className={cn(fold, 'bottom-0 h-1/2 origin-bottom')} style={{ transform: `translateY(${(-lift * REACH.foot).toFixed(1)}px) scaleY(${open.toFixed(3)})`, transition }}>
+              <Folds folds={FOOT} box="0 0 390 384" />
+            </div>
+          </>
+        )}
       </div>
       {children}
     </div>

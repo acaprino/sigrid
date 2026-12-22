@@ -10115,7 +10115,7 @@
     },
     {
      "file": "src/primitives/silk-stage.tsx",
-     "about": "The ground of a screen about one thing (a dictation, a capture, a sign-in): two folds of silk in the app's own colour,\none from the top edge and one from the bottom, behind the content. It is drawn, not filmed: vector shapes in tokens of\nthe theme, no canvas and no loop. It moves only with what the app gives it: `level`, a voice for instance, lifts the\nfolds as it is now and lets them down when it is quiet, so the whole screen says «I hear you» without a second meter.\n`lit` is the silk of a screen where something is going on (the microphone is open); without it the silk is quieter.\nThe folds are tied to the edges and stretch with the region, so a phone and a wide window both keep the middle clear,\nwhere the text is read.\nPut it at the root of a page that fills its region; the content lays itself out in it as in a `Column fill`.",
+     "about": "The ground of a screen about one thing (a dictation, a capture, a sign-in): two folds of silk in the app's own colour,\none from the top edge and one from the bottom, behind the content. It is drawn, not filmed: vector shapes in tokens of\nthe theme, no canvas and no loop. It moves only with what the app gives it: `level`, a voice for instance, lifts the\nfolds as it is now and lets them down when it is quiet, so the whole screen says «I hear you» without a second meter.\n`lit` is the silk of a screen where something is going on (the microphone is open); without it the silk is quieter.\nThe folds are tied to the edges and stretch with the region, so a phone and a wide window both keep the middle clear,\nwhere the text is read.\n`form=\"card\"` is the silk of one wide card (`FocusCard silk`): it falls from the end side alone and is never stretched\ninto stripes, and the start, where the words are, stays clear.\nPut it at the root of a page that fills its region; the content lays itself out in it as in a `Column fill`.",
      "components": [
       {
        "name": "SilkStage",
@@ -10130,6 +10130,11 @@
          "name": "lit",
          "type": "boolean",
          "doc": "Something is going on on this screen: the silk is fuller."
+        },
+        {
+         "name": "form",
+         "type": "\"card\" | \"screen\"",
+         "doc": "What it is behind: a whole `screen` (default), from its top and bottom edges, or one wide `card`, from its end side."
         },
         {
          "name": "children",
@@ -16144,6 +16149,11 @@
          "name": "tone",
          "type": "FocusCardTone",
          "doc": "Surface tone of the card. Default `soft` (calm raised surface)."
+        },
+        {
+         "name": "silk",
+         "type": "boolean",
+         "doc": "Silk in the app's colour behind the card's words (`SilkStage`): for the one card a screen opens with, the thing to do now. At most one in a view, and never in a list of cards. It stands still."
         },
         {
          "name": "eyebrow",
@@ -26225,6 +26235,11 @@
          "doc": "The level of each column's name in the page's outline. Default 3: the board sits under the page's title and a section heading; 2 where the board is the page's one section."
         },
         {
+         "name": "inset",
+         "type": "boolean",
+         "doc": "For a board that is as wide as its page, with nothing around it: the first lane starts at the page's own margin (as its title does, `Column pad=\"lg\"`), the last one ends at it, and between the two the lanes scroll up to the edges. Without it the board fills its holder, which gives it its room."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Enables the settling motion when a card reaches another column (off by default, never with prefers-reduced-motion). A removed card fades and its room closes up. Column chips show their lane immediately."
@@ -29422,6 +29437,11 @@
          "doc": "Inside a `@container` under 72px wide the bar keeps only its dot (or the mark that it continues), centred: for a Timeline bar a day wide. The title is then not drawn, so give the bar its `aria-label`."
         },
         {
+         "name": "roomAfter",
+         "type": "number",
+         "doc": "With `markWhenNarrow`, the room free after the bar, in widths of the bar: a bar too narrow for its title writes it there, on the bar's own ground, and a press on it is a press on the bar. Absent, or 0: the bar keeps its dot alone."
+        },
+        {
          "name": "onDoneChange",
          "type": "((done: boolean) => void)",
          "doc": "Called with the new state when the person ticks the checkbox drawn at the start of the bar (checked when `done`). The checkbox lies over the bar but outside its button, in a frame that holds both: ticking it does not call `onClick` and does not start a drag. With `markWhenNarrow` a bar under 72px wide does not draw it: there is no room beside its dot. Absent: no checkbox, and the bar is its button alone."
@@ -30265,6 +30285,12 @@
          "type": "number",
          "required": true,
          "doc": "Zero-based vertical lane index (non-overlapping within the row)."
+        },
+        {
+         "name": "free",
+         "type": "number",
+         "required": true,
+         "doc": "Half-day columns free after the bar on its lane, up to the next bar or to the last date shown."
         },
         {
          "name": "continuesBefore",

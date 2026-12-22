@@ -425,6 +425,7 @@ export default function CardBench() {
         <FocusCard
           aria-label="Current focus task"
           tone="soft"
+          silk
           eyebrow="Up next"
           badge={focusRunning ? '24:59' : '25:00'}
           title="Finalize release notes for spring milestone"

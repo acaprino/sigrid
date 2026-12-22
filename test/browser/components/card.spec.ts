@@ -483,6 +483,17 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     const focusCard = featuredCardsSection.locator('[data-slot="focus-card"]')
     expect(await focusCard.evaluate((el) => el.closest('[data-slot="card"]') === null)).toBe(true)
     await expect(focusCard.locator('[data-slot="focus-card-badge"]')).toHaveText('25:00')
+    // Its silk is a decoration that falls from the end side: out of the way of the pointer, of the reader and of the title.
+    const silk = focusCard.locator('[data-slot="focus-card-silk"]')
+    await expect(silk).toHaveAttribute('aria-hidden', 'true')
+    await expect(silk).toHaveCSS('pointer-events', 'none')
+    const reach = await focusCard.evaluate((el) => {
+      const card = el.getBoundingClientRect()
+      const end = el.querySelector('[data-slot="silk-stage-end"]')!.getBoundingClientRect()
+      return { start: end.left - card.left, end: card.right - end.right, width: card.width }
+    })
+    expect(reach.end).toBeLessThanOrEqual(1)
+    expect(reach.start).toBeGreaterThan(reach.width / 3)
     const startFocusBtn = focusCard.getByRole('button', { name: 'Start focus', exact: true })
     await startFocusBtn.click()
     const pauseFocusBtn = focusCard.getByRole('button', { name: 'Pause focus', exact: true })

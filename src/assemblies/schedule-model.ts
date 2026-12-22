@@ -141,6 +141,8 @@ export type ScheduleTimelinePlacement<T extends ScheduleEvent = ScheduleEvent> =
   readonly halves: number
   /** Zero-based vertical lane index (non-overlapping within the row). */
   readonly lane: number
+  /** Half-day columns free after the bar on its lane, up to the next bar or to the last date shown. */
+  readonly free: number
   /** True when the event started before the first date shown. */
   readonly continuesBefore: boolean
   /** True when the event continues after the last date shown. */
@@ -656,6 +658,8 @@ function layoutTimelineLanes<T extends ScheduleEvent>(
   // Each lane tracks the half-day column where its last bar ends: a bar may start exactly there.
   const laneEnd: number[] = []
   const placements: ScheduleTimelinePlacement<T>[] = []
+  // The last bar of each lane, whose free columns end where the next one starts.
+  const laneLast: number[] = []
 
   for (const c of candidates) {
     let lane = laneEnd.findIndex((end) => end <= c.startHalf)
@@ -665,6 +669,12 @@ function layoutTimelineLanes<T extends ScheduleEvent>(
     } else {
       laneEnd[lane] = c.endHalf
     }
+    const before = laneLast[lane]
+    if (before !== undefined) {
+      const bar = placements[before]!
+      placements[before] = { ...bar, free: c.startHalf - bar.startHalf - bar.halves }
+    }
+    laneLast[lane] = placements.length
     placements.push({
       event: c.item.event,
       startDate: c.item.startDate,
@@ -675,6 +685,7 @@ function layoutTimelineLanes<T extends ScheduleEvent>(
       startHalf: c.startHalf,
       halves: c.endHalf - c.startHalf,
       lane,
+      free: halfCount - c.endHalf,
       continuesBefore: c.continuesBefore,
       continuesAfter: c.continuesAfter,
     })
