@@ -575,7 +575,7 @@ export type EditorInlineToolbarProps = {
   actions: EditorToolbarActions
 }
 
-/** Contextual floating toolbar rendered calmly above active text selections, links, images, and table cells. */
+/** Contextual floating toolbar rendered calmly beside active text selections, links, images, and table cells. */
 export const EditorInlineToolbar = React.memo(function EditorInlineToolbar({
   editor,
   containerRef,
@@ -654,8 +654,11 @@ export const EditorInlineToolbar = React.memo(function EditorInlineToolbar({
       const half = Math.min(barWidth / 2, Math.max(12, host.width / 2 - 8))
       const midX = (start.left + end.right) / 2 - host.left
       const clampedLeft = Math.max(half + 8, Math.min(host.width - half - 8, midX))
-      const rawTop = start.top - host.top + container.scrollTop - 44
-      const top = Math.max(6, rawTop)
+      // Above the selection; under it where there is no room above (the first line), so that it never hides the words it
+      // acts on; over it only when neither side has room.
+      const above = start.top - host.top - 44
+      const below = end.bottom - host.top + 8
+      const top = container.scrollTop + (above >= 6 ? above : below + 36 <= host.height ? below : 6)
       setPos((prev) => (prev && prev.top === top && prev.left === clampedLeft ? prev : { top, left: clampedLeft }))
     } catch {
       setPos(null)
