@@ -1,7 +1,7 @@
 // A bottom navigation bar of two to five equal-weight places: icon over word, each tab taking an equal share of the
 // bar with either a short accent bar along its top edge (`line`, default) or a pill behind the active icon with a
 // stronger label (`pill`, the default under `kinetic`), single-Tab-stop roving arrow navigation, optional protruding
-// center primary action (`action`, counted as the screen's one solid action under R3), and automatic horizontal
+// center primary action (`action`, the screen's one solid action under R3 unless its `emphasis` is `quiet`), and automatic horizontal
 // collapse on short landscape phones (`short:`). Works standalone or inside `AppShell`'s `bottomBar` slot without
 // duplicating its outer hairline or padding.
 import * as React from "react"
@@ -13,7 +13,7 @@ import { cn } from "../lib/utils"
 import { Button } from "../primitives/button"
 import { TabsContext, ToolbarTab, useToolbarRoving, type ToolbarTabProps } from "./toolbar"
 
-/** Primary center action rendered in the middle of `BottomTabs` (the screen's one solid action under R3). */
+/** Primary center action rendered in the middle of `BottomTabs` (the screen's one solid action under R3, unless its `emphasis` is `quiet`). */
 export type BottomTabsAction = {
   /** Accessible name of the action («Add entry», «New note»). */
   label: string

@@ -97,11 +97,11 @@ function hasStyleSheets(source: Element, target: Element, scope: readonly Elemen
   return scope.some((element) => element.getRootNode() !== doc)
 }
 
-const LOCAL_SURFACE_OVERRIDE = '[data-tint], [data-tint-region], [data-own-color]'
+const LOCAL_SURFACE_OVERRIDE = '[data-tint], [data-tint-region], [data-own-color], [data-slot="media-hero-ink"]'
 
 /**
  * Skips past local widget/chrome surface overrides (`<TitleBar tint="darker">`, `<Sidebar tint="darker">`,
- * `<Button color="spot">`) up to the enclosing theme scope so portaled dialogs, selects, tooltips and `classic` menus
+ * `<Button color="spot">`, the words over a `MediaHero`) up to the enclosing theme scope so portaled dialogs, selects, tooltips and `classic` menus
  * inherit the theme's tokens rather than an inverted trigger bar's local `--color-*` variables.
  */
 function themeSourceOf(source: Element, scope: readonly Element[], themeBoundaryIndex: number): Element {
@@ -163,7 +163,8 @@ function syncTheme(source: Element, host: HTMLElement, scope: Element[], syncedV
     direction = sourceStyle.direction
     variables = THEME_VARIABLES.map((name) => {
       const value = style.getPropertyValue(name)
-      return [name, value === targetStyle.getPropertyValue(name) ? '' : value] as const
+      // Unset here and set on the target: `initial` keeps the target's value out of the host.
+      return [name, value === targetStyle.getPropertyValue(name) ? '' : value || 'initial'] as const
     })
   } else {
     // Without author stylesheets, custom properties come only from inline styles along the ancestor chain.

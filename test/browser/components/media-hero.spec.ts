@@ -4,6 +4,15 @@ import { expect, test, type Locator } from 'playwright/test'
 import { expectCleanAudit, expectNoHorizontalOverflow, expectResponsiveSweep, expectTouchTargets, openBench, setBenchState, waitFrames } from '../helpers/component-contract'
 
 const fill = (el: Locator) => el.evaluate((node) => getComputedStyle(node).backgroundColor)
+/** A colour as painted (0 to 255, with its alpha): a computed `color-mix()` serialises its channels from 0 to 1. */
+const painted = (el: Locator) => el.evaluate((node) => {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1
+  const pen = canvas.getContext('2d')!
+  pen.fillStyle = getComputedStyle(node).backgroundColor
+  pen.fillRect(0, 0, 1, 1)
+  return [...pen.getImageData(0, 0, 1, 1).data] as [number, number, number, number]
+})
 const ink = (el: Locator) => el.evaluate((node) => getComputedStyle(node).color)
 
 test('MediaHero keeps one height in every state, its action and Undo in one place, and the words on their own ground', async ({ page }) => {
@@ -20,6 +29,25 @@ test('MediaHero keeps one height in every state, its action and Undo in one plac
     await expect(hero.locator('img').first()).toHaveAttribute('loading', 'eager')
     await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Fusilli with chicken, peppers and rocket')
     await expect(hero.locator('[data-slot="media-hero-credit"]')).toHaveText('Image made with AI')
+  })
+
+  await test.step('a hint opened over the picture keeps the colours of the theme, not those of the words there', async () => {
+    // A theme written on a scope inside the page: the overlay copies its colours from the control that opened it.
+    await stage.evaluate((el) => { el.dataset.theme = document.documentElement.dataset.theme })
+    await hero.getByRole('button', { name: 'Open the calendar' }).hover()
+    const hint = page.locator('[data-slot="tooltip-content"]').filter({ hasText: 'Open the calendar' })
+    await expect(hint).toBeVisible()
+    const theme = await stage.evaluate((el) => {
+      const probe = el.appendChild(document.createElement('i'))
+      probe.style.backgroundColor = 'var(--color-ink)'
+      const colour = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return colour
+    })
+    expect(await fill(hint)).toBe(theme)
+    await page.mouse.move(0, 0)
+    await expect(hint).toHaveCount(0)
+    await stage.evaluate((el) => { delete el.dataset.theme })
   })
 
   const full = await height()
@@ -40,11 +68,17 @@ test('MediaHero keeps one height in every state, its action and Undo in one plac
       // The brand is the ground, and the solid button takes the same pair the other way round.
       expect(await fill(heroStage)).toBe(pair[0])
       expect([await ink(solid), await fill(solid)]).toEqual(pair)
+      await solid.hover()
+      await waitFrames(page, 12)
+      expect([await ink(solid), await fill(solid)], 'under the pointer').toEqual(pair)
+      await page.mouse.move(0, 0)
       await expectCleanAudit(page)
     }
     await state('media').click()
     await expect(hero).toHaveAttribute('data-state', 'image')
     await hero.locator('[data-slot="media-hero-media"]').getByRole('button').click()
+    // The keyboard meets the actions of the screen before what is inside the live view.
+    expect(await actions.evaluate((el) => el.compareDocumentPosition(el.ownerDocument.querySelector('[data-slot="media-hero-media"]')!) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy()
     await expect(hero.getByRole('button', { name: 'Turn the plate · 1' })).toBeVisible()
     await state('image').click()
   })
@@ -77,15 +111,23 @@ test('MediaHero keeps one height in every state, its action and Undo in one plac
 
   await test.step('dark glass stays dark over the picture and the action of the bar is not the brand', async () => {
     const open = actions.getByRole('button', { name: 'Open', exact: true })
+    const plus = stage.locator('[data-slot="bottom-tabs-action"] button')
     for (const theme of ['kinetic', 'ashfall', 'neotokyo'] as const) {
       await setBenchState(page, { theme })
       expect(await ink(open), theme).toBe('rgb(255, 255, 255)')
-      const [r] = (await fill(open)).match(/[\d.]+/g)!.map(Number)
-      expect(r, theme).toBeLessThan(60)
+      const [r, g, b, a] = await painted(open)
+      expect(Math.max(r, g, b), theme).toBeLessThan(60)
+      expect(a, theme).toBeGreaterThan(150)
+      const raised = await plus.evaluate((el) => {
+        const probe = el.parentElement!.appendChild(document.createElement('i'))
+        probe.style.backgroundColor = 'var(--color-raised)'
+        const colour = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return colour
+      })
+      expect(await fill(plus), theme).toBe(raised)
     }
     await setBenchState(page, { theme: 'kinetic' })
-    const plus = stage.locator('[data-slot="bottom-tabs-action"] button')
-    expect(await fill(plus)).not.toBe(await stage.evaluate((el) => getComputedStyle(el).getPropertyValue('--color-primary')))
     await expect(plus).toHaveAttribute('data-variant', 'outline')
   })
 

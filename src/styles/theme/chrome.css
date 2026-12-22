@@ -447,7 +447,6 @@ svg[data-local-sec-tone="muted"] {
       0 6px 14px -6px rgb(0 0 0 / 0.22);
   }
   & [data-slot="bottom-tabs-action"][data-emphasis="quiet"] > [data-slot="button"] {
-    background-color: var(--color-raised);
     background-image: none;
     color: var(--color-ink);
     box-shadow:
@@ -1159,6 +1158,16 @@ svg[data-local-sec-tone="muted"] {
     &[aria-current="page"] > [data-slot="highlight"] {
       box-shadow: var(--own-light, none) var(--own-dark, 0 0 8px color-mix(in srgb, var(--color-accent-mark) 65%, transparent));
     }
+  }
+}
+/* The quiet centre action rises over the edge of its bar: opaque in every chrome, at rest and under the pointer. */
+[data-slot="bottom-tabs-action"][data-emphasis="quiet"] > [data-slot="button"][data-variant="outline"] {
+  &,
+  &:hover:not(:disabled, [data-disabled]) {
+    background-color: var(--color-raised);
+  }
+  &:active:not(:disabled, [data-disabled]) {
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised));
   }
 }
 

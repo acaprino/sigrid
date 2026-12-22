@@ -69,12 +69,23 @@ export type ProgressSegmentsProps = Omit<ProgressProps, "value" | "max" | "size"
   /** `lg` is 8px: the bar under the one figure of a screen. */
   size?: "sm" | "md" | "lg" | undefined
 } & (
-  | { value: number | null; max?: number | undefined; parts?: undefined }
-  /**
-   * Parts of unlike size, done in any order (the meals of a day by their calories, the chapters of a course by their
-   * length): each block is as wide as its value, and what is done is the sum of the done ones. At most 24.
-   */
-  | { parts: readonly ProgressPart[]; value?: undefined; max?: undefined }
+  | {
+      /** How many blocks are filled. `null`: at work, with no known end. */
+      value: number | null
+      /** How many blocks there are: 10 by default, at most 24. */
+      max?: number | undefined
+      parts?: undefined
+    }
+  | {
+      /**
+       * In place of `value` and `max`: parts of unlike size, done in any order (the meals of a day by their calories, the
+       * chapters of a course by their length). Each block is as wide as its value, and what is done is the sum of the
+       * done ones. Past 24 the last block stands for the rest, and every part still counts.
+       */
+      parts: readonly ProgressPart[]
+      value?: undefined
+      max?: undefined
+    }
 )
 
 type Mood = "active" | "indeterminate" | "complete" | "error"
@@ -262,10 +273,12 @@ const amount = (part: ProgressPart) => (Number.isFinite(part.value) ? Math.max(p
  * `parts`, blocks as wide as what each is worth, filled in any order.
  */
 function ProgressSegments({ size = "md", showValue, color, className, value = null, max = 10, parts, ...props }: ProgressSegmentsProps) {
-  // A part worth nothing has no width to draw.
-  const drawn = parts?.filter((part) => amount(part) > 0).slice(0, 24)
-  const p = useProgress(drawn
-    ? { ...props, value: drawn.reduce((sum, part) => sum + (part.done ? amount(part) : 0), 0), max: drawn.reduce((sum, part) => sum + amount(part), 0) }
+  // A part worth nothing has no width to draw. Every part counts, and past 24 blocks the last one stands for the rest.
+  const worth = parts?.filter((part) => amount(part) > 0)
+  const rest = worth && worth.length > 24 ? worth.slice(23) : null
+  const drawn = rest ? [...worth!.slice(0, 23), { value: rest.reduce((sum, part) => sum + amount(part), 0), done: rest.every((part) => part.done) }] : worth
+  const p = useProgress(worth
+    ? { ...props, value: worth.reduce((sum, part) => sum + (part.done ? amount(part) : 0), 0), max: worth.reduce((sum, part) => sum + amount(part), 0) }
     : { ...props, value, max: Math.min(Math.max(Math.round(max), 1), 24) }, showValue)
   const c = ownColor(color, p.mood)
   const filled = Math.round(p.now)
@@ -273,7 +286,7 @@ function ProgressSegments({ size = "md", showValue, color, className, value = nu
     <div data-slot="progress-segments" data-state={p.mood} {...c.attrs} className={cn("flex w-full min-w-0 flex-col gap-1", className)}>
       <div {...p.aria} aria-label={props["aria-label"]} className="flex w-full gap-1">
         {(drawn ?? Array.from({ length: p.top }, (_, i): ProgressPart => ({ value: 1, done: i < filled }))).map((part, i) => (
-          <span key={part.id ?? i} data-slot="progress-segment" data-filled={part.done ? "" : undefined} style={drawn ? { flexGrow: amount(part) } : undefined}
+          <span key={part.id ?? i} data-slot="progress-segment" data-filled={part.done ? "" : undefined} style={drawn ? { flexGrow: (amount(part) / p.top) * drawn.length } : undefined}
             className={cn("min-w-0 flex-1 rounded-lg", BAR_HEIGHT[size], part.done ? (c.own ? OWN_FILL : FILL[p.mood]) : TRACK)} />
         ))}
       </div>

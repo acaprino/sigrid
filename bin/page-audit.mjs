@@ -21,7 +21,7 @@ export const RULES = {
   overlap: 'Two controls are not drawn over each other',
   overflow: 'Nothing leaves the window sideways',
   'clipped-content': 'Nothing that says something or answers a press is cut by a box that hides what overflows it',
-  'one-primary': 'One solid primary action in a region, including BottomTabs center action (R3)',
+  'one-primary': 'One solid primary action in a region, including BottomTabs center action unless it is quiet (R3)',
   'surface-order': 'Elevation climbs one way: no sunken tray or card inside a raised card (R4)',
   'group-align': 'Group headings, column headers/brands and list search magnifiers share the inline-start edge (0px offset) of the row content below them, ignoring hover or selection highlight padding',
   'reduced-motion': 'Where the system asks for reduced motion no part keeps a time to move or ease by: nothing travels, fades or loops by itself',
@@ -122,8 +122,8 @@ export function auditPage(options) {
     'display-sample': { sizes: [40] },
     // The display heading has two fluid sizes. Measure both at this viewport, including browser zoom.
     'display-heading': {
-      // 26px: a `MediaHero` on a phone narrower than 352px.
-      sizes: [26, 32, 36, 40, unit(lengthOf('font-size', 'clamp(2.25rem, 6vw, 3.5rem)')), unit(lengthOf('font-size', 'clamp(2.5rem, 8vw, 5rem)'))],
+      // 26px: a `MediaHero` narrower than 352px. 56px: a wide one without a picture.
+      sizes: [26, 32, 36, 40, 56, unit(lengthOf('font-size', 'clamp(2.25rem, 6vw, 3.5rem)')), unit(lengthOf('font-size', 'clamp(2.5rem, 8vw, 5rem)'))],
       weights: [700, 800],
     },
     'sheet-pile-title': { sizes: [17] },

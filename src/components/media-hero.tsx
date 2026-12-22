@@ -15,7 +15,7 @@
 // It stands in the content of an `AppShell`, outside `Page`, which has margins of its own: put the `Page` inside, as its
 // `children`. The first screen of an app before a person is in is a `CoverLayout`; a picture among others a `MediaCard`.
 import * as React from "react"
-import { cn } from "../lib/utils"
+import { cn, isEmptyNode } from "../lib/utils"
 import { Heading } from "../primitives/heading"
 import { CardMediaContext, Picture, safePicture, type PictureProps } from "../primitives/picture"
 
@@ -53,11 +53,13 @@ function MediaHero({ src, alt = "", focus, media, pending = false, title, level 
   const safe = safePicture(src)
   const [failed, setFailed] = React.useState<string | null>(null)
   const pictured = safe !== null && failed !== safe
-  const state = pictured || media != null ? "image" : pending ? "pending" : "empty"
-  const headed = start != null || end != null
+  const live = !isEmptyNode(media)
+  const state = pictured || live ? "image" : pending ? "pending" : "empty"
+  const credited = !isEmptyNode(credit) && state === "image"
+  const sheeted = !isEmptyNode(children)
   return (
     <div data-slot="media-hero" data-state={state} className="@container/media-hero relative isolate flex w-full min-w-0 flex-col">
-      <div data-slot="media-hero-stage" className="relative flex min-w-0 flex-col overflow-hidden">
+      <div data-slot="media-hero-stage" className="relative isolate flex min-w-0 flex-col overflow-hidden">
         {pictured ? (
           <div data-slot="media-hero-picture" className="absolute inset-0" onErrorCapture={() => setFailed(safe)}>
             <CardMediaContext.Provider value="start">
@@ -65,9 +67,8 @@ function MediaHero({ src, alt = "", focus, media, pending = false, title, level 
             </CardMediaContext.Provider>
           </div>
         ) : null}
-        {media != null ? <div data-slot="media-hero-media" className="absolute inset-0">{media}</div> : null}
-        <div data-slot="media-hero-ink" className="pointer-events-none relative flex min-w-0 flex-1 flex-col">
-          {headed ? (
+        <div data-slot="media-hero-ink" className="pointer-events-none relative z-1 flex min-w-0 flex-1 flex-col">
+          {!isEmptyNode(start) || !isEmptyNode(end) ? (
             <div data-slot="media-hero-head" className="pt-2 pb-16">
               <div className="mx-auto flex min-h-11 w-full max-w-(--content-max) items-center justify-between gap-2 px-(--page-pad)">
                 <div className="pointer-events-auto flex min-w-0 items-center gap-2">{start}</div>
@@ -75,23 +76,25 @@ function MediaHero({ src, alt = "", focus, media, pending = false, title, level 
               </div>
             </div>
           ) : null}
-          <div data-slot="media-hero-words" className={cn("mt-auto min-w-0", children != null ? "pb-10" : "pb-4")}>
+          <div data-slot="media-hero-words" className={cn("mt-auto min-w-0", sheeted ? "pb-10" : "pb-4")}>
             <div className="mx-auto flex w-full max-w-(--content-max) flex-col gap-3 px-(--page-pad)">
-            <div className="flex min-w-0 flex-col gap-1">
-              {kicker != null || (credit != null && state === "image") ? (
+            <div className="flex max-w-[44rem] min-w-0 flex-col gap-1">
+              {!isEmptyNode(kicker) || credited ? (
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span data-slot="media-hero-kicker" className="text-sm font-medium wrap-anywhere">{kicker}</span>
-                  {credit != null && state === "image" ? <span data-slot="media-hero-credit" className="text-xs">{credit}</span> : null}
+                  {credited ? <span data-slot="media-hero-credit" className="text-xs">{credit}</span> : null}
                 </div>
               ) : null}
               <Heading size="display" level={level}>{title}</Heading>
             </div>
-            {actions != null ? <div data-slot="media-hero-actions" className="pointer-events-auto flex flex-wrap items-center gap-2">{actions}</div> : null}
+            {!isEmptyNode(actions) ? <div data-slot="media-hero-actions" className="pointer-events-auto flex max-w-[44rem] flex-wrap items-center gap-2">{actions}</div> : null}
             </div>
           </div>
         </div>
+        {/* After the words, so a keyboard and a screen reader meet the way back, the name and the actions first. */}
+        {live ? <div data-slot="media-hero-media" className="absolute inset-0">{media}</div> : null}
       </div>
-      {children != null ? <div data-slot="media-hero-sheet" className="relative min-w-0 rounded-t-lg bg-paper text-ink">{children}</div> : null}
+      {sheeted ? <div data-slot="media-hero-sheet" className="relative min-w-0 rounded-t-lg bg-paper text-ink">{children}</div> : null}
     </div>
   )
 }

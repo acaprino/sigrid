@@ -51,7 +51,7 @@ export default function MediaHeroBench() {
         kicker={logged ? `${meal.kind} logged` : `${meal.kind}, ${meal.at}`}
         credit="Image made with AI"
         start={picture === 'media' ? undefined : <Text variant="strong">Wednesday 16</Text>}
-        end={<Button variant="outline" glass="dark" size="icon" shape="pill" aria-label="Open the calendar"><Icon name="date" /></Button>}
+        end={<Button variant="outline" glass="dark" shape="pill" actionDisplay="icons" icon={<Icon name="date" />}>Open the calendar</Button>}
         actions={
           <>
             <Cell grow>

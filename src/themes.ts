@@ -287,24 +287,24 @@ function validStretch(value: string | null | undefined): string | null {
  * title is then `applyDisplayType`'s.
  */
 export function applyHeadingFont(el: HTMLElement, font: FontId | null, weight: HeadingWeight = 600, stretch?: string | null, { displayOnly = false }: HeadingFontOptions = {}): void {
-  const poster = displayOnly && font !== null
-  if (poster) el.style.setProperty(DISPLAY_FONT_VARIABLE, fontById(font).stack)
-  else el.style.removeProperty(DISPLAY_FONT_VARIABLE)
-  const posterStretch = poster ? validStretch(stretch) : null
-  if (posterStretch) el.style.setProperty(DISPLAY_STRETCH_VARIABLE, posterStretch)
-  else el.style.removeProperty(DISPLAY_STRETCH_VARIABLE)
   if (font === null) {
+    el.style.removeProperty(DISPLAY_FONT_VARIABLE)
+    el.style.removeProperty(DISPLAY_STRETCH_VARIABLE)
     el.style.removeProperty(HEADING_FONT_VARIABLE)
     el.style.removeProperty(HEADING_WEIGHT_VARIABLE)
     el.style.removeProperty(HEADING_STRETCH_VARIABLE)
     el.removeAttribute('data-font-heading')
     return
   }
-  if (poster) el.style.removeProperty(HEADING_FONT_VARIABLE)
-  else el.style.setProperty(HEADING_FONT_VARIABLE, fontById(font).stack)
+  // `initial` unsets the role this call does not fill, so a scope never keeps the one of the scope around it.
+  const face = fontById(font).stack
+  const width = validStretch(stretch)
+  el.style.setProperty(DISPLAY_FONT_VARIABLE, displayOnly ? face : 'initial')
+  el.style.setProperty(DISPLAY_STRETCH_VARIABLE, displayOnly ? width ?? 'normal' : 'initial')
+  el.style.setProperty(HEADING_FONT_VARIABLE, displayOnly ? 'initial' : face)
   el.style.setProperty(HEADING_WEIGHT_VARIABLE, String(weight))
-  const safeStretch = poster ? null : validStretch(stretch)
-  if (safeStretch) el.style.setProperty(HEADING_STRETCH_VARIABLE, safeStretch)
+  if (displayOnly) el.style.setProperty(HEADING_STRETCH_VARIABLE, 'initial')
+  else if (width) el.style.setProperty(HEADING_STRETCH_VARIABLE, width)
   else el.style.removeProperty(HEADING_STRETCH_VARIABLE)
   el.setAttribute('data-font-heading', font)
 }

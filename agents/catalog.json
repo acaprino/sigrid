@@ -1914,7 +1914,8 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"files\""
+         "type": "\"files\"",
+         "required": true
         },
         {
          "name": "files",
@@ -1936,7 +1937,8 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"files\""
+         "type": "\"files\"",
+         "required": true
         },
         {
          "name": "files",
@@ -9597,6 +9599,7 @@
         {
          "name": "aria-label",
          "type": "string",
+         "required": true,
          "doc": "What is progressing («Upload», «Import»), for screen readers."
         },
         {
@@ -9621,15 +9624,18 @@
         },
         {
          "name": "value",
-         "type": "number | null"
+         "type": "number | null",
+         "doc": "How many blocks are filled. `null`: at work, with no known end."
         },
         {
          "name": "max",
-         "type": "number"
+         "type": "number",
+         "doc": "How many blocks there are: 10 by default, at most 24."
         },
         {
          "name": "parts",
-         "type": "undefined"
+         "type": "readonly ProgressPart[]",
+         "doc": "In place of `value` and `max`: parts of unlike size, done in any order (the meals of a day by their calories, the chapters of a course by their length). Each block is as wide as its value, and what is done is the sum of the done ones. Past 24 the last block stands for the rest, and every part still counts."
         }
        ]
       }
@@ -16627,6 +16633,7 @@
         {
          "name": "label",
          "type": "string",
+         "required": true,
          "doc": "Name of the choice for screen readers («Search in»)."
         },
         {
@@ -16855,7 +16862,8 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"text\""
+         "type": "\"text\"",
+         "required": true
         },
         {
          "name": "text",
@@ -21029,7 +21037,7 @@
     },
     {
      "file": "src/layout/bottom-tabs.tsx",
-     "about": "A bottom navigation bar of two to five equal-weight places: icon over word, each tab taking an equal share of the\nbar with either a short accent bar along its top edge (`line`, default) or a pill behind the active icon with a\nstronger label (`pill`, the default under `kinetic`), single-Tab-stop roving arrow navigation, optional protruding\ncenter primary action (`action`, counted as the screen's one solid action under R3), and automatic horizontal\ncollapse on short landscape phones (`short:`). Works standalone or inside `AppShell`'s `bottomBar` slot without\nduplicating its outer hairline or padding.",
+     "about": "A bottom navigation bar of two to five equal-weight places: icon over word, each tab taking an equal share of the\nbar with either a short accent bar along its top edge (`line`, default) or a pill behind the active icon with a\nstronger label (`pill`, the default under `kinetic`), single-Tab-stop roving arrow navigation, optional protruding\ncenter primary action (`action`, the screen's one solid action under R3 unless its `emphasis` is `quiet`), and automatic horizontal\ncollapse on short landscape phones (`short:`). Works standalone or inside `AppShell`'s `bottomBar` slot without\nduplicating its outer hairline or padding.",
      "components": [
       {
        "name": "BottomTab",
@@ -21131,7 +21139,7 @@
      "types": [
       {
        "name": "BottomTabsAction",
-       "doc": "Primary center action rendered in the middle of `BottomTabs` (the screen's one solid action under R3).",
+       "doc": "Primary center action rendered in the middle of `BottomTabs` (the screen's one solid action under R3, unless its `emphasis` is `quiet`).",
        "fields": [
         {
          "name": "label",
@@ -22068,7 +22076,7 @@
         },
         {
          "name": "href",
-         "type": "undefined"
+         "type": "string"
         }
        ],
        "passesOn": true
@@ -23551,7 +23559,7 @@
         {
          "name": "bottomAction",
          "type": "BottomTabsAction",
-         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
+         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3, unless its `emphasis` is `quiet`)."
         },
         {
          "name": "swipePlaces",
@@ -23791,7 +23799,7 @@
         {
          "name": "bottomAction",
          "type": "BottomTabsAction",
-         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
+         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3, unless its `emphasis` is `quiet`)."
         },
         {
          "name": "swipePlaces",
@@ -25847,7 +25855,8 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"loading\""
+         "type": "\"loading\"",
+         "required": true
         },
         {
          "name": "label",
@@ -26807,7 +26816,8 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"command\""
+         "type": "\"command\"",
+         "required": true
         },
         {
          "name": "id",
@@ -26828,7 +26838,8 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"toggle\" | \"command\""
+         "type": "\"toggle\" | \"command\"",
+         "required": true
         },
         {
          "name": "id",
@@ -33339,7 +33350,8 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"add\""
+         "type": "\"add\"",
+         "required": true
         },
         {
          "name": "node",
@@ -39112,7 +39124,8 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"call\""
+         "type": "\"call\"",
+         "required": true
         },
         {
          "name": "name",
@@ -39584,11 +39597,13 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"element\""
+         "type": "\"element\"",
+         "required": true
         },
         {
          "name": "id",
-         "type": "string"
+         "type": "string",
+         "required": true
         },
         {
          "name": "part",
@@ -39932,7 +39947,8 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"call\""
+         "type": "\"call\"",
+         "required": true
         },
         {
          "name": "name",
@@ -40399,11 +40415,13 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"element\""
+         "type": "\"element\"",
+         "required": true
         },
         {
          "name": "id",
-         "type": "string"
+         "type": "string",
+         "required": true
         },
         {
          "name": "part",
@@ -41518,7 +41536,8 @@
        "fields": [
         {
          "name": "type",
-         "type": "\"enter\""
+         "type": "\"enter\"",
+         "required": true
         },
         {
          "name": "paths",

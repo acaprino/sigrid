@@ -336,8 +336,8 @@ test('every theme preset is pure declarative data over the base engine with zero
   // `displayOnly` keeps the face for display titles; `display.figure` sizes the figure of a screen, and both are copied and cleared.
   applyThemePreset(el, extendTheme(poster, { heading: { font: 'archivo', weight: 600, stretch: '118%', displayOnly: true }, display: { weight: 800, figure: 'poster' } }))
   copyTheme(el, cloned)
-  expect(cloned.style.getPropertyValue('--font-heading')).toBe('')
-  expect(cloned.style.getPropertyValue('--font-heading-stretch')).toBe('')
+  expect(cloned.style.getPropertyValue('--font-heading')).toBe('initial')
+  expect(cloned.style.getPropertyValue('--font-heading-stretch')).toBe('initial')
   expect(cloned.style.getPropertyValue('--font-poster')).toBe(fontById('archivo').stack)
   expect(cloned.style.getPropertyValue('--font-poster-stretch')).toBe('118%')
   expect(cloned.style.getPropertyValue('--figure-size')).toContain('clamp(')
