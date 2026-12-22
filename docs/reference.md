@@ -1424,12 +1424,25 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   from a centered `stacked` stage to a thumb-first `compact` layout below 400px (or locked with `layout`); pair it with
   `useVoiceRecorder()` for browser `MediaRecorder` capture, or pass `mode`, `level`, `src` and `duration` from a native
   recorder. `Waveform` (`/primitives`) is the wave on its own.
-- `LiveCapture` (`/assemblies`) is for speaking many things at once and seeing each understood: the words `heard`, large
-  above the list on a phone and quieter beside it on a wide screen, with what the app recognized in them tinted (`marks`), and the `items` made of them, newest first, each with its
-  `facts`. An item keeps its `id` while later sentences correct it; `updated` shows the label «Updated» until the app
-  takes it back. `state` is `listening`, `paused` or `done`, which puts a `summary` in the place of the words. Give it a
-  height. `LiveCaptureBar` goes under it: the round button that pauses and resumes, the voice as a halo (`level`) and
-  the time, between the app's two ways out (`start`, `end`). Both only draw: the app transcribes, understands and saves.
+- `Dictation` has two layouts with the same props. `layout="card"` (the default) is a raised card. `layout="page"` fills
+  its region, for speaking at length: give it a height. There the round button stands at the foot between `actions`
+  (the way out that discards) and `finish` (the one solid button), `header` is above it on the same ground, and
+  `children` are what the page shows at rest, in the place of the words. The look is chosen with props:
+
+  | Prop | Values | Default |
+  |---|---|---|
+  | `ground` | `none`, `silk` in the app's colour, rising with the voice | `none` |
+  | `voice` | `wave` under the words, `halo` behind the microphone, `both`, `none` | `both` on the card, `halo` on the page |
+  | `size` of the words | `sm`, `md`, `lg` | `md` |
+  | `list` | `beside` the words where there is room, `below` them | `below` on the card, `beside` on the page |
+  | `color` | a tint by its name or a `#rrggbb` | the accent |
+
+  To speak many things at once and see each understood, pass `items`: a list, the newest first, each with its `facts`,
+  while `marks` tint what the app recognized in the words. An item keeps its `id` while later sentences correct it;
+  `updated` shows the label «Updated» until the app takes it back. `summary` takes the place of the words at the end.
+  With `paused` (`true` or `false`) the button pauses and resumes one session instead of ending it. `levels` can be a
+  source (`{ subscribe, read }`), so that a new reading draws the voice alone and not the screen around it. It only
+  draws: the app transcribes, understands and saves.
 
 ```tsx
 const player = useRef<AudioPlayerHandle>(null)
@@ -1444,8 +1457,23 @@ const [time, setTime] = useState(0)
 
 <VoiceRecorder {...useVoiceRecorder({ onSend: (take) => uploadVoice(take.blob) })} primary />
 
-<LiveCapture heard={text} marks={recognized} items={caught} state={paused ? 'paused' : 'listening'} placeholder="Go ahead…" onRemove={remove} />
-<LiveCaptureBar listening={!paused} level={level} elapsed={seconds} onToggle={toggle} start={<Button variant="outline" onAction={discard}>Discard</Button>} end={<Button onAction={save}>Save {caught.length}</Button>} />
+<Dictation
+  layout="page"
+  ground="silk"
+  listening={listening}
+  paused={paused}
+  onStart={openMicrophone}
+  onStop={closeMicrophone}
+  text={text}
+  marks={recognized}
+  items={caught}
+  onRemove={remove}
+  levels={levels}
+  elapsed={seconds}
+  placeholder="Go ahead…"
+  actions={<Button variant="outline" size="lg" onAction={discard}>Discard</Button>}
+  finish={<Button size="lg" onAction={save}>Save {caught.length}</Button>}
+/>
 ```
 
 ```tsx

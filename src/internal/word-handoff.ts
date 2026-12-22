@@ -1,10 +1,10 @@
-// How words heard become a thing of a list (`LiveCapture`): copies of the spoken words travel from the text to the same
+// How words heard become a thing of a list (`Dictation`): copies of the spoken words travel from the text to the same
 // words of the new title, the rows already there make room, and the facts of the thing arrive with the last word.
 // Part of the lazy motion chunk. The page is already in its final state when these start: they only draw the way there,
 // so stopping one at any moment leaves the title, the rows and the facts where they belong.
 import { motionCurve, motionMs, motionSettings, moveMs, type MotionKind } from './motion'
 import { MOTION_SCALE, MOTION_TIMING, MOTION_TRAVEL, effectPlays } from './motion-registry'
-import { matchWords } from './live-capture-model'
+import { matchWords } from './spoken-words'
 
 const curve = (kind: MotionKind) => `cubic-bezier(${motionCurve(kind).join(', ')})`
 const stagger = () => (effectPlays('stagger', motionSettings()) ? motionMs(MOTION_TIMING.stagger.gap) : 0)
@@ -100,11 +100,12 @@ export function handWords({ title, heard, within, layer, order, lift, running }:
     const y1 = to.top - lift - base.top + (to.height - from.height * scale) / 2
     const bend = Math.abs(y1 - y0) * ARC.lift
     const copy = title.ownerDocument.createElement('span')
-    copy.dataset['slot'] = 'live-capture-flight'
+    copy.dataset['slot'] = 'dictation-flight'
     copy.textContent = targets[index]!.text
+    // Seen only while it travels: when its animation ends or is stopped, the frame before it is removed must not show it.
     // One by one: the shorthand `font` of a computed style is empty where a part of it has no shorthand form.
     Object.assign(copy.style, {
-      position: 'absolute', left: '0', top: '0', whiteSpace: 'pre', transformOrigin: '0 0', willChange: 'transform',
+      visibility: 'hidden', position: 'absolute', left: '0', top: '0', whiteSpace: 'pre', transformOrigin: '0 0', willChange: 'transform',
       fontFamily: style.fontFamily, fontSize: style.fontSize, fontWeight: style.fontWeight, letterSpacing: style.letterSpacing, lineHeight: `${from.height}px`,
     })
     flights.push({
@@ -118,6 +119,7 @@ export function handWords({ title, heard, within, layer, order, lift, running }:
           `translate(${x1}px, ${y1}px) scale(${scale})`,
         ],
         offset: [0, ARC.at, 1],
+        visibility: ['visible', 'visible', 'visible'],
       },
     })
   })

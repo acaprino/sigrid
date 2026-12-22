@@ -1,18 +1,18 @@
-// `LiveCapture` and `LiveCaptureBar`: what is said is shown at once, what it becomes joins the list once, a correction
+// `Dictation` as a session that makes things, on the page and on the card (the plain card is in `attachments-voice`): what is said is shown at once, what it becomes joins the list once, a correction
 // stays where it is, and nothing under a finger moves while things arrive.
 import { expect, test, type Page } from 'playwright/test'
 import { expectCleanAudit, expectResponsiveSweep, expectTouchTargets, getInteractionEvents, openBench, setBenchState, setStageWidth, waitFrames } from '../helpers/component-contract'
 
 const press = (page: Page, step: string) => page.getByTestId(step).click()
 
-test('LiveCapture shows what is heard, lists what is understood, corrects it in place and ends with a summary', async ({ page }) => {
+test('Dictation shows what is heard, lists what is understood, corrects it in place and ends with a summary', async ({ page }) => {
   test.slow()
-  const { stage, assertNoErrors } = await openBench(page, 'live-capture')
-  const section = stage.getByTestId('live-capture-section')
-  const heard = section.getByRole('group', { name: 'What was said', exact: true })
+  const { stage, assertNoErrors } = await openBench(page, 'dictation')
+  const section = stage.getByTestId('dictation-session')
+  const heard = section.locator('[data-slot="dictation-text"]')
   const list = section.getByRole('list', { name: 'Caught', exact: true })
   const rows = list.locator('[data-live-item]')
-  const said = section.locator('[data-slot="live-capture"] output')
+  const said = section.locator('[data-slot="dictation-content"] > output')
   const pause = section.getByRole('button', { name: 'Pause', exact: true })
 
   await test.step('the words come first, with what was recognized in them, and the newest line keeps its height', async () => {
@@ -20,14 +20,14 @@ test('LiveCapture shows what is heard, lists what is understood, corrects it in 
     await expect(heard).not.toHaveAttribute('tabindex', '0')
     await press(page, 'say-first')
     await expect(heard).toHaveText('Allora, domani alle nove devo chiamare il dentista')
-    await expect(heard.locator('[data-slot="live-capture-mark"]')).toHaveText('domani alle nove')
-    const foot = () => heard.locator('[data-slot="live-capture-word"]').last().evaluate((word) => Math.round(word.getBoundingClientRect().bottom))
+    await expect(heard.locator('[data-slot="dictation-recognized"]')).toHaveText('domani alle nove')
+    const foot = () => heard.locator('[data-slot="dictation-word"]').last().evaluate((word) => Math.round(word.getBoundingClientRect().bottom))
     const before = await foot()
     await press(page, 'say-second')
     expect(Math.abs((await foot()) - before)).toBeLessThanOrEqual(1)
     // What was recognized before goes back to being words; the newest piece is tinted.
-    await expect(heard.locator('[data-slot="live-capture-mark"][data-past]')).toHaveText('domani alle nove')
-    await expect(heard.locator('[data-slot="live-capture-mark"]:not([data-past])')).toHaveText('è urgente')
+    await expect(heard.locator('[data-slot="dictation-recognized"][data-past]')).toHaveText('domani alle nove')
+    await expect(heard.locator('[data-slot="dictation-recognized"]:not([data-past])')).toHaveText('è urgente')
     await heard.focus()
     await expect(heard).toBeFocused()
   })
@@ -44,7 +44,7 @@ test('LiveCapture shows what is heard, lists what is understood, corrects it in 
     await expect(said).toHaveText('Added: Comprare la vernice per la ringhiera')
     expect(await pause.boundingBox()).toEqual(place)
     expect((await getInteractionEvents(page)).filter(({ kind, source }) => kind === 'commit' && source === 'program')).toHaveLength(2)
-    await expect(page.locator('[data-slot="live-capture-flight"]')).toHaveCount(0)
+    await expect(page.locator('[data-slot="dictation-flight"]')).toHaveCount(0)
   })
 
   await test.step('a correction changes the thing where it is', async () => {
@@ -64,7 +64,7 @@ test('LiveCapture shows what is heard, lists what is understood, corrects it in 
     const resume = section.getByRole('button', { name: 'Resume', exact: true })
     await expect(resume).toBeFocused()
     expect(await resume.boundingBox()).toEqual(place)
-    await expect(section.locator('[data-slot="live-capture-caption"]')).toContainText('Paused. Tap to resume')
+    await expect(section.locator('[data-slot="dictation-caption"]')).toContainText('Paused. Tap to resume')
     await resume.click()
     await expect(pause).toBeVisible()
   })
@@ -72,7 +72,7 @@ test('LiveCapture shows what is heard, lists what is understood, corrects it in 
   await test.step('it holds at every width, in both schemes and directions', async () => {
     await expectResponsiveSweep(page, stage)
     await setBenchState(page, { scheme: 'light', dir: 'ltr' })
-    await expectTouchTargets(section.locator('[data-slot="live-capture-bar"]'), 36)
+    await expectTouchTargets(section.locator('[data-slot="dictation-foot"]'), 36)
   })
 
   await test.step('beside the list the words are quieter than above it, and start level with it', async () => {
@@ -96,15 +96,70 @@ test('LiveCapture shows what is heard, lists what is understood, corrects it in 
     expect(await rows.first().boundingBox()).toEqual(place)
     await expectCleanAudit(page)
   })
+
+  await test.step('at rest the app shows its own page, and the button waits where it was', async () => {
+    const button = section.locator('[data-dictation-command]')
+    const place = await button.boundingBox()
+    await press(page, 'rest')
+    await expect(section.getByTestId('at-rest')).toBeVisible()
+    await expect(heard).toHaveCount(0)
+    await expect(button).toHaveAccessibleName('Dictate')
+    expect(await button.boundingBox()).toEqual(place)
+    await button.click()
+    await expect(section.getByTestId('at-rest')).toHaveCount(0)
+    await expect(section.locator('[data-slot="dictation"]')).toHaveAttribute('data-listening', '')
+    await expect(pause).toBeFocused()
+  })
   assertNoErrors()
 })
 
-test('LiveCapture carries the words heard to the title, and every movement gives way at once', async ({ page }) => {
+test('Dictation makes things on the card too, and keeps the list below the words when asked', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'dictation')
+  const section = stage.getByTestId('dictation-session')
+  const heard = section.locator('[data-slot="dictation-text"]')
+  const list = section.getByRole('list', { name: 'Caught', exact: true })
+  const below = async () => {
+    const [words, things] = [await heard.boundingBox(), await list.boundingBox()]
+    return words!.y + words!.height <= things!.y
+  }
+
+  await test.step('list="below" holds on a wide page', async () => {
+    await setStageWidth(page, 1200)
+    await press(page, 'say-first')
+    await press(page, 'land-first')
+    expect(await below()).toBe(false)
+    await press(page, 'below')
+    expect(await below()).toBe(true)
+    await setStageWidth(page, null)
+  })
+
+  await test.step('the card holds the words, the list and one button that keeps its size', async () => {
+    await press(page, 'card')
+    const card = section.getByRole('group', { name: 'Dictation', exact: true })
+    await expect(card).toHaveAttribute('data-layout', 'card')
+    await expect(card).toContainText('Listening')
+    await press(page, 'say-second')
+    await press(page, 'land-second')
+    await expect(list.locator('[data-live-item]')).toHaveCount(2)
+    expect(await below()).toBe(true)
+    const pause = card.getByRole('button', { name: 'Pause', exact: true })
+    const size = await pause.boundingBox()
+    await pause.click()
+    await expect(card).toContainText('Paused')
+    const resume = await card.getByRole('button', { name: 'Resume', exact: true }).boundingBox()
+    expect([resume!.width, resume!.height]).toEqual([size!.width, size!.height])
+    await expectResponsiveSweep(page, stage)
+    await expectCleanAudit(page)
+  })
+  assertNoErrors()
+})
+
+test('Dictation carries the words heard to the title, and every movement gives way at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  const { stage, assertNoErrors } = await openBench(page, 'live-capture', { motion: 'premium' })
-  const flights = page.locator('[data-slot="live-capture-flight"]')
+  const { stage, assertNoErrors } = await openBench(page, 'dictation', { motion: 'premium' })
+  const flights = page.locator('[data-slot="dictation-flight"]')
   const titles = stage.locator('[data-slot="item-row-title"]')
-  const rest = () => page.evaluate(() => document.querySelectorAll('[data-slot="live-capture-flight"]').length === 0 && Array.from(document.querySelectorAll('[data-slot="item-row-title"]')).every((title) => getComputedStyle(title).opacity === '1'))
+  const rest = () => page.evaluate(() => document.querySelectorAll('[data-slot="dictation-flight"]').length === 0 && Array.from(document.querySelectorAll('[data-slot="item-row-title"]')).every((title) => getComputedStyle(title).opacity === '1'))
 
   await test.step('each word of the title travels from the same word of the text and lands on it', async () => {
     await press(page, 'say-first')
@@ -112,7 +167,7 @@ test('LiveCapture carries the words heard to the title, and every movement gives
     const way = await page.evaluate(async () => {
       document.querySelector<HTMLElement>('[data-testid="land-first"]')!.click()
       await new Promise(requestAnimationFrame)
-      const copies = Array.from(document.querySelectorAll<HTMLElement>('[data-slot="live-capture-flight"]'))
+      const copies = Array.from(document.querySelectorAll<HTMLElement>('[data-slot="dictation-flight"]'))
       const texts = copies.map((copy) => copy.textContent)
       const ends = copies.map((copy) => {
         const [flight] = copy.getAnimations()
@@ -159,9 +214,28 @@ test('LiveCapture carries the words heard to the title, and every movement gives
     await expect(flights).toHaveCount(0)
   })
 
+  await test.step('a copy is gone with its animation, not a frame later at the corner of the page', async () => {
+    await setBenchState(page, { motion: 'premium' })
+    await page.reload()
+    await expect(page.locator('[data-bench-ready="dictation"]')).toBeVisible()
+    await waitFrames(page, 4)
+    await press(page, 'say-first')
+    const left = await page.evaluate(async () => {
+      document.querySelector<HTMLElement>('[data-testid="land-first"]')!.click()
+      await new Promise(requestAnimationFrame)
+      const copies = Array.from(document.querySelectorAll<HTMLElement>('[data-slot="dictation-flight"]'))
+      const during = copies.map((copy) => getComputedStyle(copy).visibility)
+      copies.forEach((copy) => copy.getAnimations().forEach((flight) => flight.cancel()))
+      return { during, after: copies.map((copy) => getComputedStyle(copy).visibility) }
+    })
+    expect(left.during).toEqual(['visible', 'visible', 'visible'])
+    expect(left.after).toEqual(['hidden', 'hidden', 'hidden'])
+    await expect.poll(rest).toBe(true)
+  })
+
   await test.step('turned off half way, everything is in its place', async () => {
     await page.reload()
-    await expect(page.locator('[data-bench-ready="live-capture"]')).toBeVisible()
+    await expect(page.locator('[data-bench-ready="dictation"]')).toBeVisible()
     await waitFrames(page, 4)
     await press(page, 'say-first')
     await press(page, 'land-first')

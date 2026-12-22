@@ -1182,38 +1182,34 @@ export interface Words {
   readonly dictation: {
     /** The name of the region, when the app gives none. */
     readonly label: string
-    /** The one button, in its two states: its words are what is seen. */
+    /** The one button, in its states: at rest, while it listens, and where a session is paused and goes on (`paused`). */
     readonly start: string
     readonly stop: string
-    /** The state shown in the heading while it listens, and the name of the wave. */
+    readonly pause: string
+    readonly resume: string
+    /** The line under the round button of the page, in the same states. */
+    readonly tapToStart: string
+    readonly tapToStop: string
+    readonly tapToPause: string
+    readonly tapToResume: string
+    /** The state shown in the heading of the card, and the name of the wave. */
     readonly listening: string
+    readonly paused: string
     readonly level: string
     /** The name of the text caught so far. */
     readonly text: string
-    /** Why it cannot listen: the person or the system refused the microphone, there is none, or it failed. */
-    readonly denied: string
-    readonly noMicrophone: string
-    readonly failed: string
-  }
-  /** What `LiveCapture` says by itself. */
-  readonly liveCapture: {
-    /** The name of the words heard, a part that scrolls. */
-    readonly heard: string
-    /** The name of the list, when the app gives none. */
+    /** The name of the list of things made of the text, when the app gives none, and the mark of one just corrected. */
     readonly items: string
-    /** The mark of a thing a correction just changed. */
     readonly updated: string
     /** The name of the button that takes a thing away. */
     readonly remove: (title: string) => string
     /** Said to screen readers when things land in the list, and when one is corrected. */
     readonly added: (titles: string) => string
     readonly corrected: (title: string) => string
-    /** The name of `LiveCaptureBar`, of its round button in its two states, and the line under it. */
-    readonly commands: string
-    readonly pause: string
-    readonly resume: string
-    readonly tapToPause: string
-    readonly tapToResume: string
+    /** Why it cannot listen: the person or the system refused the microphone, there is none, or it failed. */
+    readonly denied: string
+    readonly noMicrophone: string
+    readonly failed: string
   }
   /** What `VoiceRecorder` and `useVoiceRecorder` say by themselves. */
   readonly voiceRecorder: {
@@ -2598,25 +2594,24 @@ export const DEFAULT_WORDS: Words = {
     label: 'Dictation',
     start: 'Dictate',
     stop: 'Stop',
+    pause: 'Pause',
+    resume: 'Resume',
+    tapToStart: 'Tap to speak',
+    tapToStop: 'Tap to stop',
+    tapToPause: 'Tap to pause',
+    tapToResume: 'Paused. Tap to resume',
     listening: 'Listening',
+    paused: 'Paused',
     level: 'Microphone level',
     text: 'Dictated text',
-    denied: 'The microphone is not allowed',
-    noMicrophone: 'No microphone was found',
-    failed: 'The microphone stopped',
-  },
-  liveCapture: {
-    heard: 'What was said',
     items: 'Caught',
     updated: 'Updated',
     remove: (title) => `Remove: ${title}`,
     added: (titles) => `Added: ${titles}`,
     corrected: (title) => `Updated: ${title}`,
-    commands: 'Voice',
-    pause: 'Pause',
-    resume: 'Resume',
-    tapToPause: 'Tap to pause',
-    tapToResume: 'Paused. Tap to resume',
+    denied: 'The microphone is not allowed',
+    noMicrophone: 'No microphone was found',
+    failed: 'The microphone stopped',
   },
   voiceRecorder: {
     label: 'Voice recorder',

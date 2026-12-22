@@ -6113,15 +6113,9 @@
         },
         {
          "name": "dictation",
-         "type": "{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicrophone: str…",
+         "type": "{ readonly label: string; readonly start: string; readonly stop: string; readonly pause: string; readonly resume: string; readonly tapToStart: string; readonly tapToStop: string; readonly tapToPause:…",
          "required": true,
          "doc": "What `Dictation` and `useDictation` say by themselves."
-        },
-        {
-         "name": "liveCapture",
-         "type": "{ readonly heard: string; readonly items: string; readonly updated: string; readonly remove: (title: string) => string; readonly added: (titles: string) => string; readonly corrected: (title: string)…",
-         "required": true,
-         "doc": "What `LiveCapture` says by itself."
         },
         {
          "name": "voiceRecorder",
@@ -6557,13 +6551,8 @@
         },
         {
          "name": "dictation",
-         "type": "Partial<{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicroph…",
+         "type": "Partial<{ readonly label: string; readonly start: string; readonly stop: string; readonly pause: string; readonly resume: string; readonly tapToStart: string; readonly tapToStop: string; readonly tap…",
          "doc": "What `Dictation` and `useDictation` say by themselves."
-        },
-        {
-         "name": "liveCapture",
-         "type": "Partial<{ readonly heard: string; readonly items: string; readonly updated: string; readonly remove: (title: string) => string; readonly added: (titles: string) => string; readonly corrected: (title:…",
-         "doc": "What `LiveCapture` says by itself."
         },
         {
          "name": "voiceRecorder",
@@ -27764,13 +27753,96 @@
      }
     },
     {
+     "file": "src/assemblies/dictation-body.tsx",
+     "about": "The body of a `Dictation`: the words as they are caught and, with `items`, the things a model has made of them so far,\nthe newest first. It answers three questions while the person talks: am I heard (the words come in as they are\ntranscribed), am I understood (what the app recognized in them, a date or a place, is tinted at once, and the same tint\nis on the fact of the thing it became) and is it safe (the thing joins the list and stays there).\nThe moment the list is made for is the handoff: when a thing lands, the words it came from leave the text and travel to\nits title, the things already caught make room, its facts show themselves and one pass of light crosses its row. A\nthing that a later sentence corrects changes where it is: the new fact shows itself, the light passes and a label\nsays «Updated», so a correction is never a second thing.\nThe settled words are announced where they are all there is; with a list the list is told instead («Added: Call the\ndentist»), once, since the words read back would reach the microphone again.\nNothing here moves while things arrive (R14). On the page the words have a fixed height and grow upward from their last\nline, so the newest word is always at the same height, and the list scrolls by itself.",
+     "types": [
+      {
+       "name": "DictationFact",
+       "doc": "Something the app understood about a thing: its day, its place, how urgent it is.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "What the fact is about («date», «place»): a correction that changes it is shown on the same fact."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The same colour as the `marks` it came from (`blue`, `red`…): a tint, never the only sign. Absent: neutral."
+        }
+       ]
+      },
+      {
+       "name": "DictationItem",
+       "doc": "One thing made of what was said.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stays the same while the thing is corrected: a new id is a new thing, and lands again."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "facts",
+         "type": "readonly DictationFact[]"
+        },
+        {
+         "name": "updated",
+         "type": "boolean",
+         "doc": "A later sentence has just changed it. The app takes it back after a few seconds."
+        }
+       ]
+      }
+     ]
+    },
+    {
      "file": "src/assemblies/dictation.tsx",
-     "about": "Speaking instead of typing, as a card of three parts with a hairline between them. The heading: a round microphone\nmark, the name, and while it listens the state as a label in the theme's second colour with the time beside it. The\nbody: the words as they are caught, in the size of reading, and under them the voice as a wave across the whole\nwidth. The foot: the app's own actions on the text at the start (insert it, copy it, clear it) and, at the end, the\none button that starts and, while it listens, stops in the same place (R14); its words say which. It is\n`outline`, and solid only where the app says it is the screen's one action (`primary`, R3).\nWhile it listens a soft halo behind the microphone mark grows with the voice and the wave draws the newest levels at\nits end, fading toward the past; both follow the data, only with motion on, and never loop. The words already\nsettled are in the ink; the ones still being heard (`interim`, which may change) are quieter after them, and only\nthe settled ones are announced. The text keeps its end in sight.\nAfter the stop an app whose transcription is not instant (a model on a server, a native recorder) may still be at\nwork on the words for a moment: with `busy` («Transcribing…») the heading says so where «Listening» stood and the\nbutton keeps its stop form in the same place, busy and not pressable, so a second recording cannot start over the\nfirst (R14: nothing moves between the three states). The wave and the halo are at rest, and the card is not dimmed.\nWith `autoFocus` the button takes the focus when the card appears, for a card that takes the place of the control\nthat started it.\nIt draws what it is given and listens to nothing itself: `useDictation` gives it the browser's microphone and\nspeech recognition (`<Dictation {...useDictation()} />`), and an app with its own transcription (a model, a native\nrecorder) passes `listening`, `levels`, `text` and `interim` from there.\nForm: one raised surface (R4: a shadow, no border).",
+     "about": "Speaking instead of typing: one part in two layouts, whose look is chosen with its props.\n`layout=\"card\"` (the default) is a raised card (R4: a shadow, no border) of three parts with a hairline between them.\nThe heading: a round microphone mark, the name, and while it listens the state as a label in the theme's second colour\nwith the time beside it. The body: the words as they are caught, in the size of reading. The foot: the app's own\n`actions` on the text at the start (insert it, copy it, clear it) and, at the end, the one button that starts and,\nwhile it listens, stops in the same place (R14); its words say which. It is `outline`, and solid only where the app\nsays it is the screen's one action (`primary`, R3).\n`layout=\"page\"` is the same dictation filling a region, for speaking at length: the words large, and at the foot one\nround button with the line that says what a tap does, between `actions` (discard) and `finish` (save). At rest the app\ngives as `children` what the page shows in the place of the words: the ground and the button stay where they are when\nthe dictation starts. Give the page its height (a `Page fit`, a `Column fill`).\nBoth take the same content. `items` are the things an app makes of what is said (tasks, lines of an order): each lands\nin a list, the words travelling to its title, and a later sentence corrects it where it is. `marks` tint what the app\nrecognized in the words. With `paused` the button pauses and resumes one session instead of ending it.\nBoth take the same look: `ground` (silk in the app's colour, lifted by the voice), `voice` (a wave under the words, a\nhalo behind the microphone, both or none), `size` of the words, `list` beside or below them, and `color`.\nWhile it listens the halo grows with the voice and the wave draws the newest levels at its end, fading toward the past;\nboth follow the data, only with motion on, and never loop. The words still being heard (`interim`, which may change)\nare quieter after the settled ones, which alone are announced.\nAfter the stop an app whose transcription is not instant (a model on a server, a native recorder) may still be at\nwork on the words for a moment: with `busy` («Transcribing…») it says so and the button keeps its place, busy and not\npressable, so a second recording cannot start over the first. The wave and the halo rest, and nothing is dimmed.\nIt draws what it is given and listens to nothing itself: `useDictation` gives it the browser's microphone and\nspeech recognition (`<Dictation {...useDictation()} />`), and an app with its own transcription (a model, a native\nrecorder) passes `listening`, `levels`, `text` and `interim` from there.",
      "components": [
       {
        "name": "Dictation",
-       "doc": "The words as they are spoken, with the microphone, the voice as a wave and the time.",
+       "doc": "The words as they are spoken, with the microphone, the voice and the time: a card, or a whole page.",
        "props": [
+        {
+         "name": "layout",
+         "type": "\"page\" | \"card\"",
+         "doc": "`card` (the default): a raised card. `page`: it fills its region, for speaking at length."
+        },
+        {
+         "name": "ground",
+         "type": "\"none\" | \"silk\"",
+         "doc": "What is behind it: `none` (the default), or `silk` in the app's colour, which rises with the voice."
+        },
+        {
+         "name": "voice",
+         "type": "\"none\" | \"both\" | \"wave\" | \"halo\"",
+         "doc": "How the voice is seen: a `wave` under the words, a `halo` behind the microphone, `both` or `none`. Default: `both` on the card, `halo` on the page."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"sm\" | \"lg\"",
+         "doc": "The size of the words (default `md`). The page's are larger than the card's, and a step smaller beside the list."
+        },
+        {
+         "name": "list",
+         "type": "\"below\" | \"beside\"",
+         "doc": "Where the `items` are: `beside` the words where there is room (the default on the page), or always `below` them (the card's)."
+        },
         {
          "name": "listening",
          "type": "boolean",
@@ -27783,10 +27855,15 @@
          "doc": "What the app is still doing after the stop («Transcribing…», «Saving…»), shown in the heading where «Listening» stands. While it is given the one button keeps its stop form in the same place, cannot be pressed and says it is busy (`aria-busy`), and the card is not dimmed. It is read only while `listening` is false (listening wins)."
         },
         {
+         "name": "paused",
+         "type": "boolean",
+         "doc": "One session that stops and goes on. While it is given, `true` or `false`, the button pauses and resumes («Pause», «Resume») instead of ending: `onStop` closes the microphone, `onStart` opens it again. End it with `finish`."
+        },
+        {
          "name": "onStart",
          "type": "() => void",
          "required": true,
-         "doc": "The microphone was pressed while at rest: start listening."
+         "doc": "The microphone was pressed while at rest or paused: start listening."
         },
         {
          "name": "onStop",
@@ -27797,7 +27874,7 @@
         {
          "name": "autoFocus",
          "type": "boolean",
-         "doc": "Moves the focus to its button when the card appears, for a card that takes the place of the control that started it (that control is gone, and the focus would fall to the page). Only when it appears, never on a later render."
+         "doc": "Moves the focus to its button when the button appears, for one that takes the place of the control that started it (that control is gone, and the focus would fall to the page). Only when it appears, never on a later render."
         },
         {
          "name": "text",
@@ -27811,9 +27888,39 @@
          "doc": "The words being heard now, which may still change: drawn quieter after the text, and not announced."
         },
         {
+         "name": "marks",
+         "type": "readonly TextMark[]",
+         "doc": "What the app recognized in `text`, tinted (`{ start, end, color }`, as in `LinesComposer`)."
+        },
+        {
+         "name": "items",
+         "type": "readonly DictationItem[]",
+         "doc": "The things made of what was said, in that order: a list, the newest first. Absent: the words alone."
+        },
+        {
+         "name": "itemsLabel",
+         "type": "string",
+         "doc": "The heading of the list. Absent: the toolkit's word («Caught»)."
+        },
+        {
+         "name": "empty",
+         "type": "React.ReactNode",
+         "doc": "In place of the list while it is empty: one line that says what will come."
+        },
+        {
+         "name": "onRemove",
+         "type": "((id: string) => void)",
+         "doc": "Takes one thing away. Absent: the rows have no button. Undo is the app's to offer."
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "What the session ended with, in the place of the words («4 things out of your head»): the list stays."
+        },
+        {
          "name": "levels",
-         "type": "readonly number[]",
-         "doc": "The level of the voice from 0 to 1, oldest first, as the app reads it (a few a second): the wave and the halo."
+         "type": "readonly number[] | DictationLevels",
+         "doc": "The level of the voice from 0 to 1, oldest first, as the app reads it (a few a second), or their source."
         },
         {
          "name": "elapsed",
@@ -27823,7 +27930,12 @@
         {
          "name": "error",
          "type": "string",
-         "doc": "Why it cannot listen («The microphone is not allowed»): a note under the row."
+         "doc": "Why it cannot listen («The microphone is not allowed»): a note under the words."
+        },
+        {
+         "name": "note",
+         "type": "React.ReactNode",
+         "doc": "What else the app has to say there: a `Note`."
         },
         {
          "name": "label",
@@ -27838,17 +27950,42 @@
         {
          "name": "actions",
          "type": "React.ReactNode",
-         "doc": "At the start of the foot: what to do with the text (`Button variant=\"ghost\" size=\"sm\"`, a `CopyButton`)."
+         "doc": "At the start of the foot: what to do with the text (`Button variant=\"ghost\" size=\"sm\"`, a `CopyButton`), and on the page the way out that discards."
+        },
+        {
+         "name": "finish",
+         "type": "React.ReactNode",
+         "doc": "What ends the session: the one solid `Button` («Save 3»). On the page it is at the end of the foot, on the card before the microphone."
+        },
+        {
+         "name": "caption",
+         "type": "string",
+         "doc": "On the page, the line under the button. Absent: what a tap does («Tap to pause»)."
+        },
+        {
+         "name": "header",
+         "type": "React.ReactNode",
+         "doc": "On the page, above everything and on the same ground: the head of the screen."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "On the page at rest, in the place of the words: what it shows before the dictation starts and after it is closed."
+        },
+        {
+         "name": "startButton",
+         "type": "boolean",
+         "doc": "On the page, `false`: no round button beside the `children`, which have a control of their own that starts."
         },
         {
          "name": "contextualActions",
          "type": "boolean",
-         "doc": "Show secondary actions on hover and keyboard focus. Touch devices keep them visible."
+         "doc": "On the card, show the actions on hover and keyboard focus. Touch devices keep them visible."
         },
         {
          "name": "primary",
          "type": "boolean",
-         "doc": "The button is the screen's one solid action (R3). Absent: `outline`."
+         "doc": "The card's button is the screen's one solid action (R3). Absent: `outline`."
         },
         {
          "name": "disabled",
@@ -27862,11 +27999,30 @@
         {
          "name": "color",
          "type": "string",
-         "doc": "A colour of its own for the wave and the halo, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
+         "doc": "A colour of its own for the wave, the halo and the silk, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
         },
         {
          "name": "className",
          "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "DictationLevels",
+       "doc": "The levels of the voice as a source the part reads by itself: a new reading draws the wave, the halo and the silk, not the page.",
+       "fields": [
+        {
+         "name": "subscribe",
+         "type": "(listener: () => void) => () => void",
+         "required": true
+        },
+        {
+         "name": "read",
+         "type": "() => readonly number[]",
+         "required": true,
+         "doc": "The levels from 0 to 1, oldest first: the same array until there is a new reading."
         }
        ]
       }
@@ -28194,198 +28350,6 @@
      "also": [
       "LinesComposerProps"
      ]
-    },
-    {
-     "file": "src/assemblies/live-capture.tsx",
-     "about": "Speaking, and seeing it understood: the words heard, large and alive, and beside them the things a model has made of\nthem so far, the newest first. It answers three questions while the person talks: am I heard (the words come in as\nthey are transcribed), am I understood (what the app recognized in them, a date or a place, is tinted at once, and the\nsame tint is on the fact of the thing it became) and is it safe (the thing joins the list and stays there).\nThe moment it is made for is the handoff: when a thing lands, the words it came from leave the text and travel to\nits title, the things already caught make room, its facts show themselves and one pass of light crosses its row. A\nthing that a later sentence corrects changes where it is: the new fact shows itself, the light passes and a label\nsays «Updated», so a correction is never a second thing.\nThe list is told once to screen readers («Added: Call the dentist»); the words are not read back, since they are the\nperson's own and would reach the microphone again.\nThe two parts keep their place while things arrive (R14): the words have a fixed height and grow upward from their\nlast line, so the newest word is always at the same height; the list scrolls by itself. On a wide container the words\nstand beside the list and are larger; on a narrow one they are above it. `state=\"done\"` puts `summary` where the\nwords were («4 things out of your head») and leaves the list where it is, for the end of the session.\nIt listens to nothing and saves nothing: the app gives `heard`, `marks` and `items`. Give it a height to fill (a\n`Page fit`, a flexible `Cell`), and set `LiveCaptureBar` under it: one round button that pauses and resumes, with the\nvoice as a halo around it, between the app's two ways out (discard, save), each always in its place.",
-     "components": [
-      {
-       "name": "LiveCapture",
-       "doc": "The words heard, alive, and the things made of them, which land in the list one after the other.",
-       "props": [
-        {
-         "name": "heard",
-         "type": "string",
-         "required": true,
-         "doc": "Everything heard so far. It grows at its end; the newest passage is in the ink and what came before is quieter."
-        },
-        {
-         "name": "marks",
-         "type": "readonly TextMark[]",
-         "doc": "What the app recognized in `heard`, tinted under the words (`{ start, end, color }`, as in `LinesComposer`)."
-        },
-        {
-         "name": "items",
-         "type": "readonly LiveCaptureItem[]",
-         "required": true,
-         "doc": "The things caught, in the order they were said. They are shown newest first."
-        },
-        {
-         "name": "state",
-         "type": "LiveCaptureState"
-        },
-        {
-         "name": "summary",
-         "type": "React.ReactNode",
-         "doc": "What the session ended with, in the place of the words when `state` is `done`: a short sentence."
-        },
-        {
-         "name": "placeholder",
-         "type": "string",
-         "doc": "Shown while nothing was heard yet («Go ahead…»)."
-        },
-        {
-         "name": "itemsLabel",
-         "type": "string",
-         "doc": "The heading of the list. Absent: the toolkit's word («Caught»)."
-        },
-        {
-         "name": "empty",
-         "type": "React.ReactNode",
-         "doc": "In place of the list while nothing was caught: one line that says what will come."
-        },
-        {
-         "name": "onRemove",
-         "type": "((id: string) => void)",
-         "doc": "Takes one thing away. Absent: the rows have no button. Undo is the app's to offer."
-        },
-        {
-         "name": "disabled",
-         "type": "boolean",
-         "doc": "The session is being saved or closed: the rows stay, their buttons are off."
-        },
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "doc": "Under the list, scrolling with it (a `Disclosure` with the whole text)."
-        },
-        {
-         "name": "animated",
-         "type": "boolean",
-         "doc": "The words come in, travel to their title and the light passes. Absent: as `MotionProvider` says."
-        }
-       ]
-      },
-      {
-       "name": "LiveCaptureBar",
-       "doc": "The commands of a `LiveCapture`: the round button that pauses and resumes, between the two ways out.",
-       "props": [
-        {
-         "name": "listening",
-         "type": "boolean",
-         "required": true,
-         "doc": "True while the microphone is open: the button pauses. False: it resumes."
-        },
-        {
-         "name": "onToggle",
-         "type": "() => void",
-         "required": true,
-         "doc": "The round button was pressed: close or open the microphone."
-        },
-        {
-         "name": "level",
-         "type": "number",
-         "doc": "The voice now, from 0 to 1: the halo around the button. A few readings a second are enough."
-        },
-        {
-         "name": "elapsed",
-         "type": "number",
-         "doc": "How long it has listened, in seconds, beside the caption. Absent: no time."
-        },
-        {
-         "name": "busy",
-         "type": "string",
-         "doc": "What the app is doing («Saving…», «Opening the microphone…»): said under the button, which waits."
-        },
-        {
-         "name": "caption",
-         "type": "string",
-         "doc": "The line under the button. Absent: «Tap to pause», «Tap to resume»."
-        },
-        {
-         "name": "start",
-         "type": "React.ReactNode",
-         "doc": "The way out at the start: a `Button` that discards. Its place is kept when there is none."
-        },
-        {
-         "name": "end",
-         "type": "React.ReactNode",
-         "doc": "The way out at the end, the bar's one solid action: a `Button` that saves («Save 3»)."
-        },
-        {
-         "name": "autoFocus",
-         "type": "boolean",
-         "doc": "Moves the focus to the round button when the bar appears in place of what started the session."
-        },
-        {
-         "name": "animated",
-         "type": "boolean"
-        }
-       ]
-      }
-     ],
-     "types": [
-      {
-       "name": "LiveCaptureFact",
-       "doc": "Something the app understood about a thing: its day, its place, how urgent it is.",
-       "fields": [
-        {
-         "name": "id",
-         "type": "string",
-         "required": true,
-         "doc": "What the fact is about («date», «place»): a correction that changes it is shown on the same fact."
-        },
-        {
-         "name": "text",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "doc": "The same colour as the `marks` it came from (`blue`, `red`…): a tint, never the only sign. Absent: neutral."
-        }
-       ]
-      },
-      {
-       "name": "LiveCaptureItem",
-       "doc": "One thing caught from what was said.",
-       "fields": [
-        {
-         "name": "id",
-         "type": "string",
-         "required": true,
-         "doc": "Stays the same while the thing is corrected: a new id is a new thing, and lands again."
-        },
-        {
-         "name": "title",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "description",
-         "type": "string"
-        },
-        {
-         "name": "facts",
-         "type": "readonly LiveCaptureFact[]"
-        },
-        {
-         "name": "updated",
-         "type": "boolean",
-         "doc": "A later sentence has just changed it. The app takes it back after a few seconds."
-        }
-       ]
-      }
-     ],
-     "also": [
-      "LiveCaptureBarProps",
-      "LiveCaptureProps",
-      "LiveCaptureState"
-     ],
-     "alsoDocs": {
-      "LiveCaptureState": "`listening` and `paused` show the words; `done` shows the `summary` in their place."
-     }
     },
     {
      "file": "src/assemblies/look-text.ts",
@@ -32094,9 +32058,6 @@
     "HandoffTaskStatus",
     "KeyHintsProps",
     "LinesComposerProps",
-    "LiveCaptureBarProps",
-    "LiveCaptureProps",
-    "LiveCaptureState",
     "MotionSpeedStep",
     "PromptTemplateProps",
     "RedactionReviewProps",

@@ -1,4 +1,4 @@
-// The words of `LiveCapture` without the page: where a passage starts, and which of the words heard became the title of
+// The words of `Dictation` without the page: where a passage starts, and which of the words heard became the title of
 // a thing. Pure functions, so what the eye follows (the word that leaves the text is the word that lands in the title)
 // is decided by rules a test can read.
 

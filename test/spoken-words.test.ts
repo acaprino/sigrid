@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchWords, passageStart, wordKey } from '../src/internal/live-capture-model'
+import { matchWords, passageStart, wordKey } from '../src/internal/spoken-words'
 
 const words = (text: string) => text.split(' ')
 const pairs = (title: string, heard: string) => matchWords(words(title), words(heard)).map((at) => (at < 0 ? null : words(heard)[at]))
