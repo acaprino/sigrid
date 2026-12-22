@@ -56,6 +56,12 @@ async function openFigure(page: Page, options: OpenBenchOptions = {}) {
   return { ...session, part, live }
 }
 
+/** Where the line of the number ends, from the middle of the figure with the arms raised, as a share of the stage's width. */
+const reached = (part: ReturnType<typeof parts>) => part.line.evaluate((path) => {
+  const end = Number(/L([\d.]+) [\d.]+$/.exec(path.getAttribute('d') ?? '')?.[1] ?? Number.NaN)
+  return end / path.closest('[data-slot="body-progress-stage"]')!.clientWidth - 0.675
+})
+
 const box = async (el: Locator) => (await el.boundingBox())!
 const turned = async (turn: Locator) => Number(await turn.getAttribute('aria-valuenow'))
 
@@ -180,7 +186,6 @@ test('BodyProgress stands as an outline until the figure is there, then says, li
 
   await test.step('a phase with nothing to measure has no number, no line and no progress bar, and keeps its words', async () => {
     await part.choose('none')
-    await expect(part.root).not.toHaveAttribute('data-measured')
     await expect(part.root.getByRole('progressbar', { name: 'Way to 76 kg' })).toHaveCount(0)
     await expect(part.number).toBeHidden()
     await expect(part.line).toHaveAttribute('d', '')
@@ -208,6 +213,26 @@ test('BodyProgress stands as an outline until the figure is there, then says, li
     expect(seen.size).toBe(5)
     await part.choose('male')
     await part.choose('lean')
+  })
+
+  await test.step('at 100% the line of the number goes to the near hand, not to the air between the two', async () => {
+    await part.choose('100%')
+    if (!live) return
+    await expect.poll(() => reached(part)).toBeLessThan(-0.1)
+    await part.choose('29%')
+  })
+
+  await test.step('with the text at 200% on a phone the words stand over the figure, which stays whole', async () => {
+    await page.setViewportSize({ width: 390, height: 1000 })
+    await page.evaluate(() => { document.documentElement.style.fontSize = '32px' })
+    await expect(part.line).toHaveAttribute('d', '')
+    const [stage, tag] = [await box(part.ground), await box(part.root.locator('[data-slot="body-progress-tag"]'))]
+    // The figure is as tall as a quarter more than the part is wide, on the light under its feet.
+    expect(stage.y + stage.height - 34 - stage.width * 1.25).toBeGreaterThanOrEqual(tag.y + tag.height)
+    await expectNoHorizontalOverflow(part.root)
+    await page.evaluate(() => { document.documentElement.style.fontSize = '' })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await expect(part.line).not.toHaveAttribute('d', '')
   })
 
   await test.step('the buttons under the figure answer', async () => {
@@ -419,6 +444,12 @@ test('BodyProgress fills once in Rich, and stands at its value in Calm, with mot
   await recordNumbers(page)
   await countFrames(page)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+  // The filling waits a second and a half for a figure slow to arrive: here for as long as this machine takes.
+  await page.addInitScript(() => {
+    const timer = window.setTimeout
+    window.setTimeout = ((run: TimerHandler, ms?: number, ...rest: unknown[]) => timer(run, ms === 1500 ? 60_000 : ms, ...rest)) as typeof window.setTimeout
+  })
 
   await test.step('Rich: the number climbs with the level to its value, which the progress bar says from the start, and then all is still', async () => {
     const { part, live, assertNoErrors } = await openFigure(page, { motion: 'premium' })

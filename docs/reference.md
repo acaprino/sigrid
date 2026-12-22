@@ -2136,7 +2136,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     it and how to word it. Nothing to install: it draws with WebGL 2 and no library. Of its nine figures only the one shown is
     loaded (about 65 kB), when the part comes near the view, from the app's own files.
     - `value` is how much of the way is done, **from 0 to 1** (a `Progress` counts to 100); what is outside is
-      brought in. `null` is a phase with nothing to measure: the figure is unlit and there is no number.
+      brought in, and 100% is written only when all of the way is done. `null` is a phase with nothing to measure: the figure is unlit and there is no number.
     - `label` (required) names the number for who does not see the figure. `valueText` is what is read in place of the percentage, so
       write the percentage in it too («29%, 1.9 kg of 6.5 kg»).
     - `figure` is `'male'`, `'female'` or `'neutral'` (the default, also when the person has not said). `stance` is
@@ -2152,8 +2152,8 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     - A finger or a mouse turns the figure round, and a vertical swipe on it still scrolls the page. By the keyboard it is
       one stop: the arrows turn it by 15° (Shift by 45°) and Home puts it back. The words of that control
       are the toolkit's (`bodyProgress` in `WordsProvider`). In a page written from the right the figure and
-      the words change sides.
-    - Motion: the first filling is `figure-fill` (Rich only, [once for each figure on a page](motion.md#the-one-first-view-that-moves)),
+      the words change sides. Narrower than 15rem (a small pane, or a phone with the text at 200%) the words stand over the figure.
+    - Motion: the first filling is `figure-fill` (Rich only, [once for each figure on a page, when the part is mounted with it](motion.md#the-one-first-view-that-moves)),
       a later change of `value` is `count-up`, and a figure let go in a flick goes on turning and slows down only where `figure-fill` plays. `animated={false}`
       keeps this part still.
 
@@ -2168,7 +2168,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
         value={0.29} label="Way to 76 kg" valueText="29%, 1.9 kg of 6.5 kg"
         title="Cutting" level={2} caption="of the way to 76 kg" stance="lean"
       >
-        <Split align="end">
+        <Split>
           <Metric variant="plain" label="Start" value="82.5" unit="kg" />
           <Metric variant="plain" label="Today" value="80.6" unit="kg" />
           <Metric variant="plain" label="Goal" value="76" unit="kg" />

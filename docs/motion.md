@@ -66,14 +66,16 @@ so a new movement that breaks one fails a test.
 on 2026-12-22 among three animated prototypes. It is the one exception to rule 9 and, with `attention`, to the budget of
 rule 3. Its scope:
 
-- **Once.** It plays the first time a figure (who it is and how it stands) is in sight, and not again until the page
-  is loaded again. Whoever comes back to the screen finds the figure at its value.
+- **Once.** It plays the first time a part is mounted with a figure (who it is and how it stands) not yet seen on the page, when it
+  comes in sight, and not again until the page is loaded again. Whoever comes back to the screen finds the figure at its
+  value, and a change of `figure` or `stance` in place is immediate.
 - **Rich only.** It starts off in Calm, where a person can opt in, and never plays in Minimal. With motion off or
   reduced the figure and the number are at their value from the start. Where it does play, both start from zero, and the number appears with the first slice: it never reads a zero that is
-  not true. A figure that takes more than 1.5 s to arrive in sight does not fill, and the number is written at once.
+  not true. A figure that takes more than 1.5 s to arrive in sight does not fill, and the number is written at once. A tap, or a
+  scroll of the page that starts on the figure, does not end it.
 - **Held by a switch.** **Moves by itself** (`itself`) holds it together with the loops, and **Figure filling** holds it
   alone. Theme pace and its own speed change its time, as for any movement.
-- **It gives way.** A finger on the figure or a press of its arrows ends it at once, at the full value. The rest of the
+- **It gives way.** A finger that turns the figure or a press of its arrows ends it at once, at the full value. The rest of the
   page never waits for it. A screen reader hears the real value from the start.
 - **Drawn, not styled.** The figure is pixels on a canvas, so its own scene asks for the frames, and only while something
   changes. Times, presets and switches are still the registry's.

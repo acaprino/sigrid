@@ -10,16 +10,20 @@ import { MotionProvider, applyMotionSettings } from '../src/internal/motion'
 import { DEFAULT_MOTION_SETTINGS, MOTION_TIMING, withCause, type MotionSettings } from '../src/internal/motion-registry'
 
 const painted = vi.hoisted(() => [] as { yaw: number; fill: number }[])
+const arrival = vi.hoisted(() => ({ after: 0 }))
 vi.mock('../src/components/body-progress-engine', async (original) => ({
   ...(await original<typeof import('../src/components/body-progress-engine')>()),
-  loadBody: () => Promise.resolve({ points: new Int16Array(3), normals: new Int8Array(3), surface: new Int8Array(2), index: new Uint16Array(3) }),
+  loadBody: async () => {
+    if (arrival.after) await new Promise((come) => { setTimeout(come, arrival.after) })
+    return { points: new Int16Array(3), normals: new Int8Array(3), surface: new Int8Array(2), index: new Uint16Array(3) }
+  },
   openBody: () => ({ paint: ({ yaw, fill }: BodyFrame) => painted.push({ yaw, fill }), dispose: () => {} }),
 }))
 
 const TURN = Math.PI * 2
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'setTimeout', 'clearTimeout'] })
   // Everything is in sight and the stage has a size.
   vi.stubGlobal('IntersectionObserver', class {
     constructor(private readonly tell: (entries: { isIntersecting: boolean; intersectionRatio: number; intersectionRect: { height: number } }[]) => void) {}
@@ -36,6 +40,7 @@ afterEach(() => {
   again = null
   applyMotionSettings(DEFAULT_MOTION_SETTINGS)
   painted.length = 0
+  arrival.after = 0
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
@@ -125,4 +130,47 @@ test('motion turned off while the figure fills leaves it full and as it stands a
   expect(last().fill).toBe(0.6)
   expect(last().yaw).toBeCloseTo(BODY_REST, 5)
   expect(facing()).toBe(-20)
+})
+
+test('a tap on the figure while it fills leaves it to fill; a finger that goes across takes it as it is', async () => {
+  const point = (type: string, clientX: number) => act(async () => {
+    const event = new MouseEvent(type, { bubbles: true, button: 0, buttons: 1, clientX })
+    Object.defineProperty(event, 'pointerId', { value: 1 })
+    document.querySelector('[role="slider"]')!.dispatchEvent(event)
+  })
+  await show({ figure: 'neutral', stance: 'lean' })
+  await pass(300)
+  await point('pointerdown', 100)
+  await point('pointermove', 103)
+  await point('pointercancel', 103)
+  await pass(200)
+  expect(last().fill).toBeLessThan(0.6)
+  await pass(MOTION_TIMING.figure)
+  expect(last()).toEqual({ yaw: BODY_REST, fill: 0.6 })
+
+  await show({ figure: 'neutral', stance: 'strong', key: 'taken' })
+  await pass(300)
+  const { yaw } = last()
+  await point('pointerdown', 100)
+  await point('pointermove', 120)
+  await pass(50)
+  expect(last().fill).toBe(0.6)
+  expect(last().yaw).toBeCloseTo(yaw, 0)
+  expect(last().yaw).not.toBeCloseTo(BODY_REST, 1)
+  await point('pointercancel', 120)
+})
+
+test('a figure that comes late does not fill, neither then nor when the person comes back', async () => {
+  arrival.after = 2500
+  await show({ figure: 'female', stance: 'lean' })
+  expect(document.querySelector<HTMLElement>('[data-slot="body-progress-value"]')!.style.opacity, 'no number that is not true').toBe('0')
+  await pass(1600)
+  expect(document.querySelector<HTMLElement>('[data-slot="body-progress-value"]')!.style.opacity).toBe('')
+  expect(number()).toBe('60%')
+  await pass(1500)
+  arrival.after = 0
+  await show({ figure: 'female', stance: 'lean', key: 'back' })
+  await pass(500)
+  expect(painted.length).toBeGreaterThan(0)
+  expect(new Set(painted.map(({ yaw, fill }) => `${yaw} ${fill}`))).toEqual(new Set([`${BODY_REST} 0.6`]))
 })

@@ -64,7 +64,7 @@
     background: Canvas;
   }
   [data-slot="body-progress"][data-slot] [data-slot="body-progress-still"] {
-    visibility: visible;
+    visibility: inherit;
   }
   [data-slot="body-progress"] :is([data-slot="body-progress-figure"], [data-slot="body-progress-glow"], [data-slot="body-progress-turn"]) {
     display: none;

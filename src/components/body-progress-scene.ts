@@ -54,13 +54,20 @@ const STEP = Math.PI / 12
 /** How much of the stage has to be in sight for the first filling, and how long its number waits for the figure there. */
 const SIGHT = 0.35
 const PATIENCE = 1500
+/** How far a finger goes across before it takes a figure that is filling: a tap or a scroll of the page is not that. */
+const SLOP = 8
+/** The tallest a figure is for the width of its stage: its arms stay inside. */
+const TALLEST = 1.25
 
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), Math.max(min, max))
 const channels = (hex: string) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255) as unknown as readonly [number, number, number]
 
+// For the life of the canvas: a context lost while the part is hidden (`Places`) can come back only if this was said.
+const keepContext = (event: Event) => event.preventDefault()
+
 const WHITE: readonly [number, number, number] = [1, 1, 1]
 
-/** The figures whose first filling has begun on this page: a person who comes back to a screen finds them as they left them. */
+/** The figures already seen on this page, full or filling: a person who comes back to a screen finds them as they left them. */
 const filled = new Set<string>()
 
 export class BodyScene {
@@ -74,6 +81,9 @@ export class BodyScene {
   private tagHeight = 0
   private numberHeight = 0
   private numberWidth = 0
+  private wordsWidth = 0
+  private titleWidth = 0
+  private stacked = false
   private show: number
   private yaw = BODY_REST
   private speed = 0
@@ -82,7 +92,7 @@ export class BodyScene {
   private patience = 0
   private frame = 0
   private before = 0
-  private finger: { id: number; x: number; at: number } | null = null
+  private finger: { id: number; x: number; at: number; taken: boolean } | null = null
   private lit = ''
   private litRgb = WHITE
   private hotRgb = WHITE
@@ -109,13 +119,15 @@ export class BodyScene {
     }
     if (typeof IntersectionObserver === 'function') {
       // The figure is fetched and drawn a little before it is in sight, and fills once a third of it can be seen.
-      const coming = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) { coming.disconnect(); this.near = true; this.fetch() } }, { rootMargin: '320px' })
+      const coming = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) { coming.disconnect(); this.near = true; this.fetch() } },
+        // `scrollMargin` for the region of an app that scrolls inside its frame; the engines without it leave it out.
+        { rootMargin: '320px', scrollMargin: '320px' } as IntersectionObserverInit)
       const sight = new IntersectionObserver((entries) => {
         const { isIntersecting, intersectionRatio, intersectionRect } = entries[entries.length - 1]!
         // In a window lower than the stage, half of the window is as much as can be asked.
         this.seen = isIntersecting && (intersectionRatio >= SIGHT || intersectionRect.height >= innerHeight / 2)
         // A figure slow to arrive does not keep the number from who is looking: it is written, and nothing fills later.
-        if (this.seen && this.waiting && !this.patience) this.patience = window.setTimeout(() => { if (this.waiting) { this.settle(); this.wake() } }, PATIENCE)
+        if (this.seen && this.waiting && !this.patience) this.patience = window.setTimeout(() => { if (this.waiting) { filled.add(this.state.id); this.settle(); this.wake() } }, PATIENCE)
         this.wake()
       }, { threshold: [0, 0.1, 0.2, SIGHT] })
       coming.observe(stage)
@@ -123,23 +135,37 @@ export class BodyScene {
       this.stops.push(() => coming.disconnect(), () => sight.disconnect())
     }
 
-    canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); this.drop() }, { signal })
+    // A screen of another density under a window of the same size.
+    const dense = () => {
+      if (typeof matchMedia !== 'function') return
+      matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { this.paint(); dense() }, { once: true, signal })
+    }
+    dense()
+
+    canvas.addEventListener('webglcontextlost', keepContext)
+    canvas.addEventListener('webglcontextlost', () => this.drop(), { signal })
     canvas.addEventListener('webglcontextrestored', () => this.open(), { signal })
     handle.addEventListener('pointerdown', (event) => {
       if (this.finger || event.button !== 0) return
-      // A figure taken while it turns stays under the finger, as it is.
-      const { yaw } = this
-      this.settle()
-      this.yaw = yaw
       this.speed = 0
-      this.finger = { id: event.pointerId, x: event.clientX, at: event.timeStamp }
+      this.finger = { id: event.pointerId, x: event.clientX, at: event.timeStamp, taken: !this.waiting && !this.tween?.turns }
       try { handle.setPointerCapture(event.pointerId) } catch { /* The pointer can end before capture. */ }
     }, { signal })
     handle.addEventListener('pointermove', (event) => {
       if (this.finger?.id !== event.pointerId) return
+      if (!this.finger.taken) {
+        if (Math.abs(event.clientX - this.finger.x) < SLOP) return
+        // A figure taken while it turns stays under the finger, as it is.
+        const { yaw } = this
+        this.settle()
+        this.yaw = yaw
+        this.finger = { id: event.pointerId, x: event.clientX, at: event.timeStamp, taken: true }
+        this.wake()
+        return
+      }
       const by = (event.clientX - this.finger.x) * DRAG
       const took = Math.max(8, event.timeStamp - this.finger.at) / 1000
-      this.finger = { id: event.pointerId, x: event.clientX, at: event.timeStamp }
+      this.finger = { id: event.pointerId, x: event.clientX, at: event.timeStamp, taken: true }
       this.yaw += by
       this.speed = clamp(by / took, -FASTEST, FASTEST)
       this.wake()
@@ -148,7 +174,9 @@ export class BodyScene {
       if (this.finger?.id !== event.pointerId) return
       // A finger that stopped before it was lifted leaves the figure where it is.
       if (event.type !== 'pointerup' || !this.state.coast || event.timeStamp - this.finger.at > 60) this.speed = 0
+      const { taken } = this.finger
       this.finger = null
+      if (!taken) return
       this.tell()
       this.wake()
     }
@@ -264,18 +292,18 @@ export class BodyScene {
     this.frame = 0
     const seconds = this.before ? Math.min((now - this.before) / 1000, 0.05) : 0.016
     this.before = now
-    const { value, id, reveal } = this.state
+    const { value, reveal } = this.state
     if (this.waiting && this.drawing && this.seen && value !== null) {
       this.waiting = false
-      filled.add(id)
       this.move(value, reveal, 2)
     }
+    if (this.drawing && this.drawn && this.seen && !this.waiting) filled.add(this.drawn)
     if (this.tween) {
       const { from, to, start, ms, turns } = this.tween
       const part = clamp((performance.now() - start) / ms, 0, 1)
       const eased = 1 - (1 - part) ** 3
       this.show = from + (to - from) * eased
-      if (turns && !this.finger) this.yaw = BODY_REST - (1 - eased) * TAU * turns
+      if (turns) this.yaw = BODY_REST - (1 - eased) * TAU * turns
       if (part === 1) {
         this.show = to
         this.tween = null
@@ -314,16 +342,25 @@ export class BodyScene {
     const { stage, head, tag, number } = this.parts
     this.width = stage.clientWidth
     this.height = stage.clientHeight
+    // In a narrow place, or with large words, they stand over the figure instead of beside it (the stylesheet says when).
+    this.stacked = getComputedStyle(stage).getPropertyValue('--body-stacked').trim() === '1'
+    // The words end where the arms begin.
+    const { tall, x } = this.stand()
+    const beside = this.state.rtl ? this.width - x : x
+    const widest = Math.max(...BODY_OUTLINES[this.state.id][this.state.rtl ? 'end' : 'start'].map(Math.abs)) / 1000
+    stage.style.setProperty('--body-room', `${this.stacked ? this.width - EDGE * 2 : Math.max(0, Math.floor(beside - widest * tall - EDGE - 8))}px`)
     this.headEnd = head.offsetTop + head.offsetHeight
     this.tagHeight = tag.offsetHeight
     this.numberHeight = number.offsetHeight
     this.numberWidth = number.offsetWidth
+    this.wordsWidth = tag.offsetWidth - EDGE * 2
+    this.titleWidth = (head.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0
   }
 
   /** Where the figure stands: past the middle, toward the end, with the words on the side of the start. */
   private stand() {
-    const tall = Math.max(0, this.height - OVER - UNDER)
-    const share = this.state.id.endsWith('relaxed') ? 0.69 : 0.675
+    const tall = Math.max(0, Math.min(this.height - OVER - UNDER, this.width * TALLEST))
+    const share = this.stacked ? 0.5 : this.state.id.endsWith('relaxed') ? 0.69 : 0.675
     return { tall, feet: this.height - UNDER, x: this.width * (this.state.rtl ? 1 - share : share) }
   }
 
@@ -337,6 +374,7 @@ export class BodyScene {
     const seen = bodyLevel(show)
     level.setAttribute('y', ((1 - seen) * 1000).toFixed(1))
     if (value === null) {
+      number.style.opacity = ''
       tag.style.transform = ''
       line.setAttribute('d', '')
       return
@@ -344,14 +382,25 @@ export class BodyScene {
     // Until the first filling begins there is no number to read, rather than a zero that is not true.
     number.style.opacity = this.waiting ? '0' : ''
     digits.textContent = write(bodyPercent(show))
-    const y = feet - seen * tall
+    if (this.stacked) {
+      tag.style.transform = ''
+      line.setAttribute('d', '')
+      return
+    }
+    let y = feet - seen * tall
     line.style.opacity = this.waiting ? '0' : ''
     // The number rides the level, under the name of the part and over the foot of the stage.
     const top = clamp(y - this.numberHeight, this.headEnd, this.height - EDGE / 2 - this.tagHeight)
     tag.style.transform = `translateY(${top.toFixed(2)}px)`
     const side = rtl ? 1 : -1
-    let reach: number
-    if (this.drawing && this.mesh && this.drawn === id) reach = bodyReach(this.mesh, show, this.yaw, side)
+    let reach = 0
+    if (this.drawing && this.mesh && this.drawn === id) {
+      // Over the lower of two raised hands there is nothing on this side: the line goes to the top of that hand.
+      let at = show
+      do reach = bodyReach(this.mesh, at, this.yaw, side)
+      while (!reach && show > 0.9 && (at -= 0.005) > 0.9)
+      if (reach) y = feet - bodyLevel(at) * tall
+    }
     else {
       const edge = BODY_OUTLINES[id][rtl ? 'end' : 'start']
       const at = Math.min(show * 20, 19.999)
@@ -361,8 +410,11 @@ export class BodyScene {
     const base = top + this.numberHeight
     const across = (n: number) => (rtl ? this.width - n : n)
     const end = across(x + reach * tall) - 6
-    const bend = clamp(this.numberWidth + EDGE + 8, EDGE, Math.max(EDGE, end - Math.abs(base - y)))
-    line.setAttribute('d', `M${across(EDGE)} ${base.toFixed(1)}H${across(bend).toFixed(1)}L${across(Math.max(bend, end)).toFixed(1)} ${y.toFixed(1)}`)
+    // Where the line leaves the level of the number it first passes the words on its way: the caption under it, the title over it.
+    const words = y > base + 1 ? this.wordsWidth : y < this.headEnd ? this.titleWidth : 0
+    const clear = EDGE + 8 + Math.max(this.numberWidth, words)
+    const bend = Math.max(clear, end - Math.abs(base - y))
+    line.setAttribute('d', `M${across(EDGE)} ${base.toFixed(1)}H${across(clear < end ? bend : EDGE + this.numberWidth).toFixed(1)}${clear < end ? `L${across(end).toFixed(1)} ${y.toFixed(1)}` : ''}`)
   }
 
   private paint(): void {

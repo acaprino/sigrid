@@ -1385,7 +1385,7 @@
   visibility: hidden;
 }
 [data-slot="body-progress"][data-live] :is([data-slot="body-progress-figure"], [data-slot="body-progress-glow"]) {
-  visibility: visible;
+  visibility: inherit;
 }
 [data-slot="body-progress"][data-live] [data-slot="body-progress-still"] {
   visibility: hidden;
@@ -1405,6 +1405,23 @@
   fill: none;
   stroke: var(--color-accent-mark);
   stroke-width: 1.5;
+}
+/* In a narrow place, or with large words, title, number and caption stand over the figure (the part reads `--body-stacked`):
+   under them the room of a figure as tall as the part is wide allows, with what is over its head and under its feet. */
+@container body-progress (width < 15rem) {
+  [data-slot="body-progress-stage"] {
+    --body-stacked: 1;
+    height: auto;
+    padding-bottom: calc(125cqi + 4.625rem);
+  }
+  [data-slot="body-progress-head"],
+  [data-slot="body-progress-tag"] {
+    position: relative;
+    max-width: none;
+  }
+  [data-slot="body-progress-caption"] {
+    max-width: none;
+  }
 }
 /* In a wide place the facts stand beside the figure, not under it. */
 @container body-progress (width >= 44rem) {

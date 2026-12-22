@@ -133,16 +133,16 @@ function BodyProgress({ value, label, valueText, figure = 'neutral', stance = 'r
           <canvas ref={canvas} aria-hidden="true" data-slot="body-progress-figure" className="pointer-events-none absolute inset-0 size-full" />
           <canvas ref={glow} aria-hidden="true" data-slot="body-progress-glow" className="pointer-events-none absolute inset-0 size-full" />
           <svg aria-hidden="true" data-slot="body-progress-line" className="pointer-events-none absolute inset-0 size-full"><path ref={line} /></svg>
-          <div ref={head} data-slot="body-progress-head" className="relative flex max-w-[60%] flex-col px-4 pt-4 pb-1">
+          <div ref={head} data-slot="body-progress-head" className="relative flex max-w-[min(60%,calc(var(--body-room,60%)+2rem))] flex-col items-start px-4 pt-4 pb-1">
             {title ? <Heading size="card" level={level}>{title}</Heading> : null}
           </div>
           <div ref={tag} data-slot="body-progress-tag" className={cn('pointer-events-none px-4', known === null ? 'relative max-w-[50%]' : 'absolute start-0 top-0')}>
             <div ref={number} role={known === null ? undefined : 'progressbar'} aria-label={known === null ? undefined : label} aria-valuemin={known === null ? undefined : 0}
               aria-valuemax={known === null ? undefined : 100} aria-valuenow={known === null ? undefined : done} aria-valuetext={known === null ? undefined : valueText ?? written}
-              hidden={known === null} data-slot="body-progress-value" className="w-fit type-display font-numeric whitespace-nowrap">
+              hidden={known === null} data-slot="body-progress-value" className="pointer-events-auto w-fit type-display font-numeric whitespace-nowrap">
               <span ref={digits}>{written}</span>
             </div>
-            {!isEmptyNode(caption) ? <div data-slot="body-progress-caption" className={cn('text-sm text-ink-soft', known !== null && 'max-w-[8rem] pt-2')}>{caption}</div> : null}
+            {!isEmptyNode(caption) ? <div data-slot="body-progress-caption" className={cn('pointer-events-auto text-sm wrap-break-word text-ink-soft', known !== null && 'max-w-[min(8rem,var(--body-room,8rem))] pt-2')}>{caption}</div> : null}
           </div>
           {/* In the page also while the figure is still, so the scene has where to listen; out of the reach of the keyboard until it can turn. */}
           <div ref={handle} role="slider" tabIndex={live ? 0 : -1} hidden={!live} aria-label={words.turn} aria-valuemin={-180} aria-valuemax={180} aria-valuenow={0}
