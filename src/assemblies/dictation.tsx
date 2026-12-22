@@ -104,7 +104,7 @@ export type DictationProps = {
   error?: string | undefined
   /** What else the app has to say there: a `Note`. */
   note?: React.ReactNode
-  /** The name in the heading, and of the region for screen readers. Absent: the toolkit's word («Dictation»). */
+  /** The name in the heading of the card, and for screen readers: of the card, or of the commands of the page. Absent: the toolkit's word («Dictation»). */
   label?: string | undefined
   /** What the field shows while there are no words («Press the microphone and speak»). */
   placeholder?: string | undefined
@@ -282,15 +282,14 @@ function Dictation({ layout = "card", ground = "none", voice: seen = layout === 
       animated={animated}
     />
   )
+  const failed = error !== undefined && error !== ""
   const notes = (
     <>
-      {error === undefined || error === "" ? null : <Note tone="error" title={error} />}
+      {failed ? <Note tone="error" title={error} /> : null}
       {note}
     </>
   )
   const root = {
-    role: "group",
-    "aria-label": title,
     "data-slot": "dictation",
     "data-layout": layout,
     "data-listening": listening ? "" : undefined,
@@ -306,7 +305,10 @@ function Dictation({ layout = "card", ground = "none", voice: seen = layout === 
         {ground === "silk" ? <Silk {...voice} page /> : null}
         {header}
         {resting ? (
-          <div data-slot="dictation-rest" className="flex min-h-0 flex-1 flex-col">{children}</div>
+          <>
+            <div data-slot="dictation-rest" className="flex min-h-0 flex-1 flex-col">{children}</div>
+            {failed || note ? <div className="flex shrink-0 flex-col gap-4 px-4 pb-4 @2xl/dictation:px-6">{notes}</div> : null}
+          </>
         ) : (
           <div data-slot="dictation-body" className="flex min-h-0 flex-1 flex-col gap-4 px-4 pt-4 @2xl/dictation:px-6 @2xl/dictation:pt-6">
             {body}
@@ -314,7 +316,8 @@ function Dictation({ layout = "card", ground = "none", voice: seen = layout === 
           </div>
         )}
         {resting && !startButton ? null : (
-          <div data-slot="dictation-foot" className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 p-4 @2xl/dictation:grid-cols-[minmax(0,12rem)_auto_minmax(0,12rem)] @2xl/dictation:justify-center @2xl/dictation:p-6">
+          // On the page the named group is the commands: at rest what is above them is the app's.
+          <div role="group" aria-label={title} data-slot="dictation-foot" className={cn("grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-4 pb-4 @2xl/dictation:grid-cols-[minmax(0,12rem)_auto_minmax(0,12rem)] @2xl/dictation:justify-center @2xl/dictation:px-6 @2xl/dictation:pb-6", !resting && "pt-4 @2xl/dictation:pt-6")}>
             <div data-slot="dictation-actions" className="grid">{actions}</div>
             <div className="relative inline-flex">
               {halo ? <ButtonHalo {...voice} /> : null}
@@ -333,7 +336,7 @@ function Dictation({ layout = "card", ground = "none", voice: seen = layout === 
 
   const state = listening ? words.listening : working ? busy : paused ? words.paused : undefined
   return (
-    <div {...root} className={cn("@container/dictation relative isolate flex min-w-0 flex-col rounded-lg bg-raised shadow-xs data-disabled:opacity-50 data-disabled:[&_button]:opacity-100", className)}>
+    <div {...root} role="group" aria-label={title} className={cn("@container/dictation relative isolate flex min-w-0 flex-col rounded-lg bg-raised shadow-xs data-disabled:opacity-50 data-disabled:[&_button]:opacity-100", className)}>
       {ground === "silk" ? <Silk {...voice} page={false} /> : null}
       <div data-slot="dictation-head" className="flex min-w-0 items-center gap-3 px-4 py-3">
         <span className="relative inline-flex shrink-0">

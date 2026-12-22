@@ -103,7 +103,7 @@ test('Dictation shows what is heard, lists what is understood, corrects it in pl
     await press(page, 'rest')
     await expect(section.getByTestId('at-rest')).toBeVisible()
     await expect(heard).toHaveCount(0)
-    await expect(button).toHaveAccessibleName('Dictate')
+    await expect(section.getByRole('group', { name: 'Dictation', exact: true }).getByRole('button', { name: 'Dictate', exact: true })).toBeVisible()
     expect(await button.boundingBox()).toEqual(place)
     await button.click()
     await expect(section.getByTestId('at-rest')).toHaveCount(0)

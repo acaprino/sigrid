@@ -27940,7 +27940,7 @@
         {
          "name": "label",
          "type": "string",
-         "doc": "The name in the heading, and of the region for screen readers. Absent: the toolkit's word («Dictation»)."
+         "doc": "The name in the heading of the card, and for screen readers: of the card, or of the commands of the page. Absent: the toolkit's word («Dictation»)."
         },
         {
          "name": "placeholder",
