@@ -58,6 +58,10 @@ before using it. When two parts fit, take the simpler one that shows the current
 | Correct an agent while it works | `AgentSteering` | `Chat` with `onSteer` when the exchange is a conversation |
 | See regular practice over time | `Heatmap` for months | `Tracker` for a short run with a state for each day |
 
+Set `ChipStrip surface="sheet"` when the chips sit on the page or a white sheet, and `"card"` on a tinted card.
+On the wrong ground their fill disappears and they read as plain words. Group the questions of a form in a
+`FieldGroup` or a `Card`: choosing good controls does not replace the layout.
+
 For navigation use [Choosing how to move around](patterns.md#choosing-how-to-move-around), and for AI
 documents and prompts [AI tools and document review](ai-documents.md).
 
