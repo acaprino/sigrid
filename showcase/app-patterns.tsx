@@ -127,7 +127,7 @@ export const APP_PATTERNS = {
     advice: 'For handbooks, wikis and long documentation. Sidebar navigation pairs with ReadingLayout: ArticleHeader and 65-character Prose, with OnThisPage and Infobox docked beside the text from 840 px and folded cleanly above and below on narrow screens. FrameShell frame="reading".',
   },
   directory: {
-    name: 'Directory (7 places)',
+    name: 'Directory',
     use: '6+ places, sidebar inspector, selection bar',
     usedBy: { app: 'Archive Directory', view: 'theme-ashfall', example: { id: 'directory', device: 'desktop', place: 'inbox' } },
     advice: 'For back-office directories with more than five destinations. Wide windows dock the Inspector right beside the Sidebar (`inspectorAt="sidebar"`) and reveal a SelectionToolbar at the foot when rows are checked; at 480 px the seven places automatically use a Drawer instead of BottomTabs. FrameShell frame="workspace".',

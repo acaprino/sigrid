@@ -362,12 +362,26 @@ type ShowcaseShellProps = {
 
 function BrowserShowcaseShell(props: Omit<ShowcaseShellProps, 'shellHost'>) {
   const kept = useSchemeCommands({ storageKey: SCHEME_STORAGE_KEY, theme: SHOWCASE_BASE_THEME })
-  return <ShowcaseShellBody {...props} keptScheme={kept.scheme} keptChoice={kept.choice} />
+  // A link's `?scheme=` overrides the kept choice until a choice from Search.
+  const [linkScheme, setLinkScheme] = React.useState<ThemeScheme | null>(INITIAL_LOOK.scheme)
+  useInteractionEvents((event) => {
+    if (event.kind === 'commit' && event.commandId?.startsWith('sigrid.scheme.')) setLinkScheme(null)
+  })
+  const scheme = linkScheme ?? kept.scheme
+  // The outer showcase shell stays strictly on the invariant neutral gray (light) and anthracite (dark) baseline. It is
+  // here, after `useSchemeCommands`, so it runs after that hook's own effect and a link's scheme wins.
+  React.useLayoutEffect(() => {
+    applyThemePreset(document.documentElement, null)
+    applyTheme(document.documentElement, { theme: SHOWCASE_BASE_THEME, scheme })
+    applyFont(document.documentElement, DEFAULT_FONT)
+    applyDensity(document.documentElement, 'normal')
+  }, [scheme, kept.choice])
+  return <ShowcaseShellBody {...props} scheme={scheme} linkScheme={linkScheme} schemeChoice={linkScheme ?? kept.choice} />
 }
 
 export function ShowcaseShell({ shellHost, ...props }: ShowcaseShellProps) {
   if (shellHost) {
-    return <ShowcaseShellBody {...props} shellHost={shellHost} keptScheme={shellHost.scheme} keptChoice={shellHost.scheme} />
+    return <ShowcaseShellBody {...props} shellHost={shellHost} scheme={shellHost.scheme} linkScheme={null} schemeChoice={shellHost.scheme} />
   }
   return <BrowserShowcaseShell {...props} />
 }
@@ -383,22 +397,17 @@ function ShowcaseShellBody({
   onMotionSettings: setMotionSettings,
   language,
   shellHost,
-  keptScheme,
-  keptChoice,
-}: ShowcaseShellProps & { keptScheme: ThemeScheme; keptChoice: SchemeChoice }) {
+  scheme,
+  linkScheme,
+  schemeChoice,
+}: ShowcaseShellProps & { scheme: ThemeScheme; linkScheme: ThemeScheme | null; schemeChoice: SchemeChoice }) {
   const commandPalette = useCommandPalette()
   // The scheme follows the system until the person chooses light, dark or the system's from Search (the toolkit's
-  // three commands, kept under SCHEME_STORAGE_KEY). A link's `?scheme=` overrides it until that choice.
-  const [linkScheme, setLinkScheme] = React.useState<ThemeScheme | null>(INITIAL_LOOK.scheme)
-  const scheme = linkScheme ?? keptScheme
+  // three commands, kept under SCHEME_STORAGE_KEY).
   const { bridge } = useInteraction()
   const chooseScheme = React.useCallback((choice: SchemeChoice) => {
     bridge?.runCommand(`sigrid.scheme.${choice}`, 'program')
   }, [bridge])
-  // A choice from Search ends a link's override.
-  useInteractionEvents((event) => {
-    if (event.kind === 'commit' && event.commandId?.startsWith('sigrid.scheme.')) setLinkScheme(null)
-  })
   const [sound, setSound] = useKeptSound('sigrid.showcase.sound.global')
   useActionDisplayCommands({ storageKey: 'sigrid.showcase.action-display' })
 
@@ -470,16 +479,6 @@ function ShowcaseShellBody({
   const openCanvas = React.useCallback(() => {
     window.open('canvas.html', '_blank', 'noopener,noreferrer')
   }, [])
-
-  // The outer showcase shell stays strictly on the invariant neutral gray (light) and anthracite (dark) baseline. It
-  // runs after the scheme commands' own effect, so a link's scheme wins over the kept choice.
-  React.useLayoutEffect(() => {
-    if (shellHost) return
-    applyThemePreset(document.documentElement, null)
-    applyTheme(document.documentElement, { theme: SHOWCASE_BASE_THEME, scheme })
-    applyFont(document.documentElement, DEFAULT_FONT)
-    applyDensity(document.documentElement, 'normal')
-  }, [shellHost, scheme, keptChoice])
 
   const lookSearch = buildShowcaseSearch({ scheme: linkScheme, animated, language })
   const demoOpen = new URLSearchParams(lookSearch).get('open') ?? ''
@@ -788,6 +787,9 @@ function ShowcaseShellBody({
             completedLessons={completedLessons}
             recentVisits={recentVisits}
             onClearRecent={clearRecentVisits}
+            scheme={scheme}
+            onScheme={chooseScheme}
+            animated={animated}
           />
         )
         break
@@ -870,7 +872,7 @@ function ShowcaseShellBody({
         content = (
           <PracticesView
             activeHash={id}
-            gallery={<Shells animated={animated} choice={linkScheme ?? keptChoice} onChoose={chooseScheme} />}
+            gallery={<Shells animated={animated} choice={schemeChoice} onChoose={chooseScheme} />}
             compose={<FrameComposer animated={animated} density="normal" />}
             phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density="normal" /></>}
             parts={<CatalogGroups view="layouts" />}

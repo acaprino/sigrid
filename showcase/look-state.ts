@@ -52,10 +52,13 @@ export const DEFAULT_SHOWCASE_SHAPE: ThemeShape = DEFAULT_SHAPE
 
 /**
  * Invariant outer showcase theme: pure neutral gray in light mode and crisp anthracite in dark mode,
- * keeping Sigrid's standard `BASE_THEME` geometry and chrome so Tier 1 part demos render unmutated.
+ * keeping Sigrid's standard `BASE_THEME` geometry and chrome so the part demos render unmutated.
+ * `palette` only says how far the colours a person gives to things follow the theme: `calm` keeps them apart from one
+ * another in the demos of swatches, labels and charts, where the ink palette of Base would draw every one almost grey.
  */
 export const SHOWCASE_BASE_THEME: ThemeDef = {
   ...BASE_THEME,
+  palette: 'calm',
   material: 'solid',
   dark: { depth: 'standard', tint: 'neutral' },
 }

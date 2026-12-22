@@ -118,7 +118,7 @@ export const componentPreviews = {
     />
   ),
   'audio-player': (
-    <Cluster wrap={false}>
+    <Cluster>
       <Button variant="secondary" size="icon-sm" aria-label="Play"><Icon name="play" /></Button>
       <Waveform peaks={[0.2, 0.6, 0.9, 0.6, 0.1, 0.4, 0.8, 0.4, 0.2, 0.6, 0.9, 0.4, 0.3]} label="Recording" progress={0.4} size="sm" />
       <Text variant="caption">0:12</Text>

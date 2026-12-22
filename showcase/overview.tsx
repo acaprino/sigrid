@@ -1,7 +1,8 @@
-// Calm, single-viewport ADHD-first front door (Overview) and group-filtered chapter indexes (ChapterIndex, CatalogGroups).
-// Overview explains the two-tier architecture (Tier 1 · Base vs Tier 2 · Directions) with strictly one primary action (R3)
-// and zero duplicate sidebar pill clusters.
+// The front door (Overview) and the group-filtered chapter indexes (ChapterIndex, CatalogGroups).
+// Overview shows instead of describing: one solid action (R3), a working app whose theme changes in place, then one live
+// sample for each level of parts and each engine. Every tile is a single link, never a cluster of the sidebar's places.
 import * as React from 'react'
+import { hueScale, type ThemeScheme } from '../src/index'
 import {
   Button,
   Card,
@@ -11,17 +12,16 @@ import {
   Grid,
   Heading,
   Icon,
-  Separator,
   Text,
-  ToggleGroup,
-  ToggleGroupItem,
   type IconName,
 } from '../src/primitives'
-import { Empty, PreviewCard, SearchField } from '../src/components'
+import { ChipStrip, Empty, ItemList, ItemRow, PreviewCard, SearchField } from '../src/components'
+import { NARROW, useMedia } from '../src/internal/media'
 import { searchMatcher } from '../bin/discovery.mjs'
 import { discovery } from './discovery'
 import {
   ADHD_FLOWS,
+  BASE_ENGINES_CHAPTERS,
   DEMO_GROUPS,
   THEME_CHAPTERS,
   TUTORIAL_CHAPTERS,
@@ -37,6 +37,7 @@ import { componentPreviews } from './previews/components'
 import { foundationPreviews } from './previews/foundations'
 import { layoutPreviews } from './previews/layouts'
 import { primitivePreviews } from './previews/primitives'
+import { ThemeTryout } from './theme-tryout'
 
 const previews = {
   ...primitivePreviews,
@@ -53,38 +54,69 @@ export type RecentVisit = {
   icon: IconName
 }
 
-function TrackCard({
-  icon,
-  title,
-  meta,
-  description,
-  view,
-}: {
-  icon: IconName
-  title: string
-  meta: string
-  description: string
-  view: ViewId
-}) {
-  const link = useShowcaseLinks()
-  const { href, onClick } = link(view)
+/** The twelve steps of a colour, in the scheme of the page. */
+function ScaleSample({ scheme }: { scheme: ThemeScheme }) {
   return (
-    <Card
-      as="article"
-      pad="lg"
-      gap="xs"
-      href={href}
-      onClick={onClick}
-      title={
-        <span className="inline-flex min-w-0 items-center gap-2">
-          <Icon name={icon} className="size-4 shrink-0 text-accent" />
-          <span className="truncate">{title}</span>
-        </span>
-      }
-      description={meta}
-    >
-      <Text as="p" variant="soft">{description}</Text>
-    </Card>
+    <div className="flex h-16 w-full overflow-hidden rounded-md">
+      {hueScale('blue', 'vivid', scheme).steps.map((color, index) => <span key={index} className="flex-1 bg-(--sw)" style={{ '--sw': color } as React.CSSProperties} />)}
+    </div>
+  )
+}
+
+type EngineId = (typeof BASE_ENGINES_CHAPTERS)[number]['id']
+
+/** What the other engines do, shown: an easing curve, a sound, a face and a few icons. */
+const SOUND_BARS = [20, 45, 80, 100, 65, 90, 50, 30, 60, 35, 15] as const
+const SAMPLE_ICONS: readonly IconName[] = ['home', 'search', 'date', 'mail', 'pin', 'image', 'notebook', 'stats']
+
+const engineSamples = {
+  motion: (
+    <svg viewBox="0 0 96 64" className="h-16 w-24 overflow-visible" fill="none">
+      <path d="M0 63.5h96" className="stroke-line" />
+      <path d="M0 63C24 63 28 2 95 2" className="stroke-ink" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="95" cy="2" r="4" className="fill-primary" />
+    </svg>
+  ),
+  sound: (
+    <div className="flex h-16 items-center gap-1">
+      {SOUND_BARS.map((height, index) => <span key={index} className="w-1 rounded-full bg-ink-mute" style={{ height: `${height}%` }} />)}
+    </div>
+  ),
+  typography: <span className="font-heading text-5xl font-semibold tracking-tight text-ink">Aa</span>,
+  icons: (
+    <div className="grid grid-cols-4 gap-4 text-ink-soft">
+      {SAMPLE_ICONS.map((name) => <Icon key={name} name={name} className="size-5" />)}
+    </div>
+  ),
+} satisfies Record<Exclude<EngineId, 'foundations'>, React.ReactNode>
+
+/** One finished example for each level, from a single control to a whole frame. */
+const LEVELS = [
+  { id: 'primitives', preview: <Column gap="lg" align="center">{previews.button}{previews.switch}</Column>, note: 'single controls' },
+  { id: 'components', preview: previews.date, note: 'parts for one need' },
+  { id: 'assemblies', preview: previews['agent-steering'], note: 'complete tasks' },
+  { id: 'layouts', preview: previews.places, note: 'frames and menus' },
+] as const satisfies readonly { id: ViewId; preview: React.ReactNode; note: string }[]
+
+const ENGINE_NOTES = {
+  foundations: 'Palettes from one seed',
+  motion: 'Springs, pace, presets',
+  sound: 'Seven sound packs',
+  typography: 'Six type scales',
+  icons: '15 official packs',
+} satisfies Record<EngineId, string>
+
+const label = (id: ViewId) => VIEWS.find((entry) => entry.id === id)!.label
+
+function OverviewSection({ id, title, lead, children }: { id: string; title: string; lead: string; children: React.ReactNode }) {
+  return (
+    <Column as="section" aria-labelledby={id} gap="lg">
+      <Column gap="xs">
+        <Heading level={2} size="section" id={id}>{title}</Heading>
+        <Text variant="soft">{lead}</Text>
+      </Column>
+      {children}
+    </Column>
   )
 }
 
@@ -92,10 +124,16 @@ export function Overview({
   completedLessons,
   recentVisits,
   onClearRecent,
+  scheme,
+  onScheme,
+  animated,
 }: {
   completedLessons: readonly TutorialLessonId[]
   recentVisits: readonly RecentVisit[]
   onClearRecent: () => void
+  scheme: ThemeScheme
+  onScheme: (scheme: ThemeScheme) => void
+  animated: boolean
 }) {
   const go = React.useContext(Go)
   const link = useShowcaseLinks()
@@ -107,103 +145,87 @@ export function Overview({
     : completedLessons.length >= totalSteps
       ? 'Review guided tour'
       : 'Start guided tour'
+  const reading = [
+    { id: 'guidelines', note: 'What holds in every theme' },
+    { id: 'adhd-flows', note: `${ADHD_FLOWS.length} situations, before and after` },
+    { id: 'ux-flows', note: 'Onboarding, surveys and tasks to try' },
+    { id: 'agents', note: 'Set up Claude Code, Codex or Cursor' },
+  ] as const satisfies readonly { id: ViewId; note: string }[]
 
   return (
-    <div className="py-8">
-      <Column gap="2xl">
-        {/* One clear protagonist and ONE solid primary action (R3). */}
-        <header className="flex max-w-2xl flex-col gap-6">
-          <Column gap="sm">
-            <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
-            <p className="max-w-prose text-base leading-7 text-ink-soft">
-              Explore Sigrid’s ADHD-first rules, four levels of components, shared frames and five engines. Try {THEME_CHAPTERS.length} themes in working apps, including Faro’s lighting controls in Lume and Distinta’s invoice register in Velina.
-            </p>
-          </Column>
-          <Cluster gap="sm" wrap>
+    <div data-showcase-page="overview" className="pt-8 pb-6">
+      <Column gap="3xl">
+        <Column gap="xl">
+          {/* One solid action (R3). The app under it is the second thing to do. */}
+          <header className="flex flex-col gap-4 @xl/showcase:flex-row @xl/showcase:items-center @xl/showcase:justify-between">
+            <Column gap="xs">
+              <Heading id="showcase-title" tabIndex={-1} size="display">Build with Sigrid</Heading>
+              <p className="max-w-prose text-base leading-7 text-ink-soft">
+                One set of React parts, {THEME_CHAPTERS.length} complete looks. Choose a theme and use the app below.
+              </p>
+            </Column>
             <Button onClick={() => go('tutorial')}>
               <Icon name="lightbulb" />
               {tutorialCta}
             </Button>
-            <Button variant="outline" onClick={() => go('components')}>
-              <Icon name="layers" />
-              Browse parts
-            </Button>
-            <Button variant="outline" onClick={() => go('theme-dreamdiver')}>
-              <Icon name="colors" />
-              Explore themes
-            </Button>
-          </Cluster>
+          </header>
 
           {recentVisits.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <Text variant="note">Resume:</Text>
-              <Cluster gap="xs" wrap>
-                {recentVisits.slice(0, 3).map((visit) => (
-                  <Button key={`${visit.view}:${visit.id}`} size="xs" variant="outline" asChild>
-                    <a {...link(visit.view, visit.id || undefined)}>
-                      <Icon name={visit.icon} />
-                      {visit.label}
-                    </a>
-                  </Button>
-                ))}
-              </Cluster>
-              <Button size="xs" variant="ghost" onClick={onClearRecent}>
-                Clear
-              </Button>
-            </div>
+            <Cluster gap="xs" wrap>
+              <Text variant="note">Resume</Text>
+              {recentVisits.slice(0, 3).map((visit) => (
+                <Button key={`${visit.view}:${visit.id}`} size="xs" variant="ghost" asChild>
+                  <a {...link(visit.view, visit.id || undefined)}>
+                    <Icon name={visit.icon} />
+                    {visit.label}
+                  </a>
+                </Button>
+              ))}
+              <Button size="xs" variant="ghost" onClick={onClearRecent}>Clear</Button>
+            </Cluster>
           ) : null}
-        </header>
 
-        <Separator decorative />
-
-        {/* Tier 1 · Base — three focused starting tracks without showing whole apps. */}
-        <Column as="section" aria-labelledby="overview-base-title" gap="md">
-          <Heading level={2} size="label" id="overview-base-title">
-            Tier 1 · Base (Rules, Parts &amp; Engines)
-          </Heading>
-          <Grid min="sm" gap="md">
-            <TrackCard
-              icon="tasks"
-              title="Rules &amp; ADHD flows"
-              meta={`R1–R15 · ${ADHD_FLOWS.length} flows`}
-              description="Invariants that never change across themes: one action, monotonic depth, still frames, and shame-free focus."
-              view="adhd-flows"
-            />
-            <TrackCard
-              icon="layers"
-              title="Parts catalog"
-              meta="4 levels"
-              description="Primitives, Components, Assemblies, and Layouts — each shown once and re-styled live by the top theme picker."
-              view="components"
-            />
-            <TrackCard
-              icon="sliders"
-              title="Interactive engines"
-              meta="5 engines"
-              description="Color & Palettes (OKLCH + APCA), Motion, Sound, Typography, and 15 official Icon packs ready to operate."
-              view="foundations"
-            />
-          </Grid>
+          <ThemeTryout scheme={scheme} animated={animated} onScheme={onScheme} />
         </Column>
 
-        {/* Tier 2 · Themes — generic complete themes, each with an interactive example app. */}
-        <Column as="section" aria-labelledby="overview-themes-title" gap="md">
-          <Heading level={2} size="label" id="overview-themes-title">
-            Tier 2 · Themes ({THEME_CHAPTERS.length} generic themes &amp; example apps)
-          </Heading>
-          <Grid min="md" gap="md">
-            {THEME_CHAPTERS.map((entry) => (
-              <TrackCard
-                key={entry.id}
-                icon={entry.icon}
-                title={entry.label}
-                meta={entry.appName}
-                description={entry.description}
-                view={entry.id}
+        <OverviewSection id="overview-parts-title" title="Parts" lead="Start from the largest part that does the job, then go down a level.">
+          <div className="grid gap-4 @lg/showcase:grid-cols-2 @5xl/showcase:grid-cols-4">
+            {LEVELS.map(({ id, preview, note }) => (
+              <PreviewCard
+                key={id}
+                title={label(id)}
+                description={`${demoCount(id)} ${note}`}
+                preview={preview}
+                {...link(id)}
               />
             ))}
-          </Grid>
-        </Column>
+          </div>
+        </OverviewSection>
+
+        <OverviewSection id="overview-engines-title" title="Look and feel" lead="Five engines give every part the same colour, movement, sound, type and icons.">
+          <div className="grid grid-cols-2 gap-4 *:last:col-span-2 @3xl/showcase:grid-cols-3 @5xl/showcase:grid-cols-5 @5xl/showcase:*:last:col-span-1">
+            {BASE_ENGINES_CHAPTERS.map(({ id, label: title }) => (
+              <PreviewCard key={id} title={title} description={ENGINE_NOTES[id]} preview={id === 'foundations' ? <ScaleSample scheme={scheme} /> : engineSamples[id]} {...link(id)} />
+            ))}
+          </div>
+        </OverviewSection>
+
+        <OverviewSection id="overview-reading-title" title="Rules and guides" lead="How to decide, with examples you can try.">
+          <Card pad="xs">
+            <ItemList aria-label="Rules and guides" divided animated={animated}>
+              {reading.map(({ id, note }) => (
+                <ItemRow
+                  key={id}
+                  title={label(id)}
+                  description={note}
+                  leading={<Icon name={VIEWS.find((entry) => entry.id === id)!.icon} />}
+                  end={<Icon name="chevron" className="text-ink-mute rtl:rotate-180" />}
+                  {...link(id)}
+                />
+              ))}
+            </ItemList>
+          </Card>
+        </OverviewSection>
       </Column>
     </div>
   )
@@ -268,8 +290,9 @@ export function CatalogGroups({
                 as="li"
                 key={id}
                 title={title}
-                description={description}
-                preview={previews[id]}
+                // The same room for every description and every preview, so the tiles of a row line up. A taller sample fades out.
+                description={<span className="block @lg/showcase:min-h-[2lh]">{description}</span>}
+                preview={<div className="grid h-46 w-full place-items-center-safe p-1 overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-1rem),transparent)]">{previews[id]}</div>}
                 linkId={`catalog-link-${id}`}
                 previewId={id}
                 {...link(view, id)}
@@ -286,6 +309,7 @@ export function ChapterIndex({ view, animated = false }: { view: ViewId; animate
   const chapter = VIEWS.find((entry) => entry.id === view)
   const [query, setQuery] = React.useState('')
   const [activeGroup, setActiveGroup] = React.useState('all')
+  const narrow = useMedia(NARROW)
 
   React.useEffect(() => {
     setQuery('')
@@ -315,22 +339,16 @@ export function ChapterIndex({ view, animated = false }: { view: ViewId; animate
     >
       <Column gap="xl">
         {groups.length > 1 && !trimmed ? (
-          <div className="max-w-full overflow-x-auto pb-1 [scrollbar-width:none]">
-            <ToggleGroup
-              aria-label={`Filter ${chapter.label} by group`}
-              value={activeGroup}
-              onValueChange={(value) => value && setActiveGroup(value)}
-              animated={animated}
-              className="w-max"
-            >
-              <ToggleGroupItem value="all">All ({total})</ToggleGroupItem>
-              {groups.map((group) => (
-                <ToggleGroupItem key={group.label} value={group.label}>
-                  {group.label} ({group.items.length})
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
+          <ChipStrip
+            aria-label={`Filter ${chapter.label} by group`}
+            surface="sheet"
+            wrap={!narrow}
+            className={narrow ? '-mx-1' : undefined}
+            items={[{ value: 'all', label: 'All' }, ...groups.map((group) => ({ value: group.label, label: group.label }))]
+              .map((item) => ({ ...item, pressed: item.value === activeGroup }))}
+            onToggle={setActiveGroup}
+            animated={animated}
+          />
         ) : null}
 
         <CatalogGroups
