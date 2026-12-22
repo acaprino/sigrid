@@ -81,6 +81,42 @@ test('ChipsInput and ChipStrip behavior, keyboard, wrapping, scrolling and adapt
     await expect(suggestionsSection.locator('[data-slot="chip"][data-highlighted]')).toHaveText('custom')
     await page.keyboard.press('Delete')
     await expect(telemetry).toContainText('typed:work errands home |')
+
+    // The first letters of the next label, typed before the frame after Enter, are kept.
+    await expect(typedInput).toHaveValue('')
+    await page.evaluate(() => {
+      const frame = window.requestAnimationFrame
+      const waiting: FrameRequestCallback[] = []
+      window.requestAnimationFrame = (callback) => waiting.push(callback)
+      Object.assign(window, {
+        nextFrame: () => {
+          window.requestAnimationFrame = frame
+          for (const callback of waiting) frame(callback)
+        },
+      })
+    })
+    await page.keyboard.type('one')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('two')
+    await page.evaluate(() => (window as unknown as { nextFrame: () => void }).nextFrame())
+    await waitFrames(page, 2)
+    await expect(typedInput).toHaveValue('two')
+    await page.keyboard.press('Enter')
+    await expect(typedInput).toHaveValue('')
+    await expect(telemetry).toContainText('typed:work errands home one two |')
+
+    // Enter with a suggestion shown and not reached adds what was typed, and the list closes.
+    await page.keyboard.press('Backspace')
+    await page.keyboard.press('Backspace')
+    await page.keyboard.press('Backspace')
+    await expect(telemetry).toContainText('typed:work errands |')
+    await typedInput.pressSequentially('hom')
+    await expect(listbox).toBeVisible()
+    await page.keyboard.press('Enter')
+    await expect(listbox).toBeHidden()
+    await expect(telemetry).toContainText('typed:work errands hom |')
+    await page.keyboard.press('Backspace')
+    await expect(telemetry).toContainText('typed:work errands |')
   })
 
   await test.step('ChipsInput creates chips via Enter, comma and blur, deduplicates case-insensitively and removes via Backspace, button and ArrowLeft+Delete', async () => {
