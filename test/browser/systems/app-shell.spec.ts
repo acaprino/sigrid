@@ -97,6 +97,8 @@ test('a sidebar that shrinks or widens lays the page out once and slides the wor
       await new Promise((done) => setTimeout(done, 0))
       const slide = area.getAnimations().find((animation) => animation instanceof Animation && !(animation instanceof CSSTransition))
       slide?.pause()
+      // A busy machine can let the slide run for some frames before it is held, so it is put back at its start.
+      if (slide) slide.currentTime = 0
       const at = {
         sliding: slide !== undefined,
         sidebar: side.getBoundingClientRect().width,

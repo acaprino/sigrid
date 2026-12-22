@@ -81,6 +81,42 @@ test('ChipsInput and ChipStrip behavior, keyboard, wrapping, scrolling and adapt
     await expect(suggestionsSection.locator('[data-slot="chip"][data-highlighted]')).toHaveText('custom')
     await page.keyboard.press('Delete')
     await expect(telemetry).toContainText('typed:work errands home |')
+
+    // The first letters of the next label, typed before the frame after Enter, are kept.
+    await expect(typedInput).toHaveValue('')
+    // `page.keyboard` waits for a frame after each key here: these keys come from the page, with the frames held back.
+    await typedInput.evaluate(async (box) => {
+      const frame = window.requestAnimationFrame
+      const held: FrameRequestCallback[] = []
+      window.requestAnimationFrame = (callback) => held.push(callback)
+      const nextKey = () => new Promise((resolve) => setTimeout(resolve))
+      document.execCommand('insertText', false, 'one')
+      await nextKey()
+      box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+      await nextKey()
+      document.execCommand('insertText', false, 'two')
+      await nextKey()
+      window.requestAnimationFrame = frame
+      for (const callback of held) frame(callback)
+    })
+    await waitFrames(page, 2)
+    await expect(typedInput).toHaveValue('two')
+    await page.keyboard.press('Enter')
+    await expect(typedInput).toHaveValue('')
+    await expect(telemetry).toContainText('typed:work errands home one two |')
+
+    // Enter with a suggestion shown and not reached adds what was typed, and the list closes.
+    await page.keyboard.press('Backspace')
+    await page.keyboard.press('Backspace')
+    await page.keyboard.press('Backspace')
+    await expect(telemetry).toContainText('typed:work errands |')
+    await typedInput.pressSequentially('hom')
+    await expect(listbox).toBeVisible()
+    await page.keyboard.press('Enter')
+    await expect(listbox).toBeHidden()
+    await expect(telemetry).toContainText('typed:work errands hom |')
+    await page.keyboard.press('Backspace')
+    await expect(telemetry).toContainText('typed:work errands |')
   })
 
   await test.step('ChipsInput creates chips via Enter, comma and blur, deduplicates case-insensitively and removes via Backspace, button and ArrowLeft+Delete', async () => {
