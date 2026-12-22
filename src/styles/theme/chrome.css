@@ -376,7 +376,7 @@ svg[data-local-sec-tone="muted"] {
   border-radius: 9999px;
 }
 [data-chrome="tactile"] {
-  & [data-slot="button"][data-variant="outline"] {
+  & [data-slot="button"][data-variant="outline"]:where(:not([data-glass])) {
     border-color: var(--color-input);
     background-color: var(--color-raised);
     box-shadow: none;
@@ -443,6 +443,14 @@ svg[data-local-sec-tone="muted"] {
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.5),
       inset 0 -2px 3px rgb(0 0 0 / 0.14),
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 6px 14px -6px rgb(0 0 0 / 0.22);
+  }
+  & [data-slot="bottom-tabs-action"][data-emphasis="quiet"] > [data-slot="button"] {
+    background-image: none;
+    color: var(--color-ink);
+    box-shadow:
+      0 0 0 1px var(--color-line),
       0 1px 2px rgb(0 0 0 / 0.08),
       0 6px 14px -6px rgb(0 0 0 / 0.22);
   }
@@ -1021,7 +1029,7 @@ svg[data-local-sec-tone="muted"] {
     color: var(--color-sidebar-selected-ink);
     font-weight: 500;
   }
-  & [data-slot="button"][data-variant="outline"] {
+  & [data-slot="button"][data-variant="outline"]:where(:not([data-glass])) {
     background-color: var(--color-raised);
     border-color: var(--color-line);
   }
@@ -1057,8 +1065,9 @@ svg[data-local-sec-tone="muted"] {
     }
   }
   & [data-slot="table-header"] {
-    /* Whisper table header sits on content `paper-2` (guaranteed >= 4.5:1 with `ink-mute`), never `sidebar-paper` which is dark in `sidebar: 'piena'` themes like Brera. */
-    background-color: var(--color-paper-2);
+    /* A tint of the surface the table is on, not `paper-2`: in dark that is below the card and drew a black band in it.
+       Lighter than `selected`, where `ink-mute` already holds 4.5:1. */
+    background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
   }
 }
 
@@ -1115,12 +1124,12 @@ svg[data-local-sec-tone="muted"] {
   & [data-slot="badge"] {
     border: 1px solid color-mix(in srgb, currentColor 32%, var(--color-line));
   }
-  & [data-slot="button"][data-variant="outline"] {
+  & [data-slot="button"][data-variant="outline"]:where(:not([data-glass])) {
     background-color: transparent;
     border-color: var(--color-input);
   }
   @media (hover: hover) {
-    & [data-slot="button"][data-variant="outline"]:hover:not(:disabled, [data-disabled]) {
+    & [data-slot="button"][data-variant="outline"]:where(:not([data-glass])):hover:not(:disabled, [data-disabled]) {
       border-color: var(--color-accent-mark);
       color: var(--color-accent);
       background-color: color-mix(in srgb, var(--color-accent-mark) 10%, transparent);
@@ -1150,6 +1159,18 @@ svg[data-local-sec-tone="muted"] {
     &[aria-current="page"] > [data-slot="highlight"] {
       box-shadow: var(--own-light, none) var(--own-dark, 0 0 8px color-mix(in srgb, var(--color-accent-mark) 65%, transparent));
     }
+  }
+}
+/* The quiet centre action rises over the edge of its bar: opaque in every chrome, at rest and under the pointer. */
+[data-slot="bottom-tabs-action"][data-emphasis="quiet"] > [data-slot="button"][data-variant="outline"] {
+  background-color: var(--color-raised);
+  @media (hover: hover) {
+    &:hover:not(:disabled, [data-disabled]) {
+      background-color: var(--color-raised);
+    }
+  }
+  &:active:not(:disabled, [data-disabled]) {
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised));
   }
 }
 

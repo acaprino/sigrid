@@ -7,7 +7,7 @@
 // views, fullscreen mode, HTML sanitization, configurable paste formats, auto-save drafts, character/word counts,
 // printing, export, and AI selection review.
 import * as React from 'react'
-import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
+import { EditorContent, getMarkRange, useEditor, useEditorState, type Editor } from '@tiptap/react'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import StarterKit from '@tiptap/starter-kit'
 import { Icon } from '../icons'
@@ -598,8 +598,10 @@ function RichTextEditor({
     if (!editor) return
     const editing = editor.isActive('link')
     const attrs = editor.getAttributes('link') as { href?: string; title?: string; target?: string }
-    const { from, to } = editor.state.selection
-    const selectedText = editor.state.doc.textBetween(from, to, ' ')
+    const { from, to, $from } = editor.state.selection
+    // Applying changes the whole link, so the dialog shows its words, also with only the caret in it.
+    const link = editing ? getMarkRange($from, $from.doc.type.schema.marks.link!) : undefined
+    const selectedText = editor.state.doc.textBetween(link?.from ?? from, link?.to ?? to, ' ')
     setLinkDialog({
       open: true,
       editing,
@@ -848,9 +850,12 @@ function RichTextEditor({
       } catch {
         // Keep current selection when DOM lookup falls outside document bounds.
       }
-    } else if (editor.state.selection.empty) {
+    } else {
+      // A selection stays when the press is on it, on the empty room of the box or from the keyboard (both land on the box
+      // itself). On other text the caret goes where the person pointed.
       const hit = editor.view.posAtCoords({ left: event.clientX, top: event.clientY })
-      if (hit) {
+      const { from, to, empty } = editor.state.selection
+      if (hit && (empty || (target !== editor.view.dom && (hit.pos < from || hit.pos > to)))) {
         const resolved = editor.state.doc.resolve(Math.max(0, Math.min(editor.state.doc.content.size, hit.pos)))
         editor.view.dispatch(editor.state.tr.setSelection(TextSelection.near(resolved)))
       }

@@ -18,6 +18,10 @@ const theme = extendTheme('ashfall', {
 ```
 
 The display sizes are `compact`, `poster` and `hero`. Tracking is `tight`, `normal` or `open`.
+`heading.displayOnly` keeps the face for display titles: the titles of pages, sections and cards stay in the
+interface font. `display.figure` (`poster` up to 56px, `hero` up to 96px) enlarges the one figure of a screen,
+`Metric size="lg"`, with the same weight and tracking. Choose it when that figure has a few digits. Archivo ships
+weights 400 to 800.
 `applyDisplayType(root, null)` restores the scale. Stretch accepts 50% to 200% and depends on the loaded face.
 `applyFont(root, font, { monoFont: 'geist-mono' })` picks the code face for a manual theme. Pass `null` for
 `monoFont` to clear it. Omitting the option preserves the current code face.
@@ -231,7 +235,8 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    from one colour (`src/color-palette.ts`): `colorPalette` takes the brand colour, an optional colour-wheel `harmony`
    (`COLOR_HARMONIES`: `monochromatic`, `complementary`, `analogous`, `tetradic`), an optional custom `spot` colour
    (`#rrggbb` or `null`, tokens `spot`, `spot-foreground`, `spot-soft`, `spot-ink`), an optional `sidebar` style
-   (`tenue`, `piena`, `scura`) and an optional `ground` tint (`null`/`'neutral'` for pure grays or `#rrggbb`);
+   (`tenue`, `piena`, `scura`) and an optional `ground` tint (`null`/`'neutral'` for pure grays or `#rrggbb`, a breath of
+   chroma at most, lower for warm hues in dark so that the page never reads as brown);
    `colorPalette`'s `accentAt: 'scheme'` takes only the hue of the colour given and puts it where each scheme reads it
    best (one colour per app, a suite that reads alike). Primary interactive controls (`primary`, `accent-mark`, `accent`,
    `ring`) and selection (`selected*`) follow the palette, including reds and oranges. The palette can set the button
@@ -341,7 +346,7 @@ only when a face is rendered. Inter and the system stack supply missing glyphs.
 `applyFont(el, 'plex', { iconStroke: 1.75 })` pairs the face with a 1.75px stroke on standard interface icons.
 The stroke applies within that scope and survives theme changes. Omit `iconStroke` to inherit it (1.5px by default).
 `applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 600)` sets bundled
-Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108%'` for variable-width `archivo`) for that scope.
+Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108%'` for variable-width `archivo`) for that scope. A last argument `{ displayOnly: true }` limits it to `Heading size="display"`.
 `applyNumericFont(el, 'archivo', { stretch: '108%' })` sets a dedicated tabular face for numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`) without affecting prose (`--font-sans`) or code (`--font-mono`). Load any face outside `BUNDLED_FONT_IDS` locally.
 Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherited role. See **Foundations → Typography** in the showcase.
 
@@ -381,8 +386,11 @@ and line height that tighten as a title grows, 13px buttons, 12px spaced labels,
 
 - Keep page, section, card and small headings in descending visual order within a hierarchy.
   The outline still follows the document. Use natural case and let the theme apply capitals and tracking.
-  Give a long title room to wrap. A filename or ID can break inside the word. At three lines,
+  Give a long title room to wrap. A filename or ID can break inside the word, except in a table cell,
+  where the column keeps its longest word and the table scrolls. At three lines,
   `Heading` uses at least 1.4 line height. One or two lines keep the theme’s compact spacing.
+- The default Instrument Sans has a narrow space, so the toolkit adds `0.04em` of `word-spacing` to its text and
+  titles. Every other face keeps its own.
 - Put long passages in `Prose` inside `ReadingLayout` or `Column width="prose"`. Check the rendered
   measure with the chosen face, aiming for about 60–75 characters per line where space permits.
   Use `Text mono` for paths and IDs and `Text numeric` for changing figures. Check equal-length
@@ -493,8 +501,8 @@ active `IconSettings` (`extendTheme` `iconSettings` and `<IconProvider>` props).
 In an app, pass that pack and its optional parameters to one `IconProvider` at the root.
 
 The gallery shows the exact seed and companion separately from contrast-adjusted controls. Nitro Orange
-uses `#ff6a00` with graphite for sport and nutrition. Kinetic starts with this palette. Cosmic Latte uses
-`#fff8e7` with Espresso as its companion. A palette may specify `primaryFill` for labelled actions.
+uses `#ff6a00` with graphite for sport and nutrition. Kinetic starts with this palette. Cosmic Latte puts
+an Espresso `#4a3528` action on `#fff8e7` paper. A palette may specify `primaryFill` for labelled actions.
 The engine verifies the foreground in the resting, hover and pressed states. A different brand seed clears this preference.
 
 For a three-colour palette, try `paletteDef('citrus')` or `extendTheme('ashfall', { palette: 'mulberry' })`.
@@ -502,20 +510,25 @@ The gallery strip shows the seed, the companion that tints the surfaces, and the
 emphasis. Select a swatch to inspect the original hex value. The spot stays fixed when you change the
 wheel harmony. Pass `spot: null` to use the primary for both roles.
 
+A curated seed is deep enough for a white label, so the solid button and the marks share one colour on a light page.
+Citrus and Nitro Orange are the two luminous exceptions: their button keeps the bright fill with a dark label and
+their marks are darker. In dark, a seed close to black (Velvet Black, Mulberry, Cosmic Latte) turns its button into
+a light sheet with a dark label.
+
 | Palette | ID | Seed | Companion | Spot |
 |---|---|---|---|---|
 | Citrus | `citrus` | `#E4FD97` | Carbon `#111114` | `#FF3927` |
-| Mulberry | `mulberry` | `#32292F` | Blackcurrant `#101E2B` | `#C52962` |
-| Night Swim | `night-swim` | `#09DAFA` | Abyss `#071A3A` | `#FF754D` |
-| Etna | `etna` | `#BA492A` | Basalt `#29242A` | `#FFAD42` |
-| Blacklight | `blacklight` | `#6926FC` | Optic White `#EDEAFF` | `#C5F22C` |
-| Salt Flats | `salt-flats` | `#FFB79F` | Chalk `#FFF2DE` | `#00777D` |
-| Cathedral Pine | `cathedral-pine` | `#155343` | Limestone `#DDDCCA` | `#A4BF54` |
-| Pink Noise | `pink-noise` | `#FB1683` | Plum Ink `#2C1037` | `#45F2BD` |
-| Blue Hour | `blue-hour` | `#405D83` | Silver Mist `#D4E0ED` | `#58C0CF` |
-| Saffron | `saffron` | `#FFBC38` | Indigo Ink `#1E2146` | `#3454CE` |
-| Amarena | `amarena` | `#920F38` | Vanilla `#FFEBCA` | `#9BCB7B` |
-| Aurora | `aurora` | `#3AF0A3` | Polar Night `#082731` | `#A065F8` |
+| Mulberry | `mulberry` | `#32292F` | Blackcurrant `#2A1F28` | `#B24866` |
+| Night Swim | `night-swim` | `#16748E` | Abyss `#071A3A` | `#D87658` |
+| Etna | `etna` | `#A8462C` | Basalt `#29242A` | `#D99E4D` |
+| Blacklight | `blacklight` | `#6337C8` | Optic White `#EDEAFF` | `#B0CB67` |
+| Salt Flats | `salt-flats` | `#A25A55` | Chalk `#FFF2DE` | `#157079` |
+| Cathedral Pine | `cathedral-pine` | `#155343` | Limestone `#DDDCCA` | `#B89B51` |
+| Pink Noise | `pink-noise` | `#B9276F` | Plum Ink `#2C1037` | `#46987E` |
+| Blue Hour | `blue-hour` | `#375C8C` | Silver Mist `#D4E0ED` | `#C67F4D` |
+| Saffron | `saffron` | `#A56D0F` | Indigo Ink `#1E2146` | `#4256A6` |
+| Amarena | `amarena` | `#920F38` | Vanilla `#FFEBCA` | `#92B074` |
+| Aurora | `aurora` | `#0C794F` | Polar Night `#082731` | `#7F5BB6` |
 
 A theme carries no frame. The window around the app is the app's own `FrameDef` (`src/frame.ts`), given to
 `ThemeShell` and the same under every theme. It chooses:

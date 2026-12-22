@@ -46,7 +46,7 @@ x-zsd:
     must-use:
       - "R1: chosen row uses calm selection tint and medium text. Mark the current destination with place-mark. Use one tint per view."
       - "R2: one accent guides attention; spot marks today/unread."
-      - "R3: at most one solid primary action per region, including a BottomTabs action. None in menus. Name destructive actions and use the destructive variant."
+      - "R3: at most one solid primary action per region, including a BottomTabs action unless its emphasis is quiet. None in menus. Name destructive actions and use the destructive variant."
       - "R4: monotonic elevation, no nested raised cards. The theme supplies the edge, including any combined finish."
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
       - "R6: nav rows and menus carry a Sigrid icon or empty slot, weight-matched; iconless group headings omit the slot, and column headers/brands and list search magnifiers share the 0px inline-start edge of the row content below. Action buttons with a semantic `icon` follow `ActionDisplay` (`icons` with Tooltip by default, `both`, or `labels`; destructive/hold keep their verb under inherited `icons` per R3; per-button `actionDisplay` overrides)."
@@ -66,7 +66,7 @@ x-zsd:
       - Hand-rolled surface classes where Sigrid ships a component.
       - Key hints as boxes unless `keys` is boxed.
       - Decorative sparkles, bolts or info icons.
-      - Decorative gradients (only `--data-gradient`, Rich neutral `Card spotlight` and the one pass of light of `Attention`).
+      - Decorative gradients (only `--data-gradient`, Rich neutral `Card spotlight` the one pass of light of `Attention` and the reading ground under the words of a `MediaHero`).
       - Blur on UI surfaces outside toolkit component finishes (`tint.material`), window material or media `Button glass`.
       - Emoji in the interface (R6).
       - Idle loops on task controls and animated skeletons. Busy indicators may run only while work is pending.
@@ -540,7 +540,7 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 | Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` | `meridian` | `brera` | `andante` | `velina` | `lume` |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | R2 | Accent + selection | `complementary` | `complementary`, Vivid tone | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` | `complementary` brass spot | `monochromatic` | `monochromatic` | `monochromatic` |
-| R3 | ≤1 solid primary per region | Base | Base | Base | `BottomTabs` action / solid | Base | Base | Base | Base | Base | Base |
+| R3 | ≤1 solid primary per region | Base | Base | Base | `BottomTabs` action (not `quiet`) / solid | Base | Base | Base | Base | Base | Base |
 | R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation | Flat ruled cards | Flat with fine dividers | White panels on warm paper, hairlines | Hairline groups, lighter layers in dark mode |
 | R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, Plex Sans + Chakra Petch + JetBrains Mono | 26px, 0px, Plex Sans + Plex Mono | 44px, 8/11/18, Nunito + Figtree figures, Expressive | 36px, 6/8/10, Inter | 36px, 5/8/12, Geist + Geist Mono | 36px, 2/3/4, Source Sans 3 + Source Serif 4 titles and display figures | 36px, 4/6/10, system font and round checkboxes | 36px, 4/8/12, Instrument Sans + IBM Plex Mono | 44px, 8/12/18, system font, Expressive |
 | R13–14 · `rowActions` / `summaryWhen` | `visible` / `always` | Base | Base | Base | Base | `contextual` / `always` | `visible` / `closed` | Base | Base | Base | Base |
@@ -713,7 +713,7 @@ Use [Motion Primitives through Sigrid](docs/motion.md) for new effects.
 
 ## Imagery
 
-Square thumbnails with empty alt when named by row; `Thumbnail` blurs while loading.
+Square thumbnails with empty alt when named by row; `Thumbnail` blurs while loading. A screen about one pictured thing opens with `MediaHero`: its words stand on a ground of their own, never on the bare picture, and with no picture the name takes its place on the primary colour, at the same height.
 
 ## Accessibility
 

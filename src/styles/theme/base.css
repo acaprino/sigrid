@@ -75,6 +75,35 @@
   }
   :where([data-font]) {
     font-family: var(--font-sans);
+    word-spacing: normal;
+  }
+  /* The space of Instrument Sans is 0.2em, a fifth narrower than in the other faces, and in a title or a short label two
+     words read as one. The default face alone (it writes no `data-font`) gets the difference back. A field inherits it,
+     so that the text drawn over a field lines up with what is typed. Monospaced text keeps its own columns. */
+  :root:not([data-font]) {
+    & body,
+    & h1,
+    & h2,
+    & h3,
+    & h4,
+    & [data-slot="heading"] {
+      word-spacing: 0.04em;
+    }
+  }
+  button,
+  input,
+  textarea,
+  select {
+    word-spacing: inherit;
+  }
+  code,
+  kbd,
+  samp,
+  pre,
+  .font-mono,
+  .font-numeric,
+  .xterm {
+    word-spacing: normal;
   }
   /* A bare `<b>` or `<strong>` is semibold, the heaviest of the three weights (R7), not the browser's `bolder`, which
      asks 700: the bundled fonts stop at 600 and draw that anyway, but the system's font would draw a fourth weight. */

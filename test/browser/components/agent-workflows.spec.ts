@@ -183,6 +183,16 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     await expect(steering).toHaveAttribute('data-status', 'running')
     await expect(stateLine).toContainText('Codex · 1m 20s · running')
     await expect(stateLine.locator('[data-slot="dot"]')).toBeVisible()
+    // The animated icon sits beside the word, on its middle, with the gap of any other button.
+    const pauseLayout = await pauseBtn.evaluate((button) => {
+      const icon = button.querySelector('[data-slot="agent-steering-pause-icon"]')!.getBoundingClientRect()
+      const words = document.createRange()
+      words.selectNodeContents(button.lastChild!)
+      const label = words.getBoundingClientRect()
+      return { gap: label.left - icon.right, offset: Math.abs((label.top + label.bottom) / 2 - (icon.top + icon.bottom) / 2) }
+    })
+    expect(pauseLayout.gap).toBeGreaterThanOrEqual(6)
+    expect(pauseLayout.offset).toBeLessThanOrEqual(1.5)
     await expect(queueList.getByText('Update changelog', { exact: true })).toBeVisible()
     await expect(steering.locator('[data-slot="agent-steering-notes"]').getByText(/Keep existing exports/)).toBeVisible()
 

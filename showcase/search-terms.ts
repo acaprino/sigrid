@@ -42,6 +42,7 @@ export const patterns: Record<DemoId, string> = {
   'media-grid': 'filter chips photo gallery visual grid griglia foto galleria immagini filtri per categoria',
   'media-card': 'poster copertina scheda immagine',
   'media-shelf': 'horizontal carousel carosello scaffale orizzontale',
+  'media-hero': 'hero photo screen header dish meal product foto grande testata schermata piatto pasto prodotto',
   'media-stage': 'camera preview acquisizione fotocamera anteprima',
   'image-compare': 'before after confronto immagini prima dopo',
   'flip-card': 'flashcard fronte retro carta',

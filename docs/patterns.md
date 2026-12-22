@@ -50,6 +50,26 @@ Keep the opener mounted when a `Lightbox` takes focus. The same collection accep
 and `masonry`. A `MediaShelf` takes children in reading order and offers buttons alongside horizontal scrolling.
 For separate controls over a picture or a live feed, put them in the `tools` and children of `MediaStage`.
 The app supplies any map, camera feed and permission handling. Use `Button glass` over the media.
+For small tiles, three across a phone, put the words under the picture with `MediaCard captionAt="below"`, in a
+`Cluster wrap={false}` of `Cell grow`. `done` marks the ones already dealt with, with a word for screen readers.
+
+### A screen about one pictured thing
+
+When a screen is about one thing a person knows by sight (the next meal, today's booking, the record that is
+playing), open it with a `MediaHero`: the picture edge to edge, the name over its foot, the one thing to do, and the
+rest of the screen as its `children`, on a sheet that rises over the picture.
+
+1. Put it in the content of the `AppShell`, outside `Page`. Its `children` are a `Page`, so margins line up.
+2. Give `actions` one solid button and at most one `outline glass="dark"`. That button is the screen's own (R3), so
+   the bar's action is `quiet` in every place: `BottomTabs action={{ …, emphasis: 'quiet' }}`.
+3. Plan for no picture. Pass `pending` while one is being made and nothing when there is none: the name then takes its
+   place, on the primary colour. The height is the same in every state, so nothing below moves (R14).
+4. Say where a generated or licensed picture comes from in `credit`.
+5. After the action, keep the same thing in the hero with its Undo in the button's place. Move on when the person
+   does, or when the next thing is due.
+
+A live view of the thing (a model to turn, a map) goes in `media`, over the picture, which holds the place until the
+view is ready. See the `media-hero` example in the showcase.
 
 ## Importing studies
 
@@ -107,7 +127,8 @@ Recommended:
   that a view lacks keeps its place, empty (`ToolbarButton absent`); what changes length sits next to a
   `ToolbarSpacer`. A two-state switch stays where it is in both states.
 - Keep at most one solid primary action in each region (R3). If the page needs one, place it last in
-  the action bar or toolbar, before the window buttons. A central `BottomTabs` action takes that place.
+  the action bar or toolbar, before the window buttons. A central `BottomTabs` action takes that place, unless its
+  `emphasis` is `quiet` because the screens have a solid action of their own.
   A dialog is a separate region. Menus have no solid primary.
 - Show the button that opens the sidebar only where the sidebar is a drawer (`useAppShell().sidebar === 'drawer'`).
 

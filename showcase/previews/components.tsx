@@ -267,6 +267,7 @@ export const componentPreviews = {
   'media-grid': <MediaSample id="media-grid" preview />,
   'media-card': <MediaSample id="media-card" preview />,
   'media-shelf': <MediaSample id="media-shelf" preview />,
+  'media-hero': <MediaSample id="media-hero" preview />,
   'media-stage': <MediaSample id="media-stage" preview />,
   'image-compare': <MediaSample id="image-compare" preview />,
   'flip-card': <MediaSample id="flip-card" preview />,

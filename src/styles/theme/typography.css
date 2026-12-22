@@ -10,11 +10,18 @@
   text-transform: var(--type-display-case, none);
 }
 [data-slot="heading"][data-size="display"] {
-  font-family: var(--font-heading, var(--font-sans));
-  font-stretch: var(--font-heading-stretch, normal);
+  font-family: var(--font-poster, var(--font-heading, var(--font-sans)));
+  font-stretch: var(--font-poster-stretch, var(--font-heading-stretch, normal));
   font-size: var(--poster-size, var(--type-display-size, var(--text-4xl)));
   font-weight: var(--poster-weight, var(--type-display-weight, var(--font-heading-weight, 600)));
   letter-spacing: var(--poster-tracking, var(--type-display-tracking, -0.025em));
+}
+/* The one figure a screen is about, when the theme gives it a size of its own (`display.figure`). */
+[data-slot="metric"][data-size="lg"] [data-slot="count"][data-figure] {
+  font-size: var(--figure-size, var(--type-display-size, var(--text-4xl)));
+  font-weight: var(--figure-weight, var(--type-display-weight, 600));
+  letter-spacing: var(--figure-tracking, var(--type-display-tracking, -0.025em));
+  line-height: var(--type-display-leading, 1.1);
 }
 @utility type-title {
   font-family: var(--font-heading, var(--font-sans));
@@ -134,6 +141,10 @@
 /* Split paths and identifiers only when a whole word would escape the line. */
 h1, h2, h3, h4, h5, h6, [data-slot="prose"], [data-slot="text"] {
   overflow-wrap: anywhere;
+}
+/* A column is never narrower than its longest word: `anywhere` lets the table shrink it until «Long» reads «Lon/g». */
+[data-slot="table-cell"] [data-slot="text"] {
+  overflow-wrap: break-word;
 }
 [data-long-heading] {
   line-height: 1.4;

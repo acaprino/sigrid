@@ -5,33 +5,51 @@ import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { moveMs, useMotion, useMotionAllowed, useSteadyMotion } from "../internal/motion"
 import { Icon } from "../icons"
 import { useWords } from "../words"
+import { Check as CheckIcon } from "../internal/chrome-glyphs"
 import { Button } from "../primitives/button"
 import { Grid } from "../primitives/layout"
 import { CardMediaContext, PICTURE_RATIO, Picture, type PictureProps } from "../primitives/picture"
 
-export type MediaCardProps = Omit<PictureProps, "size"> & {
+export type MediaCardProps = Omit<PictureProps, "size" | "eager"> & {
   title: string
   description?: string | undefined
   href?: string | undefined
   onClick?: React.MouseEventHandler<HTMLElement> | undefined
   /** A compact row keeps the same target when a collection switches to list view. */
   row?: boolean | undefined
+  /**
+   * Where the words are: `over` the picture on a dark band (the default), or `below` it on the page, for small tiles
+   * whose picture would be hidden by its own words (three across a phone).
+   */
+  captionAt?: "over" | "below" | undefined
+  /** The thing is done (a meal logged, a lesson finished): a mark on the picture, with its word for screen readers. */
+  done?: boolean | undefined
 }
 
-function MediaCard({ title, description, href, onClick, row, ratio = "tall", alt, src, fit, focus }: MediaCardProps) {
+function MediaCard({ title, description, href, onClick, row, captionAt = "over", done = false, ratio = "tall", alt, src, fit, focus }: MediaCardProps) {
+  const words = useWords().progress
+  const below = captionAt === "below" && !row
   const Tag = href ? "a" : onClick ? "button" : "div"
+  // The ring in the page's colour keeps the disc's edge over a white plate as over a dark one.
+  const mark = done ? (
+    <span data-slot="media-card-done" className={cn("flex size-6 items-center justify-center rounded-full bg-ink text-paper ring-2 ring-paper", row ? "order-last me-3 shrink-0" : "absolute end-2", below ? "bottom-2" : !row && "top-2")}>
+      <CheckIcon aria-hidden="true" className="size-4" /><span className="sr-only">{words.complete}</span>
+    </span>
+  ) : null
   return (
-    <Tag data-slot="media-card" href={href} type={Tag === "button" ? "button" : undefined} onClick={onClick}
+    <Tag data-slot="media-card" data-caption-at={below ? "below" : undefined} href={href} type={Tag === "button" ? "button" : undefined} onClick={onClick}
       className={cn("relative flex w-full min-w-0 overflow-hidden rounded-md text-start", FOCUS_RING_INSET,
         "focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:rounded-[inherit] focus-visible:after:border-2 focus-visible:after:border-ring focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-paper",
-        row ? "items-center gap-3 bg-paper text-ink" : "items-end bg-paper-2 text-white", !row && PICTURE_RATIO[ratio],
+        row ? "items-center gap-3 bg-paper text-ink" : below ? "flex-col gap-2 text-ink" : "items-end bg-paper-2 text-white", !row && !below && PICTURE_RATIO[ratio],
         (href || onClick) && "cursor-pointer hover:underline underline-offset-2")}>
-      <CardMediaContext.Provider value={row ? null : "start"}>
-        <Picture src={src} alt={alt} size={row ? "md" : undefined} fit={fit} focus={focus} />
+      <CardMediaContext.Provider value={row || below ? null : "start"}>
+        {below ? <span className="relative block w-full"><Picture src={src} alt={alt} ratio={ratio} fit={fit} focus={focus} />{mark}</span>
+          : <Picture src={src} alt={alt} size={row ? "md" : undefined} fit={fit} focus={focus} />}
       </CardMediaContext.Provider>
-      <span className={cn("relative flex w-full min-w-0 flex-col gap-1 wrap-anywhere", !row && "bg-black/75 p-3")}>
+      {below ? null : mark}
+      <span className={cn("relative flex w-full min-w-0 flex-col gap-1 wrap-anywhere", !row && !below && "bg-black/75 p-3")}>
         <span className="text-sm leading-5 font-semibold">{title}</span>
-        {description && <span className={cn("text-xs leading-4", row && "text-ink-soft")}>{description}</span>}
+        {description && <span className={cn("text-xs leading-4", (row || below) && "text-ink-soft")}>{description}</span>}
       </span>
     </Tag>
   )
@@ -150,7 +168,7 @@ function MediaShelf({ children, animated, "aria-label": label }: MediaShelfProps
   )
 }
 
-export type MediaStageProps = (Omit<PictureProps, "size" | "ratio"> | { media: React.ReactElement; src?: never; alt?: never; fit?: never; focus?: never }) & {
+export type MediaStageProps = (Omit<PictureProps, "size" | "ratio" | "eager"> | { media: React.ReactElement; src?: never; alt?: never; fit?: never; focus?: never }) & {
   /** A map, a live viewfinder or artwork in place of the picture. Supply its own accessible controls. */
   media?: React.ReactNode
   tools?: React.ReactNode

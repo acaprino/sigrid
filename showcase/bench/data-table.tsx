@@ -375,7 +375,7 @@ export default function DataTableBench() {
             {PLANS.map((item) => (
               <TableRow key={item.id} current={item.current}>
                 <TableCell>{item.plan}</TableCell>
-                <TableCell>{item.region}</TableCell>
+                <TableCell><Text>{item.region}</Text></TableCell>
                 <TableCell>
                   <Badge variant={item.status === 'Active' ? 'secondary' : 'outline'}>{item.status}</Badge>
                 </TableCell>

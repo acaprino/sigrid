@@ -62,6 +62,32 @@ export type ProgressProps = {
   className?: string | undefined
 }
 
+/** One part of a whole that `ProgressSegments` draws: as wide as its `value`, filled when it is `done`. */
+export type ProgressPart = { id?: string | undefined; value: number; done?: boolean | undefined }
+
+export type ProgressSegmentsProps = Omit<ProgressProps, "value" | "max" | "size" | "inline"> & {
+  /** `lg` is 8px: the bar under the one figure of a screen. */
+  size?: "sm" | "md" | "lg" | undefined
+} & (
+  | {
+      /** How many blocks are filled. `null`: at work, with no known end. */
+      value: number | null
+      /** How many blocks there are: 10 by default, at most 24. */
+      max?: number | undefined
+      parts?: undefined
+    }
+  | {
+      /**
+       * In place of `value` and `max`: parts of unlike size, done in any order (the meals of a day by their calories, the
+       * chapters of a course by their length). Each block is as wide as its value, and what is done is the sum of the
+       * done ones. Past 24 the last block stands for the rest, and every part still counts.
+       */
+      parts: readonly ProgressPart[]
+      value?: undefined
+      max?: undefined
+    }
+)
+
 type Mood = "active" | "indeterminate" | "complete" | "error"
 const FILL: Record<Mood, string> = { active: "bg-accent-mark", indeterminate: "bg-accent-mark", complete: "bg-success", error: "bg-destructive" }
 const STROKE: Record<Mood, string> = { active: "stroke-accent-mark", indeterminate: "stroke-accent-mark", complete: "stroke-success", error: "stroke-destructive" }
@@ -103,7 +129,7 @@ const OWN_STROKE = "stroke-accent-mark"
 const OWN_RING_TRACK = "stroke-ink/10"
 
 const TRACK = "bg-ink/10"
-const BAR_HEIGHT = { sm: "h-(--progress-height-sm,0.25rem)", md: "h-(--progress-height-md,0.375rem)" } as const
+const BAR_HEIGHT = { sm: "h-(--progress-height-sm,0.25rem)", md: "h-(--progress-height-md,0.375rem)", lg: "h-2" } as const
 
 /**
  * The text beside the shape: the value, or what became of the task. Said once to screen readers, by `aria-valuetext`.
@@ -240,16 +266,28 @@ function ProgressRing({ size = "md", showValue, children, caption, tip, color, c
   )
 }
 
-/** Blocks that fill in one by one, like the level of a meter: `value` of `max` blocks (10 by default, at most 24). */
-function ProgressSegments({ size = "md", showValue, color, className, max = 10, ...props }: ProgressProps) {
-  const p = useProgress({ ...props, max: Math.min(Math.max(Math.round(max), 1), 24) }, showValue)
+const amount = (part: ProgressPart) => (Number.isFinite(part.value) ? Math.max(part.value, 0) : 0)
+
+/**
+ * Blocks that fill in one by one, like the level of a meter: `value` of `max` blocks (10 by default, at most 24). With
+ * `parts`, blocks as wide as what each is worth, filled in any order.
+ */
+function ProgressSegments({ size = "md", showValue, color, className, value = null, max = 10, parts, ...props }: ProgressSegmentsProps) {
+  // A part worth nothing has no width to draw. Every part counts, and past 24 blocks the last one stands for the rest.
+  const worth = parts?.filter((part) => amount(part) > 0)
+  const rest = worth && worth.length > 24 ? worth.slice(23) : null
+  const drawn = rest ? [...worth!.slice(0, 23), { value: rest.reduce((sum, part) => sum + amount(part), 0), done: rest.every((part) => part.done) }] : worth
+  const p = useProgress(worth
+    ? { ...props, value: worth.reduce((sum, part) => sum + (part.done ? amount(part) : 0), 0), max: worth.reduce((sum, part) => sum + amount(part), 0) }
+    : { ...props, value, max: Math.min(Math.max(Math.round(max), 1), 24) }, showValue)
   const c = ownColor(color, p.mood)
   const filled = Math.round(p.now)
   return (
     <div data-slot="progress-segments" data-state={p.mood} {...c.attrs} className={cn("flex w-full min-w-0 flex-col gap-1", className)}>
       <div {...p.aria} aria-label={props["aria-label"]} className="flex w-full gap-1">
-        {Array.from({ length: p.top }, (_, i) => (
-          <span key={i} data-slot="progress-segment" data-filled={i < filled ? "" : undefined} className={cn("min-w-0 flex-1 rounded-lg", BAR_HEIGHT[size], i < filled ? (c.own ? OWN_FILL : FILL[p.mood]) : TRACK)} />
+        {(drawn ?? Array.from({ length: p.top }, (_, i): ProgressPart => ({ value: 1, done: i < filled }))).map((part, i) => (
+          <span key={part.id ?? i} data-slot="progress-segment" data-filled={part.done ? "" : undefined} style={drawn ? { flexGrow: (amount(part) / p.top) * drawn.length } : undefined}
+            className={cn("min-w-0 flex-1 rounded-lg", BAR_HEIGHT[size], part.done ? (c.own ? OWN_FILL : FILL[p.mood]) : TRACK)} />
         ))}
       </div>
       {showValue || p.mood !== "active" ? (

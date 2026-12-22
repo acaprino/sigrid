@@ -93,6 +93,7 @@ const RING_PRESETS: Record<RingPresetId, RingPreset> = {
 }
 
 const SEGMENT_MAX = 5
+const CHAPTERS = Array.from({ length: 30 }, (_, i) => ({ value: 0.02, done: i < 24 }))
 
 export default function ProgressBench() {
   const [ringPreset, setRingPreset] = React.useState<RingPresetId>('weekly-lg')
@@ -242,6 +243,11 @@ export default function ProgressBench() {
             Reset steps
           </Button>
         </Cluster>
+      </Column>
+
+      {/* Thirty short parts worth less than 1 in all, 24 done: the bar fills its row and is not complete. */}
+      <Column data-testid="parts-section">
+        <ProgressSegments aria-label="Chapters read" parts={CHAPTERS} valueText="24 of 30 chapters" />
       </Column>
 
       <Separator decorative />

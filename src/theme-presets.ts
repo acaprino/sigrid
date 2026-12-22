@@ -65,7 +65,7 @@ export interface ThemePreset {
   readonly density: DensityDef
   /** The interface font, and the titles', figures' and code's where they have another. */
   readonly font: FontId
-  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string } | null
+  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight; readonly displayOnly?: boolean; readonly stretch?: string } | null
   readonly numeric: { readonly font: FontId; readonly displayOnly?: boolean; readonly stretch?: string } | null
   readonly display?: DisplayType | undefined
   readonly monoFont: FontId | null
@@ -99,7 +99,7 @@ export interface ThemePresetOverride {
   readonly profile?: ProfileId | undefined
   readonly density?: DensityId | DensityDef | undefined
   readonly font?: FontId | undefined
-  readonly heading?: { readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string } | null | undefined
+  readonly heading?: { readonly font: FontId; readonly weight: HeadingWeight; readonly displayOnly?: boolean; readonly stretch?: string } | null | undefined
   readonly numeric?: { readonly font: FontId; readonly displayOnly?: boolean; readonly stretch?: string } | null | undefined
   readonly display?: DisplayType | undefined
   readonly monoFont?: FontId | null | undefined
@@ -132,7 +132,7 @@ export const DREAMDIVER_THEME: ThemePreset = {
     room: 'compact',
     surfaces: {
       // design-check-ignore-next-line color-value: slate light surface ladder for Dreamdiver, so the sheet reads on its window ground
-      light: { paper: '#eff3f9', sidebar: '#dce3ee', raised: '#ffffff', line: '#d0d8e4', ink: '#131823', mute: '#535f70' },
+      light: { paper: '#f3f5f7', sidebar: '#e4e8ed', raised: '#ffffff', line: '#d1d6de', ink: '#131823', mute: '#535f70' },
       // design-check-ignore-next-line color-value: slate depth behind the raised work surface at night
       dark: { paper: '#121923', sidebar: '#0d131c', raised: '#1e2836', overlay: '#232e3e', popover: '#283445', line: '#354153', ink: '#f0f4fb', mute: '#a3b2c7' },
     },
@@ -189,7 +189,7 @@ export const NEOTOKYO_THEME: ThemePreset = {
     attention: 'laser',
     surfaces: {
       // design-check-ignore-next-line color-value: clinical ice-titanium light surface ladder for Neo-Tokyo
-      light: { paper: '#edf2f7', sidebar: '#e2eaf2', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#c4d3e2', input: '#7b93ad', ink: '#0d1622', mute: '#495d75' },
+      light: { paper: '#f1f4f6', sidebar: '#e7ecf0', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#c9d2db', input: '#7b93ad', ink: '#0d1622', mute: '#495d75' },
       // design-check-ignore-next-line color-value: abyssal blue-obsidian dark surface ladder for Neo-Tokyo
       dark: { paper: '#090e18', sidebar: '#05080f', raised: '#0e1625', overlay: '#121c2f', popover: '#162238', line: '#1d3048', input: '#324e70', ink: '#edf4fc', mute: '#859cb7' },
     },
@@ -198,13 +198,13 @@ export const NEOTOKYO_THEME: ThemePreset = {
     // design-check-ignore-next-line color-value: Neo-Tokyo electric cyan palette seed
     { id: 'cyber', label: 'Electric Cyan', color: '#00b4e6' },
     // design-check-ignore-next-line color-value: Neo-Tokyo ghost blue palette seed
-    { id: 'ghost', label: 'Ghost Blue', color: '#3b82f6' },
+    { id: 'ghost', label: 'Ghost Blue', color: '#427fd8' },
     // design-check-ignore-next-line color-value: Neo-Tokyo solar amber palette seed
-    { id: 'amber', label: 'Solar Amber', color: '#d97706' },
+    { id: 'amber', label: 'Solar Amber', color: '#cf8020' },
     // design-check-ignore-next-line color-value: Neo-Tokyo phosphor green palette seed
-    { id: 'phosphor', label: 'Neon Jade', color: '#10b981' },
+    { id: 'phosphor', label: 'Neon Jade', color: '#2eaa79' },
     // design-check-ignore-next-line color-value: Neo-Tokyo signal red palette seed
-    { id: 'signal', label: 'Signal Red', color: '#dc2626' },
+    { id: 'signal', label: 'Signal Red', color: '#cc3336' },
   ],
   tone: 'vivid',
   density: densityById('compact'),
@@ -317,11 +317,11 @@ export const KINETIC_THEME: ThemePreset = {
   palettes: [
     nitro,
     // design-check-ignore-next-line color-value: Kinetic ocean blue palette seed
-    { id: 'ocean', label: 'Surf Blue', color: '#0284c7' },
+    { id: 'ocean', label: 'Surf Blue', color: '#1479b0' },
     // design-check-ignore-next-line color-value: Kinetic emerald palette seed
-    { id: 'emerald', label: 'Sprint Green', color: '#059669' },
+    { id: 'emerald', label: 'Sprint Green', color: '#158353' },
     // design-check-ignore-next-line color-value: Kinetic berry violet palette seed
-    { id: 'berry', label: 'Ultra Violet', color: '#9333ea' },
+    { id: 'berry', label: 'Ultra Violet', color: '#7c44c3' },
     teal,
   ],
   tone: 'balanced',
@@ -374,9 +374,9 @@ export const ASHFALL_THEME: ThemePreset = {
     // design-check-ignore-next-line color-value: Ashfall cobalt palette seed
     { id: 'blue', label: 'Atlas Blue', color: '#3b6ef5' },
     // design-check-ignore-next-line color-value: Ashfall emerald palette seed
-    { id: 'emerald', label: 'Fern Green', color: '#16a34a' },
+    { id: 'emerald', label: 'Fern Green', color: '#227c45' },
     // design-check-ignore-next-line color-value: Ashfall indigo palette seed
-    { id: 'indigo', label: 'Ink Indigo', color: '#4f46e5' },
+    { id: 'indigo', label: 'Ink Indigo', color: '#4a4cba' },
     teal,
     // design-check-ignore-next-line color-value: Ashfall obsidian palette seed
     { id: 'obsidian', label: 'Onyx Black', color: '#18181b' },
@@ -471,7 +471,7 @@ export const BRERA_THEME: ThemePreset = {
       // design-check-ignore-next-line color-value: ivory paper light surface ladder for Brera, the page of a printed report
       light: { paper: '#f6f2ea', sidebar: '#ece6da', raised: '#fffdf8', overlay: '#fffdf8', popover: '#fffdf8', line: '#d9d0bf', ink: '#161b26', mute: '#5d5a52' },
       // design-check-ignore-next-line color-value: deep navy dark surface ladder with ivory ink for Brera
-      dark: { paper: '#0a1120', sidebar: '#070c18', raised: '#111a2d', overlay: '#152038', popover: '#192641', line: '#26334f', ink: '#f2ede2', mute: '#a5a9b5' },
+      dark: { paper: '#0c111a', sidebar: '#080b12', raised: '#141925', overlay: '#191f2c', popover: '#1e2533', line: '#2b3342', ink: '#f2ede2', mute: '#a5a9b5' },
     },
   },
   palettes: [
@@ -586,7 +586,7 @@ export const VELINA_THEME: ThemePreset = {
       // design-check-ignore-next-line color-value: warm paper separates the white working surfaces
       light: { paper: '#f6f5f0', sidebar: '#efeee7', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#deddd5', ink: '#1c201c', mute: '#60635c' },
       // design-check-ignore-next-line color-value: warm graphite surfaces retain the same order in the dark
-      dark: { paper: '#171916', sidebar: '#121411', raised: '#222520', overlay: '#292c26', popover: '#30332c', line: '#3c4038', ink: '#f5f4ec', mute: '#b2b6aa' },
+      dark: { paper: '#181917', sidebar: '#121311', raised: '#232421', overlay: '#2a2b28', popover: '#31322f', line: '#3e3f3b', ink: '#f5f4ec', mute: '#b2b6aa' },
     },
   },
   palettes: [
@@ -1002,7 +1002,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdI
       : def.iconSettings ?? null
   applyIconSettings(el, mergedIconSettings)
   applyDisplayType(el, def.display ?? null)
-  applyHeadingFont(el, def.heading?.font ?? null, def.heading?.weight, def.heading?.stretch)
+  applyHeadingFont(el, def.heading?.font ?? null, def.heading?.weight, def.heading?.stretch, { displayOnly: def.heading?.displayOnly })
   applyNumericFont(el, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly, stretch: def.numeric?.stretch })
   let chosenDensity = def.density
   if (options.density !== undefined) {

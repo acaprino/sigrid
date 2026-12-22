@@ -332,8 +332,18 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(cloned.style.getPropertyValue('--font-numeric-stretch')).toBe('108%')
   expect(cloned.style.getPropertyValue('--poster-tracking')).toBe('-0.04em')
   expect(cloned.style.getPropertyValue('--poster-weight')).toBe('800')
+  expect(cloned.style.getPropertyValue('--figure-size')).toBe('')
+  // `displayOnly` keeps the face for display titles; `display.figure` sizes the figure of a screen, and both are copied and cleared.
+  applyThemePreset(el, extendTheme(poster, { heading: { font: 'archivo', weight: 600, stretch: '118%', displayOnly: true }, display: { weight: 800, figure: 'poster' } }))
+  copyTheme(el, cloned)
+  expect(cloned.style.getPropertyValue('--font-heading')).toBe('initial')
+  expect(cloned.style.getPropertyValue('--font-heading-stretch')).toBe('initial')
+  expect(cloned.style.getPropertyValue('--font-poster')).toBe(fontById('archivo').stack)
+  expect(cloned.style.getPropertyValue('--font-poster-stretch')).toBe('118%')
+  expect(cloned.style.getPropertyValue('--figure-size')).toContain('clamp(')
+  expect(cloned.style.getPropertyValue('--figure-weight')).toBe('800')
   applyThemePreset(el, null)
-  expect(el.style.getPropertyValue('--poster-size')).toBe('')
+  for (const name of ['--poster-size', '--font-poster', '--font-poster-stretch', '--figure-size', '--figure-weight']) expect(el.style.getPropertyValue(name), name).toBe('')
 
   // `ashfall` accepts an explicit `density` override (e.g. `compact` for dense workbenches) and updates base dials even without `scheme`.
   applyThemePreset(el, 'ashfall', { density: 'compact' })
@@ -422,12 +432,11 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   expect(orangeAndante.font).toBe(ANDANTE_THEME.font)
   expect(isPalettePresetId('cosmic-latte')).toBe(true)
   expect(palettePresetById('cosmic-latte')).toMatchObject({
-    color: '#fff8e7', companion: { label: 'Espresso', hex: '#9a6532' },
+    color: '#4a3528', companion: { label: 'Cosmic Latte', hex: '#fff8e7' },
   })
   expect(palettePresetById('citrus').color).toBe('#e4fd97')
   expect(palettePresetById('mulberry').color).toBe('#32292f')
   for (const scheme of ['light', 'dark'] as const) {
-    expect(tokensFor(paletteDef('cosmic-latte'), scheme).colors.primary).toBe('#fff8e7')
     expect(tokensFor(paletteDef('citrus'), scheme).colors.primary).toBe('#e4fd97')
     for (const theme of [paletteDef(nitro), themeSpec('kinetic'), themeSpec(orangeAndante), themeSpec({ theme: 'ashfall', palette: nitro.id })]) {
       const { colors } = tokensFor(theme, scheme)
@@ -439,6 +448,12 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
       }
     }
   }
+  // An ink seed carries its action as a light sheet in dark, so that it never reads as a disabled gray.
+  for (const id of ['royal-black', 'mulberry', 'cosmic-latte'] as const) {
+    expect(fromHex(tokensFor(paletteDef(id), 'dark').colors.primary!).L, `${id} dark action`).toBeGreaterThan(0.85)
+  }
+  // A deep seed keeps its colour when dark lifts it.
+  expect(fromHex(tokensFor(paletteDef('amarena'), 'dark').colors.primary!).C).toBeGreaterThan(0.15)
   const black = tokensFor(paletteDef('royal-black'), 'dark').colors
   expect(contrast(black.primary!, black.popover!)).toBeGreaterThanOrEqual(3)
   expect(paletteDef(nitro, { color: '#00857a' }).primaryFill).toBeUndefined()
@@ -462,6 +477,10 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
       const { colors } = tokensFor(def, scheme)
       expect(contrast(colors.ink!, colors.paper!), `${preset.id} ${scheme} ink/paper`).toBeGreaterThanOrEqual(LABEL_WCAG)
       expect(contrast(colors.accent!, colors.paper!), `${preset.id} ${scheme} accent/paper`).toBeGreaterThanOrEqual(3)
+      // The solid action stands out from the page. Citrus and Nitro Orange are luminous seeds the owner supplied.
+      if (scheme === 'dark' || !['citrus', 'nitro-orange'].includes(preset.id)) {
+        expect(contrast(colors.primary!, colors.paper!), `${preset.id} ${scheme} primary/paper`).toBeGreaterThanOrEqual(3)
+      }
       for (const role of ['primary', 'spot'] as const) {
         const foreground = colors[`${role}-foreground`]!
         const state = role === 'primary' ? 'accent' : 'spot'
@@ -513,7 +532,7 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   const latteNeoLight = tokensFor(themeSpec(latteNeo), 'light').colors
   expect(latteNeoLight.paper).toBe(latteLightPaper)
   expect(latteNeoLight['sidebar-paper']).toBe(latteLightSidebar)
-  expect(latteNeoLight.paper).not.toBe('#edf2f7')
+  expect(latteNeoLight.paper).not.toBe('#f1f4f6')
 
   // A palette without an explicit ground tint preserves the theme's native paper and sidebar surfaces while colouring every control (including sidebar selection/accent) from palette + harmony.
   const redlineNeoDark = tokensFor(themeSpec(extendTheme('neotokyo', { palette: 'redline' })), 'dark').colors

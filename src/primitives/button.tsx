@@ -233,7 +233,8 @@ const EXPAND_PAD: Partial<Record<string, string>> = {
 const PHRASING = new Set(["abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "i", "mark", "q", "s", "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var"])
 
 const isText = (node: React.ReactNode) => typeof node === "string" || typeof node === "number"
-const isPhrasing = (node: React.ReactNode) => React.isValidElement(node) && typeof node.type === "string" && PHRASING.has(node.type)
+/** An element that only holds an icon (a wrapper that animates it) is an icon beside the words, never part of them. */
+const isPhrasing = (node: React.ReactNode) => React.isValidElement<{ children?: React.ReactNode }>(node) && typeof node.type === "string" && PHRASING.has(node.type) && !isIcon(node.props.children)
 
 /**
  * The words of a button and the elements written among them («First load (<bdi>2 s</bdi>)») in one label, so the gap

@@ -687,6 +687,10 @@ export function ProgressSection() {
           <Cell className="w-full" label="3 of 5, small">
             <ProgressSegments aria-label="Level, small" size="sm" max={5} value={3} />
           </Cell>
+          <Cell className="w-full" label="Parts of unlike size, done in any order">
+            <ProgressSegments aria-label="Meals logged" size="lg" valueText="692 of 2,163 kcal"
+              parts={[{ id: 'breakfast', value: 426, done: true }, { id: 'lunch', value: 710 }, { id: 'snack', value: 266, done: true }, { id: 'dinner', value: 761 }]} />
+          </Cell>
           <Cell className="w-full" label="done">
             <ProgressSegments aria-label="Level, done" value={10} showValue />
           </Cell>

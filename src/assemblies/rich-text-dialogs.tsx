@@ -329,7 +329,7 @@ export function HyperlinkDialog({ open, editing, initial, onOpenChange, onSubmit
       setError(ed.linkUrlInvalid)
       return
     }
-    onSubmit({ href: normalized, text: text.trim() || normalized, title: title.trim(), target })
+    onSubmit({ href: normalized, text: text.trim() || (editing && !initial.text ? '' : normalized), title: title.trim(), target })
     onOpenChange(false)
   }
 
