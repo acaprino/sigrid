@@ -82,10 +82,6 @@
       "types": "./dist/geo-map.d.ts",
       "import": "./dist/geo-map.js"
     },
-    "./body-progress": {
-      "types": "./dist/body-progress.d.ts",
-      "import": "./dist/body-progress.js"
-    },
     "./shaders": {
       "types": "./dist/shaders.d.ts",
       "import": "./dist/shaders.js"

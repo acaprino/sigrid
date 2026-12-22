@@ -48,7 +48,6 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   composition: ['card-expand', 'spotlight', 'count-up', 'live'],
   attention: ['attention'],
   progress: ['progress', 'live'],
-  'body-progress': ['figure-fill', 'count-up', 'live'],
   table: ['row-exit', 'row-close'],
   'form-field': ['reject', 'note'],
   'number-field': ['press', 'detent'],

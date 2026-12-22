@@ -161,6 +161,10 @@ Keep the starter's exceptions for the brand seed and the Tailwind entry styleshe
 Keep the stylesheet limited to the setup in [the starter](../agents/starter/src/app.css).
 Never disable a rule to clear a finding.
 
+A drawing that [belongs to one product](../AGENTS.md#what-belongs-to-one-product) has classes and a stylesheet of its
+own. Keep it in one folder and list that folder under `ignore`, for example `"components/home/body/**"`. The screens
+that use it stay under every rule.
+
 ## The page as drawn
 
 `sigrid-look` measures the rendered page, including computed styles and the rectangles of visible elements.

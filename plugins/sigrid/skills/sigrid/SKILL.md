@@ -50,9 +50,10 @@ npm exec --no -- sigrid-catalog --packs
 Copy the exact import for each symbol from the installed catalogue. A part can have a dedicated
 entry such as `/avatar-picker` or `/chart`. Prefer the catalogue path over a compatibility export.
 Read the props and types. A partial match is a suggestion. For inherited props or shortened
-types, read the source named in the result. If a necessary part or icon is absent, describe the missing
+types, read the source named in the result. If a necessary base part or icon is absent, describe the missing
 function. Add it generically in Sigrid before using it. Never copy a control, add a second UI library
-or supply app-specific CSS. Keep all interface icons and chrome in one official pack with no fallback.
+or restyle a part with app-specific CSS. A drawing made for the subject of one product stays in that app, in a
+folder of its own (“What belongs to one product” in the installed `AGENTS.md`). Keep all interface icons and chrome in one official pack with no fallback.
 When an icon search finds nothing, search for the object people draw for that meaning. Never choose an icon by
 its name alone: look at it in the app's pack at the size it is shown, 16px in a menu, next to its words.
 
@@ -143,8 +144,6 @@ If the installed texture list includes `node-pulse`, use `<MaterialSurface textu
 from `@acaprino/sigrid/primitives`. Inherit the app’s motion preference. Omit `shader` for the static version.
 Use the installed `docs/motion.md` for other textures. Keep gallery controls out of app props.
 For data people read or explore, use `GraphCanvas` with labelled nodes, edges and an accessible name.
-For the way to a goal of the body (a phase of weight or training, physiotherapy), look up `BodyProgress` and read
-“A goal of the body” in the installed `docs/patterns.md`. Any other progress is a `Progress`, `ProgressSegments` or `ProgressRing`.
 For an architecture, a map of services or a pipeline, read `docs/patterns.md` (A diagram read at a glance) in the
 installed package and check the installed props first: `colored` with a palette `color` per kind, open groups as areas
 (`frame: 'dashed'` for a boundary), `color` on lines, `flow` on the lines of a process or route the diagram shows

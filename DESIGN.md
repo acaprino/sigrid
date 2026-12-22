@@ -66,11 +66,11 @@ x-zsd:
       - Hand-rolled surface classes where Sigrid ships a component.
       - Key hints as boxes unless `keys` is boxed.
       - Decorative sparkles, bolts or info icons.
-      - Decorative gradients (only `--data-gradient`, Rich neutral `Card spotlight` the one pass of light of `Attention`, the reading ground under the words of a `MediaHero` and the still ground of a `BodyProgress`).
-      - Blur on UI surfaces outside toolkit component finishes (`tint.material`), window material, media `Button glass` or the light around the drawn figure of a `BodyProgress`.
+      - Decorative gradients (only `--data-gradient`, Rich neutral `Card spotlight` the one pass of light of `Attention` and the reading ground under the words of a `MediaHero`).
+      - Blur on UI surfaces outside toolkit component finishes (`tint.material`), window material or media `Button glass`.
       - Emoji in the interface (R6).
       - Idle loops on task controls and animated skeletons. Busy indicators may run only while work is pending.
-      - Colour values outside the theme engine (the unlit greys of the figure in `BodyProgress` are pixels of a picture, as in a photograph).
+      - Colour values outside the theme engine.
       - Data colours as filled blocks.
       - Page duplicating sidebar; underlined `link` buttons outside prose.
     preserve:
@@ -688,7 +688,7 @@ Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-
   Explicit component choices win. Preserve open state, values and focus across themes and widths. Keep the
   essential task and recovery visible. Touch users must see every action. Keep inline details within R13.
 - Do keep at most one solid primary action per region (R3) and monotonic elevation (R4).
-- Do use Sigrid components (`own-class`) and keep references clear.
+- Do use Sigrid components (`own-class`) for the base interface and keep references clear. A drawing that [belongs to one product](AGENTS.md#what-belongs-to-one-product) stays in its app.
 - Do add nav icons (R6) and keep shared controls still (R14).
 - Do draw the screen before its data (R15): hold the places in `Places`, import every screen, and let only the values wait in `Loading` skeletons.
 - Do write plain key hints (R5).
@@ -704,7 +704,7 @@ Keep shared controls in place (R14). The selected item, current value and outcom
 Motion is opt-in through `MotionProvider` or a supported `animated` prop. `MotionChoice` offers Rich (`premium`),
 Calm (`calm`) and Minimal (`quiet`). The 90–340 ms tokens above are base timings. Springs, theme pace and individual
 settings shape playback. The system's reduced-motion preference takes priority.
-The spring numbers above describe `MOTION_SPRINGS`. Shared layout markers use the separate non-overshooting `MOTION_PHYSICS.calm` profile. Keep the first view and skeletons still. The first filling of a `BodyProgress` is the [one exception](docs/motion.md#the-one-first-view-that-moves), which also says how far it goes.
+The spring numbers above describe `MOTION_SPRINGS`. Shared layout markers use the separate non-overshooting `MOTION_PHYSICS.calm` profile. Keep the first view and skeletons still.
 Use [Motion Primitives through Sigrid](docs/motion.md) for new effects.
 
 ## Iconography
@@ -714,8 +714,6 @@ Use [Motion Primitives through Sigrid](docs/motion.md) for new effects.
 ## Imagery
 
 Square thumbnails with empty alt when named by row; `Thumbnail` blurs while loading. A screen about one pictured thing opens with `MediaHero`: its words stand on a ground of their own, never on the bare picture, and with no picture the name takes its place on the primary colour, at the same height.
-
-`BodyProgress` stands on the dark ground of a picture (`picture-ink-dark`) in both schemes, because its lit slices are light. The exception to the scheme ends at its edge: what it holds takes the ink of that ground, its buttons are `outline` with `glass="dark"`, and the lit slices are the theme's accent, made lighter where it would be too dark to glow. The figure is an illustration and never a picture of the person. See [A goal of the body](docs/patterns.md#a-goal-of-the-body).
 
 ## Accessibility
 

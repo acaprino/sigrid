@@ -560,13 +560,6 @@ export interface Words {
     /** The name of a count at the head of the canvas, a button that goes to the next thing in that state: the state's word and how many («Failed, 2: go to the next»). */
     readonly nextIn: (state: string, count: number) => string
   }
-  /** The words of a figure lit by how much of a way is done (`BodyProgress`, `@acaprino/sigrid/body-progress`). */
-  readonly bodyProgress: {
-    /** The name of the control that turns the figure round. */
-    readonly turn: string
-    /** Which way the figure faces: 0 the person, 180 or -180 its back, over 0 toward the right of the screen. */
-    readonly facing: (degrees: number) => string
-  }
   /** The words of a geographic map (`GeoMap`, `@acaprino/sigrid/geo-map`). */
   readonly geoMap: {
     /** The name screen readers hear of the map when the app gives none. */
@@ -2075,10 +2068,6 @@ export const DEFAULT_WORDS: Words = {
     state: { running: 'Running', waiting: 'Needs you', failed: 'Failed', done: 'Done' },
     nextIn: (state, count) => `${state}, ${count}: go to the next`,
   },
-  bodyProgress: {
-    turn: 'Turn the figure',
-    facing: (degrees) => (degrees === 0 ? 'Facing you' : Math.abs(degrees) === 180 ? 'Facing away' : `${Math.abs(degrees)}° to the ${degrees > 0 ? 'right' : 'left'}`),
-  },
   geoMap: {
     label: 'Map',
     roleDescription: 'map',
@@ -2951,7 +2940,7 @@ export const DEFAULT_WORDS: Words = {
     causes: {
       label: 'Movement you did not start',
       items: {
-        itself: { name: 'Moves by itself', note: 'A shimmer, a marquee or a living background keeps moving while it is in view. A figure fills the first time you see it.' },
+        itself: { name: 'Moves by itself', note: 'A shimmer, a marquee or a living background keeps moving while it is in view.' },
         pointer: { name: 'Follows the pointer', note: 'A control leans, lights up or opens its label as the pointer passes over it.' },
         elsewhere: { name: 'Signals from elsewhere', note: 'A count pulses or a light passes over a part away from where you act. Its still mark stays.' },
       },
