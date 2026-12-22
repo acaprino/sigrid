@@ -94,6 +94,7 @@ import { AvatarExample, SaveExample } from './editing-examples'
 import { MediaExample } from './demos/media'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
+import { LiveCaptureShowcase } from './live-capture'
 import { AudioPlayback, Voice } from './voice'
 import { ModelDemo, TemplateDemo, BranchDemo, AlternativeDemo, CitedDemo, SearchDemo, DiffDemo, FieldDemo, MaskDemo, AssistantDemo, RevisionDemo, ExtractionDemo, RedactionDemo } from './demos/ai-documents'
 import { ResponseStreamShowcase } from './response-stream'
@@ -600,6 +601,7 @@ function ShowcaseShellBody({
       case 'milestone': return <MediaExample id="milestone" title="Milestone" animated={animated} />
       case 'material-surface': return <MediaExample id="material-surface" title="MaterialSurface" animated={animated} />
       case 'voice-orb': return <MediaExample id="voice-orb" title="VoiceOrb" animated={animated} />
+      case 'silk-stage': return <MediaExample id="silk-stage" title="SilkStage" animated={animated} />
       case 'slider': return <Sliders />
       case 'switch': return <Switches animated={animated} />
       case 'tabs': return <TabSets animated={animated} />
@@ -678,6 +680,7 @@ function ShowcaseShellBody({
       case 'trace-waterfall': return <TraceWaterfallShowcase animated={animated} />
       case 'lines-composer': return <LinesComposers animated={animated} />
       case 'audio-player': return <AudioPlayback animated={animated} />
+      case 'live-capture': return <LiveCaptureShowcase animated={animated} />
       case 'voice': return <Voice animated={animated} />
       case 'statistical-charts': return <StatisticalCharts />
       case 'bar-list': return <BarLists />

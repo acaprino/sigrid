@@ -727,6 +727,7 @@
   --motion-t-attention: 1360ms;
   --motion-t-note: 190ms;
   --motion-t-note-transfer: 190ms;
+  --motion-t-word-handoff: 280ms;
   --motion-t-result-arrival: 140ms;
   --motion-t-busy: 90ms;
   --motion-t-hold: 90ms;
@@ -1091,6 +1092,16 @@
 [data-slot="button"][data-glass="light"] {
   --glass-button-base: var(--color-picture-ink-light);
   --glass-button-shadow: inset 0 1px 0 color-mix(in srgb, white 88%, transparent), inset 0 -1px 0 color-mix(in srgb, black 10%, transparent), inset 0 0 0 1px color-mix(in srgb, black 12%, transparent), 0 6px 20px -4px color-mix(in srgb, black 22%, transparent);
+}
+[data-slot="slide-confirm"] {
+  --slide-travel: calc(100cqi - 2.5rem);
+}
+[data-slot="media-hero-stage"] {
+  --hero-on: var(--color-picture-ink-light);
+}
+[data-slot="media-hero"][data-state="empty"] > [data-slot="media-hero-stage"] {
+  --hero-ground: var(--color-primary);
+  --hero-on: var(--color-primary-foreground);
 }
 [data-slot="table-container"]:is([data-shade-start], [data-shade-end]) {
   --table-shade-start: 0px;
@@ -2015,6 +2026,7 @@
    attention      1360ms  rare
    note           190ms  rare
    note-transfer  190ms  often
+   word-handoff   280ms  often
    result-arrival 140ms  often
    busy            90ms  often
    hold            90ms  rare

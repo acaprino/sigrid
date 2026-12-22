@@ -236,6 +236,7 @@ export const MOVEMENTS = {
   attention: { label: 'Passing light', group: 'feedback', time: 'peak', frequency: 'rare', richOnly: true, tells: 'something new is here: one pass of light, never a loop' },
   note: { label: 'Notes appearing', group: 'feedback', time: 'normal', frequency: 'rare', tells: 'something to read arrived' },
   'note-transfer': { label: 'Notes applied to a step', group: 'feedback', time: 'normal', frequency: 'often', tells: 'which step received the queued note' },
+  'word-handoff': { label: 'Words becoming a thing', group: 'feedback', time: 'large', frequency: 'often', tells: 'which words heard became the thing just added' },
   'result-arrival': { label: 'Preview ready', group: 'feedback', time: 'fast', frequency: 'often', tells: 'the preview is ready to read' },
   busy: { label: 'Waiting', group: 'feedback', time: 'faster', frequency: 'often', essential: true, tells: 'it is working' },
   hold: { label: 'Hold to confirm', group: 'feedback', time: 'faster', frequency: 'rare', essential: true, tells: 'keep pressing to confirm' },
@@ -383,7 +384,7 @@ export const MOTION_CAUSES: readonly MotionCause[] = ['itself', 'pointer', 'else
 export const MOVEMENTS_BY_CAUSE: Readonly<Record<MotionCause, readonly MovementName[]>> = {
   itself: ['loop'],
   pointer: ['hover-follow', 'magnetic', 'spotlight', 'button-expand'],
-  elsewhere: ['cue', 'attention', 'note-transfer'],
+  elsewhere: ['cue', 'attention', 'note-transfer', 'word-handoff'],
 }
 
 /** Whether anything of a cause moves under these settings. */

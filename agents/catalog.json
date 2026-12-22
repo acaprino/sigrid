@@ -3490,6 +3490,26 @@
          "required": true
         },
         {
+         "name": "factIn",
+         "type": "(el: HTMLElement, delay?: number) => Animation",
+         "required": true
+        },
+        {
+         "name": "handWords",
+         "type": "({ title, heard, within, layer, order, lift, running }: { title: HTMLElement; heard: readonly HTMLElement[]; within: HTMLElement; layer: HTMLElement; order: number; lift: number; running: Set<Animati…",
+         "required": true
+        },
+        {
+         "name": "slideFrom",
+         "type": "(el: HTMLElement, dy: number) => Animation",
+         "required": true
+        },
+        {
+         "name": "wordsIn",
+         "type": "(words: readonly HTMLElement[]) => void",
+         "required": true
+        },
+        {
          "name": "MotionRoot",
          "type": "({ transition, children }: { transition?: Transition | undefined; children: ReactNode; }) => JSX.Element",
          "required": true
@@ -6092,6 +6112,12 @@
          "doc": "What `Dictation` and `useDictation` say by themselves."
         },
         {
+         "name": "liveCapture",
+         "type": "{ readonly heard: string; readonly items: string; readonly updated: string; readonly remove: (title: string) => string; readonly added: (titles: string) => string; readonly corrected: (title: string)…",
+         "required": true,
+         "doc": "What `LiveCapture` says by itself."
+        },
+        {
          "name": "voiceRecorder",
          "type": "{ readonly label: string; readonly start: string; readonly stop: string; readonly play: string; readonly pause: string; readonly idle: string; readonly idleTouch: string; readonly listening: string; …",
          "required": true,
@@ -6522,6 +6548,11 @@
          "name": "dictation",
          "type": "Partial<{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicroph…",
          "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "liveCapture",
+         "type": "Partial<{ readonly heard: string; readonly items: string; readonly updated: string; readonly remove: (title: string) => string; readonly added: (titles: string) => string; readonly corrected: (title:…",
+         "doc": "What `LiveCapture` says by itself."
         },
         {
          "name": "voiceRecorder",
@@ -10083,6 +10114,40 @@
      }
     },
     {
+     "file": "src/primitives/silk-stage.tsx",
+     "about": "The ground of a screen about one thing (a dictation, a capture, a sign-in): two folds of silk in the app's own colour,\none from the top edge and one from the bottom, behind the content. It is drawn, not filmed: vector shapes in tokens of\nthe theme, no canvas and no loop. It moves only with what the app gives it: `level`, a voice for instance, lifts the\nfolds as it is now and lets them down when it is quiet, so the whole screen says «I hear you» without a second meter.\n`lit` is the silk of a screen where something is going on (the microphone is open); without it the silk is quieter.\nThe folds are tied to the edges and stretch with the region, so a phone and a wide window both keep the middle clear,\nwhere the text is read.\nPut it at the root of a page that fills its region; the content lays itself out in it as in a `Column fill`.",
+     "components": [
+      {
+       "name": "SilkStage",
+       "doc": "Silk in the app's colour behind a screen, lifted by a level the app gives (a voice).",
+       "props": [
+        {
+         "name": "level",
+         "type": "number",
+         "doc": "From 0 (still) to 1: how far the folds are lifted now. A few readings a second are enough."
+        },
+        {
+         "name": "lit",
+         "type": "boolean",
+         "doc": "Something is going on on this screen: the silk is fuller."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The folds follow `level`. Absent: as `MotionProvider` says; without motion they stay where they are."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "SilkStageProps"
+     ]
+    },
+    {
      "file": "src/primitives/skeleton.tsx",
      "about": "A place kept for content that is on its way: `Skeleton` is one still shape of the size of what it stands for (a line\nof text, a picture, a badge, a button), and `Loading` holds the shapes of one area (a list, a card, a panel) and says\nonce to screen readers what is loading. The page keeps its shape, so nothing jumps when the content lands.\n- Skeletons stay still while loading, without a sheen or pulse. The shapes are a\n  quiet share of the ink on the ground they lie on, in both schemes.\n- Never for a moment: `Loading` shows its shapes only after the toolkit's wait (`MOTION_TIMING.busy.showAfter`, the\n  one a waiting `Button` says so after), so content that comes at once never flashes a skeleton. It keeps the room of\n  its shapes meanwhile. `immediate` shows them at once, where the app already knows the wait is long.\n- A shape is hidden from screen readers; `Loading` is a status named by its `label` («Loading the runs»), said when\n  the shapes appear. The app puts the content in its place when it arrives, and the status goes with it.\n- Not for one action under way (a `Button loading`), nor for how far a task is (`Progress`), nor for what will never\n  come (an `Empty` with a first step).",
      "components": [
@@ -11196,6 +11261,7 @@
     "SheetCloseReason",
     "SheetWidth",
     "ShortcutProps",
+    "SilkStageProps",
     "SkeletonProps",
     "SliderProps",
     "SlideToConfirmProps",
@@ -28010,6 +28076,198 @@
      ]
     },
     {
+     "file": "src/assemblies/live-capture.tsx",
+     "about": "Speaking, and seeing it understood: the words heard, large and alive, and beside them the things a model has made of\nthem so far, the newest first. It answers three questions while the person talks: am I heard (the words come in as\nthey are transcribed), am I understood (what the app recognized in them, a date or a place, is tinted at once, and the\nsame tint is on the fact of the thing it became) and is it safe (the thing joins the list and stays there).\nThe moment it is made for is the handoff: when a thing lands, the words it came from leave the text and travel to\nits title, the things already caught make room, its facts show themselves and one pass of light crosses its row. A\nthing that a later sentence corrects changes where it is: the new fact shows itself, the light passes and a label\nsays «Updated», so a correction is never a second thing.\nThe list is told once to screen readers («Added: Call the dentist»); the words are not read back, since they are the\nperson's own and would reach the microphone again.\nThe two parts keep their place while things arrive (R14): the words have a fixed height and grow upward from their\nlast line, so the newest word is always at the same height; the list scrolls by itself. On a wide container the words\nstand beside the list and are larger; on a narrow one they are above it. `state=\"done\"` puts `summary` where the\nwords were («4 things out of your head») and leaves the list where it is, for the end of the session.\nIt listens to nothing and saves nothing: the app gives `heard`, `marks` and `items`. Give it a height to fill (a\n`Page fit`, a flexible `Cell`), and set `LiveCaptureBar` under it: one round button that pauses and resumes, with the\nvoice as a halo around it, between the app's two ways out (discard, save), each always in its place.",
+     "components": [
+      {
+       "name": "LiveCapture",
+       "doc": "The words heard, alive, and the things made of them, which land in the list one after the other.",
+       "props": [
+        {
+         "name": "heard",
+         "type": "string",
+         "required": true,
+         "doc": "Everything heard so far. It grows at its end; the newest passage is in the ink and what came before is quieter."
+        },
+        {
+         "name": "marks",
+         "type": "readonly TextMark[]",
+         "doc": "What the app recognized in `heard`, tinted under the words (`{ start, end, color }`, as in `LinesComposer`)."
+        },
+        {
+         "name": "items",
+         "type": "readonly LiveCaptureItem[]",
+         "required": true,
+         "doc": "The things caught, in the order they were said. They are shown newest first."
+        },
+        {
+         "name": "state",
+         "type": "LiveCaptureState"
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "What the session ended with, in the place of the words when `state` is `done`: a short sentence."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Shown while nothing was heard yet («Go ahead…»)."
+        },
+        {
+         "name": "itemsLabel",
+         "type": "string",
+         "doc": "The heading of the list. Absent: the toolkit's word («Caught»)."
+        },
+        {
+         "name": "empty",
+         "type": "React.ReactNode",
+         "doc": "In place of the list while nothing was caught: one line that says what will come."
+        },
+        {
+         "name": "onRemove",
+         "type": "((id: string) => void)",
+         "doc": "Takes one thing away. Absent: the rows have no button. Undo is the app's to offer."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "The session is being saved or closed: the rows stay, their buttons are off."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "Under the list, scrolling with it (a `Disclosure` with the whole text)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The words come in, travel to their title and the light passes. Absent: as `MotionProvider` says."
+        }
+       ]
+      },
+      {
+       "name": "LiveCaptureBar",
+       "doc": "The commands of a `LiveCapture`: the round button that pauses and resumes, between the two ways out.",
+       "props": [
+        {
+         "name": "listening",
+         "type": "boolean",
+         "required": true,
+         "doc": "True while the microphone is open: the button pauses. False: it resumes."
+        },
+        {
+         "name": "onToggle",
+         "type": "() => void",
+         "required": true,
+         "doc": "The round button was pressed: close or open the microphone."
+        },
+        {
+         "name": "level",
+         "type": "number",
+         "doc": "The voice now, from 0 to 1: the halo around the button. A few readings a second are enough."
+        },
+        {
+         "name": "elapsed",
+         "type": "number",
+         "doc": "How long it has listened, in seconds, beside the caption. Absent: no time."
+        },
+        {
+         "name": "busy",
+         "type": "string",
+         "doc": "What the app is doing («Saving…», «Opening the microphone…»): said under the button, which waits."
+        },
+        {
+         "name": "caption",
+         "type": "string",
+         "doc": "The line under the button. Absent: «Tap to pause», «Tap to resume»."
+        },
+        {
+         "name": "start",
+         "type": "React.ReactNode",
+         "doc": "The way out at the start: a `Button` that discards. Its place is kept when there is none."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "The way out at the end, the bar's one solid action: a `Button` that saves («Save 3»)."
+        },
+        {
+         "name": "autoFocus",
+         "type": "boolean",
+         "doc": "Moves the focus to the round button when the bar appears in place of what started the session."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "LiveCaptureFact",
+       "doc": "Something the app understood about a thing: its day, its place, how urgent it is.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "What the fact is about («date», «place»): a correction that changes it is shown on the same fact."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The same colour as the `marks` it came from (`blue`, `red`…): a tint, never the only sign. Absent: neutral."
+        }
+       ]
+      },
+      {
+       "name": "LiveCaptureItem",
+       "doc": "One thing caught from what was said.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stays the same while the thing is corrected: a new id is a new thing, and lands again."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "facts",
+         "type": "readonly LiveCaptureFact[]"
+        },
+        {
+         "name": "updated",
+         "type": "boolean",
+         "doc": "A later sentence has just changed it. The app takes it back after a few seconds."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "LiveCaptureBarProps",
+      "LiveCaptureProps",
+      "LiveCaptureState"
+     ],
+     "alsoDocs": {
+      "LiveCaptureState": "`listening` and `paused` show the words; `done` shows the `summary` in their place."
+     }
+    },
+    {
      "file": "src/assemblies/look-text.ts",
      "about": "The words of the look settings in each language the toolkit speaks (`SigridLanguage`): the choices an app puts in\nits settings take their words as a prop (`text`), and here they are ready in English and in Italian, so no app\ntranslates them. `MotionChoice` and `SoundSettings` also read theirs from `WordsProvider`; the others (the base\ncolour, the combination, the tone, the themes, the density and the switch of the sounds) only from `text`. The notes\nof the themes are the app's (its themes are its own): an app adds them to `themeCatalog.notes`.",
      "types": [
@@ -31705,6 +31963,9 @@
     "HandoffTaskStatus",
     "KeyHintsProps",
     "LinesComposerProps",
+    "LiveCaptureBarProps",
+    "LiveCaptureProps",
+    "LiveCaptureState",
     "MotionSpeedStep",
     "PromptTemplateProps",
     "RedactionReviewProps",

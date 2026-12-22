@@ -792,6 +792,7 @@
   --motion-t-attention: 1360ms;
   --motion-t-note: 190ms;
   --motion-t-note-transfer: 190ms;
+  --motion-t-word-handoff: 280ms;
   --motion-t-result-arrival: 140ms;
   --motion-t-busy: 90ms;
   --motion-t-hold: 90ms;

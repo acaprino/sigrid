@@ -39,6 +39,7 @@ import { visibleBox } from './visible-box'
 export { springValue } from 'motion'
 
 export { m }
+export { factIn, handWords, slideFrom, wordsIn } from './word-handoff'
 export {
   MotionRoot,
   SlidingDigits,

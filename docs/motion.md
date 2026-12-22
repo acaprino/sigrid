@@ -67,7 +67,7 @@ start**. Each switch holds every movement of one cause and leaves the rest of th
 |---|---|---|---|---|
 | Moves by itself | `itself` | `loop` | on | off, opt-in |
 | Follows the pointer | `pointer` | `hover-follow`, `magnetic`, `spotlight`, `button-expand` | on | glide and label on, lean and light opt-in |
-| Signals from elsewhere | `elsewhere` | `cue`, `attention`, `note-transfer` | on | count and note on, light opt-in |
+| Signals from elsewhere | `elsewhere` | `cue`, `attention`, `note-transfer`, `word-handoff` | on | count and note on, light opt-in |
 
 Turning a switch off turns its movements off. Turning it on returns them to what the preset says, and opts them
 in where the preset plays none. In Minimal the switches are disabled, because only the press, the colour of
@@ -141,6 +141,9 @@ Keep the completed state in its children. The animation alone cannot convey comp
 
 `DotMatrix` reads rows of intensities between zero and one. Give it a label that describes the data.
 `VoiceOrb` displays a host-supplied level and status. Neither reads a microphone.
+`SilkStage` is the ground of a whole screen about one thing: two folds of silk in the accent's soft tints, tied to its
+top and bottom edges, that rise with `level` and are fuller while `lit`. It is drawn once, with no canvas and no loop,
+and is still without motion. Use it once on a screen, never behind a list people work in all day.
 `MaterialSurface` from `@acaprino/sigrid/primitives` offers six textures. Paper and mesh are static.
 Set `shader` to request WebGL 2 for the four textures below. Each keeps a static fallback when
 WebGL is disabled, unavailable or loses its context.
@@ -372,6 +375,8 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `LineChart` | Filtering replaces values immediately. Keep categories, units and the comparison scale clear. The chart and tooltip keep Recharts animation disabled in every preset. | None |
 | `Lightbox` | A visible source thumbnail can expand into the same image. The source must still be visible and match the current image for the reverse transition. | `media-expand` |
 | `AgentSteering` | A queued note is matched to the receiving step by its ID after the step receives it. When the source is out of sight, the destination gets a local cue. | `note-transfer` |
+| `LiveCapture` | When a thing lands, copies of the words it came from travel from the text to the same words of its title, on a shallow arc and at most 32 ms apart. The things already there slide to make room, also when they were still moving, the facts show themselves with the last word and one pass of light crosses the row. A correction changes the fact where it is. The distance is not capped as for `note-transfer`: the person is looking at those words, and the list is beside them. A word that is out of sight or was never said does not travel. The title, the list and the announcement are final at once, and stopping leaves them there. | `word-handoff`, `note`, `row-enter`, `row-exit`, `row-close`, `attention`, stagger |
+| `LiveCaptureBar` | The halo behind the round button takes the size of the voice and rests in silence. | `live` |
 | `ResponseStream`, `Chat`, `Conversation` | In `ResponseStream`, newly arriving words fade in across a bounded 48-word tail window without blur or loops, the 3×3 agent pixel mark steps diagonally strictly as live chunks arrive, and Dismiss fades the stopped answer out through Motion's `AnimatePresence` (the chunk's `leaveUp`), calling `onDismiss` when the exit completes; until the answer has taken the chunk (not while the focus is inside it), Dismiss calls it at once. In `Chat` and `Conversation`, turns added after first paint spring in (`row-enter` via `animateChatArrival` in the lazy chunk, with subtle focus blur in `Rich`), mid-turn tool calls, steer bend dividers, newly streamed Markdown blocks and settled footer actions glide in (`note`), post-pause `Suggestions` chips cascade in with staggered `AnimatedGroup` timing (`chip` + stagger), and settled tool/step/inquiry marks stamp once (`stamp`). Both `ResponseStream` and `Chat` elevate mid-turn steer and queued chips (`ResponseStreamChips`) in after first paint. | `row-enter`, `note`, `chip`, stagger, `stamp`, `live`, `row-exit` |
 | `AttachmentsSection`, `FilterPopover` | The first six additions from a batch of files selected together arrive in sequence: each fades in and rises 8 px. A removed attachment or filter rule fades 12 px to the left, holds its empty room for a short pause, then closes up. Each row is a `ListRow` in Motion's `AnimatePresence` (the lazy chunk); until the list has taken the chunk (`useSteadyMotion`), changes are immediate. A thumbnail is asked for once per listed attachment. | `row-enter`, stagger, `row-exit`, `row-close` |
 | `HtmlFileViewer` | Switching between preview and source uses the existing `Tabs` selection and panel transitions. Loading keeps the panel still. | `tab-pill`, `tab-panel` |

@@ -54,6 +54,7 @@ export const BENCH_PARTS = {
   'data-bars': () => import('./data-bars'),
   article: () => import('./article'),
   board: () => import('./board'),
+  'live-capture': () => import('./live-capture'),
   'code-box': () => import('./code-box'),
   'file-changes-review': () => import('./file-changes-review'),
   'html-file-viewer': () => import('./html-file-viewer'),
