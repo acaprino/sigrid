@@ -30,6 +30,11 @@ closest example indexed by `llms.txt`. Use the installed `docs/screen-rules.md` 
 
 Check whether the chosen part covers the task. For example, a primitive enters text (`Textarea`),
 a component composes a message (`PromptInput`) and an assembly coordinates the exchange (`Chat`).
+Compare each choice, amount, filter and rating with “Choose the control by the need” in the installed
+`docs/screen-rules.md` when available. Flag a generic control when the listed part would show the options, the scale
+or the consequence better, such as pressed buttons standing for one choice or a number field for an approximate amount.
+Say what the person gains, and also flag a rich control that makes a simple choice slower. A plain control that
+serves the task is no finding.
 Review the app frame separately. Before recommending a replacement, verify its behaviour and import
 with the installed `sigrid-catalog`. A supported compatibility import alone is no usability defect.
 
