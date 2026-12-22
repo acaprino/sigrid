@@ -13,6 +13,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   Find an icon by meaning with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`.
 - Follow “Choose a part by its job” in the installed `AGENTS.md` and `docs/screen-rules.md`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
+  Match each choice, amount, filter and rating to “Choose the control by the need” in `docs/screen-rules.md`.
   Use the catalogue's import for each name, including dedicated entries such as `/chart`.
 - Apply the installed `DESIGN.md` section “How to apply the rules”. Use at most one solid primary
   per region, none in menus. Keep one page heading. Choose `Heading` size by role and level by outline.

@@ -16,7 +16,11 @@ family. English and Italian terms can be combined in any order.
 npm exec --no -- sigrid-catalog --search "bottom sheet"
 npm exec --no -- sigrid-catalog --search "Airbnb prenotazione" --json
 npm exec --no -- sigrid-catalog --search "Stripe data console pagamento fallito" --json
+npm exec --no -- sigrid-catalog --search "numero di persone"
 ```
+
+Describe a need in a few words to find a part for it, then compare the result with
+[Choose the control by the need](screen-rules.md#choose-the-control-by-the-need).
 
 Each result gives a title and an `href` relative to the showcase root. A flow identifies the example app,
 reference URL, flow type, pattern labels, screen titles and related demo IDs. A demo lists related studies and its import snippet when
@@ -26,6 +30,8 @@ A result with `kind: "scenario"` opens a local exercise. For example, the Stripe
 `?view=ux-flows#case-071`. Its `relatedStudy` field identifies `flow-study-stripe` for comparison.
 Read that study's `source` to check the original reference. An independent scenario omits `app`,
 `relatedStudy` and `source`. Browser-local imports stay in the gallery.
+When no entry has every word, the search lists up to five demos that share at least two words and half of the
+query, under “Closest parts”. In JSON they carry `partial: true`. Check that the part does the job before using it.
 Exit codes are 0 for matches, 1 for no match (an empty JSON array) and 2 for invalid arguments.
 
 ## Before running a review
