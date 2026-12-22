@@ -84,21 +84,21 @@ test('ChipsInput and ChipStrip behavior, keyboard, wrapping, scrolling and adapt
 
     // The first letters of the next label, typed before the frame after Enter, are kept.
     await expect(typedInput).toHaveValue('')
-    await page.evaluate(() => {
+    // `page.keyboard` waits for a frame after each key here: these keys come from the page, with the frames held back.
+    await typedInput.evaluate(async (box) => {
       const frame = window.requestAnimationFrame
-      const waiting: FrameRequestCallback[] = []
-      window.requestAnimationFrame = (callback) => waiting.push(callback)
-      Object.assign(window, {
-        nextFrame: () => {
-          window.requestAnimationFrame = frame
-          for (const callback of waiting) frame(callback)
-        },
-      })
+      const held: FrameRequestCallback[] = []
+      window.requestAnimationFrame = (callback) => held.push(callback)
+      const nextKey = () => new Promise((resolve) => setTimeout(resolve))
+      document.execCommand('insertText', false, 'one')
+      await nextKey()
+      box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+      await nextKey()
+      document.execCommand('insertText', false, 'two')
+      await nextKey()
+      window.requestAnimationFrame = frame
+      for (const callback of held) frame(callback)
     })
-    await page.keyboard.type('one')
-    await page.keyboard.press('Enter')
-    await page.keyboard.type('two')
-    await page.evaluate(() => (window as unknown as { nextFrame: () => void }).nextFrame())
     await waitFrames(page, 2)
     await expect(typedInput).toHaveValue('two')
     await page.keyboard.press('Enter')
