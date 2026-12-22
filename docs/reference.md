@@ -111,7 +111,8 @@ Use `defaultMode="source"` to start with the source, or control `mode` with `onM
 Use `sigrid-catalog` to find the current import. Optional entries group related dependencies and can
 span levels. For example, `/terminal` exports the `OverviewStrip` component and the `Terminal` assembly.
 The other dedicated entries are `/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`,
-`/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`, `/chart`, `/motion`, `/generative` and `/generative/core`.
+`/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`,
+`/body-progress`, `/chart`, `/motion`, `/generative` and `/generative/core`.
 
 The main entry (`@acaprino/sigrid`) provides themes, tokens, fonts, words and helpers. The page side
 of a Tauri window lives in `@acaprino/sigrid/tauri` (`TauriNative`, `useWindowReady`, `useWindowControls`,
@@ -730,6 +731,8 @@ where it went, or that a press was felt. See [choosing motion](motion.md#choosin
 - one pass of light crosses a part when something new arrives there (`Attention trigger={…}`, in the `Rich` preset): around
   one control, or over the `Toolbar`, row or `Card` it is drawn in. It plays once per change of `trigger`, never loops and
   takes its form from the theme (`attention: 'sheen' | 'laser'`); a still `Dot`, `Count` or `Badge` stays beside it;
+- the figure of a `BodyProgress` fills while it turns twice, once for each figure on a page, in the `Rich` preset: the
+  [one first view that moves](motion.md#the-one-first-view-that-moves);
 - the pill under a tab or a choice, the thumb of a switch (calm by default, or elastic `--motion-spring-bouncy` with opt-in `Switch bouncy` in `Rich` when `effects.bounce` is enabled), the mark of a check, a button under the finger (plus opt-in `Button morph` busy-to-success morph, `Button hold` progressive fill, `Button pop` radial toggle burst, `CopyButton confirmFill`, `SlideToConfirm` snap-back, `PinInput`/`FormField errorKey` reject shake, `SpeedDial` staggered fan-out, and `origin` container-expand on `Dialog`/`SheetContent`/`NavPages`), the
   notices, a card of a deck thrown or let go, the things of a graph;
 - the fill, the border and the text of a control ease to the state under the pointer.
@@ -758,7 +761,8 @@ day (the command palette, the panel of a tab) is still until it is turned on. Wh
 `MotionSettings`: a preset (Rich `premium` by default, Calm `calm`, Minimal `quiet`), each movement on or off and at its own speed, and
 each behaviour over what the preset says (`bounce`, `stagger`, `follow`, `swing`). What keeps moving by itself is the
 `loop` movement (Rich only until it is turned on). `MotionChoice` also holds still, with one switch each, the three
-causes of movement the person did not start (`MOTION_CAUSES`: `itself`, `pointer`, `elsewhere`). An app does the same
+causes of movement the person did not start (`MOTION_CAUSES`: `itself`, `pointer`, `elsewhere`). `itself` holds the loops
+and the one filling of a `BodyProgress` (`figure-fill`). An app does the same
 with `withCause(cause, on, settings)`, reads it with `causePlays` and changes one movement with `withMovement`. See
 [ADHD-first motion](motion.md#adhd-first-motion) for the rules and what checks them:
 
@@ -1247,7 +1251,8 @@ In `ToolCallCard` and `ToolCallGroup`, a clock marks a pending call and a stopwa
 
 A screen has one protagonist: the figure or the title it is about, at the display size (40px), with everything else at
 the size of a row. A figure with a target is a `ProgressRing size="lg"` (160px, the figure inside it, what it is under
-it with `caption`); a figure alone is a `Metric size="lg"`, in its card or on the page itself (`variant="plain"`). One
+it with `caption`); a figure alone is a `Metric size="lg"`, in its card or on the page itself (`variant="plain"`); the way
+to a goal of the body is a `BodyProgress` ([when to use it](patterns.md#a-goal-of-the-body)). One
 on a screen, first in its content: `docs/mobile.md`, «The protagonist», and `agents/examples/plate.tsx`.
 
 A feed of cards (a meal, a trip, an article each) is made of the card's own parts: `Card media={<Picture … />}` runs
@@ -2131,6 +2136,63 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       loadStreets(bounds, zoom)
     }}
   />
+  ```
+
+  - `./body-progress`: `BodyProgress`, how far a person is on the way to a goal of the body, on a figure of a person in 3D
+    cut into a hundred slices and lit from the feet up. For a phase of weight or training, a course of physiotherapy or the
+    steps of a day. Not for progress in general: a task, a file, a course or a budget is a `Progress`,
+    `ProgressSegments` or `ProgressRing`. [A goal of the body](patterns.md#a-goal-of-the-body) says when to use
+    it and how to word it. Nothing to install: it draws with WebGL 2 and no library. Of its nine figures only the one shown is
+    loaded (about 65 kB), when the part comes near the view, from the app's own files.
+    - `value` is how much of the way is done, **from 0 to 1** (a `Progress` counts to 100); what is outside is
+      brought in, and 100% is written only when all of the way is done. `null` is a phase with nothing to measure: the figure is unlit and there is no number.
+    - `label` (required) names the number for who does not see the figure. `valueText` is what is read in place of the percentage, so
+      write the percentage in it too («29%, 1.9 kg of 6.5 kg»).
+    - `figure` is `'male'`, `'female'` or `'neutral'` (the default, also when the person has not said). `stance` is
+      `'lean'` or `'strong'`, both with the arms raised, or `'relaxed'` (the default).
+    - `title` is a heading at the head of the part, at `level` 2, 3 (the default) or 4. `caption` is a few words under
+      the number, or under the title when there is none.
+    - Children stand under the figure, or beside it where the part is at least 44rem wide: the facts and what to do next. The ground is dark
+      in both schemes and gives them its ink. Use `Metric variant="plain"`, `ProgressSegments` and
+      `Button variant="outline" glass="dark"`, not a `Card` or a solid button.
+    - It reads without the figure. The number is a `progressbar` with its name and its value in words, and the outline
+      of the figure is in the page from the first frame, lit to the level the number shows: it stays where there is no WebGL 2, and in forced
+      colours, where it takes the system's.
+    - A finger or a mouse turns the figure round, and a vertical swipe on it still scrolls the page. By the keyboard it is
+      one stop: the arrows turn it by 15° (Shift by 45°) and Home puts it back. The words of that control
+      are the toolkit's (`bodyProgress` in `WordsProvider`). In a page written from the right the figure and
+      the words change sides. Narrower than 15rem (a small pane, or a phone with the text at 200%) the words stand over the figure.
+    - Motion: the first filling is `figure-fill` (Rich only, [once for each figure on a page, when the part is mounted with it](motion.md#the-one-first-view-that-moves)),
+      a later change of `value` is `count-up`, and a figure let go in a flick goes on turning and slows down only where `figure-fill` plays. `animated={false}`
+      keeps this part still.
+
+  ```tsx
+  import { BodyProgress } from '@acaprino/sigrid/body-progress'
+  import { Metric } from '@acaprino/sigrid/components'
+  import { Button, ProgressSegments, Split } from '@acaprino/sigrid/primitives'
+
+  export function PhaseHead({ onGoal, onMeasure }: { onGoal: () => void; onMeasure: () => void }) {
+    return (
+      <BodyProgress
+        value={0.29} label="Way to 76 kg" valueText="29%, 1.9 kg of 6.5 kg"
+        title="Cutting" level={2} caption="of the way to 76 kg" stance="lean"
+      >
+        <Split>
+          <Metric variant="plain" label="Start" value="82.5" unit="kg" />
+          <Metric variant="plain" label="Today" value="80.6" unit="kg" />
+          <Metric variant="plain" label="Goal" value="76" unit="kg" />
+        </Split>
+        <ProgressSegments aria-label="Week 5 of 12" value={5} max={12} />
+        <Split>
+          <Button variant="outline" glass="dark" onAction={onGoal}>Change goal</Button>
+          <Button variant="outline" glass="dark" onAction={onMeasure}>Update measures</Button>
+        </Split>
+      </BodyProgress>
+    )
+  }
+
+  // Keeping a weight: nothing to measure, so no number.
+  <BodyProgress value={null} label="Weight" title="Keeping the weight" caption="Steady around 61 kg for six weeks" />
   ```
 
   - `./generative` exports `GenerativeSurface` and `generativePlugin` for `sigrid-ui` fences in `Chat`,

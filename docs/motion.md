@@ -13,7 +13,7 @@ into by name in Calm. Recheck the still state after changing the theme.
 
 ## Choosing motion
 
-1. Keep the first view steady. Use movement to follow a gesture, retain the identity of a selected item or show what changed in a visible value. Keep the target, focus, accessible name and new value available throughout.
+1. Keep the first view steady. Use movement to follow a gesture, retain the identity of a selected item or show what changed in a visible value. Keep the target, focus, accessible name and new value available throughout. One part has [an exception](#the-one-first-view-that-moves).
 2. Prefer the component's built-in response. A drag tracks the pointer, a release settles from the current position and Escape cancels a preview. Repeated input takes effect immediately.
 3. Use a single motion setting for the app. A theme chooses the default pace, easing and figure treatment. The app enables motion, and the person's settings refine it. An explicit `animated={false}` disables the part's optional animation where that prop is offered.
 4. Keep a static cue. With system reduced motion or motion switched off, show the result immediately. Use repeating effects only for an explicitly chosen preview, a decorative surface or an active process. Keep skeletons and idle task controls still.
@@ -42,7 +42,8 @@ so a new movement that breaks one fails a test.
 2. **The action comes first.** The new state, the focus and the announcement happen on the gesture. The movement
    follows and can be interrupted. Nobody waits for an animation to finish before the next press.
 3. **A movement has a budget.** At base pace and speed, a registered gesture response takes at most 340 ms in Rich or 190 ms in Calm. A
-   movement met many times a day stays at 280 ms or less. What leaves is quicker than what arrives.
+   movement met many times a day stays at 280 ms or less. What leaves is quicker than what arrives. Two movements last
+   longer because they answer no gesture, and both play once: `attention`, and `figure-fill` ([its scope](#the-one-first-view-that-moves)).
 4. **The keyboard is still.** A change swept from the keyboard many times a day (the command palette, a tab panel)
    starts without travel in every preset, until the person turns that movement on.
 5. **One thing moves, where the eye already is.** At base pace and speed a surface grows from its trigger. Rows that arrive together come
@@ -55,8 +56,31 @@ so a new movement that breaks one fails a test.
 8. **The pointer passing is not a decision.** A control that leans, lights or opens its label under the pointer is
    a movement the person can hold, apart from the colour of the state under the pointer, which is essential.
 9. **The first view is steady.** Nothing animates on first paint. A part that opens later, by a press, may.
+   `BodyProgress` has [the one exception](#the-one-first-view-that-moves).
 10. **Finishing feels different from saving.** A completed path has its own movement (`peak`, `pop`, `stamp`),
     flat in Calm and absent in Minimal, with its still result in the content.
+
+### The one first view that moves
+
+`BodyProgress` fills its figure while it turns twice, in about 1.9 s, with the movement `figure-fill`. The owner chose it
+on 2026-12-22 among three animated prototypes. It is the one exception to rule 9 and, with `attention`, to the budget of
+rule 3. Its scope:
+
+- **Once.** It plays the first time a part is mounted with a figure (who it is and how it stands) not yet seen on the page, when it
+  comes in sight, and not again until the page is loaded again. Whoever comes back to the screen finds the figure at its
+  value, and a change of `figure` or `stance` in place is immediate.
+- **Rich only.** It starts off in Calm, where a person can opt in, and never plays in Minimal. With motion off or
+  reduced the figure and the number are at their value from the start. Where it does play, both start from zero, and the number appears with the first slice: it never reads a zero that is
+  not true. A figure that takes more than 1.5 s to arrive in sight does not fill, and the number is written at once. A tap, or a
+  scroll of the page that starts on the figure, does not end it.
+- **Held by a switch.** **Moves by itself** (`itself`) holds it together with the loops, and **Figure filling** holds it
+  alone. Theme pace and its own speed change its time, as for any movement.
+- **It gives way.** A finger that turns the figure or a press of its arrows ends it at once, at the full value. The rest of the
+  page never waits for it. A screen reader hears the real value from the start.
+- **Drawn, not styled.** The figure is pixels on a canvas, so its own scene asks for the frames, and only while something
+  changes. Times, presets and switches are still the registry's.
+- **Only there.** A later change of the value is an ordinary change (`count-up`, within the budget). No other part, and no
+  app, takes this as leave to animate a first view: a new exception is the owner's decision.
 
 ### What a person can hold still
 
@@ -65,7 +89,7 @@ start**. Each switch holds every movement of one cause and leaves the rest of th
 
 | Switch | Cause | Movements it holds | Rich | Calm |
 |---|---|---|---|---|
-| Moves by itself | `itself` | `loop` | on | off, opt-in |
+| Moves by itself | `itself` | `loop`, `figure-fill` | on | off, opt-in |
 | Follows the pointer | `pointer` | `hover-follow`, `magnetic`, `spotlight`, `button-expand` | on | glide and label on, lean and light opt-in |
 | Signals from elsewhere | `elsewhere` | `cue`, `attention`, `note-transfer`, `word-handoff` | on | count and note on, light opt-in |
 
@@ -389,6 +413,7 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `OnThisPage` | Optional reading progress reflects the position of the article's scroll container as the user scrolls. | Direct value |
 | `GraphCanvas` | A layout change moves the nodes to their new places. When a path changes, newly active edges light in sequence. | `graph` |
 | `GeoMap` | A change of the view the app asks for (`center`, `zoom`), a zoom button or key, or a pin moved out of sight by the keys glides the camera for the time of the movement. With the movement off, motion off or reduced, the view jumps, the names drawn on the map appear without fading, and a pan stops where the pointer leaves it (no inertia). The person's own pan and pinch follow the pointer in every mode. | `graph` |
+| `BodyProgress` | The first time the figure is in sight it fills from the feet up while it turns twice, once for each figure on a page ([scope](#the-one-first-view-that-moves)). A later change of `value` moves the level, the number and its line together, from where they are. The figure follows a finger directly and an arrow turns it 15° at once; let go in a flick, it goes on turning and slows down within about a second (where `figure-fill` plays, so in Rich). In Calm and Minimal, and with motion off or reduced, a figure let go stops. It draws a frame only when something changed. | `figure-fill`, `count-up` |
 | `GraphCanvas` (`flow` on a line) | A fixed dot marks a running line. When loops play, beads travel behind the label at the chosen pace. Dimmed lines keep only the fixed dot. | `loop` |
 
 ### Navigation rows
@@ -422,7 +447,7 @@ remains available for `ItemList` and custom app lists.
 
 ## Implementing a movement
 
-- Start from the component and the action or data change that triggers it. Keep the first render still.
+- Start from the component and the action or data change that triggers it. Keep the first render still ([one part is excepted](#the-one-first-view-that-moves)).
 - Reuse a named movement when it conveys the same thing. Add new timing or distance to the [registry](../src/internal/motion-registry.ts). Keep shared selection and hover markers that cross arbitrary layout distances critically damped (zero overshoot) — `calm` for `Highlight` / `tab-pill`, `AnimatedBackground` and `Turn`; the faster 90 ms `follow` spring for `HoverFollow` / `hover-follow` and hover `AnimatedBackground` — proportional overshoot scales with travel and rebounds across tall lists — and keep `:active` press tints lighter than the committed selection fill when a shared marker slides in on release.
 - Give each animated property a single owner and a steady `transform-origin`: never pair CSS `:active { scale }` with JS `pressable()` or a release `@keyframes` starting at `0% { scale: 1 }`, never flip `transform-origin` only on `:active` / `:hover` / `:focus`, never scale items hosting a shared FLIP `layoutId` (use surface tint or `data-no-press-scale`), and isolate the shared group container (`isolate`) with `-z-10` for background pills or `z-10` for transparent border rings and edge bars.
 - Apply the new UI state as the action happens. When a gesture or state change interrupts the animation, continue from the current geometry and discard obsolete completion work. Never call parent `on*` callbacks inside a React `setState((prev) => ...)` updater.

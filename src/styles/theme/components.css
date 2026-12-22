@@ -1375,6 +1375,84 @@
   margin-top: -1.5rem;
 }
 
+/* BodyProgress: the dark ground of a picture in both schemes, a little lighter behind the figure. The colour of the lit
+   slices (`--body-lit`) is written by the part: the theme's accent, never darker than what glows on this ground. What
+   stands on the ground reads its ink from there, one level in, so no name refers to itself. */
+[data-slot="body-progress"] {
+  --body-on: var(--color-picture-ink-light);
+  --body-dark: var(--color-picture-ink-dark);
+  background-color: var(--body-dark);
+  background-image: radial-gradient(120% 26rem at 66% 11rem, color-mix(in srgb, var(--body-dark) 86%, var(--body-on)), transparent);
+}
+[data-slot="body-progress"][data-rtl] {
+  background-image: radial-gradient(120% 26rem at 34% 11rem, color-mix(in srgb, var(--body-dark) 86%, var(--body-on)), transparent);
+}
+[data-slot="body-progress-ink"] {
+  --color-ink: var(--body-on);
+  --color-ink-soft: color-mix(in srgb, var(--body-on) 78%, var(--body-dark));
+  --color-ink-mute: color-mix(in srgb, var(--body-on) 66%, var(--body-dark));
+  --color-line: color-mix(in srgb, var(--body-on) 20%, var(--body-dark));
+  --color-ring: var(--body-on);
+  --color-accent-mark: var(--body-lit, var(--body-on));
+  color: var(--body-on);
+}
+[data-slot="body-progress-stage"] {
+  height: 24.75rem;
+}
+[data-slot="body-progress-figure"],
+[data-slot="body-progress-glow"] {
+  visibility: hidden;
+}
+[data-slot="body-progress"][data-live] :is([data-slot="body-progress-figure"], [data-slot="body-progress-glow"]) {
+  visibility: inherit;
+}
+[data-slot="body-progress"][data-live] [data-slot="body-progress-still"] {
+  visibility: hidden;
+}
+[data-slot="body-progress-glow"] {
+  opacity: 0.55;
+  filter: blur(1rem) saturate(1.3);
+  mix-blend-mode: plus-lighter;
+}
+[data-slot="body-progress-still"] [data-half="rest"] {
+  fill: color-mix(in srgb, var(--body-on) 34%, var(--body-dark));
+}
+[data-slot="body-progress-still"] [data-half="lit"] {
+  fill: var(--color-accent-mark);
+}
+[data-slot="body-progress-line"] path {
+  fill: none;
+  stroke: var(--color-accent-mark);
+  stroke-width: 1.5;
+}
+/* In a narrow place, or with large words, title, number and caption stand over the figure (the part reads `--body-stacked`):
+   under them the room of a figure as tall as the part is wide allows, with what is over its head and under its feet. */
+@container body-progress (width < 15rem) {
+  [data-slot="body-progress-stage"] {
+    --body-stacked: 1;
+    height: auto;
+    padding-bottom: calc(125cqi + 4.625rem);
+  }
+  [data-slot="body-progress-head"],
+  [data-slot="body-progress-tag"] {
+    position: relative;
+    max-width: none;
+  }
+  [data-slot="body-progress-caption"] {
+    max-width: none;
+  }
+}
+/* In a wide place the facts stand beside the figure, not under it. */
+@container body-progress (width >= 44rem) {
+  [data-slot="body-progress-ink"]:has(> [data-slot="body-progress-foot"]) {
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+  }
+  [data-slot="body-progress-foot"] {
+    justify-content: center;
+    padding-inline-end: 1.5rem;
+  }
+}
+
 /* CoverLayout: the panel at the foot has the corners of a sheet that rises from the foot of a phone. Over the picture
    a ghost button takes the colour of the words, and under the pointer a veil of that colour.
    `surface="dissolve"` fades the hero image's own alpha via a 15-stop smoothstep mask directly into `bg-paper`

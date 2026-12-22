@@ -113,6 +113,9 @@ measurements after an interaction.
   On a coloured diagram, check that a `GraphLegend` names every kind and line, that `flow` marks only what runs now and
   is still told with motion off. Check the first connection at phone width, Tab into a `details` link, Escape back
   to the thing and Enter or Space to reopen its card.
+- On a `BodyProgress`, check “A goal of the body” in the installed `docs/patterns.md`: one on a screen, a goal of the body
+  and nothing else, `neutral` unless the person has said, and words that promise nothing about how they will look. Its first
+  filling in Rich is allowed. The same on any other first view is a finding.
 - Check all five ADHD-first principles. Use test fixtures to check draft recovery, return anchors, one-field capture,
   five or fewer visible primary choices, previews before selection and one stage per walkthrough.
   Review opt-in feedback, concrete time cues, loading delays, neutral overdue states and validation timing.

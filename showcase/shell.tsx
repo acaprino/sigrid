@@ -111,6 +111,7 @@ import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
 import { CodeBoxes, CodeViews, FileChanges, Terminals } from './terminal-code'
 import { MarkdownDocuments, MermaidDiagrams } from './markdown-document'
+import { BodyProgressDemo } from './body-progress-demo'
 import { GeoMapDemo } from './geo-map-demo'
 import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
@@ -741,6 +742,7 @@ function ShowcaseShellBody({
       case 'code-box': return <CodeBoxes animated={animated} />
       case 'markdown-document': return <MarkdownDocuments />
       case 'mermaid-diagram': return <MermaidDiagrams />
+      case 'body-progress': return <BodyProgressDemo />
       case 'geo-map': return <GeoMapDemo />
       case 'sound-sets': return <SoundSetsSection sound={sound} onSound={setSound} animated={animated} />
       case 'motion-navigation': return <MotionNavigation animated={animated} />
