@@ -1057,8 +1057,9 @@ svg[data-local-sec-tone="muted"] {
     }
   }
   & [data-slot="table-header"] {
-    /* Whisper table header sits on content `paper-2` (guaranteed >= 4.5:1 with `ink-mute`), never `sidebar-paper` which is dark in `sidebar: 'piena'` themes like Brera. */
-    background-color: var(--color-paper-2);
+    /* A tint of the surface the table is on, not `paper-2`: in dark that is below the card and drew a black band in it.
+       Lighter than `selected`, where `ink-mute` already holds 4.5:1. */
+    background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
   }
 }
 

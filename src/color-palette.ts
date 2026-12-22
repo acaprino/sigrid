@@ -108,8 +108,18 @@ const SCHEME_ACCENT = { light: { L: 0.47, C: 0.13 }, dark: { L: 0.82, C: 0.12 } 
 const GLASS_ALPHA = { light: { ground: 'e0', sheet: 'f2', float: 'f7' }, dark: { ground: 'cc', sheet: 'f0', float: 'f5' } } as const
 const glassOf = (scheme: 'light' | 'dark', ground: string, sheet: string, float: string) => ({ ground: ground + GLASS_ALPHA[scheme].ground, sheet: sheet + GLASS_ALPHA[scheme].sheet, float: float + GLASS_ALPHA[scheme].float })
 
-/** The most a ground's hue tints the grays, in each scheme: a breath, never a colour of its own. */
-const GROUND_TINT = { light: 0.004, dark: 0.02 } as const
+/**
+ * The most a ground's hue tints the grays, in each scheme: a breath, never a colour of its own. In dark a warm hue
+ * takes less than a cool one, because at the same chroma a dark yellow or red already reads as brown.
+ */
+const GROUND_TINT = { light: 0.006, dark: { warm: 0.007, cool: 0.013 } } as const
+const isWarmHue = (h: number) => h <= 110 || h >= 325
+/** A seed this dark and this close to gray is an ink. In dark its action turns to a light sheet, as `BASE_THEME`'s does. */
+const INK_SEED = { L: 0.45, C: 0.04 } as const
+/** The lightness a deep seed's fill reaches in dark, where a white label and the page both read against it. */
+const DARK_FILL_L = 0.54
+/** The most chroma sRGB shows at this lightness and hue. */
+const peakChroma = (L: number, h: number) => fit({ L, C: 0.4, h }).C
 /** Fallback neutral slate hue when the seed colour itself has no hue. */
 const NEUTRAL_SLATE_HUE = 248
 
@@ -137,10 +147,10 @@ export function groundSurfacesFor(
   const pureNeutral = ground === undefined || ground === null || ground === 'neutral'
   const g = !pureNeutral && isAccentColor(ground) ? fromHex(ground) : null
   const neutralHue = hasAccentHue ? accentHue : NEUTRAL_SLATE_HUE
-  const warmNeutral = neutralHue <= 110 || neutralHue >= 325
+  const warmNeutral = isWarmHue(neutralHue)
   const tinted = (scheme: 'light' | 'dark') => (L: number, strength = 1) => {
     if (pureNeutral) return gray(L)
-    if (g && g.C >= 0.002) return toHex(fit({ L, C: Math.min(g.C, GROUND_TINT[scheme]), h: g.h }))
+    if (g && g.C >= 0.002) return toHex(fit({ L, C: Math.min(g.C, scheme === 'light' ? GROUND_TINT.light : GROUND_TINT.dark[isWarmHue(g.h) ? 'warm' : 'cool']), h: g.h }))
     const baseC = scheme === 'light' ? 0.004 : warmNeutral ? 0.0035 : 0.0055
     return toHex(fit({ L, C: baseC * strength, h: neutralHue }))
   }
@@ -201,8 +211,12 @@ export function colorPalette(pick: ColorPalettePick): ThemeDef {
   const atScheme = pick.accentAt === 'scheme' && p.C >= 0.02
   const at = (scheme: 'light' | 'dark') => toHex(fit({ L: SCHEME_ACCENT[scheme].L, C: SCHEME_ACCENT[scheme].C, h: p.h }))
   const lightAccent = atScheme ? at('light') : safeColor
-  const darkAccent = atScheme ? at('dark') : toHex(fit({ L: Math.max(p.L, 0.8), C: Math.min(p.C * 0.82, 0.13), h: p.h }))
-  const darkFill = atScheme ? darkAccent : toHex(fit({ L: p.L, C: p.C * 0.8, h: p.h }))
+  const inkSeed = p.L < INK_SEED.L && p.C < INK_SEED.C
+  const darkAccent = atScheme ? at('dark') : inkSeed ? toHex(fit({ L: 0.92, C: p.C * 0.5, h: p.h })) : toHex(fit({ L: Math.max(p.L, 0.8), C: Math.min(p.C * 0.82, 0.13), h: p.h }))
+  // A deep seed is lifted before the contrast search, keeping its share of the chroma the screen can show: moving the
+  // lightness alone turned a bordeaux or a pine into a dusty, washed-out button.
+  const liftedC = p.L < DARK_FILL_L ? (p.C / peakChroma(p.L, p.h)) * peakChroma(DARK_FILL_L, p.h) : p.C
+  const darkFill = atScheme || inkSeed ? darkAccent : toHex(fit({ L: Math.max(p.L, DARK_FILL_L), C: liftedC * 0.92, h: p.h }))
   const baseSurfaces = groundSurfacesFor(p.h, p.C >= GRAY, pick.ground, {
     light: { accent: lightAccent, fill: lightAccent },
     dark: { accent: darkAccent, fill: darkFill },
@@ -283,7 +297,7 @@ export interface PalettePreset {
   readonly id: PalettePresetId
   readonly label: string
   readonly group: PalettePresetGroup
-  /** Descriptive subtitle naming the curated colour pair (e.g. "Cosmic Latte + Espresso"). */
+  /** Descriptive subtitle naming the curated colour pair (e.g. "Espresso + Cosmic Latte"). */
   readonly pair: string
   /** Primary seed colour (`#rrggbb`). */
   readonly color: string
@@ -300,7 +314,7 @@ export interface PalettePreset {
 const COSMIC_LATTE = '#fff8e7'
 // design-check-ignore-next-line color-value: Citrus paint from the supplied dyslove.design swatch
 const CITRUS = '#e4fd97'
-// design-check-ignore-next-line color-value: Mulberry from the supplied dyslove.design swatch, also Glacier Mint's ground
+// design-check-ignore-next-line color-value: Mulberry from the supplied dyslove.design swatch, also Glacier's ground
 const MULBERRY = '#32292f'
 
 // In these three-colour palettes the named companion tints the surfaces, with a separate spot for emphasis.
@@ -337,6 +351,8 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     // design-check-ignore-next-line color-value: curated global palette ground
     ground: '#eef5f0',
     harmony: 'analogous',
+    // design-check-ignore-next-line color-value: dry lichen in place of the derived acid green
+    spot: '#8e751f',
     // design-check-ignore-next-line color-value: curated global palette companion
     companion: { label: 'Soft Sage', hex: '#eef5f0' },
   },
@@ -346,7 +362,7 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     group: 'editorial',
     pair: 'Pulse Red + Petrol',
     // design-check-ignore-next-line color-value: curated global palette seed
-    color: '#e61e32',
+    color: '#c22630',
     harmony: 'complementary',
     // design-check-ignore-next-line color-value: a deep petrol (oklch 0.50 0.09 205) instead of the derived light cyan
     spot: '#00717c',
@@ -355,10 +371,12 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     id: 'fusion',
     label: 'Polar Blue',
     group: 'editorial',
-    pair: 'Polar Blue tetrad',
+    pair: 'Polar Blue + Copper',
     // design-check-ignore-next-line color-value: curated global palette seed
-    color: '#d7efff',
-    harmony: 'tetradic',
+    color: '#1f6a96',
+    harmony: 'complementary',
+    // design-check-ignore-next-line color-value: brushed copper beside the cold blue
+    spot: '#c67f4d',
   },
   {
     id: 'orchid',
@@ -366,18 +384,20 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     group: 'editorial',
     pair: 'Silk Orchid analogous',
     // design-check-ignore-next-line color-value: curated global palette seed
-    color: '#e5bddf',
+    color: '#894488',
     harmony: 'analogous',
   },
   {
     id: 'wine-ash',
-    label: 'Glacier Mint',
+    label: 'Glacier',
     group: 'editorial',
-    pair: 'Wine Ash + Glacier Mint',
+    pair: 'Wine Ash + Glacier',
     // design-check-ignore-next-line color-value: curated global palette seed
-    color: '#99e1d9',
+    color: '#1d666d',
     ground: MULBERRY,
     harmony: 'complementary',
+    // design-check-ignore-next-line color-value: a muted wine from the same bottle as the ground
+    spot: '#b24866',
     companion: { label: 'Wine Ash', hex: MULBERRY },
   },
   {
@@ -393,22 +413,25 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     id: 'cosmic-latte',
     label: 'Cosmic Latte',
     group: 'signature',
-    pair: 'Cosmic Latte + Espresso',
-    color: COSMIC_LATTE,
-    primaryFill: COSMIC_LATTE,
+    pair: 'Espresso + Cosmic Latte',
+    // design-check-ignore-next-line color-value: espresso carries the actions, latte is the paper under them
+    color: '#4a3528',
     ground: COSMIC_LATTE,
     harmony: 'analogous',
-    // design-check-ignore-next-line color-value: curated global palette companion
-    companion: { label: 'Espresso', hex: '#9a6532' },
+    // design-check-ignore-next-line color-value: caramel
+    spot: '#c67f4d',
+    companion: { label: 'Cosmic Latte', hex: COSMIC_LATTE },
   },
   {
     id: 'laser-lemon',
-    label: 'Laser Lemon',
+    label: 'Antique Brass',
     group: 'signature',
-    pair: 'Laser Lemon + Violet',
+    pair: 'Antique Brass + Iris',
     // design-check-ignore-next-line color-value: curated global palette seed
-    color: '#f5e81d',
+    color: '#8e751f',
     harmony: 'complementary',
+    // design-check-ignore-next-line color-value: a dusk iris instead of the derived bright violet
+    spot: '#4256a6',
   },
   {
     id: 'tokyo-indigo',
@@ -416,8 +439,10 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     group: 'signature',
     pair: 'Tokyo Indigo + Amber',
     // design-check-ignore-next-line color-value: curated global palette seed
-    color: '#4338ca',
+    color: '#4841af',
     harmony: 'complementary',
+    // design-check-ignore-next-line color-value: amber glass
+    spot: '#d99e4d',
   },
   {
     id: 'royal-blue',
@@ -425,7 +450,7 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     group: 'signature',
     pair: 'Voltage Blue Monochrome',
     // design-check-ignore-next-line color-value: curated global palette seed
-    color: '#2563eb',
+    color: '#215cd0',
     harmony: 'monochromatic',
   },
   {
@@ -449,58 +474,58 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
   }),
   trio({
     id: 'mulberry', label: 'Mulberry', group: 'calm', harmony: 'analogous',
-    // design-check-ignore-next-line color-value: blue-black berry skin and crushed currant
-    color: MULBERRY, groundName: 'Blackcurrant', ground: '#101e2b', spot: '#c52962',
+    // design-check-ignore-next-line color-value: mulberry ink, currant skin and crushed berry
+    color: MULBERRY, groundName: 'Blackcurrant', ground: '#2a1f28', spot: '#b24866',
   }),
   trio({
-    id: 'night-swim', label: 'Night Swim', group: 'signature', harmony: 'tetradic',
+    id: 'night-swim', label: 'Night Swim', group: 'signature', harmony: 'complementary',
     // design-check-ignore-next-line color-value: pool lights, deep water and a coral buoy
-    color: '#09dafa', groundName: 'Abyss', ground: '#071a3a', spot: '#ff754d',
+    color: '#16748e', groundName: 'Abyss', ground: '#071a3a', spot: '#d87658',
   }),
   trio({
     id: 'etna', label: 'Etna', group: 'editorial', harmony: 'analogous',
     // design-check-ignore-next-line color-value: iron oxide, basalt and molten rock
-    color: '#ba492a', groundName: 'Basalt', ground: '#29242a', spot: '#ffad42',
+    color: '#a8462c', groundName: 'Basalt', ground: '#29242a', spot: '#d99e4d',
   }),
   trio({
-    id: 'blacklight', label: 'Blacklight', group: 'signature', harmony: 'tetradic',
-    // design-check-ignore-next-line color-value: ultraviolet light on white fabric and fluorescent lime
-    color: '#6926fc', groundName: 'Optic White', ground: '#edeaff', spot: '#c5f22c',
+    id: 'blacklight', label: 'Blacklight', group: 'signature', harmony: 'analogous',
+    // design-check-ignore-next-line color-value: ultraviolet light on white fabric and a soft lime glow
+    color: '#6337c8', groundName: 'Optic White', ground: '#edeaff', spot: '#b0cb67',
   }),
   trio({
     id: 'salt-flats', label: 'Salt Flats', group: 'calm', harmony: 'complementary',
-    // design-check-ignore-next-line color-value: pink salt, warm chalk and a brine pool
-    color: '#ffb79f', groundName: 'Chalk', ground: '#fff2de', spot: '#00777d',
+    // design-check-ignore-next-line color-value: rose clay, warm chalk and a brine pool
+    color: '#a25a55', groundName: 'Chalk', ground: '#fff2de', spot: '#157079',
   }),
   trio({
     id: 'cathedral-pine', label: 'Cathedral Pine', group: 'calm', harmony: 'analogous',
-    // design-check-ignore-next-line color-value: pine needles, limestone and sunlit lichen
-    color: '#155343', groundName: 'Limestone', ground: '#dddcca', spot: '#a4bf54',
+    // design-check-ignore-next-line color-value: pine needles, limestone and old brass
+    color: '#155343', groundName: 'Limestone', ground: '#dddcca', spot: '#b89b51',
   }),
   trio({
     id: 'pink-noise', label: 'Pink Noise', group: 'editorial', harmony: 'complementary',
-    // design-check-ignore-next-line color-value: hot pink, dark plum and a mint signal
-    color: '#fb1683', groundName: 'Plum Ink', ground: '#2c1037', spot: '#45f2bd',
+    // design-check-ignore-next-line color-value: raspberry, dark plum and verdigris
+    color: '#b9276f', groundName: 'Plum Ink', ground: '#2c1037', spot: '#46987e',
   }),
   trio({
-    id: 'blue-hour', label: 'Blue Hour', group: 'calm', harmony: 'analogous',
-    // design-check-ignore-next-line color-value: dusk, silvery mist and rain reflections
-    color: '#405d83', groundName: 'Silver Mist', ground: '#d4e0ed', spot: '#58c0cf',
+    id: 'blue-hour', label: 'Blue Hour', group: 'calm', harmony: 'complementary',
+    // design-check-ignore-next-line color-value: dusk, silvery mist and the last copper light
+    color: '#375c8c', groundName: 'Silver Mist', ground: '#d4e0ed', spot: '#c67f4d',
   }),
   trio({
     id: 'saffron', label: 'Saffron', group: 'editorial', harmony: 'complementary',
     // design-check-ignore-next-line color-value: saffron, indigo dye and glazed cobalt
-    color: '#ffbc38', groundName: 'Indigo Ink', ground: '#1e2146', spot: '#3454ce',
+    color: '#a56d0f', groundName: 'Indigo Ink', ground: '#1e2146', spot: '#4256a6',
   }),
   trio({
     id: 'amarena', label: 'Amarena', group: 'editorial', harmony: 'complementary',
     // design-check-ignore-next-line color-value: sour cherry syrup, cream and pistachio
-    color: '#920f38', groundName: 'Vanilla', ground: '#ffebca', spot: '#9bcb7b',
+    color: '#920f38', groundName: 'Vanilla', ground: '#ffebca', spot: '#92b074',
   }),
   trio({
-    id: 'aurora', label: 'Aurora', group: 'signature', harmony: 'tetradic',
+    id: 'aurora', label: 'Aurora', group: 'signature', harmony: 'analogous',
     // design-check-ignore-next-line color-value: green and violet auroral bands in a polar sky
-    color: '#3af0a3', groundName: 'Polar Night', ground: '#082731', spot: '#a065f8',
+    color: '#0c794f', groundName: 'Polar Night', ground: '#082731', spot: '#7f5bb6',
   }),
 ]
 
