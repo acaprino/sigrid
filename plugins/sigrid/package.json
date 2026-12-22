@@ -1,6 +1,6 @@
 {
   "name": "@acaprino/sigrid-plugin",
-  "version": "0.0.66",
+  "version": "0.0.67",
   "description": "Seven skills for @acaprino/sigrid apps. Scaffold, build, theme, integrate Tauri, work with Sigrid Canvas and Antidraw layouts, review usability and audit results.",
   "type": "module",
   "license": "MIT",
