@@ -176,10 +176,13 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
     box.value = rest
     const next = clean([...value, ...parts])
     if (!same(next, value)) onChange(next)
-    // After this event has been handled (the combobox writes the text it read into the shared state).
+    // After this event has been handled (the combobox writes the text it read into the shared state). What was typed in
+    // the meantime stays: writing `rest` back would erase the first letters of the next label.
     if (typed) setTimeout(() => {
-      typed.set(rest)
-      box.value = rest
+      const now = box.value
+      const left = now.startsWith(text) ? rest + now.slice(text.length) : now.startsWith(rest) ? now : rest
+      typed.set(left)
+      box.value = left
     })
   }
   // The text written and left in the box becomes a label when the focus goes elsewhere (Tab, a click on a button or on the
