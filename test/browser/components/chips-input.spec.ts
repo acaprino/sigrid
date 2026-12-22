@@ -74,6 +74,13 @@ test('ChipsInput and ChipStrip behavior, keyboard, wrapping, scrolling and adapt
     await page.keyboard.press('Enter')
     await expect(typedInput).toHaveValue('')
     await expect(telemetry).toContainText('typed:work errands home custom |')
+
+    // With no suggestion left to show the list is not said to be open, and the arrows walk the chips.
+    await expect(typedInput).toHaveAttribute('aria-expanded', 'false')
+    await page.keyboard.press('ArrowLeft')
+    await expect(suggestionsSection.locator('[data-slot="chip"][data-highlighted]')).toHaveText('custom')
+    await page.keyboard.press('Delete')
+    await expect(telemetry).toContainText('typed:work errands home |')
   })
 
   await test.step('ChipsInput creates chips via Enter, comma and blur, deduplicates case-insensitively and removes via Backspace, button and ArrowLeft+Delete', async () => {

@@ -124,8 +124,11 @@ function tagWords(words: Words, display?: (value: string) => string): NonNullabl
   }
 }
 
-/** With suggestions the typed text is kept here, for both of Ark's machines: the box tells it when it changes the text itself. */
-type Typed = { set: (text: string) => void }
+/**
+ * With suggestions the typed text is kept here, for both of Ark's machines: the box tells it when it changes the text itself.
+ * `listed`: a suggestion is on the screen.
+ */
+type Typed = { set: (text: string) => void; listed: boolean }
 type FieldState = Pick<ChipsInputProps, 'aria-label' | 'aria-describedby' | 'aria-invalid' | 'required'>
 
 function Box({ value, onChange, typed, display, invalid, field, split, dot = true, animated, variant }: Pick<ChipsInputProps, 'value' | 'onChange' | 'display' | 'invalid' | 'dot' | 'animated' | 'variant'> & { field: FieldState; typed?: Typed | undefined; split: RegExp }) {
@@ -271,7 +274,9 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
         </TagsInput.Item>
         )
       })}
-      {typed ? <Combobox.Input asChild>{input}</Combobox.Input> : input}
+      {/* Ark holds the list open while nothing matches (see its `Content`): the box must not say so, to a screen reader or to
+          the arrows, which do not walk the chips from the box of an open list. */}
+      {typed ? <Combobox.Input asChild aria-expanded={typed.listed}>{input}</Combobox.Input> : input}
     </TagsInput.Control>
   )
 }
@@ -365,7 +370,8 @@ function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuer
   useEffect(() => {
     query.current?.(pending)
   }, [pending])
-  const typed = useMemo<Typed>(() => ({ set: setPending }), [])
+  const listed = open && items.length > 0
+  const typed = useMemo<Typed>(() => ({ set: setPending, listed }), [listed])
   const add = (tags: string[]) => {
     const next = clean([...value, ...tags])
     if (!same(next, value)) onChange(next)

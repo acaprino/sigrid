@@ -284,6 +284,10 @@ test('RichTextField, RichTextEditor and EmailComposer behavior, resizing, RTL an
       'true',
     )
     await expect(inlineToolbar).toBeVisible()
+    // On the first line there is no room above: the toolbar goes under the words, not over them.
+    const wordsBox = await docBox.getByText('alpha beta alpha').boundingBox()
+    const inlineBox = await inlineToolbar.boundingBox()
+    expect(inlineBox!.y).toBeGreaterThanOrEqual(wordsBox!.y + wordsBox!.height)
 
     await mainToolbar.getByRole('button', { name: 'Bold', exact: true }).click()
     await expect(mainToolbar.getByRole('button', { name: 'Bold', exact: true })).toHaveAttribute('aria-pressed', 'true')
