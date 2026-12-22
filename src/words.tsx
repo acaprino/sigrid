@@ -215,6 +215,11 @@ export interface Words {
     readonly label: string
     readonly digit: (position: number, total: number) => string
   }
+  /** What the buttons of a `NumberField` are called. `name` is the field's own, when it was given one («Guests»). */
+  readonly numberField: {
+    readonly decrease: (name?: string) => string
+    readonly increase: (name?: string) => string
+  }
   /** What `Loading` says by itself. */
   readonly loading: {
     /** What screen readers hear of an area that is loading, when the app names none. */
@@ -1819,6 +1824,10 @@ export const DEFAULT_WORDS: Words = {
   pinInput: {
     label: 'Verification code',
     digit: (position, total) => `Character ${position} of ${total}`,
+  },
+  numberField: {
+    decrease: (name) => (name ? `Decrease ${name}` : 'Decrease'),
+    increase: (name) => (name ? `Increase ${name}` : 'Increase'),
   },
   loading: {
     label: 'Loading',

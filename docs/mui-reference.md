@@ -61,7 +61,7 @@ owner decides), **Out** (left out on purpose).
 | Button, Toggle Button | `Button` (variants, busy state), `ToggleGroup` | Even |
 | Button Group | `ToolbarGroup`, `InputGroupButton` | Even |
 | Checkbox, Radio Group, Switch, Slider, Select, Text Field | `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `Select`, `Input` with `FormField` | Even |
-| Number Field (new in MUI) | `DurationField` only; numbers are plain `Input` | Gap: a `NumberField` with steppers, min, max, step, locale format, and arrows and PageUp/PageDown, on Ark UI's Number Input. |
+| Number Field (new in MUI) | `NumberField` for small quantities, `DurationField`; other numbers are plain `Input` | Even since 2026-12-22, without PageUp and PageDown (Shift and an arrow move by ten steps). |
 | Rating | — | Gap, low. Only if an app rates things. |
 | Transfer List | — | Out: two lists and arrow buttons; a `SearchableSelect` with checks does the job with less. |
 | Floating Action Button, Speed Dial | — | Out: a floating button competes with the one primary action of a screen (R3). |
@@ -154,7 +154,8 @@ Ordered by what they bring for the work they take. Each needs the owner's yes be
 2. **`DataTable` columns. Done on 2026-12-04**: resizing with a fit on a double press, column visibility with its
    menu, a pinned first column, in [DataTable](../src/assemblies/DataTable.tsx). The widths are a plain record and not
    TanStack Table's state: the component draws its columns itself and uses the library for the sorting.
-3. **`NumberField`.** On Ark UI's Number Input, styled on Sigrid's field tokens like the other fields.
+3. **`NumberField`. Done on 2026-12-22**: on Ark UI's Number Input, styled on Sigrid's field tokens like the other
+   fields, in [number-field.tsx](../src/primitives/number-field.tsx).
 4. **`Breadcrumbs` and `Link`.** Small primitives that every app with depth or with prose needs.
 5. **`Tree` editing.** Rename in place, then drag to move.
 6. **`DataTable` filter wiring.** `FilterBar` rules applied to rows, and copy as text.

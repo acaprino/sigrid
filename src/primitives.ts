@@ -47,6 +47,7 @@ export { ToggleGroup, ToggleGroupItem, type ToggleGroupItemProps, type ToggleGro
 export { TOOLTIP_DELAY_MS, Tooltip, type TooltipProps } from './primitives/tooltip'
 export { Combobox, type ComboboxOption, type ComboboxProps } from './primitives/combobox'
 export { FrameSurface, frameRect, type FramePoint, type FrameKeyEvent, type FramePointerEvent, type FrameSize, type FrameSource, type FrameSurfaceHandle, type FrameSurfaceProps, type FrameWheelEvent } from './primitives/frame-surface'
+export { NumberField, type NumberFieldProps } from './primitives/number-field'
 export { PinInput, type PinInputProps } from './primitives/pin-input'
 export { SlideToConfirm, type SlideToConfirmProps } from './primitives/slide-to-confirm'
 export { Sparkbars, Sparkline, type SparkbarsProps, type SparklineProps, type SparklineTone } from './primitives/sparkline'

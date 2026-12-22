@@ -50,6 +50,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   progress: ['progress', 'live'],
   table: ['row-exit', 'row-close'],
   'form-field': ['reject', 'note'],
+  'number-field': ['press', 'detent'],
   'pin-input': ['reject', 'colour', 'stamp'],
   'slide-to-confirm': ['press', 'detent', 'rubber', 'reject', 'colour', 'stamp'],
   'speed-dial': ['speed-dial', 'icon-morph', 'press'],

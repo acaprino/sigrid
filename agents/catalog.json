@@ -5859,6 +5859,12 @@
          "doc": "What `PinInput` says by itself for verification code cells."
         },
         {
+         "name": "numberField",
+         "type": "{ readonly decrease: (name?: string) => string; readonly increase: (name?: string) => string; }",
+         "required": true,
+         "doc": "What the buttons of a `NumberField` are called. `name` is the field's own, when it was given one («Guests»)."
+        },
+        {
          "name": "loading",
          "type": "{ readonly label: string; }",
          "required": true,
@@ -6341,6 +6347,11 @@
          "name": "pinInput",
          "type": "Partial<{ readonly label: string; readonly digit: (position: number, total: number) => string; }>",
          "doc": "What `PinInput` says by itself for verification code cells."
+        },
+        {
+         "name": "numberField",
+         "type": "Partial<{ readonly decrease: (name?: string) => string; readonly increase: (name?: string) => string; }>",
+         "doc": "What the buttons of a `NumberField` are called. `name` is the field's own, when it was given one («Guests»)."
         },
         {
          "name": "loading",
@@ -9176,6 +9187,84 @@
      ]
     },
     {
+     "file": "src/primitives/number-field.tsx",
+     "about": "A small quantity between two buttons, − and + (people, glasses of water, copies), on Ark UI's `NumberInput`\n(`@ark-ui/react/number-input`). The number can also be typed. It is one field with one border and one focus ring\n(R4), as wide as the largest number it takes, so nothing moves while the value changes (R14). A press changes the value by a step\nand holding it goes on; the arrows do the same from the number, the one tab stop. The buttons are off at the limits.\nWhat is typed is checked when the person leaves the field or presses Enter: an empty field takes its last value back\nand a number out of range takes the nearest limit. The app never receives a value outside `min` and `max`.",
+     "components": [
+      {
+       "name": "NumberField",
+       "doc": "A quantity with − and + at its sides, for a few units at a time. For a wide range use `Slider`, for any number `Input`.",
+       "props": [
+        {
+         "name": "value",
+         "type": "number",
+         "required": true,
+         "doc": "The quantity."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: number) => void",
+         "required": true,
+         "doc": "Called with a number between `min` and `max`, at each step and while a valid number is typed."
+        },
+        {
+         "name": "min",
+         "type": "number",
+         "doc": "The least it takes. Default `0`."
+        },
+        {
+         "name": "max",
+         "type": "number",
+         "required": true,
+         "doc": "The most it takes. It also sets the width of the number."
+        },
+        {
+         "name": "step",
+         "type": "number",
+         "doc": "What a press or an arrow adds or takes away; ten times as much with Shift. Default `1`."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "`outline` (default), `soft` or `quiet` (automatic inside `FieldRow`), as on `Input`."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "required",
+         "type": "boolean"
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "The name, when no `FormField` or `FieldRow` around it gives one. The buttons take it too."
+        },
+        {
+         "name": "aria-describedby",
+         "type": "string"
+        },
+        {
+         "name": "aria-invalid",
+         "type": "boolean | \"true\" | \"false\""
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "The id of the number, where the label of a `FormField` points."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "NumberFieldProps"
+     ]
+    },
+    {
      "file": "src/primitives/picture.tsx",
      "about": "A picture of the thing a card, a row or a page is about: the dish of a meal, the cover of an album, the place of a\nbooking. It is content, not decoration: on a phone it is often what tells one card from the next before a word is\nread. It keeps its place from the first render (the ratio, or the square of its size), so nothing moves when the\nfile arrives. A picture covers its place around a focal point or fits inside it without cropping.\n- By itself it is as wide as its place and as tall as its `ratio`, with the small corner and a hairline around it.\n- With `size` it is a square of that side, for the start of a row (`ItemRow leading`).\n- As the `media` of a `Card` it has no corner or line of its own: it runs to the card's edges and the card's corner\n  cuts it.\n`Thumbnail` is the other part with a picture in it: the preview of a file, from a data URL the app made. `Avatar` is a\nperson.",
      "components": [
@@ -11247,6 +11336,7 @@
     "MorphIconName",
     "MorphIconProps",
     "MotionTextProps",
+    "NumberFieldProps",
     "PageProps",
     "PictureProps",
     "PinInputProps",

@@ -185,6 +185,7 @@ Sigrid implements these interactions and marks with Recharts and its own theme t
 | `src/assemblies/Attachments.tsx` | `file-upload` | `@ark-ui/react/file-upload` |
 | `src/components/file-drop.tsx` | `file-upload` | `@ark-ui/react/file-upload` |
 | `src/components/tree.tsx` | `tree-view` | `@ark-ui/react/tree-view` |
+| `src/primitives/number-field.tsx` | `number-input` | `@ark-ui/react/number-input` |
 | `src/primitives/pin-input.tsx` | `pin-input` | `@ark-ui/react/pin-input` |
 | `src/primitives/button.tsx` | `factory` | `@ark-ui/react/factory` |
 | `src/primitives/badge.tsx` | `factory` | `@ark-ui/react/factory` |

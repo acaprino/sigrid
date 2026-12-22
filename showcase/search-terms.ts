@@ -13,6 +13,7 @@ export const patterns: Record<DemoId, string> = {
   combobox: 'autocomplete typeahead suggerimenti ricerca completamento automatico',
   radio: 'single choice scelta singola esclusiva',
   slider: 'value bubble range scrubber thumb readout cursore intervallo valore durante il trascinamento amount quantity level quantità livello intensità',
+  'number-field': 'quantity stepper counter guests party size number of people numero di persone ospiti bicchieri contatore quantità numero più meno aumenta diminuisci',
   'pin-input': 'OTP verification one time password verifica codice accesso a due fattori 2FA',
   swatches: 'colour samples campioni colore',
   'rotary-dial': 'knob manopola rotella regolazione audio set minutes timer level minuti durata livello intensità volume',
