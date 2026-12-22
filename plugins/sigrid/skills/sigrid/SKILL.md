@@ -143,8 +143,6 @@ If the installed texture list includes `node-pulse`, use `<MaterialSurface textu
 from `@acaprino/sigrid/primitives`. Inherit the app’s motion preference. Omit `shader` for the static version.
 Use the installed `docs/motion.md` for other textures. Keep gallery controls out of app props.
 For data people read or explore, use `GraphCanvas` with labelled nodes, edges and an accessible name.
-For the way to a goal of the body (a phase of weight or training, physiotherapy), look up `BodyProgress` and read
-“A goal of the body” in the installed `docs/patterns.md`. Any other progress is a `Progress`, `ProgressSegments` or `ProgressRing`.
 For an architecture, a map of services or a pipeline, read `docs/patterns.md` (A diagram read at a glance) in the
 installed package and check the installed props first: `colored` with a palette `color` per kind, open groups as areas
 (`frame: 'dashed'` for a boundary), `color` on lines, `flow` on the lines of a process or route the diagram shows

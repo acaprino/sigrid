@@ -37,7 +37,6 @@ const ENTRIES = [
   ['@acaprino/sigrid/markdown', 'src/markdown.ts'],
   ['@acaprino/sigrid/mermaid', 'src/mermaid.ts'],
   ['@acaprino/sigrid/geo-map', 'src/geo-map.ts'],
-  ['@acaprino/sigrid/body-progress', 'src/body-progress.ts'],
   ['@acaprino/sigrid/shaders', 'src/shaders.ts'],
   ['@acaprino/sigrid/chart', 'src/chart.ts'],
   ['@acaprino/sigrid/motion', 'src/motion.ts'],
