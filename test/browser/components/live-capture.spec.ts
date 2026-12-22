@@ -1,7 +1,7 @@
 // `LiveCapture` and `LiveCaptureBar`: what is said is shown at once, what it becomes joins the list once, a correction
 // stays where it is, and nothing under a finger moves while things arrive.
 import { expect, test, type Page } from 'playwright/test'
-import { expectCleanAudit, expectResponsiveSweep, expectTouchTargets, getInteractionEvents, openBench, setBenchState, waitFrames } from '../helpers/component-contract'
+import { expectCleanAudit, expectResponsiveSweep, expectTouchTargets, getInteractionEvents, openBench, setBenchState, setStageWidth, waitFrames } from '../helpers/component-contract'
 
 const press = (page: Page, step: string) => page.getByTestId(step).click()
 
@@ -73,6 +73,18 @@ test('LiveCapture shows what is heard, lists what is understood, corrects it in 
     await expectResponsiveSweep(page, stage)
     await setBenchState(page, { scheme: 'light', dir: 'ltr' })
     await expectTouchTargets(section.locator('[data-slot="live-capture-bar"]'), 36)
+  })
+
+  await test.step('beside the list the words are quieter than above it, and start level with it', async () => {
+    const size = () => heard.locator('div').first().evaluate((text) => parseFloat(getComputedStyle(text).fontSize))
+    await setStageWidth(page, 480)
+    const above = await size()
+    await setStageWidth(page, 1200)
+    expect(await size()).toBeLessThan(above)
+    const [words, things] = [await heard.boundingBox(), await list.boundingBox()]
+    expect(words!.x + words!.width).toBeLessThan(things!.x)
+    expect(words!.y + words!.height).toBeLessThan(things!.y + 300)
+    await setStageWidth(page, null)
   })
 
   await test.step('one thing is taken away, and the end leaves the rest where it was', async () => {
