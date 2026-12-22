@@ -422,7 +422,7 @@ const SCREEN_CHECKS = [
     icon: 'now',
     title: 'Actions and controls',
     items: [
-      'Count at most one solid primary per region, including a central BottomTabs action. Menus have none.',
+      'Count at most one solid primary per region, including a central BottomTabs action unless its emphasis is quiet. Menus have none.',
       'Can people keep working? Offer Undo for routine changes, keep problems visible and ask once before a sensitive or irreversible action.',
       'Use opt-in Button morph, hold, disabledReason, SlideToConfirm or SpeedDial when an action needs feedback, explanation or quick choices.',
       'Check that shared controls keep their position and size. Try pressing Next twice without moving the pointer.',
@@ -633,7 +633,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
               </Cluster>
             }
           >
-            Use at most one solid primary per region, including a central BottomTabs action. A dialog counts separately. Menus have none. Name destructive actions and use the destructive variant.
+            Use at most one solid primary per region, including a central BottomTabs action unless its emphasis is quiet. A dialog counts separately. Menus have none. Name destructive actions and use the destructive variant.
           </Rule>
           <Rule id="R11" title="Tone" see={<See view="foundations" id="palettes">See the three tones</See>}>
             Base starts at Balanced. A theme can choose another starting tone. Balanced means moderate saturation between accents and neutral surfaces. The settings offer Calm, Balanced and Vivid; each moves the accents, the selection and the data colours, never a surface, so the three read apart at a glance.

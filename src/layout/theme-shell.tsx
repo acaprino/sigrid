@@ -175,7 +175,7 @@ type ThemeShellBaseProps = {
   onDrawerOpenChange?: ((open: boolean) => void) | undefined
   /** Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`). */
   pageHead?: Partial<PageHeadProps> | undefined
-  /** Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3). */
+  /** Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3, unless its `emphasis` is `quiet`). */
   bottomAction?: BottomTabsAction | undefined
   /**
    * Enable horizontal touch swipe between primary `places` when `BottomTabs` is active on narrow frames.

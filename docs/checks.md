@@ -211,7 +211,7 @@ Verify the hierarchy in context and try copying an identifier in the work area a
 | `overlap` | two controls drawn over each other, neither inside the other (a chip's remove button under a button beside the field); the one underneath is named |
 | `overflow` | a part that leaves the window or the frame sideways, and a page that scrolls sideways |
 | `clipped-content` | a control, a label or a line of text cut by a box that hides what overflows it and does not scroll (a task cut by its widget); what is wholly hidden, inert or `aria-hidden` is not |
-| `one-primary` | multiple solid primary actions in a region, including the centre action of `BottomTabs` (R3), where the page is not a production build |
+| `one-primary` | multiple solid primary actions in a region, including the centre action of `BottomTabs` unless its `emphasis` is `quiet` (R3), where the page is not a production build |
 | `surface-order` | a sunken tray or a card inside a raised card (R4), where the page is not a production build |
 | `group-align` | a group heading, menu/palette/sidebar/drawer header or list search magnifier horizontally offset (>1.5px) from the inline-start edge of the row content below it (icons, indicators or labels, ignoring hover/selection highlight boxes) |
 | `place-blank` | after pressing another place of the navigation (the one marked `aria-current="page"`), a first frame with an empty content or a spinner alone, or a link that opens a new document (R15) |

@@ -257,6 +257,19 @@ test('ProgressRing, Progress, ProgressSegments, Skeleton and Loading behavior, r
     expect(indetAnimation).toBe('none')
   })
 
+  await test.step('ProgressSegments parts count past the 24 blocks drawn and fill the row whatever their scale', async () => {
+    const bar = stage.getByRole('progressbar', { name: 'Chapters read' })
+    const blocks = bar.locator('[data-slot="progress-segment"]')
+    await expect(blocks).toHaveCount(24)
+    await expect(bar.locator('..')).toHaveAttribute('data-state', 'active')
+    expect(Number(await bar.getAttribute('aria-valuenow')) / Number(await bar.getAttribute('aria-valuemax'))).toBeCloseTo(0.8, 5)
+    await expect(blocks.last()).not.toHaveAttribute('data-filled')
+    const row = await requireBox(bar)
+    const last = await requireBox(blocks.last())
+    expect(last.x + last.width).toBeCloseTo(row.x + row.width, 0)
+    expect(last.width / (await requireBox(blocks.first())).width).toBeCloseTo(7, 0)
+  })
+
   await test.step('ProgressSegments steps through completed, error and reset states', async () => {
     const segBar = segmentsSection.getByRole('progressbar', { name: 'Onboarding steps' })
     const segRoot = segBar.locator('..')

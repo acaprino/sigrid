@@ -37,12 +37,14 @@ export type PictureProps = {
   fit?: "cover" | "contain" | undefined
   /** Horizontal and vertical percentages, measured from the top left. */
   focus?: readonly [number, number] | undefined
+  /** The picture is in sight as the screen opens (a hero): it is asked for at once. Absent, when it comes near the view. */
+  eager?: boolean | undefined
   /** A square of 40, 56 or 80px, for the start of a row. Without it the picture is as wide as its place. */
   size?: keyof typeof SIZE | undefined
 }
 
 /** A picture that keeps its place: it covers it when it arrives, and the quiet ground holds it until then. */
-function Picture({ src, alt, ratio = "photo", fit = "cover", focus, size }: PictureProps) {
+function Picture({ src, alt, ratio = "photo", fit = "cover", focus, eager = false, size }: PictureProps) {
   const safe = safePicture(src)
   const [state, setState] = React.useState<{ src: string | null; failed: boolean }>({ src: safe, failed: false })
   if (state.src !== safe) setState({ src: safe, failed: false })
@@ -62,7 +64,8 @@ function Picture({ src, alt, ratio = "photo", fit = "cover", focus, size }: Pict
       )}
     >
       {shown ? (
-        <img src={safe} alt={alt} loading="lazy" decoding="async" draggable={false} onError={() => setState({ src: safe, failed: true })} className={cn("absolute inset-0 size-full", fit === "contain" ? "object-contain" : "object-cover")}
+        // Keyed by its file: a browser goes on painting the old picture until the new one is in, under the new name.
+        <img key={safe} src={safe} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} onError={() => setState({ src: safe, failed: true })} className={cn("absolute inset-0 size-full", fit === "contain" ? "object-contain" : "object-cover")}
           style={focus ? { objectPosition: focus.map(n => `${Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 50}%`).join(" ") } : undefined} />
       ) : (
         <Icon name="image" />

@@ -361,7 +361,7 @@ export function BottomTabsSample() {
     <Section
       id="bottom-tabs"
       title="BottomTabs"
-      note="Bottom navigation bar for two to five primary places on phones and narrow windows: icon over label, equal-width tabs, accent bar on the top edge, and roving arrow keys. Works standalone or inside `AppShell bottomBar`."
+      note="Bottom navigation bar for two to five primary places on phones and narrow windows: icon over label, equal-width tabs, accent bar on the top edge, and roving arrow keys. Works standalone or inside `AppShell bottomBar`. Its one central `action` is solid, or `quiet` when the screens have a solid action of their own (R3)."
     >
       <Row label="in a phone frame">
         <div data-sample="bottom-tabs" className="flex h-96 w-96 max-w-full flex-col overflow-hidden rounded-lg shadow-lg">
@@ -405,6 +405,19 @@ export function BottomTabsSample() {
             ))}
           </BottomTabs>
         </div>
+      </Row>
+      <Row label="with a central action, solid and quiet">
+        {(['primary', 'quiet'] as const).map((emphasis) => (
+          <div key={emphasis} className="w-96 max-w-full overflow-hidden rounded-lg bg-paper shadow-sm">
+            <BottomTabs aria-label={`Places, ${emphasis} action`} value={place} onValueChange={setPlace} action={{ label: 'New order', emphasis, onClick: () => undefined }}>
+              {items.map((p) => (
+                <BottomTab key={p.id} value={p.id} icon={<Icon name={p.icon} />}>
+                  {p.label}
+                </BottomTab>
+              ))}
+            </BottomTabs>
+          </div>
+        ))}
       </Row>
     </Section>
   )

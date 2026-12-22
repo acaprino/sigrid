@@ -1,7 +1,7 @@
 // A bottom navigation bar of two to five equal-weight places: icon over word, each tab taking an equal share of the
 // bar with either a short accent bar along its top edge (`line`, default) or a pill behind the active icon with a
 // stronger label (`pill`, the default under `kinetic`), single-Tab-stop roving arrow navigation, optional protruding
-// center primary action (`action`, counted as the screen's one solid action under R3), and automatic horizontal
+// center primary action (`action`, the screen's one solid action under R3 unless its `emphasis` is `quiet`), and automatic horizontal
 // collapse on short landscape phones (`short:`). Works standalone or inside `AppShell`'s `bottomBar` slot without
 // duplicating its outer hairline or padding.
 import * as React from "react"
@@ -13,7 +13,7 @@ import { cn } from "../lib/utils"
 import { Button } from "../primitives/button"
 import { TabsContext, ToolbarTab, useToolbarRoving, type ToolbarTabProps } from "./toolbar"
 
-/** Primary center action rendered in the middle of `BottomTabs` (the screen's one solid action under R3). */
+/** Primary center action rendered in the middle of `BottomTabs` (the screen's one solid action under R3, unless its `emphasis` is `quiet`). */
 export type BottomTabsAction = {
   /** Accessible name of the action («Add entry», «New note»). */
   label: string
@@ -30,6 +30,12 @@ export type BottomTabsAction = {
   /** ID of the sheet or panel controlled by this action (`aria-controls`). */
   controls?: string | undefined
   disabled?: boolean | undefined
+  /**
+   * `quiet`: the same button on the raised surface, in the ink, for an app whose screens have a solid action of their
+   * own (a `MediaHero`). Then it is not counted as the screen's solid action (R3). Keep it the same in every place, so
+   * the bar never changes as the person moves. Default `primary`.
+   */
+  emphasis?: "primary" | "quiet" | undefined
 }
 
 export type BottomTabsProps = {
@@ -50,7 +56,7 @@ export type BottomTabsProps = {
   mark?: "line" | "pill" | undefined
   /**
    * Optional protruding round accent action placed at the center of the bar (e.g. quick-add `+` opening a `Sheet`).
-   * Counted as the screen's single solid primary action (R3).
+   * Counted as the screen's single solid primary action (R3), unless its `emphasis` is `quiet`.
    */
   action?: BottomTabsAction | undefined
   /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
@@ -93,9 +99,9 @@ function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scr
     : undefined
 
   const centerAction = action ? (
-    <span data-slot="bottom-tabs-action" className="flex min-w-0 flex-1 basis-0 items-center justify-center">
+    <span data-slot="bottom-tabs-action" data-emphasis={action.emphasis === "quiet" ? "quiet" : undefined} className="flex min-w-0 flex-1 basis-0 items-center justify-center">
       <Button
-        variant="default"
+        variant={action.emphasis === "quiet" ? "outline" : "default"}
         size="icon"
         data-toolbar-nav=""
         tabIndex={-1}
