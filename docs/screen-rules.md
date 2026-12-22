@@ -48,7 +48,8 @@ before using it. When two parts fit, take the simpler one that shows the current
 | Switch between two to five short options or views | `ToggleGroup`, with `fill` across a phone | `Select` in a dense form or for a longer set, `SearchableSelect` when people search it |
 | Choose an option that needs a preview or an explanation | `ChoiceCards` with a `ChoiceCard` each | `RadioGroup` when a line of text is enough |
 | Set an amount in a range where nearby values are fine | `Slider valueBubble` in a form | `RulerSlider` when the scale helps, `RotaryDial` when one amount leads the screen |
-| Enter an exact number | `Input` with `type="number"` | `DurationField` for hours and minutes |
+| Adjust a small quantity by a few units, such as guests or glasses of water | `NumberField` with its real `max` | `ToggleGroup` when there are only two to five values |
+| Enter a long exact number | `Input` with `type="number"` | `DurationField` for hours and minutes |
 | Choose from an ordered set of values on a phone | `WheelPicker` | `ChipStrip` when some values are unavailable, since the wheel hides them |
 | Grade a thing they tried | `Rating` | `ToggleGroup` with a word for each step when they report a feeling or agreement |
 | Choose a day | `DayStrip` for the days of one week | `DateField` for any date, `DateRangeField` for a stay |
@@ -196,7 +197,7 @@ timers or animations by hand:
   for FLIP container-transform expansion from the trigger element. `CommandsProvider` emits typed lifecycle events (`start`,
   `commit`, `reject`, `undo`, `cue`, `detent`) with the true `source` (`keyboard`, `palette`, `pointer`, `program`) and
   an auto-derived `tone`, and blocks duplicate triggers while an async action is busy. `FormField` error changes,
-  `PinInput` recoil, `Slider` step/boundary moves, `SlideToConfirm` and `SwipeDeck` threshold crossings emit
+  `PinInput` recoil, `Slider` step/boundary moves, `NumberField` steps, `SlideToConfirm` and `SwipeDeck` threshold crossings emit
   `reject`/`detent`/`commit` automatically.
 - **Undo (R12)**. Attach `undo: { label, run }` to `useCommand` or `Button onAction` for reversible actions. At the app
   or shell root, connect `useInteractionUndo` to `Toasts` with `onOffer`, `onConsumed` and `onFailed`. The hook keeps

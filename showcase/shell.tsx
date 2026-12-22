@@ -143,6 +143,7 @@ import {
   Keys,
   Logos,
   Menus,
+  NumberFields,
   PinInputs,
   Popovers,
   ProgressSection,
@@ -254,7 +255,7 @@ const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
 const SOUND_DEMOS = new Set<DemoId>([
   'adaptive-details',
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
-  'form-field', 'pickers', 'emoji-picker', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
+  'form-field', 'pickers', 'emoji-picker', 'number-field', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
   'nav-pages', 'sheet-pile', 'swipe-deck', 'card-carousel', 'color-fan', 'command-palette',
 ])
@@ -626,6 +627,7 @@ function ShowcaseShellBody({
       case 'hover-card': return <HoverCardExample animated={animated} />
       case 'date': return <Dates animated={animated} />
       case 'fields': return <OtherFields />
+      case 'number-field': return <NumberFields />
       case 'pin-input': return <PinInputs animated={animated} />
       case 'slide-to-confirm': return <SlideToConfirms animated={animated} />
       case 'speed-dial': return <SpeedDials animated={animated} />

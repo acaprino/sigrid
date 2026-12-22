@@ -437,6 +437,7 @@ const GROUPS = {
       { id: 'combobox', title: 'Combobox', description: 'Select a person by typing or searching a directory', importSnippet: "import { Combobox } from '@acaprino/sigrid/primitives'", keywords: 'autocomplete picker field' },
       { id: 'radio', title: 'RadioGroup', description: 'Single-choice lists in vertical or horizontal layouts', importSnippet: "import { RadioGroup, RadioGroupItem } from '@acaprino/sigrid/primitives'", keywords: 'radio choice selection' },
       { id: 'slider', title: 'Slider', description: 'Adjust a value by key or drag with an optional readout above the thumb', importSnippet: "import { Slider } from '@acaprino/sigrid/primitives'", keywords: 'range continuous valueBubble formatValue' },
+      { id: 'number-field', title: 'NumberField', description: 'Set a small quantity with minus and plus buttons, or type it', importSnippet: "import { NumberField } from '@acaprino/sigrid/primitives'", keywords: 'stepper counter quantity number increment decrement minus plus spinbutton' },
       { id: 'pin-input', title: 'PinInput', description: 'Segmented OTP and PIN verification code input with shake-on-error recoil', importSnippet: "import { PinInput } from '@acaprino/sigrid/primitives'", keywords: 'otp pin code verification 2fa shake error recoil' },
       { id: 'swatches', title: 'Swatches', description: 'Accessible radio swatch grid for choosing a colour', importSnippet: "import { Swatches } from '@acaprino/sigrid/primitives'", keywords: 'color colour picker palette' },
     ] },

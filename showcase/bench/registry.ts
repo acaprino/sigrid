@@ -21,6 +21,7 @@ export const BENCH_PARTS = {
   'input-textarea': () => import('./input-textarea'),
   slider: () => import('./slider'),
   'scroll-area': () => import('./scroll-area'),
+  'number-field': () => import('./number-field'),
   'pin-input': () => import('./pin-input'),
   'slide-to-confirm': () => import('./slide-to-confirm'),
   tabs: () => import('./tabs'),

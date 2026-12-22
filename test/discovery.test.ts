@@ -104,6 +104,7 @@ test('a need described in words leads to a part, marked partial when no entry ha
   for (const [need, id] of [
     ['filtra per tipo', 'media-grid'], ['numero di persone', 'toggle-group'], ['spunti', 'chat'], ['choose one option', 'toggle-group'],
     ['umore da 1 a 5', 'toggle-group'], ['obiettivo settimanale', 'ruler-slider'], ['scegliere minuti', 'wheel-picker'],
+    ['numero di persone', 'number-field'], ['contatore bicchieri', 'number-field'],
   ] as const) expect(run(need).stdout.split('\n').filter(line => line.startsWith('[demo]')).slice(0, 3).join('\n'), need).toContain('#' + id)
   // Every word missing from any one entry: the closest parts, said to be partial. One shared word is not enough.
   const near = JSON.parse(run('valutare un posto zzznosuchword', '--json').stdout)
