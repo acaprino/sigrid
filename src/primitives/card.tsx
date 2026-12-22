@@ -232,7 +232,7 @@ function Card({
   ) : null
 
   const surface = raised
-    ? cn("min-w-0 rounded-lg bg-raised shadow-xs", (pressed || spotlightOn) && "relative", isExpanded && "shadow-sm")
+    ? cn("min-w-0 rounded-lg bg-raised shadow-xs [--ground-here:var(--color-raised)]", (pressed || spotlightOn) && "relative", isExpanded && "shadow-sm")
     : cn("min-w-0 rounded-none border-t border-line bg-transparent shadow-none", (pressed || spotlightOn) && "relative")
   const paddingClass = pad ? PAD[pad] : raised ? "p-(--card-pad)" : "px-0.5 pt-4 pb-0"
   const gapClass = gap ? GAP[gap] : "gap-(--card-gap)"

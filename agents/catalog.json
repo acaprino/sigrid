@@ -17424,6 +17424,11 @@
          "doc": "A colour the person gave to it (a label's, a project's), one of the palette's: an 8px dot before the words (R10)."
         },
         {
+         "name": "mark",
+         "type": "React.ReactNode",
+         "doc": "An icon before the words, when they alone do not say what they are (a clock before «1h 30m»): 14px, on their line."
+        },
+        {
          "name": "tone",
          "type": "\"strong\" | \"accent\"",
          "doc": "`strong`: the medium weight, for the fact that matters most (a priority). `accent`: semibold in the accent, for one of the accent's places only (today, R2); on the chosen row it is the row's own ink, as every fact there."

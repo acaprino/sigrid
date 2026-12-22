@@ -79,7 +79,7 @@ export default function AppShellBench() {
           </Cluster>
           <ItemList aria-label="Inbox">
             <ItemRow title="Call the bank" onClick={() => setFocusResult('row:bank')} />
-            <ItemRow title="Pay the rent" onClick={() => setFocusResult('row:rent')} />
+            <ItemRow title="Pay the rent" onClick={() => setFocusResult('row:rent')} swipe={{ end: { label: 'Archive', icon: 'archive', onAction: () => setFocusResult('row:archived') } }} />
           </ItemList>
         </Column>
       </AppShell>
