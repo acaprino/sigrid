@@ -94,7 +94,7 @@ import { AvatarExample, SaveExample } from './editing-examples'
 import { MediaExample } from './demos/media'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
-import { LiveCaptureShowcase } from './live-capture'
+import { DictationShowcase } from './dictation'
 import { AudioPlayback, Voice } from './voice'
 import { ModelDemo, TemplateDemo, BranchDemo, AlternativeDemo, CitedDemo, SearchDemo, DiffDemo, FieldDemo, MaskDemo, AssistantDemo, RevisionDemo, ExtractionDemo, RedactionDemo } from './demos/ai-documents'
 import { ResponseStreamShowcase } from './response-stream'
@@ -682,7 +682,7 @@ function ShowcaseShellBody({
       case 'trace-waterfall': return <TraceWaterfallShowcase animated={animated} />
       case 'lines-composer': return <LinesComposers animated={animated} />
       case 'audio-player': return <AudioPlayback animated={animated} />
-      case 'live-capture': return <LiveCaptureShowcase animated={animated} />
+      case 'dictation': return <DictationShowcase animated={animated} />
       case 'voice': return <Voice animated={animated} />
       case 'statistical-charts': return <StatisticalCharts />
       case 'bar-list': return <BarLists />

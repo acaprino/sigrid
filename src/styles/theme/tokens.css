@@ -73,7 +73,8 @@
      `3xl` is also the first heading inside a large `Prose`. Each step is at least a fifth above the one before
      (24, 30, 40), so two can never be taken for each other; tighter the larger, as the titles above. An interface's
      titles stop at `2xl`; it uses `4xl` for one thing only, the figure a screen is about (`ProgressRing size="lg"`,
-     `Metric size="lg"`: docs/mobile.md, «One thing is the largest»). */
+     `Metric size="lg"`: docs/mobile.md, «One thing is the largest»), and `3xl` for the words of a page dictation at
+     `size="lg"`, read from arm's length while one talks. */
   --text-3xl: 1.875rem;
   --text-3xl--line-height: calc(2.25 / 1.875);
   --text-3xl--letter-spacing: -0.028em;

@@ -132,7 +132,7 @@
     [data-slot="board-item"],
     [data-slot="audio-player"][data-surface="raised"],
     [data-slot="turntable-player"][data-surface="raised"],
-    [data-slot="dictation"],
+    [data-slot="dictation"][data-layout="card"],
     [data-slot="voice-recorder"][data-surface="raised"],
     [data-slot="swipe-deck-card"],
     [data-slot="card-carousel-card"],
