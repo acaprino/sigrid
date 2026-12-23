@@ -44383,7 +44383,7 @@
         {
          "name": "placesIn",
          "type": "\"bar\" | \"sidebar\"",
-         "doc": "Where the places of the app stand. `bar` (the default): in the title bar, for up to five. `sidebar`: in the `sidebar` the app draws (a `NavItem` for each view, grouped as the app wants, with `onView`), for six or more, or with counts. The window then has the one top row (`AppShell top=\"unified\"`): the app over its sidebar, `status` and the tools over the sheet. Under 620px the sidebar is a drawer, and no row of tabs says the same places twice."
+         "doc": "Where the places of the app stand. `bar` (the default): in the title bar, for up to five. `sidebar`: in the `sidebar` the app draws (a `NavItem` for each view, grouped as the app wants, with `onView`), for six or more, or with counts. The window then has one top row (`AppShell top=\"unified\"`): the app over its sidebar, `status` and the tools over the sheet. Under 1000px, where they do not fit beside each other, it keeps the bar with the status under it. Under 620px the sidebar is a drawer. No row of tabs says the same places twice."
         },
         {
          "name": "tools",

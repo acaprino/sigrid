@@ -53,8 +53,9 @@ export interface AppWindowProps<Id extends string = string> {
   /**
    * Where the places of the app stand. `bar` (the default): in the title bar, for up to five. `sidebar`: in the `sidebar` the app
    * draws (a `NavItem` for each view, grouped as the app wants, with `onView`), for six or more, or with counts. The window then
-   * has the one top row (`AppShell top="unified"`): the app over its sidebar, `status` and the tools over the sheet. Under 620px
-   * the sidebar is a drawer, and no row of tabs says the same places twice.
+   * has one top row (`AppShell top="unified"`): the app over its sidebar, `status` and the tools over the sheet. Under 1000px, where
+   * they do not fit beside each other, it keeps the bar with the status under it. Under 620px the sidebar is a drawer. No row of
+   * tabs says the same places twice.
    */
   placesIn?: 'bar' | 'sidebar'
   /** The tools of the view in the title bar, before «Commands». */
@@ -179,7 +180,9 @@ export function AppWindow<Id extends string>({
   const wide = useMedia('(width >= 860px)')
   const narrow = useMedia(`(width < ${APP_SHELL_STEPS.rail}px)`)
   const phone = narrow && !own
-  useFocusKept(view, wide, phone, collapsed)
+  const listed = placesIn === 'sidebar'
+  const oneRow = listed && keys
+  useFocusKept(view, wide, phone, collapsed, oneRow)
   // A drawer left open while resizing must not return over the page when the window narrows again.
   const hasSidebar = Boolean(sidebar)
   useEffect(() => { if (!narrow || !hasSidebar) setOpen(false) }, [narrow, hasSidebar])
@@ -209,7 +212,6 @@ export function AppWindow<Id extends string>({
   ) : (
     <ToolbarTabs aria-label={words.views} value={view} onValueChange={go} layout={narrow ? 'stacked' : 'inline'}>{places}</ToolbarTabs>
   )
-  const listed = placesIn === 'sidebar'
   const navigation = sidebar?.({ toggle: 'head', open, onOpenChange: setOpen, collapsed, onCollapsedChange: setCollapsed })
 
   const dragProps = own ? DRAG_REGION : undefined
@@ -232,21 +234,21 @@ export function AppWindow<Id extends string>({
         desktop={own}
         sidebarStorageKey={`${app.storage.sidebar}.width`}
         contentLabel={contentLabel ?? views.find(({ id }) => id === view)?.label ?? app.name}
-        top={listed ? 'unified' : 'bar'}
+        top={oneRow ? 'unified' : 'bar'}
         sidebarHead={brand}
         sidebarCollapsed={collapsed}
         onSidebarCollapsedChange={setCollapsed}
         onSidebarOpen={() => setOpen((now) => !now)}
         dragProps={dragProps}
         windowControls={windowControls}
-        topStatus={listed ? status : undefined}
-        topActions={listed ? <Toolbar aria-label={app.name}>{end}</Toolbar> : undefined}
-        titleBar={listed ? undefined : (
+        topStatus={oneRow ? status : undefined}
+        topActions={oneRow ? <Toolbar aria-label={app.name}>{end}</Toolbar> : undefined}
+        titleBar={oneRow ? undefined : (
           <TitleBar dragProps={dragProps} windowControls={windowControls}>
             <Toolbar aria-label={app.name}>
               {navigation ? <DrawerButton open={open} onOpen={() => setOpen((now) => !now)} /> : null}
               {brand}
-              {wide ? tabs : null}
+              {wide && !listed ? tabs : null}
               <ToolbarSpacer />
               {end}
             </Toolbar>
@@ -254,7 +256,7 @@ export function AppWindow<Id extends string>({
         )}
         tabs={listed || wide || phone ? undefined : <Toolbar aria-label={words.views}>{tabs}</Toolbar>}
         bottomBar={phone && !listed ? tabs : undefined}
-        status={listed ? undefined : status}
+        status={oneRow ? undefined : status}
         sidebar={navigation}
         inspector={inspector}
         inspectorAt={inspectorAt}

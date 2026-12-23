@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { useState } from 'react'
 import { act, fireEvent, screen } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { colorPalette, spotOf, THEME_PRESET_IDS, themePresetById, themeSpec, themeTints, themeVariables } from '@acaprino/sigrid'
 import { Button, Text } from '@acaprino/sigrid/primitives'
 import { NavItem, Sidebar } from '@acaprino/sigrid/layout'
@@ -121,6 +121,7 @@ describe('startApp, AppWindow, notices and ScreenBoundary', () => {
   afterEach(() => {
     act(() => { stop?.() })
     stop = undefined
+    vi.unstubAllGlobals()
     document.body.innerHTML = ''
     localStorage.clear()
   })
@@ -208,6 +209,8 @@ describe('startApp, AppWindow, notices and ScreenBoundary', () => {
         </AppWindow>
       )
     }
+    // A window at least as wide as each step asks.
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('width >='), media: query, addEventListener: () => {}, removeEventListener: () => {} }))
     const container = document.createElement('div')
     document.body.appendChild(container)
     act(() => { stop = startApp(app, container, <Harness />) })
