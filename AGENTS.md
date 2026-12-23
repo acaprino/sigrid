@@ -159,6 +159,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
   `data-slot` whole, never from pieces. See [Build only what the app uses](docs/reference.md#build-only-what-the-app-uses).
 - **Existing app** — reuse its structure. Desktop apps using `@acaprino/sigrid/shell` pair `defineApp`, `startApp` and
   `AppWindow` on the page with `tauri-plugin-sigrid` (`features = ["shell"]`, capability `sigrid:shell`) on the Rust side.
+  Six places or more, or places with counts, go in the sidebar with `AppWindow placesIn="sidebar"`.
 
 ## The look of an app
 

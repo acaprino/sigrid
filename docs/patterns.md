@@ -296,7 +296,7 @@ view Components, section «DocumentTabs». The [Notes example](../agents/example
 
 - The row is shared. At its start, over the sidebar and as wide as it, stand the button that shrinks and widens the
   sidebar, a hairline and the app (`sidebarHead`, a `ToolbarBrand`). After it come the open things (`tabs`, a
-  `DocumentTabs`), room that moves the window, the app's tools (`topActions`, a `Toolbar`) and the window's buttons
+  `DocumentTabs`, or the `status` when there are none), room that moves the window, the app's tools (`topActions`, a `Toolbar`) and the window's buttons
   (`windowControls`), at the end of the row and flush with its corner. `titleBar` is not drawn: with `top="unified"` the
   row is the bar. In a window of its own pass `dragProps` too, as for `TitleBar`; on the web pass neither.
 - The frame owns the sidebar's button and its form. The app keeps the state (`sidebarCollapsed`,
@@ -1108,6 +1108,14 @@ if (await dialogs.ask('The file changed on disk.', { confirmLabel: 'Reload the f
 ```
 
 Android's default root Back exit uses Tauri 2.12 and `core:app:allow-exit`. Supply `onUnhandled` if your app owns the root behavior or uses an older native version. Pass a native `command` with `mobile: true` to synchronize a mobile status bar with `useWindowTheme`.
+
+In the desktop shell (`@acaprino/sigrid/shell`), `AppWindow placesIn` says where the places of the app stand, by the same
+count as [step 2](#choosing-how-to-move-around). `bar`, the default, puts up to five in the title bar. With six or more, or
+with counts, pass `placesIn="sidebar"` and list the same `views` as `NavItem`s in the `sidebar`. From 1200px the window then
+has one top row: the app over its sidebar, the `status` and the tools over the sheet. A narrower one keeps the bar, with the
+status under it. The shell keeps each place in the command palette
+and draws no tabs beside the sidebar. Under 620px the sidebar is a drawer. `sidebarStartsCollapsed` starts it as the rail,
+for an app whose places are few enough to be known by their icons. The person's own choice is kept after that.
 
 ### What the host changes in every part
 

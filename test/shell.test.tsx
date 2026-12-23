@@ -4,10 +4,12 @@
 // `startApp` + `AppWindow` + `useNotify`/`useNotices` + `ScreenBoundary`, and clean public exports.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { useState } from 'react'
 import { act, fireEvent, screen } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { colorPalette, spotOf, THEME_PRESET_IDS, themePresetById, themeSpec, themeTints, themeVariables } from '@acaprino/sigrid'
 import { Button, Text } from '@acaprino/sigrid/primitives'
+import { NavItem, Sidebar } from '@acaprino/sigrid/layout'
 import * as ShellExports from '../shell/index'
 import { AppWindow, defineApp, ScreenBoundary, startApp, useLook, useNotices, useNotify, type AppView } from '../shell/index'
 import { accentsOf, appearanceOf, changeAppearance, lookOf, motionOf, SHELL_MOTION, shellPreset, shellTheme } from '../shell/preset'
@@ -119,6 +121,7 @@ describe('startApp, AppWindow, notices and ScreenBoundary', () => {
   afterEach(() => {
     act(() => { stop?.() })
     stop = undefined
+    vi.unstubAllGlobals()
     document.body.innerHTML = ''
     localStorage.clear()
   })
@@ -183,5 +186,53 @@ describe('startApp, AppWindow, notices and ScreenBoundary', () => {
     } finally {
       console.error = spy
     }
+  })
+
+  test('places in the sidebar: one top row with the state and the tools, no tabs, and every place still a command', async () => {
+    const app = defineApp({
+      id: 'demo', name: 'Demo Shell', lang: 'en', accent: '#006398',
+      storage: { scheme: 'demo.scheme', zoom: 'demo.zoom', sidebar: 'demo.sidebar' },
+    })
+    const views: readonly AppView<'home' | 'code'>[] = [{ id: 'home', label: 'Home', icon: 'home' }, { id: 'code', label: 'Code', icon: 'code' }]
+    function Harness() {
+      const [view, setView] = useState<'home' | 'code'>('home')
+      return (
+        <AppWindow
+          views={views} view={view} onView={setView} placesIn="sidebar" sidebarStartsCollapsed status={<Text>Ready</Text>}
+          sidebar={(state) => (
+            <Sidebar aria-label="Places" {...state}>
+              {views.map((item) => <NavItem key={item.id} current={item.id === view} onClick={() => setView(item.id)}>{item.label}</NavItem>)}
+            </Sidebar>
+          )}
+        >
+          <Text>{`Showing ${view}`}</Text>
+        </AppWindow>
+      )
+    }
+    // A window at least as wide as each step asks.
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('width >='), media: query, addEventListener: () => {}, removeEventListener: () => {} }))
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    act(() => { stop = startApp(app, container, <Harness />) })
+    const frame = container.querySelector('[data-slot="app-shell"]')!
+    expect(frame.getAttribute('data-top')).toBe('unified')
+    expect(container.querySelectorAll('[data-slot="title-bar"]')).toHaveLength(1)
+    expect(container.querySelector('[data-slot="app-shell-top-status"]')!.textContent).toBe('Ready')
+    expect(container.querySelector('[data-slot="app-shell-status"]')).toBeNull()
+    expect(screen.queryAllByRole('tab')).toHaveLength(0)
+    act(() => { fireEvent.click(screen.getByRole('button', { name: 'Code' })) })
+    expect(screen.getByText('Showing code')).toBeTruthy()
+
+    // It starts as the rail, and once widened stays so at the next start.
+    expect(localStorage.getItem('demo.sidebar')).toBeNull()
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /expand/i })) })
+    expect(localStorage.getItem('demo.sidebar')).toBe('open')
+    act(() => { stop?.() })
+    act(() => { stop = startApp(app, container, <Harness />) })
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /collapse/i })) })
+    expect(localStorage.getItem('demo.sidebar')).toBe('collapsed')
+
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /^Commands/ })) })
+    expect((await screen.findAllByRole('option')).map((option) => option.textContent).join(' ')).toContain('Home')
   })
 })

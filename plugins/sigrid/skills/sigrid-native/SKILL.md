@@ -49,7 +49,8 @@ A name the installed catalogue lacks is not in that version. Say so and use what
    zoom, no fill left lit after a tap, a quiet title bar in an inactive window. It loads nothing in a browser.
 2. Change place as a program does (R15, “The screen before its data” in the installed `docs/patterns.md`). Import
    every screen and hold them in `Places` (`sigrid-catalog Places`), as the children of `AppWindow` when the app uses
-   `@acaprino/sigrid/shell`. Never send the WebView to another document to change place, and never load a screen
+   `@acaprino/sigrid/shell`. With six places or more, or places with counts, put them in its sidebar with
+   `placesIn="sidebar"` when the installed catalogue has it. Never send the WebView to another document to change place, and never load a screen
    with `React.lazy`: the bundle is on the disk, so a chunk only adds a blank frame. What a screen asks of the native
    side (an `invoke`, a file) fills a `Loading` of `Skeleton` shapes in its region, and the app keeps the answer
    outside the screen so that coming back asks nothing again.
