@@ -1109,6 +1109,12 @@ if (await dialogs.ask('The file changed on disk.', { confirmLabel: 'Reload the f
 
 Android's default root Back exit uses Tauri 2.12 and `core:app:allow-exit`. Supply `onUnhandled` if your app owns the root behavior or uses an older native version. Pass a native `command` with `mobile: true` to synchronize a mobile status bar with `useWindowTheme`.
 
+In the desktop shell (`@acaprino/sigrid/shell`), `AppWindow placesIn` says where the places of the app stand, by the same
+count as [step 2](#choosing-how-to-move-around). `bar`, the default, puts up to five in the title bar. With six or more, or
+with counts, pass `placesIn="sidebar"` and list the same `views` as `NavItem`s in the `sidebar`. The window then has one top
+row: the app over its sidebar, the `status` and the tools over the sheet. The shell keeps each place in the command palette
+and draws no tabs beside the sidebar. Under 620px the sidebar is a drawer.
+
 ### What the host changes in every part
 
 Inside a native host (`useNativeHost`, which `TauriNative` calls, marks the root with `data-native-host` and

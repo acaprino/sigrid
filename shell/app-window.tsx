@@ -50,6 +50,13 @@ export interface AppWindowProps<Id extends string = string> {
   view: Id
   /** The person chose a view, by its place or by its command. */
   onView: (view: Id) => void
+  /**
+   * Where the places of the app stand. `bar` (the default): in the title bar, for up to five. `sidebar`: in the `sidebar` the app
+   * draws (a `NavItem` for each view, grouped as the app wants, with `onView`), for six or more, or with counts. The window then
+   * has the one top row (`AppShell top="unified"`): the app over its sidebar, `status` and the tools over the sheet. Under 620px
+   * the sidebar is a drawer, and no row of tabs says the same places twice.
+   */
+  placesIn?: 'bar' | 'sidebar'
   /** The tools of the view in the title bar, before «Commands». */
   tools?: ReactNode
   status?: ReactNode
@@ -145,6 +152,7 @@ export function AppWindow<Id extends string>({
   views,
   view,
   onView,
+  placesIn = 'bar',
   tools,
   status,
   sidebar,
@@ -201,7 +209,19 @@ export function AppWindow<Id extends string>({
   ) : (
     <ToolbarTabs aria-label={words.views} value={view} onValueChange={go} layout={narrow ? 'stacked' : 'inline'}>{places}</ToolbarTabs>
   )
+  const listed = placesIn === 'sidebar'
   const navigation = sidebar?.({ toggle: 'head', open, onOpenChange: setOpen, collapsed, onCollapsedChange: setCollapsed })
+
+  const dragProps = own ? DRAG_REGION : undefined
+  const windowControls = own ? <WindowControls {...controls} {...snap} /> : undefined
+  const brand = <ToolbarBrand name={app.name} />
+  const end = (
+    <>
+      {tools}
+      <SchemeSwitch />
+      <ToolbarButton label={commands} icon={<Icon name="search" />} shortcut={formatKeys('Ctrl+K')} variant="quiet" onClick={() => palette.setOpen(true)}>{commands}</ToolbarButton>
+    </>
+  )
 
   return (
     <>
@@ -212,22 +232,29 @@ export function AppWindow<Id extends string>({
         desktop={own}
         sidebarStorageKey={`${app.storage.sidebar}.width`}
         contentLabel={contentLabel ?? views.find(({ id }) => id === view)?.label ?? app.name}
-        titleBar={
-          <TitleBar dragProps={own ? DRAG_REGION : undefined} windowControls={own ? <WindowControls {...controls} {...snap} /> : undefined}>
+        top={listed ? 'unified' : 'bar'}
+        sidebarHead={brand}
+        sidebarCollapsed={collapsed}
+        onSidebarCollapsedChange={setCollapsed}
+        onSidebarOpen={() => setOpen((now) => !now)}
+        dragProps={dragProps}
+        windowControls={windowControls}
+        topStatus={listed ? status : undefined}
+        topActions={listed ? <Toolbar aria-label={app.name}>{end}</Toolbar> : undefined}
+        titleBar={listed ? undefined : (
+          <TitleBar dragProps={dragProps} windowControls={windowControls}>
             <Toolbar aria-label={app.name}>
               {navigation ? <DrawerButton open={open} onOpen={() => setOpen((now) => !now)} /> : null}
-              <ToolbarBrand name={app.name} />
+              {brand}
               {wide ? tabs : null}
               <ToolbarSpacer />
-              {tools}
-              <SchemeSwitch />
-              <ToolbarButton label={commands} icon={<Icon name="search" />} shortcut={formatKeys('Ctrl+K')} variant="quiet" onClick={() => palette.setOpen(true)}>{commands}</ToolbarButton>
+              {end}
             </Toolbar>
           </TitleBar>
-        }
-        tabs={wide || phone ? undefined : <Toolbar aria-label={words.views}>{tabs}</Toolbar>}
-        bottomBar={phone ? tabs : undefined}
-        status={status}
+        )}
+        tabs={listed || wide || phone ? undefined : <Toolbar aria-label={words.views}>{tabs}</Toolbar>}
+        bottomBar={phone && !listed ? tabs : undefined}
+        status={listed ? undefined : status}
         sidebar={navigation}
         inspector={inspector}
         inspectorAt={inspectorAt}
