@@ -53,7 +53,7 @@ export interface AppWindowProps<Id extends string = string> {
   /**
    * Where the places of the app stand. `bar` (the default): in the title bar, for up to five. `sidebar`: in the `sidebar` the app
    * draws (a `NavItem` for each view, grouped as the app wants, with `onView`), for six or more, or with counts. The window then
-   * has one top row (`AppShell top="unified"`): the app over its sidebar, `status` and the tools over the sheet. Under 1000px, where
+   * has one top row (`AppShell top="unified"`): the app over its sidebar, `status` and the tools over the sheet. Under 1200px, where
    * they do not fit beside each other, it keeps the bar with the status under it. Under 620px the sidebar is a drawer. No row of
    * tabs says the same places twice.
    */
@@ -181,7 +181,9 @@ export function AppWindow<Id extends string>({
   const narrow = useMedia(`(width < ${APP_SHELL_STEPS.rail}px)`)
   const phone = narrow && !own
   const listed = placesIn === 'sidebar'
-  const oneRow = listed && keys
+  // The one row holds the state and the tools beside each other from 1200px.
+  const roomy = useMedia('(width >= 1200px)')
+  const oneRow = listed && roomy
   useFocusKept(view, wide, phone, collapsed, oneRow)
   // A drawer left open while resizing must not return over the page when the window narrows again.
   const hasSidebar = Boolean(sidebar)
