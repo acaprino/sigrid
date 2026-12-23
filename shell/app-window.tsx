@@ -50,11 +50,21 @@ export interface AppWindowProps<Id extends string = string> {
   view: Id
   /** The person chose a view, by its place or by its command. */
   onView: (view: Id) => void
+  /**
+   * Where the places of the app stand. `bar` (the default): in the title bar, for up to five. `sidebar`: in the `sidebar` the app
+   * draws (a `NavItem` for each view, grouped as the app wants, with `onView`), for six or more, or with counts. The window then
+   * has one top row (`AppShell top="unified"`): the app over its sidebar, `status` and the tools over the sheet. Under 1200px, where
+   * they do not fit beside each other, it keeps the bar with the status under it. Under 620px the sidebar is a drawer. No row of
+   * tabs says the same places twice.
+   */
+  placesIn?: 'bar' | 'sidebar'
   /** The tools of the view in the title bar, before «Commands». */
   tools?: ReactNode
   status?: ReactNode
   /** The `Sidebar`, given its state. The same in every view, so that the bar keeps its places. */
   sidebar?: (state: SidebarState) => ReactNode
+  /** Start with the sidebar shrunk to its rail, until the person widens it: their choice is kept. Default false. */
+  sidebarStartsCollapsed?: boolean
   /** The `Inspector` of what is selected. */
   inspector?: ReactNode
   /** Where the inspector is docked: at the `end` of the window (the default), or beside the `sidebar`, before the content (Sigrid's `inspectorAt`). */
@@ -92,13 +102,14 @@ function ViewCommand({ view, checked, run }: { view: AppView; checked: boolean; 
   return null
 }
 
-/** Whether the sidebar is collapsed, kept in the browser's storage: open until the person collapses it. */
-function useCollapsed(key: string): [boolean, (collapsed: boolean) => void] {
+/** Whether the sidebar is collapsed, kept in the browser's storage: as the app starts it until the person chooses. */
+function useCollapsed(key: string, first: boolean): [boolean, (collapsed: boolean) => void] {
   const [collapsed, setCollapsed] = useState(() => {
     try {
-      return localStorage.getItem(key) === 'collapsed'
+      const kept = localStorage.getItem(key)
+      return kept === null ? first : kept === 'collapsed'
     } catch {
-      return false
+      return first
     }
   })
   return [collapsed, (next) => {
@@ -145,9 +156,11 @@ export function AppWindow<Id extends string>({
   views,
   view,
   onView,
+  placesIn = 'bar',
   tools,
   status,
   sidebar,
+  sidebarStartsCollapsed = false,
   inspector,
   inspectorAt,
   actions,
@@ -158,7 +171,7 @@ export function AppWindow<Id extends string>({
   children,
 }: AppWindowProps<Id>) {
   const { app, words, notify, window: { own }, failed } = useShell()
-  const [collapsed, setCollapsed] = useCollapsed(app.storage.sidebar)
+  const [collapsed, setCollapsed] = useCollapsed(app.storage.sidebar, sidebarStartsCollapsed)
   const commands = useWords().palette.command
   const palette = useCommandPalette()
   const [open, setOpen] = useState(false)
@@ -171,7 +184,11 @@ export function AppWindow<Id extends string>({
   const wide = useMedia('(width >= 860px)')
   const narrow = useMedia(`(width < ${APP_SHELL_STEPS.rail}px)`)
   const phone = narrow && !own
-  useFocusKept(view, wide, phone, collapsed)
+  const listed = placesIn === 'sidebar'
+  // The one row holds the state and the tools beside each other from 1200px.
+  const roomy = useMedia('(width >= 1200px)')
+  const oneRow = listed && roomy
+  useFocusKept(view, wide, phone, collapsed, oneRow)
   // A drawer left open while resizing must not return over the page when the window narrows again.
   const hasSidebar = Boolean(sidebar)
   useEffect(() => { if (!narrow || !hasSidebar) setOpen(false) }, [narrow, hasSidebar])
@@ -203,6 +220,17 @@ export function AppWindow<Id extends string>({
   )
   const navigation = sidebar?.({ toggle: 'head', open, onOpenChange: setOpen, collapsed, onCollapsedChange: setCollapsed })
 
+  const dragProps = own ? DRAG_REGION : undefined
+  const windowControls = own ? <WindowControls {...controls} {...snap} /> : undefined
+  const brand = <ToolbarBrand name={app.name} />
+  const end = (
+    <>
+      {tools}
+      <SchemeSwitch />
+      <ToolbarButton label={commands} icon={<Icon name="search" />} shortcut={formatKeys('Ctrl+K')} variant="quiet" onClick={() => palette.setOpen(true)}>{commands}</ToolbarButton>
+    </>
+  )
+
   return (
     <>
       {views.map((item) => <ViewCommand key={item.id} view={item} checked={item.id === view} run={() => go(item.id)} />)}
@@ -212,21 +240,27 @@ export function AppWindow<Id extends string>({
         desktop={own}
         sidebarStorageKey={`${app.storage.sidebar}.width`}
         contentLabel={contentLabel ?? views.find(({ id }) => id === view)?.label ?? app.name}
-        titleBar={
-          <TitleBar dragProps={own ? DRAG_REGION : undefined} windowControls={own ? <WindowControls {...controls} {...snap} /> : undefined}>
+        top={oneRow ? 'unified' : 'bar'}
+        sidebarHead={brand}
+        sidebarCollapsed={collapsed}
+        onSidebarCollapsedChange={setCollapsed}
+        onSidebarOpen={() => setOpen((now) => !now)}
+        dragProps={dragProps}
+        windowControls={windowControls}
+        topActions={oneRow ? <Toolbar aria-label={app.name}>{end}</Toolbar> : undefined}
+        titleBar={oneRow ? undefined : (
+          <TitleBar dragProps={dragProps} windowControls={windowControls}>
             <Toolbar aria-label={app.name}>
               {navigation ? <DrawerButton open={open} onOpen={() => setOpen((now) => !now)} /> : null}
-              <ToolbarBrand name={app.name} />
-              {wide ? tabs : null}
+              {brand}
+              {wide && !listed ? tabs : null}
               <ToolbarSpacer />
-              {tools}
-              <SchemeSwitch />
-              <ToolbarButton label={commands} icon={<Icon name="search" />} shortcut={formatKeys('Ctrl+K')} variant="quiet" onClick={() => palette.setOpen(true)}>{commands}</ToolbarButton>
+              {end}
             </Toolbar>
           </TitleBar>
-        }
-        tabs={wide || phone ? undefined : <Toolbar aria-label={words.views}>{tabs}</Toolbar>}
-        bottomBar={phone ? tabs : undefined}
+        )}
+        tabs={listed || wide || phone ? undefined : <Toolbar aria-label={words.views}>{tabs}</Toolbar>}
+        bottomBar={phone && !listed ? tabs : undefined}
         status={status}
         sidebar={navigation}
         inspector={inspector}
