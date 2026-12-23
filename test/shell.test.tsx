@@ -198,7 +198,7 @@ describe('startApp, AppWindow, notices and ScreenBoundary', () => {
       const [view, setView] = useState<'home' | 'code'>('home')
       return (
         <AppWindow
-          views={views} view={view} onView={setView} placesIn="sidebar" status={<Text>Ready</Text>}
+          views={views} view={view} onView={setView} placesIn="sidebar" sidebarStartsCollapsed status={<Text>Ready</Text>}
           sidebar={(state) => (
             <Sidebar aria-label="Places" {...state}>
               {views.map((item) => <NavItem key={item.id} current={item.id === view} onClick={() => setView(item.id)}>{item.label}</NavItem>)}
@@ -223,6 +223,12 @@ describe('startApp, AppWindow, notices and ScreenBoundary', () => {
     act(() => { fireEvent.click(screen.getByRole('button', { name: 'Code' })) })
     expect(screen.getByText('Showing code')).toBeTruthy()
 
+    // It starts as the rail, and once widened stays so at the next start.
+    expect(localStorage.getItem('demo.sidebar')).toBeNull()
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /expand/i })) })
+    expect(localStorage.getItem('demo.sidebar')).toBe('open')
+    act(() => { stop?.() })
+    act(() => { stop = startApp(app, container, <Harness />) })
     act(() => { fireEvent.click(screen.getByRole('button', { name: /collapse/i })) })
     expect(localStorage.getItem('demo.sidebar')).toBe('collapsed')
 

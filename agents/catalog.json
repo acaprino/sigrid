@@ -44400,6 +44400,11 @@
          "doc": "The `Sidebar`, given its state. The same in every view, so that the bar keeps its places."
         },
         {
+         "name": "sidebarStartsCollapsed",
+         "type": "boolean",
+         "doc": "Start with the sidebar shrunk to its rail, until the person widens it: their choice is kept. Default false."
+        },
+        {
          "name": "inspector",
          "type": "ReactNode",
          "doc": "The `Inspector` of what is selected."

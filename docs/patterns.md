@@ -1114,7 +1114,8 @@ count as [step 2](#choosing-how-to-move-around). `bar`, the default, puts up to 
 with counts, pass `placesIn="sidebar"` and list the same `views` as `NavItem`s in the `sidebar`. From 1200px the window then
 has one top row: the app over its sidebar, the `status` and the tools over the sheet. A narrower one keeps the bar, with the
 status under it. The shell keeps each place in the command palette
-and draws no tabs beside the sidebar. Under 620px the sidebar is a drawer.
+and draws no tabs beside the sidebar. Under 620px the sidebar is a drawer. `sidebarStartsCollapsed` starts it as the rail,
+for an app whose places are few enough to be known by their icons. The person's own choice is kept after that.
 
 ### What the host changes in every part
 

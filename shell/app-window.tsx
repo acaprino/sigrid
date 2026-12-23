@@ -63,6 +63,8 @@ export interface AppWindowProps<Id extends string = string> {
   status?: ReactNode
   /** The `Sidebar`, given its state. The same in every view, so that the bar keeps its places. */
   sidebar?: (state: SidebarState) => ReactNode
+  /** Start with the sidebar shrunk to its rail, until the person widens it: their choice is kept. Default false. */
+  sidebarStartsCollapsed?: boolean
   /** The `Inspector` of what is selected. */
   inspector?: ReactNode
   /** Where the inspector is docked: at the `end` of the window (the default), or beside the `sidebar`, before the content (Sigrid's `inspectorAt`). */
@@ -100,13 +102,14 @@ function ViewCommand({ view, checked, run }: { view: AppView; checked: boolean; 
   return null
 }
 
-/** Whether the sidebar is collapsed, kept in the browser's storage: open until the person collapses it. */
-function useCollapsed(key: string): [boolean, (collapsed: boolean) => void] {
+/** Whether the sidebar is collapsed, kept in the browser's storage: as the app starts it until the person chooses. */
+function useCollapsed(key: string, first: boolean): [boolean, (collapsed: boolean) => void] {
   const [collapsed, setCollapsed] = useState(() => {
     try {
-      return localStorage.getItem(key) === 'collapsed'
+      const kept = localStorage.getItem(key)
+      return kept === null ? first : kept === 'collapsed'
     } catch {
-      return false
+      return first
     }
   })
   return [collapsed, (next) => {
@@ -157,6 +160,7 @@ export function AppWindow<Id extends string>({
   tools,
   status,
   sidebar,
+  sidebarStartsCollapsed = false,
   inspector,
   inspectorAt,
   actions,
@@ -167,7 +171,7 @@ export function AppWindow<Id extends string>({
   children,
 }: AppWindowProps<Id>) {
   const { app, words, notify, window: { own }, failed } = useShell()
-  const [collapsed, setCollapsed] = useCollapsed(app.storage.sidebar)
+  const [collapsed, setCollapsed] = useCollapsed(app.storage.sidebar, sidebarStartsCollapsed)
   const commands = useWords().palette.command
   const palette = useCommandPalette()
   const [open, setOpen] = useState(false)
