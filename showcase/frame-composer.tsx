@@ -406,7 +406,6 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
   const around = {
     contentLabel: contract ? 'Electricity contract' : current.label,
     ground: quietGround ? 'quiet' as const : 'paper' as const,
-    // `topStatus` is left out: the composer's unified row carries documents, which need the room, so the status stays under it.
     status: spec.status ? <Text variant="note">Synced 2 min ago · 5 tasks · 2 due today</Text> : undefined,
     actions: spec.actions ? <Cluster justify="end"><Button variant="outline">Postpone</Button><Button>Done</Button></Cluster> : undefined,
     footer: spec.footer ? <StatusBar><StatusCell>Online</StatusCell><StatusCell end mono>v2.4.0</StatusCell></StatusBar> : undefined,

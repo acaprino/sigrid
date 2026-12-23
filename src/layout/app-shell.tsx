@@ -39,7 +39,7 @@
 //   widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline
 //   and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.
 //   Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no
-//   corner under them), the state of the app in one line (`topStatus`), room that moves the window, the app's tools and the window's buttons. The row is the title bar
+//   corner under them), the `status` in one line when there are no tabs, room that moves the window, the app's tools and the window's buttons. The row is the title bar
 //   of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer
 //   of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there
 //   (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.
@@ -184,7 +184,7 @@ export type AppShellProps = {
    * not in the bar. With `top="unified"`: the open documents (a `DocumentTabs`), in the one top row, joined to the sheet.
    */
   tabs?: React.ReactNode
-  /** Under the bar: the last result and a summary, one line. */
+  /** Under the bar: the last result and a summary, one line. With `top="unified"` and no `tabs`, in the one top row, where the tabs would be. */
   status?: React.ReactNode
   /** The navigation (a `Sidebar`). */
   sidebar?: React.ReactNode
@@ -221,7 +221,7 @@ export type AppShellProps = {
   /**
    * The top of the sheet frame. `bar` (the default): the `titleBar` across the window and the `tabs` under it.
    * `unified`: one row shared by the sidebar's head (its button, a hairline, `sidebarHead`) and the work area (`tabs`,
-   * `topStatus`, room that moves the window, `topActions`, `windowControls`), flush above the sheet; it is the window's title bar and
+   * or the `status` when there are none, room that moves the window, `topActions`, `windowControls`), flush above the sheet; it is the window's title bar and
    * `titleBar` is not drawn. Only with `frame="sheet"`: the line frame keeps its bar.
    */
   top?: "bar" | "unified" | undefined
@@ -254,8 +254,6 @@ export type AppShellProps = {
   dragProps?: TitleBarDragProps | undefined
   /** With `top="unified"`: the window's buttons (`WindowControls`), at the end of the row and flush with its corner. */
   windowControls?: React.ReactNode
-  /** With `top="unified"`: one line on the state of the app, in the row after the tabs, in place of `status` and of the strip it takes under the row. */
-  topStatus?: React.ReactNode | undefined
   /** With `top="unified"`: the app's tools (a `Toolbar`), at the end of the row before the window's buttons. */
   topActions?: React.ReactNode
   /** The app's own steps, all or some, in place of the recommended ones (`APP_SHELL_STEPS`); 0 switches a step off. */
@@ -314,7 +312,7 @@ function CoverWatcher({ apply }: { apply: () => void }) {
   return null
 }
 
-function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "end", actions, footer, bottomBar, desktop = false, frame = "line", top = "bar", sidebarHead, sidebarCollapsed, onSidebarCollapsedChange, onSidebarOpen, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, dragProps, windowControls, topStatus, topActions, steps, ground = "paper", contentLabel, className, children }: AppShellProps) {
+function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "end", actions, footer, bottomBar, desktop = false, frame = "line", top = "bar", sidebarHead, sidebarCollapsed, onSidebarCollapsedChange, onSidebarOpen, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, dragProps, windowControls, topActions, steps, ground = "paper", contentLabel, className, children }: AppShellProps) {
   const words = useWords()
   const root = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLElement>(null)
@@ -634,9 +632,9 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
                 {tabs}
               </div>
             ) : null}
-            {topStatus ? (
+            {status && !tabs ? (
               <div data-slot="app-shell-top-status" role="status" {...dragProps} className={cn("flex min-w-0 items-center gap-2 self-center overflow-hidden px-3 text-2xs whitespace-nowrap text-ink-mute", STRIP_BODY_TEXT)}>
-                {topStatus}
+                {status}
               </div>
             ) : null}
             <div data-slot="app-shell-top-drag" aria-hidden="true" {...dragProps} className="min-w-2 flex-1 self-stretch" />
@@ -670,7 +668,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           // strip, whichever tab is chosen or scrolled into view.
           className={cn("flex min-w-0 flex-1 flex-col", sheet && "overflow-hidden border-t border-line bg-paper", sheet && beside && "border-s", sheet && beside && !(unified && tabs) && "rounded-ss-lg")}
         >
-          {status ? (
+          {status && !(unified && !tabs) ? (
             <div data-slot="app-shell-status" role="status" className={cn(STRIP, "min-h-(--control-sm)", STATUS_TALL, STRIP_BODY_TEXT, !sheet && "border-b border-line")}>
               {status}
             </div>

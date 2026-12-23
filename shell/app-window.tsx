@@ -247,7 +247,6 @@ export function AppWindow<Id extends string>({
         onSidebarOpen={() => setOpen((now) => !now)}
         dragProps={dragProps}
         windowControls={windowControls}
-        topStatus={oneRow ? status : undefined}
         topActions={oneRow ? <Toolbar aria-label={app.name}>{end}</Toolbar> : undefined}
         titleBar={oneRow ? undefined : (
           <TitleBar dragProps={dragProps} windowControls={windowControls}>
@@ -262,7 +261,7 @@ export function AppWindow<Id extends string>({
         )}
         tabs={listed || wide || phone ? undefined : <Toolbar aria-label={words.views}>{tabs}</Toolbar>}
         bottomBar={phone && !listed ? tabs : undefined}
-        status={oneRow ? undefined : status}
+        status={status}
         sidebar={navigation}
         inspector={inspector}
         inspectorAt={inspectorAt}

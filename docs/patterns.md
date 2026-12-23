@@ -296,7 +296,7 @@ view Components, section «DocumentTabs». The [Notes example](../agents/example
 
 - The row is shared. At its start, over the sidebar and as wide as it, stand the button that shrinks and widens the
   sidebar, a hairline and the app (`sidebarHead`, a `ToolbarBrand`). After it come the open things (`tabs`, a
-  `DocumentTabs`), room that moves the window, the app's tools (`topActions`, a `Toolbar`) and the window's buttons
+  `DocumentTabs`, or the `status` when there are none), room that moves the window, the app's tools (`topActions`, a `Toolbar`) and the window's buttons
   (`windowControls`), at the end of the row and flush with its corner. `titleBar` is not drawn: with `top="unified"` the
   row is the bar. In a window of its own pass `dragProps` too, as for `TitleBar`; on the web pass neither.
 - The frame owns the sidebar's button and its form. The app keeps the state (`sidebarCollapsed`,
