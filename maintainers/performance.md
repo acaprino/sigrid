@@ -178,6 +178,8 @@ by hand, whenever Sigrid's speed or weight is the subject.
   the same computer differs by more than most changes win.
 - Slow the CPU four times (`Emulation.setCPUThrottlingRate`), run at least nine times and take the median of script,
   style, layout and task time. Count the full-document recalculations in a trace: the count does not drift.
+- Read the metrics after the first paint. `load` waits for it and says `not painted` when none comes. Until 2026-12-24 it
+  stopped 600 ms after the load event, before the starter had drawn, so do not compare its numbers with older reports.
 - Read a bundle by source file through the sourcemaps, not by chunk. A chunk's size says that something grew, not what.
 - Check Firefox as well as Chromium for every change to a stylesheet or to a selector: the same computed styles on the
   same page in both.
