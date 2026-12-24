@@ -138,6 +138,9 @@ the edge of the page, away from the conversation. With `PageHead`, which has its
 The caption also keeps the field off the foot of the window. An app that puts `Conversation` and `PromptInput` together
 itself holds the field, and the suggestions above it, in `Column width="page" pad="lg"` too.
 
+On a computer, in a pane narrower than the column, the thread also keeps 12px on each side for its scrollbar. The field
+of `Chat` follows it. A title, or a field composed by hand, does not and stands those 12px further out, so prefer `Chat`.
+
 ## Feedback in generated interfaces
 
 Keep the condition and next action visible. A generated `Note` accepts `detailsLabel` and `details`
