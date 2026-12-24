@@ -19,11 +19,16 @@ test('Dialog behavior, interaction, resizing and adaptivity', async ({ page }) =
 
   await test.step('modal dialog traps Tab focus, submits value, and returns focus to opener or restoreFocusTo', async () => {
     const opener = stage.getByRole('button', { name: 'Rename folder' })
+    const lockVariable = await page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--scrollbar-width'))
     await opener.click()
 
     const dialog = page.getByRole('dialog', { name: 'Rename the folder' })
     const name = dialog.getByRole('textbox', { name: 'Name' })
     await expect(name).toBeFocused()
+    // The page is locked, and the lock's variable on the root still says what it said: a new value there would style
+    // every element of the page again at each opening.
+    await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden')
+    expect(await page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--scrollbar-width'))).toBe(lockVariable)
     await name.fill('Renamed contracts')
     await name.press('Tab')
     await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()

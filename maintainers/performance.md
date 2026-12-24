@@ -14,9 +14,14 @@ that on a slow computer. The starter used to pay for five of them before its fir
 toolbar measuring itself and the frame.
 
 - **Write on the root only what changed.** A custom property, an attribute or a class set on `<html>` or `<body>`
-  invalidates the style of every element, also when the value is the one already there. Compare before writing
+  invalidates the style of every element. In Chromium 159 a custom property, an attribute or a class written again
+  unchanged restyled nothing, but Firefox was not measured: compare before writing all the same
   (`root.style.getPropertyValue(name) !== value`), and remove a property instead of writing its default when the
   stylesheet already has a fallback (`var(--toasts-room, 0px)`).
+- **Give the root the value a library is about to write.** The scroll lock of a modal layer writes `--scrollbar-width`
+  on `<html>`, which nothing of Sigrid reads. `:root` already says `0px` ([base.css](../src/styles/theme/base.css)),
+  so where scrollbars take no room the write changes nothing: opening a `Dialog` over 400 rows restyles the page once
+  and not twice, and its style time halves.
 - **Read first, write after.** In one function, take every measure (`offsetTop`, `innerHeight`,
   `getBoundingClientRect`, `getComputedStyle`) before the first write. A read after a write makes the browser style and
   lay out the page at once, and the next write does it again.
@@ -142,7 +147,9 @@ for the interaction and keep its timing in the [registry](../src/internal/motion
 - **Write a custom property on the element that reads it.** `--sidebar-width` was written on the frame's root for one
   cell of the title row to read, and each shrink, widen and step of a resize styled every element of the app again
   (4,000 elements, 40 ms). A property the element itself reads is also registered with `inherits: false`
-  (`--sidebar-slide-room`), so that writing it does not style what the element holds.
+  (`--sidebar-slide-room`), so that writing it does not style what the element holds. On `<html>` the registration
+  does not help: there each new value restyled the whole page 12 times of 12, registered or not, and on the frame's
+  root 0 times of 12 once registered (Chromium 159, 2,000 elements).
 
 ## Keep a render where the change is
 

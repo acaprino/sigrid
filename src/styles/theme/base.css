@@ -2,6 +2,8 @@
   /* Native scrollbars, boxes and menus follow the theme. */
   :root {
     color-scheme: light dark;
+    /* The scroll lock of a modal layer writes this on the root. Already there, the same value restyles nothing. */
+    --scrollbar-width: 0px;
   }
   :root,
   :host,
