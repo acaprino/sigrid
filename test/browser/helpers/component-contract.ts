@@ -329,6 +329,7 @@ export async function contrastOf(page: Page, on: string, under: string): Promise
     return (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05)
   }, [on, under])
 }
+}
 
 /** Waits N animation frames so ResizeObserver, Floating UI and CSS layout settle deterministically. */
 export async function waitFrames(page: Page, count = 2): Promise<void> {

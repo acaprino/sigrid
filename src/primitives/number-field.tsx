@@ -119,7 +119,7 @@ function NumberField({
         aria-label={(direction > 0 ? words.increase : words.decrease)(label)}
         // `FormField` and `FieldRow` give their label this id.
         aria-labelledby={label === undefined && id !== undefined ? `${buttonId} ${id}-label` : undefined}
-        className="h-full min-w-0 w-(--control-sm) touch-manipulation select-none data-disabled:hover:bg-transparent pointer-coarse:w-11"
+        className="h-full min-w-0 w-(--control-sm) touch-manipulation select-none pointer-coarse:w-11"
         onPointerDown={(event) => {
           held.current = false
           if (event.button !== 0 || !event.isPrimary) return

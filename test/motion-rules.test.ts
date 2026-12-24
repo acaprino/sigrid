@@ -77,8 +77,9 @@ describe('the budget of a movement', () => {
   test('what leaves is quicker than what arrives', () => {
     for (const preset of ['premium', 'calm'] as const) {
       expect(movementMs('row-exit', settings(preset))).toBeLessThan(movementMs('row-enter', settings(preset)))
-      // A menu, a window and a drawer leave in the toolkit's shortest time (`--motion-faster`, motion.css).
-      for (const surface of ['popup', 'dialog', 'drawer'] as const) expect(MOTION_TIMES.faster).toBeLessThan(movementMs(surface, settings(preset)))
+      // A menu and a window leave in the toolkit's shortest time, a drawer in the next (`--surface-exit-time`, motion.css).
+      for (const surface of ['popup', 'dialog'] as const) expect(MOTION_TIMES.faster).toBeLessThan(movementMs(surface, settings(preset)))
+      expect(MOTION_TIMES.fast).toBeLessThan(movementMs('drawer', settings(preset)))
     }
   })
 })

@@ -448,7 +448,7 @@ function SheetContent({
           ) : null}
           <SheetCloseSlot.Provider value={showCloseButton ? takeClose : null}>
             {side === "bottom" ? (
-              <div data-slot="sheet-body" className={cn("flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain", snapPoints.length > 1 && "grow")}>{children}</div>
+              <div data-slot="sheet-body" className={cn("flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain scroll-py-1", snapPoints.length > 1 && "grow")}>{children}</div>
             ) : children}
           </SheetCloseSlot.Provider>
           {showCloseButton && !closeInBar && (
@@ -557,7 +557,7 @@ function SheetBody({ className, ref, ...props }: SheetBodyProps) {
         data-slot="sheet-scroll"
         data-more-above={edges.above ? "" : undefined}
         data-more-below={edges.below ? "" : undefined}
-        className={cn("relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-1", className)}
+        className={cn("relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain scroll-py-1 px-4 py-1", className)}
         {...props}
       />
     </div>

@@ -690,6 +690,9 @@
     --color-info: color-mix(in oklab, var(--_tl, #2b4a80) var(--_td, #9db8ea), var(--_t-ink-anchor) var(--tint-read-pct, 0%));
     --color-info-soft: var(--_tl, #e1e6ed) var(--_td, #2c3547);
     --line-subtle: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    /* As in base.css, by the polarity of the tint. */
+    --list-highlight: var(--_tl, color-mix(in srgb, var(--color-selected) 60%, transparent)) var(--_td, color-mix(in srgb, var(--color-ink) 6%, transparent));
+    --list-press: var(--_tl, var(--color-selected)) var(--_td, color-mix(in srgb, var(--color-ink) 10%, transparent));
     --glass-overlay-background: initial;
   }
 }

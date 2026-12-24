@@ -183,3 +183,29 @@ test('dark mode holds APCA readability/graphic floors and keeps selection surfac
     expect(fromHex(light['selected']!).C, `${preset.id} light selected chroma`).toBeLessThanOrEqual(0.025)
   }
 })
+
+test('the highlighted row of a floating list in dark is seen on its card, and its words read on it and while pressed', () => {
+  // `--list-highlight` and `--list-press` in styles/theme/base.css: 6% and 10% of the ink. The base palette is read in the browser.
+  const failed: string[] = []
+  const looks = [
+    ...THEME_PRESETS.map((preset) => ({ name: preset.id as string, colors: tokensFor(themeSpec({ theme: preset }), 'dark', themePresetTone(preset)).colors })),
+    ...COLORS.flatMap((color) => TONE_PRESETS.map((tone) => ({ name: `${color} ${tone}`, colors: tokensFor(colorPalette({ id: 't', label: 'T', color }), 'dark', presetTone(tone)).colors }))),
+  ]
+  for (const { name, colors } of looks) {
+    // Menus and lists lie on `popover`, the command palette on `overlay`.
+    for (const ground of ['popover', 'overlay'] as const) {
+      const card = colors[ground]!
+      const highlight = over(colors.ink!, card, 0.06)
+      const press = over(colors.ink!, card, 0.1)
+      const shown = contrast(highlight, card)
+      if (shown < 1.12) failed.push(`${name}: the highlighted row on ${ground} ${shown.toFixed(3)}`)
+      for (const [state, fill] of [['highlighted', highlight], ['pressed', press]] as const) {
+        const mute = contrast(colors['ink-mute']!, fill)
+        if (mute < 4.5) failed.push(`${name}: ink-mute on a ${state} row of ${ground} ${mute.toFixed(2)}`)
+      }
+      const chosen = contrast(colors['selected-ink']!, press)
+      if (chosen < 4.5) failed.push(`${name}: the words of a pressed row of ${ground} ${chosen.toFixed(2)}`)
+    }
+  }
+  expect(failed).toEqual([])
+})

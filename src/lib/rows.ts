@@ -3,13 +3,10 @@
 // `data-highlighted:`) is a constant of its own, not a prefix added at run time.
 
 /**
- * A row under the pointer, or reached with the arrows: a share of the selection tint and the strongest text. It reads
- * as "about to be chosen", a step below the chosen row, which has the whole tint. The same on the page and on a raised
- * card. (On the sidebar the tint is the sidebar's own: `nav-list.tsx`.)
+ * A row of the page under the pointer: a share of the selection tint and the strongest text. It reads as "about to be
+ * chosen", a step below the chosen row, which has the whole tint, and it takes the whole tint on touchdown (`ItemRow`,
+ * `Tree`, a table's row). (On the sidebar the tint is the sidebar's own: `nav-list.tsx`.)
  */
-export const ROW_HIGHLIGHT = 'bg-selected/60 text-ink'
-
-/** `ROW_HIGHLIGHT` under the pointer and full selection wash on touchdown (`ItemRow`, `Tree`, a table's row). */
 export const ROW_HOVER = 'hover:bg-selected/60 hover:text-ink active:bg-selected active:text-selected-ink'
 
 /** CSS resolves the nearest theme without per-row subscriptions. Explicit props win in either direction. */
@@ -24,17 +21,24 @@ export function rowActionAttrs(contextual: boolean | undefined, owner: 'parent' 
  */
 export const ROW_HOVER_FOLLOWED = 'hover:text-ink active:bg-selected active:text-selected-ink'
 
-/** The fill of `ROW_HIGHLIGHT` alone: what the background that follows the pointer is made of (`HoverFollow`). */
+/** The fill of `ROW_HOVER` alone: what the background that follows the pointer is made of (`HoverFollow`). */
 export const ROW_HIGHLIGHT_FILL = 'bg-selected/60'
 
 /**
- * `ROW_HIGHLIGHT` on the row the primitive marks `data-highlighted` (Base UI's menu and select, Ark's combo box): the
+ * The row of a floating list under the pointer or reached with the arrows, for a list that marks its own current row
+ * (`CommandPalette`). `--list-highlight` (styles/theme/base.css) is the share of `ROW_HOVER` in light and a share of the
+ * ink in dark, where the tint is darker than the card and the keyboard cursor would not show.
+ */
+export const LIST_HIGHLIGHT = 'bg-(--list-highlight) text-ink'
+
+/**
+ * `LIST_HIGHLIGHT` on the row the primitive marks `data-highlighted` (Base UI's menu and select, Ark's combo box): the
  * one under the pointer or reached with the arrows, while the focus stays in the list or in the text box.
  */
-export const ROW_HIGHLIGHTED = 'data-highlighted:bg-selected/60 data-highlighted:text-ink'
+export const ROW_HIGHLIGHTED = 'data-highlighted:bg-(--list-highlight) data-highlighted:text-ink'
 
-/** `ROW_HIGHLIGHT` on the row whose own list is open beside it (a menu's row with a submenu). */
-export const ROW_POPUP_OPEN = 'data-popup-open:bg-selected/60 data-popup-open:text-ink'
+/** `LIST_HIGHLIGHT` on the row whose own list is open beside it (a menu's row with a submenu). */
+export const ROW_POPUP_OPEN = 'data-popup-open:bg-(--list-highlight) data-popup-open:text-ink'
 
 /**
  * The list that floats under a field (a select, a combo box, the suggestions of the labels field): the popover card
@@ -48,7 +52,7 @@ export const LIST_CARD = 'relative flex max-h-[min(--spacing(80),var(--available
  * the sides, l1 corners, the highlight of every list, and a row that is off fades and takes no pointer. A menu's row
  * is the same with l2 corners.
  */
-export const LIST_ROW = `relative flex min-h-(--row-height) cursor-default items-center gap-2 rounded-sm px-2 py-(--row-pad) text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 active:bg-selected active:text-selected-ink data-highlighted:active:bg-selected data-highlighted:active:text-selected-ink ${ROW_HIGHLIGHTED}`
+export const LIST_ROW = `relative flex min-h-(--row-height) cursor-default items-center gap-2 rounded-sm px-2 py-(--row-pad) text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 active:bg-(--list-press) active:text-selected-ink data-highlighted:active:bg-(--list-press) data-highlighted:active:text-selected-ink ${ROW_HIGHLIGHTED}`
 
 /**
  * The chosen row of a list of things (R1), for a row that says it with `aria-current="true"` (`ItemRow`, `Tree`): the

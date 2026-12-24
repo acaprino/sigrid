@@ -292,7 +292,7 @@ cards, bounce lifts the selected card and pressing a shade pauses a moving hinge
 
 ### Tooltip
 
-- **Purpose**: the name of an icon-only button, on hover (500ms) and focus.
+- **Purpose**: the name of an icon-only button, on hover (after `TOOLTIP_DELAY_MS`) and focus.
 - **Tokens**: `ink` (card), `paper` (text), `shadow-sm`, `radius-md`, `text-2xs` semibold, px 8 py 6, max 256px, z 45.
 - **Accessibility**: the card is `aria-hidden` and the button keeps its accessible name. The pointer can cross from the trigger to the hint. Escape dismisses the hint and leaves the containing overlay open.
 - **Ark parity**: trigger/positioner/content; no arrow (approved). **Park parity**: l2, sm shadow, xs semibold, px 8 py 6, max xs — same.
@@ -332,7 +332,7 @@ cards, bounce lifts the selected card and pressing a shade pauses a moving hinge
 - **Variants**: `DateField` (day, closes on choice, "Clear the date"), `DateTimeField` (day + optional time, "Done").
 - **States**: day rest, hover (`ink/6`), focus-visible, today (semibold + accent dash), selected (accent fill), outside month (`ink-soft`), disabled; trigger empty (placeholder `ink-soft`) / filled.
 - **Tokens**: `primary`, `primary-foreground`, `accent-hover`, `ink-soft`, `ink-mute`, `popover`, `shadow-lg`, `radius-lg` (card), `radius-md` (cells), cells 36px (44 with a finger).
-- **Composition**: Ark `DatePicker` (Root, Control, Trigger, Positioner, Content, View, ViewControl, Prev/View/NextTrigger, RangeText, Table, TableHead/Header/Body/Row/Cell/CellTrigger); `Checkbox`, `Input`, `Button`.
+- **Composition**: Ark `DatePicker` (Root, Control, Trigger, Positioner, Content, View, ViewControl, Prev/View/NextTrigger, RangeText, Table, TableHead/Header/Body/Row/Cell/CellTrigger); `Checkbox`, `Input`, `Button`. In an `inline` Root the `Calendar` is the Content itself: never put it in another one.
 - **Accessibility**: the trigger is named by the field's label; grid keyboard from Ark plus Home/End for the week; weekday headers readable with `abbr`.
 - **Ark parity**: real Ark. Not used: input, label, clearTrigger, presetTrigger, month/year selects, valueText (own button text). Data attributes used: `data-today`, `data-selected`, `data-outside-range`, `data-focus`, `data-disabled`.
 - **Park parity**: content l3, lg shadow, p 16, gap 12; nav and cells plain 36px buttons, l2; selected solid — same. Trigger = Park input md.
@@ -344,7 +344,7 @@ cards, bounce lifts the selected card and pressing a shade pauses a moving hinge
 - **Purpose**: a list of labels typed as chips.
 - **Layout in a `FieldRow`**: inline, the chips and a content-sized text box (`field-sizing-content`, min 48px, `text-end`) packed at the row's end, the text ending at the field padding (`--pad-sm`) as an `Input`'s does; stack and fill, the box takes the rest of the line, read from the start.
 - **States**: rest, focus-within, chip reached with the arrows (`data-highlighted`), remove hover/focus.
-- **Tokens**: `input`, `ring`, `--tag-bg`/`--tag-ink` (F10), `radius-md` (control), `radius-sm` (chip), chip 28px, remove 20px with a 12px icon (F16).
+- **Tokens**: `input`, `ring`, `--tag-bg`/`--tag-ink` (F10), `radius-md` (control), `radius-sm` (chip), chip 28px (less where the control is under 32px), remove 20px with a 12px icon (F16).
 - **Composition**: Ark `TagsInput` (Root, Control, Item, ItemPreview, ItemText, ItemDeleteTrigger, Input) + `Badge` + `Tooltip`.
 - **Accessibility**: Ark's announcements in English; one Tab stop; arrows walk the chips.
 - **Ark parity**: real Ark; not used: label (the caller's), clearTrigger, itemInput (not editable).

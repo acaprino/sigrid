@@ -2,7 +2,7 @@
 import { expect, test, type Page } from 'playwright/test'
 import {
   clearInteractionEvents, expectCleanAudit, expectNoHorizontalOverflow, expectResponsiveSweep, expectTouchTargets,
-  getInteractionEvents, openBench, setBenchState, waitFrames,
+  getInteractionEvents, openBench, pointerLooks, setBenchState, waitFrames,
 } from '../helpers/component-contract'
 
 const box = async (page: Page, id: string) => (await page.locator(id).boundingBox())!
@@ -16,6 +16,13 @@ test('NumberField steps, types, clamps and keeps its place', async ({ page }) =>
 
   await test.step('the buttons step once a press and turn off at the limits', async () => {
     await expect(less).toBeDisabled()
+    // At its limit a step is still under the pointer, and does not light up.
+    const atLimit = await pointerLooks(less)
+    expect(atLimit.hover).toEqual(atLimit.rest)
+    const fill = () => more.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const rest = await fill()
+    await more.hover()
+    await expect.poll(fill).not.toBe(rest)
     await clearInteractionEvents(page)
     await more.click()
     await expect(guests).toHaveValue('3')

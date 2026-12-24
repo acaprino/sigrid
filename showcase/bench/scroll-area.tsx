@@ -1,6 +1,6 @@
 // Pull-to-refresh outcomes on an isolated, scrollable list. A retry resolves on the next pull.
 import * as React from 'react'
-import { Column, Heading, ScrollArea, Slider, Text } from '../../src/primitives'
+import { Button, Column, Heading, ScrollArea, Slider, Text } from '../../src/primitives'
 
 export default function ScrollAreaBench() {
   const [calls, setCalls] = React.useState(0)
@@ -19,6 +19,8 @@ export default function ScrollAreaBench() {
         <Column gap="md">
           <Slider aria-label="Zoom" min={0} max={100} value={zoom} onValueChange={setZoom} valueBubble />
           {Array.from({ length: 32 }, (_, i) => <Text key={i}>Report {i + 1}</Text>)}
+          <Button variant="outline">Open the archive</Button>
+          <Text>End of the list</Text>
         </Column>
       </ScrollArea>
     </Column>

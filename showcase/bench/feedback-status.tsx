@@ -512,9 +512,7 @@ export default function FeedbackStatusBench() {
           defaultFocusedValue={CALENDAR_INITIAL}
           translations={calendarTranslations}
         >
-          <DatePicker.Content>
-            <Calendar />
-          </DatePicker.Content>
+          <Calendar />
         </DatePicker.Root>
       </Column>
     </Column>

@@ -8,6 +8,10 @@
   [data-scheme] {
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
     --image-outline: var(--own-light, oklch(0 0 0 / 0.1)) var(--own-dark, oklch(1 0 0 / 0.1));
+    /* The highlighted and the pressed row of a floating list (`lib/rows.ts`). In dark the selection tint is darker than
+       the card it would lie on, so the row takes a share of the ink there. */
+    --list-highlight: var(--own-light, color-mix(in srgb, var(--color-selected) 60%, transparent)) var(--own-dark, color-mix(in srgb, var(--color-ink) 6%, transparent));
+    --list-press: var(--own-light, var(--color-selected)) var(--own-dark, color-mix(in srgb, var(--color-ink) 10%, transparent));
   }
   [data-scheme="light"] {
     color-scheme: light;

@@ -281,6 +281,8 @@ test('RadioGroup behavior, keyboard roving tabindex, RTL reversal, states, resiz
   })
 
   await test.step('disabled group blocks pointer and keyboard input and is skipped by Tab; invalid state exposes ARIA and destructive border', async () => {
+    // A group is named by its `aria-label`: the visible label has no `for` that points at nothing.
+    await expect(stage.locator('[data-slot="field-label"]', { hasText: 'Approval policy' })).not.toHaveAttribute('for')
     await expect(disabledGroup).toHaveAttribute('aria-disabled', 'true')
     await expect(disabledGroup).toHaveAttribute('data-disabled', '')
     await expect(standardTier.input).toBeDisabled()

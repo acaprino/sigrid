@@ -333,7 +333,7 @@
   }
 
   /* Visceral one-shot feedback on buttons (`command` / `onAction`), field validation (`FormField`), and distant cued
-     counts (`Count cue`): never loops, always under 250 ms, gated on motion allowed. */
+     counts (`Count cue`): never loops, within its registered time (`pulse`, `reject`), gated on motion allowed. */
   [data-slot="button"][data-interaction="pulse"][data-interaction-motion] {
     animation: button-pulse var(--motion-t-pulse) var(--motion-ease-move);
   }

@@ -59,6 +59,26 @@ test('ScrollArea cancels a pull and recovers from thrown and rejected refreshes'
     }
   })
   await page.setViewportSize({ width: 1440, height: 900 })
+  // A control reached with Tab where the foot cuts it comes into view with its whole focus ring.
+  const archive = files.getByRole('button', { name: 'Open the archive' })
+  await files.focus()
+  await page.keyboard.press('Tab')
+  await archive.evaluate((el) => {
+    const area = el.closest('[role="region"]')!
+    area.scrollTop += el.getBoundingClientRect().top + el.clientHeight / 2 - area.getBoundingClientRect().bottom
+  })
+  await page.keyboard.press('Tab')
+  const room = await archive.evaluate((el) => {
+    const area = el.closest('[role="region"]')!
+    const style = getComputedStyle(el)
+    return {
+      focused: el === document.activeElement,
+      foot: area.getBoundingClientRect().top + area.clientTop + area.clientHeight - el.getBoundingClientRect().bottom - parseFloat(style.outlineWidth) - parseFloat(style.outlineOffset),
+    }
+  })
+  expect(room.focused).toBe(true)
+  expect(room.foot).toBeGreaterThanOrEqual(0)
+  await files.evaluate((el) => el.scrollTo(0, 0))
   await files.focus()
   await page.keyboard.press('End')
   await expect.poll(() => files.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
