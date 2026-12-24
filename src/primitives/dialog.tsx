@@ -143,11 +143,27 @@ function Dialog({ open: openProp, defaultOpen = false, modal = true, onOpenChang
     }
   }, [open, finalFocus])
 
+  const portal = usePortalContainer()
+  const owner = portal?.ownerDocument ?? (typeof document === "undefined" ? null : document)
+  // A window opened by state has no trigger to give the focus back to. In render, before the focus moves into the
+  // window: the element that had it is what opened it.
+  const shown = React.useRef(open)
+  const opener = React.useRef<HTMLElement | null>(null)
+  if (open !== shown.current) {
+    shown.current = open
+    if (open) {
+      const focused = owner?.activeElement
+      opener.current = focused instanceof HTMLElement && focused !== owner?.body ? focused : null
+    }
+  }
+
   const disableRestore = typeof focusConfig.finalFocus === "function" || focusConfig.finalFocus === false
-  const finalFocusEl =
-    focusConfig.finalFocus && typeof focusConfig.finalFocus === "object"
+  // `null` leaves the choice to Ark: the trigger.
+  const finalFocusEl = disableRestore
+    ? undefined
+    : focusConfig.finalFocus && typeof focusConfig.finalFocus === "object"
       ? () => (focusConfig.finalFocus && typeof focusConfig.finalFocus === "object" ? focusConfig.finalFocus.current : null)
-      : undefined
+      : () => (opener.current?.isConnected ? opener.current : null)
   const initialFocusEl =
     focusConfig.initialFocus === false
       ? () => false as const
@@ -155,8 +171,6 @@ function Dialog({ open: openProp, defaultOpen = false, modal = true, onOpenChang
         ? () => (focusConfig.initialFocus && typeof focusConfig.initialFocus === "object" ? focusConfig.initialFocus.current : null)
         : undefined
 
-  const portal = usePortalContainer()
-  const owner = portal?.ownerDocument ?? (typeof document === "undefined" ? null : document)
   const persistentElements = React.useMemo(() => {
     if (!open || !owner) return undefined
     const find = () =>
@@ -244,7 +258,7 @@ function focusFirst(el: HTMLDivElement | null) {
  * what opened it (its `DialogTrigger`, or the element that had the focus when it opened), so Tab from its last stop
  * goes on to the page after that element and Shift+Tab from its first goes back to it; the window stays open beside the
  * page while the focus is there (a click outside does not close it either), and Esc still closes it, wherever the focus
- * is. Ark gives the focus back only from a modal window: here, when it closes while the focus is in it (Esc, its close
+ * is. A modal window gives the focus back through Ark (`finalFocusEl`, in `Dialog`): here, when it closes while the focus is in it (Esc, its close
  * button, a `DialogClose`), the focus goes back to `finalFocus` (a ref) or to what opened it; a `finalFocus` function
  * decides by itself (the root calls it) and `false` leaves the focus alone. A focus the person took elsewhere stays there.
  */
@@ -397,7 +411,10 @@ function DialogContent({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className={cn("absolute top-3 end-3", QUIET_ICON)}
+                // Centred on the title's 20px line and with its glyph on the content's end line, at every density and
+                // with a finger, from the surface's own padding.
+                // design-check-ignore-next-line dimension-value: 0.625rem is half of the title's 20px line
+                className={cn("absolute top-[calc(var(--surface-pad,1rem)_+_0.625rem_-_var(--control-sm)/2)] end-[calc(var(--surface-pad,1rem)_-_(var(--control-sm)_-_var(--glyph-size,1rem))/2)]", QUIET_ICON)}
               >
                 <Icon name="close" />
                 <span className="sr-only">{words.common.close}</span>

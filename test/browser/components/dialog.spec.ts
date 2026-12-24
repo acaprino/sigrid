@@ -24,6 +24,18 @@ test('Dialog behavior, interaction, resizing and adaptivity', async ({ page }) =
     const dialog = page.getByRole('dialog', { name: 'Rename the folder' })
     const name = dialog.getByRole('textbox', { name: 'Name' })
     await expect(name).toBeFocused()
+    // The cross stands on the line of the title, and its glyph ends where the content does.
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 })
+      await waitFrames(page, 2)
+      const [title, close, cross, foot] = await Promise.all([
+        dialog.getByRole('heading', { name: 'Rename the folder' }), dialog.getByRole('button', { name: 'Close' }),
+        dialog.getByRole('button', { name: 'Close' }).locator('svg'), name,
+      ].map(async (part) => (await part.boundingBox())!))
+      expect(Math.abs(title!.y + title!.height / 2 - (close!.y + close!.height / 2)), `${width}px: the cross on the title's line`).toBeLessThanOrEqual(1)
+      expect(Math.abs(cross!.x + cross!.width - (foot!.x + foot!.width)), `${width}px: the cross at the end of the content`).toBeLessThanOrEqual(1)
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
     await name.fill('Renamed contracts')
     await name.press('Tab')
     await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
