@@ -2407,9 +2407,11 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   instructions, or `?view=agents#agents-checks` for the verification commands. The showcase is a development
   tool in the repository.
 - [Sigrid Canvas](design-canvas.md) at `/canvas.html` compares the screens of the React examples, the test and theme
-  apps and the UX flows. Duplicate a frame to compare two widths, themes or schemes, import Antidraw positions and sizes, or download a frame
-  selection for review. An agent that made and checked a requested change can resolve its comment, and Canvas reads
-  the reply back. Each preview runs the example in its own viewport.
+  apps and the UX flows. Duplicate a frame to compare two widths, themes or schemes, inspect an element, pin a comment on it, import
+  Antidraw positions and sizes, or download a frame selection for review. An agent that made and checked a requested
+  change can resolve its comment, or dismiss one you agreed needs no change, and Canvas reads the reply back. Each
+  preview runs the example in its own viewport. A pinned comment carries markup and field values into the file: see
+  [what the file reveals](design-canvas.md#what-the-file-reveals).
 - `npm run design:check` checks the toolkit sources against the design rules using `design-check.config.json`
   and `design-check.known.json`. The CI job also runs the type checks, Vitest and Playwright.
 
