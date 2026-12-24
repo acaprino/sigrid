@@ -1,6 +1,6 @@
 // Mail: A mail client: folders in a sidebar that is a drawer on a phone, a list, the message beside it, its actions under it.
 import { useState, type ReactNode } from 'react'
-import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
+import { focusContent, useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import {
   Avatar, Button, Cluster, Column, Count, Heading, Icon, Switch, Text,
 } from '@acaprino/sigrid/primitives'
@@ -64,6 +64,8 @@ export function App({ initialScreen = 'inbox' }: { initialScreen?: Screen }) {
     const left = messages.filter((other) => other !== entry)
     setMessages(left)
     setSelected(left[Math.min(at, left.length - 1)]?.id ?? '')
+    // The button leaves with the last message.
+    if (!left.length) focusContent()
     say('Archived', () => {
       setMessages((list) => [...list.slice(0, at), entry, ...list.slice(at)])
       setSelected(entry.id)
