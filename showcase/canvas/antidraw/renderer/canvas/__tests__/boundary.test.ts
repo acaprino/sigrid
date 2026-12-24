@@ -21,7 +21,6 @@ it("imports only what the share page can run", () => {
   expect([...imports].sort()).toMatchInlineSnapshot(`
     [
       "../../../layout",
-      "./Canvas",
       "./PillToggleToolbar",
       "./SizeMenu",
       "./canvas.css",

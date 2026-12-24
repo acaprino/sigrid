@@ -52,13 +52,23 @@ export const usableContext = (c: unknown): ElementContext | null =>
 
 const ofCount = ({ index, count }: { index: number; count: number }) => `${index + 1} of ${count}`;
 
-export function describeContext(c: ElementContext) {
+// Sigrid: a long description loses the end of its markup, never the lines after
+// it: they say where the element is used, which one it is and how big.
+export function describeContext(c: ElementContext, max = Infinity) {
+  const markup = c.html.split("\n").map((line) => `  ${line}`);
+  const kept = markup.slice();
+  const whole = () => wrapContext(c, kept.length < markup.length ? [...kept, `  … ${markup.length - kept.length} more lines`] : kept);
+  while (whole().length > max && kept.length > 0) kept.pop();
+  return whole();
+}
+
+function wrapContext(c: ElementContext, markup: string[]) {
   const path = c.path ?? [];
   const repeat = Array.isArray(c.repeat) ? c.repeat : [];
   return [
     "<element>",
     ...lines(`element: ${c.element}`),
-    ...c.html.split("\n").map((line) => `  ${line}`),
+    ...markup,
     ...lines(c.text && `text: ${quote(c.text)}`),
     ...(c.within ? [`inside: ${oneLine(c.within)}`] : []),
     ...lines(

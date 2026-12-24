@@ -12,6 +12,9 @@ type PillToggleToolbarProps = {
   componentName: string;
   nodeId: string;
   selected?: boolean;
+  // Sigrid: what a selected frame has room for on screen: its size and its
+  // buttons, only its size (the buttons are in its menu), or only its name.
+  room?: "all" | "size" | "name";
   onRefresh?: () => void;
   onFullscreen?: () => void;
   // Without it, the Code button is left out.
@@ -33,7 +36,7 @@ type PillToggleToolbarProps = {
   onNamePointerDown?: (e: PointerEvent<HTMLElement>) => void;
 };
 
-export const PillToggleToolbar = ({ componentName, nodeId, selected, onRefresh, onFullscreen, onSeeCode, size, detail, notes = 0, failed, onNamePointerDown }: PillToggleToolbarProps) => (
+export const PillToggleToolbar = ({ componentName, nodeId, selected, room = "all", onRefresh, onFullscreen, onSeeCode, size, detail, notes = 0, failed, onNamePointerDown }: PillToggleToolbarProps) => (
   <div className="relative h-9 pointer-coarse:h-11">
     <div
       data-frame-pill={nodeId}
@@ -58,34 +61,39 @@ export const PillToggleToolbar = ({ componentName, nodeId, selected, onRefresh, 
             <span className="sr-only">Could not be drawn.</span>
           </>
         )}
-        <span dir="auto" className={cn("min-w-0 truncate font-medium", selected ? "max-w-48 text-ink @max-lg/canvas:max-w-24" : "text-ink-soft")}>
+        <span dir="auto" className={cn("min-w-0 truncate font-medium", selected ? "text-ink" : "text-ink-soft")}>
           {componentName}
         </span>
-        {/* Gives way before the name does, and altogether beside the buttons on a phone. */}
-        {detail && <span dir="auto" className={cn("min-w-0 shrink-[99] truncate text-ink-mute", selected && "max-w-48 @max-lg/canvas:hidden")}>{detail}</span>}
+        {/* Gives way before the name does, to the last pixel: a fraction of one off the name would cut a letter of it. */}
+        {detail && <span dir="auto" className="min-w-0 shrink-[99999] truncate text-ink-mute">{detail}</span>}
         {notes > 0 && (
           <span className="flex shrink-0 items-center gap-1 text-ink-mute">
             <Icon name="comment" className="size-3.5" />
             <span className="tabular-nums" aria-hidden="true">{notes}</span>
-            <span className="sr-only">{notes === 1 ? "1 open note" : `${notes} open notes`}</span>
+            <span className="sr-only">{notes === 1 ? "1 open comment" : `${notes} open comments`}</span>
           </span>
         )}
       </span>
 
-      {selected && (
+      {selected && room !== "name" && (
         // The toolkit's toolbar measures its own width and takes none from its
         // tools: here it is as wide as they are.
         <Toolbar aria-label={`${componentName} frame`} size="sm" className="ms-2 w-max flex-none [container-type:normal]!">
           <ToolbarSeparator />
           {size && (
             <>
-              <SizeMenu size={size.value} onSizeChange={size.onChange} huggedHeight={size.huggedHeight} Covers={size.Covers} />
-              <ToolbarSeparator />
+              <SizeMenu size={size.value} onSizeChange={size.onChange} huggedHeight={size.huggedHeight} Covers={size.Covers}
+                more={room === "size" ? [{ label: "Refresh", icon: "refresh", run: onRefresh }, { label: "Open in a new tab", icon: "external", run: onFullscreen }] : undefined} />
+              {room === "all" && <ToolbarSeparator />}
             </>
           )}
           {onSeeCode && <ToolbarButton label="Code" icon={<Icon name="code" />} onClick={onSeeCode} />}
-          <ToolbarButton label="Refresh" icon={<Icon name="refresh" />} onClick={onRefresh} />
-          <ToolbarButton label="Open in a new tab" icon={<Icon name="external" />} onClick={onFullscreen} />
+          {(room === "all" || !size) && (
+            <>
+              <ToolbarButton label="Refresh" icon={<Icon name="refresh" />} onClick={onRefresh} />
+              <ToolbarButton label="Open in a new tab" icon={<Icon name="external" />} onClick={onFullscreen} />
+            </>
+          )}
         </Toolbar>
       )}
     </div>

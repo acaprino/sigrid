@@ -1,5 +1,5 @@
 // Sigrid: which frame the person is on, for the editing and the find: the
-// selection and the keyboard.
+// selection, the keyboard and the view.
 import { frameNodeId, type FrameNode } from "@/renderer/canvas/Canvas";
 import type { useStoreApi } from "@/renderer/canvas/flow-store";
 
@@ -18,6 +18,18 @@ export const selectFrames = (store: FlowStore, names: string[]) => {
     ),
   );
   return () => [...store.getState().nodeLookup.values()].every((n) => !!n.selected === ids.has(n.id));
+};
+
+// How much of a frame has to show for a person to see that it is there, in
+// pixels on screen each way. A frame smaller than that has to show whole.
+const USEFUL_PX = 48;
+
+// Whether one of these boxes, in the canvas's own pixels, can be seen now.
+export const inSight = (store: FlowStore, boxes: readonly { x: number; y: number; width: number; height: number }[]) => {
+  const { transform: [tx, ty, zoom], width, height } = store.getState();
+  const shows = (from: number, size: number, room: number) =>
+    Math.min(room, from + size) - Math.max(0, from) >= Math.min(USEFUL_PX, size) - 0.5;
+  return boxes.some((b) => shows(b.x * zoom + tx, b.width * zoom, width) && shows(b.y * zoom + ty, b.height * zoom, height));
 };
 
 export const canvasHoldsFocus = (store: FlowStore) => !!store.getState().domNode?.contains(document.activeElement);

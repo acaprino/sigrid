@@ -7,7 +7,7 @@ import {
 } from '../../bin/canvas-selection.mjs'
 import type { ElementInfo } from './antidraw/agent/protocol'
 
-export { MAX_FRAMES, MAX_NOTE, MAX_NOTES, MAX_REPLY, noteRev, previewAddress, readAnswers, selectionText } from '../../bin/canvas-selection.mjs'
+export { MAX_CONTEXT, MAX_FRAMES, MAX_NOTE, MAX_NOTES, MAX_REPLY, noteRev, previewAddress, readAnswers, selectionText } from '../../bin/canvas-selection.mjs'
 export type { Answer, Selection } from '../../bin/canvas-selection.mjs'
 
 export type Screen = { id: string; name: string }
@@ -42,10 +42,11 @@ export const MIN_WIDTH = 320
 export const MIN_HEIGHT = 320
 export const MAX_SIZE = 4096
 const FRAME_GAP = 64
-/** Between two rows, with room for the names above the frames of the second. */
-const ROW_GAP = 128
-/** The shape of the room a board is usually seen in: a laptop window beside the inspector. */
+/** The room a board is usually seen in, a laptop window beside the inspector: its shape and its height in pixels. */
 const VIEW_SHAPE = 1.5
+const VIEW_HEIGHT = 660
+/** What a frame's name takes above it, in pixels on screen at any zoom (toolbarTransform in Canvas.tsx). */
+const NAME_ROOM = 44
 // Wide is the Desktop size of an Antidraw canvas.
 export const PRESETS = { Phone: [390, 844], Tablet: [768, 1024], Laptop: [1280, 800], Desktop: [1440, 900], Wide: [1920, 1080] } as const
 const dimension = (value: unknown, fallback: number, min: number, max = MAX_SIZE) =>
@@ -79,9 +80,17 @@ export function defaultFrames(screens: Screen[], device: 'phone' | 'desktop' = '
   return arrangeFrames(screens.map(({ id }, index) => ({ id: 'frame-' + (first + index), screen: id, x: 0, y: 0, width, height, comments: [] })))
 }
 
+/**
+ * Between two rows of a board of this size, seen whole. Its frames get smaller as a board grows and their names do
+ * not: the gap grows, so that the names of a row stay clear of the frames above it.
+ */
+const ROW_GAP = 128
+const MAX_ROW_GAP = 800
+const rowGap = (size: number) => Math.min(MAX_ROW_GAP, Math.max(ROW_GAP, Math.round(size * NAME_ROOM / VIEW_HEIGHT)))
+
 /** The board in rows, in its own order, as many frames to a row as shows them largest when all are in view. */
 export function arrangeFrames(frames: BoardFrame[]): BoardFrame[] {
-  const inRows = (columns: number) => {
+  const inRows = (columns: number, gap: number) => {
     let x = 0
     let y = 0
     let right = 0
@@ -89,7 +98,7 @@ export function arrangeFrames(frames: BoardFrame[]): BoardFrame[] {
     const placed = frames.map((frame, index) => {
       if (index && index % columns === 0) {
         x = 0
-        y += tallest + ROW_GAP
+        y += tallest + gap
         tallest = 0
       }
       const at = { ...frame, x, y }
@@ -100,11 +109,14 @@ export function arrangeFrames(frames: BoardFrame[]): BoardFrame[] {
     })
     return { placed, size: Math.max(right / VIEW_SHAPE, y + tallest) }
   }
-  let best = inRows(Math.max(1, frames.length))
-  for (let columns = frames.length - 1; columns > 0; columns--) {
-    const rows = inRows(columns)
-    if (rows.size < best.size) best = rows
+  let columns = Math.max(1, frames.length)
+  let best = inRows(columns, ROW_GAP)
+  for (let fewer = columns - 1; fewer > 0; fewer--) {
+    const rows = inRows(fewer, ROW_GAP)
+    if (rows.size < best.size) [best, columns] = [rows, fewer]
   }
+  // A larger gap makes the board larger too: a few rounds settle it.
+  for (let round = 0; round < 5; round++) best = inRows(columns, rowGap(best.size))
   return best.placed
 }
 
@@ -133,6 +145,12 @@ export function insertFrame(frames: BoardFrame[], frame: BoardFrame, beside: Boa
   return clearRow(frames, frame, beside.x + 1, beside.id).flatMap(f => f.id === beside.id ? [f, frame] : [f])
 }
 
+/** The size of a board as arrangeFrames measures it. */
+const extent = (frames: Box[]) => Math.max(
+  (Math.max(...frames.map(f => f.x + f.width)) - Math.min(...frames.map(f => f.x))) / VIEW_SHAPE,
+  Math.max(...frames.map(f => f.y + f.height)) - Math.min(...frames.map(f => f.y)),
+)
+
 /**
  * Gives a frame another size where it stands. One that grows covers no frame that stood clear of it: the later ones of
  * its row move along, and the rows under it move down. Nothing else moves, also when it shrinks.
@@ -145,7 +163,7 @@ export function resizeFrame(frames: BoardFrame[], id: string, size: { width?: nu
   const wider = now.width > was.width ? clearRow(resized, { ...now, height: was.height }, was.x + was.width, id) : resized
   const under = (f: BoardFrame) => f.id !== id && f.y >= was.y + was.height
   const covered = wider.filter(f => under(f) && f.x < now.x + now.width && now.x < f.x + f.width)
-  const need = now.height > was.height ? now.y + now.height + ROW_GAP - Math.min(...covered.map(f => f.y)) : 0
+  const need = now.height > was.height ? now.y + now.height + rowGap(extent(resized)) - Math.min(...covered.map(f => f.y)) : 0
   return need > 0 ? wider.map(f => under(f) ? { ...f, y: f.y + need } : f) : wider
 }
 
@@ -208,13 +226,14 @@ export function reopenNote({ id, text, pin, element }: Note): Note {
   return { id, text, ...(pin ? { pin } : {}), ...(element ? { element } : {}) }
 }
 
-export type SkipReason = 'unlisted' | 'listed-twice' | 'no-screen' | 'ambiguous' | 'repeated' | 'size' | 'left-out'
+export type SkipReason = 'unlisted' | 'listed-twice' | 'no-screen' | 'ambiguous' | 'repeated' | 'no-frame' | 'size' | 'left-out'
 export const SKIP_REASONS: Record<SkipReason, string> = {
   unlisted: 'not among the file’s components',
   'listed-twice': 'listed twice among the file’s components',
   'no-screen': 'no screen has this name',
   ambiguous: 'several screens have this name',
   repeated: 'several layouts point at this screen',
+  'no-frame': 'no frame shows this screen. Add it under Board',
   size: 'no usable position or size',
   'left-out': 'left out by you',
 }
@@ -294,7 +313,8 @@ export function intakeLayout(value: unknown, frames: BoardFrame[], screens: Scre
   for (const entry of entries) {
     if (!entry.screen || !entry.box) continue
     const index = first.get(entry.screen)
-    if (index === undefined || aimed.get(entry.screen) !== 1) { entry.reason = 'repeated'; continue }
+    if (aimed.get(entry.screen) !== 1) { entry.reason = 'repeated'; continue }
+    if (index === undefined) { entry.reason = 'no-frame'; continue }
     entry.frame = index + 1
     placed[index] = { ...frames[index]!, ...entry.box }
   }
@@ -309,15 +329,11 @@ export function describeEntry({ component, frame, box, from, reason }: LayoutEnt
 }
 
 export type View = { frames: BoardFrame[]; selected: string }
-/** `counters` outlive Undo: an id given to something that was undone is not given again. `run` is the open run of nudges. */
-export type History = { current: View; past: View[]; future: View[]; counters?: Counters; run?: { key: string; at: number } }
-/**
- * `run` joins changes made in one go: the ones with the same key, each within RUN_PAUSE ms of the one before, are one
- * step for Undo. Holding an arrow key is such a run.
- */
-export type Change = { select: string } | { frames: BoardFrame[]; selected?: string; run?: { key: string; at: number } } | 'undo' | 'redo'
+/** `counters` outlive Undo: an id given to something that was undone is not given again. */
+export type History = { current: View; past: View[]; future: View[]; counters?: Counters }
+/** Each change of frames is one step for Undo. A drag or a run of arrow keys comes as one (Canvas.tsx, commitGesture). */
+export type Change = { select: string } | { frames: BoardFrame[]; selected?: string } | 'undo' | 'redo'
 const HISTORY = 40
-export const RUN_PAUSE = 600
 
 export const reachedBy = ({ current, past, future, counters }: History): Counters =>
   counters ?? [...past, ...future, current].reduce<Counters | undefined>((reached, view) => countIds(view.frames, reached), undefined)!
@@ -332,19 +348,22 @@ export function revise(history: History, action: Change): History {
   const selected = 'select' in action ? action.select : action.selected ?? current.selected
   if ('select' in action || same(action.frames, current.frames)) return selected === current.selected ? history : { ...history, current: { ...current, selected } }
   if (!fits(action.frames)) return history
-  const { run } = action
-  const joined = !!run && run.key === history.run?.key && run.at - history.run.at <= RUN_PAUSE
   return {
     counters: countIds(action.frames, counters),
     current: { frames: action.frames, selected },
-    past: joined ? past : [...past.slice(1 - HISTORY), current],
+    past: [...past.slice(1 - HISTORY), current],
     future: [],
-    ...(run ? { run } : {}),
   }
 }
 
-/** A board as it is kept. `taken` names the answers of agents it has used (`answerKey`), so none is used twice. */
-export type Saved = View & { drafts: Record<string, string>; counters: Counters; revision: number; taken: string[] }
+/**
+ * A board as it is kept. `taken` names the answers of agents it has used (`answerKey`), so none is used twice.
+ * `writes` names this version, last, and the ones it holds the work of: two tabs that wrote at once find what both
+ * started from in it.
+ */
+export type Saved = View & { drafts: Record<string, string>; counters: Counters; revision: number; taken: string[]; writes: string[] }
+/** How many versions a board names. Two tabs miss each other for a moment, never for this many changes. */
+export const MAX_WRITES = 20
 
 /**
  * A board kept between visits is read back as data: every field is checked again, a frame of a screen the source no
@@ -372,7 +391,8 @@ export function restoreBoard(value: unknown, screens: Screen[], themes?: readonl
       const reply = closed && typeof note.reply === 'string' && note.reply.trim() && note.reply.length <= MAX_REPLY ? note.reply : ''
       comments.push({
         id: note.id, text: note.text, ...(closed ? { resolved: true } : {}),
-        ...(closed && (note.state === 'done' || note.state === 'dismissed') ? { state: note.state } : {}),
+        // Only an agent writes a reply. A board from before states has the reply alone.
+        ...(closed && (note.state === 'done' || note.state === 'dismissed') ? { state: note.state } : reply ? { state: 'done' as const } : {}),
         ...(reply ? { reply } : {}), ...(pin ? { pin } : {}), ...(element ? { element } : {}),
       })
     }
@@ -399,11 +419,14 @@ export function restoreBoard(value: unknown, screens: Screen[], themes?: readonl
     counters: countIds(frames, { nextFrame: reached(kept.nextFrame), nextNote: reached(kept.nextNote) }),
     revision: Number.isSafeInteger(value.revision) && (value.revision as number) > 0 ? value.revision as number : 0,
     taken: Array.isArray(value.taken) ? value.taken.filter(key => typeof key === 'string' && key.length <= 200).slice(-MAX_NOTES) : [],
+    writes: Array.isArray(value.writes) ? value.writes.filter(name => typeof name === 'string' && name.length <= 40).slice(-MAX_WRITES) : [],
   }
 }
 
 /** An element's name as Antidraw's inspector writes it: "button#buy.primary". */
-const elementName = ({ tag, id, classes }: NoteElement) => tag + (id ? `#${id}` : '') + classes.map(name => `.${name}`).join('')
+const elementName = ({ tag, id, classes }: ElementInfo) => tag + (id ? `#${id}` : '') + classes.map(name => `.${name}`).join('')
+/** What a person knows an element by: its text, or else its name. */
+export const elementLabel = (element: ElementInfo) => element.text ? `${element.tag} “${element.text}”` : elementName(element)
 const round = (n: number) => Math.round(n * 10) / 10
 
 /** An open note as an agent reads it. */

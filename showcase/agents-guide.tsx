@@ -243,7 +243,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
             note="Work with a selection file or a local MCP server. Review the file for private text before sharing it.">
             <div className="max-w-3xl">
               <Column gap="md">
-                <Text as="p">Open <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>. Pick an example, choose <strong>Comment</strong> and click the element to change. Under <strong>Agent handoff</strong>, choose <strong>Download selection</strong> and share the file with the review prompt.</Text>
+                <Text as="p">Open <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>. Pick an example, app or flow, choose <strong>Comment</strong> and click the element to change. Under <strong>Agent handoff</strong>, choose <strong>Download selection</strong> and share the file with the review prompt.</Text>
                 <Snippet label="Review a selection" text={REVIEW_PROMPT} />
                 <Terms items={[
                   ['Antidraw canvas.json', 'Open Antidraw layout to review positions and dimensions of matching screens. Unmatched screens are skipped.'],

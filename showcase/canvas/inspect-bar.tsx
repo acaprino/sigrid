@@ -1,4 +1,4 @@
-// What the Inspect tool has picked, over the canvas: the element's name and place in the code, its description to copy
+// What the Inspect tool has picked, over the canvas: the element, its place in the code, its description to copy
 // for an agent and a comment on it. The arrows go from it to the elements around it.
 import * as React from 'react'
 import { Button, Cluster, Column, Icon, Text } from '../../src/primitives'
@@ -7,10 +7,11 @@ import { useStoreApi } from './antidraw/renderer/canvas/flow-store'
 import { commentOnElement } from './antidraw/renderer/comments/pieces'
 import { clearSelection, getElementContext, walk } from './antidraw/renderer/inspector/bridge'
 import { useInspectorStore, type Picked } from './antidraw/renderer/inspector/store'
-import { describeTags, elementName, type SourceOf } from './antidraw/renderer/inspector/tags'
+import { describeTags, type SourceOf } from './antidraw/renderer/inspector/tags'
 import { isCanvasItself } from './antidraw/renderer/keys/react'
 import { isFromFrame } from './antidraw/renderer/keys/dispatcher'
 import { useCanvasTool } from './antidraw/renderer/store/canvas-tool'
+import { elementLabel } from './layout'
 
 const WALK = { ArrowUp: 'parent', ArrowDown: 'child', ArrowLeft: 'prev', ArrowRight: 'next' } as const
 
@@ -67,7 +68,7 @@ export function InspectBar({ sourceOf, labelOf }: { sourceOf: SourceOf; labelOf:
     className="nodrag nopan nowheel nokey absolute bottom-3 start-3 z-30 w-96 max-w-[calc(100%-1.5rem)] rounded-lg bg-raised p-3 shadow-float">
     <Column gap="sm" align="stretch">
       <div role="status">
-        <Text mono truncate as="div">{elementName(pick.info)}</Text>
+        <Text truncate as="div">{elementLabel(pick.info)}</Text>
         <Text variant="caption" as="div">{labelOf(pick.frame)} · {Math.round(pick.info.rect.width)} × {Math.round(pick.info.rect.height)}{place ? ` · ${place}` : ''}</Text>
       </div>
       <Cluster gap="sm">

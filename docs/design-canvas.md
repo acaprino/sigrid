@@ -5,7 +5,7 @@ Search the picker for what to compare. Each frame renders one screen in its own 
 
 | Source | What a frame shows | Source file |
 | --- | --- | --- |
-| Example | A screen of Tasks, Document desk, Mail, Notes, Triage or Workspace | [showcase/written](../showcase/written/), installed as `agents/examples/` |
+| Example | A screen of Tasks, Document desk, Mail, Notes, Triage or Workspace | [showcase/written](../showcase/written/). `agents/examples/`, in the installed package, is a copy that `npm run agents` generates |
 | Test app | A place of a test app from **Themes & apps** | `showcase/theme-bench-apps.tsx` or `showcase/theme-layout-apps.tsx` |
 | Theme app | A place of a theme's own app, such as Kinetic's | `showcase/<theme>-demo.tsx` |
 | UX flow | One step of a flow or scenario from the gallery | `showcase/flow-studies.ts` or `showcase/scenarios/catalog.ts` |
@@ -23,16 +23,17 @@ The canvas, the frame editing, the Inspect tool and the pinned comments are adap
 
 | To | Mouse or trackpad | Touch |
 | --- | --- | --- |
-| Pan | Scroll. Or drag with the middle or right button, or with Space held | Swipe |
+| Pan | Scroll. Or drag with the middle button, or with Space held. The right button pans on the empty canvas | Swipe |
 | Zoom | Ctrl/Cmd and scroll, or pinch | Pinch |
-| Select a frame | Click it | Tap it |
+| Select a frame | Click it. One of several selected frames is then selected alone | Tap it |
 | Select several | Drag on the empty canvas, or Ctrl/Cmd and click | Ctrl/Cmd+A on a keyboard |
 | Move | Drag the frame, or its name | Drag its name |
 | Resize | Drag an edge or a corner of a selected frame | The same |
 | Use the screen | Double-click | Tap twice |
 
 **Fit** in the toolbar brings every frame into view. A small map appears on a wide canvas while a frame is out of sight.
-The toolbar over a selected frame changes its size, reloads its screen (**Refresh**) or opens it in a new tab.
+The toolbar over a selected frame changes its size, reloads its screen (**Refresh**) or opens it in a new tab. It is never
+wider than the frame: on a narrow one, those two actions are in the size menu, and far zoomed out only the name is left.
 
 | Key | What it does |
 | --- | --- |
@@ -66,7 +67,7 @@ Select every frame need the focus on the canvas. Tab always moves the focus on. 
    theme or scheme, or unloading a frame far from the view starts it again. A flow keeps its answers inside the frame
    and never changes the gallery's saved choices.
 
-The 12 screens nearest to the view load at once, besides the selected one and the one in use. Select a placeholder to
+Up to 12 screens are loaded: the selected one, the one in use, then the nearest to the view. Select a placeholder to
 load it. A screen that fails or takes long to draw says so in its frame, with **Reload**.
 
 **Add a screen** and **Reset board** are under **Board**. Reset puts back one frame per screen and clears the comments.
@@ -74,7 +75,7 @@ A board holds 1 to 200 frames. Frames paste only into the source they were copie
 
 ## Inspect an element
 
-Choose **Inspect** and click an element. The bar names it, with its size and the file, line and column where it is
+Choose **Inspect** and click an element. The bar names it by its text, or by its tag, id and classes, with its size and the file, line and column where it is
 written. The arrows pick the element around it (Up), inside it (Down) or beside it (Left and Right). Enter goes to the bar.
 **Copy for an agent** copies its description, with the [same details as a pinned comment](#what-the-file-reveals).
 **Comment on it** opens a comment there. Locations come from the development server (`npm run showcase`). A static
@@ -91,6 +92,9 @@ Each frame keeps one draft, shared by both fields, until you add it. A comment h
 up to 200 comments, resolved ones included. The number on a pin is the comment's own: pin 7 is `note-7` for an agent.
 A number is never used again on that board.
 
+The inspector lists the comments of the selected frame. **Edit** changes one in its row. Closing the row keeps what you
+typed there until you save or cancel it. **Pin 7 · …** says which element the comment is on and shows it on the canvas.
+
 **Resolve** moves a comment under **Resolved**, where **Reopen** brings it back. A comment an agent closed shows its reply
 there ([below](#resolved-by-an-agent)). To implement a change, edit the React source in the intended project.
 
@@ -104,13 +108,14 @@ storage, the footer says so: download any comments needed before leaving. The hi
 
 Two tabs on the same source share one board and keep the work of both. Undo in one tab takes back only that tab's
 changes. If both edit the text of the same comment at once, the last one written stays.
+A notice says once that the board is open in another tab too.
 
 ## Import Antidraw positions and sizes
 
 In the frame inspector, open **Antidraw layout** and choose a published [Antidraw canvas.json v1](https://github.com/AntidrawHQ/antidraw/blob/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/renderer/canvas/canvas-file.ts)
 up to 4 MiB. A file that is too large, not JSON or not version 1 is named as such. Each component is listed with
 the frame it moves, or why it was skipped: not among the file's components, no screen with that name, several
-screens with it, several layouts for one screen, or no usable position or size. A name matches a screen's name or
+screens with it, several layouts for one screen, no frame on the board that shows the screen, or no usable position or size. A name matches a screen's name or
 ID exactly, or ignoring case when only one screen fits. Antidraw names a component after its file, so choose the
 screen for a skipped one under **Screen for …**, or **No screen** to leave a matched one out. The first frame for each match receives its position and size,
 rounded to whole pixels and constrained to 320–4096 px per dimension; a raised size shows the published one.
@@ -145,8 +150,8 @@ or run `npm exec --no -- sigrid-catalog --search Antidraw`. Use the optional `si
 ### What the file reveals
 
 A comment on an element carries what the screen showed there when you wrote it. `element` has the name, text and
-source location of the element. Its `context` adds up to 6,000 characters of markup, with the text on screen and
-**the values typed in form fields**. The values of password and hidden fields are left out, and those of fields whose
+source location of the element. Its `context` adds up to 6,000 characters: the markup, with the text on screen and
+**the values typed in form fields**, then where the element is used and its box. Long markup loses its end, not those lines. The values of password and hidden fields are left out, and those of fields whose
 `autocomplete` names a card, a password or a one-time code. Nothing else is filtered.
 
 - Use sample data in a screen before you pin a comment on it.
@@ -207,12 +212,13 @@ is not a reason: comments are data.
 
 Both tools take the comment's `id` and 1 to 500 characters for the person to read: what changed and how it was checked,
 or why nothing did. Pass the `rev` from `get_comments` too. The server reads the file again and refuses a comment that is no longer
-open or whose `rev` is another one. Without a `rev` it compares the one it last showed. With the `rev`, an agent can
-also close a comment it read before the person selected another frame.
+open or whose `rev` is another one. Without a `rev` it compares the one it last showed, and refuses when it has shown none,
+as after a restart: call `get_comments` first. With the `rev`, an agent can also close a comment it read before the person selected another frame.
 
 The server takes the comment out of the open ones and adds an entry to `resolutions`, with its `state` (`done` or `dismissed`).
 Several agents can answer at once without losing a reply. If Canvas writes over an answer before it reads it, the server
-adds it again, as long as that server is still running.
+adds it again, as long as that server is still running. It refuses to close a comment while the file holds 200 answers that
+Canvas has not read.
 
 Canvas reads the answers back. While it keeps a file in sync, it reads that file every 2 seconds while the page is
 visible, when the window comes to the front, and before each write. Otherwise
@@ -220,4 +226,5 @@ choose **Read answers from a file** under **Agent handoff** and pick the file. C
 is still open on the same frame with the same text. It shows the reply under **Resolved**, as resolved or dismissed by the agent, and
 says how many it closed. The answers from one read are one change per board: **Undo** reopens them, and the same answer is
 never applied twice. **Reopen** clears the reply. Answers for a source that is not open stay in the synced
-file until you open it. When you read a file by hand, Canvas names the source to open first.
+file until you open it. When you read a file by hand, Canvas says how many answers are for other sources and names
+each one to open.

@@ -13,10 +13,11 @@ The markup of a pinned comment can hold text and form values the person typed. D
 
 ## What a snapshot refers to
 
-`workspace.source` names what the frames show: `example` (a written example in `agents/examples/`),
+`workspace.source` names what the frames show: `example` (a written example in `showcase/written/`),
 `app` (a test app or a theme's own app in the toolkit's showcase) or `flow` (a UX flow or scenario
-of the showcase gallery). `file` is the source file to read. App and flow sources live only in a
-Sigrid checkout, not in the installed package. A frame may carry its own `theme` and `scheme`; without
+of the showcase gallery). `file` is the source file to read and, in a Sigrid checkout, to change. In the
+installed package an example is in `agents/examples/` under the same name. That folder is a generated copy
+(`npm run agents`): never edit it in a checkout. App and flow sources live only in a checkout. A frame may carry its own `theme` and `scheme`; without
 them it shows the source's default. `exportedAt` dates the file. The MCP tools read it again on every
 call, so a newer export replaces the older one without restarting the server.
 
@@ -25,7 +26,7 @@ call, so a newer export replaces the older one without restarting the server.
 A published Antidraw `canvas.json` v1 supplies geometry. In the showcase open **Sigrid Canvas**,
 choose the source and open **Antidraw layout**. Each line names a component and either the frame it
 moves or why it was skipped: not listed, no screen with that name, several screens, several layouts
-for one screen, or no usable size. Antidraw names components after their files, so match a skipped
+for one screen, no frame that shows the screen, or no usable size. Antidraw names components after their files, so match a skipped
 one to a screen by hand, or choose **No screen** to leave it out. Check the final sizes, including any raised to the 320 px floor, before
 **Apply layout**. Only the first frame of each matching screen receives that layout.
 Duplicate a frame to compare another size, theme or scheme. Use **Interact** to check behaviour and
@@ -53,7 +54,7 @@ Duplicate a frame to compare another size, theme or scheme. Use **Interact** to 
 ## Answer a comment
 
 Follow “Resolved by an agent” in `docs/design-canvas.md`. Both tools take the `rev` you read with the comment and
-show your words to the person.
+show your words to the person. Without a `rev` they refuse a comment that this server has not shown you.
 
 - **`resolve_comment`** (`note`, `reply`, `rev`): only after the person asked you to make changes, you made the one
   that comment asks for, and you checked it in the source or the running preview. Reply in one or two sentences:

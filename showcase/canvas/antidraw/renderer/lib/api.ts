@@ -3,7 +3,7 @@
 import type { ElementInfo } from "@/agent/protocol";
 import type { BoardFrame } from "../../../layout";
 
-export { MAX_NOTE, noteLimit } from "../../../layout";
+export { MAX_CONTEXT, MAX_NOTE, noteLimit } from "../../../layout";
 export type { BoardFrame, NoteElement, NotePin } from "../../../layout";
 
 // `draft`: open. The others are closed: `resolved` by the person, `done` and `dismissed` by an agent.

@@ -30,14 +30,22 @@ function passEscape() {
 }
 
 /**
- * The file that draws a source, as the dev server stamps it on elements: the packaged examples are copies of
- * showcase/written, and the file of a flow or a scenario only describes its steps.
+ * The file that draws a source, as the dev server stamps it on elements, where it is not the source's own: the file of
+ * a flow or a scenario only describes its steps.
  */
 const DRAWN_IN: Record<string, string> = {
   'showcase/flow-studies.ts': 'showcase/flow-stage.tsx',
   'showcase/scenarios/catalog.ts': 'showcase/scenarios/stage.tsx',
 }
-const drawnIn = (file: string) => DRAWN_IN[file] ?? file.replace(/^agents\/examples\//, 'showcase/written/')
+
+/** Whether the page around this one is the board: the frame agent answers its parent with the markup of the screen. */
+function onBoard() {
+  try {
+    return window.parent !== window && window.parent.location.origin === location.origin
+  } catch {
+    return false
+  }
+}
 
 /** Tells the board that the frame it named has drawn its screen, or never will. Alone in a tab, a preview tells nobody. */
 function report(type: 'component-size' | 'component-failed', frame: string | null) {
@@ -103,9 +111,9 @@ export async function mountPreview(root: Root, params: URLSearchParams) {
   const scheme = (): Scheme => fixed === 'light' || fixed === 'dark' ? fixed : source?.scheme ?? (system.matches ? 'dark' : 'light')
   const paint = () => applyTheme(document.documentElement, { theme: BASE_THEME, scheme: scheme() })
   paint()
-  // Finds and measures elements for the board's tools. A preview alone in a tab has no board to answer.
+  // Finds and measures elements for the board's tools. A preview alone in a tab, or in another site's page, has no board to answer.
   const framed = window.parent !== window
-  if (framed) void import('./antidraw/agent').then(({ started }) => { if (!started) console.warn('The frame has no agent: its address names no frame.') })
+  if (onBoard()) void import('./antidraw/agent').then(({ started }) => { if (!started) console.warn('The frame has no agent: its address names no frame.') })
   passEscape()
   if (fault !== null) return root.render(<Failed frame={frame} title={UNDRAWN} detail={fault} />)
   if (!source || !source.screens.some(s => s.id === screen)) {
@@ -118,7 +126,7 @@ export async function mountPreview(root: Root, params: URLSearchParams) {
   const { Preview } = source
   // Without a box of its own, the marker changes nothing in the screen's layout.
   const box = React.createRef<HTMLDivElement>()
-  const marker = { ref: box, [PREVIEW_ATTRIBUTE]: drawnIn(source.ref.file), style: { display: 'contents' } }
+  const marker = { ref: box, [PREVIEW_ATTRIBUTE]: DRAWN_IN[source.ref.file] ?? source.ref.file, style: { display: 'contents' } }
   const render = () => root.render(<div {...marker}>
     <Fault frame={frame}>
       <Preview screen={screen!} theme={theme ?? source.theme} scheme={scheme()} />

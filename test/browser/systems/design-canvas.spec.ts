@@ -1,6 +1,9 @@
 // Compare existing screens and hand a single frame’s notes to a local agent.
 import { spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import { mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test, type Page } from 'playwright/test'
@@ -42,6 +45,17 @@ function board(page: Page) {
       const { e, f } = new DOMMatrix(getComputedStyle(el).transform)
       return { x: Math.round(e), y: Math.round(f) }
     }),
+    /** Refresh or Open in a new tab. Beside the size on a wide frame, in the size menu of a narrow one. */
+    act: async (id: string, name: string) => {
+      const bar = page.locator(`.canvas-frame-toolbar[data-id="${id}"]`)
+      const beside = bar.getByRole('button', { name, exact: true })
+      if (await beside.count()) return beside.click()
+      await bar.getByRole('button', { name: /^Frame size/ }).click()
+      await page.getByRole('dialog', { name: 'Frame size' }).getByRole('button', { name, exact: true }).click()
+    },
+    /** The element on top at a point, by the frame whose name or screen it is in. */
+    under: (x: number, y: number) => page.evaluate(([x, y]) =>
+      document.elementFromPoint(x!, y!)?.closest('.canvas-frame-toolbar, .react-flow__node')?.getAttribute('data-id') ?? null, [x, y]),
   }
 }
 const at = async (locator: ReturnType<Page['locator']>, x: number, y: number) => {
@@ -122,12 +136,13 @@ test('the design canvas compares local screens with Antidraw layouts and scopes 
     await expect(button('Interact with selected frame')).toHaveAttribute('aria-pressed', 'false')
     // The screen stays as it was left until it is refreshed.
     await expect(screen('frame-1').getByText('Reminders', { exact: true })).toBeVisible()
-    await caption('frame-1').getByRole('button', { name: 'Refresh' }).click()
+    await board(page).act('frame-1', 'Refresh')
     await expect(screen('frame-1').getByText('Complete', { exact: true })).toBeVisible()
   })
 
   await test.step('a duplicate stands beside its original, and neither it nor a size moves the view', async () => {
     const before = await board(page).view()
+    await expect(page.getByRole('toolbar', { name: 'Design canvas tools' })).toHaveText(/Duplicate.*Remove/)
     await button('Duplicate selected frames').click()
     await expect(frames).toHaveCount(4)
     await expect(page.getByRole('combobox', { name: 'Selected frame' })).toContainText('2 · Today')
@@ -140,6 +155,17 @@ test('the design canvas compares local screens with Antidraw layouts and scopes 
     expect(await board(page).view()).toEqual(before)
     // The frames after it made room.
     expect((await board(page).place('frame-2')).x).toBe(454 + 768 + 64)
+    // Undo selects what changed, not the frames it pushed aside.
+    await button('Undo').click()
+    await expect(caption('frame-4')).toContainText('390 × 844')
+    await expect(board(page).selected).toHaveCount(1)
+    await expect(frame('frame-4')).toHaveClass(/selected/)
+    // The same from the frame's own size menu, which makes room too.
+    await caption('frame-4').getByRole('button', { name: /^Frame size/ }).click()
+    await page.getByRole('dialog', { name: 'Frame size' }).getByRole('button', { name: /Tablet/ }).click()
+    await expect(caption('frame-4')).toContainText('768 × 1024')
+    await expect.poll(async () => (await board(page).place('frame-2')).x).toBe(454 + 768 + 64)
+    await page.keyboard.press('Escape')
     await button('Fit all frames').click()
   })
 
@@ -183,7 +209,7 @@ test('the design canvas compares local screens with Antidraw layouts and scopes 
     expect(data.comments).toEqual([{ id: 'note-2', rev: expect.stringMatching(/^[0-9a-f]{8}$/), text: 'Review phone spacing' }])
     // The other note is named without its text, so that an agent that read it before can still close it.
     expect(data.openNotes).toMatchObject([{ frame: 'frame-4', note: 'note-1' }])
-    expect(data.workspace.source).toEqual({ kind: 'example', id: 'tasks', file: 'agents/examples/tasks.tsx' })
+    expect(data.workspace.source).toEqual({ kind: 'example', id: 'tasks', file: 'showcase/written/tasks.tsx' })
     expect(Date.parse(data.exportedAt)).not.toBeNaN()
     expect(raw).not.toContain('tablet layout')
     await page.getByText('Include comments on every frame', { exact: true }).click()
@@ -239,7 +265,7 @@ test('the design canvas compares local screens with Antidraw layouts and scopes 
     await expect(frames).toHaveCount(2)
     await page.keyboard.press('ControlOrMeta+a')
     await page.keyboard.press('Delete')
-    await expect(page.getByText('A board keeps at least one frame, so nothing was deleted.')).toBeVisible()
+    await expect(page.getByText('A board keeps at least one frame, so nothing was removed.')).toBeVisible()
     await expect(frames).toHaveCount(2)
     await button('Add a screen').click()
     await page.getByRole('menuitem', { name: 'Settings' }).click()
@@ -291,6 +317,39 @@ test('the canvas pans, zooms, selects and finds as a drawing board does', async 
     await expect(button('Undo')).toHaveAttribute('aria-disabled', 'true')
   })
 
+  await test.step('a click on one of several selected frames selects it alone, a drag by a name moves them all', async () => {
+    // After a box selection React Flow lays a rect over the group, which takes the click.
+    await frame('frame-2').click({ position: { x: 100, y: 200 }, force: true })
+    await expect(selected).toHaveCount(1)
+    await expect(status).toContainText('Frame 2 of 3, Board')
+    await page.keyboard.press('ControlOrMeta+a')
+    await expect(selected).toHaveCount(3)
+    const name = await at(caption('frame-2').locator('[data-frame-name]'), 12, 12)
+    await drag(page, name, { x: name.x + 30, y: name.y + 20 })
+    await expect.poll(async () => (await place('frame-3')).y).toBeGreaterThan(10)
+    await expect(selected).toHaveCount(3)
+    await button('Undo').click()
+    await expect.poll(() => place('frame-3')).toEqual({ x: 908, y: 0 })
+    await caption('frame-2').locator('[data-frame-name]').click()
+    await expect(selected).toHaveCount(1)
+    await expect(page.getByRole('combobox', { name: 'Selected frame' })).toContainText('2 · Board')
+    // With Ctrl the others stay, for the step after this one.
+    await frame('frame-1').click({ modifiers: ['ControlOrMeta'] })
+    await expect(selected).toHaveCount(2)
+  })
+
+  await test.step('Space and a drag pan the view over a frame too', async () => {
+    const [start, was] = [await view(), await place('frame-2')]
+    const over = await at(frame('frame-2'), 100, 200)
+    await page.mouse.move(over.x, over.y)
+    await page.keyboard.down('Space')
+    await drag(page, over, { x: over.x + 70, y: over.y + 40 })
+    await page.keyboard.up('Space')
+    await expect.poll(async () => Math.round((await view()).x - start.x)).toBe(70)
+    expect(await place('frame-2')).toEqual(was)
+    await button('Fit all frames').click()
+  })
+
   await test.step('a look and a size go to every selected frame as one step', async () => {
     await expect(selected).toHaveCount(2)
     await section('Size and look').click()
@@ -307,7 +366,22 @@ test('the canvas pans, zooms, selects and finds as a drawing board does', async 
     await button('Undo').click()
     await expect(caption('frame-1')).toContainText('Base')
     await expect(caption('frame-2')).toContainText('Base')
+    // A size that the first of them has already goes to the others as well.
+    await frame('frame-1').click()
+    await page.getByLabel('Width').fill('500')
+    await page.getByLabel('Width').press('Enter')
+    await expect(caption('frame-1')).toContainText('500 × 844')
+    await frame('frame-1').focus()
+    await page.keyboard.press('ControlOrMeta+a')
+    await page.getByLabel('Width').clear()
+    await page.getByLabel('Width').fill('500')
+    await page.getByLabel('Width').press('Enter')
+    for (const id of ['frame-1', 'frame-2', 'frame-3']) await expect(caption(id)).toContainText('500 × 844')
+    await button('Undo').click()
+    await button('Undo').click()
+    await expect(caption('frame-1')).toContainText('390 × 844')
     await section('Size and look').click()
+    await button('Fit all frames').click()
   })
 
   await test.step('a corner resizes a frame at the zoom of the view', async () => {
@@ -361,6 +435,46 @@ test('the canvas pans, zooms, selects and finds as a drawing board does', async 
     await button('Undo').click()
     await expect(status).toContainText('at 908, 0')
     await expect(button('Undo')).toHaveAttribute('aria-disabled', 'true')
+    await button('Fit all frames').click()
+  })
+
+  await test.step('after Undo and after Delete some frame that matters is in view, and the keyboard is on it', async () => {
+    const pane = (await page.locator('.react-flow').boundingBox())!
+    const shows = async (id: string) => {
+      const box = (await frame(id).boundingBox())!
+      return Math.min(pane.x + pane.width, box.x + box.width) - Math.max(pane.x, box.x) >= 47
+        && Math.min(pane.y + pane.height, box.y + box.height) - Math.max(pane.y, box.y) >= 47
+    }
+    /** Pans until only a sliver of a frame is left at the edge of the view. */
+    const leave = async (id: string) => {
+      const box = (await frame(id).boundingBox())!
+      await page.mouse.move(pane.x + pane.width / 2, pane.y + pane.height - 30)
+      await page.mouse.wheel(0, (box.y + box.height - pane.y - 20) / 1.2)
+      await expect.poll(() => shows(id)).toBe(false)
+    }
+    await frame('frame-3').click()
+    await page.keyboard.press('Alt+ArrowDown')
+    await expect(status).toContainText('at 908, 16')
+    await expect(page.locator('.react-flow [aria-live]').filter({ hasText: 'Moved down. Now at 908, 16.' })).toHaveCount(1)
+    await leave('frame-3')
+    await page.keyboard.press('ControlOrMeta+z')
+    await expect(status).toContainText('at 908, 0')
+    await expect.poll(() => shows('frame-3')).toBe(true)
+    await button('Fit all frames').click()
+    await frame('frame-3').click()
+    await leave('frame-2')
+    await page.keyboard.press('Delete')
+    await expect(frames).toHaveCount(2)
+    const left = page.locator('.react-flow__node.selected')
+    await expect(left).toBeFocused()
+    await expect.poll(async () => shows((await left.getAttribute('data-id'))!)).toBe(true)
+    await expect(page.locator('.react-flow [aria-live]').filter({ hasText: 'Removed 1 frame.' })).toHaveCount(1)
+    await page.keyboard.press('Enter')
+    await expect(button('Interact with selected frame')).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('Escape')
+    await button('Undo').click()
+    await expect(frames).toHaveCount(3)
+    await expect(page.locator('.react-flow [aria-live]').filter({ hasText: 'Undone.' })).toHaveCount(1)
     await button('Fit all frames').click()
   })
 
@@ -421,11 +535,16 @@ test('a comment stays on its element, and Inspect describes one for an agent', a
     await expect.poll(gap).toEqual(before)
     await page.reload()
     await drawn('frame-1')
-    await button('Edit').click()
-    await expect(page.getByRole('dialog', { name: 'Comment 1' }).getByLabel('Edit comment')).toHaveValue('Make this quieter')
-    await page.keyboard.press('Escape')
+    // Its row says where it is, and goes there.
+    await page.getByRole('complementary').getByRole('button', { name: 'Pin 1 · button “Complete”' }).click()
+    await expect(page.getByRole('dialog', { name: 'Comment 1' })).toContainText('Make this quieter')
+    await expect(pin).toBeInViewport()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog', { name: 'Comment 1' })).toHaveCount(0)
+    await button('Resolve').click()
+    await button('Resolved · 1').click()
+    await expect(page.getByRole('complementary').getByRole('button', { name: 'Pin 1 · button “Complete”' })).toBeVisible()
+    await button('Reopen').click()
     await button('Pointer').click()
     await expect(pin).toHaveCount(0)
   })
@@ -433,11 +552,13 @@ test('a comment stays on its element, and Inspect describes one for an agent', a
   await test.step('a pick can be copied, walked from with the arrows and commented on', async () => {
     if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.keyboard.press('i')
-    const spot = await at(frame('frame-1'), 60, 160)
-    await page.mouse.click(spot.x, spot.y)
+    const spot = (await board(page).screen('frame-1').getByText('Complete', { exact: true }).boundingBox())!
+    await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2)
     const picked = page.getByRole('group', { name: 'Picked element' })
     await expect(picked).toBeVisible()
     const named = picked.getByRole('status').filter({ hasText: /./ })
+    // By its text, as in the list of comments.
+    await expect(named).toContainText('button “Complete”')
     const name = await named.innerText()
     await page.keyboard.press('ArrowUp')
     await expect.poll(() => named.innerText()).not.toBe(name)
@@ -445,7 +566,7 @@ test('a comment stays on its element, and Inspect describes one for an agent', a
     if (browserName === 'chromium') {
       const copied = await page.evaluate(() => navigator.clipboard.readText())
       expect(copied).toContain('<canvas-selection>')
-      expect(copied).toContain('file="agents/examples/tasks.tsx"')
+      expect(copied).toContain('file="showcase/written/tasks.tsx"')
       expect(copied).toContain('screen="today"')
     }
     await picked.getByRole('button', { name: 'Comment on it' }).click()
@@ -557,12 +678,13 @@ test('test apps and UX flows open in frames, and Escape leaves a preview only wh
   await expect(interact).toHaveAttribute('aria-pressed', 'false')
 })
 
-// The real MCP server, as an agent calls it: one resolve_comment on the file.
+// The real MCP server, as an agent calls it: get_comments and one resolve_comment on the file.
 function resolveAsAgent(file: string, note: string, reply: string) {
-  const input = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'resolve_comment', arguments: { note, reply } } }) + '\n'
+  const input = [{ name: 'get_comments', arguments: {} }, { name: 'resolve_comment', arguments: { note, reply } }]
+    .map((params, id) => JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params }) + '\n').join('')
   const run = spawnSync(process.execPath, [join(process.cwd(), 'bin', 'sigrid-canvas-mcp.mjs'), file], { input, encoding: 'utf8' })
   expect(run.status, run.stderr).toBe(0)
-  return JSON.parse(run.stdout.trim()).result as { isError?: boolean; content: { text: string }[] }
+  return JSON.parse(run.stdout.trim().split('\n')[1]!).result as { isError?: boolean; content: { text: string }[] }
 }
 
 test('a file kept in sync follows the board, and a comment an agent resolves in it comes back once', async ({ page }) => {
@@ -705,7 +827,7 @@ test('a narrow touch canvas pans under a finger, moves a frame by its name and e
     await expect.poll(async () => (await frame('frame-1').boundingBox())?.width).toBeGreaterThan(250)
     await drawn('frame-1')
     // What a phone cannot do another way stays in the bar. The zoom, which a pinch covers, is in its menu.
-    for (const name of ['Interact with selected frame', 'Comment on an element', 'Remove selected frames']) await expect(button(name)).toBeVisible()
+    for (const name of ['Interact with selected frame', 'Comment on an element', 'Duplicate selected frames']) await expect(button(name)).toBeVisible()
     await expect(button('Zoom in')).toBeHidden()
 
     await test.step('a swipe over a screen moves the view and not the frame, with a tool on too', async () => {
@@ -739,6 +861,16 @@ test('a narrow touch canvas pans under a finger, moves a frame by its name and e
       await page.waitForTimeout(400)
       await button('Undo').tap()
       await expect.poll(() => place('frame-1')).toEqual({ x: 0, y: 0 })
+    })
+
+    await test.step('the rows of the size menu are as tall as a finger needs', async () => {
+      await caption('frame-1').getByRole('button', { name: /^Frame size/ }).tap()
+      const menu = page.getByRole('dialog', { name: 'Frame size' })
+      for (const name of [/^Phone/, /^Desktop/, 'Refresh']) {
+        expect((await menu.getByRole('button', { name }).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      }
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveCount(0)
     })
 
     await button('Frame settings and comments').tap()
@@ -825,6 +957,7 @@ test('large boards keep comparison frames available without loading every screen
     await page.keyboard.press('ControlOrMeta+d')
     await expect(frames).toHaveCount(n)
   }
+  await button('Fit all frames').click()
   const asleep = page.locator('.react-flow__node').filter({ has: page.locator('[data-frame-state="asleep"]') })
   await expect(asleep).toHaveCount(12)
   await expect(page.locator('.react-flow__node iframe')).toHaveCount(12)
@@ -837,5 +970,262 @@ test('large boards keep comparison frames available without loading every screen
   await button('Duplicate selected frames').click()
   await expect(frames).toHaveCount(25)
   await expect(frame(id).locator('iframe')).toBeAttached()
-  await expect(asleep.first()).toContainText('Select to load this screen')
+  // Its words keep their size on a board seen from afar.
+  await button('Fit all frames').click()
+  await expect.poll(async () => (await board(page).view()).zoom).toBeLessThan(0.5)
+  const words = page.getByText('Select to load this screen')
+  await expect(words).toHaveCount(13)
+  expect(await words.first().evaluate(el => {
+    const line = document.createRange()
+    line.selectNodeContents(el)
+    return line.getClientRects()[0]!.height
+  })).toBeGreaterThanOrEqual(11)
+})
+
+test('names cover no other frame’s name, and keep their letters while their details have room to give', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  const { caption, frames, under, drawn } = board(page)
+  await page.goto('/canvas.html?source=flow:flow-copilot')
+  await expect(frames).toHaveCount(4)
+  await drawn('frame-1')
+  await expect(caption('frame-1').getByRole('button', { name: /^Frame size/ })).toBeVisible()
+  for (const id of ['frame-2', 'frame-3', 'frame-4']) {
+    const name = await at(caption(id).locator('[data-frame-name]'), 4, 12)
+    expect(await under(name.x, name.y)).toBe(id)
+  }
+  await page.goto('/canvas.html')
+  await drawn('frame-1')
+  await board(page).button('Close').click()
+  const name = caption('frame-3').locator('[data-frame-name] > [dir]')
+  await expect(name.first()).toHaveText('3 · Settings')
+  // The canvas narrows: the size beside the name is cut, its letters are not.
+  for (const width of [1000, 900, 700, 620]) {
+    await page.setViewportSize({ width, height: 768 })
+    await board(page).button('Fit all frames').click()
+    const [whole, room, frame] = await caption('frame-3').evaluate(el => {
+      const [name] = el.querySelectorAll('[data-frame-name] > [dir]')
+      const range = document.createRange()
+      range.selectNodeContents(name!)
+      return [range.getBoundingClientRect().width, name!.getBoundingClientRect().width, el.getBoundingClientRect().width]
+    })
+    expect(room, `${width}px`).toBeGreaterThanOrEqual(Math.min(whole!, frame!) - 0.1)
+  }
+})
+
+test('a comment is edited in its row, also where the inspector covers the canvas', async ({ browser }) => {
+  test.slow()
+  for (const width of [390, 900]) await test.step(`${width} px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width === 390, reducedMotion: 'reduce' })
+    try {
+      const { button, choose, drawn } = board(page)
+      await page.goto('/canvas.html')
+      await drawn('frame-1')
+      if (await button('Frame settings and comments').isVisible() && !await page.getByLabel('Frame comment').isVisible()) await button('Frame settings and comments').click()
+      await choose('Selected frame', /3 · Settings/)
+      await page.getByLabel('Frame comment').fill('Whole frame')
+      await button('Add comment').click()
+      await button('Edit').click()
+      const field = page.getByLabel('Edit comment')
+      await expect(field).toBeFocused()
+      expect(await field.evaluate(el => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return document.elementFromPoint(x + width / 2, y + height / 2) === el
+      })).toBe(true)
+      // What is typed waits while the row is closed, until Save or Cancel.
+      await page.keyboard.type(', and its foot')
+      await page.keyboard.press('Escape')
+      await expect(field).toHaveCount(0)
+      await expect(button('Continue editing')).toBeFocused()
+      await expect(page.getByText('Whole frame', { exact: true })).toBeVisible()
+      await button('Continue editing').click()
+      await expect(field).toHaveValue('Whole frame, and its foot')
+      await page.keyboard.press('ControlOrMeta+Enter')
+      await expect(page.getByText('Whole frame, and its foot')).toBeVisible()
+      await expect(button('Edit')).toBeFocused()
+      await button('Edit').click()
+      await field.fill('Dropped')
+      await button('Cancel').click()
+      await expect(page.getByText('Whole frame, and its foot')).toBeVisible()
+    } finally {
+      await page.close()
+    }
+  })
+})
+
+test('the picker finds what is typed after the open name, and the keyboard stays with it', async ({ page }) => {
+  const { frames } = board(page)
+  await page.goto('/canvas.html')
+  await expect(frames).toHaveCount(3)
+  const field = page.getByRole('combobox', { name: 'Example, app or flow' })
+  await field.click()
+  await field.press('End')
+  await field.pressSequentially('mail')
+  await page.getByRole('option', { name: /^Mail/ }).first().click()
+  await expect(page).toHaveURL(/\?source=mail/)
+  await expect(frames).toHaveCount(2)
+  await expect(page.getByRole('combobox', { name: 'Example, app or flow' })).toBeFocused()
+})
+
+test('Canvas says what it cannot do, once and where it happens', async ({ page, context }) => {
+  test.slow()
+  const { button, frame, section, drawn } = board(page)
+  const notice = (text: string) => page.locator('[data-slot="toast"], [role="status"]').filter({ hasText: text }).filter({ visible: true })
+
+  await test.step('a click on a screen that is still loading', async () => {
+    let release = () => {}
+    const held = new Promise<void>(resolve => { release = resolve })
+    await page.route(url => url.searchParams.has('screen'), async route => {
+      await held
+      await route.continue()
+    })
+    await page.goto('/canvas.html')
+    await button('Comment on an element').click()
+    await expect(page.getByText('On the canvas, Escape leaves the tool.')).toBeVisible()
+    const spot = await at(frame('frame-1'), 60, 160)
+    await page.mouse.click(spot.x, spot.y)
+    await expect(notice('This screen is still loading.').first()).toBeVisible()
+    release()
+    await page.unrouteAll({ behavior: 'wait' })
+    await drawn('frame-1')
+    await button('Pointer').click()
+    // It goes by itself: the footer keeps only what lasts.
+    await expect(page.getByText('This screen is still loading.')).toHaveCount(0, { timeout: 12_000 })
+  })
+
+  await test.step('answers for another board, by the name the picker gives it', async () => {
+    await section('Agent handoff').click()
+    const file = {
+      format: 'sigrid-review-v1', workspace: { source: { kind: 'example', id: 'tasks', file: 'showcase/written/tasks.tsx' } },
+      resolutions: [{ source: 'app:specimen', frame: 'frame-1', note: 'note-1', rev: '00000000', reply: 'Done.', state: 'done', resolvedAt: '2026-12-24T10:00:00.000Z' }],
+    }
+    await page.getByLabel('Selection file with the agent’s answers').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) })
+    await expect(page.getByText('1 answer is for “Specimen”. Open it, then read the file again.').first()).toBeVisible()
+  })
+
+  await test.step('a frame opens alone in a new tab', async () => {
+    const [alone] = await Promise.all([context.waitForEvent('page'), board(page).act('frame-1', 'Open in a new tab')])
+    await expect(alone.getByText('Complete', { exact: true })).toBeVisible()
+    await expect(alone).toHaveURL(/source=tasks&screen=today/)
+    await alone.close()
+  })
+
+  await test.step('a board that another tab changes, not one this tab left behind', async () => {
+    await board(page).pick(/Mail/)
+    await expect(page).toHaveURL(/source=mail/)
+    const other = await context.newPage()
+    await other.goto('/canvas.html?source=tasks')
+    await other.getByLabel('Frame comment').fill('From the other tab')
+    await board(other).button('Add comment').click()
+    await expect(other.locator('[data-note]')).toHaveCount(1)
+    await page.waitForTimeout(400)
+    await expect(page.getByText(/open in another tab too/)).toHaveCount(0)
+    await board(page).pick(/Tasks/)
+    await expect(page.locator('[data-note]')).toHaveCount(1)
+    await other.getByLabel('Frame comment').fill('Another one')
+    await board(other).button('Add comment').click()
+    await expect(notice('This board is open in another tab too. The changes of both are kept.').first()).toBeVisible()
+    await other.close()
+  })
+
+  await test.step('a board that changed while the page was set aside is read again when it returns', async () => {
+    // No storage event comes for a write of the page itself, as none comes for a page the browser had set aside.
+    await page.evaluate(() => {
+      const key = 'sigrid.canvas.v1.tasks'
+      const kept = JSON.parse(localStorage.getItem(key)!)
+      kept.frames[0].comments[0].text = 'Changed meanwhile'
+      kept.revision++
+      kept.writes = [...kept.writes, 'elsewhere']
+      localStorage.setItem(key, JSON.stringify(kept))
+    })
+    await expect(page.getByText('Changed meanwhile')).toHaveCount(0)
+    await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+    await expect(page.getByText('Changed meanwhile')).toBeVisible()
+  })
+
+  await test.step('a screen that throws says so on the board, and can be loaded again', async () => {
+    // The screen asks the browser for its look as it draws: here that fails once.
+    let broken = true
+    await page.route(url => url.searchParams.get('screen') === 'today', async route => {
+      if (!broken) return route.continue()
+      const answer = await route.fetch()
+      await route.fulfill({ response: answer, body: (await answer.text()).replace('<head>', '<head><script>Object.defineProperty(window, "innerHeight", { get() { return 844 } }); const real = document.createElement; document.createElement = function (name, ...rest) { if (name === "nav" || name === "button") throw new Error("Broken on purpose"); return real.call(this, name, ...rest) }</script>') })
+    })
+    await page.goto('/canvas.html?source=tasks')
+    await expect(frame('frame-1').locator('[data-frame-state]')).toHaveAttribute('data-frame-state', 'failed', { timeout: 15_000 })
+    await expect(board(page).screen('frame-1').getByText('This screen could not be drawn.')).toBeVisible()
+    await expect(board(page).screen('frame-1').getByText('Broken on purpose')).toBeVisible()
+    broken = false
+    await frame('frame-1').getByRole('button', { name: 'Reload' }).click()
+    await drawn('frame-1')
+    await page.unrouteAll({ behavior: 'wait' })
+  })
+
+  await test.step('a browser that keeps nothing', async () => {
+    await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError') } })
+    await page.getByLabel('Frame comment').fill('Not kept')
+    await button('Add comment').click()
+    await expect(page.getByText('This browser does not keep boards. Download comments before leaving.').first()).toBeVisible()
+  })
+
+  await test.step('a page of another site that embeds a preview gets no answer from it', async () => {
+    const base = new URL(page.url()).origin
+    const site = createServer((_, answer) => {
+      answer.setHeader('content-type', 'text/html')
+      answer.end(`<script>window.got = []; onmessage = event => got.push(event.data)</script>
+        <iframe width="600" height="700" src="${base}/canvas.html?source=tasks&screen=today&frame=frame-1"></iframe>`)
+    }).listen(0, '127.0.0.1')
+    await once(site, 'listening')
+    const stranger = await context.newPage()
+    await stranger.goto(`http://127.0.0.1:${(site.address() as AddressInfo).port}/`)
+    await expect(stranger.frameLocator('iframe').getByText('Complete', { exact: true })).toBeVisible({ timeout: 15_000 })
+    await stranger.waitForTimeout(1000)
+    // The agent names itself in each message it sends.
+    expect(await stranger.evaluate(() => (window as unknown as { got: { ns?: string }[] }).got.filter(message => message?.ns))).toEqual([])
+    await stranger.close()
+    site.close()
+  })
+})
+
+test('a file in sync goes on after a reload by itself, or with a press when the browser asks again', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium keeps a file handle and can be asked for its permission.')
+  const { button, section } = board(page)
+  // A real handle, which the browser can keep: a file of the page's own storage instead of one the person picks.
+  await page.addInitScript(() => {
+    Object.assign(window, { showSaveFilePicker: async () => (await navigator.storage.getDirectory()).getFileHandle('review.json', { create: true }) })
+  })
+  const texts = () => page.evaluate(async () => {
+    const handle = await (await navigator.storage.getDirectory()).getFileHandle('review.json')
+    return (JSON.parse(await (await handle.getFile()).text()).comments as { text: string }[]).map(note => note.text)
+  }).catch(() => null) // Canvas is writing it.
+  const add = async (text: string) => {
+    await page.getByLabel('Frame comment').fill(text)
+    await button('Add comment').click()
+  }
+  await page.goto('/canvas.html')
+  await section('Agent handoff').click()
+  await button('Keep a file in sync').click()
+  await expect(page.getByText(/Keeping review.json in sync · written/)).toBeVisible()
+  await add('Before the reload')
+  await expect.poll(texts).toEqual(['Before the reload'])
+
+  await page.reload()
+  await add('After the reload')
+  await expect.poll(texts).toEqual(['Before the reload', 'After the reload'])
+
+  await page.addInitScript(() => {
+    let allowed = false
+    Object.assign((window as unknown as { FileSystemHandle: { prototype: object } }).FileSystemHandle.prototype, {
+      queryPermission: async () => allowed ? 'granted' : 'prompt',
+      requestPermission: async () => { allowed = true; return 'granted' },
+    })
+  })
+  await page.reload()
+  await expect(page.getByText(/The reload stopped the sync with review.json/).filter({ visible: true })).toHaveCount(1)
+  await add('While it waits')
+  await page.waitForTimeout(500)
+  expect(await texts()).toHaveLength(2)
+  await section('Agent handoff').click()
+  await button('Resume the sync').click()
+  await expect.poll(texts).toEqual(['Before the reload', 'After the reload', 'While it waits'])
+  await expect(page.getByText(/The reload stopped the sync/)).toHaveCount(0)
 })

@@ -61,7 +61,7 @@ const closing = (name, description, field, fieldDescription) => ({
     properties: {
       note: { type: 'string', pattern: NOTE_ID.source, description: 'The id of one open comment, as get_comments gives it.' },
       [field]: { type: 'string', minLength: 1, maxLength: MAX_REPLY, description: fieldDescription },
-      rev: { type: 'string', pattern: REV.source, description: 'The rev get_comments gave with the comment you acted on. A comment that changed since is not closed.' },
+      rev: { type: 'string', pattern: REV.source, description: 'The rev get_comments gave with the comment you acted on. A comment that changed since is not closed. Without it, call get_comments first.' },
     },
   },
 })
@@ -215,7 +215,7 @@ function find({ selected, comments, others, openNotes }, id) {
   return openNotes.find(item => item.note === id)
 }
 
-// What this server last showed for each note, for a client that does not pass the rev.
+// The rev this server last showed for each note, for a client that does not pass it.
 const shown = new Map()
 
 function close(state, note, reply, asked) {
@@ -225,13 +225,17 @@ function close(state, note, reply, asked) {
       const open = find(snapshot, note)
       if (!open) return refusal(`There is no open comment ${note} in the file. Call get_comments again: Canvas may have resolved, removed or rewritten it since you read it.`)
       const { frame, rev, text } = open
+      // Without a rev, a server started since the agent read the comment cannot tell whether it is still the same one.
       const read = asked ?? shown.get(note)
-      if (!read && text === undefined) return refusal(`The comment ${note} is on ${frame}, which is not the selected frame. Pass the rev get_comments gave you when you read it, or ask the person to select that frame.`)
-      if (read && read !== rev) return refusal(`The comment ${note} is not the one you read: it changed, or the file is now for another board. It is still open. Call get_comments again before you close it.`)
+      if (!read) return refusal(text === undefined
+        ? `The comment ${note} is on ${frame}, which is not the selected frame. Pass the rev get_comments gave you when you read it, or ask the person to select that frame.`
+        : `Nothing says which version of the comment ${note} you read. Pass the rev get_comments gave you, or call get_comments first. It is still open.`)
+      if (read !== rev) return refusal(`The comment ${note} is not the one you read: it changed, or the file is now for another board. It is still open. Call get_comments again before you close it.`)
+      if (resolutions(raw).length >= MAX_NOTES) return refusal(`The file already holds ${MAX_NOTES} answers that Canvas has not read. The comment ${note} is still open. Ask the person to let Canvas read them, by keeping the file in sync or with Read answers from a file, then call again.`)
       const resolvedAt = new Date().toISOString()
       const entry = { source: snapshot.workspace.source?.id ?? '', frame, note, rev, ...(text === undefined ? {} : { text }), reply, state, resolvedAt }
       shut(raw, note)
-      raw.resolutions = [...resolutions(raw), entry].slice(-MAX_NOTES)
+      raw.resolutions = [...resolutions(raw), entry]
       write(raw)
       remember(entry)
       return ok({ [state === 'done' ? 'resolved' : 'dismissed']: note, frame, reply, resolvedAt, next: 'Canvas shows it under Resolved when it next reads the file: within seconds while it keeps this file in sync, otherwise when the person reads the file back.' })

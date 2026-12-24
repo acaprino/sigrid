@@ -43,8 +43,8 @@ export function CanvasTools({ frame, interactive }: { frame: string; interactive
     </ToolbarGroup>
     <ToolbarSeparator />
     <CommandButton command="canvas.interact" label="Interact with selected frame" words="Interact" icon="play" pressed={interactive} />
-    <CommandButton command="canvas.delete" label="Remove selected frames" words="Remove" icon="delete" />
     <CommandButton command="canvas.duplicate" label="Duplicate selected frames" words="Duplicate" icon="copy" />
+    <CommandButton command="canvas.delete" label="Remove selected frames" words="Remove" icon="delete" />
     <CommandButton command="canvas.arrange" label="Arrange frames in rows" words="Arrange" icon="layout" />
     <CommandButton command="canvas.find" label="Find a frame" words="Find" icon="search" />
     <ToolbarSpacer />

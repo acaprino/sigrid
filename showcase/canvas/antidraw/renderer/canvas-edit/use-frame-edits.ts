@@ -3,7 +3,7 @@ import { useReactFlow } from "@xyflow/react";
 import { frameLayoutOf, frameNodeId, FRAME_PADDING, useCanvasControls, type FrameLayout, type FrameNode } from "@/renderer/canvas/Canvas";
 import { useStoreApi } from "@/renderer/canvas/flow-store";
 import type { FrameBoard, FrameContent, ListedFrame, Made } from "./board-frames";
-import { canvasHoldsFocus, focusFrame, selectFrames } from "./frame-focus";
+import { canvasHoldsFocus, focusFrame, inSight, selectFrames } from "./frame-focus";
 import { centredOn, frameTowards, offsetBy, PASTE_OFFSET, type StepKey } from "./frames";
 
 // The canvas's own changes to its frames: copy, cut, paste, duplicate and
@@ -51,7 +51,7 @@ const FOCUS_TRIES = 30;
 // canvas tells the board of it then (Canvas's MOVE_SETTLE_MS).
 const NUDGE_MS = 300;
 
-const LAST_FRAME = "A board keeps at least one frame, so nothing was deleted.";
+const LAST_FRAME = "A board keeps at least one frame, so nothing was removed.";
 
 const count = (n: number) => (n === 1 ? "1 frame" : `${n} frames`);
 
@@ -181,6 +181,10 @@ export const useFrameEdits = (board: FrameBoard) => {
         try {
           board.remove(names);
           await depart(names);
+          // Sigrid: the board has selected another frame: the keyboard and the view go to it.
+          const next = board.selected();
+          await focus(next);
+          bringBack([next]);
           say(`${said} ${count(names.length)}.`);
         } finally {
           left();
@@ -216,8 +220,16 @@ export const useFrameEdits = (board: FrameBoard) => {
       });
     };
 
+    // Sigrid: only when nothing of them can be seen: a change where they stand
+    // doesn't move the view.
+    const bringBack = (names: string[]) => {
+      const layouts = nodes().filter((n) => names.includes(n.data.componentName)).map(frameLayoutOf);
+      if (layouts.length > 0 && !inSight(store, layouts)) reveal(names);
+    };
+
     // Sigrid: an undo or a redo is the board's. What it brought back is
-    // selected, or what it moved or changed; when it only took frames away,
+    // selected, or what it changed, or else what it moved: a frame that only
+    // made room for a changed one isn't picked. When it only took frames away,
     // the frame the board has selected then.
     const travel = (direction: "undo" | "redo") => {
       const board = boardRef.current;
@@ -232,14 +244,19 @@ export const useFrameEdits = (board: FrameBoard) => {
         const gone = [...before.keys()].filter((id) => !here.has(id));
         const face = ({ content, layout }: ListedFrame) => JSON.stringify([content, layout]);
         const changed = after.filter((f) => before.has(f.id) && face(before.get(f.id)!) !== face(f));
+        const own = ({ content, layout: { width, height } }: ListedFrame) => JSON.stringify([content, width, height]);
+        const edited = changed.filter((f) => own(before.get(f.id)!) !== own(f));
+        const touched = edited.length > 0 ? edited : changed;
         await depart(gone);
         await shown(back.map((f) => f.id), true);
         const picked =
           back.length > 0 && back.length < after.length ? back.map((f) => f.id)
-          : back.length > 0 || gone.length > 0 || (changed.length > 1 && changed.length === after.length) ? [board.selected()]
-          : changed.map((f) => f.id);
+          : back.length > 0 || gone.length > 0 || (touched.length > 1 && touched.length === after.length) ? [board.selected()]
+          : touched.map((f) => f.id);
         await select(picked);
         if (picked.length === 1) await focus(picked[0]!);
+        bringBack(picked);
+        say(direction === "undo" ? "Undone." : "Redone.");
       });
     };
 
@@ -328,7 +345,7 @@ export const useFrameEdits = (board: FrameBoard) => {
 
       deleteSelected() {
         const names = staying().map((n) => n.data.componentName);
-        if (names.length > 0 && mayLeave(names)) deleteFrames(names, "Deleted");
+        if (names.length > 0 && mayLeave(names)) deleteFrames(names, "Removed");
       },
 
       // Before each change, flush: a run of arrow keys still settling is a
@@ -353,14 +370,15 @@ export const useFrameEdits = (board: FrameBoard) => {
       // Sigrid: the selected frames, a step of `by` pixels. React Flow's own
       // changes, so the canvas tells the board once, when the run ends.
       nudge(key: StepKey, by: number) {
-        const { nodeLookup, triggerNodeChanges, ariaLabelConfig } = store.getState();
+        const { nodeLookup, triggerNodeChanges } = store.getState();
         const moved = [...nodeLookup.values()]
           .filter((n) => n.selected)
           .map((n) => ({ id: n.id, position: { x: n.position.x + NUDGE[key].x * by, y: n.position.y + NUDGE[key].y * by } }));
         if (moved.length === 0) return;
         nudgedAt = performance.now();
         triggerNodeChanges(moved.map((n) => ({ ...n, type: "position" as const })));
-        say(ariaLabelConfig["node.a11yDescription.ariaLiveMessage"]({ direction: key.slice(5).toLowerCase(), ...moved[0]!.position }));
+        const { x: left, y: top } = moved[0]!.position;
+        say(`Moved ${moved.length === 1 ? "" : `${count(moved.length)} `}${key.slice(5).toLowerCase()}. ${moved.length === 1 ? "Now" : "The first is now"} at ${Math.round(left)}, ${Math.round(top)}.`);
         // The view goes along when a frame that was in it whole would leave it.
         const seen = view();
         const [one] = selected();

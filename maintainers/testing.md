@@ -10,6 +10,10 @@ Every new component, subpath or core system change in Sigrid MUST follow this fr
 
 Sigrid splits automated verification cleanly into four layers. Never duplicate browser layout or widget interaction assertions in jsdom when a Playwright E2E spec owns them, and never move fast pure-math contracts out of Vitest.
 
+The one exception is `showcase/canvas/antidraw`, code copied from Antidraw together with its jsdom tests. Keep both close
+to upstream, as [its README](../showcase/canvas/antidraw/README.md) says. What Sigrid Canvas does in a browser is tested in
+`test/browser/systems/design-canvas.spec.ts`.
+
 | Layer | Runner & Location | What belongs here | What does NOT belong here |
 |---|---|---|---|
 | **1. Pure unit & static contracts** | Vitest (`test/*.test.ts`, slim `test/*.test.tsx`) | Layer boundaries (`layers.test.ts`), token/palette/OKLCH contrast math, pure models/parsers/sanitizers/physics (`schedule-model`, `data-table-columns`, `widget-grid-engine`, `motion-primitives`, `rich-text` sanitizer, document/stream models), i18n word parity, CLI tools (`sigrid-audit`, `sigrid-catalog`, `sigrid-new`), export & release checks, and mocked host-boundary traps (fake-timer debounces, `QuotaExceededError`, rejected clipboard, `window.open` print popup, React `StrictMode` double-mount). | Real layout geometry, CSS tokens/RTL rendering, pointer/touch gestures, floating overlay positioning, keyboard focus choreography, visual audit rules. |

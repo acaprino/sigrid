@@ -1,9 +1,10 @@
 // The boards of this tab: their history, drafts and the answers they used, kept in the browser and shared with other
 // tabs that show the same source. No React: `subscribe` and `get` fit useSyncExternalStore, and a test passes its own
 // storage. Another tab's work is merged, never overwritten: a write first takes in what was written since this tab
-// last looked, and a `storage` event brings it in at once.
+// last looked, and a `storage` event brings it in at once. Two tabs can still write within the same moment, each before
+// it can read the other's: every version names the ones it holds, so the tab that hears of it finds what both started from.
 import {
-  applyAnswers, countIds, defaultFrames, reachedBy, restoreBoard, revise, same,
+  MAX_WRITES, applyAnswers, countIds, defaultFrames, reachedBy, restoreBoard, revise, same,
   type Answer, type BoardFrame, type Change, type Counters, type History, type Note, type Saved, type Screen, type View,
 } from './layout'
 import { MAX_NOTES, answerKey } from '../../bin/canvas-selection.mjs'
@@ -52,9 +53,12 @@ export function browserStorage(): Storage | null {
 type Entry = {
   source: BoardSource
   board: Board
-  /** The text this tab last read or wrote, and what it said: what both tabs started from when another one writes. */
+  /** The text this tab last read or wrote. */
   text: string | null
-  base: Saved
+  /** The versions this tab read or wrote, the last one at the end. */
+  seen: Saved[]
+  /** The names of the versions this tab's board holds the work of. */
+  writes: string[]
 }
 
 const parse = (text: string | null): unknown => {
@@ -64,6 +68,19 @@ const parse = (text: string | null): unknown => {
     return null
   }
 }
+
+/** Whether `board` names `version` among those it holds. One without a name came before all of them, while it names them all. */
+const holds = ({ writes }: Saved, version: Saved) => {
+  const name = version.writes.at(-1)
+  return name === undefined ? writes.length > 0 && writes.length < MAX_WRITES : writes.includes(name)
+}
+const lastWrites = (names: Iterable<string>) => [...new Set(names)].slice(-MAX_WRITES)
+
+/** When an answer was given: the last part of its key (`answerKey`). */
+const timeOf = (key: string) => key.split(' ').slice(2).join(' ')
+/** The latest answers used. Every tab keeps the same ones in the same order: else each would write its own for ever. */
+const lastTaken = (keys: Iterable<string>) => [...new Set(keys)]
+  .sort((a, b) => timeOf(a) < timeOf(b) ? -1 : timeOf(a) > timeOf(b) ? 1 : a < b ? -1 : 1).slice(-MAX_NOTES)
 
 /**
  * Two versions of a list that started from `base`. What only one side has stays, unless the other took it out and
@@ -128,7 +145,7 @@ export function createBoardStore({ storage, events, onMerge }: {
   storage: StorageLike | null
   /** The window: tells when another tab wrote and when the page goes. */
   events?: Pick<Window, 'addEventListener' | 'removeEventListener'>
-  /** Another tab changed this board and its work is now here too. */
+  /** Another tab changed this board, on show or not, and its work is now here too. */
   onMerge?: (id: string) => void
 }): BoardStore {
   const entries = new Map<string, Entry>()
@@ -146,18 +163,21 @@ export function createBoardStore({ storage, events, onMerge }: {
   }
 
   /** What is kept of a board. Drafts of frames that are gone stay in the tab only, for Undo. */
-  function kept({ board: { history, drafts, taken } }: Entry, revision: number): Saved {
+  function kept({ board: { history, drafts, taken }, writes }: Entry, revision: number): Saved {
     const { frames, selected } = history.current
     const shown = new Set(frames.map(f => f.id))
-    return { frames, selected, drafts: Object.fromEntries(Object.entries(drafts).filter(([id]) => shown.has(id))), counters: reachedBy(history), revision, taken }
+    return { frames, selected, drafts: Object.fromEntries(Object.entries(drafts).filter(([id]) => shown.has(id))), counters: reachedBy(history), revision, taken, writes }
   }
+
+  const remember = (entry: Entry, version: Saved) => { entry.seen = [...entry.seen, version].slice(-MAX_WRITES) }
 
   /** Takes in what another tab wrote. True when this tab still has something the other lacks. */
   function adopt(entry: Entry, text: string | null): boolean {
-    const { source, base } = entry
+    const { source, seen } = entry
     const theirs = restoreBoard(parse(text), source.screens, source.themes)
     entry.text = text
     if (!theirs) return true
+    const base = seen.filter(version => holds(theirs, version)).at(-1) ?? seen.at(-1)!
     const { history, drafts, taken } = entry.board
     const reached = reachedBy(history)
     const { names, counters } = clashes(base.frames, history.current.frames, theirs.frames, {
@@ -174,11 +194,12 @@ export function createBoardStore({ storage, events, onMerge }: {
     }
     set(entry, {
       history: { counters: countIds(current.frames, counters), current, past: history.past.map(merge), future: history.future.map(merge) },
-      drafts: merged, taken: [...new Set([...theirs.taken, ...taken])].slice(-MAX_NOTES),
+      drafts: merged, taken: lastTaken([...theirs.taken, ...taken]),
     })
-    entry.base = theirs
+    remember(entry, theirs)
+    entry.writes = lastWrites([...entry.writes, ...theirs.writes])
     const now = kept(entry, theirs.revision)
-    return !same({ ...now, selected: '' }, { ...theirs, selected: '' })
+    return !same({ ...now, selected: '', writes: [] }, { ...theirs, selected: '', writes: [] })
   }
 
   function save(id: string) {
@@ -192,11 +213,12 @@ export function createBoardStore({ storage, events, onMerge }: {
         adopt(entry, text)
         onMerge?.(id)
       }
-      const next = kept(entry, entry.base.revision + 1)
+      entry.writes = lastWrites([...entry.writes, crypto.randomUUID().slice(0, 8)])
+      const next = kept(entry, entry.seen.at(-1)!.revision + 1)
       const written = JSON.stringify(next)
       storage.setItem(STORE + id, written)
       entry.text = written
-      entry.base = next
+      remember(entry, next)
       set(entry, { kept: true })
     } catch {
       set(entry, { kept: false })
@@ -242,9 +264,9 @@ export function createBoardStore({ storage, events, onMerge }: {
         } catch { /* The first change says that nothing is kept. */ }
         const saved = restoreBoard(parse(text), source.screens, source.themes)
         const frames = saved?.frames ?? defaultFrames(source.screens, source.device)
-        const base: Saved = saved ?? { frames, selected: frames[0]!.id, drafts: {}, counters: countIds(frames), revision: 0, taken: [] }
+        const base: Saved = saved ?? { frames, selected: frames[0]!.id, drafts: {}, counters: countIds(frames), revision: 0, taken: [], writes: [] }
         const history: History = { current: { frames, selected: base.selected }, past: [], future: [], counters: base.counters }
-        entry = { source, text, base, board: { history, drafts: base.drafts, taken: base.taken, kept: !!storage } }
+        entry = { source, text, seen: [base], writes: base.writes, board: { history, drafts: base.drafts, taken: base.taken, kept: !!storage } }
         entries.set(id, entry)
       }
       const { history } = entry.board
@@ -281,7 +303,7 @@ export function createBoardStore({ storage, events, onMerge }: {
         const fresh = answers.filter(answer => answer.source === source && !taken.includes(answerKey(answer)))
         if (!fresh.length) continue
         const { frames, count, dismissed } = applyAnswers(history.current.frames, fresh)
-        set(entry, { taken: [...taken, ...fresh.map(answerKey)].slice(-MAX_NOTES), history: revise(history, { frames }) })
+        set(entry, { taken: lastTaken([...taken, ...fresh.map(answerKey)]), history: revise(history, { frames }) })
         save(source)
         if (count) closed.push({ source, done: count - dismissed, dismissed })
         tell()

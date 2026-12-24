@@ -608,7 +608,7 @@ const zoomTo = (zoom: number) =>
     flow.store!.setState({ transform: [0, 0, zoom] });
   });
 
-it("fits a frame's name to its frame at each zoom, hidden where it can't, and gives the one selected all of it", async () => {
+it("fits a frame's name to its frame at each zoom, selected or not, and hides it where it can't", async () => {
   await renderCanvas(undefined, undefined, { children: <CatchStore /> });
   // Its width as measured: jsdom measures none.
   await resize("Card", 300, 200, false);
@@ -616,7 +616,7 @@ it("fits a frame's name to its frame at each zoom, hidden where it can't, and gi
   // 300 × 0.05: 15px, under MIN_TOOLBAR_WIDTH, so hidden.
   await zoomTo(0.05);
   const tooNarrow = toolbarOf("Card");
-  // Selected, while hidden: its whole name and its buttons, at any zoom.
+  // Sigrid: selected, it takes no more, so it covers no other frame's name.
   await select("Card");
   const selected = toolbarOf("Card");
   await zoomTo(1);
@@ -630,10 +630,34 @@ it("fits a frame's name to its frame at each zoom, hidden where it can't, and gi
   expect({ atOne, tooNarrow, selected, selectedAtOne, deselected, widened }).toEqual({
     atOne: { width: "300px", visibility: "", w: "300" },
     tooNarrow: { width: "15px", visibility: "hidden", w: "300" },
-    selected: { width: "", visibility: "", w: undefined },
-    selectedAtOne: { width: "", visibility: "", w: undefined },
+    selected: { width: "15px", visibility: "hidden", w: "300" },
+    selectedAtOne: { width: "300px", visibility: "", w: "300" },
     deselected: { width: "300px", visibility: "", w: "300" },
     widened: { width: "30px", visibility: "", w: "600" },
+  });
+});
+
+// Sigrid: not from upstream.
+it("gives a selected frame's toolbar what its width on screen has room for, the rest from its size menu", async () => {
+  const onFullscreen = vi.fn();
+  await renderCanvas(undefined, undefined, { sizeMenu: true, props: { onFullscreen }, children: <CatchStore /> });
+  await resize("Card", 400, 200, false);
+  await select("Card");
+  const buttons = () => [...document.querySelectorAll('.canvas-frame-toolbar[data-id="Card"] button')].map((b) => b.getAttribute("aria-label")?.split(":")[0]);
+  const wide = buttons();
+  await zoomTo(0.5);
+  const narrow = buttons();
+  await act(async () => sizeTrigger().click());
+  const open = [...document.querySelectorAll<HTMLElement>('[role="dialog"][aria-label="Frame size"] [aria-label="Frame"] button')];
+  const rows = open.map((b) => b.textContent);
+  await act(async () => open[1]!.click());
+  await zoomTo(0.2);
+  expect({ wide, narrow, rows, opened: onFullscreen.mock.calls.length, tiny: buttons() }).toEqual({
+    wide: ["Frame size", "Refresh", "Open in a new tab"],
+    narrow: ["Frame size"],
+    rows: ["Refresh", "Open in a new tab"],
+    opened: 1,
+    tiny: [],
   });
 });
 
@@ -1080,8 +1104,8 @@ it("shows a frame's label, detail and open notes instead of its id, and keeps tw
   const names = [...document.querySelectorAll<HTMLElement>(".canvas-frame-toolbar")].map((t) => t.textContent);
   const nodes = [...document.querySelectorAll<HTMLElement>(".react-flow__node")].map((n) => `${n.dataset.id}: ${n.getAttribute("aria-label")}`);
   expect({ names, nodes }).toEqual({
-    names: ["InboxBrera, dark22 open notes", "Inbox"],
-    nodes: ["frame-1: Inbox, Brera, dark, 2 open notes", "frame-2: Inbox"],
+    names: ["InboxBrera, dark22 open comments", "Inbox"],
+    nodes: ["frame-1: Inbox, Brera, dark, 2 open comments", "frame-2: Inbox"],
   });
 });
 

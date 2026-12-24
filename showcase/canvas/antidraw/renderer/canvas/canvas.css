@@ -107,7 +107,7 @@
   pointer-events: auto;
 }
 
-/* Sized to its frame: the name, no wider, cut with an ellipsis. */
+/* Sized to its frame, selected or not: no wider, the name cut with an ellipsis. */
 .canvas-frame-toolbar[data-w] .canvas-frame-pill {
   max-width: 100%;
 }

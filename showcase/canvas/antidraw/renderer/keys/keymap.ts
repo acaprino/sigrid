@@ -25,7 +25,7 @@ export const COMMANDS = {
   "canvas.cut": { label: "Cut", group: "Canvas" },
   "canvas.paste": { label: "Paste", group: "Canvas" },
   "canvas.duplicate": { label: "Duplicate", group: "Canvas" },
-  "canvas.delete": { label: "Delete", group: "Canvas" },
+  "canvas.delete": { label: "Remove", group: "Canvas" },
   "canvas.undo": { label: "Undo", group: "Canvas" },
   "canvas.redo": { label: "Redo", group: "Canvas" },
   "canvas.selectAll": { label: "Select all frames", group: "Canvas" },

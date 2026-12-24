@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { Button, Kbd, Textarea } from "@acaprino/sigrid/primitives";
 import type { ElementInfo } from "@/agent/protocol";
 import { cn } from "@/renderer/lib/utils";
-import { MAX_NOTE } from "@/renderer/lib/api";
+import { MAX_CONTEXT, MAX_NOTE } from "@/renderer/lib/api";
 import { getElementContext, markElement, onCommentClick } from "@/renderer/inspector/bridge";
 import { useInspectorStore } from "@/renderer/inspector/store";
 import { describeContext } from "@/renderer/inspector/tags";
@@ -119,7 +119,7 @@ const openBox = (frame: string, pos: Pos, element: ElementInfo | null) => {
   useCommentStore.setState({ box, opened: null });
   if (!element) return;
   void getElementContext([{ frame, info: element }]).then(([seen]) => {
-    if (seen) useCommentStore.setState((s) => (s.box === box ? { box: { ...box, context: describeContext(seen) } } : s));
+    if (seen) useCommentStore.setState((s) => (s.box === box ? { box: { ...box, context: describeContext(seen, MAX_CONTEXT) } } : s));
   });
 };
 

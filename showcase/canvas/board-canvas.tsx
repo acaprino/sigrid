@@ -22,7 +22,7 @@ import { previewAddress, type BoardFrame } from './layout'
 import { describeLook } from './frame-look'
 import type { LoadedSource } from './sources'
 
-/** Screens loaded at once at most, besides the one selected and the one in use. The nearest to the view come first. */
+/** Screens loaded at once at most: the one selected and the one in use, then the nearest to the view. */
 const LIVE = 12
 const layer: FrameLayer = frame => <>{renderFrameInspector(frame)}{renderFrameComments(frame)}</>
 const openAlone = (url: string) => void window.open(url, '_blank', 'noopener')
@@ -42,6 +42,20 @@ function SelectionLink({ primary, select }: { primary: string; select: (id: stri
     if (chosen) selectFrames(store, [primary])
     else if (selected.length) select(selected.at(-1)!)
   }, [store, primary, present, ids, select])
+  return null
+}
+
+/** A click a tool can't use yet: without a word it would seem to have opened something. */
+function LoadingClicks({ notify }: { notify: (message: string) => void }) {
+  const domNode = useStore(s => s.domNode)
+  React.useEffect(() => {
+    if (!domNode) return
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as Element).closest('[data-frame-shield]')) notify('This screen is still loading.')
+    }
+    domNode.addEventListener('click', onClick)
+    return () => domNode.removeEventListener('click', onClick)
+  }, [domNode, notify])
   return null
 }
 
@@ -66,7 +80,7 @@ function BoardCommands({ primary, interact, interactive, arrange, reset }: { pri
   return null
 }
 
-export function BoardCanvas({ source, frames, primary, drafts, board, notes, interactive, setInteractive, select, commit, arrange, reset, labelOf }: {
+export function BoardCanvas({ source, frames, primary, drafts, board, notes, interactive, setInteractive, select, commit, arrange, reset, labelOf, notify }: {
   source: LoadedSource
   frames: BoardFrame[]
   primary: string
@@ -81,6 +95,8 @@ export function BoardCanvas({ source, frames, primary, drafts, board, notes, int
   arrange: () => void
   reset: () => void
   labelOf: (frame: string) => string
+  /** Says something once, over the board. */
+  notify: (message: string) => void
 }) {
   const tool = useCanvasTool()
   const id = source.ref.id
@@ -125,6 +141,7 @@ export function BoardCanvas({ source, frames, primary, drafts, board, notes, int
       setInteractive(interactive ? null : primary)
     }} />
     <CommentFlow frames={frames} drafts={drafts} actions={notes} />
+    <LoadingClicks notify={notify} />
     <InspectBar sourceOf={sourceOf} labelOf={labelOf} />
   </Canvas>
 }

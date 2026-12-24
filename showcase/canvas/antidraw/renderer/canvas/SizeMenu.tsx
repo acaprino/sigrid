@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentType, type KeyboardEvent, type RefObject } from "react";
 import { Button, Icon, Input, Popover, PopoverContent, PopoverTrigger, Separator } from "@acaprino/sigrid/primitives";
+import type { IconName } from "@acaprino/sigrid/primitives";
 import { ToolbarButton } from "@acaprino/sigrid/layout";
 import { MAX_SIZE, MIN_SIZE, PRESETS, clampSize, presetAt, type FrameSize } from "./frame-size";
 
@@ -113,6 +114,7 @@ export const SizeMenu = ({
   onSizeChange,
   huggedHeight,
   Covers,
+  more,
 }: {
   size: FrameSize;
   // Called with how to change the frame's size as it is when applied, so
@@ -123,6 +125,9 @@ export const SizeMenu = ({
   // Rendered while the menu is open: the host's word that something covers
   // the canvas.
   Covers?: ComponentType;
+  // Sigrid: the toolbar's other actions, while the frame is too narrow on
+  // screen for them. The button then has its icon only.
+  more?: { label: string; icon: IconName; run?: () => void }[];
 }) => {
   const [open, setOpen] = useState(false);
   const widthId = useId();
@@ -164,7 +169,7 @@ export const SizeMenu = ({
           actionDisplay="both"
           icon={<Shape w={size.w} h={height} />}
         >
-          <span className="@max-lg/canvas:hidden">{name}</span>
+          {!more && <span>{name}</span>}
           <Icon name="chevronDown" className="size-3" />
         </ToolbarButton>
       </PopoverTrigger>
@@ -189,7 +194,7 @@ export const SizeMenu = ({
                 data-autofocus={checked || undefined}
                 data-size-preset={p.id}
                 onClick={() => onSizeChange(() => ({ w: p.w, h: p.h }))}
-                className="w-full justify-start"
+                className="w-full justify-start pointer-coarse:min-h-11"
               >
                 <Shape w={turned ? p.h : p.w} h={turned ? p.w : p.h} />
                 <span>{p.label}</span>
@@ -214,6 +219,23 @@ export const SizeMenu = ({
             <SizeField axis="H" value={height} dropped={dropped} onChange={(n) => onSizeChange((s) => ({ ...s, h: n }))} />
           </div>
         </div>
+        {more && (
+          <>
+            <Separator />
+            <div role="group" aria-label="Frame" onKeyDown={moveInList} className="flex flex-col">
+              {more.map(({ label, icon, run }) => (
+                <Button key={label} variant="ghost" className="w-full justify-start pointer-coarse:min-h-11" icon={<Icon name={icon} />} actionDisplay="both"
+                  onClick={() => {
+                    setOpen(false);
+                    run?.();
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </>
+        )}
         {Covers && <Covers />}
       </PopoverContent>
     </Popover>

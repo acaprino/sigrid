@@ -13,7 +13,7 @@ import pkg from '../../package.json'
 import { FRAME_PADDING, useFocusComponent, type FrameLayout } from './antidraw/renderer/canvas/Canvas'
 import { useStore, useStoreApi } from './antidraw/renderer/canvas/flow-store'
 import { boardFrames } from './antidraw/renderer/canvas-edit/board-frames'
-import { focusFrame } from './antidraw/renderer/canvas-edit/frame-focus'
+import { focusFrame, inSight } from './antidraw/renderer/canvas-edit/frame-focus'
 import type { NoteActions } from './antidraw/renderer/comments/CommentFlow'
 import { openNote, useCommentStore } from './antidraw/renderer/comments/store'
 import type { FrameNode } from './antidraw/renderer/canvas/Canvas'
@@ -29,9 +29,11 @@ import {
 } from './layout'
 import { NotesList } from './notes-list'
 import { FIRST_SOURCE, loadSource, type LoadedSource } from './sources'
-import { useBoards, type Boards } from './use-boards'
+import { leftMessage, useBoards, type Boards } from './use-boards'
 import { useFileSync, type FileSync } from './use-file-sync'
 
+/** The width from which the inspector stands beside the canvas. Under it, it covers a part of the canvas. */
+const INSPECTOR_STEP = 1000
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : one + 's'}`
 
 function parse(text: string): unknown {
@@ -42,24 +44,40 @@ function parse(text: string): unknown {
   }
 }
 
-/** The picker of a source, in the title bar. */
-function SourcePicker({ boards }: { boards: Boards }) {
+const coarse = window.matchMedia('(pointer: coarse)')
+
+/** The picker of a source, in the title bar. `refocus` outlives it: whether the next one takes the focus. */
+function SourcePicker({ boards, refocus }: { boards: Boards; refocus: React.RefObject<boolean> }) {
   const { index, source, open, opening } = boards
   const [query, setQuery] = React.useState('')
+  const { name } = source.ref
   const options = React.useMemo(() => {
     const all = index ?? [{ value: source.ref.id, label: source.ref.name, detail: '' }]
-    const words = query.trim().toLowerCase()
+    // The field holds the name of the open source: a click and some typing add to it.
+    const words = (query.startsWith(name) ? query.slice(name.length) : query).trim().toLowerCase()
     return words ? all.filter(entry => (entry.label + ' ' + entry.detail).toLowerCase().includes(words)) : all
-  }, [index, source, query])
-  return <Combobox size="sm" className="w-56 sm:w-72" aria-label="Example, app or flow" placeholder="Search examples, apps and flows"
-    options={options} value={opening ?? source.ref.id} onQuery={setQuery} onValueChange={next => { if (next) void open(next) }} loading={!index && query !== ''} />
+  }, [index, source, name, query])
+  // Another source draws the whole board anew, this field too: the keyboard goes on from the new one.
+  const box = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    box.current?.querySelector('input')?.focus()
+  }, [refocus])
+  return <div ref={box}><Combobox size="sm" className="w-56 sm:w-72" aria-label="Example, app or flow" placeholder="Search examples, apps and flows"
+    options={options} value={opening ?? source.ref.id} onQuery={setQuery} loading={!index && query !== ''} onValueChange={next => {
+      if (!next) return
+      refocus.current = !coarse.matches && !!box.current?.contains(document.activeElement)
+      void open(next)
+    }} /></div>
 }
 
 function Workspace({ first, frame, notice }: { first: LoadedSource; frame?: string | null; notice?: string }) {
   const boards = useBoards(first, frame, notice)
   const { store, source, take } = boards
   const [every, setEvery] = React.useState(false)
-  const [panel, setPanel] = React.useState(() => window.innerWidth >= 1000)
+  const [panel, setPanel] = React.useState(() => window.innerWidth >= INSPECTOR_STEP)
+  const refocus = React.useRef(false)
   // Read from the store when it is asked for: a file in sync and a download get the board as it is then.
   const make = React.useCallback((): Selection => {
     const { history: { current: { frames, selected } }, taken } = store.get(source.ref.id)!
@@ -67,7 +85,7 @@ function Workspace({ first, frame, notice }: { first: LoadedSource; frame?: stri
   }, [store, source, every])
   const sync = useFileSync({ make, take: answers => take(answers).left, subscribe: store.subscribe })
   return <ReactFlowProvider key={source.ref.id}>
-    <Board boards={boards} make={make} every={every} setEvery={setEvery} sync={sync} panel={panel} setPanel={setPanel} />
+    <Board boards={boards} make={make} every={every} setEvery={setEvery} sync={sync} panel={panel} setPanel={setPanel} refocus={refocus} />
   </ReactFlowProvider>
 }
 
@@ -109,18 +127,18 @@ function useNotes({ store, source, dispatch, offerUndo }: Boards, say: (text: st
   }, [store, id, dispatch, offerUndo, say])
 }
 
-const coarse = window.matchMedia('(pointer: coarse)')
 function hintFor(interactive: boolean, tool: ReturnType<typeof getCanvasTool>) {
   if (interactive) return coarse.matches ? 'The screen is in use. Press Interact again to leave it.' : 'The screen is in use. Escape leaves it.'
   if (tool === 'inspect') return coarse.matches ? 'Tap an element to pick it.' : 'Click an element to pick it, or press Enter on a frame. The arrows go to the ones around it.'
-  if (tool === 'comment') return coarse.matches ? 'Tap an element to comment on it.' : 'Click an element to comment on it. Escape leaves the tool.'
+  if (tool === 'comment') return coarse.matches ? 'Tap an element to comment on it.' : 'Click an element to comment on it. On the canvas, Escape leaves the tool.'
   return coarse.matches ? 'Swipe to move the view. Drag a frame by its name.' : 'Drag to move or to select several. Double-click or press Enter to interact.'
 }
 
-function Board({ boards, make, every, setEvery, sync, panel, setPanel }: {
+function Board({ boards, make, every, setEvery, sync, panel, setPanel, refocus }: {
   boards: Boards; make: () => Selection; every: boolean; setEvery: (every: boolean) => void; sync: FileSync; panel: boolean; setPanel: (open: boolean) => void
+  refocus: React.RefObject<boolean>
 }) {
-  const { store, source, board, dispatch, take, message, answered, setAnswered, offerUndo, removed, dismiss, setMessage } = boards
+  const { store, source, board, dispatch, take, index, answered, setAnswered, offerUndo, notice, dismiss, notify } = boards
   const id = source.ref.id
   const { frames, selected } = board.history.current
   const frame = frames.find(f => f.id === selected) ?? frames[0]!
@@ -156,9 +174,10 @@ function Board({ boards, make, every, setEvery, sync, panel, setPanel }: {
 
   const edits = React.useMemo(() => {
     const nameOf = (f: BoardFrame) => names.get(f.screen) ?? 'Screen'
-    const base = boardFrames({ source: id, sourceName: source.ref.name, history: () => store.get(id)!.history, dispatch, label: nameOf, notice: setMessage })
+    const base = boardFrames({ source: id, sourceName: source.ref.name, history: () => store.get(id)!.history, dispatch, label: nameOf, notice: notify })
     const travel = (go: () => void) => () => {
       setInteractive(null)
+      say('')
       go()
     }
     return {
@@ -171,14 +190,13 @@ function Board({ boards, make, every, setEvery, sync, panel, setPanel }: {
         offerUndo(gone.length === 1 ? `“${nameOf(gone[0]!)}” removed` : `${gone.length} frames removed`)
       },
     }
-  }, [store, id, source, names, dispatch, offerUndo, setMessage])
+  }, [store, id, source, names, dispatch, offerUndo, notify])
 
-  // The view stays where it is, unless none of the selected frame would be in it.
+  // The view stays where it is, unless the selected frame could not be seen in it.
   const bringBack = () => requestAnimationFrame(() => requestAnimationFrame(() => {
     const { current } = store.get(id)!.history
     const f = current.frames.find(x => x.id === current.selected)
-    const { transform: [x, y, zoom], width, height } = flowStore.getState()
-    if (f && f.x * zoom + x < width && (f.x + f.width) * zoom + x > 0 && f.y * zoom + y < height && (f.y + f.height) * zoom + y > 0) return
+    if (f && inSight(flowStore, [f])) return
     void flow.fitView({ padding: FRAME_PADDING, maxZoom: 1 })
   }))
   const place = (next: BoardFrame[], primary?: string) => {
@@ -217,7 +235,8 @@ function Board({ boards, make, every, setEvery, sync, panel, setPanel }: {
     const read = readAnswers(parse(text))
     if (!read) return setAnswered('The file is not a Sigrid Canvas selection.')
     const { said: taken, left } = take(read.answers)
-    setAnswered(taken || (left.length ? `The file is for “${read.source}”. Open it here, then read the file again.` : 'The file has no new answers.'))
+    const elsewhere = leftMessage(left, name => index?.find(entry => entry.value === name)?.label ?? name)
+    setAnswered([taken, elsewhere].filter(Boolean).join(' ') || 'The file has no new answers.')
   }
 
   const full = frameLimit(frames)
@@ -226,14 +245,14 @@ function Board({ boards, make, every, setEvery, sync, panel, setPanel }: {
   const where = live.length > 1 ? `${live.length} of ${plural(frames.length, 'frame')} selected`
     : live.length ? `Frame ${frames.indexOf(frame) + 1} of ${frames.length}, ${names.get(frame.screen)}, ${frame.width} × ${frame.height} at ${frame.x}, ${frame.y}` : `${plural(frames.length, 'frame')}, none selected`
   const syncing = sync.state?.error || sync.stopped ? syncStatus(sync) : ''
-  const news = [message, answered, syncing, board.kept ? '' : 'This browser does not keep boards. Download comments before leaving.'].filter(Boolean).join(' ')
+  const news = [answered, syncing, board.kept ? '' : 'This browser does not keep boards. Download comments before leaving.'].filter(Boolean).join(' ')
 
   return <>
-    <AppShell className="text-ink" contentLabel="Design canvas" steps={{ sidebar: 0, rail: 0, inspector: 1000 }}
+    <AppShell className="text-ink" contentLabel="Design canvas" steps={{ sidebar: 0, rail: 0, inspector: INSPECTOR_STEP }}
       titleBar={<TitleBar>
         <Toolbar aria-label="Sigrid Canvas">
           <ToolbarBrand name="Sigrid Canvas" className="hidden sm:flex" />
-          <SourcePicker boards={boards} />
+          <SourcePicker boards={boards} refocus={refocus} />
           <ToolbarSpacer />
           <CommandButton command="canvas.undo" label="Undo" icon="undo" />
           <CommandButton command="canvas.redo" label="Redo" icon="redo" />
@@ -256,7 +275,11 @@ function Board({ boards, make, every, setEvery, sync, panel, setPanel }: {
               if (notes.add(frame.id, board.drafts[frame.id] ?? '') !== null) notes.setDraft(frame.id, '')
             }}
             resolve={note => notes.resolve(frame.id, note)} reopen={note => notes.reopen(frame.id, note)} remove={note => notes.remove(frame.id, note)}
-            open={openNote} />
+            edit={(note, text) => notes.edit(frame.id, note, text)}
+            open={note => {
+              if (window.innerWidth < INSPECTOR_STEP) setPanel(false)
+              openNote(note)
+            }} />
           <Column gap="xs" align="stretch">
             <Disclosure label="Size and look" summary={lookSummary(frame, source)} summaryWhen="always">
               <FrameLook source={source} frame={frame} count={targets.length} resize={resize} look={look} />
@@ -289,12 +312,12 @@ function Board({ boards, make, every, setEvery, sync, panel, setPanel }: {
       </>}
     >
       <BoardCanvas source={source} frames={frames} primary={frame.id} drafts={board.drafts} board={edits} notes={notes}
-        interactive={interactive} setInteractive={setInteractive} select={select} commit={commit} arrange={arrange} reset={reset} labelOf={labelOf} />
+        interactive={interactive} setInteractive={setInteractive} notify={notify} select={select} commit={commit} arrange={arrange} reset={reset} labelOf={labelOf} />
     </AppShell>
-    <Toasts items={removed ? [{ id: removed.id, text: removed.text, undo: { hint: undo?.shortcut, onClick: () => {
+    <Toasts items={notice ? [{ id: notice.id, text: notice.text, ...(notice.frames ? { undo: { hint: undo?.shortcut, onClick: () => {
       focusFrame(flowStore, null)
       void undo?.run()
-    } } }] : []} durationMs={8000} onDismiss={dismiss} />
+    } } } : {}) }] : []} durationMs={8000} onDismiss={dismiss} />
     <CommandPalette />
   </>
 }

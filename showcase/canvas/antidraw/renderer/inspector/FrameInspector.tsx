@@ -62,7 +62,7 @@ export const FrameInspector = ({
     });
   }, [frame, iframe, wheel]);
 
-  return on && !ready ? <div className="nodrag nopan absolute inset-0 z-20" /> : null;
+  return on && !ready ? <div data-frame-shield="" className="nodrag nopan absolute inset-0 z-20" /> : null;
 };
 
 // How long the canvas's zoom stays put before the outlined frame hears it.

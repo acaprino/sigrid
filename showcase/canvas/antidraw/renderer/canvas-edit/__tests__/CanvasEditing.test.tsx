@@ -258,13 +258,13 @@ it("deletes the selected frame, and undo puts it back where it was, notes and al
   await press("Delete");
   await settle();
   const afterDelete = Object.keys(positions());
-  // The focus went with the frame: the canvas has it, and its keys.
-  const focused = document.activeElement === pane();
+  // Sigrid: the keyboard goes on from the frame that's left, not from the canvas around it.
+  const focused = document.activeElement?.closest<HTMLElement>(".react-flow__node")?.dataset.id;
   await press("z", ctrl);
   await settle();
   expect({ afterDelete, focused, at: positions()["frame-1"], frames: canvas.frames(), selected: selected() }).toEqual({
     afterDelete: ["frame-2"],
-    focused: true,
+    focused: "frame-2",
     at: "10,20",
     frames: [TODAY, WEEK],
     selected: ["frame-1"],
@@ -476,7 +476,7 @@ it("keeps the last frame of the board, and says so", async () => {
     ids: ["frame-2"],
     cut: [],
     entries: 1,
-    notices: Array(3).fill("A board keeps at least one frame, so nothing was deleted."),
+    notices: Array(3).fill("A board keeps at least one frame, so nothing was removed."),
   });
 });
 

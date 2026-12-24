@@ -1,5 +1,6 @@
 import {
   ReactFlow,
+  useKeyPress,
   useReactFlow,
   type Node,
   type NodeTypes,
@@ -169,6 +170,8 @@ type FrameActions = {
   interactive: string | null;
   setInteractive: (componentName: string | null) => void;
   live: ReadonlySet<string> | null;
+  // Sigrid: Space is held: a drag pans, over a frame and its name too.
+  panning: boolean;
 };
 
 // Drawn over a frame's preview, for a host's own tools (the shell's
@@ -183,6 +186,7 @@ const FrameActionsContext = createContext<FrameActions>({
   interactive: null,
   setInteractive: () => {},
   live: null,
+  panning: false,
 });
 
 // The frames' toolbars share one layer over the canvas. A pan moves the
@@ -206,6 +210,13 @@ const toolbarTransform = (x: number, y: number, zoom: number) =>
 const MIN_TOOLBAR_WIDTH = 24;
 const toolbarWidth = (width: number, zoom: number) => width * zoom;
 const toolbarHidden = (px: number) => (px < MIN_TOOLBAR_WIDTH ? "hidden" : "");
+
+// Sigrid: a selected frame's too, so it covers no other frame's name. Its size
+// and buttons are beside the name while the frame is wide enough on screen;
+// under the first width only the size is, with the rest in its menu, and under
+// the second only the name.
+const WIDE_TOOLBAR = 384;
+const NARROW_TOOLBAR = 112;
 
 // Sizes a frame's toolbar to its frame on screen or, with no width, lets it
 // take what it needs. The one writer of its width and visibility, for its
@@ -233,13 +244,13 @@ const FrameToolbar = ({
   id: string;
   x: number;
   y: number;
-  // The frame's width on the canvas; none for a toolbar that takes what it
-  // needs (a selected frame's, its buttons out).
+  // The frame's width on the canvas; none until it's known.
   width: number | undefined;
   zIndex: number;
   children: ReactNode;
 }) => {
   const layer = useContext(ToolbarLayerContext);
+  const { panning } = useContext(FrameActionsContext);
   const store = useStoreApi();
   const ref = useRef<HTMLDivElement>(null);
   // Before the paint, and only when its width changes (a resize, a select):
@@ -254,7 +265,7 @@ const FrameToolbar = ({
   return createPortal(
     <div
       ref={ref}
-      className="react-flow__node-toolbar canvas-frame-toolbar nodrag nopan nokey"
+      className={cn("react-flow__node-toolbar canvas-frame-toolbar nodrag nokey", !panning && "nopan")}
       data-id={id}
       // For the layer, which places and sizes it again when the zoom changes.
       data-x={x}
@@ -449,9 +460,8 @@ const IframeNode = memo(({ componentName, title, url, selected, state, onLoad, o
             onLoad={onLoad}
           />
         )}
-        {state === "asleep" ? (
-          <div className="absolute inset-0 grid place-items-center bg-paper p-6 text-lg text-ink-mute">Select to load this screen</div>
-        ) : (!url || state === "waiting") && (
+        {/* Asleep, its words are in its toolbar, at a size that reads at any zoom. */}
+        {state === "asleep" ? <div className="absolute inset-0 bg-paper" /> : (!url || state === "waiting") && (
           <div data-frame-loading="" className="absolute inset-0 flex flex-col gap-4 bg-paper p-6">
             <Skeleton width="40%" height={24} />
             <Skeleton width="80%" />
@@ -551,9 +561,9 @@ const inView = (
   return right > 0 && bottom > 0 && left < state.width && top < state.height;
 };
 
-// Sigrid: the frames that may be loaded when the host caps them (maxLive): the
-// one in use and the one selected, then the nearest to the middle of the view,
-// chosen again once the view settles. null: all of them.
+// Sigrid: the frames that may be loaded when the host caps them (maxLive): that
+// many in all, the one in use and the one selected first, then the nearest to the
+// middle of the view, chosen again once the view settles. null: all of them.
 const useLiveFrames = (max: number | undefined, interactive: string | null) => {
   const store = useStoreApi();
   const [live, setLive] = useState<ReadonlySet<string> | null>(max === undefined ? null : new Set<string>());
@@ -616,6 +626,12 @@ const useNameDrag = (id: string) => {
       };
       const onEnd = (to: PointerEvent) => {
         if (to.pointerId !== pointerId) return;
+        // The click a drag ends with isn't one on the frame (onNodeClick).
+        const drop = (click: Event) => click.stopPropagation();
+        if (dragged) {
+          handle.addEventListener("click", drop);
+          setTimeout(() => handle.removeEventListener("click", drop));
+        }
         // As a press on the frame itself gives it the keyboard.
         domNode?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
         handle.removeEventListener("pointermove", onMove);
@@ -650,7 +666,13 @@ const IframeNodeRenderer = ({
   const multiSelected = useStore((s) => selected && s.nodes.filter((n) => n.selected).length > 1);
   // The one frame selected: its toolbar opens, its whole name and its buttons.
   const solo = selected && !multiSelected;
-  const { onFullscreen, onSeeCode, onRefresh, onFrameActivity, onFrameSize, MenuCovers, readOnly, live } = useContext(FrameActionsContext);
+  // Sigrid: what its toolbar has room for. A zoom renders it only as this changes.
+  const room = useStore((s) => {
+    const node = solo && (s.nodeLookup.get(id) as IframeReactFlowNode | undefined);
+    const px = node ? toolbarWidth(frameWidth(node), s.transform[2]) : 0;
+    return px >= WIDE_TOOLBAR ? "all" : px >= NARROW_TOOLBAR ? "size" : "name";
+  });
+  const { onFullscreen, onSeeCode, onRefresh, onFrameActivity, onFrameSize, MenuCovers, readOnly, live, panning } = useContext(FrameActionsContext);
   const asleep = !!live && !live.has(id);
   const [state, setState] = useState<FrameState>("waiting");
   const shownUrlRef = useRef(url);
@@ -757,6 +779,7 @@ const IframeNodeRenderer = ({
   }, [iframeUrl, state, store, id]);
 
   const name = data.label ?? data.componentName;
+  const shown = asleep && live.size > 0 ? "asleep" : state;
   const onNamePointerDown = useNameDrag(id);
 
   return (
@@ -765,7 +788,7 @@ const IframeNodeRenderer = ({
         id={id}
         x={positionAbsoluteX}
         y={positionAbsoluteY}
-        width={solo ? undefined : width}
+        width={width}
         zIndex={zIndex}
       >
         <PillToggleToolbar
@@ -773,21 +796,25 @@ const IframeNodeRenderer = ({
           detail={data.detail}
           notes={data.notes}
           failed={state === "failed"}
-          onNamePointerDown={readOnly ? undefined : onNamePointerDown}
+          onNamePointerDown={readOnly || panning ? undefined : onNamePointerDown}
           nodeId={id}
           selected={solo}
+          room={room}
           onRefresh={handleRefresh}
           onFullscreen={handleFullscreen}
           onSeeCode={handleSeeCode}
           size={size}
         />
+        {shown === "asleep" && (
+          <p className="absolute inset-x-0 top-full mt-4 px-1 text-center text-xs text-ink-mute">Select to load this screen</p>
+        )}
       </FrameToolbar>
       <IframeNode
         componentName={data.componentName}
         title={`${name} preview`}
         url={iframeUrl}
         selected={selected}
-        state={asleep && live.size > 0 ? "asleep" : state}
+        state={shown}
         onLoad={handleLoad}
         onReload={handleRefresh}
       />
@@ -831,7 +858,7 @@ const frameData = (component: CanvasComponent, frameUrl: (componentName: string)
 });
 // For the frame's node, the group a screen reader lands on.
 const frameLabel = ({ name, label, detail, notes }: CanvasComponent) =>
-  [label ?? name, detail, notes ? `${notes} open ${notes === 1 ? "note" : "notes"}` : ""].filter(Boolean).join(", ");
+  [label ?? name, detail, notes ? `${notes} open ${notes === 1 ? "comment" : "comments"}` : ""].filter(Boolean).join(", ");
 
 // Zero-area nodes match every selection box (xyflow's containment check is
 // overlappingArea >= width * height, trivially true when the area is 0), so
@@ -955,8 +982,8 @@ type CanvasProps = {
   // canvas keeps it itself.
   interactive?: string | null;
   onInteractiveChange?: (componentName: string | null) => void;
-  // Sigrid: how many screens are loaded at once at most, the nearest to the
-  // view, besides the one in use and the one selected. Without it, all.
+  // Sigrid: how many screens are loaded at once at most: the one in use, the
+  // one selected, then the nearest to the view. Without it, all.
   maxLive?: number;
   // Sigrid: how the frames are brought into view as the canvas opens.
   fitViewOptions?: FitViewOptions;
@@ -1335,14 +1362,18 @@ export const Canvas = ({
     setOwnInteractive(componentName);
     onInteractiveChangeRef.current?.(componentName);
   }, []);
+  const selectOnly = useCallback(
+    (id: string) =>
+      setNodes((nodes) =>
+        nodes.some((n) => n.id === id) && nodes.some((n) => !!n.selected !== (n.id === id))
+          ? nodes.map((n) => (!!n.selected === (n.id === id) ? n : { ...n, selected: n.id === id }))
+          : nodes,
+      ),
+    [setNodes],
+  );
   useEffect(() => {
     if (!interactive) return;
-    const id = frameNodeId(interactive);
-    setNodes((nodes) =>
-      nodes.some((n) => n.id === id) && nodes.some((n) => !!n.selected !== (n.id === id))
-        ? nodes.map((n) => (!!n.selected === (n.id === id) ? n : { ...n, selected: n.id === id }))
-        : nodes,
-    );
+    selectOnly(frameNodeId(interactive));
     // Escape ends it wherever the focus is, unless something open took the key
     // first. On the document: ahead of the page's own keys, on the window.
     const onKey = (e: KeyboardEvent) => {
@@ -1353,7 +1384,7 @@ export const Canvas = ({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [interactive, setInteractive, setNodes]);
+  }, [interactive, setInteractive, selectOnly]);
 
   const { finger, onPress, onKey: onArrowKey } = useFinger();
   // Keys on a frame itself, before React Flow's own: Enter on the frame
@@ -1543,6 +1574,29 @@ export const Canvas = ({
     }
   }, [soloBoxSelection, store]);
 
+  // Sigrid: a plain click on one of several selected frames selects it alone:
+  // React Flow leaves the group. After a box selection the click lands on the
+  // rect over the group.
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (e.shiftKey || e.ctrlKey || e.metaKey || !(e.target as HTMLElement).matches(".react-flow__nodesselection-rect")) return;
+      const at = reactFlow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
+      const under = nodesRef.current.filter(
+        (n) => n.selected && at.x >= n.position.x && at.x <= n.position.x + frameWidth(n) && at.y >= n.position.y && at.y <= n.position.y + frameHeight(n),
+      ).at(-1);
+      if (under) selectOnly(under.id);
+    },
+    [reactFlow, selectOnly],
+  );
+  const handleNodeClick = useCallback(
+    (e: React.MouseEvent, node: IframeReactFlowNode) => {
+      if (!e.shiftKey && !e.ctrlKey && !e.metaKey) selectOnly(node.id);
+    },
+    [selectOnly],
+  );
+  // Sigrid: React Flow pans with Space held only where nothing is dragged.
+  const panning = useKeyPress(keysOff ? null : "Space");
+
   // The toolbars' layer (FrameToolbar), kept in step with the viewport.
   const domNode = useStore((s) => s.domNode);
   const toolbarHost = useMemo(() => domNode?.querySelector(".react-flow__renderer") ?? null, [domNode]);
@@ -1598,8 +1652,9 @@ export const Canvas = ({
       interactive,
       setInteractive,
       live,
+      panning,
     }),
-    [onFullscreen, sizeMenu, resizeFrame, onSeeCode, onRefresh, frameLayer, framesTakePointer, onFrameActivity, readOnly, interactive, setInteractive, live],
+    [onFullscreen, sizeMenu, resizeFrame, onSeeCode, onRefresh, frameLayer, framesTakePointer, onFrameActivity, readOnly, interactive, setInteractive, live, panning],
   );
 
   return (
@@ -1608,8 +1663,9 @@ export const Canvas = ({
      <ToolbarLayerContext.Provider value={toolbarLayer}>
       <div
         // Sigrid: nokey while a tool has the screens: Escape is the tool's then, and React Flow's own would deselect the frame.
-        className={cn("@container/canvas h-full w-full bg-paper-2 relative", framesTakePointer && "nokey", className)}
+        className={cn("@container/canvas h-full w-full bg-paper-2 relative", framesTakePointer && "nokey", panning && "[&_.react-flow\\_\\_nodesselection-rect]:pointer-events-none!", className)}
         onPointerDownCapture={onPress}
+        onClick={handleClick}
         onKeyDownCapture={handleFrameKeys}
       >
         <ReactFlow
@@ -1622,7 +1678,8 @@ export const Canvas = ({
           maxZoom={8}
           minZoom={0.05}
           // Sigrid: under a finger a frame isn't dragged, so the swipe is the view's.
-          nodesDraggable={!readOnly && !finger}
+          nodesDraggable={!readOnly && !finger && !panning}
+          onNodeClick={handleNodeClick}
           nodesConnectable={false}
           elementsSelectable={true}
           selectNodesOnDrag={true}

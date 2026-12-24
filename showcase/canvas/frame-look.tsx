@@ -29,7 +29,8 @@ function SizeField({ axis, value, update }: { axis: 'width' | 'height'; value: n
     if (!typed.trim() || !Number.isInteger(n) || n < min || n > MAX_SIZE) return setError(`Use a whole number from ${min} to ${MAX_SIZE}.`)
     setError('')
     setTyped(null)
-    if (n !== value) update(n)
+    // Also the size it shows: the other selected frames can have another one.
+    update(n)
   }
   return <FormField label={axis === 'width' ? 'Width' : 'Height'} error={error || undefined}>
     <Input type="number" inputMode="numeric" min={min} max={MAX_SIZE} value={typed ?? String(value)} onChange={e => setTyped(e.target.value)}
