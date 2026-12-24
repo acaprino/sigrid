@@ -618,6 +618,11 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
 
     const syncBtn = statusBar.getByRole('button', { name: 'Sync', exact: true })
     // The bar clips above and below: a control of a cell draws its 2px ring inside itself, whole.
+    // First in the body that scrolls, the row keeps its whole focus ring inside it.
+    expect(await panel.getByRole('button', { name: 'Build source' }).evaluate((el) => {
+      const { outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(el)
+      return outlineStyle === 'solid' && el.getBoundingClientRect().top - parseFloat(outlineOffset) - parseFloat(outlineWidth) >= el.closest('[data-slot="panel-body"]')!.getBoundingClientRect().top
+    })).toBe(true)
     await syncBtn.focus()
     await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Tab')

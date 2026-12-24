@@ -63,5 +63,26 @@ test('ScrollArea cancels a pull and recovers from thrown and rejected refreshes'
   await page.keyboard.press('End')
   await expect.poll(() => files.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
   await expectCleanAudit(page, { touch: true })
+  await test.step('at the edge of a small pad a quiet button and a folding row keep their ring whole and their words on the line', async () => {
+    const tight = stage.getByRole('region', { name: 'Tight list' })
+    for (const theme of ['base', 'lume']) {
+      await setBenchState(page, { theme, scheme: 'light', dir: 'ltr' })
+      const line = (await tight.getByText('Three files', { exact: true }).boundingBox())!.x
+      for (const name of ['Show all', 'Undo the move', 'Details']) {
+        const control = tight.getByRole('button', { name, exact: true })
+        await control.focus()
+        const at = await control.evaluate((el) => {
+          const { outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(el)
+          const text = document.createRange()
+          text.selectNodeContents(el.querySelector('svg') ?? el)
+          const first = el.querySelector('svg')?.getBoundingClientRect() ?? text.getBoundingClientRect()
+          return { style: outlineStyle, ring: el.getBoundingClientRect().left - parseFloat(outlineOffset) - parseFloat(outlineWidth) - el.closest('[data-slot="scroll-area"]')!.getBoundingClientRect().left, first: first.left }
+        })
+        expect(at.style).toBe('solid')
+        expect(at.ring, `${theme} ${name}: room for the ring at the start`).toBeGreaterThanOrEqual(0)
+        expect(Math.abs(at.first - line), `${theme} ${name}: on the line of the text`).toBeLessThanOrEqual(1.5)
+      }
+    }
+  })
   assertNoErrors()
 })
