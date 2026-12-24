@@ -201,27 +201,37 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     const count = chatSection.locator('[data-slot="prompt-input-count"]')
     const row = chatSection.locator('[data-slot="prompt-input-row"]')
 
-    // On a wide page and in a narrow pane the edges of the field are those of the messages, and the column is centred.
+    // On a wide page and in a narrow pane the edges of the field are those of the messages, and the column is centred,
+    // with the bar of a scrolling thread and without it.
     for (const width of [1408, 900, 390]) {
       await setStageWidth(page, width)
-      const edges = await chatSection.locator('[data-slot="chat"]').evaluate((chat) => {
-        const content = chat.querySelector('[data-slot="conversation-content"]')!
-        const style = getComputedStyle(content)
-        const box = content.getBoundingClientRect()
-        const field = chat.querySelector('[data-slot="prompt-input"]')!.getBoundingClientRect()
-        const host = chat.getBoundingClientRect()
-        return {
-          start: field.left - (box.left + parseFloat(style.paddingLeft)),
-          end: field.right - (box.right - parseFloat(style.paddingRight)),
-          centre: (field.left + field.right - host.left - host.right) / 2,
-          width: field.width,
-        }
-      })
-      expect(Math.abs(edges.start), `start edge at ${width}px`).toBeLessThanOrEqual(0.5)
-      expect(Math.abs(edges.end), `end edge at ${width}px`).toBeLessThanOrEqual(0.5)
-      expect(Math.abs(edges.centre), `centre at ${width}px`).toBeLessThanOrEqual(0.5)
-      expect(edges.width).toBeGreaterThan(280)
-      expect(edges.width).toBeLessThanOrEqual(768)
+      for (const overflow of ['scroll', 'hidden']) {
+        const edges = await chatSection.locator('[data-slot="chat"]').evaluate((chat, overflowY) => {
+          const thread = chat.querySelector<HTMLElement>('[data-slot="conversation-thread"]')!
+          thread.style.overflowY = overflowY
+          const content = chat.querySelector('[data-slot="conversation-content"]')!
+          const style = getComputedStyle(content)
+          const box = content.getBoundingClientRect()
+          const field = chat.querySelector('[data-slot="prompt-input"]')!.getBoundingClientRect()
+          const host = chat.getBoundingClientRect()
+          const measured = {
+            start: field.left - (box.left + parseFloat(style.paddingLeft)),
+            end: field.right - (box.right - parseFloat(style.paddingRight)),
+            centre: (field.left + field.right - host.left - host.right) / 2,
+            width: field.width,
+            sideways: thread.scrollWidth - thread.clientWidth,
+          }
+          thread.style.overflowY = ''
+          return measured
+        }, overflow)
+        const where = `at ${width}px with overflow ${overflow}`
+        expect(Math.abs(edges.start), `start edge ${where}`).toBeLessThanOrEqual(0.5)
+        expect(Math.abs(edges.end), `end edge ${where}`).toBeLessThanOrEqual(0.5)
+        expect(Math.abs(edges.centre), `centre ${where}`).toBeLessThanOrEqual(0.5)
+        expect(edges.sideways, `no sideways scroll ${where}`).toBe(0)
+        expect(edges.width).toBeGreaterThan(280)
+        expect(edges.width).toBeLessThanOrEqual(768)
+      }
     }
     await setStageWidth(page, null)
 

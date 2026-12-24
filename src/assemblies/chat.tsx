@@ -19,7 +19,7 @@ import { RESPONSE_CHIP_LIMIT, type ResponseSteer } from '../internal/response-st
 import { cn, isEmptyNode } from '../lib/utils'
 import { Button } from '../primitives/button'
 import { useWords } from '../words'
-import { CONVERSATION_COLUMN, CONVERSATION_GUTTER, Conversation, type ConversationHandle } from '../components/conversation'
+import { CONVERSATION_COLUMN, Conversation, type ConversationHandle } from '../components/conversation'
 import { Inquiry, type InquiryAnswer, type InquiryProps } from '../components/inquiry'
 import { MarkdownBlocks } from '../components/markdown-blocks'
 import { Message, type MessageVote } from '../components/message'
@@ -419,50 +419,47 @@ function Chat({
           )
         })}
       </Conversation>
-      {/* `overflow-hidden` is what makes the gutter hold here; the 4px above are for the focus ring of a chip. */}
-      <div data-slot="chat-foot" className={cn('-mt-1 shrink-0 overflow-hidden pt-1', CONVERSATION_GUTTER)}>
-        <div ref={footRef} className={cn(CONVERSATION_COLUMN, 'flex flex-col gap-3')}>
-          {suggestions && suggestions.length > 0 ? (
-            <Suggestions
-              items={suggestions}
-              animated={animated}
-              onSelect={(item) => {
-                setText(item.label)
-                field.current?.focus()
-              }}
-            />
-          ) : null}
-          {chips.length > 0 ? (
-            <ResponseStreamChips
-              chips={chips}
-              expanded={chipsExpanded}
-              onToggleExpanded={() => setChipsExpanded((open) => !open)}
-              onSteerNow={onSteer ? (chip) => onSteer(chip.text, chip.id) : undefined}
-              onRemoveSteer={onRemoveSteer}
-              animated={animated}
-              words={allWords.responseStream}
-              steeringWords={allWords.steering}
-              className="mb-0"
-            />
-          ) : null}
-          <PromptInput
-            ref={field}
-            value={text}
-            onValueChange={setText}
-            onSubmit={(msg) => {
-              conversation.current?.scrollToEnd()
-              onSend(msg)
-            }}
-            busy={busy}
-            onStop={onStop}
-            onQueue={onQueue}
-            onSteer={onSteer ? (note) => onSteer(note) : undefined}
-            placeholder={placeholder}
-            maxLength={maxLength}
-            tools={isEmptyNode(tools) ? undefined : tools}
+      <div ref={footRef} data-slot="chat-foot" className={cn(CONVERSATION_COLUMN, 'flex shrink-0 flex-col gap-3')}>
+        {suggestions && suggestions.length > 0 ? (
+          <Suggestions
+            items={suggestions}
             animated={animated}
+            onSelect={(item) => {
+              setText(item.label)
+              field.current?.focus()
+            }}
           />
-        </div>
+        ) : null}
+        {chips.length > 0 ? (
+          <ResponseStreamChips
+            chips={chips}
+            expanded={chipsExpanded}
+            onToggleExpanded={() => setChipsExpanded((open) => !open)}
+            onSteerNow={onSteer ? (chip) => onSteer(chip.text, chip.id) : undefined}
+            onRemoveSteer={onRemoveSteer}
+            animated={animated}
+            words={allWords.responseStream}
+            steeringWords={allWords.steering}
+            className="mb-0"
+          />
+        ) : null}
+        <PromptInput
+          ref={field}
+          value={text}
+          onValueChange={setText}
+          onSubmit={(msg) => {
+            conversation.current?.scrollToEnd()
+            onSend(msg)
+          }}
+          busy={busy}
+          onStop={onStop}
+          onQueue={onQueue}
+          onSteer={onSteer ? (note) => onSteer(note) : undefined}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          tools={isEmptyNode(tools) ? undefined : tools}
+          animated={animated}
+        />
       </div>
     </div>
   )

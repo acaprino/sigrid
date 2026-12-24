@@ -23,8 +23,14 @@ import { Tooltip } from "../primitives/tooltip"
  */
 export const CONVERSATION_COLUMN = "mx-auto w-full max-w-3xl px-4"
 
-/** The room of a classic scrollbar, kept on both sides of the thread and of the field, so the column stays centred and neither moves when it comes. */
-export const CONVERSATION_GUTTER = "[scrollbar-gutter:stable_both-edges]"
+/**
+ * The same column for the turns, drawn as padding inside the scrolling thread. It is measured on the part (`cqw`), and
+ * the side of a classic scrollbar gives up the room the bar takes (`100cqw - 100%`): the column stands still when the
+ * bar comes, and lines up with the field, the title and a pane of any width. `scrollbar-gutter` on both parts did not
+ * give the same room in WebKit.
+ */
+export const CONVERSATION_THREAD_COLUMN =
+  "[--conversation-side:calc(max(0px,(100cqw_-_var(--container-3xl))/2)_+_--spacing(4))] ps-(--conversation-side) pe-[max(0px,calc(var(--conversation-side)_-_100cqw_+_100%))]"
 
 /** How near the end, in px, the reader counts as back at the latest message. */
 export const CONVERSATION_NEAR_PX = 48
@@ -153,7 +159,7 @@ function Conversation({ label, busy = false, empty, animated, ref, className, ch
   // A condition that came out false is not a message: `{turns.map(…)}{busy ? … : null}` with no turn is empty.
   const none = React.Children.toArray(children).length === 0
   return (
-    <div data-slot="conversation" data-animated={allowed ? "" : undefined} className={cn("relative flex min-h-0 min-w-0 flex-1 flex-col", className)}>
+    <div data-slot="conversation" data-animated={allowed ? "" : undefined} className={cn("@container/conversation relative flex min-h-0 min-w-0 flex-1 flex-col", className)}>
       <div
         ref={scroller}
         data-slot="conversation-thread"
@@ -162,11 +168,11 @@ function Conversation({ label, busy = false, empty, animated, ref, className, ch
         aria-busy={busy || undefined}
         tabIndex={0}
         onScroll={onScroll}
-        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-held", CONVERSATION_GUTTER, FOCUS_RING_INSET)}
+        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-held", FOCUS_RING_INSET)}
       >
         {/* Proximity: the parts of one answer (its reasoning, its tools, its words) stand 12px apart, and a turn of the
             person stands 24px from what comes before and after it, so a turn is told by its room before it is read. */}
-        <div ref={content} data-slot="conversation-content" className={cn(CONVERSATION_COLUMN, "flex flex-col gap-3 py-4 [&>[data-from=user]:not(:first-child)]:mt-3 [&>[data-from=user]+*]:mt-3")}>
+        <div ref={content} data-slot="conversation-content" className={cn(CONVERSATION_THREAD_COLUMN, "flex flex-col gap-3 py-4 [&>[data-from=user]:not(:first-child)]:mt-3 [&>[data-from=user]+*]:mt-3")}>
           {none && !isEmptyNode(empty) ? empty : children}
         </div>
       </div>
