@@ -529,6 +529,8 @@ full specification, authoring rules, templates and retirement checklist in
 numbers or forced overshoot ranges. Retire legacy
 jsdom UI tests and bundled browser cases progressively only after the Playwright spec covers every assertion; keep
 Vitest for pure non-UI contracts (layers, tokens, contrast, i18n words, CLI tools, release files and export checks).
+For long work, open a draft pull request early: its CI runs the full suite on several machines at once
+([how](maintainers/testing.md#in-ci)).
 If local compilation is unavailable, the `agents` artifact from a failed CI run contains the regenerated
 `agents/` directory.
 
