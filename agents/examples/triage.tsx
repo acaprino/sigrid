@@ -2,7 +2,7 @@
 // A whole app in the toolkit's frame, written by hand (showcase/written/triage.tsx) and run in the showcase. It is `src/App.tsx`
 // of a project; where it runs and its window come from `@acaprino/sigrid/tauri`.
 import { useState, type ReactNode } from 'react'
-import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
+import { focusContent, useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import {
   Button, Card, Cluster, Column, Heading, Icon, Input, Page, Progress, Text, Textarea, ToggleGroup,
   ToggleGroupItem,
@@ -26,7 +26,7 @@ const dayFrom = (days: number) => {
   date.setDate(date.getDate() + days)
   return date.toLocaleDateString('sv')
 }
-const item = (title: string, where = 'home'): Item => ({ id: crypto.randomUUID(), title, where, day: null })
+const item = (title: string, where = 'home', id = title): Item => ({ id, title, where, day: null })
 const FIRST_ITEMS: Item[] = [
   item('Call the plumber about the leak'),
   item('Send the slides to Priya', 'work'),
@@ -71,6 +71,8 @@ export function App({ initialScreen = 'sort' }: { initialScreen?: Screen }) {
   const accept = (entry: Item) => {
     setItems((list) => list.slice(1))
     setSorted((count) => count + 1)
+    // The answers leave with the last item.
+    if (items.length === 1) focusContent()
     say('Sorted', () => {
       putBack(entry)
       setSorted((count) => count - 1)
@@ -81,7 +83,7 @@ export function App({ initialScreen = 'sort' }: { initialScreen?: Screen }) {
     say('Moved to the end', () => putBack(entry))
   }
   const addLines = () => {
-    setItems((list) => [...list, ...lines.map((line) => item(line))])
+    setItems((list) => [...list, ...lines.map((line) => item(line, 'home', crypto.randomUUID()))])
     setDraft('')
     go('sort')
   }
