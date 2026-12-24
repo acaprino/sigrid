@@ -3,6 +3,8 @@
 //   app <dir> [--sigrid <checkout>]            a starter app, built, on a checkout of Sigrid (this one by default)
 //   weight <dir> [--top 25]                    the bytes of that app's bundle: by file, by package and by source file
 //   load <url> [--runs 9] [--cpu 4] [--app <dir>]  medians of a cold load, and each restyle of the whole page with what forced it
+//     Read once the app has drawn and settled. Reports before 2026-12-24 stopped 600 ms after the load event, often before
+//     the first paint: their numbers do not compare with these.
 //   recalc <url> [--browser firefox] [--top 20]    what one restyle of the whole page costs and, in Chromium, the selectors it goes to
 //   same <urlA> <urlB> [--browser firefox] [--width 1440]  every computed property of every element, one page against the other
 //   tokens [--sigrid <checkout>]               one hash of every token of every theme: it changes when a colour does
@@ -87,6 +89,26 @@ function origin(file, line, column) {
 const short = (file) => (/\/node_modules\/(?!@acaprino\/sigrid\/)/.test(file) ? file.replace(/.*\/node_modules\//, 'npm:') : file.replace(/^.*?\/(?=(?:src|dist|agents|bin|tauri)\/)/, 'sigrid/'))
 
 // --- the commands ---
+
+const SETTLE_MS = 1500
+/**
+ * Waits for a page's first paint and for what follows it: the time of that paint (null when none came) and the elements
+ * the page had then. Observed, not polled: a poll would be counted in the page's script time.
+ */
+async function drawn(page) {
+  const first = await page.evaluate(() => new Promise((resolve) => {
+    const seen = (paint) => resolve({ paint, elements: document.querySelectorAll('*').length })
+    const giveUp = setTimeout(() => seen(null), 30_000)
+    new PerformanceObserver((list) => {
+      const [entry] = list.getEntriesByName('first-contentful-paint')
+      if (!entry) return
+      clearTimeout(giveUp)
+      seen(entry.startTime)
+    }).observe({ type: 'paint', buffered: true })
+  }))
+  await page.waitForTimeout(SETTLE_MS)
+  return first
+}
 
 async function browser() {
   const { chromium, firefox } = await import('playwright')
@@ -175,21 +197,21 @@ const commands = {
       const { context, page, cdp } = await open()
       await cdp.send('Performance.enable')
       await page.goto(url, { waitUntil: 'load' })
-      await page.waitForTimeout(600)
+      const { paint } = await drawn(page)
       const metrics = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((metric) => [metric.name, metric.value]))
-      const paint = await page.evaluate(() => performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0)
       rows.push({ script: metrics.ScriptDuration * 1000, style: metrics.RecalcStyleDuration * 1000, layout: metrics.LayoutDuration * 1000, task: metrics.TaskDuration * 1000, paint, heapMB: metrics.JSHeapUsedSize / 1048576 })
       await context.close()
     }
-    console.log(`medians of ${runs} loads, CPU ${cpu}x slower (ms): ${Object.keys(rows[0]).map((key) => `${key} ${median(rows.map((row) => row[key])).toFixed(1)}`).join(' | ')}`)
+    console.log(`medians of ${runs} loads, CPU ${cpu}x slower (ms): ${Object.keys(rows[0]).map((key) => `${key} ${rows.some((row) => row[key] === null) ? 'not painted' : median(rows.map((row) => row[key])).toFixed(1)}`).join(' | ')}`)
     // One more load with stacks on, to name what forced each restyle. Its own timings are inflated: read the count and the names.
     const { context, page, cdp } = await open()
     const events = []
     cdp.on('Tracing.dataCollected', (event) => events.push(...event.value))
     await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.stack'] } })
     await page.goto(url, { waitUntil: 'load' })
-    await page.waitForTimeout(600)
-    const elements = await page.evaluate(() => document.querySelectorAll('*').length)
+    // What a restyle is compared with: the page as it was first drawn, smaller than the settled one.
+    const { elements } = await drawn(page)
+    const settled = await page.evaluate(() => document.querySelectorAll('*').length)
     const done = new Promise((finish) => cdp.once('Tracing.tracingComplete', finish))
     await cdp.send('Tracing.end')
     await done
@@ -203,7 +225,7 @@ const commands = {
       return `${short(at.file)}:${at.line + 1}`
     }
     const whole = events.filter((event) => event.name === 'UpdateLayoutTree' && event.ph === 'X' && event.args?.elementCount >= elements / 2).sort((a, b) => a.ts - b.ts)
-    console.log(`restyles of the whole page (${elements} elements): ${whole.length}`)
+    console.log(`restyles of the whole page (${elements} elements at the first paint, ${settled} settled): ${whole.length}`)
     for (const event of whole) console.log(`  ${event.args.elementCount} elements, forced by ${(event.args.beginData?.stackTrace ?? []).slice(0, 3).map(frame).join(' < ') || 'the frame (not forced)'}`)
   },
 
@@ -339,7 +361,7 @@ const commands = {
 }
 
 if (!commands[command]) {
-  console.error(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 10).join('\n').replaceAll('// ', ''))
+  console.error(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 12).join('\n').replaceAll('// ', ''))
   process.exit(command ? 1 : 0)
 }
 await commands[command]()
