@@ -301,7 +301,7 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
             })}
           </ul>
           {/* The part under the pointer or with the focus, or the chosen one, whole: its room is kept, so nothing shifts. */}
-          <p data-slot="treemap-detail" aria-hidden="true" className="min-h-6 truncate pt-2 text-xs text-ink-soft tabular-nums">
+          <p data-slot="treemap-detail" aria-hidden="true" className="min-h-6.5 truncate pt-2 text-xs text-ink-soft tabular-nums">
             {said ? read(said) : null}
           </p>
           {showLegend ? (
