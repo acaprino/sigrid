@@ -28,7 +28,7 @@
   <img src="docs/images/showcase-canvas-light.png" alt="Sigrid Canvas comparing Today, Board and Settings in the Tasks example.">
 </picture>
 
-<sub>Tasks in Sigrid Canvas. Compare existing screens and share frame comments.</sub>
+<sub>Tasks in Sigrid Canvas. Compare existing screens and pin comments on them for an agent.</sub>
 
 Sigrid provides React 19 components, a responsive app frame, and tools that check how screens are built and rendered. Its design rules keep navigation predictable and limit each region to one solid primary action.
 
@@ -125,7 +125,9 @@ git clone https://github.com/acaprino/sigrid.git &&
 Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons and prototypes.
 [Sigrid Canvas](http://127.0.0.1:5180/canvas.html) compares screens of the [React examples](showcase/written/), the test and theme apps
 and the UX flows. Choose **Interact** to try a screen, or duplicate its frame to check another width, theme or scheme.
-The [canvas guide](docs/design-canvas.md) covers Antidraw layouts, frame comments and the local MCP server, which reads a selection and resolves a comment an agent acted on.
+Choose **Comment** to pin a note on an element, or **Inspect** to copy its description for an agent.
+The [canvas guide](docs/design-canvas.md) covers gestures and keys, pinned comments, Antidraw layouts and the local MCP server, which lets an agent read the open comments and answer them.
+Read [what the file reveals](docs/design-canvas.md#what-the-file-reveals) before sharing a selection.
 [For agents → Canvas](http://127.0.0.1:5180/?view=agents#agents-canvas) has a prompt for reviewing a selection.
 
 [Compare row actions and summaries](http://127.0.0.1:5180/?view=components#adaptive-details) on one editable report.
