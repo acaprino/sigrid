@@ -4,6 +4,7 @@ import { useStore, useStoreApi } from "@/renderer/canvas/flow-store";
 import { isCanvasItself, useClipboardCommand, useCommand } from "@/renderer/keys/react";
 import { hasSelectedText } from "@/renderer/keys/context";
 import { isFromFrame } from "@/renderer/keys/dispatcher";
+import { getCanvasTool } from "@/renderer/store/canvas-tool";
 import type { FrameBoard } from "./board-frames";
 import { CLIP_TYPE, isStepKey, useFrameEdits } from "./use-frame-edits";
 
@@ -95,7 +96,8 @@ export const CanvasEditing = ({
     const onKey = (e: KeyboardEvent) => {
       if (!isCanvasItself(e.target) || isFromFrame(e)) return;
       // It clears the selection, and React Flow then takes the focus off the frame.
-      if (e.key === "Escape" && e.target.closest(".react-flow__node.selected")) domNode.focus({ preventScroll: true });
+      // Not while a tool is on, whose Escape is its own.
+      if (e.key === "Escape" && getCanvasTool() === "pointer" && e.target.closest(".react-flow__node.selected")) domNode.focus({ preventScroll: true });
       if (!isStepKey(e.key)) return;
       e.stopPropagation();
       if (e.ctrlKey || e.metaKey || (e.shiftKey && !e.altKey)) return;

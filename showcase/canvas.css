@@ -1,34 +1,7 @@
-/* Compare local React examples inside independently sized frames. */
+/* Sigrid Canvas: a full window. The frames' own styles are in canvas/antidraw/renderer/canvas/canvas.css. */
 @import "./full-window.css";
-@import "@xyflow/react/dist/base.css";
 
-[data-design-canvas] .react-flow {
+.react-flow {
   --xy-background-color: transparent;
   --xy-background-pattern-color: var(--color-line);
-  --xy-attribution-background-color: var(--color-paper);
-  --xy-resize-background-color: var(--color-accent);
-}
-
-[data-design-canvas] .react-flow__resize-control.handle {
-  width: 10px;
-  height: 10px;
-  border-color: var(--color-paper);
-  border-radius: 50%;
-}
-
-[data-design-canvas] .react-flow__resize-control {
-  z-index: 1;
-}
-
-[data-design-canvas] .react-flow__resize-control.handle::after {
-  position: absolute;
-  inset: -8px;
-  content: "";
-}
-
-/* A finger needs a 44 px target around the 10 px handle. */
-@media (pointer: coarse) {
-  [data-design-canvas] .react-flow__resize-control.handle::after {
-    inset: -17px;
-  }
 }

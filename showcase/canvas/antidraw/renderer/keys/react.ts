@@ -45,11 +45,12 @@ const CANVAS_ITSELF =
 export const isCanvasItself = (target: EventTarget | null): target is HTMLElement =>
   target instanceof HTMLElement && target.matches(CANVAS_ITSELF);
 
+// Sigrid: a bar of canvas tools (data-canvas-keys) counts as the canvas.
 const contextOf = (e: Event): BoardContext => {
   const fromFrame = isFromFrame(e);
   const at = e instanceof KeyboardEvent ? e.target : document.activeElement;
   const focus =
-    fromFrame || (at instanceof Element && at.closest(".react-flow"))
+    fromFrame || (at instanceof Element && at.closest(".react-flow, [data-canvas-keys]"))
       ? "canvas"
       : at instanceof Element && at !== document.body && at !== document.documentElement
         ? "elsewhere"

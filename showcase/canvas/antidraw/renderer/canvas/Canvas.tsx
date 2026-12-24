@@ -414,8 +414,7 @@ const IframeNode = memo(({ componentName, title, url, selected, state, onLoad, o
   return (
     <div
       className="iframe-node-container h-full w-full bg-paper shadow-lg"
-      // Sigrid: its node is the Tab stop, with the frame's name.
-      tabIndex={-1}
+      // Sigrid: no tabIndex. Its node has the focus, from Tab and from a press, with the frame's name.
       // Its Escape, while interactive, is its own: a host's keys (the shell's
       // keymap) leave a key a focused element names here to it.
       data-owns-keys={interactionMode ? "Escape" : undefined}
@@ -1367,14 +1366,16 @@ export const Canvas = ({
       if (!target.matches(".react-flow__node, .iframe-node-container")) return;
       const id = target.closest<HTMLElement>(".react-flow__node")?.dataset.id;
       const selected = nodesRef.current.filter((n) => n.selected);
-      const node = selected.length === 1 && selected[0]!.id === id ? selected[0] : undefined;
+      // Sigrid: with a tool on, the frame that has the focus, selected or not.
+      const node = framesTakePointer ? nodesRef.current.find((n) => n.id === id)
+        : selected.length === 1 && selected[0]!.id === id ? selected[0] : undefined;
       if (e.key === "Escape" && interactive) setInteractive(null);
       else if (e.key === "Enter" && !interactive && node) setInteractive(node.data.componentName);
       else return;
       e.preventDefault();
       e.stopPropagation();
     },
-    [interactive, setInteractive, onArrowKey],
+    [interactive, setInteractive, onArrowKey, framesTakePointer],
   );
 
   const handleNodesChangeRef = useRef(handleNodesChange);
@@ -1606,7 +1607,8 @@ export const Canvas = ({
     <FrameActionsContext.Provider value={frameActions}>
      <ToolbarLayerContext.Provider value={toolbarLayer}>
       <div
-        className={cn("@container/canvas h-full w-full bg-paper-2 relative", className)}
+        // Sigrid: nokey while a tool has the screens: Escape is the tool's then, and React Flow's own would deselect the frame.
+        className={cn("@container/canvas h-full w-full bg-paper-2 relative", framesTakePointer && "nokey", className)}
         onPointerDownCapture={onPress}
         onKeyDownCapture={handleFrameKeys}
       >
