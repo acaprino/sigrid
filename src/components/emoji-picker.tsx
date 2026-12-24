@@ -18,7 +18,7 @@ import { PresentOverlayPortal } from '../internal/portal'
 import { FrameTintsContext } from '../internal/frame'
 import { tintAttrs, type ComponentTint } from '../internal/tint'
 import { EASE_COLOURS } from '../lib/ease'
-import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_PRESS, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { FOCUS_FIELD, FOCUS_RING_INSET, FOCUS_WITHIN_FIELD } from '../lib/focus'
 import { useMergedRef } from '../lib/refs'
 import { PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from '../lib/rows'
@@ -1435,6 +1435,7 @@ function EmojiPickerTrigger({
         'inline-flex min-w-0 items-center justify-between gap-2 touch-area active:bg-ink/6 outline-hidden',
         surface,
         FIELD_TEXT,
+        PICKER_PRESS[resolvedVariant],
         resolvedVariant === 'outline' && FIELD_HOVER,
         'not-aria-invalid:data-[state=open]:border-ring',
         ctx.disabled && FIELD_OFF_NOW,

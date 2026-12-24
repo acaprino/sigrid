@@ -298,6 +298,16 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     const accountAvatarBox = await requireBox(sidebar.locator('[data-slot="sidebar-account"] [data-slot="avatar"]'))
     expect(Math.abs(headerIconBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
     expect(Math.abs(searchMagBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
+    // The words typed start where the names of the rows do.
+    const typedAt = await sidebar.getByRole('searchbox', { name: 'Search the menu' }).evaluate((el) =>
+      el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).borderLeftWidth) + parseFloat(getComputedStyle(el).paddingLeft))
+    const inboxNameAt = await inboxItem.evaluate((el) => {
+      const range = document.createRange()
+      const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (node) => (node.textContent === 'Inbox' ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)).nextNode()!
+      range.selectNodeContents(text)
+      return range.getBoundingClientRect().left
+    })
+    expect(Math.abs(typedAt - inboxNameAt)).toBeLessThanOrEqual(0.5)
     expect(Math.abs(groupIconBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
     expect(Math.abs(accountAvatarBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
     expect(inboxIconBox.x - inboxRowBox.x).toBeCloseTo(10, 0)

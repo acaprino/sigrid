@@ -13,6 +13,7 @@ import {
   getInteractionEvents,
   installAudioSpy,
   openBench,
+  readPointerLooks,
   resetAudioSpy,
   setBenchState,
   setStageWidth,
@@ -309,6 +310,9 @@ test('Slider keyboard, pointer drag, RTL direction, disabled guard, detent cue, 
       el.focus()
     })
     await expect(locked.thumb).not.toBeFocused()
+    const lockedLook = await readPointerLooks(page, locked.thumb)
+    expect(lockedLook.hover).toEqual(lockedLook.rest)
+    expect(lockedLook.press).toEqual(lockedLook.rest)
     await page.keyboard.press('ArrowRight')
     await expect(locked.thumb).toHaveAttribute('aria-valuenow', '60')
     await expect(telemetry).toContainText('disabled:0')

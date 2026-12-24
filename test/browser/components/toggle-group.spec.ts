@@ -124,6 +124,8 @@ test('ToggleGroup single-choice behavior, keyboard, disabled, sliding pill, fill
 
     // Inline `FieldRow` wires accessible description and compact side padding.
     await expect(priorityGroup).toHaveAccessibleDescription('Sets default triage urgency.')
+    // A group is named by its `aria-label`: the visible label has no `for` that points at nothing.
+    await expect(stage.locator('[data-slot="field-row-label"]', { hasText: 'Priority' })).not.toHaveAttribute('for')
     await expect(medPriority).toHaveAttribute('aria-pressed', 'true')
     const [periodPad, compactPad] = await Promise.all([
       dayItem.evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft)),

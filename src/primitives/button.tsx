@@ -161,6 +161,14 @@ function buttonVariants(options?: ButtonVariantOptions): string {
 }
 
 /**
+ * The classes of a button that is off but keeps the pointer (`disabledReason`, `data-disabled`): without its answers to
+ * the pointer. Taken out, not guarded with a variant: a guard would outrank a caller's own `hover:` classes.
+ */
+function withoutPointerStates(classes: string): string {
+  return classes.split(" ").filter((name) => !name.startsWith("hover:") && !name.startsWith("active:")).join(" ")
+}
+
+/**
  * The padding on the side of an icon that sits before the words, by size: 4px under the size's own (2px for the
  * smallest, which never goes under the 6px an icon alone has around it there).
  */
@@ -711,6 +719,7 @@ function Button({
   }, [magneticOn, motion, el, magneticPx])
 
   const { style: colorStyle, ...colorData } = ownColorAttrs(color)
+  const look = buttonVariants({ variant, size: effectiveSize })
   const own = {
     ...colorData,
     "data-slot": "button",
@@ -738,7 +747,7 @@ function Button({
     "data-interaction": feedback ?? undefined,
     "data-interaction-motion": feedback && motionAllowed ? "" : undefined,
     className: cn(
-      buttonVariants({ variant, size: effectiveSize }),
+      explained || (props as Record<string, unknown>)["data-disabled"] !== undefined ? withoutPointerStates(look) : look,
       edges.lead && LEAD[effectiveSize ?? "default"],
       edges.trail && TRAIL[effectiveSize ?? "default"],
       hasExpandLabel && (EXPAND_PAD[effectiveSize ?? "default"] ?? "w-auto gap-0 px-2.5"),

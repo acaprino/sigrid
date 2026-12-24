@@ -10,6 +10,7 @@ import {
   expectTouchTargets,
   getInteractionEvents,
   openBench,
+  readPointerLooks,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -271,6 +272,8 @@ test('PinInput keyboard, paste, recoil, mask, alphanumeric, disabled, resizing a
     await expect(disabledCells.nth(0)).not.toBeFocused()
     await page.keyboard.press('9')
     await expect(disabledCells.nth(0)).toHaveValue('8')
+    const lockedLook = await readPointerLooks(page, disabledCells.nth(1))
+    expect(lockedLook.hover).toEqual(lockedLook.rest)
   })
 
   await test.step('RTL preserves LTR digit cell order and responsive sweep [720, 360, 240] preserves state cleanly', async () => {

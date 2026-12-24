@@ -5,6 +5,7 @@ import {
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
   openBench,
+  readPointerLooks,
   readArrivals,
   setBenchState,
   setStageWidth,
@@ -197,6 +198,12 @@ test('Select behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(soft).toHaveAttribute('data-variant', 'soft')
     await expect(soft).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
     expect(await soft.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+    // A press is one step over the hover on every surface.
+    for (const field of [soft, quiet]) {
+      const looks = await readPointerLooks(page, field)
+      expect(looks.hover.fill).not.toBe(looks.rest.fill)
+      expect(looks.press.fill).not.toBe(looks.hover.fill)
+    }
 
     // Portal escapes overflow:hidden host without clipping.
     const clippedTrigger = stage.getByRole('combobox', { name: 'Clipped host view', exact: true })

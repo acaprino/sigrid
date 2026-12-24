@@ -5,6 +5,7 @@ import {
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
   openBench,
+  readPointerLooks,
   readArrivals,
   setBenchState,
   setStageWidth,
@@ -165,6 +166,10 @@ test('SearchableSelect behavior, interaction, resizing and adaptivity', async ({
     await expect(soft).toHaveAttribute('data-variant', 'soft')
     await expect(soft).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
     await expect(soft).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    for (const field of [soft, quiet]) {
+      const looks = await readPointerLooks(page, field)
+      expect(looks.press.fill).not.toBe(looks.hover.fill)
+    }
 
     // Portal escapes overflow:hidden host without clipping.
     const clippedTrigger = stage.getByRole('button', { name: 'Clipped host office', exact: true })

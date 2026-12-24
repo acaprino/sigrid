@@ -6,6 +6,7 @@ import {
   expectResponsiveSweep,
   expectTouchTargets,
   openBench,
+  readPointerLooks,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -145,6 +146,10 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     await blocked.click({ force: true })
     await expect(telemetry).toContainText('blocked:0')
     await expect(page.getByText('Pick a time first').first()).toBeVisible()
+    // Off with a reason it keeps the pointer for its hint, and draws no answer to it.
+    const looks = await readPointerLooks(page, blocked)
+    expect(looks.hover).toEqual(looks.rest)
+    expect(looks.press).toEqual(looks.rest)
 
     // Toggling `disabled` + `disabledReason` keeps keyboard focus on the same button.
     const stop = stage.getByRole('button', { name: 'Stop' })

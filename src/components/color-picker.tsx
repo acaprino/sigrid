@@ -9,7 +9,7 @@ import { ChevronDown } from "../internal/chrome-glyphs"
 import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 import { useMotionAllowed } from "../internal/motion"
 import { PresentOverlayPortal } from "../internal/portal"
-import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from "../lib/field"
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_PRESS, PICKER_QUIET, type FieldVariant } from "../lib/field"
 import { FOCUS_FIELD, FOCUS_RING, FOCUS_RING_SWATCH, FOCUS_WITHIN_FIELD } from "../lib/focus"
 import { PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from "../lib/rows"
 import { cn } from "../lib/utils"
@@ -375,11 +375,12 @@ function ColorPicker({
               data-slot="color-picker-trigger"
               data-variant={resolvedVariant !== "outline" ? resolvedVariant : undefined}
               className={cn(
-                "flex w-full items-center justify-between gap-2 touch-area active:bg-ink/6 outline-hidden",
+                "flex w-full items-center justify-between gap-2 touch-area outline-hidden",
                 surface,
                 FIELD_TEXT,
                 resolvedVariant === "outline" && FIELD_HOVER,
                 "not-aria-invalid:data-[state=open]:border-ring",
+                PICKER_PRESS[resolvedVariant],
                 disabled && FIELD_OFF_NOW,
                 FOCUS_FIELD,
                 size === "sm" ? cn(FIELD_HEIGHT_SM, "ps-2 pe-3") : cn(FIELD_HEIGHT, "ps-3 pe-(--pad-xs)"),

@@ -20,7 +20,7 @@ import { Badge } from "./badge"
 import { cn } from "../lib/utils"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from "../lib/rows"
 import { FOCUS_FIELD } from "../lib/focus"
-import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from "../lib/field"
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_PRESS, PICKER_QUIET, type FieldVariant } from "../lib/field"
 import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 import { PresentOverlayPortal } from "../internal/portal"
 import { useMotionAllowed } from "../internal/motion"
@@ -279,13 +279,14 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           data-edge={edgeOn === "both" ? "start end" : edgeOn}
           // The field's surface, text, hover and invalid border (`lib/field.ts`); open, the border is the ink.
           className={cn(
-            "flex w-full items-center min-w-0 gap-2 pe-(--pad-xs) ps-(--pad-sm) touch-area active:bg-ink/6",
+            "flex w-full items-center min-w-0 gap-2 pe-(--pad-xs) ps-(--pad-sm) touch-area",
             inlineRow ? "justify-end text-end" : "justify-between text-start",
             inlineRow && row?.quietGroup && "pe-0",
             // `edge`: out by the padding and the transparent border on that side, so the words (or the chevron) stand on the line.
             (edgeOn === "start" || edgeOn === "both") && "-ms-[calc(var(--pad-sm)_+_1px)]",
             (edgeOn === "end" || edgeOn === "both") && (inlineRow && row?.quietGroup ? "-me-px" : "-me-[calc(var(--pad-xs)_+_1px)]"),
             surface,
+            PICKER_PRESS[resolvedVariant],
             FIELD_TEXT,
             resolvedVariant === "outline" && FIELD_HOVER,
             "not-aria-invalid:data-[state=open]:border-ring",

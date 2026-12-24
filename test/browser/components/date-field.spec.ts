@@ -6,6 +6,7 @@ import {
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
   openBench,
+  readPointerLooks,
   setBenchState,
   waitFrames,
 } from '../helpers/component-contract'
@@ -107,6 +108,8 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
 
     await quietTrigger.click()
     const positioner = page.locator('[data-slot="date-field-positioner"]')
+    const quietLook = await readPointerLooks(page, quietTrigger)
+    expect(quietLook.press.fill).not.toBe(quietLook.hover.fill)
     await expect(positioner.getByRole('grid')).toBeVisible()
     await expect(positioner).toBeInViewport({ ratio: 1 })
 
