@@ -1,0 +1,91 @@
+/* React Flow node selection styles */
+.react-flow__node {
+  /* background: transparent; */
+  /* box-shadow: 0 0 0 1px rgb(82 82 91); */
+  /* neutral-600 */
+}
+
+/* A layer of its own for the frame being dragged only. On every frame all
+   the time, each step of a pan repainted about sixty of them. */
+.react-flow__node.dragging {
+  will-change: transform;
+}
+
+.react-flow__node.selected {
+  /* box-shadow: 0 0 0 2px rgb(59 130 246);  */
+  /* blue-500 */
+}
+
+/* Disable pointer events on iframe during drag/resize via CSS (avoids React re-renders) */
+.react-flow__node.dragging .iframe-content,
+.react-flow__node .iframe-content.resizing {
+  pointer-events: none !important;
+}
+
+/* Ensure smooth transforms during drag */
+.react-flow__node.dragging {
+  /* Disable transitions during drag for immediate response */
+  transition: none !important;
+}
+
+.iframe-node-container {
+  contain: layout style;
+}
+
+/* Corner handles */
+.react-flow .react-flow__resize-control.handle {
+  width: 12px !important;
+  height: 12px !important;
+  z-index: 1000 !important;
+}
+
+/* Side line controls */
+.react-flow .react-flow__resize-control.line {
+  border-width: 2px !important;
+  z-index: 1000 !important;
+}
+
+/* Antidraw Light (renderer/theme.css): the selection in the one blue, its
+   corner handles white with a blue ring, as Figma's. Dark keeps React Flow's
+   own #3367D9. */
+[data-theme="light"] .react-flow {
+  --xy-resize-background-color: var(--ad-select);
+}
+[data-theme="light"] .react-flow .react-flow__resize-control.handle {
+  background-color: var(--ad-handle-fill);
+  border: 1.5px solid var(--ad-handle-ring);
+}
+
+/* The frames' toolbars (Canvas.tsx's FrameToolbar): one layer, moved as one
+   when the canvas pans. Over the frames, under React Flow's panels. */
+.canvas-toolbar-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+  /* A drag across the canvas (a box selection) must not select the frames'
+     names as text: a copy would then be of that text, not of the frames. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.canvas-frame-toolbar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  /* Sized to its frame (data-w), it spans the frame's top: only the pill
+     takes the pointer, not the empty strip beside it. */
+  pointer-events: none;
+}
+
+.canvas-frame-pill {
+  pointer-events: auto;
+}
+
+/* Sized to its frame: the name, no wider, cut with an ellipsis. */
+.canvas-frame-toolbar[data-w] .canvas-frame-pill {
+  max-width: 100%;
+}
