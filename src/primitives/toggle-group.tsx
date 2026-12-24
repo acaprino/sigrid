@@ -109,6 +109,7 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
   }, [fit, value])
   // With every item disabled the group has nothing to move to: out of the Tab order, or it is a stop with no ring.
   const [reachable, setReachable] = React.useState(true)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- read after every render: an item's `disabled` changes with no prop of the group
   React.useLayoutEffect(() => {
     const el = track.current
     if (el) setReachable(el.querySelector(':scope > [data-slot="toggle-group-item"]:not(:disabled)') !== null)
