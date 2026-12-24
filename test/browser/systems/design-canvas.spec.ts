@@ -1188,16 +1188,24 @@ test('Canvas says what it cannot do, once and where it happens', async ({ page, 
       for (const name of ['storage', 'visibilitychange']) {
         window.addEventListener(name, event => { if (event.isTrusted) event.stopImmediatePropagation() }, { capture: true })
       }
-      const key = 'sigrid.canvas.v1.tasks'
-      const kept = JSON.parse(localStorage.getItem(key)!)
-      kept.frames[0].comments[0].text = 'Changed meanwhile'
-      kept.revision++
-      kept.writes = [...kept.writes, 'elsewhere']
-      localStorage.setItem(key, JSON.stringify(kept))
     })
-    await expect(page.getByText('Changed meanwhile')).toHaveCount(0)
-    await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
-    await expect(page.getByText('Changed meanwhile')).toBeVisible()
+    // WebKit's storage lives in another process: a last write of the tab just closed can still replace this one, so it is
+    // written again until the page has read it.
+    let tries = 0
+    await expect(async () => {
+      if (tries++ && await page.getByText('Changed meanwhile').count()) return
+      await page.evaluate(() => {
+        const key = 'sigrid.canvas.v1.tasks'
+        const kept = JSON.parse(localStorage.getItem(key)!)
+        kept.frames[0].comments[0].text = 'Changed meanwhile'
+        kept.revision++
+        kept.writes = [...kept.writes, 'elsewhere']
+        localStorage.setItem(key, JSON.stringify(kept))
+      })
+      await expect(page.getByText('Changed meanwhile')).toHaveCount(0)
+      await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+      await expect(page.getByText('Changed meanwhile')).toBeVisible({ timeout: 1000 })
+    }).toPass({ timeout: 10_000 })
   })
 
   await test.step('a screen that throws says so on the board, and can be loaded again', async () => {
