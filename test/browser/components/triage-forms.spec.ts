@@ -17,6 +17,7 @@ import {
   waitFrames,
 } from '../helpers/component-contract'
 import { FINGER_MOVES_IN_CHROMIUM_ONLY } from '../helpers/engines'
+import { expectHeldPress } from '../helpers/press'
 
 type Box = { x: number; y: number; width: number; height: number }
 
@@ -232,6 +233,7 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
 
     // Expanding a focused collapsed row moves keyboard focus directly to its primary Apply action.
     const foldedFirst = inbox.getByRole('button', { name: 'Open decision: First decision', exact: true })
+    await expectHeldPress(foldedFirst)
     await foldedFirst.focus()
     await foldedFirst.click()
     const applyBtn = inbox.getByRole('button', { name: 'Apply', exact: true })
@@ -281,6 +283,17 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     await expect(itInbox).toContainText('Tutto deciso')
     await expect(itInbox.locator('[data-slot="decision-inbox-empty"]')).toContainText('Nessuna decisione in attesa')
     await expect(telemetry).toContainText('itDecided:it-1:primary')
+
+    // The app takes the answer back at once and passes the decision again: it opens again with both answers, and the
+    // fold of the answer it had does not come to close it.
+    await itInboxWrap.getByRole('button', { name: 'Take the answer back', exact: true }).click()
+    await expect(itInbox).toContainText('1 richiede la tua scelta')
+    await page.waitForTimeout(400)
+    await expect(itInbox.locator('[data-decision-id="it-1"]')).not.toHaveAttribute('data-gone')
+    await expect(itInbox.getByRole('button', { name: 'Sì', exact: true })).toBeVisible()
+    await itInbox.getByRole('button', { name: 'No', exact: true }).click()
+    await expect(itInbox).toContainText('Tutto deciso')
+    await expect(telemetry).toContainText('itDecided:it-1:secondary')
   })
 
   await test.step('LinesComposer mirrors marks cleanly, gates empty & readOnly states, handles Ctrl+Enter/Ctrl+Shift+Enter and tools without secondary', async () => {
@@ -438,12 +451,16 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     await expect(topCard).toBeFocused()
     await expect(telemetry).toContainText('deckLeft:2 deckLog:card-1:right,card-2:right')
 
+    // The buttons are pressed one card after the other: with the last card they are where they were (R14).
+    const skipAction = deck.getByRole('button', { name: 'Skip', exact: true })
+    const skipTop = async () => (await requireBox(skipAction)).y - (await requireBox(deck)).y
+    const skipBefore = await skipTop()
     await topCard.press('ArrowLeft')
     await expect(topCard).toHaveAttribute('aria-label', 'Tag release candidate')
     await expect(topCard).toBeFocused()
+    expect(await skipTop()).toBeCloseTo(skipBefore, 0)
 
     // Action button drains the last card to the empty state and disables both buttons.
-    const skipAction = deck.getByRole('button', { name: 'Skip', exact: true })
     const keepAction = deck.getByRole('button', { name: 'Keep', exact: true })
     await skipAction.click()
     await expect(deck.locator('[data-slot="swipe-deck-empty"]')).toHaveText('Nothing left')
@@ -652,6 +669,11 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     expect(Math.abs(nextBoxAfterBack.x - nextBox0.x)).toBeLessThanOrEqual(1)
     expect(Math.abs(nextBoxAfterBack.y - nextBox0.y)).toBeLessThanOrEqual(1)
 
+    // Going back does not undo the way made: the step reached is still a button of the path.
+    const path = wizard.locator('[data-slot="step"]')
+    await expect(path.nth(1)).toHaveAttribute('aria-current', 'step')
+    await expect(path.nth(2).getByRole('button')).toBeVisible()
+
     await submitBtn.click({ force: true })
     await expect(telemetry).toContainText('wizStep:2')
     await submitBtn.click({ force: true })
@@ -661,6 +683,21 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     await wizard.getByRole('button', { name: /Workspace/ }).click()
     await expect(telemetry).toContainText('wizStep:0')
     await expect(workspaceInput).toHaveValue('North Hub')
+    await expect(path.nth(1)).toHaveAttribute('data-state', 'done')
+
+    // An answer taken away closes the way past it; given again, the path goes straight to the step reached.
+    await workspaceInput.fill('')
+    await expect(path.getByRole('button')).toHaveCount(1)
+    await workspaceInput.fill('North Hub')
+    await path.nth(2).getByRole('button').click()
+    await expect(telemetry).toContainText('wizStep:2')
+    await expect(stepTitle).toBeFocused()
+
+    // The app that starts the path again starts from nothing done.
+    await wizardSection.getByRole('button', { name: 'Start over', exact: true }).click()
+    await expect(telemetry).toContainText('wizStep:0')
+    expect(await path.evaluateAll((steps) => steps.map((step) => step.getAttribute('data-state')))).toEqual(['current', 'upcoming', 'upcoming'])
+    await expect(path.getByRole('button')).toHaveCount(0)
     await submitBtn.click({ force: true })
     await expect(telemetry).toContainText('wizStep:1')
   })
@@ -672,7 +709,7 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     // Empty sign-in triggers validation alerts and moves focus to Email.
     await form.locator('button[type="submit"]').click()
     await expect(form.getByText('Write an address like name@example.com.')).toBeVisible()
-    await expect(form.getByText('Use at least 1 characters.')).toBeVisible()
+    await expect(form.getByRole('alert').filter({ hasText: 'Required' })).toBeVisible()
     await expect(form.getByLabel(/^Email/)).toBeFocused()
     await expect(telemetry).toContainText('authSubmits:0')
 
@@ -689,6 +726,10 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     const emailField = form.getByLabel(/^Email/)
     const passField = form.getByLabel(/^Password/)
 
+    // What was wrong in the other form is not said here, and what this one asks is, before it is sent.
+    await expect(form.getByRole('alert')).toHaveCount(0)
+    await expect(passField).toHaveAccessibleDescription('Use at least 8 characters.')
+
     // Invalid email + short password (< 8 chars) + missing name fail validation and focus Name.
     await emailField.fill('invalid-address')
     await passField.fill('12345')
@@ -700,7 +741,7 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     await expect(telemetry).toContainText('authSubmits:0')
 
     // Show/hide password toggle switches input type cleanly.
-    const showToggle = form.getByRole('button', { name: 'Show', exact: true })
+    const showToggle = form.getByRole('button', { name: 'Show password', exact: true })
     await expect(passField).toHaveAttribute('type', 'password')
     await showToggle.click()
     await expect(showToggle).toHaveAttribute('aria-pressed', 'true')
@@ -719,15 +760,31 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     // Switch back to sign-in, enter magic-link mode via Forgot password, submit and confirm inbox status.
     await form.locator('[data-slot="auth-form-other"]').getByRole('button', { name: 'Sign in', exact: true }).click()
     await expect(form).toHaveAttribute('data-mode', 'signIn')
+
+    // Sent with Enter and refused: the focus never leaves the password, which is not written in meanwhile.
+    await emailField.fill('wrong@example.com')
+    await passField.press('Enter')
+    await expect(form.locator('button[type="submit"]')).toHaveAttribute('aria-busy', 'true')
+    await expect(passField).toBeFocused()
+    await page.keyboard.type('zz')
+    await expect(form.getByRole('alert')).toContainText('That address and password do not match')
+    await expect(passField).toBeFocused()
+    await expect(passField).toHaveValue('strongpass123')
+    await emailField.fill('ada@example.com')
+
+    // Each change of form that takes away the control in focus gives the focus to the title of the next one.
     await form.getByRole('button', { name: 'Forgot your password?', exact: true }).click()
     await expect(form).toHaveAttribute('data-mode', 'link')
-    await form.locator('button[type="submit"]').click()
-    const sentStatus = authSection.locator('[data-slot="auth-form"][role="status"]')
-    await expect(sentStatus).toContainText('Check your inbox')
-    await expect(sentStatus).toContainText('ada@example.com')
+    const linkTitle = form.getByRole('heading', { name: 'Sign in with a link', exact: true })
+    await expect(linkTitle).toBeFocused()
+    await emailField.press('Enter')
+    const sentTitle = form.getByRole('heading', { name: 'Check your inbox', exact: true })
+    await expect(sentTitle).toBeFocused()
+    await expect(sentTitle).toHaveAccessibleDescription(/ada@example\.com/)
     await expect(telemetry).toContainText('authSubmits:2')
-    await sentStatus.getByRole('button', { name: 'Use another address', exact: true }).click()
-    await expect(authSection.locator('[data-slot="auth-form"]')).toHaveAttribute('data-mode', 'link')
+    await form.getByRole('button', { name: 'Use another address', exact: true }).click()
+    await expect(form).toHaveAttribute('data-mode', 'link')
+    await expect(linkTitle).toBeFocused()
   })
 
   await test.step('ContactForm validates fields, preserves drafts on send refusal, confirms submission and resets cleanly', async () => {
@@ -1063,6 +1120,16 @@ test.describe('Triage and forms on touch mobile', () => {
       expect(Math.abs(backAfter.y - backBefore.y)).toBeLessThanOrEqual(1)
       expect(Math.abs(nextAfter.x - nextBefore.x)).toBeLessThanOrEqual(1)
       expect(Math.abs(nextAfter.y - nextBefore.y)).toBeLessThanOrEqual(1)
+
+      // A provider with a long name takes a second line inside its button.
+      const longProvider = authSection.getByRole('button', { name: /Nordlicht/ })
+      const fit = await longProvider.evaluate((button) => {
+        const words = document.createRange()
+        words.selectNodeContents(button)
+        const [text, box] = [words.getBoundingClientRect(), button.getBoundingClientRect()]
+        return { start: text.left - box.left, end: box.right - text.right, top: text.top - box.top, bottom: box.bottom - text.bottom }
+      })
+      for (const room of Object.values(fit)) expect(room).toBeGreaterThanOrEqual(0)
 
       // AuthForm mode switch tap + ContactForm empty validation tap.
       await authSection

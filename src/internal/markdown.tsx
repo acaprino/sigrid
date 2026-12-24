@@ -229,7 +229,7 @@ export function MarkdownImage({ alt, src, title, block = false }: { alt: string;
       loading="lazy"
       decoding="async"
       onError={() => setFailed(url)}
-      className={block ? 'block h-auto max-w-full rounded-md' : 'inline h-auto max-w-full align-middle'}
+      className={block ? 'block h-auto max-w-full rounded-md outline-1 -outline-offset-1 outline-(--image-outline)' : 'inline h-auto max-w-full align-middle'}
     />
   )
 }

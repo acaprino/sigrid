@@ -24,6 +24,7 @@ import { cn } from '../lib/utils'
 import { FOCUS_TARGET } from '../internal/focus-target'
 import { Badge } from '../primitives/badge'
 import { Button } from '../primitives/button'
+import { Tooltip } from '../primitives/tooltip'
 import { Dot } from '../primitives/dot'
 import { useWords } from '../words'
 
@@ -384,18 +385,19 @@ function AgentHandoff({
                                   </span>
                                 </div>
                                 {canPushForward && matchedTask ? (
-                                  <Button
-                                    data-slot="agent-handoff-assign-btn"
-                                    variant="ghost"
-                                    size="xs"
-                                    animated={animated}
-                                    aria-pressed={isPicked}
-                                    aria-label={isPicked ? words.cancelAssign : words.assignTask(matchedTask.title)}
-                                    onClick={(event) => togglePickup(matchedTask, fromIdx, handoff.id, event.currentTarget)}
-                                  >
-                                    <Icon name={isPicked ? 'close' : 'forward'} className={cn(!isPicked && 'rtl:-scale-x-100')} />
-                                    {isPicked ? words.cancelAssign : null}
-                                  </Button>
+                                  <Tooltip label={isPicked ? words.cancelAssign : words.assignTask(matchedTask.title)} animated={animated}>
+                                    <Button
+                                      data-slot="agent-handoff-assign-btn"
+                                      variant="ghost"
+                                      size="xs"
+                                      animated={animated}
+                                      aria-pressed={isPicked}
+                                      aria-label={isPicked ? words.cancelAssign : words.assignTask(matchedTask.title)}
+                                      onClick={(event) => togglePickup(matchedTask, fromIdx, handoff.id, event.currentTarget)}
+                                    >
+                                      <Icon name={isPicked ? 'close' : 'forward'} className={cn(!isPicked && 'rtl:-scale-x-100')} />
+                                    </Button>
+                                  </Tooltip>
                                 ) : null}
                               </div>
 
@@ -452,7 +454,7 @@ function AgentHandoff({
                                               setExpandedLost((prev) => ({ ...prev, [lostKey]: !prev[lostKey] }))
                                             }}
                                             className={cn(
-                                              'flex min-h-7 w-full items-center gap-2 rounded-sm px-1 text-start text-xs text-ink-mute hover:bg-ink/4 hover:text-ink pointer-coarse:min-h-11',
+                                              'flex min-h-7 w-full items-center gap-2 rounded-sm px-1 text-start text-xs text-ink-mute hover:bg-ink/4 hover:text-ink active:bg-ink/9 pointer-coarse:min-h-11',
                                               EASE_COLOURS,
                                               FOCUS_RING,
                                             )}

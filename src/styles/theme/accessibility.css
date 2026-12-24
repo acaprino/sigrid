@@ -135,6 +135,8 @@
     [data-slot="dictation"][data-layout="card"],
     [data-slot="voice-recorder"][data-surface="raised"],
     [data-slot="swipe-deck-card"],
+    [data-slot="swipe-deck-next"],
+    [data-slot="swipe-deck-back"],
     [data-slot="card-carousel-card"],
     [data-slot="chart-tooltip"],
     [data-slot="heatmap-tooltip"],
@@ -151,8 +153,18 @@
     [data-slot="agent-trail"][data-variant="raised"],
     [data-slot="agent-handoff-agent"],
     [data-slot="agent-handoff-card"],
-    [data-slot="trace-waterfall"]
+    [data-slot="trace-waterfall"],
+    [data-slot="attachment-item"],
+    [data-slot="rich-text-editor-inline-toolbar"],
+    [data-slot="graph-view-bar"],
+    [data-slot="graph-asking"],
+    [data-slot="avatar-picker"],
+    [data-slot="image-compare-handle"]
   ) {
+    border: 1px solid CanvasText;
+  }
+  /* Outside the list, whose weight is that of its heaviest member. A `sheet` cover draws its own top edge. */
+  [data-slot="cover-layout"][data-surface="cover"] [data-slot="cover-layout-panel"] {
     border: 1px solid CanvasText;
   }
 }

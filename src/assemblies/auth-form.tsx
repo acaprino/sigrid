@@ -5,11 +5,14 @@
 // is asked after, when they are in (a `Wizard`).
 // Above the fields, when the app offers them, the accounts kept elsewhere («Continue with Acme»), each with its logo;
 // then the word «or», then the fields. One solid button (R3): the form's own. The way to the other form, and to a
-// forgotten password, are links under it.
+// forgotten password, are links under it. Signing up, the least length of the password is said under its field from the start.
 // What is wrong is said under the field it is about, when the form is sent, and the focus goes to the first such
 // field; a failure the server reports (`error`) is a note above the fields. While the app works (`busy`) the button
-// waits in its place. The form knows no server: it gives the app what was written and the app answers.
+// waits in its place and the fields are read-only, so the focus stays where it was. When the form changes under the
+// focus (a forgotten password, the link sent) its title takes it. The form knows no server: it gives the app what was written and the app answers.
 import * as React from 'react'
+import { useMergedRef } from '../lib/refs'
+import { FOCUS_TARGET } from '../internal/focus-target'
 import { watchHeading } from '../internal/typography'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
@@ -77,11 +80,14 @@ export type AuthFormProps = {
   className?: string | undefined
 }
 
+// These two buttons are as wide as the form: a long label (a provider's name, another language) takes a second line.
+const FULL_WIDTH = 'h-auto min-h-(--control-md) w-full py-0.5 whitespace-normal text-balance'
+
 type Wrong = { name?: string; email?: string; password?: string }
 
 /** The form a person signs in or signs up with. */
 function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, askName = false, providers, onProvider, onForgot, passwordMin = AUTH_PASSWORD_MIN, title, description, headingLevel = 1, placeholders, animated, className }: AuthFormProps) {
-  const words = useWords().auth
+  const { auth: words, common } = useWords()
   const Title = `h${headingLevel}` as const
   const id = React.useId()
   const form = React.useRef<HTMLFormElement>(null)
@@ -89,8 +95,26 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
   const [email, setEmail] = React.useState('')
   const [password, setPassword] = React.useState('')
   const [shown, setShown] = React.useState(false)
-  // What was wrong when the form was last sent; a field is cleared of it as soon as it is written in again.
+  // What was wrong when the form was last sent; a field is cleared of it as soon as it is written in again. It belongs
+  // to that form: another one opens with nothing wrong in it.
   const [wrong, setWrong] = React.useState<Wrong>({})
+  const [wrongIn, setWrongIn] = React.useState(mode)
+  if (wrongIn !== mode) {
+    setWrongIn(mode)
+    setWrong({})
+  }
+  const sent = mode === 'link' && sentTo !== undefined
+  const view = sent ? 'sent' : mode
+  const titleElement = React.useRef<HTMLHeadingElement>(null)
+  const titleRef = useMergedRef<HTMLHeadingElement>(titleElement, watchHeading)
+  const shownView = React.useRef(view)
+  React.useEffect(() => {
+    if (shownView.current === view) return
+    shownView.current = view
+    // The focus is on the page only when the control that had it went away with the form before.
+    const element = titleElement.current
+    if (element && element.ownerDocument.activeElement === element.ownerDocument.body) element.focus()
+  }, [view])
   const withName = mode === 'signUp' && Boolean(askName)
   const nameRequired = askName === true
   const withPassword = mode !== 'link'
@@ -103,7 +127,8 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
     if (withName && nameRequired && name.trim() === '') found.name = words.missingName
     if (!isEmailAddress(email)) found.email = words.invalidEmail
     // Signing in, any password is sent: only the server knows the right one. A new one has a least length.
-    if (withPassword && (mode === 'signUp' ? password.length < passwordMin : password === '')) found.password = words.shortPassword(mode === 'signUp' ? passwordMin : 1)
+    if (mode === 'signIn' && password === '') found.password = common.required ?? words.shortPassword(1)
+    if (mode === 'signUp' && password.length < passwordMin) found.password = words.shortPassword(passwordMin)
     setWrong(found)
     const first = (['name', 'email', 'password'] as const).find((field) => found[field] !== undefined)
     if (first) {
@@ -125,13 +150,13 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
   // What the form was first shown with never moves: only a failure or a success that arrives later does.
   const [first] = React.useState({ error, sentTo })
 
-  if (mode === 'link' && sentTo !== undefined) {
+  if (sent) {
     return (
-      <div data-slot="auth-form" data-mode={mode} role="status" className={cn('flex w-full max-w-sm min-w-0 flex-col gap-4', className)}>
+      <div data-slot="auth-form" data-mode={mode} className={cn('flex w-full max-w-sm min-w-0 flex-col gap-4', className)}>
         <div className="flex flex-col gap-1">
           {/* The link was sent: the end of the path, its one moment (`peak`), only when it arrives after the form. */}
-          <Title ref={watchHeading} data-peak={sentTo !== first.sentTo ? '' : undefined} className="self-start type-heading text-ink">{words.sentTitle}</Title>
-          <p className="text-sm text-ink-soft wrap-anywhere">{words.sentText(sentTo)}</p>
+          <Title ref={titleRef} tabIndex={-1} aria-describedby={`${id}-sent`} data-peak={sentTo !== first.sentTo ? '' : undefined} className={cn('self-start type-heading text-ink', FOCUS_TARGET)}>{words.sentTitle}</Title>
+          <p id={`${id}-sent`} className="text-sm text-ink-soft wrap-anywhere">{words.sentText(sentTo)}</p>
         </div>
         {onModeChange ? (
           <Button type="button" variant="outline" animated={animated} className="self-start" onClick={() => onModeChange('link')}>
@@ -156,7 +181,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       }}
     >
       <div className="flex flex-col gap-1">
-        <Title ref={watchHeading} id={`${id}-title`} className="type-heading text-ink">
+        <Title ref={titleRef} id={`${id}-title`} tabIndex={-1} className={cn('type-heading text-ink', FOCUS_TARGET)}>
           {heading}
         </Title>
         {description ? <p className="text-sm text-ink-mute">{description}</p> : null}
@@ -165,7 +190,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
         <>
           <div data-slot="auth-form-providers" className="flex flex-col gap-2">
             {providers.map((provider) => (
-              <Button key={provider.id} type="button" variant="outline" disabled={busy} animated={animated} className="w-full" onClick={() => onProvider?.(provider.id)}>
+              <Button key={provider.id} type="button" variant="outline" disabled={busy} animated={animated} className={FULL_WIDTH} onClick={() => onProvider?.(provider.id)}>
                 {provider.logo !== undefined ? <Logo src={provider.logo} icon={provider.icon} decorative /> : provider.icon !== undefined ? <Icon name={provider.icon} /> : null}
                 {words.continueWith(provider.name)}
               </Button>
@@ -182,21 +207,21 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       {error ? <Note key={error} tone="error" title={error} {...(error !== first.error ? { 'data-reject': '' } : {})} /> : null}
       {withName ? (
         <FormField id={`${id}-name`} label={words.name} error={wrong.name} required={nameRequired}>
-          <Input value={name} placeholder={placeholders?.name} autoComplete="name" disabled={busy} onChange={(event) => { setName(event.target.value); setWrong((now) => ({ ...now, name: undefined })) }} />
+          <Input value={name} placeholder={placeholders?.name} autoComplete="name" readOnly={busy} onChange={(event) => { setName(event.target.value); setWrong((now) => ({ ...now, name: undefined })) }} />
         </FormField>
       ) : null}
       <FormField id={`${id}-email`} label={words.email} error={wrong.email} required>
-        <Input type="email" inputMode="email" value={email} placeholder={placeholders?.email} autoComplete="email" disabled={busy} onChange={(event) => { setEmail(event.target.value); setWrong((now) => ({ ...now, email: undefined })) }} />
+        <Input type="email" inputMode="email" value={email} placeholder={placeholders?.email} autoComplete="email" readOnly={busy} onChange={(event) => { setEmail(event.target.value); setWrong((now) => ({ ...now, email: undefined })) }} />
       </FormField>
       {withPassword ? (
         <div className="flex flex-col gap-2">
-          <FormField id={`${id}-password`} label={words.password} error={wrong.password} required>
+          <FormField id={`${id}-password`} label={words.password} help={mode === 'signUp' ? words.shortPassword(passwordMin) : undefined} error={wrong.password} required>
             <InputGroup
               type={shown ? 'text' : 'password'}
               value={password}
               placeholder={placeholders?.password}
               autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
-              disabled={busy}
+              readOnly={busy}
               onChange={(event) => { setPassword(event.target.value); setWrong((now) => ({ ...now, password: undefined })) }}
               end={<InputGroupButton icon={<Icon name={shown ? 'hide' : 'show'} />} label={words.show} pressed={shown} onClick={() => setShown(!shown)} />}
             />
@@ -208,7 +233,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
           ) : null}
         </div>
       ) : null}
-      <Button type="submit" loading={busy} animated={animated} className="w-full">
+      <Button type="submit" loading={busy} animated={animated} className={FULL_WIDTH}>
         {action}
       </Button>
       {onModeChange ? (mode === 'signUp' ? other('signIn', words.haveAccount, words.signIn) : other('signUp', words.noAccount, words.signUp)) : null}

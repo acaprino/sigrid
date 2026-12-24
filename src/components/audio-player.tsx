@@ -218,7 +218,7 @@ function AudioPlayer({ src, label, title, subtitle, variant = "waveform", artwor
   const playButton = (
     <Tooltip label={name} side="top" animated={animated}>
       <Button data-slot="audio-player-button" variant="secondary" size="icon" animated={animated} aria-label={name} className="shrink-0 rounded-full" onClick={toggle}>
-        <Icon name={playing ? "pause" : "play"} />
+        <Icon name={playing ? "pause" : "play"} className={playing ? undefined : "translate-x-px"} />
       </Button>
     </Tooltip>
   )
@@ -226,7 +226,14 @@ function AudioPlayer({ src, label, title, subtitle, variant = "waveform", artwor
     next === undefined ? null : (
       <Tooltip label={words.speed(rate)} side="top" animated={animated}>
         <Button data-slot="audio-player-rate" variant="ghost" size="xs" animated={animated} aria-label={words.speed(rate)} className="min-w-10 shrink-0 rounded-full bg-ink/6 text-2xs tabular-nums" onClick={() => setRate(next)}>
-          {rate}×
+          {/* Every rate in one cell: the button is as wide as the widest, so it stays where it is as the rate changes. */}
+          <span className="grid">
+            {(rates.includes(rate) ? rates : [...rates, rate]).map((each, index) => (
+              <span key={index} aria-hidden={each !== rate || undefined} className={cn("col-start-1 row-start-1 text-center", each !== rate && "invisible")}>
+                {each}×
+              </span>
+            ))}
+          </span>
         </Button>
       </Tooltip>
     )

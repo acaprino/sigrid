@@ -406,6 +406,17 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     expect(tsBox.width * tsBox.height).toBeGreaterThan(pyBox.width * pyBox.height)
     expect(pyBox.width * pyBox.height).toBeGreaterThan(rsBox.width * rsBox.height)
 
+    // The line that says the part under the pointer keeps its room while it is empty.
+    const detailHeight = (figure: Locator) => figure.locator('[data-slot="treemap-detail"]').evaluate((el) => {
+      const [text, filled] = [el.textContent, el.getBoundingClientRect().height]
+      el.textContent = ''
+      const empty = el.getBoundingClientRect().height
+      el.textContent = text
+      return { filled, empty }
+    })
+    const detail = await detailHeight(treemapFigure)
+    expect(detail.empty).toBeCloseTo(detail.filled, 0)
+
     // Pointer click selects Python; keyboard Enter selects Rust.
     await expect(tsBtn).toHaveAttribute('aria-pressed', 'true')
     await pyBtn.click()

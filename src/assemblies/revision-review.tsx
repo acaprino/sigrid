@@ -7,6 +7,7 @@ import { Badge } from '../primitives/badge'
 import { Button } from '../primitives/button'
 import { CopyButton } from '../components/copy-button'
 import { TextDiff } from '../components/text-diff'
+import { SwapLabel } from '../internal/swap-label'
 import { applyDocumentEdits, type DocumentEdit, type EditDecision } from '../internal/document-edits'
 
 export type RevisionReviewProps = {
@@ -51,7 +52,7 @@ export function RevisionReview({ original, edits, revision, decisions: controlle
               <TextDiff before={before} after={after} />
               <div role="group" aria-label={reason || words.review + ' ' + (index + 1)} className="flex flex-wrap items-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => decide(id, decided ? 'pending' : 'accepted')}>
-                  <Icon name={decided ? 'undo' : 'check'} />{decided ? words.undo : words.accept}
+                  <Icon name={decided ? 'undo' : 'check'} /><SwapLabel first={words.accept} second={words.undo} showSecond={decided} align="start" />
                 </Button>
                 {decided ? <Badge tone={decision === 'accepted' ? 'success' : undefined}>{words[decision]}</Badge>
                   : <Button variant="ghost" size="sm" onClick={event => {

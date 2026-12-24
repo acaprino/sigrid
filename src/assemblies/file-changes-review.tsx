@@ -66,7 +66,7 @@ function ChangedFile({ file, diff, first, checked, onCheck, wrap, animated }: {
     <li className="min-w-0 rounded-md border border-line">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1">
         <button type="button" aria-controls={panel} aria-expanded={open}
-          className={cn(DISCLOSURE_ROW, 'min-w-0 flex-auto basis-48 rounded-sm hover:bg-ink/6', FOCUS_RING_INSET)}
+          className={cn(DISCLOSURE_ROW, 'min-w-0 flex-auto basis-48 rounded-sm hover:bg-ink/6 active:bg-ink/8', FOCUS_RING_INSET)}
           onClick={event => {
             if (event.detail > 0) reveal.pressed()
             setOpen(!open)

@@ -639,7 +639,7 @@ export function Wizards({ animated }: { animated: boolean }) {
   const [busy, setBusy] = React.useState(false)
   const [done, setDone] = React.useState(false)
   return (
-    <Section id="wizard" title="Wizard" note="A path of steps taken one at a time: one question on the screen, the path above it, and two buttons at its foot that never move. Back is off on the first step; the solid button says Continue until the last step and then the app's own word. A step not answered yet keeps the person there; a step already done is a button of the path, and going back loses no answer, since the answers are the app's. Enter in a field goes on. When the step changes its title takes the focus, and with motion on the step comes in from the side it was asked from.">
+    <Section id="wizard" title="Wizard" note="A path of steps taken one at a time: one question on the screen, the path above it, and two buttons at its foot that never move. Back is off on the first step; the solid button says Continue until the last step and then the app's own word. A step not answered yet keeps the person there; a step already done is a button of the path, and going back loses neither the answers, which are the app's, nor the way made: the path leads forward again to the step reached. Enter in a field goes on. When the step changes its title takes the focus, and with motion on the step comes in from the side it was asked from.">
       <Row label="a first setup">
         <div className="w-full max-w-xl">
           {done ? (
@@ -688,7 +688,7 @@ export function AuthForms({ animated }: { animated: boolean }) {
   const [error, setError] = React.useState<string | undefined>(undefined)
   const [last, setLast] = React.useState('Nothing sent yet.')
   return (
-    <Section id="auth-form" title="AuthForm" note="The form a person signs in or signs up with, the same in every app, in three forms: an address and a password, the same with a name, or an address alone for a link that opens the account (the form then says where to look). The accounts kept elsewhere come first, each with its logo, then «or», then the fields. One solid button. What is wrong is said under its field when the form is sent, and the focus goes to the first; a refusal of the server is a note above the fields (sign in with wrong@example.com to see one). It asks for as little as it can: the rest is asked after, in a Wizard.">
+    <Section id="auth-form" title="AuthForm" note="The form a person signs in or signs up with, the same in every app, in three forms: an address and a password, the same with a name, or an address alone for a link that opens the account (the form then says where to look). The accounts kept elsewhere come first, each with its logo, then «or», then the fields. One solid button. Signing up, the least length of the password is said before it is sent. What is wrong is said under its field when the form is sent, and the focus goes to the first; a refusal of the server is a note above the fields (sign in with wrong@example.com to see one). It asks for as little as it can: the rest is asked after, in a Wizard.">
       <Row label="the three forms">
         <div className="flex w-full flex-col gap-4">
           {/* Under the page's h1 and the preview's h2: the form's title is an h3. */}

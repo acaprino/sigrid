@@ -1399,7 +1399,8 @@ svg[data-local-sec-tone="muted"] {
 [data-slot="switch-thumb"][data-invalid]:not([data-state="checked"]) {
   background-color: var(--color-destructive);
 }
-[data-slot="badge"] {
+[data-slot="badge"],
+[data-slot="metric-delta"] {
   border-radius: var(--radius-chip, 6px);
 }
 

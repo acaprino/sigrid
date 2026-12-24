@@ -327,6 +327,10 @@ test('SplitPane, ContentSplit, MultiPane, CoverLayout and ReadingLayout behavior
     expect(widePanelBox.width).toBeLessThanOrEqual(386)
     expect(widePanelBox.width).toBeLessThan(wideCoverBox.width - 100)
     await expect(coverPanel).toHaveCSS('border-bottom-left-radius', '22px')
+    // Without shadows (forced colours) the panel over the picture keeps a line around it.
+    await page.emulateMedia({ forcedColors: 'active' })
+    await expect(coverPanel).toHaveCSS('border-top-width', '1px')
+    await page.emulateMedia({ forcedColors: 'none' })
 
     await coverPanel.getByRole('button', { name: 'Get started', exact: true }).click()
     await expect(telemetry).toContainText('coverStatus:started')
