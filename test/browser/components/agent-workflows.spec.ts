@@ -154,6 +154,8 @@ test('Agent details open in place after a press and remain immediate for keys an
 })
 
 test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCall, ToolCallCard, ToolCallGroup and PermissionRequest behavior, resizing and RTL', async ({ page }) => {
+  // Nine parts in one page: about a minute in WebKit on CI, all of it spent on the steps.
+  test.slow()
   await installClipboardSpy(page)
   const { stage, assertNoErrors } = await openBench(page, 'agent-workflows')
   const telemetry = stage.getByTestId('agent-workflows-telemetry')
