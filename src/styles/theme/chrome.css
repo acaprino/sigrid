@@ -838,17 +838,26 @@ svg[data-local-sec-tone="muted"] {
     border: 3px solid transparent;
     background-image: linear-gradient(180deg, rgb(0 0 0 / 0.16), transparent 50%);
   }
-  & [data-slot="switch-control"][data-state="unchecked"] {
+  /* An invalid switch keeps the primitive's own error fills. */
+  & [data-slot="switch-control"][data-state="unchecked"]:where(:not([data-invalid])) {
     background-color: var(--surface-muted);
     outline: 1.5px solid var(--color-ink-mute);
     outline-offset: -1.5px;
   }
   /* The on track keeps an edge in the 3:1 mark: a light primary (Kinetic's amber, 1.8:1 on the page) would have none.
      Where the primary is the mark itself the edge is the fill's own colour. */
-  & [data-slot="switch-control"][data-state="checked"] {
+  & [data-slot="switch-control"][data-state="checked"]:where(:not([data-invalid])) {
     background-color: var(--color-primary);
     outline: 1.5px solid var(--color-accent-mark);
     outline-offset: -1.5px;
+  }
+  @media (hover: hover) {
+    & [data-slot="switch"]:hover [data-slot="switch-control"][data-state="checked"]:where(:not([data-invalid], [data-disabled])) {
+      background-color: var(--color-accent-hover);
+    }
+  }
+  & [data-slot="switch"]:active [data-slot="switch-control"][data-state="checked"]:where(:not([data-invalid], [data-disabled])) {
+    background-color: var(--color-accent-active);
   }
   /* The resting edge above is an outline too: the keyboard ring comes after it, so it is never hidden. */
   & [data-slot="switch-control"][data-focus-visible] {
@@ -862,6 +871,9 @@ svg[data-local-sec-tone="muted"] {
   }
   & [data-slot="switch-thumb"][data-state="checked"] {
     background-color: var(--color-primary-foreground);
+  }
+  & [data-slot="switch-thumb"][data-state="checked"][data-invalid] {
+    background-color: var(--color-destructive-foreground);
   }
 }
 

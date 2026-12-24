@@ -327,7 +327,7 @@
   }
   [data-chrome="tactile"] [data-slot="switch-thumb"][data-moving] {
     transition:
-      translate var(--motion-t-press) var(--motion-ease-move),
+      translate min(var(--motion-t-press), var(--motion-t-stamp)) var(--motion-ease-move),
       width var(--motion-t-press) var(--motion-ease-move),
       background-color var(--motion-t-colour) var(--motion-ease-move);
   }
@@ -808,8 +808,8 @@
     }
     & [data-slot="switch-thumb"] {
       transition:
-        transform var(--motion-fast) var(--motion-ease-move),
-        translate var(--motion-fast) var(--motion-ease-move),
+        transform var(--motion-t-stamp) var(--motion-ease-move),
+        translate var(--motion-t-stamp) var(--motion-ease-move),
         background-color var(--motion-t-colour) var(--motion-ease-move);
     }
 
@@ -1393,8 +1393,8 @@
   /* A plain switch thumb glides smoothly in both directions without overshoot; spring bounce is strictly opt-in (`bouncy`). */
   [data-slot="switch-thumb"][data-moving] {
     transition:
-      transform var(--motion-fast) var(--motion-ease-move),
-      translate var(--motion-fast) var(--motion-ease-move),
+      transform var(--motion-t-stamp) var(--motion-ease-move),
+      translate var(--motion-t-stamp) var(--motion-ease-move),
       background-color var(--motion-t-colour) var(--motion-ease-move);
   }
   /* Opt-in bouncy Switch (`Switch bouncy`): bounded elastic spring settle inside the track + continuous inward press stretch. */
