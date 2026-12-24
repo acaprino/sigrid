@@ -397,6 +397,45 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await expect(calories).not.toHaveAttribute('data-last-roll')
   })
 
+  await test.step('the examples agents copy keep the details, the counts and the claims on the same data', async () => {
+    await page.goto('/canvas.html?source=tasks&screen=today')
+    const tasks = page.getByRole('list', { name: 'Tasks to do' })
+    const title = page.getByRole('textbox', { name: 'Title' })
+    await expect(title).toHaveValue('Read the terms of the new contract')
+    await tasks.getByRole('button', { name: /Ask the carpenter/ }).click()
+    await expect(title).toHaveValue('Ask the carpenter for a quote')
+    await page.getByRole('button', { name: 'New task' }).click()
+    await expect(tasks.getByRole('listitem')).toHaveCount(4)
+    await title.fill('Water the plants')
+    await expect(tasks).toContainText('Water the plants')
+    await page.getByRole('button', { name: 'Complete' }).click()
+    await expect(tasks.getByRole('listitem')).toHaveCount(3)
+
+    await page.goto('/canvas.html?source=mail&screen=inbox')
+    const messages = page.getByRole('list', { name: 'Messages' })
+    await messages.getByRole('button', { name: /Sofia/ }).click()
+    await expect(page.getByText('sofia@example.com, to you')).toBeVisible()
+    await page.getByRole('button', { name: 'Archive', exact: true }).last().click()
+    await expect(messages.getByRole('listitem')).toHaveCount(3)
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(messages.getByRole('listitem').nth(2)).toContainText('Sofia')
+
+    await page.goto('/canvas.html?source=triage&screen=sort')
+    await expect(page.getByText('3 of 12 sorted')).toBeVisible()
+    await page.getByRole('button', { name: 'Looks good' }).click()
+    await expect(title).toHaveValue('Send the slides to Priya')
+    await expect(page.getByText('4 of 12 sorted')).toBeVisible()
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(title).toHaveValue('Call the plumber about the leak')
+    for (let left = 9; left > 0; left -= 1) await page.getByRole('button', { name: 'Looks good' }).click()
+    await expect(page.getByText('Everything is sorted')).toBeVisible()
+    await page.getByRole('button', { name: 'Write more down' }).click()
+    await page.getByRole('textbox', { name: 'What is on your mind' }).fill('Buy stamps\n\nCall Marta')
+    await page.getByRole('button', { name: 'Add items to triage' }).click()
+    await expect(title).toHaveValue('Buy stamps')
+    await expect(page.getByText('12 of 14 sorted')).toBeVisible()
+  })
+
   await test.step('a failed save can be retried without losing newer edits', async () => {
     await page.goto('/?view=components#save-status')
     const example = page.locator('#save-status')
@@ -649,8 +688,16 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
 test('Atlante keeps the report dark and its scan intact across pane changes', async ({ page }) => {
   await page.goto('/?view=theme-meridian')
   await expect(page.getByRole('group', { name: 'Atlante live preview' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Meridian')
   const launch = page.getByRole('link', { name: 'Open Atlante' })
   await expect(launch).toHaveAttribute('href', './atlante.html')
+  // The address of a place opens its pane on a phone, where no column has room for it.
+  await page.goto('/theme-bench.html?theme=meridian&app=meridian&device=phone&place=history')
+  const history = page.getByRole('dialog')
+  await expect(history.getByRole('heading', { name: 'Cronologia' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(history).toHaveCount(0)
+
   await page.goto('/atlante.html')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'meridian')
   await expect(page.locator('[data-slot="multi-pane"]')).toHaveAttribute('data-visible-columns', '3')
@@ -688,16 +735,8 @@ test('Atlante keeps the report dark and its scan intact across pane changes', as
   await expect.poll(async () => {
     const marker = (await pin.boundingBox())!
     return (await openReport.boundingBox())!.y - marker.y - marker.height
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Meridian')
   }).toBeGreaterThan(0)
   const result = results.getByRole('button', { name: /Núvol Balmes/ })
-  // The address of a place opens its pane on a phone, where no column has room for it.
-  await page.goto('/theme-bench.html?theme=meridian&app=meridian&device=phone&place=history')
-  const history = page.getByRole('dialog')
-  await expect(history.getByRole('heading', { name: 'Cronologia' })).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(history).toHaveCount(0)
-
   await result.click()
   const selected = results.getByRole('heading', { name: /Núvol Balmes/ })
   await expect(selected).toBeInViewport()

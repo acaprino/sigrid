@@ -1,20 +1,20 @@
 // Field Studio: a sample account, three setup steps and a workspace you can open, revisit and manage.
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { WordsProvider, useDesktopGuard, type WordsOverride } from '@acaprino/sigrid'
+import { WordsProvider, focusContent, useDesktopGuard, type WordsOverride } from '@acaprino/sigrid'
 import { Button, Card, Cluster, Column, Heading, Icon, Input, Page, Section, Text } from '@acaprino/sigrid/primitives'
-import { ConfirmDialog, DescriptionList, Empty, FormField, Note, SettingRow } from '@acaprino/sigrid/components'
+import { ConfirmDialog, DescriptionList, Empty, FormField, ItemList, ItemRow, Note, SettingRow } from '@acaprino/sigrid/components'
 import { AppShell, Toolbar, ToolbarBrand, TitleBar, WindowControls } from '@acaprino/sigrid/layout'
 import { AuthForm, ChoiceCard, ChoiceCards, ChoiceGroup, Wizard, type AuthMode, type AuthValues, type WizardStep } from '@acaprino/sigrid/assemblies'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
 type Stage = 'account' | 'setup' | 'ready' | 'workspace' | 'settings'
 type Plan = 'personal' | 'team'
-type Workspace = { name: string; plan: Plan }
+type Workspace = { name: string; plan: Plan; projects: readonly string[] }
 
 const APP_NAME = 'Field Studio'
 const DEMO_EMAIL = 'sam@example.test'
 const DEMO_PASSWORD = 'sample-pass'
-const EXISTING_WORKSPACE: Workspace = { name: 'Cedar Workshop', plan: 'team' }
+const EXISTING_WORKSPACE: Workspace = { name: 'Cedar Workshop', plan: 'team', projects: [] }
 const PLAN_IDS: readonly Plan[] = ['personal', 'team']
 const PLANS: Record<Plan, { name: string; detail: string; price: string }> = {
   personal: { name: 'Personal', detail: 'One person and three projects.', price: 'Free' },
@@ -147,7 +147,7 @@ export function App() {
           onCurrentChange={setStep}
           finishLabel="Create workspace"
           onFinish={() => {
-            saveWorkspace({ name, plan: draftPlan })
+            saveWorkspace({ name, plan: draftPlan, projects: [] })
             setStep(0)
             setDraftName('')
             setDraftPlan('personal')
@@ -203,6 +203,21 @@ export function App() {
       </Page>
     )
   } else if (stage === 'workspace') {
+    const full = workspace.plan === 'personal' && workspace.projects.length === 3
+    const newProject = (
+      <Button
+        variant="outline"
+        disabled={full}
+        disabledReason="The Personal plan holds three projects"
+        onAction={() => {
+          saveWorkspace({ ...workspace, projects: [...workspace.projects, `Sample project ${workspace.projects.length + 1}`] })
+          // The first project takes the place of the empty state and of its button.
+          if (!workspace.projects.length) focusContent()
+        }}
+      >
+        New project
+      </Button>
+    )
     content = (
       <Column width="page" gap="xl" pad="xl">
         <Column gap="xs">
@@ -211,8 +226,15 @@ export function App() {
         </Column>
         <Section title="Projects" icon={<Icon name="folder" />}>
           <Card>
-            <Empty title="No projects yet" description="New projects will appear here." />
+            {workspace.projects.length ? (
+              <ItemList aria-label="Projects" divided>
+                {workspace.projects.map((project) => <ItemRow key={project} title={project} />)}
+              </ItemList>
+            ) : (
+              <Empty title="No projects yet" description="Start with a sample one." action={newProject} />
+            )}
           </Card>
+          {workspace.projects.length ? <Cluster>{newProject}</Cluster> : null}
         </Section>
         <SettingRow label="Workspace settings" description="Plan, account and demo data" onClick={() => setStage('settings')} />
       </Column>
