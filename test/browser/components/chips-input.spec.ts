@@ -132,6 +132,12 @@ test('ChipsInput and ChipStrip behavior, keyboard, wrapping, scrolling and adapt
     await expect(plainInput).toHaveValue('')
     await expect(telemetry).toContainText('plain:design mobile sprint |')
 
+    // A chip is no taller than its field allows: with one row of them the control keeps its height, Margin's 26px too.
+    await setBenchState(page, { theme: 'margin' })
+    const [tall, control] = await plainField.locator('[data-slot="chips-control"]').evaluate((el) => [el.getBoundingClientRect().height, parseFloat(getComputedStyle(el).minHeight)])
+    expect(tall).toBe(control)
+    await setBenchState(page, { theme: 'base' })
+
     // Comma separator commits chip immediately and clears input.
     await plainInput.pressSequentially('release,')
     await expect(plainInput).toHaveValue('')

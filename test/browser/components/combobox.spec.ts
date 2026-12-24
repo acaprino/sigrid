@@ -1,6 +1,7 @@
 // Per-component Playwright E2E suite for `Combobox` (behavior, interaction, resizing & adaptivity).
 import { expect, test } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -20,10 +21,13 @@ test('Combobox behavior, interaction, resizing and adaptivity', async ({ page })
     await box.click()
     await box.fill('grace')
 
-    const listbox = page.getByRole('listbox')
+    // The list has the name of its box. An option cut by the width of the list says its whole text on hover.
+    const listbox = page.getByRole('listbox', { name: 'Assignee', exact: true })
     await expect(listbox).toBeVisible()
     await expect(listbox.getByRole('option')).toHaveCount(1)
     await box.press('ArrowDown')
+    await expect(listbox.getByTitle('Grace Hopper', { exact: true })).toBeVisible()
+    await expect(listbox.getByTitle('grace@compiler.navy', { exact: true })).toBeVisible()
     await box.press('Enter')
 
     await expect(listbox).toBeHidden()
@@ -72,6 +76,20 @@ test('Combobox behavior, interaction, resizing and adaptivity', async ({ page })
     await expect(box).toBeEnabled()
 
     // Compact sm quiet variant renders smaller height than default and transparent border.
+    // The option the arrows reached is seen on the dark card.
+    await setBenchState(page, { scheme: 'dark' })
+    for (const theme of ['base', 'ashfall']) {
+      await setBenchState(page, { theme })
+      await box.click()
+      await box.press('ArrowDown')
+      const reached = page.locator('[role="option"][data-highlighted]')
+      await expect(reached).toHaveCount(1)
+      const [fill, card] = await reached.evaluate((el) => [el, el.closest('[role="listbox"]')!].map((node) => getComputedStyle(node).backgroundColor))
+      expect(await contrastOf(page, fill!, card!), `${theme}: the option reached on its card`).toBeGreaterThan(1.12)
+      await page.keyboard.press('Escape')
+    }
+    await setBenchState(page, { scheme: 'light', theme: 'base' })
+
     const quiet = stage.getByRole('combobox', { name: 'Quiet compact assignee' })
     const defaultBox = (await box.boundingBox())!
     const quietBox = (await quiet.boundingBox())!
@@ -155,7 +173,8 @@ test('Combobox behavior, interaction, resizing and adaptivity', async ({ page })
     await edge.scrollIntoViewIfNeeded()
     await edge.click()
     await edge.fill('a')
-    const edgeList = page.getByRole('listbox')
+    // In a field the list has the name of the visible label.
+    const edgeList = page.getByRole('listbox', { name: 'Edge assignee', exact: true })
     await expect(edgeList).toBeVisible()
     const edgeRect = (await edgeList.boundingBox())!
     expect(edgeRect.y).toBeGreaterThanOrEqual(0)

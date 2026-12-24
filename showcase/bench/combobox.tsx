@@ -1,6 +1,7 @@
 // Isolated bench for `Combobox` (filtering, keyboard nav, blur revert, loading/error/empty/disabled/invalid,
 // variants/sizes, portal escape from overflow:hidden, nested Escape in Dialog and Popover, bottom-edge positioning).
 import * as React from 'react'
+import { FormField } from '../../src/components'
 import {
   Button, Cluster, Column, Combobox, DialogContent, DialogRoot, DialogTitle, Heading, Popover, PopoverContent,
   PopoverTrigger, Separator, Text, type ComboboxOption,
@@ -174,13 +175,9 @@ export default function ComboboxBench() {
       {/* Bottom combobox for viewport edge placement check */}
       <Column gap="sm">
         <Heading level={2}>Viewport edge combobox</Heading>
-        <Combobox
-          aria-label="Edge assignee"
-          options={PEOPLE}
-          value={bottomVal}
-          onValueChange={setBottomVal}
-          placeholder="Edge placement test"
-        />
+        <FormField label="Edge assignee">
+          <Combobox options={PEOPLE} value={bottomVal} onValueChange={setBottomVal} placeholder="Edge placement test" />
+        </FormField>
       </Column>
     </Column>
   )

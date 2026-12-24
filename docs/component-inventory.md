@@ -344,7 +344,7 @@ cards, bounce lifts the selected card and pressing a shade pauses a moving hinge
 - **Purpose**: a list of labels typed as chips.
 - **Layout in a `FieldRow`**: inline, the chips and a content-sized text box (`field-sizing-content`, min 48px, `text-end`) packed at the row's end, the text ending at the field padding (`--pad-sm`) as an `Input`'s does; stack and fill, the box takes the rest of the line, read from the start.
 - **States**: rest, focus-within, chip reached with the arrows (`data-highlighted`), remove hover/focus.
-- **Tokens**: `input`, `ring`, `--tag-bg`/`--tag-ink` (F10), `radius-md` (control), `radius-sm` (chip), chip 28px, remove 20px with a 12px icon (F16).
+- **Tokens**: `input`, `ring`, `--tag-bg`/`--tag-ink` (F10), `radius-md` (control), `radius-sm` (chip), chip 28px (less where the control is under 32px), remove 20px with a 12px icon (F16).
 - **Composition**: Ark `TagsInput` (Root, Control, Item, ItemPreview, ItemText, ItemDeleteTrigger, Input) + `Badge` + `Tooltip`.
 - **Accessibility**: Ark's announcements in English; one Tab stop; arrows walk the chips.
 - **Ark parity**: real Ark; not used: label (the caller's), clearTrigger, itemInput (not editable).

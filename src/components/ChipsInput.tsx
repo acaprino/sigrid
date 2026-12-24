@@ -23,6 +23,7 @@ import { cn } from '../lib/utils'
 import { useMotionAllowed } from '../internal/motion'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
+import { NO_OWN_LABEL } from '../internal/no-label'
 import { useStagger } from '../internal/stagger'
 import { FOCUS_RING, FOCUS_WITHIN_FIELD } from '../lib/focus'
 import { FIELD_HOVER_DATA, FIELD_SOFT_DATA, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET_DATA, type FieldVariant } from '../lib/field'
@@ -236,7 +237,7 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
       data-entering={(allowed && shown) || undefined}
       className={cn(
         surface,
-        // design-check-ignore-next-line dimension-value: vertical padding centers a row of 28px chips inside --control-md with 1px top/bottom borders (30px occupied)
+        // design-check-ignore-next-line dimension-value: vertical padding centers a row of 28px chips (less where the control is under 32px) inside --control-md with 1px top/bottom borders (30px occupied)
         'flex min-h-(--control-md) w-full flex-wrap items-center gap-2 px-2 py-[calc((var(--control-md)_-_30px)/2)] pointer-coarse:min-h-11 pointer-coarse:py-2',
         stackRow && (row?.quietGroup ? 'px-0' : 'px-2'),
         // Beside its name the text typed starts where the text of the fields above and below it does: their side padding, less the 4px the text box has of its own.
@@ -268,7 +269,8 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
               // A value that is not valid: the destructive border and text on its soft fill, said in words too (below).
               className={cn(
                 TAG_PILL,
-                'h-7 min-w-0 max-w-full shrink gap-2 overflow-visible rounded-sm pe-1 text-xs pointer-coarse:min-h-9 data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:outline-offset-2 data-highlighted:outline-ring',
+                // design-check-ignore-next-line dimension-value: 28px, or the control less its border and 1px on each side where the control is lower (Margin's 26px)
+                'h-[min(1.75rem,calc(var(--control-md)_-_0.25rem))] min-w-0 max-w-full shrink gap-2 overflow-visible rounded-sm pe-1 text-xs pointer-coarse:min-h-9 data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:outline-offset-2 data-highlighted:outline-ring',
                 wrong ? 'border-destructive bg-destructive-soft text-destructive' : 'bg-ink/6 text-ink',
               )}
             >
@@ -446,6 +448,7 @@ function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuer
             data-anchor-side="bottom"
             data-surface-motion={motion ? 'popup' : undefined}
             data-picker-surface=""
+            aria-labelledby={NO_OWN_LABEL}
             aria-label={suggestionsLabel ?? words.labels.suggestions}
             hidden={items.length === 0}
             // Esc closes the list (Ark hears it first): it must not go on to the sheet that holds the field.
@@ -456,10 +459,10 @@ function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuer
           >
             {items.map((item) => (
               <Combobox.Item key={item.value} item={item} data-slot="chips-suggestion" className={LIST_ROW}>
-                <Combobox.ItemText className="truncate">{item.label}</Combobox.ItemText>
+                <Combobox.ItemText title={item.label} className="truncate">{item.label}</Combobox.ItemText>
                 {/* The value under a name: after it, in the muted ink. */}
                 {item.label === item.value ? null : (
-                  <span data-slot="chips-suggestion-value" className="truncate text-ink-mute">
+                  <span data-slot="chips-suggestion-value" title={item.value} className="truncate text-ink-mute">
                     {item.value}
                   </span>
                 )}

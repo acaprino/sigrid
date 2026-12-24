@@ -16,6 +16,7 @@ import { useMotionAllowed } from "../internal/motion"
 import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 import { PresentOverlayPortal } from "../internal/portal"
 import { useWords } from "../words"
+import { NO_OWN_LABEL } from "../internal/no-label"
 import { FOCUS_FIELD } from "../lib/focus"
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from "../lib/field"
 import { LIST_CARD, LIST_ROW } from "../lib/rows"
@@ -101,8 +102,8 @@ export function ComboboxOptionRow({ option, slot }: { option: ComboboxOption; sl
   return (
     <ComboboxPrimitive.Item item={option} data-slot={slot} className={cn(LIST_ROW, "justify-between max-md:pointer-coarse:text-base")}>
       <span className="flex min-w-0 flex-col">
-        <ComboboxPrimitive.ItemText className="truncate">{option.label}</ComboboxPrimitive.ItemText>
-        {option.detail ? <span className="truncate text-xs text-ink-mute">{option.detail}</span> : null}
+        <ComboboxPrimitive.ItemText title={option.label} className="truncate">{option.label}</ComboboxPrimitive.ItemText>
+        {option.detail ? <span title={option.detail} className="truncate text-xs text-ink-mute">{option.detail}</span> : null}
       </span>
       <ComboboxPrimitive.ItemIndicator className="shrink-0 text-ink">
         <Check aria-hidden="true" className="size-4" />
@@ -158,6 +159,15 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
     () => createListCollection<O>({ items: [...available], itemToValue: (o) => o.value, itemToString: (o) => o.label, isItemDisabled: (o) => o.disabled === true }),
     [available],
   )
+  // The list has the name of its box: the caller's, or the visible label's of the field around it.
+  const generated = React.useId()
+  const [labelId, setLabelId] = React.useState<string>()
+  React.useLayoutEffect(() => {
+    if (!open) return
+    const label = root.current?.querySelector("input")?.labels?.[0]
+    if (label && !label.id) label.id = `${generated}-label`
+    setLabelId(label?.id)
+  }, [open, generated])
   const ids = React.useMemo(() => (id ? { input: id } : undefined), [id])
   const chosen = React.useMemo(() => (value === null ? [] : [value]), [value])
   return (
@@ -239,6 +249,8 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
             data-surface-motion={motion ? "popup" : undefined}
             data-picker-surface=""
             aria-busy={loading || undefined}
+            aria-label={aria["aria-label"]}
+            aria-labelledby={aria["aria-label"] === undefined ? labelId ?? NO_OWN_LABEL : NO_OWN_LABEL}
             className={LIST_CARD}
           >
             {message !== undefined ? (

@@ -289,6 +289,34 @@ export async function contrastOf(page: Page, on: string, under: string): Promise
   }, [on, under])
 }
 
+/** What a control paints of itself: the parts of its look that a hover or a press may change. */
+export type PointerLook = { fill: string; border: string; ink: string }
+
+/**
+ * Reads the look of a control at rest, under the mouse and while the mouse holds it down. The button is let go away
+ * from the control, so nothing is clicked. For a spec that asks a control to answer the pointer, or not to.
+ */
+export async function readPointerLooks(page: Page, control: Locator): Promise<{ rest: PointerLook; hover: PointerLook; press: PointerLook }> {
+  const read = async (): Promise<PointerLook> => {
+    await waitFrames(page, 2)
+    return control.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return { fill: style.backgroundColor, border: style.borderTopColor, ink: style.color }
+    })
+  }
+  await page.mouse.move(0, 0)
+  await control.scrollIntoViewIfNeeded()
+  const rest = await read()
+  const box = (await control.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  const hover = await read()
+  await page.mouse.down()
+  const press = await read()
+  await page.mouse.move(0, 0)
+  await page.mouse.up()
+  return { rest, hover, press }
+}
+
 /** Waits N animation frames so ResizeObserver, Floating UI and CSS layout settle deterministically. */
 export async function waitFrames(page: Page, count = 2): Promise<void> {
   await page.evaluate(

@@ -20,7 +20,7 @@ import { motionMs, moveMs, useMotion } from "../internal/motion"
 import { MOTION_SPRINGS, MOTION_TIMES, MOTION_TRAVEL, springEasing } from "../internal/motion-registry"
 import { cn } from "../lib/utils"
 import { Kbd, KEY_CAP, ON_PHONE_HIDDEN } from "../primitives/kbd"
-import { GROUP_LABEL, ROW_HIGHLIGHT } from "../lib/rows"
+import { GROUP_LABEL, LIST_HIGHLIGHT } from "../lib/rows"
 import { DEFAULT_WORDS, useWords } from "../words"
 import { CommandsContext, PALETTE_COMMAND, useCommands } from "./commands"
 import { Dialog, DialogContent, DialogTitle } from "../primitives/dialog"
@@ -738,8 +738,8 @@ function CommandPalette({
                             !disabled &&
                               (row.item.destructive
                                 ? "active:bg-destructive-soft active:text-destructive"
-                                : "active:bg-selected active:text-selected-ink"),
-                            isCurrent && (row.item.destructive ? "bg-destructive-soft text-destructive" : ROW_HIGHLIGHT),
+                                : "active:bg-(--list-press) active:text-selected-ink"),
+                            isCurrent && (row.item.destructive ? "bg-destructive-soft text-destructive" : LIST_HIGHLIGHT),
                             disabled && "opacity-50",
                           )}
                         >
