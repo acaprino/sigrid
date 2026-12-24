@@ -56,6 +56,10 @@ test('desktop navigation connects sidebar, browser Back, keyboard search and rel
     await page.keyboard.press('ControlOrMeta+k')
     const palette = page.getByRole('dialog')
     const field = palette.getByRole('combobox')
+    // Before a word is typed the list starts with places to go, not with the look of the page.
+    await expect(palette.getByRole('option').first()).toHaveText('Go to Overview')
+    await field.fill('dark')
+    await expect(palette.getByRole('option').first()).toHaveText('Dark theme')
     await field.fill('bottom sheet')
     await expect(palette.getByRole('option').first()).toHaveText('Sheet')
     await field.fill('map peek')
@@ -209,6 +213,26 @@ test('desktop navigation keeps UX gallery state consistent across studies and br
     await expect(page.getByText('Screen 2 of 4')).toBeVisible()
     await page.goBack()
     await expect(search).toHaveValue('luminance distribution')
+  })
+
+  await test.step('on a phone the filters wait behind one button and the results start in the upper half', async () => {
+    await page.getByRole('searchbox', { name: 'Search gallery' }).clear()
+    await page.setViewportSize({ width: 390, height: 844 })
+    const filter = page.getByRole('combobox', { name: 'Filter by theme' })
+    await expect(filter).toHaveCount(0)
+    const results = page.getByRole('list', { name: 'Gallery results' })
+    const top = async () => (await results.boundingBox())!.y - (await page.getByRole('heading', { level: 1 }).boundingBox())!.y
+    expect(await top()).toBeLessThan(844 / 2)
+    const opener = page.getByRole('button', { name: /^Filters/ })
+    await opener.click()
+    await filter.click()
+    await page.getByRole('option', { name: 'Velina' }).click()
+    await page.keyboard.press('Escape')
+    await expect(opener).toBeFocused()
+    await expect(opener).toContainText('1')
+    await opener.click()
+    await page.getByRole('button', { name: 'Clear filters' }).click()
+    await expect(filter).toContainText('All themes')
   })
 })
 
