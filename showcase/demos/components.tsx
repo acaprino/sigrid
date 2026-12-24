@@ -448,7 +448,7 @@ export function Pickers() {
           <InputGroup start={<InputGroupText>https://</InputGroupText>} end={<CopyButton value={`https://${site}`} label="Copy the address" />} value={site} onChange={(event) => setSite(event.target.value)} />
         </FormField>
         <FormField label="Password" className="w-64">
-          <InputGroup type={shown ? 'text' : 'password'} defaultValue="correct horse" end={<InputGroupButton label="Show" pressed={shown} onClick={() => setShown(!shown)} />} />
+          <InputGroup type={shown ? 'text' : 'password'} defaultValue="correct horse" end={<InputGroupButton label="Show password" pressed={shown} onClick={() => setShown(!shown)} />} />
         </FormField>
         <FormField label="Weight" error="Write a number." className="w-64">
           <InputGroup defaultValue="heavy" end={<InputGroupText>kg</InputGroupText>} />
