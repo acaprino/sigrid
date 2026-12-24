@@ -76,7 +76,7 @@ function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [stri
     }
   }
   text('spot-ink on spot-soft', at('spot-ink'), at('spot-soft'))
-  text('label on spot', at('spot-foreground'), at('spot'))
+  for (const fill of ['spot', 'spot-hover', 'spot-active']) text(`label on ${fill}`, at('spot-foreground'), at(fill))
   text('the text of a chosen row', at('selected-ink'), at('selected'))
   text('the second line of a chosen row', over(at('selected-ink'), at('selected'), 0.8), at('selected'))
   text('accent text on a chosen row', at('accent'), at('selected'))
