@@ -102,6 +102,11 @@ test('PinInput keyboard, paste, recoil, mask, alphanumeric, disabled, resizing a
 
     // Typing digits auto-advances focus cell by cell; non-digits are ignored in numeric mode.
     await otpCells.nth(0).focus()
+    // The pointer over the cell in focus leaves it the border of the ring.
+    const focusBorder = await otpCells.nth(0).evaluate((el) => getComputedStyle(el).borderTopColor)
+    await otpCells.nth(0).hover()
+    await waitFrames(page, 2)
+    await expect(otpCells.nth(0)).toHaveCSS('border-top-color', focusBorder)
     await expect(otpCells.nth(0)).toBeFocused()
     await page.keyboard.press('x')
     await expect(otpCells.nth(0)).toHaveValue('')
