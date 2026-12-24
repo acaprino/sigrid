@@ -24,13 +24,16 @@ import { Tooltip } from "../primitives/tooltip"
 export const CONVERSATION_COLUMN = "mx-auto w-full max-w-3xl px-4"
 
 /**
- * The same column for the turns, drawn as padding inside the scrolling thread. It is measured on the part (`cqw`), and
- * the side of a classic scrollbar gives up the room the bar takes (`100cqw - 100%`): the column stands still when the
- * bar comes, and lines up with the field, the title and a pane of any width. `scrollbar-gutter` on both parts did not
- * give the same room in WebKit.
+ * The words of that column, for the turns inside the thread that scrolls. Their width and place come from the part
+ * (`cqw`) and never from the thread, which a classic scrollbar makes narrower: the turns stand still when the bar comes
+ * and line up with the field, the title and a pane of any width. In a narrow pane the bar takes the 16px at the end.
+ * WebKit kept neither `scrollbar-gutter` nor a percentage of the thread in step with the bar.
  */
 export const CONVERSATION_THREAD_COLUMN =
-  "[--conversation-side:calc(max(0px,(100cqw_-_var(--container-3xl))/2)_+_--spacing(4))] ps-(--conversation-side) pe-[max(0px,calc(var(--conversation-side)_-_100cqw_+_100%))]"
+  "ms-[calc(max(0px,(100cqw_-_var(--container-3xl))/2)_+_--spacing(4))] w-[calc(min(100cqw,var(--container-3xl))_-_--spacing(8))]"
+
+/** The thread scrolls down only. The system's own bars, drawn with forced colours, are 1px wider than the room above. */
+export const CONVERSATION_SCROLL = "overflow-y-auto overscroll-held forced-colors:overflow-x-hidden"
 
 /** How near the end, in px, the reader counts as back at the latest message. */
 export const CONVERSATION_NEAR_PX = 48
@@ -168,7 +171,7 @@ function Conversation({ label, busy = false, empty, animated, ref, className, ch
         aria-busy={busy || undefined}
         tabIndex={0}
         onScroll={onScroll}
-        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-held", FOCUS_RING_INSET)}
+        className={cn("relative min-h-0 flex-1", CONVERSATION_SCROLL, FOCUS_RING_INSET)}
       >
         {/* Proximity: the parts of one answer (its reasoning, its tools, its words) stand 12px apart, and a turn of the
             person stands 24px from what comes before and after it, so a turn is told by its room before it is read. */}

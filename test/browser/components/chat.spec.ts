@@ -220,6 +220,7 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
             centre: (field.left + field.right - host.left - host.right) / 2,
             width: field.width,
             sideways: thread.scrollWidth - thread.clientWidth,
+            clear: thread.getBoundingClientRect().left + thread.clientLeft + thread.clientWidth - (box.right - parseFloat(style.paddingRight)),
           }
           thread.style.overflowY = ''
           return measured
@@ -229,6 +230,7 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
         expect(Math.abs(edges.end), `end edge ${where}`).toBeLessThanOrEqual(0.5)
         expect(Math.abs(edges.centre), `centre ${where}`).toBeLessThanOrEqual(0.5)
         expect(edges.sideways, `no sideways scroll ${where}`).toBe(0)
+        expect(edges.clear, `the bar covers no words ${where}`).toBeGreaterThanOrEqual(0)
         expect(edges.width).toBeGreaterThan(280)
         expect(edges.width).toBeLessThanOrEqual(768)
       }
