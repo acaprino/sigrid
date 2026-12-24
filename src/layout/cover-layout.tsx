@@ -126,6 +126,7 @@ function CoverLayout({
                   : ink === "light"
                     ? "bg-picture-ink-dark text-picture-ink-light"
                     : "bg-picture-ink-light text-picture-ink-dark",
+                RING_ON_PICTURE[ink],
               )}
             >
               {isDissolve ? (
@@ -228,7 +229,7 @@ function CoverLayout({
         data-slot="cover-layout-over"
         className={cn(
           "relative flex min-h-80 flex-1 flex-col gap-8 px-4 pt-2 pb-10",
-          ink === "light" ? "text-picture-ink-light" : "text-picture-ink-dark",
+          ink === "light" ? cn("text-picture-ink-light", RING_ON_PICTURE.light) : cn("text-picture-ink-dark", RING_ON_PICTURE.dark),
         )}
       >
         <div data-slot="cover-layout-head" className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -251,6 +252,15 @@ function CoverLayout({
     </div>
   )
 }
+
+/**
+ * The focus ring of a control over the picture is the picture's own ink: the scheme's ring is tuned for the page and
+ * can vanish on a photograph (R8 asks for 3:1 where the ring is drawn).
+ */
+const RING_ON_PICTURE = {
+  light: "[--color-ring:var(--color-picture-ink-light)]",
+  dark: "[--color-ring:var(--color-picture-ink-dark)]",
+} as const
 
 const clamp = (value: number) => (Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50)
 

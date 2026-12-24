@@ -4,7 +4,8 @@
 // - Armed, it waits `timeout` ms (3000) and then goes back; Escape, or the focus leaving it, takes it back at once.
 // - A second press that comes with the first (a double click) is not a confirmation: nothing is done in the 400ms
 //   after it is armed.
-// - The change of its word is said to screen readers (a polite status), so the question is heard, not only seen.
+// - The change of its word is said to screen readers (a polite status beside the button, as `CopyButton` does: a
+//   status inside a button takes its name away), so the question is heard, not only seen.
 import * as React from "react"
 import { Button, type ButtonProps } from "../primitives/button"
 
@@ -29,34 +30,37 @@ function ConfirmButton({ onConfirm, confirmLabel, timeout = 3000, variant = "out
     return () => window.clearTimeout(timer)
   }, [armed, timeout])
   return (
-    <Button
-      {...props}
-      data-slot="confirm-button"
-      data-armed={armed ? "" : undefined}
-      variant={armed ? "destructive" : variant}
-      onClick={() => {
-        if (!armed) {
-          since.current = Date.now()
-          setArmed(true)
-        } else if (Date.now() - since.current >= SAME_GESTURE) {
+    <>
+      <Button
+        {...props}
+        data-slot="confirm-button"
+        data-armed={armed ? "" : undefined}
+        variant={armed ? "destructive" : variant}
+        onClick={() => {
+          if (!armed) {
+            since.current = Date.now()
+            setArmed(true)
+          } else if (Date.now() - since.current >= SAME_GESTURE) {
+            setArmed(false)
+            onConfirm()
+          }
+        }}
+        onBlur={(event) => {
+          onBlur?.(event)
           setArmed(false)
-          onConfirm()
-        }
-      }}
-      onBlur={(event) => {
-        onBlur?.(event)
-        setArmed(false)
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event)
-        if (event.key === "Escape" && armed) {
-          event.stopPropagation()
-          setArmed(false)
-        }
-      }}
-    >
-      <span role="status" className="contents">{armed ? confirmLabel : children}</span>
-    </Button>
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          if (event.key === "Escape" && armed) {
+            event.stopPropagation()
+            setArmed(false)
+          }
+        }}
+      >
+        {armed ? confirmLabel : children}
+      </Button>
+      <span role="status" data-slot="confirm-button-status" className="sr-only">{armed ? confirmLabel : ""}</span>
+    </>
   )
 }
 

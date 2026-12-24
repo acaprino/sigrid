@@ -36,7 +36,7 @@ import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { AppShellContext } from "./app-shell"
 import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NAV_ROW_ON_SIDEBAR, NavContext, NavItem, ToneContext, type NavItemProps } from "./nav-list"
-import { SidebarEdgeContext } from "./sidebar-row"
+import { SIDEBAR_GHOST_CLASS, SidebarEdgeContext } from "./sidebar-row"
 import { SearchField } from "../components/search-field"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Tooltip } from "../primitives/tooltip"
@@ -59,7 +59,7 @@ export const SIDEBAR_HEADER_CLASS = cn(
 
 /** Calm, contrast-safe inset search styling on `sidebar-paper` across both light (`tenue`) and dark/solid (`piena`/`scura`) sidebars. */
 export const SIDEBAR_SEARCH_CLASS =
-  "shrink-0 [&_input]:bg-sidebar-ink/7 [&_input]:text-sidebar-ink [&_input]:placeholder:text-sidebar-mute [&_input]:not-aria-invalid:hover:border-sidebar-ink/18 [&_input]:focus:bg-sidebar-ink/11 [&_input]:focus-visible:border-sidebar-place-mark [&_input]:focus-visible:outline-sidebar-place-mark [&_[data-slot=search-field-clear]]:text-sidebar-mute [&_[data-slot=search-field-clear]]:hover:bg-sidebar-ink/10 [&_[data-slot=search-field-clear]]:hover:text-sidebar-ink [&_svg]:text-sidebar-mute"
+  "shrink-0 [&_input]:bg-sidebar-ink/7 [&_input]:text-sidebar-ink [&_input]:placeholder:text-sidebar-mute [&_input]:not-aria-invalid:hover:border-sidebar-ink/18 [&_input]:focus:bg-sidebar-ink/11 [&_input]:focus-visible:border-sidebar-accent [&_input]:focus-visible:outline-sidebar-accent [&_[data-slot=search-field-clear]]:text-sidebar-mute [&_[data-slot=search-field-clear]]:hover:bg-sidebar-ink/10 [&_[data-slot=search-field-clear]]:hover:text-sidebar-ink [&_svg]:text-sidebar-mute"
 
 export type SidebarProps = {
   /** Name of the navigation for screen readers («Main»); also the title of the drawer. */
@@ -478,6 +478,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       // design-check-ignore-next-line dimension-value: the rail is one row wide (or wide enough to align with the macOS titlebar start cell when unified) and the sidebar's own 8px of padding on each side
       className={cn(
         "flex h-full shrink-0 flex-col text-sm text-sidebar-ink [--search-pad:var(--row-pad)]",
+        SIDEBAR_GHOST_CLASS,
         rail ? "gap-2 p-2" : "gap-(--sidebar-gap) p-(--sidebar-pad)",
         !narrow && "bg-sidebar-paper",
         rail ? (owned ? "w-[max(calc(var(--row-height)_+_1rem),calc(var(--titlebar-start,0px)_+_var(--control-xs)_+_1rem))]" : "w-[calc(var(--row-height)_+_1rem)]") : autoWidth ? "w-fit min-w-(--sidebar-min) max-w-(--sidebar-max)" : customWidth ? "w-(--sidebar-width)" : "w-64",

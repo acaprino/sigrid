@@ -50,6 +50,22 @@ test('SearchableSelect behavior, interaction, resizing and adaptivity', async ({
     await page.keyboard.press('Escape')
     await expect(popup).toBeHidden()
     await expect(trigger).toBeFocused()
+
+    // Tab leaves the open popup as it leaves a Select: the list closes, the value stays and focus goes on to the
+    // control after the trigger (never to the scrolling list or the end of the page). Shift+Tab goes back to the trigger.
+    await trigger.press('Enter')
+    await expect(search).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(popup).toBeHidden()
+    await expect(stage.getByRole('button', { name: 'Toggle disabled', exact: true })).toBeFocused()
+    await expect(telemetry).toContainText('office:milan')
+    await page.keyboard.press('Shift+Tab')
+    await expect(trigger).toBeFocused()
+    await trigger.press('Enter')
+    await expect(search).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(popup).toBeHidden()
+    await expect(trigger).toBeFocused()
   })
 
   await test.step('typing filters options, skips disabled option, shows empty message, and keyboard selection commits and returns focus', async () => {

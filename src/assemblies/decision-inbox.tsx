@@ -61,7 +61,8 @@ type RowState = {
   revealed?: boolean | undefined
   answered?: string | undefined
   gone?: boolean | undefined
-  pending?: boolean | undefined
+  /** The answer in flight: its button shows the wait and the other one is out of reach until it settles. */
+  pending?: DecisionAnswer | undefined
   error?: boolean | undefined
 }
 
@@ -167,7 +168,7 @@ function DecisionInbox({
         return
       }
       pendingRef.current.add(decision.id)
-      setRows((prev) => ({ ...prev, [decision.id]: { open: true, pending: true } }))
+      setRows((prev) => ({ ...prev, [decision.id]: { open: true, pending: answer } }))
       return response.then(() => confirmAnswer(decision, answer, source), fail).finally(() => pendingRef.current.delete(decision.id))
     } catch {
       return fail()
@@ -220,7 +221,7 @@ function DecisionInbox({
               data-answered={row.answered ? '' : undefined}
               data-gone={isGone ? '' : undefined}
               inert={isGone}
-              aria-busy={row.pending || undefined}
+              aria-busy={row.pending ? true : undefined}
               className="min-w-0"
             >
               <div data-slot="decision-inbox-row-inner" className="min-h-0 overflow-hidden">
@@ -297,6 +298,7 @@ function DecisionInbox({
                               variant="outline"
                               size="sm"
                               animated={animated}
+                              disabled={row.pending === 'secondary'}
                               onAction={(event) => decide(decision, 'primary', event.currentTarget)}
                             >
                               {decision.primary}
@@ -306,6 +308,7 @@ function DecisionInbox({
                               variant="ghost"
                               size="sm"
                               animated={animated}
+                              disabled={row.pending === 'primary'}
                               onAction={(event) => decide(decision, 'secondary', event.currentTarget)}
                             >
                               {decision.secondary}

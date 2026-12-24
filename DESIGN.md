@@ -66,7 +66,7 @@ x-zsd:
       - Hand-rolled surface classes where Sigrid ships a component.
       - Key hints as boxes unless `keys` is boxed.
       - Decorative sparkles, bolts or info icons.
-      - Decorative gradients (only `--data-gradient`, Rich neutral `Card spotlight` the one pass of light of `Attention` and the reading ground under the words of a `MediaHero`).
+      - Decorative gradients (only `--data-gradient`, Rich neutral `Card spotlight`, the one pass of light of `Attention`, the reading ground under the words of a `MediaHero`, the recessed switch and `BottomTabs` action of the `tactile` chrome without `hairline`, and `MaterialSurface` textures).
       - Blur on UI surfaces outside toolkit component finishes (`tint.material`), window material or media `Button glass`.
       - Emoji in the interface (R6).
       - Idle loops on task controls and animated skeletons. Busy indicators may run only while work is pending.

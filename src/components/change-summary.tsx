@@ -152,7 +152,8 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
                     data-slot="change-summary-trend"
                     data-tone={tone}
                     aria-hidden="true"
-                    className={cn('mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-sm', TONE_CLASS[tone])}
+                    // design-check-ignore-next-line dimension-value: the 20px mark centred on the first line, 20px with a pointer and 24px with a finger
+                    className={cn('mt-[calc((1lh-1.25rem)/2)] inline-flex size-5 shrink-0 items-center justify-center rounded-sm', TONE_CLASS[tone])}
                   >
                     <Icon name={markIcon} className="size-3.5" />
                   </span>

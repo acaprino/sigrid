@@ -339,6 +339,19 @@ test('Navigation controls behavior, keyboard nav, NavPages origin FLIP, resizing
     await dockArchive.click({ force: true })
     await expect(dockReview).toHaveAttribute('aria-current', 'page')
 
+    // A place that is not the current one answers a held press with a deeper fill than the pointer's (R5).
+    const dockFill = () => dockDrafts.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const dockDraftsBox = (await dockDrafts.boundingBox())!
+    await page.mouse.move(dockDraftsBox.x + dockDraftsBox.width / 2, dockDraftsBox.y + dockDraftsBox.height / 2)
+    await waitFrames(page, 2)
+    const dockHover = await dockFill()
+    await page.mouse.down()
+    await expect.poll(dockFill).not.toBe(dockHover)
+    // Released away from the place: nothing is chosen.
+    await page.mouse.move(0, 0)
+    await page.mouse.up()
+    await expect(dockReview).toHaveAttribute('aria-current', 'page')
+
     // Clicking Drafts updates active state and syncs PlaceSwitcher; reselecting fires `onReselect`.
     await dockDrafts.click()
     await expect(dockDrafts).toHaveAttribute('aria-current', 'page')

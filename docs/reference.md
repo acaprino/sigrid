@@ -681,9 +681,9 @@ default, a 4px step under `large` (40/36/32px).
 
 | | control heights (md/sm/xs) | side padding (md/sm/xs) | row height | row padding |
 |---|---|---|---|---|
-| `compact` | 32 / 28 / 24px | 10 / 8 / 6px | 32px | 4px |
-| `normal` | 36 / 32 / 28px | 12 / 10 / 8px | 40px | 8px |
-| `large` | 40 / 36 / 32px | 14 / 12 / 10px | 48px | 12px |
+| `compact` | 32 / 28 / 24px | 12 / 10 / 8px | 32px | 8px |
+| `normal` | 36 / 32 / 28px | 16 / 12 / 10px | 40px | 10px |
+| `large` | 40 / 36 / 32px | 18 / 14 / 12px | 48px | 12px |
 
 - `applyDensity(root, density)` takes a preset id or a `DensityDef` (an app's own, or a preset with some measures
   changed: `densityWith('compact', { row: { height: 28 } })`). It writes the measures on the element as `--density-*`

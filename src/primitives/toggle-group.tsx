@@ -107,6 +107,13 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
     const chosen = el.querySelector<HTMLElement>(':scope > [data-slot="toggle-group-item"][data-state="on"]')
     if (chosen) keepInSight(el, chosen)
   }, [fit, value])
+  // With every item disabled the group has nothing to move to: out of the Tab order, or it is a stop with no ring.
+  const [reachable, setReachable] = React.useState(true)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- read after every render: an item's `disabled` changes with no prop of the group
+  React.useLayoutEffect(() => {
+    const el = track.current
+    if (el) setReachable(el.querySelector(':scope > [data-slot="toggle-group-item"]:not(:disabled)') !== null)
+  })
   // In an inline row of a form the group sits beside the label, on the same line as the other rows' values.
   const compact = row?.inRow === true && row.layout === "inline" && !fill
   const group = React.useMemo(() => ({ value, motion, id, fill, compact }), [value, motion, id, fill, compact])
@@ -151,6 +158,7 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
         fill ? "w-full" : "w-fit",
         className
       )}
+      {...(reachable ? {} : { tabIndex: -1 })}
       {...props}
     >
       <GroupContext.Provider value={group}>{children}</GroupContext.Provider>
@@ -177,6 +185,9 @@ const ITEM = cn(
   // The label stays on one line and the item never shrinks under it: a group too narrow for its items scrolls or stacks.
   "relative inline-flex h-(--segment-size) min-w-(--segment-size) shrink-0 items-center justify-center gap-2 rounded-(--segment-item-radius) px-(--pad-md) text-sm font-medium whitespace-nowrap text-ink-mute touch-area hover:text-ink active:bg-ink/6 active:text-ink data-[state=on]:hover:bg-raised data-[state=on]:active:bg-raised pointer-coarse:min-h-[max(var(--segment-size),var(--touch-control))] pointer-coarse:min-w-[max(var(--segment-size),var(--touch-target))]",
   FOCUS_RING,
+  // The ring of an item that is not the chosen one comes over the chosen sheet beside it, as a tab's does. The chosen
+  // item gets no stacking context: it hosts the sliding pill.
+  "not-data-[state=on]:focus-visible:z-10",
   // In a track that scrolls, the ring is drawn inside the item, where the track's edge does not cut it.
   "[[data-fit=scroll]>&]:focus-visible:-outline-offset-2",
   "data-[state=on]:bg-raised data-[state=on]:text-ink data-[state=on]:shadow-xs",

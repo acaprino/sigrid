@@ -71,7 +71,7 @@ function RulerSlider({ divisions = 20, ...slider }: RulerSliderProps) {
       <div aria-hidden="true" className="flex flex-wrap justify-between gap-1 text-sm tabular-nums">
         <span>{slider["aria-label"]}</span><strong>{slider.formatValue?.(slider.value) ?? slider.value}</strong>
       </div>
-      <div aria-hidden="true" className="flex items-end justify-between px-2.5">
+      <div aria-hidden="true" data-slot="ruler-slider-ticks" className="flex items-end justify-between px-2.5">
         {Array.from({ length: count + 1 }, (_, i) =>
           <span key={i} className={cn("w-px bg-ink-mute", i % 5 === 0 || i === count ? "h-4" : "h-2")} />)}
       </div>
@@ -173,7 +173,7 @@ function WheelPicker({ options, value, onValueChange, disabled, "aria-label": la
   return (
     <div data-slot="wheel-picker" className="relative min-w-0">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/3 h-1/3 rounded-md bg-selected" />
-      <div role="listbox" aria-label={label} aria-disabled={range.stop} aria-activedescendant={index >= 0 ? id + index : undefined}
+      <div role="listbox" data-slot="wheel-picker-list" aria-label={label} aria-disabled={range.stop} aria-activedescendant={index >= 0 ? id + index : undefined}
         ref={list} tabIndex={range.stop ? -1 : 0} onKeyDown={range.props.onKeyDown}
         className={cn("relative h-[8.25rem] snap-y snap-mandatory overscroll-y-contain rounded-md py-11 text-center select-none", FOCUS_RING, range.stop ? "overflow-hidden opacity-50" : "overflow-y-auto")}
         onScroll={event => {

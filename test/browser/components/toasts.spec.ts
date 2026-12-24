@@ -127,7 +127,13 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await expect(bodyNoticePortal.getByText('Draft saved 1')).toBeVisible()
 
     // Close button dismisses its notice immediately.
-    await bodyNoticePortal.getByRole('button', { name: 'Close the notice: Draft saved 1' }).click()
+    // The cross is the icon pack's, in a square button: never a typed character that changes with the font.
+    const closeDraft = bodyNoticePortal.getByRole('button', { name: 'Close the notice: Draft saved 1' })
+    await expect(closeDraft.locator('svg')).toHaveCount(1)
+    await expect(closeDraft).toHaveText('')
+    const closeDraftBox = (await closeDraft.boundingBox())!
+    expect(Math.abs(closeDraftBox.width - closeDraftBox.height)).toBeLessThanOrEqual(0.5)
+    await closeDraft.click()
     await expect(bodyNoticePortal.getByText('Draft saved 1')).toBeHidden()
     await expect(telemetry).toContainText('dismissed:plain-1')
 

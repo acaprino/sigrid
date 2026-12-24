@@ -139,6 +139,9 @@ export function auditPage(options) {
     'dictation-text': { sizes: [30] },
     // The optical centre of a window over the page: a share of the height, not a step of the grid.
     'dialog-positioner': { spaces: true },
+    // The frame's cell over the sidebar starts at the sidebar button's place (`SIDEBAR_TOGGLE_INSET`,
+    // src/internal/frame.ts): the middle of the rail less half the button, 8px to 16px, not a step.
+    'app-shell-top-start': { spaces: true },
     'steady-label': { weights: [700] },
     // Bold tabs (`ThemeDef.tabs: 'bold'`, `data-tabs="bold"` on the root; the owner's decision of 2026-11-24): the
     // chosen view of a bar and the chosen item of a segment are marked by weight 700, an exception to R7 the theme
@@ -158,6 +161,13 @@ export function auditPage(options) {
     // A count is a mark as wide as its digits: its 6px sides keep one digit round; a badge keeps 10px sides (`px-2.5`) across densities.
     count: { spaces: true },
     badge: { spaces: true },
+    // The side of a chips field is the field padding less the text box's own 4px, so its text starts where an
+    // Input's does at every density.
+    'chips-control': { spaces: true },
+    // The ticks of a ruler start half a thumb in (10px), whatever the density, so the first tick is under the thumb.
+    'ruler-slider-ticks': { spaces: true },
+    // One row (44px) above and below the options, so the first and the last reach the centre of the wheel.
+    'wheel-picker-list': { spaces: true },
     // A row of a tree starts at the density's row padding and one indent (20px) per level, the width of a chevron and
     // its gap, so a child's chevron stands under its parent's name.
     'tree-row': { spaces: true },

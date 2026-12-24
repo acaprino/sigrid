@@ -4,6 +4,7 @@
 // and `SelectionToolbar` (pointer & keyboard navigation, resizing, RTL, and mobile touch adaptivity).
 import { expect, test, type Locator } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -499,6 +500,33 @@ test('TitleBar, Toolbar family, Menubar, ToolbarMenu, ToolbarSplitButton and Sel
     await page.keyboard.press('Escape')
     await expect(viewMenu).toBeHidden()
     await expect(viewTrigger).toBeFocused()
+
+    // The flush form (a title bar's menus) marks keyboard focus with the 2px ring of R8, inside the trigger, and the
+    // arrows carry it to the next trigger: a tint alone was the hover state.
+    const flush = menubarSection.getByRole('menubar', { name: 'Window menu' })
+    const windowTrigger = flush.getByRole('menuitem', { name: 'Window', exact: true })
+    const helpTrigger = flush.getByRole('menuitem', { name: 'Help', exact: true })
+    const ringOf = (trigger: Locator) => trigger.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return `${style.outlineStyle} ${style.outlineWidth} ${style.outlineOffset}`
+    })
+    await viewTrigger.focus()
+    await page.keyboard.press('Tab')
+    await expect(windowTrigger).toBeFocused()
+    await expect.poll(() => ringOf(windowTrigger)).toBe('solid 2px -2px')
+    await page.keyboard.press('ArrowRight')
+    await expect(helpTrigger).toBeFocused()
+    await expect.poll(() => ringOf(helpTrigger)).toBe('solid 2px -2px')
+    expect(await ringOf(windowTrigger)).not.toContain('solid')
+    const ring = await helpTrigger.evaluate((el) => {
+      let ground = 'rgb(255, 255, 255)'
+      for (let node = el.parentElement; node; node = node.parentElement) {
+        const color = getComputedStyle(node).backgroundColor
+        if (!/(?:, 0\)|\/ 0\)|transparent)$/.test(color)) { ground = color; break }
+      }
+      return [getComputedStyle(el).outlineColor, ground]
+    })
+    expect(await contrastOf(page, ring[0]!, ring[1]!)).toBeGreaterThanOrEqual(3)
   })
 
   await test.step('AppMenu, ToolbarMenu and ToolbarSplitButton (including primaryDisabled with active secondary menu) work cleanly', async () => {

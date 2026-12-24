@@ -263,7 +263,7 @@ export function TableGridPopover({ disabled = false, onInsert, onOpenCustom }: T
                   onFocus={() => setHovered({ rows: row, cols: col })}
                   onClick={() => commit(row, col)}
                   className={cn(
-                    'size-5 rounded-xs border',
+                    'size-5 rounded-sm border',
                     EASE_COLOURS,
                     active ? 'border-accent-mark bg-selected' : 'border-line bg-paper hover:border-input',
                     FOCUS_RING,
