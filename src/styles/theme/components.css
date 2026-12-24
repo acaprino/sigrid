@@ -1825,12 +1825,12 @@
 }
 @media (hover: hover) {
   [data-slot="emoji-picker-emoji"]:not([aria-disabled="true"]):hover {
-    background-color: color-mix(in srgb, var(--color-selected) 60%, transparent);
+    background-color: var(--list-highlight);
     color: var(--color-ink);
   }
 }
 [data-slot="emoji-picker-emoji"][data-active="true"]:not([aria-disabled="true"]) {
-  background-color: color-mix(in srgb, var(--color-selected) 60%, transparent);
+  background-color: var(--list-highlight);
   color: var(--color-ink);
 }
 [data-slot="emoji-picker-emoji"][data-selected="true"] {

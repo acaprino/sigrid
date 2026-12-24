@@ -2,6 +2,7 @@
 // search/categories/skin tones/icon colours, 2D keyboard navigation, Web Audio cues, live resizing, RTL, and auditPage).
 import { expect, test } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -37,6 +38,13 @@ test('EmojiPicker behavior, flexible emoji/icon sets, keyboard, sound, resizing 
     await search.fill('fuoco')
     const fireOption = popup.getByRole('option', { name: 'Fire', exact: true })
     await expect(fireOption).toBeVisible()
+    // The cell under the pointer or the arrows is as visible in dark as the highlighted row of a menu.
+    await setBenchState(page, { scheme: 'dark' })
+    await fireOption.hover()
+    await waitFrames(page, 2)
+    const [cell, sheet] = await Promise.all([fireOption, popup].map((part) => part.evaluate((el) => getComputedStyle(el).backgroundColor)))
+    expect(await contrastOf(page, cell!, sheet!)).toBeGreaterThan(1.1)
+    await setBenchState(page, { scheme: 'light' })
 
     await search.fill('fuco')
     await expect(fireOption).toBeVisible()

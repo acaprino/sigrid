@@ -15,6 +15,8 @@ import {
 } from '../helpers/component-contract'
 
 test('Button behavior, interaction, resizing and adaptivity', async ({ page }) => {
+  // Every variant is read at rest, under the pointer and pressed in several themes: longer than 30 s on a busy machine.
+  test.slow()
   const { stage, assertNoErrors } = await openBench(page, 'button', { motion: 'premium' })
   const telemetry = stage.getByTestId('button-telemetry')
 
@@ -63,6 +65,8 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(save).toHaveAttribute('aria-busy', 'true')
     await expect(save).toHaveAttribute('aria-disabled', 'true')
     await expect(save).toHaveAttribute('data-morph-state', 'busy')
+    // The box around the disc leaves no shadow of the full button behind.
+    expect(await save.evaluate((el) => getComputedStyle(el).boxShadow)).toBe('none')
     // The wait covers the label and keeps it as the button's name.
     await expect(stage.getByRole('button', { name: 'Save changes', exact: true, disabled: true })).toHaveCount(1)
     expect(await layoutSize()).toEqual(idleSize)
@@ -314,6 +318,22 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
         await expect.poll(() => fill(restMode!), { message: `${theme} ${scheme} press` }).not.toBe(hovered)
         expect(await fill(restMode!)).not.toBe(rest)
         await stage.getByTestId(restMode!).evaluate((el) => el.removeAttribute('data-force'))
+        // An error keeps its red edge, at rest and under the pointer, on a button the theme repaints. (One rule for both schemes.)
+        if (scheme === 'light') {
+          const flagged = stage.getByTestId('size-md')
+          const plainEdge = await flagged.evaluate((el) => getComputedStyle(el).borderTopColor)
+          await flagged.evaluate((el) => el.setAttribute('aria-invalid', 'true'))
+          const error = await pointerLooks(flagged)
+          expect(error.rest.edge, `${theme} ${scheme} error edge`).not.toBe(plainEdge)
+          expect([error.hover.edge, error.press.edge], `${theme} ${scheme} error edge under the pointer`).toEqual([error.rest.edge, error.rest.edge])
+          await flagged.evaluate((el) => el.removeAttribute('aria-invalid'))
+        }
+        // A `morph` button is drawn by its capsule alone: the box around it would stay behind the shrinking disc.
+        const box = await stage.getByTestId('morph-outline').evaluate((el) => {
+          const style = getComputedStyle(el)
+          return [style.backgroundColor, style.borderTopColor]
+        })
+        expect(box, `${theme} ${scheme} morph box`).toEqual(['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'])
         // A toggle the pointer still rests on keeps its chosen fill.
         await stage.getByTestId(chosenMode!).hover()
         await waitFrames(page, 2)
