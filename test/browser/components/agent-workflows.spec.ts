@@ -307,6 +307,10 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     const applyToggle = primaryRegion.locator('[data-slot="agent-trail-toggle"]')
     await expect(applyToggle).toHaveAttribute('aria-expanded', 'true')
     await expectHeldPress(applyToggle)
+    // The fill of the head and its focus ring stop short of the words at the end of the row.
+    const applyMeta = applyToggle.locator('xpath=following-sibling::*[@data-slot="agent-trail-meta"]')
+    const [headBox, metaBox] = [await requireBox(applyToggle), await requireBox(applyMeta)]
+    expect(metaBox.x - headBox.x - headBox.width).toBeGreaterThanOrEqual(7.9)
     await applyToggle.click()
     await expect(applyToggle).toHaveAttribute('aria-expanded', 'false')
     await expect(primaryRegion.locator('[data-slot="agent-trail-substeps"]')).toBeHidden()
