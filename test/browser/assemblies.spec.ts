@@ -218,10 +218,13 @@ test('a table keeps the widths a person sets, hides the columns unticked and pin
   // The pointer presses where the handle is: the table has to be in the window.
   await box.scrollIntoViewIfNeeded()
   // A turn of the wheel over a table that does not scroll down goes on to the page (its box keeps only the sideways scroll to itself).
-  const top = (await box.boundingBox())!.y
-  await box.hover()
-  await page.mouse.wheel(0, 200)
-  await expect.poll(async () => (await box.boundingBox())!.y).toBeLessThan(top - 100)
+  // Measured under the pointer and turned again if nothing moved: WebKit can drop a wheel sent while the page above settles.
+  await expect(async () => {
+    await box.hover()
+    const top = (await box.boundingBox())!.y
+    await page.mouse.wheel(0, 200)
+    await expect.poll(async () => (await box.boundingBox())!.y, { timeout: 1000 }).toBeLessThan(top - 100)
+  }).toPass({ timeout: 10_000 })
   await box.scrollIntoViewIfNeeded()
   const width = async (name: string) => Math.round((await table.getByRole('columnheader', { name }).boundingBox())!.width)
   const kindBefore = await width('Kind')
