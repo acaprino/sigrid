@@ -260,6 +260,7 @@ test('the design canvas compares local screens with Antidraw layouts and scopes 
   })
 
   await test.step('any frame but the last can go, and a screen can come back', async () => {
+    await button('Fit all frames').click()
     await frame('frame-3').click()
     await page.keyboard.press('Delete')
     await expect(frames).toHaveCount(2)
@@ -1179,8 +1180,11 @@ test('Canvas says what it cannot do, once and where it happens', async ({ page, 
   })
 
   await test.step('a board that changed while the page was set aside is read again when it returns', async () => {
-    // No storage event comes for a write of the page itself, as none comes for a page the browser had set aside.
+    // A page the browser had set aside gets no event: here one of the tab just closed could still arrive.
     await page.evaluate(() => {
+      for (const name of ['storage', 'visibilitychange']) {
+        window.addEventListener(name, event => { if (event.isTrusted) event.stopImmediatePropagation() }, { capture: true })
+      }
       const key = 'sigrid.canvas.v1.tasks'
       const kept = JSON.parse(localStorage.getItem(key)!)
       kept.frames[0].comments[0].text = 'Changed meanwhile'

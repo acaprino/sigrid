@@ -1702,7 +1702,8 @@ export const Canvas = ({
           deleteKeyCode={null}
           // undefined: React Flow's own default for each.
           selectionKeyCode={keysOff ? null : undefined}
-          multiSelectionKeyCode={keysOff ? null : undefined}
+          // Sigrid: either key on any system, as handleClick and handleNodeClick take them.
+          multiSelectionKeyCode={keysOff ? null : ["Meta", "Control"]}
           zoomActivationKeyCode={keysOff ? null : undefined}
           // Sigrid: two quick taps on a frame use it, they don't zoom.
           zoomOnDoubleClick={!finger}
