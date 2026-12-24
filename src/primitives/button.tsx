@@ -41,7 +41,7 @@ import { useMotionSettings, useMotionState } from "../internal/motion"
 import { MOTION_TIMING, movementPlays } from "../internal/motion-registry"
 import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCommandId, type SigridCueId } from "../internal/interaction"
 import { useMergedRef } from "../lib/refs"
-import { SwapLabel } from "../internal/swap-label"
+import { SwapLabel, type SwapLabelProps } from "../internal/swap-label"
 import { trackPrimary } from "../internal/primary-actions"
 import { Icon } from "../icons"
 import { Kbd, Shortcut } from "./kbd"
@@ -216,6 +216,12 @@ function extractActionLabel(node: React.ReactNode): { label: string; shortcut?: 
       return
     }
     if (isIcon(item)) return
+    // Two texts in one cell (`ConfirmButton`): the one shown names the button.
+    if (item.type === SwapLabel) {
+      const { first, second, showSecond } = item.props as SwapLabelProps
+      walk(showSecond ? second : first)
+      return
+    }
     walk(item.props.children)
   }
   walk(node)

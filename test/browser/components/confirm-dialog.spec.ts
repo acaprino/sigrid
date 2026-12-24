@@ -201,6 +201,16 @@ test('ConfirmDialog and ConfirmButton behavior, async recovery, keyboard, RTL, r
     await expect(timeoutBtn).toHaveText('Clear cache', { useInnerText: true })
     await expect(telemetry).toContainText('cache:0')
 
+    // An icon shown alone still says what the button does, then asks the question beside it.
+    const iconBtn = stage.getByTestId('confirm-icon')
+    await expect(iconBtn).toHaveAccessibleName('Discard draft')
+    await iconBtn.click()
+    await expect(iconBtn).toHaveAccessibleName('Discard now?')
+    await page.waitForTimeout(450)
+    await iconBtn.click()
+    await expect(iconBtn).toHaveAccessibleName('Discard draft')
+    await expect(telemetry).toContainText('drafts:1')
+
     // Disabled ConfirmButton ignores activation and never arms.
     await expect(disabledBtn).toBeDisabled()
     await disabledBtn.click({ force: true })
