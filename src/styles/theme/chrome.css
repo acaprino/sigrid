@@ -6,7 +6,7 @@
 [data-slot="button"][data-edge] { --edge-room: var(--pad-md); --edge-icon: 0.1875rem; }
 [data-slot="button"][data-edge][data-size="sm"] { --edge-room: var(--pad-sm); }
 [data-slot="button"][data-edge][data-size="xs"] { --edge-room: var(--pad-xs); --edge-icon: 0.125rem; }
-[data-slot="button"][data-edge][data-size="lg"] { --edge-room: 1rem; --edge-icon: 0.25rem; }
+[data-slot="button"][data-edge][data-size="lg"] { --edge-room: var(--pad-md); --edge-icon: 0.25rem; }
 [data-slot="button"][data-edge][data-size="inline"] { --edge-room: 0px; --edge-icon: 0px; }
 [data-slot="button"][data-edge]:is([data-size="icon"], [data-size="icon-lg"]) { --edge-room: calc((var(--control-md) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
 [data-slot="button"][data-edge][data-size="icon-sm"] { --edge-room: calc((var(--control-sm) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
@@ -1311,20 +1311,32 @@ svg[data-local-sec-tone="muted"] {
 [data-slot="button"][data-variant="outline"]:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
   box-shadow: none;
 }
-/* A chrome that repaints the resting outline button keeps its three states (R5): the fill under the pointer, the
-   deeper one of a press and the chosen fill of a toggle (`aria-pressed`). Opaque, over the same raised sheet: the
-   resting rules above are outside the layers and would otherwise hide the Button's own state classes. */
+/* A chrome that repaints the resting outline button keeps its states (R5): the fill under the pointer, kept while the
+   layer it opened is open, the deeper one of a press and the chosen fill of a toggle (`aria-pressed`) with the same two
+   steps over it. Opaque, over the same raised sheet: the resting rules above are outside the layers and would otherwise
+   hide the Button's own state classes. */
 :is([data-chrome="tactile"], [data-chrome="quiet"]) [data-slot="button"][data-variant="outline"]:where(:not([data-glass])) {
+  &[aria-haspopup][aria-expanded="true"]:where(:not([aria-pressed="true"])) {
+    background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
+  }
   @media (hover: hover) {
     &:hover:not(:disabled, [data-disabled], [aria-pressed="true"]) {
       background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
     }
   }
-  &[aria-pressed="true"] {
-    background-color: var(--color-selected);
+  &:is(:active, [data-force~="active"]):not(:disabled, [data-disabled], [aria-pressed="true"]) {
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised));
+  }
+}
+:is([data-chrome="tactile"], [data-chrome="quiet"], [data-chrome="instrument"]) [data-slot="button"][data-variant="outline"][aria-pressed="true"]:where(:not([data-glass])) {
+  background-color: var(--color-selected);
+  @media (hover: hover) {
+    &:hover:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-selected));
+    }
   }
   &:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
-    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised));
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-selected));
   }
 }
 @media (hover: hover) {
@@ -1333,10 +1345,10 @@ svg[data-local-sec-tone="muted"] {
   }
 }
 [data-chrome="instrument"] [data-slot="button"][data-variant="outline"]:where(:not([data-glass])) {
-  &[aria-pressed="true"] {
-    background-color: var(--color-selected);
+  &[aria-haspopup][aria-expanded="true"]:where(:not([aria-pressed="true"])) {
+    background-color: color-mix(in srgb, var(--color-accent-mark) 10%, transparent);
   }
-  &:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
+  &:is(:active, [data-force~="active"]):not(:disabled, [data-disabled], [aria-pressed="true"]) {
     background-color: color-mix(in srgb, var(--color-accent-mark) 18%, transparent);
   }
 }

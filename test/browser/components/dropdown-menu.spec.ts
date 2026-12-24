@@ -61,6 +61,22 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     await expect(trigger).toBeFocused()
     await expect(trigger).toHaveAttribute('data-state', 'closed')
 
+    // While its layer is open the trigger keeps the fill of the pointer, wherever the pointer is.
+    for (const theme of ['base', 'lume', 'ashfall', 'neotokyo']) {
+      await setBenchState(page, { theme })
+      await page.mouse.move(0, 0)
+      const fill = () => trigger.evaluate((el) => getComputedStyle(el).backgroundColor)
+      const closed = await fill()
+      await trigger.focus()
+      await page.keyboard.press('Enter')
+      await expect(menu).toBeVisible()
+      expect(await fill(), theme).not.toBe(closed)
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeHidden()
+      await expect.poll(fill, { message: theme }).toBe(closed)
+    }
+    await setBenchState(page, { theme: 'base' })
+
     // Space also opens menu with first enabled item highlighted; Escape closes and restores focus.
     await page.keyboard.press('Space')
     await expect(menu).toBeVisible()

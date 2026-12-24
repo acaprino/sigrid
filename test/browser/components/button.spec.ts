@@ -1,11 +1,14 @@
 // Per-component Playwright E2E suite for `Button` (behavior, interaction, resizing & adaptivity).
 import { expect, test } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectThreeLooks,
   expectTouchTargets,
   openBench,
+  pointerLooks,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -25,6 +28,14 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     expect(sm.height).toBeLessThan(md.height)
     expect(lg.height).toBe(md.height)
     expect(Math.round(icon.width)).toBe(Math.round(icon.height))
+
+    // `lg` differs from the default only by its label: the same side padding in a dense look and in a roomy one.
+    for (const theme of ['margin', 'lume', 'base']) {
+      await setBenchState(page, { theme })
+      const pads = () => Promise.all(['size-md', 'size-lg'].map((id) => stage.getByTestId(id).evaluate((el) => getComputedStyle(el).paddingInline)))
+      const [defaultPad, largePad] = await pads()
+      expect(largePad, theme).toBe(defaultPad)
+    }
 
     await setStageWidth(page, 220)
     const inlineText = stage.getByTestId('size-inline').locator('[data-slot="text"]')
@@ -266,6 +277,32 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
         await stage.getByTestId(chosenMode!).hover()
         await waitFrames(page, 2)
         expect(await fill(chosenMode!), `${theme} ${scheme} toggled under the pointer`).not.toBe(await fill(restMode!))
+      }
+    }
+    // Where the resting button is the Button's own, its fill stays opaque and moves as far, and a strong edge is never
+    // weaker under the pointer (Margin).
+    const outline = stage.getByTestId('size-md')
+    for (const [theme, scheme] of [['base', 'light'], ['base', 'dark'], ['margin', 'dark'], ['lume', 'dark']] as const) {
+      await setBenchState(page, { theme, scheme })
+      const looks = await pointerLooks(outline)
+      expectThreeLooks(looks, `outline ${theme} ${scheme}`)
+      for (const fill of [looks.hover.fill, looks.press.fill]) expect(fill).not.toMatch(/rgba|\/ /)
+      expect(await contrastOf(page, looks.hover.fill, looks.rest.fill), `outline ${theme} ${scheme}`).toBeGreaterThan(1.05)
+      if (theme === 'margin') {
+        const [atRest, hovered] = [await contrastOf(page, looks.rest.edge, looks.rest.fill), await contrastOf(page, looks.hover.edge, looks.rest.fill)]
+        expect(hovered).toBeGreaterThan(atRest)
+      }
+      // A toggle that is on takes the same two steps over its own tint, in every variant.
+      for (const [name, toggled] of [['ghost', stage.getByTestId('toggled-ghost')], ['outline', stage.locator('[data-testid^="action-mode-"][aria-pressed="true"]')]] as const) {
+        const on = await pointerLooks(toggled)
+        expect(on.hover.fill, `toggled ${name} ${theme} ${scheme}`).not.toBe(on.rest.fill)
+        expect(on.press.fill, `toggled ${name} ${theme} ${scheme}`).not.toBe(on.hover.fill)
+        expect(on.press.fill, `toggled ${name} ${theme} ${scheme} is not the press of an untoggled one`).not.toBe(looks.press.fill)
+      }
+      // The capsule of `morph` paints the fill of its variant: it has the variant's states too.
+      for (const id of ['morph-outline', 'morph-secondary']) {
+        const button = stage.getByTestId(id)
+        expectThreeLooks(await pointerLooks(button, { painted: button.locator('[data-slot="button-morph-surface"] > span').first(), pseudo: '::before' }), `${id} ${theme} ${scheme}`)
       }
     }
     await page.mouse.move(0, 0)

@@ -25,10 +25,15 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     await expect(trigger).toHaveAttribute('data-state', 'closed')
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
 
+    const resting = await trigger.evaluate((el) => getComputedStyle(el).backgroundColor)
     await trigger.click()
     await expect(popover).toBeVisible()
     await expect(trigger).toHaveAttribute('data-state', 'open')
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    // Open, the trigger keeps the fill of the pointer once the pointer has left it.
+    await page.mouse.move(0, 0)
+    await waitFrames(page, 2)
+    expect(await trigger.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(resting)
 
     // PopoverHeader / PopoverTitle / PopoverDescription wire aria-labelledby and aria-describedby.
     const title = popover.locator('[data-slot="popover-title"]')

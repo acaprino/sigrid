@@ -8,7 +8,10 @@
 // square; `inline` is a link in a line of text or in a cell, with no padding and no height of its own. Colors come from
 // the theme engine's tokens. Focus: the toolkit's ring (`lib/focus.ts`, R8).
 // A button that is a switch (Details open or not, in a panel's header) says so with `aria-pressed`: on, it has the selection tint and
-// its ink, as the toolbar's switch has. A button that is not one says nothing and looks as before.
+// its ink, as the toolbar's switch has, and deepens it by the same two steps under the pointer and while pressed. A
+// button that is not one says nothing and looks as before.
+// A button that opens a layer (`aria-haspopup` with `aria-expanded`, from its menu or popover) keeps the fill of the
+// pointer while that layer is open, so the person sees what it belongs to.
 // Motion, only with `animated` true and without prefers-reduced-motion: the button goes down a little while pressed
 // (`tapScale`) and, if asked, grows under the pointer (`hoverScale`). The gestures are attached to the `<button>` that is
 // already there (`pressable` in `motion-impl`), so the element is the same with animations on or off and nothing
@@ -104,21 +107,23 @@ function resolveMagneticPx(magnetic: boolean | number | undefined): number {
 }
 
 const BUTTON_BASE = clsx(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:hover:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-selected))] aria-pressed:active:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-selected))] aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
   FOCUS_RING,
 )
 
 const BUTTON_VARIANT = {
   // Solid primary fill, with contrast-verified opaque hover and touchdown tokens from the theme engine.
-  default: "bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active",
+  default: "bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active [&:where([aria-haspopup][aria-expanded=true])]:bg-accent-hover",
   // Solid red fill: a destructive action is a filled red button with opaque hover and touchdown tokens.
-  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active",
-  // Machined tactile outline keycap on a raised surface; sharpens edge on hover.
-  outline: "border border-line bg-raised text-ink hover:bg-ink/4 hover:border-ink/20 active:bg-ink/8 [:where([data-controls=strong])_&]:border-input",
+  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active [&:where([aria-haspopup][aria-expanded=true])]:bg-destructive-hover",
+  // Machined tactile outline keycap on a raised surface; sharpens edge on hover. The two steps of ink are opaque, over
+  // its own sheet: a translucent fill would show the page through it, and in dark hardly change it.
+  outline: "border border-line bg-raised text-ink hover:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-raised))] hover:border-ink/20 active:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-raised))] [&:where([aria-haspopup][aria-expanded=true])]:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-raised))] [:where([data-controls=strong])_&]:border-input [:where([data-controls=strong])_&]:hover:border-ink-mute",
   // Subtle matte fill with faint etched inset hairline for crisp edge definition.
-  secondary: "bg-ink/6 text-ink inset-ring inset-ring-ink/6 hover:bg-ink/10 hover:inset-ring-ink/10 active:bg-ink/14",
+  secondary: "bg-ink/6 text-ink inset-ring inset-ring-ink/6 hover:bg-ink/10 hover:inset-ring-ink/10 active:bg-ink/14 [&:where([aria-haspopup][aria-expanded=true])]:bg-ink/10",
   // Plain: text only; a quiet fill under the pointer and deeper wash on touchdown.
-  ghost: "text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10 active:text-ink",
+  // Open, the fill is of its own ink, which is not the page's in a bar of its own colours.
+  ghost: "text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10 active:text-ink [&:where([aria-haspopup][aria-expanded=true])]:bg-current/6",
   // A link is underlined at rest, as a link in a text is (`md-link`): without the line it reads as plain text
   // until the pointer finds it. The line is muted, and takes the text colour under the pointer.
   link: "text-ink underline decoration-ink-mute underline-offset-2 hover:decoration-current active:text-ink-soft active:decoration-current",
@@ -132,7 +137,7 @@ const BUTTON_SIZE = {
   xs: "h-(--control-xs) min-w-(--control-xs) px-(--pad-xs)",
   sm: "h-(--control-sm) min-w-(--control-sm) px-(--pad-sm)",
   // R7 caps a control at the default height: `lg` keeps its name for compatibility and differs from `default` only by its 16px label.
-  lg: "h-(--control-md) min-w-(--control-md) px-4 [--type-button-size:var(--text-base)] [--type-button-leading:var(--text-base--line-height)]",
+  lg: "h-(--control-md) min-w-(--control-md) px-(--pad-md) [--type-button-size:var(--text-base)] [--type-button-leading:var(--text-base--line-height)]",
   icon: "size-(--control-md) [&_svg]:opacity-100",
   "icon-xs": "size-(--control-xs) [&_svg]:opacity-100",
   "icon-sm": "size-(--control-sm) [&_svg]:opacity-100",
@@ -168,14 +173,14 @@ const LEAD: Partial<Record<string, string>> = {
   default: "ps-[calc(var(--pad-md)-0.1875rem)]",
   sm: "ps-[calc(var(--pad-sm)-0.1875rem)]",
   xs: "ps-[calc(var(--pad-xs)-0.125rem)]",
-  lg: "ps-3",
+  lg: "ps-[calc(var(--pad-md)-0.25rem)]",
 }
 /** The same on the side of an icon that sits after the words. */
 const TRAIL: Partial<Record<string, string>> = {
   default: "pe-[calc(var(--pad-md)-0.1875rem)]",
   sm: "pe-[calc(var(--pad-sm)-0.1875rem)]",
   xs: "pe-[calc(var(--pad-xs)-0.125rem)]",
-  lg: "pe-3",
+  lg: "pe-[calc(var(--pad-md)-0.25rem)]",
 }
 
 const isIcon = (node: unknown): boolean => React.isValidElement(node) && (node.type === Icon || node.type === MorphIcon || isGlyph(node.type))
