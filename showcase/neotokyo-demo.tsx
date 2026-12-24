@@ -707,30 +707,32 @@ function NeoTokyoDemoInner({
                         />
                       </Conversation>
 
-                      <Suggestions
-                        label="Quick follow-ups"
-                        items={[
-                          { id: 's-bench', label: 'Benchmark 16 workers' },
-                          { id: 's-diff', label: 'Schema v3 diff' },
-                          { id: 's-handoff', label: 'Auditor handoff' },
-                        ]}
-                        onSelect={(item) => setChatDraft(item.label)}
-                      />
+                      <Column width="page" pad="lg" gap="md">
+                        <Suggestions
+                          label="Quick follow-ups"
+                          items={[
+                            { id: 's-bench', label: 'Benchmark 16 workers' },
+                            { id: 's-diff', label: 'Schema v3 diff' },
+                            { id: 's-handoff', label: 'Auditor handoff' },
+                          ]}
+                          onSelect={(item) => setChatDraft(item.label)}
+                        />
 
-                      <PromptInput
-                        value={chatDraft}
-                        onValueChange={setChatDraft}
-                        label="Ask or instruct Relay agent"
-                        placeholder="Steer active run or dispatch command…"
-                        onSubmit={(text) => {
-                          if (!text.trim()) return
-                          setPrompts((prev) => [...prev, { id: `u-${Date.now()}`, text }])
-                          setChatDraft('')
-                          setStreamChips((prev) => [...prev, { id: `c-${Date.now()}`, kind: 'steer', text }])
-                          setStreamCount(0)
-                          setStreamStatus('streaming')
-                        }}
-                      />
+                        <PromptInput
+                          value={chatDraft}
+                          onValueChange={setChatDraft}
+                          label="Ask or instruct Relay agent"
+                          placeholder="Steer active run or dispatch command…"
+                          onSubmit={(text) => {
+                            if (!text.trim()) return
+                            setPrompts((prev) => [...prev, { id: `u-${Date.now()}`, text }])
+                            setChatDraft('')
+                            setStreamChips((prev) => [...prev, { id: `c-${Date.now()}`, kind: 'steer', text }])
+                            setStreamCount(0)
+                            setStreamStatus('streaming')
+                          }}
+                        />
+                      </Column>
                     </Column>
                   </div>
 

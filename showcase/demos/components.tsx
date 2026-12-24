@@ -2167,7 +2167,7 @@ export function ConversationParts({ animated }: { animated?: boolean | undefined
     <Section id="conversation" collapsible title="Conversation and PromptInput" note="The thread follows new messages until you scroll up. Enter sends a message and Shift+Enter starts a line. Try the second example to capture several lines with one submission.">
       <Row label="a conversation">
         <div className="flex w-full max-w-2xl flex-col gap-3">
-          <div className="flex h-96 w-full flex-col gap-3">
+          <div className="flex h-112 w-full flex-col">
             <Conversation label="Chat with the assistant" busy={busy} animated={animated}>
               {turns.map((turn, index) =>
                 turn.from === 'user' ? (
@@ -2190,24 +2190,26 @@ export function ConversationParts({ animated }: { animated?: boolean | undefined
               )}
               {busy ? <Reasoning busy animated={animated}>Reading the request…</Reasoning> : null}
             </Conversation>
-            <Suggestions items={CHAT_SUGGESTIONS} onSelect={(item) => setDraft(item.label)} animated={animated} />
-            <PromptInput
-              value={draft}
-              onValueChange={setDraft}
-              onSubmit={send}
-              busy={busy}
-              onStop={stop}
-              animated={animated}
-              placeholder="Ask about your tasks"
-              maxLength={2000}
-              tools={
-                <Tooltip label="Attach a file" animated={animated}>
-                  <Button variant="ghost" size="icon-sm" aria-label="Attach a file" animated={animated}>
-                    <Icon name="attach" />
-                  </Button>
-                </Tooltip>
-              }
-            />
+            <Column width="page" pad="lg" gap="md">
+              <Suggestions items={CHAT_SUGGESTIONS} onSelect={(item) => setDraft(item.label)} animated={animated} />
+              <PromptInput
+                value={draft}
+                onValueChange={setDraft}
+                onSubmit={send}
+                busy={busy}
+                onStop={stop}
+                animated={animated}
+                placeholder="Ask about your tasks"
+                maxLength={2000}
+                tools={
+                  <Tooltip label="Attach a file" animated={animated}>
+                    <Button variant="ghost" size="icon-sm" aria-label="Attach a file" animated={animated}>
+                      <Icon name="attach" />
+                    </Button>
+                  </Tooltip>
+                }
+              />
+            </Column>
           </div>
           <Cluster gap="sm" wrap>
             <See view="assemblies" id="chat">See full human-in-the-loop AI agent Chat</See>

@@ -1,6 +1,6 @@
 // The field a message of a conversation is written in: a text box that grows with what is typed, up to eight lines,
 // then scrolls; under it a row with the app's own tools at the start (attach a file, choose a model) and, at the end,
-// the one button that sends. While an answer is being written (`busy`) that same button, in the same place, stops it:
+// the one button that sends. A line parts the row from the text only when the app has tools in it. While an answer is being written (`busy`) that same button, in the same place, stops it:
 // the control never moves (R14). Enter sends and Shift+Enter makes a new line; with a finger Enter makes a new line,
 // as a phone's keyboard does, and the button sends. An empty message is not sent, nor a text that is only shown
 // (`readOnly`).
@@ -93,7 +93,7 @@ export type PromptInputProps = {
   describedBy?: string | undefined
   /** What the field shows while empty («Ask about this project»). */
   placeholder?: string | undefined
-  /** The most characters a message may have: the count is shown beside the button («120/2000»). */
+  /** The most characters a message may have. The count is shown beside the button over the last fifth of them («1650/2000»). */
   maxLength?: number | undefined
   /** Above the text: what goes with the message (the files attached, as the app's chips). */
   attachments?: React.ReactNode
@@ -112,6 +112,9 @@ export type PromptInputProps = {
   variant?: FieldVariant | undefined
   className?: string | undefined
 }
+
+/** The part of `maxLength` written before the count is shown: far from the limit it says nothing the person needs. */
+const COUNT_FROM = 0.8
 
 /** The box's text and its padding, the same on the mirror under it. */
 const TEXT = cn("px-3 pt-3 pb-2", FIELD_TEXT)
@@ -247,11 +250,17 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
           {box}
         </MirroredText>
       )}
-      <div data-slot="prompt-input-row" className="flex flex-wrap items-center gap-2 border-t border-line/60 px-3 py-2">
+      <div data-slot="prompt-input-row" className={cn("flex flex-wrap items-center gap-2 px-3 pb-2", !isEmptyNode(tools) && "border-t border-line/60 pt-2")}>
         <div data-slot="prompt-input-tools" className={cn("flex min-w-0 flex-1 items-center gap-1", !isEmptyNode(tools) && "min-w-20")}>
           {tools}
         </div>
         <div className="ms-auto flex shrink-0 items-center gap-2">
+          {/* Before the buttons: it comes and goes while the person writes, and none of them moves (R14). */}
+          {maxLength === undefined || text.length < maxLength * COUNT_FROM ? null : (
+            <span data-slot="prompt-input-count" aria-hidden="true" className="px-(--pad-xs) text-2xs text-ink-mute tabular-nums">
+              {text.length}/{maxLength}
+            </span>
+          )}
           {canSteerWhileBusy && onSteer ? (
             <Tooltip label={`${allWords.steering.now} (${steerKeys})`} side="top" animated={animated}>
               <Button
@@ -286,11 +295,6 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
               </Button>
             </Tooltip>
           ) : null}
-          {maxLength === undefined ? null : (
-            <span data-slot="prompt-input-count" aria-hidden="true" className="px-(--pad-xs) text-2xs text-ink-mute tabular-nums">
-              {text.length}/{maxLength}
-            </span>
-          )}
           <Tooltip label={name} side="top" animated={animated}>
             <Button
               data-slot="prompt-input-button"

@@ -17,6 +17,15 @@ import { useArrivalChildren, useEntrance, useMotionState } from "../internal/mot
 import { Button } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
 
+/**
+ * The column of a conversation: the turns, and in `Chat` the field under them, keep to it, so their edges are the same
+ * at any width. An app that puts the parts together itself has it in `Column width="page" pad="lg"`.
+ */
+export const CONVERSATION_COLUMN = "mx-auto w-full max-w-3xl px-4"
+
+/** The room of a classic scrollbar, kept on both sides of the thread and of the field, so the column stays centred and neither moves when it comes. */
+export const CONVERSATION_GUTTER = "[scrollbar-gutter:stable_both-edges]"
+
 /** How near the end, in px, the reader counts as back at the latest message. */
 export const CONVERSATION_NEAR_PX = 48
 
@@ -153,11 +162,11 @@ function Conversation({ label, busy = false, empty, animated, ref, className, ch
         aria-busy={busy || undefined}
         tabIndex={0}
         onScroll={onScroll}
-        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-held", FOCUS_RING_INSET)}
+        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-held", CONVERSATION_GUTTER, FOCUS_RING_INSET)}
       >
         {/* Proximity: the parts of one answer (its reasoning, its tools, its words) stand 12px apart, and a turn of the
             person stands 24px from what comes before and after it, so a turn is told by its room before it is read. */}
-        <div ref={content} data-slot="conversation-content" className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4 [&>[data-from=user]:not(:first-child)]:mt-3 [&>[data-from=user]+*]:mt-3">
+        <div ref={content} data-slot="conversation-content" className={cn(CONVERSATION_COLUMN, "flex flex-col gap-3 py-4 [&>[data-from=user]:not(:first-child)]:mt-3 [&>[data-from=user]+*]:mt-3")}>
           {none && !isEmptyNode(empty) ? empty : children}
         </div>
       </div>

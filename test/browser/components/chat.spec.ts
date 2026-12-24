@@ -140,7 +140,8 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     await chatSection.getByRole('button', { name: 'What is due this week?', exact: true }).click()
     await expect(messageBox).toHaveValue('What is due this week?')
     await expect(messageBox).toBeFocused()
-    await expect(chatSection.locator('[data-slot="prompt-input-count"]')).toHaveText('22/240')
+    // Far from the limit the field shows no count.
+    await expect(chatSection.locator('[data-slot="prompt-input-count"]')).toHaveCount(0)
     await expect(telemetry).toContainText('chatMsgs:4')
 
     // Send via Enter: Send button morphs to Stop in the exact same geometry (R14) and log marks `aria-busy="true"`.
@@ -192,6 +193,59 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     await firstAssistant.getByRole('button', { name: 'Copy', exact: true }).click()
     await expect.poll(() => getClipboardWrites(page)).toHaveLength(1)
     expect((await getClipboardWrites(page))[0]).toContain('Two invoices are open:')
+  })
+
+  await test.step('Chat stands its field in the column of the thread, keeps the focus ring inside the field and shows the count and the divider only when they serve', async () => {
+    const messageBox = chatSection.getByRole('textbox', { name: 'Message', exact: true })
+    const actionBtn = chatSection.locator('[data-slot="prompt-input-button"]')
+    const count = chatSection.locator('[data-slot="prompt-input-count"]')
+    const row = chatSection.locator('[data-slot="prompt-input-row"]')
+
+    // On a wide page and in a narrow pane the edges of the field are those of the messages, and the column is centred.
+    for (const width of [1408, 900, 390]) {
+      await setStageWidth(page, width)
+      const edges = await chatSection.locator('[data-slot="chat"]').evaluate((chat) => {
+        const content = chat.querySelector('[data-slot="conversation-content"]')!
+        const style = getComputedStyle(content)
+        const box = content.getBoundingClientRect()
+        const field = chat.querySelector('[data-slot="prompt-input"]')!.getBoundingClientRect()
+        const host = chat.getBoundingClientRect()
+        return {
+          start: field.left - (box.left + parseFloat(style.paddingLeft)),
+          end: field.right - (box.right - parseFloat(style.paddingRight)),
+          centre: (field.left + field.right - host.left - host.right) / 2,
+          width: field.width,
+        }
+      })
+      expect(Math.abs(edges.start), `start edge at ${width}px`).toBeLessThanOrEqual(0.5)
+      expect(Math.abs(edges.end), `end edge at ${width}px`).toBeLessThanOrEqual(0.5)
+      expect(Math.abs(edges.centre), `centre at ${width}px`).toBeLessThanOrEqual(0.5)
+      expect(edges.width).toBeGreaterThan(280)
+      expect(edges.width).toBeLessThanOrEqual(768)
+    }
+    await setStageWidth(page, null)
+
+    // The ring stays within the field's box, so a page that scrolls cannot cut it on one side.
+    await messageBox.click()
+    const ring = await chatSection.locator('[data-slot="prompt-input"]').evaluate((field) => {
+      const style = getComputedStyle(field)
+      return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), outset: parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset) }
+    })
+    expect(ring).toEqual({ style: 'solid', width: 2, outset: 0 })
+
+    // With no tools of the app the button stands under the text with no line over it (`AgentSteering` has a tool, and the line).
+    await expect(row).toHaveCSS('border-top-width', '0px')
+
+    // The count comes in over the last fifth, moves nothing, and goes with the text.
+    await messageBox.fill('a'.repeat(191))
+    await expect(count).toHaveCount(0)
+    const before = (await actionBtn.boundingBox())!
+    await page.keyboard.type('a')
+    await expect(count).toHaveText('192/240')
+    const after = (await actionBtn.boundingBox())!
+    expect(after).toEqual(before)
+    await messageBox.fill('')
+    await expect(count).toHaveCount(0)
   })
 
   await test.step('Standalone Conversation stick-to-end, Message avatar/actions, ResponseFeedback and Suggestions work', async () => {

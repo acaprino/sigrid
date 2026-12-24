@@ -36,7 +36,8 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 - For AI agent chats, Chain of Thought, live steering and human-in-the-loop pauses, compose `Chat` (with
   `thoughtSteps`, `steer`, `onQueue`, `onSteer`, `inquiries` and `permissions`), `ChainOfThought`, `Inquiry`,
   `PermissionRequest`, `AgentTrail` and `AgentSteering` (`composer={false}` beside `Chat`) rather than custom
-  accordions or inline form cards (`docs/ai-documents.md`).
+  accordions or inline form cards (`docs/ai-documents.md`). When the chat fills a page, keep its title in the
+  column of the messages (“A chat as wide as the page”).
 - Read “Feedback and overlays” in `docs/screen-rules.md`. Start in place. Name icons with `Tooltip`,
   open local options in `Popover`, report results through the starter's `Toasts` and keep problems in
   `Note`. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for short phone tasks and `Dialog` for focused work.

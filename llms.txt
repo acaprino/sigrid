@@ -24,7 +24,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 
 ## Choose a screen example
 
-- [Document desk](agents/examples/document-desk.tsx) and [AI tools](docs/ai-documents.md) cover agent `Chat` with `ChainOfThought`, live while-busy steering (`onQueue`, `onSteer`, `AgentSteering`), inline human-in-the-loop questions and approvals (`Inquiry`, `PermissionRequest`, `AgentTrail`, `DecisionInbox`), `ResponseStream`, cited answers, field verification, edits and masking.
+- [Document desk](agents/examples/document-desk.tsx) and [AI tools](docs/ai-documents.md) cover a `Chat` as wide as the page with its title in the same column, and agent `Chat` with `ChainOfThought`, live while-busy steering (`onQueue`, `onSteer`, `AgentSteering`), inline human-in-the-loop questions and approvals (`Inquiry`, `PermissionRequest`, `AgentTrail`, `DecisionInbox`), `ResponseStream`, cited answers, field verification, edits and masking.
 - [Streaming UI](docs/ai-documents.md#stream-interactive-interfaces-acaprinosigridgenerative) uses `@acaprino/sigrid/generative`. Pair `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface`, or `.prompt({ mode: 'fenced' })` with `generativePlugin({ actions, onAction })` in `Chat`. Allowlist intents, validate payloads and require host confirmation for sensitive actions. Use `/generative/core` to parse without React.
 - [Tasks](agents/examples/tasks.tsx) and [Mail](agents/examples/mail.tsx) for lists and detail views in the line frame
 - [Workspace](agents/examples/workspace.tsx) and [Notes](agents/examples/notes.tsx) for the sheet frame and unified document tabs
