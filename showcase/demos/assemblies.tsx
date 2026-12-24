@@ -401,7 +401,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
       </Cluster>
 
       <div className={showPlan ? 'grid w-full grid-cols-1 gap-4 lg:grid-cols-5' : 'flex w-full flex-col'}>
-        <div className={showPlan ? 'flex h-152 min-w-0 flex-col lg:col-span-3' : 'flex h-152 w-full max-w-2xl flex-col'}>
+        <div className={showPlan ? 'flex h-152 min-w-0 flex-col lg:col-span-3' : 'flex h-152 w-full flex-col'}>
           <Chat
             key={resetCount}
             label="Chat about the invoices"

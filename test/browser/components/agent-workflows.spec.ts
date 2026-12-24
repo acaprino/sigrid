@@ -202,7 +202,10 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     // Type, edit draft text, verify maxLength counter, and queue with Enter.
     await field.click()
     await page.keyboard.type('Skip legacy snaps')
-    await expect(steering.locator('[data-slot="prompt-input-count"]')).toHaveText('17/120')
+    await expect(steering.locator('[data-slot="prompt-input-count"]')).toHaveCount(0)
+    await field.fill('n'.repeat(96))
+    await expect(steering.locator('[data-slot="prompt-input-count"]')).toHaveText('96/120')
+    await expect(steering.locator('[data-slot="prompt-input-row"]')).toHaveCSS('border-top-width', '1px')
     await field.fill('Keep strict types')
     await expect(field).toHaveValue('Keep strict types')
     await page.keyboard.press('Enter')

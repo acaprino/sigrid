@@ -9,7 +9,8 @@
 // input card pauses the loop; «try again» is offered on the last answer only; a failed answer is a `Note` with
 // `tone="error"` in the thread, with «Try again»; a suggestion fills the field and gives it the focus; while `busy`,
 // `Stop` stays fixed at the end of `PromptInput` (R14) while `onQueue` (Enter) and `onSteer` (Ctrl/Cmd+Enter or «Now»)
-// let the person queue the next turn or redirect the active turn in flight.
+// let the person queue the next turn or redirect the active turn in flight. The suggestions, the chips and the field
+// stand in the column of the thread, so on a wide page their edges are those of the messages.
 import * as React from 'react'
 import { Icon } from '../icons'
 import { useMotionState } from '../internal/motion'
@@ -18,7 +19,7 @@ import { RESPONSE_CHIP_LIMIT, type ResponseSteer } from '../internal/response-st
 import { cn, isEmptyNode } from '../lib/utils'
 import { Button } from '../primitives/button'
 import { useWords } from '../words'
-import { Conversation, type ConversationHandle } from '../components/conversation'
+import { CONVERSATION_COLUMN, Conversation, type ConversationHandle } from '../components/conversation'
 import { Inquiry, type InquiryAnswer, type InquiryProps } from '../components/inquiry'
 import { MarkdownBlocks } from '../components/markdown-blocks'
 import { Message, type MessageVote } from '../components/message'
@@ -194,13 +195,13 @@ function Chat({
   const [shown, setShown] = React.useState(false)
   React.useEffect(() => setShown(true), [])
 
-  const chatRef = React.useRef<HTMLDivElement>(null)
+  const footRef = React.useRef<HTMLDivElement>(null)
   const chipCleanups = React.useRef<Set<() => void>>(new Set())
   const hasSuggestions = Boolean(suggestions && suggestions.length > 0)
   const hadSuggestions = React.useRef(hasSuggestions)
   React.useLayoutEffect(() => {
-    if (!hadSuggestions.current && hasSuggestions && chatRef.current && motion) {
-      const row = Array.from(chatRef.current.children).find((el) => el.getAttribute('data-slot') === 'suggestions')
+    if (!hadSuggestions.current && hasSuggestions && footRef.current && motion) {
+      const row = Array.from(footRef.current.children).find((el) => el.getAttribute('data-slot') === 'suggestions')
       const buttons = row ? Array.from(row.children).filter((el): el is HTMLElement => el instanceof HTMLElement) : []
       if (buttons.length > 0) chipCleanups.current.add(motion.animateChatArrival(buttons, 'chip'))
     }
@@ -253,7 +254,6 @@ function Chat({
   const last = messages[messages.length - 1]
   return (
     <div
-      ref={chatRef}
       data-slot="chat"
       data-animated={motionAllowed ? '' : undefined}
       data-entering={motionAllowed && shown ? '' : undefined}
@@ -419,46 +419,48 @@ function Chat({
           )
         })}
       </Conversation>
-      {suggestions && suggestions.length > 0 ? (
-        <Suggestions
-          items={suggestions}
-          animated={animated}
-          onSelect={(item) => {
-            setText(item.label)
-            field.current?.focus()
+      <div ref={footRef} data-slot="chat-foot" className={cn(CONVERSATION_COLUMN, 'flex shrink-0 flex-col gap-3')}>
+        {suggestions && suggestions.length > 0 ? (
+          <Suggestions
+            items={suggestions}
+            animated={animated}
+            onSelect={(item) => {
+              setText(item.label)
+              field.current?.focus()
+            }}
+          />
+        ) : null}
+        {chips.length > 0 ? (
+          <ResponseStreamChips
+            chips={chips}
+            expanded={chipsExpanded}
+            onToggleExpanded={() => setChipsExpanded((open) => !open)}
+            onSteerNow={onSteer ? (chip) => onSteer(chip.text, chip.id) : undefined}
+            onRemoveSteer={onRemoveSteer}
+            animated={animated}
+            words={allWords.responseStream}
+            steeringWords={allWords.steering}
+            className="mb-0"
+          />
+        ) : null}
+        <PromptInput
+          ref={field}
+          value={text}
+          onValueChange={setText}
+          onSubmit={(msg) => {
+            conversation.current?.scrollToEnd()
+            onSend(msg)
           }}
-        />
-      ) : null}
-      {chips.length > 0 ? (
-        <ResponseStreamChips
-          chips={chips}
-          expanded={chipsExpanded}
-          onToggleExpanded={() => setChipsExpanded((open) => !open)}
-          onSteerNow={onSteer ? (chip) => onSteer(chip.text, chip.id) : undefined}
-          onRemoveSteer={onRemoveSteer}
+          busy={busy}
+          onStop={onStop}
+          onQueue={onQueue}
+          onSteer={onSteer ? (note) => onSteer(note) : undefined}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          tools={isEmptyNode(tools) ? undefined : tools}
           animated={animated}
-          words={allWords.responseStream}
-          steeringWords={allWords.steering}
-          className="mb-0"
         />
-      ) : null}
-      <PromptInput
-        ref={field}
-        value={text}
-        onValueChange={setText}
-        onSubmit={(msg) => {
-          conversation.current?.scrollToEnd()
-          onSend(msg)
-        }}
-        busy={busy}
-        onStop={onStop}
-        onQueue={onQueue}
-        onSteer={onSteer ? (note) => onSteer(note) : undefined}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        tools={isEmptyNode(tools) ? undefined : tools}
-        animated={animated}
-      />
+      </div>
     </div>
   )
 }

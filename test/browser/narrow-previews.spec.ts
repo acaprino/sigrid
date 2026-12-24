@@ -245,7 +245,7 @@ test('the document desk keeps work and focus through touch and keyboard navigati
     await expect(page.getByRole('meter')).toBeFocused()
   })
 
-  await test.step('switch among all four screens without storing private edits', async () => {
+  await test.step('switch among all five screens without storing private edits', async () => {
     await page.goto('/canvas.html?example=document-desk&screen=sources')
     const visit = (label: string) => page.getByText(label, { exact: true }).last().tap()
     await page.getByText('Delivery note', { exact: true }).tap()
@@ -270,6 +270,19 @@ test('the document desk keeps work and focus through touch and keyboard navigati
     await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
     await visit('Privacy')
     await expect(page.getByRole('textbox').first()).toHaveValue('Private draft')
+    // The assistant waits for an answer, keeps the message being written and lines its title up with the thread and the field.
+    await visit('Assistant')
+    const chat = page.locator('[data-slot="chat"]')
+    const start = async (node: Locator) => (await node.boundingBox())!.x
+    const title = await start(page.getByRole('heading', { name: 'Ask about the launch' }))
+    expect(Math.abs(await start(chat.locator('[data-slot="permission-request"]')) - title)).toBeLessThanOrEqual(1)
+    expect(Math.abs(await start(chat.locator('[data-slot="prompt-input"]')) - title)).toBeLessThanOrEqual(1)
+    await page.getByRole('button', { name: 'Move to 16 May' }).tap()
+    await expect(chat.locator('[data-slot="permission-request-decision"]')).toHaveText('Launch moved to 16 May')
+    await chat.getByRole('textbox').fill('Who has not answered?')
+    await visit('Privacy')
+    await visit('Assistant')
+    await expect(chat.getByRole('textbox')).toHaveValue('Who has not answered?')
     expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('Private draft')
   })
 })

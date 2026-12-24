@@ -1317,7 +1317,9 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 
 - `Conversation` scrolls: it stays at the latest message while the reader is at the end, so an answer being written
   is followed, and stops following when the reader goes up; a button then leads back. It is a log for screen readers,
-  which wait while `busy` and read the answer once, whole. For a thread of thousands of turns use
+  which wait while `busy` and read the answer once, whole. Its turns keep to a centred column, the one of
+  `Column width="page" pad="lg"`: hold the field and the title of the screen in it, so their edges line up
+  ([a chat as wide as the page](ai-documents.md#a-chat-as-wide-as-the-page)). For a thread of thousands of turns use
   `VirtualConversation` (`@acaprino/sigrid/virtual`), which draws only the turns in sight.
 - `Message` with `from="user"` is a quiet block at the end of the row; `from="assistant"` is plain text on the page,
   Markdown when it is a string. Under it, only the actions asked for: `copyText`, `onRetry`, `onVote` (with `vote`),
@@ -1334,7 +1336,8 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   the words as they are written, each on the soft ground of its colour (a tint's name, a colour of `COLORS`, any
   `#rrggbb`, or the accent's when none); a mark that no longer fits the text is skipped. Give a list, even an empty
   one, while the field may have marks. `readOnly` shows a text that is not changed nor sent, and `describedBy` is the
-  field's `aria-describedby`.
+  field's `aria-describedby`. With `maxLength` the count shows beside the button over the last fifth of the
+  characters. A line parts the row of the button from the text only when the app puts `tools` in it.
 - `Suggestions` are quiet chips: `onSelect` usually puts the text in the field, for the user to send or change.
 - `Reasoning` and `ChainOfThought` (`/components`) are open while being written (`busy`) and close when done, unless
   the reader toggled them (resetting automatically if a retry starts a fresh run). `Reasoning` holds prose thinking
@@ -1480,7 +1483,7 @@ const [time, setTime] = useState(0)
 ```
 
 ```tsx
-<Column fill gap="md">
+<Column fill gap="xs">
   <Conversation label="Chat with the assistant" busy={busy} empty={<Empty title="Ask about your tasks" />}>
     {turns.map((turn) => (
       <Message key={turn.id} from={turn.from} copyText={turn.from === 'assistant' ? turn.text : undefined}>
@@ -1489,8 +1492,10 @@ const [time, setTime] = useState(0)
     ))}
     {busy ? <Reasoning busy>{thinking}</Reasoning> : null}
   </Conversation>
-  <Suggestions items={ideas} onSelect={(idea) => setDraft(idea.label)} />
-  <PromptInput value={draft} onValueChange={setDraft} onSubmit={send} busy={busy} onStop={stop} placeholder="Ask about your tasks" />
+  <Column width="page" pad="lg" gap="md">
+    <Suggestions items={ideas} onSelect={(idea) => setDraft(idea.label)} />
+    <PromptInput value={draft} onValueChange={setDraft} onSubmit={send} busy={busy} onStop={stop} placeholder="Ask about your tasks" />
+  </Column>
 </Column>
 ```
 
