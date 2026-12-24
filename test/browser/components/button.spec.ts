@@ -153,6 +153,18 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     await page.mouse.up()
     await expect(holdBtn).toContainText('Sent')
 
+    // The sweep runs from the start edge of the text to the whole button, written from the left or from the right.
+    const sweep = () => holdBtn.evaluate((el) => getComputedStyle(el, '::before').clipPath)
+    for (const [dir, closed] of [['rtl', 'inset(0px 0px 0px 100%)'], ['ltr', 'inset(0px 100% 0px 0px)']] as const) {
+      await setBenchState(page, { dir })
+      await expect.poll(sweep).toBe(closed)
+      const at = (await holdBtn.boundingBox())!
+      await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2)
+      await page.mouse.down()
+      await expect.poll(sweep, { intervals: [30], message: `${dir}: the sweep opens` }).toMatch(/^inset\(0(px)?( 0(px|%)?){0,3}\)$|^inset\((0px )*[0-4]?\d(\.\d+)?%/)
+      await page.mouse.up()
+    }
+
     // `asChild` keyboard Space hold survives pointer leaving the button and dispatches a live click.
     const asChildBtn = stage.getByRole('button', { name: 'Apply via keyboard' })
     await asChildBtn.click()
@@ -345,6 +357,16 @@ test.describe('Button on touch mobile', () => {
     const outline = stage.getByRole('button', { name: 'Outline' })
     await outline.tap()
     await expect(stage.getByTestId('button-telemetry')).toContainText('clicks:1')
+
+    // A deliberate press gets the same 44px as the others: what answers is measured, not the size of the area drawn.
+    const hit = await stage.getByTestId('hold-btn').evaluate((el) => {
+      el.scrollIntoView({ block: 'center' })
+      const box = el.getBoundingClientRect()
+      let answers = 0
+      for (let y = box.top - 12; y <= box.bottom + 12; y += 1) if (document.elementFromPoint(box.left + box.width / 2, y)?.closest('button') === el) answers += 1
+      return answers
+    })
+    expect(hit).toBeGreaterThanOrEqual(43)
 
     await expectNoHorizontalOverflow(stage)
     await expectTouchTargets(stage, 44)
