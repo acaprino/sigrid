@@ -395,7 +395,7 @@ function TraceWaterfall({
               onKeyDown={(event) => handleRowKeyDown(event, index)}
               onClick={() => setOpenSpan(span)}
               className={cn(
-                'min-h-10 cursor-pointer px-4 py-2 hover:bg-ink/4 pointer-coarse:min-h-11',
+                'min-h-10 cursor-pointer px-4 py-2 hover:bg-ink/4 not-has-[button:active]:active:bg-ink/9 pointer-coarse:min-h-11',
                 EASE_COLOURS,
                 isOpen && 'bg-selected text-selected-ink',
                 FOCUS_RING_INSET,
@@ -419,7 +419,7 @@ function TraceWaterfall({
                       event.stopPropagation()
                       toggleCollapse(span.id)
                     }}
-                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-ink-mute hover:bg-ink/6 hover:text-ink pointer-coarse:size-11"
+                    className="relative inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-ink-mute hover:bg-ink/6 hover:text-ink active:bg-ink/10 pointer-fine:after:absolute pointer-fine:after:-inset-1 pointer-fine:after:content-[''] pointer-coarse:size-11"
                   >
                     <span aria-hidden="true" className="pointer-events-none inline-flex rtl:-scale-x-100">
                       {motion && turning === span.id ? (

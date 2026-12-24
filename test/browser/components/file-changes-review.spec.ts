@@ -5,6 +5,7 @@ import {
   getAudioSpy, getInteractionEvents, installAudioSpy, openBench, setBenchState, waitFrames,
 } from '../helpers/component-contract'
 import { allowClipboard } from '../helpers/engines'
+import { expectHeldPress } from '../helpers/press'
 
 test('review patches with keyboard, pointer, copy, revisions and a controlled host', async ({ page, context }) => {
   await allowClipboard(context)
@@ -20,6 +21,7 @@ test('review patches with keyboard, pointer, copy, revisions and a controlled ho
     await expect(review).toContainText('+2−2')
     await expect(first).toHaveAttribute('aria-expanded', 'true')
     await expect(second).toHaveAttribute('aria-expanded', 'false')
+    await expectHeldPress(second)
     const region = review.locator('pre').first()
     await expect(region.locator('[data-slot="diff-before"]')).toHaveText(['', '18', '', '', '19'])
     await expect(region.locator('[data-slot="diff-after"]')).toHaveText(['', '', '24', '25', '26'])

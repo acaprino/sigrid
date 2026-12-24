@@ -15,6 +15,7 @@ import {
   setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
+import { expectHeldPress } from '../helpers/press'
 
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control'
 
@@ -187,7 +188,7 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     const pauseLayout = await pauseBtn.evaluate((button) => {
       const icon = button.querySelector('[data-slot="agent-steering-pause-icon"]')!.getBoundingClientRect()
       const words = document.createRange()
-      words.selectNodeContents(button.lastChild!)
+      words.selectNodeContents(button.querySelector('.grid > :not([aria-hidden])')!)
       const label = words.getBoundingClientRect()
       return { gap: label.left - icon.right, offset: Math.abs((label.top + label.bottom) / 2 - (icon.top + icon.bottom) / 2) }
     })
@@ -243,19 +244,20 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     await steering.getByRole('button', { name: 'Queue for the next step', exact: true }).click()
     await expect(queueList.getByText('Verify RTL spacing', { exact: true })).toBeVisible()
 
-    // Pause and Resume keep the same button position (R14) and update state line & dot.
+    // Pause and Resume keep the same button position and width (R14), so the title keeps its room, and update state line & dot.
     const pauseBoxBefore = await requireBox(pauseBtn)
     await pauseBtn.click()
     await expect(steering).toHaveAttribute('data-status', 'paused')
-    await expect(pauseBtn).toContainText('Resume')
+    await expect(pauseBtn).toHaveAccessibleName('Resume')
     await expect(stateLine).toContainText('Codex · 1m 20s · paused')
     await expect(stateLine.locator('[data-slot="dot"]')).toHaveCount(0)
     const pauseBoxAfter = await requireBox(pauseBtn)
     expect(Math.abs(pauseBoxAfter.y - pauseBoxBefore.y)).toBeLessThanOrEqual(2)
+    expect(pauseBoxAfter.width).toBeCloseTo(pauseBoxBefore.width, 0)
 
     await pauseBtn.click()
     await expect(steering).toHaveAttribute('data-status', 'running')
-    await expect(pauseBtn).toContainText('Pause')
+    await expect(pauseBtn).toHaveAccessibleName('Pause')
     await expect(stateLine.locator('[data-slot="dot"]')).toBeVisible()
 
     // Simulate step failure -> `Retry from here` restores running state and invokes onRetry.
@@ -302,6 +304,7 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     // Toggle step disclosure closed and back open.
     const applyToggle = primaryRegion.locator('[data-slot="agent-trail-toggle"]')
     await expect(applyToggle).toHaveAttribute('aria-expanded', 'true')
+    await expectHeldPress(applyToggle)
     await applyToggle.click()
     await expect(applyToggle).toHaveAttribute('aria-expanded', 'false')
     await expect(primaryRegion.locator('[data-slot="agent-trail-substeps"]')).toBeHidden()
@@ -385,6 +388,7 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     // Lost item expands explanation (`Context limit`) and `Add back raw logs` restores it cleanly.
     const lostTrigger = handoffCard.locator('[data-slot="agent-handoff-lost-trigger"]')
     await expect(lostTrigger).toHaveAttribute('aria-expanded', 'false')
+    await expectHeldPress(lostTrigger)
     await lostTrigger.click()
     await expect(lostTrigger).toHaveAttribute('aria-expanded', 'true')
     await expect(handoffCard.getByText('Context limit', { exact: true })).toBeVisible()
@@ -397,7 +401,10 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     // Forward-only pickup: Claude Code and Codex are never eligible; Escape cancels & restores focus;
     // confirming `Pass to Verifier` invokes onAssign and moves focus to the `Verifier` article.
     const assignBtn = handoffCard.getByRole('button', { name: 'Pass Session #42 to a later agent', exact: true })
+    const assignWidth = (await requireBox(assignBtn)).width
     await assignBtn.click()
+    // Picked up, the button says how to put it down in the same room.
+    expect((await requireBox(handoffCard.getByRole('button', { name: 'Cancel pass', exact: true }))).width).toBeCloseTo(assignWidth, 0)
     await expect(handoffRegion.getByRole('button', { name: 'Pass to Claude Code', exact: true })).toHaveCount(0)
     await expect(handoffRegion.getByRole('button', { name: 'Pass to Codex', exact: true })).toHaveCount(0)
     const passVerifier = handoffRegion.getByRole('button', { name: 'Pass to Verifier', exact: true })
@@ -444,6 +451,22 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
       expect(Math.abs(metric.left - scaleBox.x)).toBeLessThanOrEqual(1.5)
       expect(Math.abs(metric.width - scaleBox.width)).toBeLessThanOrEqual(1.5)
     }
+
+    // A row answers a held press. A press on its arrow lights the arrow alone, and one just outside it is still its own.
+    await expectHeldPress(enRows.nth(1))
+    const arrow = enRows.nth(0).getByRole('button')
+    await expectHeldPress(arrow)
+    const arrowBox = await requireBox(arrow)
+    await page.mouse.move(arrowBox.x - 3, arrowBox.y + arrowBox.height / 2)
+    const rowFill = () => enRows.nth(0).evaluate((el) => getComputedStyle(el).backgroundColor)
+    const rowHovered = await rowFill()
+    await page.mouse.down()
+    expect(await rowFill()).toBe(rowHovered)
+    await page.mouse.up()
+    await expect(enRows).toHaveCount(1)
+    await arrow.click()
+    await expect(enRows).toHaveCount(5)
+    await page.mouse.move(0, 0)
 
     // WAI-ARIA tree keyboarding: ArrowLeft collapses root (drawing 4 child-marks), ArrowRight re-expands,
     // ArrowDown moves to Plan, Enter opens its details dialog with Input/Output & Copy, Escape closes & restores focus.
@@ -571,6 +594,7 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     // Copy arguments writes JSON, Retry recovers to success & auto-closes error card.
     const groupTrigger = toolCallGroupHost.getByRole('button', { name: /Used 2 tools/ })
     await expect(groupTrigger).toContainText('1 failed')
+    await expectHeldPress(groupTrigger)
     await groupTrigger.click()
     await expect(groupTrigger).toHaveAttribute('aria-expanded', 'true')
 
@@ -594,6 +618,7 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     await expect(groupTrigger).toContainText('500ms')
     await expect(telemetry).toContainText('cmd:success:1')
 
+    await expectHeldPress(readCard.locator('[data-slot="tool-call-card-head"]'))
     await readCard.locator('[data-slot="tool-call-card-head"]').click()
     await expect(readCard.locator('[data-slot="tool-call-card-body"]')).toBeVisible()
     await expect(readCard.getByLabel('Result', { exact: true })).toContainText('"lines": 10')
@@ -775,9 +800,9 @@ test.describe('Agent workflows on touch mobile', () => {
     await expect(telemetry).toContainText('steer:running:q2:n1:r0')
     const pauseBtn = steeringSection.locator('[data-slot="agent-steering-pause"]')
     await pauseBtn.tap()
-    await expect(pauseBtn).toContainText('Resume')
+    await expect(pauseBtn).toHaveAccessibleName('Resume')
     await pauseBtn.tap()
-    await expect(pauseBtn).toContainText('Pause')
+    await expect(pauseBtn).toHaveAccessibleName('Pause')
 
     // 2. AgentTrail: tap `+1 more` to unfold all 7 substeps, tap `Needs you`, tap `Approve`.
     const primaryRegion = trailPrimary.getByRole('region', { name: 'Harmonize', exact: true })

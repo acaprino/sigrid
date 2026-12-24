@@ -389,7 +389,7 @@ function AgentTrail({
                             toggleStep(step)
                           }}
                           className={cn(
-                            'flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-sm text-start text-sm hover:text-ink pointer-coarse:min-h-11',
+                            '-mx-1 flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-sm px-1 text-start text-sm hover:text-ink active:bg-ink/9 pointer-coarse:min-h-11',
                             EASE_COLOURS,
                             step.state === 'running' && 'font-medium text-ink',
                             step.state === 'done' && 'text-ink-soft',

@@ -25,6 +25,7 @@ import { Dot } from '../primitives/dot'
 import { useWords } from '../words'
 import { Icon } from '../icons'
 import { Button } from '../primitives/button'
+import { SwapLabel } from '../internal/swap-label'
 import { Steps, type StepItem } from '../components/steps'
 import { formatKeys } from './commands'
 import { PromptInput } from '../components/prompt-input'
@@ -274,7 +275,7 @@ function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running'
             <span key={paused ? 'play' : 'pause'} data-slot="agent-steering-pause-icon" data-changed={shown ? '' : undefined} className="inline-flex">
               <Icon name={paused ? 'play' : 'pause'} />
             </span>
-            {paused ? words.resume : words.pause}
+            <SwapLabel first={words.pause} second={words.resume} showSecond={paused} align="start" />
           </Button>
         ) : null}
       </div>
