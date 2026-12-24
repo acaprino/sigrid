@@ -7,7 +7,7 @@ import {
   Button, Card, Cluster, Column, Heading, Icon, Input, Page, Progress, Text, Textarea, ToggleGroup,
   ToggleGroupItem,
 } from '@acaprino/sigrid/primitives'
-import { DateField, FormField, Toasts, type ToastItem } from '@acaprino/sigrid/components'
+import { DateField, Empty, FormField, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import {
   AppShell, BottomTab, BottomTabs, Places, TitleBar, Toolbar, ToolbarBrand, ToolbarTab, ToolbarTabs,
   WindowControls,
@@ -19,12 +19,34 @@ export const SCREENS: Record<Screen, string> = { sort: 'Sort', write: 'Write' }
 // Where the app runs: a Tauri window of its own on a computer, or a browser (or a phone, where the system draws the window).
 const HOST = readHost()
 
+type Item = { id: string; title: string; where: string; day: string | null }
+// A date as `DateField` holds it («2026-12-24»), so many days from today: Swedish writes dates that way.
+const dayFrom = (days: number) => {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date.toLocaleDateString('sv')
+}
+const item = (title: string, where = 'home'): Item => ({ id: crypto.randomUUID(), title, where, day: null })
+const FIRST_ITEMS: Item[] = [
+  item('Call the plumber about the leak'),
+  item('Send the slides to Priya', 'work'),
+  item('Learn to bake sourdough', 'someday'),
+  item('Book the dentist'),
+  item('Close the October report', 'work'),
+  item('Return the library books'),
+  item('Compare bike insurance'),
+  item('Plan the team lunch', 'work'),
+  item('Look at pottery classes', 'someday'),
+]
+
 export function App({ initialScreen = 'sort' }: { initialScreen?: Screen }) {
   const [screen, setScreen] = useState<Screen>(initialScreen)
   const [notices, setNotices] = useState<ToastItem[]>([])
   const [choice, setChoice] = useState('new')
-  const [choice2, setChoice2] = useState('home')
-  const [day, setDay] = useState<string | null>(null)
+  // The first item is the one in sight. An answer takes it off or sends it to the end, and the count follows.
+  const [items, setItems] = useState(FIRST_ITEMS)
+  const [sorted, setSorted] = useState(3)
+  const [draft, setDraft] = useState('')
   // Under this width the frame is laid out as on a phone: the sidebar is a drawer, the tabs are at the foot.
   const narrow = useMedia('(width < 620px)')
   // A window of its own on a computer: the app draws the window's bar, and takes the browser's own keys away.
@@ -35,57 +57,86 @@ export function App({ initialScreen = 'sort' }: { initialScreen?: Screen }) {
   const go = (next: Screen) => {
     setScreen(next)
   }
-  const say = (text: string) => setNotices((list) => [...list, { id: crypto.randomUUID(), text }])
+  const say = (text: string, undo: () => void) => {
+    const id = crypto.randomUUID()
+    const dismiss = () => setNotices((list) => list.filter((notice) => notice.id !== id))
+    setNotices((list) => [...list, { id, text, undo: { onClick: () => { undo(); dismiss() } } }])
+  }
+  const next = items[0]
+  const total = sorted + items.length
+  const lines = draft.split('\n').map((line) => line.trim()).filter(Boolean)
+  const change = (values: Partial<Item>) => setItems(([first, ...rest]) => (first ? [{ ...first, ...values }, ...rest] : rest))
+  // Undo puts the item back in sight, whatever was answered since.
+  const putBack = (entry: Item) => setItems((list) => [entry, ...list.filter((other) => other.id !== entry.id)])
+  const accept = (entry: Item) => {
+    setItems((list) => list.slice(1))
+    setSorted((count) => count + 1)
+    say('Sorted', () => {
+      putBack(entry)
+      setSorted((count) => count - 1)
+    })
+  }
+  const later = (entry: Item) => {
+    setItems(([, ...rest]) => [...rest, entry])
+    say('Moved to the end', () => putBack(entry))
+  }
+  const addLines = () => {
+    setItems((list) => [...list, ...lines.map((line) => item(line))])
+    setDraft('')
+    go('sort')
+  }
 
   const content: Record<Screen, ReactNode> = {
-    sort: (
+    sort: next ? (
       <Page fit>
         <ToggleGroup aria-label="Which items" value={choice} onValueChange={setChoice}>
           <ToggleGroupItem value="new">New</ToggleGroupItem>
           <ToggleGroupItem value="waiting">Waiting</ToggleGroupItem>
         </ToggleGroup>
-        <Progress aria-label="Sorted" value={25} showValue />
+        <Progress aria-label="Sorted" value={sorted} max={total} showValue />
         <Card>
           <FormField label="Title">
-            <Input placeholder="Call the plumber about the leak" autoComplete="off" />
+            <Input value={next.title} autoComplete="off" onChange={(event) => change({ title: event.target.value })} />
           </FormField>
-          <ToggleGroup aria-label="Where it goes" value={choice2} onValueChange={setChoice2}>
+          <ToggleGroup aria-label="Where it goes" value={next.where} onValueChange={(where) => change({ where })}>
             <ToggleGroupItem value="home">Home</ToggleGroupItem>
             <ToggleGroupItem value="work">Work</ToggleGroupItem>
             <ToggleGroupItem value="someday">Someday</ToggleGroupItem>
           </ToggleGroup>
-          <FormField label="When"><DateField value={day} onChange={setDay} /></FormField>
+          <FormField label="When"><DateField value={next.day} onChange={(day) => change({ day })} /></FormField>
           <Cluster>
-            <Button variant="outline" size="sm" onClick={() => say('Set to today')}>Today</Button>
-            <Button variant="outline" size="sm" onClick={() => say('Set to tomorrow')}>Tomorrow</Button>
-            <Button variant="outline" size="sm" onClick={() => say('Set to next week')}>Next week</Button>
+            <Button variant="outline" size="sm" onClick={() => change({ day: dayFrom(0) })}>Today</Button>
+            <Button variant="outline" size="sm" onClick={() => change({ day: dayFrom(1) })}>Tomorrow</Button>
+            <Button variant="outline" size="sm" onClick={() => change({ day: dayFrom(7) })}>Next week</Button>
           </Cluster>
         </Card>
       </Page>
+    ) : (
+      <Empty fill title="Everything is sorted" description={`${sorted} items have a place.`} action={<Button variant="outline" onClick={() => go('write')}>Write more down</Button>} />
     ),
     write: (
       <Column gap="lg" pad="lg" width="prose">
         <Heading>Write it all down</Heading>
         <FormField label="What is on your mind" help="Each line is an item to sort.">
-          <Textarea placeholder="One thing on each line" />
+          <Textarea value={draft} placeholder="One thing on each line" onChange={(event) => setDraft(event.target.value)} />
         </FormField>
       </Column>
     ),
   }
   const actions: Partial<Record<Screen, ReactNode>> = {
-    sort: (
+    sort: next && (
       <>
-        <Button variant="outline" onClick={() => say('Moved to the end')}>Later</Button>
-        <Button onClick={() => say('Sorted')}>Looks good</Button>
+        <Button variant="outline" disabled={items.length === 1} disabledReason="This is the last one" onClick={() => later(next)}>Later</Button>
+        <Button onClick={() => accept(next)}>Looks good</Button>
       </>
     ),
     write: (
-      <><Button onClick={() => go('sort')}>Add items to triage</Button></>
+      <><Button disabled={lines.length === 0} disabledReason="Write at least one line" onClick={addLines}>Add items to triage</Button></>
     ),
   }
   const status: Partial<Record<Screen, ReactNode>> = {
     sort: (
-      <><Text>3 of 12 sorted</Text></>
+      <><Text>{sorted} of {total} sorted</Text></>
     ),
   }
 
