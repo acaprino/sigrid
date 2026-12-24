@@ -7,9 +7,11 @@ import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectThreeLooks,
   expectTouchTargets,
   getInteractionEvents,
   openBench,
+  pointerLooks,
   setBenchState,
   setStageWidth,
   touchSwipe,
@@ -139,6 +141,11 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
     const thumbCenterX = startThumb.x + startThumb.width / 2
     const thumbCenterY = startThumb.y + startThumb.height / 2
     const maxTravel = trackBox.width - 8 - startThumb.width
+
+    // The thumb answers the pointer, and a finger or a button that has not moved yet; the locked one does not.
+    for (const [name, slide] of [['default', drag], ['destructive', destructive]] as const) expectThreeLooks(await pointerLooks(slide.slider), name)
+    const locked = await pointerLooks(disabled.slider)
+    expect(locked.press).toEqual(locked.rest)
 
     // Partial drag (~40% < 86% threshold) enters dragging state, tracks pointer, and snaps back cleanly on release.
     await page.mouse.move(thumbCenterX, thumbCenterY)
@@ -278,6 +285,7 @@ test('SlideToConfirm keyboard, pointer drag, async, variants, RTL, resizing and 
     // Disabled SlideToConfirm ignores pointer drag and keyboard input.
     await expect(disabled.track).toHaveAttribute('data-disabled', '')
     await expect(disabled.slider).toBeDisabled()
+    await expect(disabled.slider).toHaveCSS('cursor', 'not-allowed')
     const disTrackBox = await requireBox(disabled.track)
     const disThumbBox = await requireBox(disabled.slider)
     await page.mouse.move(disThumbBox.x + disThumbBox.width / 2, disThumbBox.y + disThumbBox.height / 2)

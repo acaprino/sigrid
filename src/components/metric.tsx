@@ -8,6 +8,7 @@ import { useMotionFeel } from "../internal/motion"
 import { Separator } from "../primitives/separator"
 import { Icon, type IconName } from "../icons"
 import { trackSurface } from "../internal/surfaces"
+import { watchEllipsis } from "../internal/typography"
 import { cn, isEmptyNode } from "../lib/utils"
 import { useWords } from "../words"
 import { Sparkline, type SparklineTone } from "../primitives/sparkline"
@@ -137,7 +138,7 @@ export function Metric({
       className={cn("flex min-w-0 flex-col gap-3", variant !== "plain" && "rounded-lg p-4", SURFACE[variant], className)}
     >
       <div className="flex items-start justify-between gap-2">
-        <p data-slot="metric-label" className={cn("truncate font-medium text-ink-mute", LABEL[size])}>{label}</p>
+        <p ref={watchEllipsis} data-slot="metric-label" title={label} className={cn("w-fit max-w-full truncate font-medium text-ink-mute", LABEL[size])}>{label}</p>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
 
@@ -152,7 +153,7 @@ export function Metric({
           {delta || caption ? (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {delta && deltaTone ? (
-                <span data-slot="metric-delta" className={cn("inline-flex items-center gap-0.5 rounded-sm px-2 py-0.5 text-2xs font-medium font-numeric", DELTA_TONE_COLOR[deltaTone])}>
+                <span data-slot="metric-delta" className={cn("inline-flex items-center gap-0.5 px-2 py-0.5 text-2xs font-medium font-numeric", DELTA_TONE_COLOR[deltaTone])}>
                   <Icon name={DELTA_ICON[delta.direction]} className="size-3 shrink-0" />
                   <span className="sr-only">{words.metric[delta.direction]} </span>
                   <span>{rollDelta ? <RollingValue text={delta.value} movement="live" animated={animated} /> : delta.value}</span>

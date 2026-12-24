@@ -90,6 +90,9 @@ test('Ribbon and ToolRail full keyboard paths, menu crossing, narrow layout and 
 
     const insertBar = ribbon.getByRole('toolbar', { name: 'Insert', exact: true })
     await expect(insertBar).toBeVisible()
+    // The panel's corners share their centre with those of the tools inside it.
+    const corners = await insertBar.evaluate((bar) => [bar.closest('[data-slot="tabs-content"]')!, bar.querySelector('button')!].map((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)))
+    expect(corners[0]).toBe(corners[1]! + 4)
 
     await page.keyboard.press('Tab')
     const insertLink = insertBar.getByRole('button', { name: 'Insert link', exact: true })

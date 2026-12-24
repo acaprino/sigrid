@@ -176,6 +176,11 @@ test('GraphCanvas nodes, edges, selection, drag move & reset, zoom/fit, GraphLeg
     const zoomOutBtn = graph.getByRole('button', { name: 'Zoom out', exact: true })
     const fitBtn = graph.getByRole('button', { name: 'Fit the view', exact: true })
 
+    // The bar floats over the drawing: without shadows (forced colours) it keeps a line around it.
+    await page.emulateMedia({ forcedColors: 'active' })
+    await expect(graph.locator('[data-slot="graph-view-bar"]')).toHaveCSS('border-top-width', '1px')
+    await page.emulateMedia({ forcedColors: 'none' })
+
     const initialScale = await readViewportScale(graph)
     const initialWidth = (await requireBox(gatewayNode)).width
 

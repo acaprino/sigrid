@@ -49,7 +49,7 @@ export function PlaceSwitcher(props: PlaceSwitcherProps) {
   const choose = useChoosePlace(props)
   return (
     <span role="group" aria-label={label} data-slot="place-switcher" className={cn('flex min-w-0 max-w-56 items-center', className)}>
-      <ToolbarMenu label={active?.label ?? label} icon={renderPlaceIcon(active?.activeIcon ?? active?.icon)} animated={animated} menuTint={menuTint} disabled={!places.length} className="max-w-full shrink bg-paper-2">
+      <ToolbarMenu label={active?.label ?? label} icon={renderPlaceIcon(active?.activeIcon ?? active?.icon)} animated={animated} menuTint={menuTint} disabled={!places.length} className="max-w-full shrink bg-ink/6 hover:bg-ink/9 active:bg-ink/12">
         {places.map((place) => (
           <DropdownMenuItem key={place.id} value={place.id} disabled={place.disabled} aria-current={place.id === value ? 'page' : undefined} onSelect={() => choose(place)}>
             {renderPlaceIcon(place.icon)}

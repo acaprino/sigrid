@@ -6,7 +6,7 @@ import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import {
   Avatar, Button, Cluster, Column, Count, Heading, Icon, Switch, Text,
 } from '@acaprino/sigrid/primitives'
-import { ItemList, ItemRow, SettingRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
+import { Empty, ItemList, ItemRow, SettingRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import {
   AppShell, DrawerButton, Inspector, NavItem, Places, Sidebar, SidebarGroup, SidebarRow, TitleBar, Toolbar,
   ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs, WindowControls,
@@ -19,6 +19,14 @@ export const SCREENS: Record<Screen, string> = { inbox: 'Inbox', settings: 'Sett
 // Where the app runs: a Tauri window of its own on a computer, or a browser (or a phone, where the system draws the window).
 const HOST = readHost()
 
+type Message = { id: string; from: string; address: string; subject: string; time: string; unread: boolean; body: string }
+const FIRST_MESSAGES: Message[] = [
+  { id: 'proposal', from: 'Maria Rossi', address: 'maria.rossi@studio-example.com', subject: 'Q4 proposal: can you review by Thursday?', time: '09:42', unread: true, body: 'I attached the draft of the Q4 proposal. Two numbers on page 3 still need your eye: the travel budget and the cost of the two new licences.' },
+  { id: 'review', from: 'Luca Bianchi', address: 'luca.bianchi@studio-example.com', subject: 'Design review moved to 3 pm', time: '08:15', unread: true, body: 'The room was taken at two, so the design review starts at 3 pm in the small one. The agenda stays the same.' },
+  { id: 'dinner', from: 'Sofia', address: 'sofia@example.com', subject: 'Dinner on Saturday?', time: 'Sun', unread: false, body: 'We are thinking of the place by the river, around eight. Tell me if you can come and I will book the table.' },
+  { id: 'invoice', from: 'Accounting', address: 'accounting@studio-example.com', subject: 'Invoice 2291 for October', time: 'Fri', unread: false, body: 'Invoice 2291 is ready. It is due in thirty days from the date of issue.' },
+]
+
 export function App({ initialScreen = 'inbox' }: { initialScreen?: Screen }) {
   const [screen, setScreen] = useState<Screen>(initialScreen)
   const [menu, setMenu] = useState(false)
@@ -27,7 +35,8 @@ export function App({ initialScreen = 'inbox' }: { initialScreen?: Screen }) {
   const [notices, setNotices] = useState<ToastItem[]>([])
   const [search, setSearch] = useState('')
   const [view, setView] = useState('smart')
-  const [row, setRow] = useState(0)
+  const [messages, setMessages] = useState(FIRST_MESSAGES)
+  const [selected, setSelected] = useState('proposal')
   // Under this width the frame is laid out as on a phone: the sidebar is a drawer, the tabs are at the foot.
   const narrow = useMedia('(width < 620px)')
   // A window of its own on a computer: the app draws the window's bar, and takes the browser's own keys away.
@@ -39,58 +48,49 @@ export function App({ initialScreen = 'inbox' }: { initialScreen?: Screen }) {
     setScreen(next)
     setMenu(false)
   }
-  const say = (text: string) => setNotices((list) => [...list, { id: crypto.randomUUID(), text }])
+  const say = (text: string, undo?: () => void) => {
+    const id = crypto.randomUUID()
+    const dismiss = () => setNotices((list) => list.filter((notice) => notice.id !== id))
+    setNotices((list) => [...list, undo ? { id, text, undo: { onClick: () => { undo(); dismiss() } } } : { id, text }])
+  }
+  // The message beside the list, and what its actions act on, is the row that is chosen.
+  const message = messages.find((entry) => entry.id === selected) ?? messages[0]
+  const toRead = messages.filter((entry) => entry.unread).length
+  const show = (id: string) => {
+    setMessages((list) => list.map((entry) => (entry.id === id ? { ...entry, unread: false } : entry)))
+    setSelected(id)
+    setDetails(true)
+  }
+  const archive = (entry: Message) => {
+    const at = messages.indexOf(entry)
+    const left = messages.filter((other) => other !== entry)
+    setMessages(left)
+    setSelected(left[Math.min(at, left.length - 1)]?.id ?? '')
+    say('Archived', () => {
+      setMessages((list) => [...list.slice(0, at), entry, ...list.slice(at)])
+      setSelected(entry.id)
+    })
+  }
 
   const content: Record<Screen, ReactNode> = {
-    inbox: (
+    inbox: message ? (
       <Column gap="lg" pad="sm">
         <ItemList aria-label="Messages">
-          <ItemRow
-            title="Maria Rossi"
-            description="Q4 proposal: can you review by Thursday?"
-            meta="09:42"
-            unread
-            current={row === 0}
-            onClick={() => {
-              setRow(0)
-              setDetails(true)
-            }}
-          />
-          <ItemRow
-            title="Luca Bianchi"
-            description="Design review moved to 3 pm"
-            meta="08:15"
-            unread
-            current={row === 1}
-            onClick={() => {
-              setRow(1)
-              setDetails(true)
-            }}
-          />
-          <ItemRow
-            title="Sofia"
-            description="Dinner on Saturday?"
-            meta="Sun"
-            unread={false}
-            current={row === 2}
-            onClick={() => {
-              setRow(2)
-              setDetails(true)
-            }}
-          />
-          <ItemRow
-            title="Accounting"
-            description="Invoice 2291 for October"
-            meta="Fri"
-            unread={false}
-            current={row === 3}
-            onClick={() => {
-              setRow(3)
-              setDetails(true)
-            }}
-          />
+          {messages.map((entry) => (
+            <ItemRow
+              key={entry.id}
+              title={entry.from}
+              description={entry.subject}
+              meta={entry.time}
+              unread={entry.unread}
+              current={entry === message}
+              onClick={() => show(entry.id)}
+            />
+          ))}
         </ItemList>
       </Column>
+    ) : (
+      <Empty fill title="Nothing left in the inbox" action={<Button variant="outline" onClick={() => say('A new message would open here')}>New message</Button>} />
     ),
     settings: (
       <Column gap="lg" pad="lg" width="prose">
@@ -107,28 +107,26 @@ export function App({ initialScreen = 'inbox' }: { initialScreen?: Screen }) {
     ),
   }
   const inspector: Partial<Record<Screen, ReactNode>> = {
-    inbox: (
+    inbox: message && (
       <Inspector title="Message" open={details} onOpenChange={setDetails}>
         <Column gap="lg">
-          <Heading size="small">Q4 proposal: can you review by Thursday?</Heading>
+          <Heading size="small">{message.subject}</Heading>
           <Cluster gap="md" wrap={false}>
-            <Avatar name="Maria Rossi" size="sm" decorative />
+            <Avatar name={message.from} size="sm" decorative />
             <Column gap="xs">
-              <Text variant="strong">Maria Rossi</Text>
-              <Text variant="note">maria.rossi@studio-example.com, to you</Text>
+              <Text variant="strong">{message.from}</Text>
+              <Text variant="note">{message.address}, to you</Text>
             </Column>
           </Cluster>
-          <Text as="p" variant="soft">
-            I attached the draft of the Q4 proposal. Two numbers on page 3 still need your eye: the travel budget and the cost of the two new licences.
-          </Text>
+          <Text as="p" variant="soft">{message.body}</Text>
         </Column>
       </Inspector>
     ),
   }
   const actions: Partial<Record<Screen, ReactNode>> = {
-    inbox: (
+    inbox: message && (
       <>
-        <Button variant="outline" onClick={() => say('Archived')}>Archive</Button>
+        <Button variant="outline" onClick={() => archive(message)}>Archive</Button>
         <Button onClick={() => say('A reply would open here')}>Reply</Button>
       </>
     ),
@@ -188,7 +186,7 @@ export function App({ initialScreen = 'inbox' }: { initialScreen?: Screen }) {
                 current={screen === 'inbox'}
                 icon={<Icon name="inbox" />}
                 railIndicator
-                end={<Count value={2} label="items" reserve />}
+                end={<Count value={toRead} label="items" reserve />}
                 onClick={() => go('inbox')}
               >
                 Inbox
@@ -215,7 +213,7 @@ export function App({ initialScreen = 'inbox' }: { initialScreen?: Screen }) {
           !narrow ? (
             <>
               <Text>Connected</Text>
-              <Text>2 to read</Text>
+              <Text>{toRead} to read</Text>
               <ToolbarSpacer />
               <KeyHints ids={[{ keys: 'R', label: 'reply' }]} />
               <KeyHints ids={[{ keys: 'E', label: 'archive' }]} />

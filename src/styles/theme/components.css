@@ -88,8 +88,10 @@
   width: var(--bar-width, 0%);
   background-color: var(--bar-fill);
 }
-:is(button, a)[data-slot="bar-list-row"]:hover [data-slot="bar-list-fill"] {
-  background-color: var(--bar-hover);
+@media (hover: hover) {
+  :is(button, a)[data-slot="bar-list-row"]:not([data-selected]):hover [data-slot="bar-list-fill"] {
+    background-color: var(--bar-hover);
+  }
 }
 [data-slot="bar-list-row"][data-selected] [data-slot="bar-list-fill"] {
   background-color: var(--bar-on);
@@ -626,11 +628,9 @@
 [data-slot="button"][data-interaction="reject"] {
   border-color: var(--color-destructive);
 }
-/* Hold-to-confirm progress fill inside `Button hold`: crisp progressive sweep from inline start while pressed, with
-   a bright leading edge so the person sees how long remains without a modal dialog (works with reduced motion too). */
-[data-slot="button"][data-hold] {
-  overflow: hidden;
-}
+/* Hold-to-confirm progress fill inside `Button hold`: crisp progressive sweep from inline start while pressed, so the
+   person sees how long remains without a modal dialog (works with reduced motion too). The sweep alone is clipped: the
+   button itself is not, or its 44px area for a finger (`.touch-area::after`) would be cut to what it draws. */
 [data-slot="button"][data-hold]::before {
   content: "";
   position: absolute;
@@ -639,17 +639,15 @@
   pointer-events: none;
   background: currentColor;
   opacity: 0.24;
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform var(--motion-t-hold) var(--motion-ease-leave);
+  clip-path: var(--hold-start, inset(0 100% 0 0));
+  transition: clip-path var(--motion-t-hold) var(--motion-ease-leave);
 }
-[data-slot="button"][data-hold]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])::before {
-  transform-origin: right center;
+[data-slot="button"][data-hold]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) {
+  --hold-start: inset(0 0 0 100%);
 }
 [data-slot="button"][data-holding]::before {
-  transform: scaleX(1);
-  border-inline-end: 2px solid color-mix(in srgb, currentColor 55%, transparent);
-  transition: transform var(--hold-ms, 900ms) linear;
+  clip-path: inset(0);
+  transition: clip-path var(--hold-ms, 900ms) linear;
 }
 [data-slot="button"][data-hold][data-confirmed] {
   background-color: var(--color-success);
@@ -714,6 +712,9 @@
       background-color: var(--color-destructive-hover);
     }
   }
+  &[data-variant="destructive"]:active:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
+    background-color: var(--color-destructive-active);
+  }
   &[data-variant="outline"] > [data-slot="button-morph-surface"] > span::before {
     background-color: var(--color-raised);
     border: 1px solid var(--color-line);
@@ -723,9 +724,21 @@
       background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
     }
   }
+  &[data-variant="outline"]:active:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised));
+  }
   &[data-variant="secondary"] > [data-slot="button-morph-surface"] > span::before {
     background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+  @media (hover: hover) {
+    &[data-variant="secondary"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
+      background-color: color-mix(in srgb, var(--color-ink) 10%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    }
+  }
+  &[data-variant="secondary"]:active:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
+    background-color: color-mix(in srgb, var(--color-ink) 14%, transparent);
   }
   &[data-variant="ghost"] > [data-slot="button-morph-surface"] > span::before {
     background-color: transparent;
@@ -734,6 +747,9 @@
     &[data-variant="ghost"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
       background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
     }
+  }
+  &[data-variant="ghost"]:active:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] > span::before {
+    background-color: color-mix(in srgb, var(--color-ink) 10%, transparent);
   }
   &[data-morph-state="busy"] > [data-slot="button-morph-surface"] > span::before,
   &[data-morph-state="done"]:not([data-morph-has-text]) > [data-slot="button-morph-surface"] > span::before {
@@ -1116,6 +1132,10 @@
 }
 [data-slot="sheet-pile-head"][data-tone="accent"] {
   background-color: var(--color-selected);
+}
+/* The still sign of a press, over any of the tones: the scale of motion.css is only an addition to it. */
+[data-slot="sheet-pile-head"]:active {
+  background-image: linear-gradient(color-mix(in srgb, var(--color-ink) 8%, transparent), color-mix(in srgb, var(--color-ink) 8%, transparent));
 }
 [data-slot="sheet-pile-head"][data-last] {
   margin-bottom: 0;
@@ -1594,6 +1614,15 @@
   background-color: var(--own-light, var(--color-selected-ink)) var(--own-dark, var(--color-primary));
   color: var(--own-light, var(--color-raised)) var(--own-dark, var(--color-primary-foreground));
 }
+/* The chosen fill is outside the layers, so its two steps are too. */
+@media (hover: hover) {
+  [data-slot="chip-strip-item"][aria-pressed="true"]:hover:not(:disabled) {
+    background-color: var(--own-light, color-mix(in srgb, var(--color-selected-ink) 88%, var(--color-raised))) var(--own-dark, var(--color-accent-hover));
+  }
+}
+[data-slot="chip-strip-item"][aria-pressed="true"]:active:not(:disabled) {
+  background-color: var(--own-light, color-mix(in srgb, var(--color-selected-ink) 78%, var(--color-raised))) var(--own-dark, var(--color-accent-active));
+}
 [data-chrome="tactile"] [data-slot="chip-strip-item"][aria-pressed="true"] {
   background-color: var(--color-ink);
   color: var(--color-paper);
@@ -1796,12 +1825,12 @@
 }
 @media (hover: hover) {
   [data-slot="emoji-picker-emoji"]:not([aria-disabled="true"]):hover {
-    background-color: color-mix(in srgb, var(--color-selected) 60%, transparent);
+    background-color: var(--list-highlight);
     color: var(--color-ink);
   }
 }
 [data-slot="emoji-picker-emoji"][data-active="true"]:not([aria-disabled="true"]) {
-  background-color: color-mix(in srgb, var(--color-selected) 60%, transparent);
+  background-color: var(--list-highlight);
   color: var(--color-ink);
 }
 [data-slot="emoji-picker-emoji"][data-selected="true"] {

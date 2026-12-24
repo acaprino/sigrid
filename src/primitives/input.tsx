@@ -3,7 +3,7 @@ import * as React from 'react'
 import { Field } from '@ark-ui/react/field'
 import { cn } from '../lib/utils'
 import { FOCUS_FIELD } from '../lib/focus'
-import { FIELD_HEIGHT, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
+import { FIELD_HEIGHT, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_STILL, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 
 // Outline field by default: `--control-md` tall, l2 corners, side padding from `--pad-sm`, no fill.
@@ -52,6 +52,7 @@ function Input({ className, ref, mono = false, short, variant, ...props }: Input
       className={cn(
         INPUT_BASE,
         surface,
+        FIELD_STILL[resolvedVariant],
         inlineRow && 'text-end',
         stackRow && (row?.quietGroup ? 'px-0' : 'px-2'),
         mono && 'font-mono',

@@ -9,7 +9,7 @@
 import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
 import type { FieldVariant } from "../lib/field"
-import { FieldRowContext, useFieldProblem, useFieldRow, type FieldContextValue } from "../internal/field-group"
+import { FieldRowContext, useFieldProblem, useFieldRow, useLabelTarget, type FieldContextValue } from "../internal/field-group"
 import { useInteractionBridge } from "../internal/interaction"
 import { useMotionAllowed } from "../internal/motion"
 
@@ -68,6 +68,7 @@ function FormField({ label, help, error: given, errorKey, required, id, animated
   useFieldProblem(hasError)
   const hasHelp = !hasError && shown(help)
   const labelId = `${controlId}-label`
+  const labelTarget = useLabelTarget(controlId)
   const noteId = `${controlId}-note`
   const described = [children.props["aria-describedby"], hasError || hasHelp ? noteId : undefined].filter(Boolean).join(" ")
   const bridge = useInteractionBridge()
@@ -139,7 +140,7 @@ function FormField({ label, help, error: given, errorKey, required, id, animated
         className,
       )}
     >
-      <label id={labelId} data-slot="field-label" htmlFor={controlId} className="flex items-center gap-0.5 text-start text-sm font-medium text-ink select-none">
+      <label id={labelId} data-slot="field-label" {...labelTarget} className="flex items-center gap-0.5 text-start text-sm font-medium text-ink select-none">
         {label}
         {required ? <span aria-hidden="true">*</span> : null}
       </label>

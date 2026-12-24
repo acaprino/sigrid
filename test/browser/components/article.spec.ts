@@ -73,6 +73,14 @@ test('Article components, ReadingLayout and MarkdownBlocks behavior, resizing, R
     expect(linkage.refTargetsItem).toBe(true)
     expect(linkage.backTargetsRef).toBe(true)
 
+    // The small arrow back takes a press on the 24px around it.
+    await back.scrollIntoViewIfNeeded()
+    expect(await back.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+      return [[x - 11, y], [x + 11, y], [x, y - 11], [x, y + 11]].every(([px, py]) => document.elementFromPoint(px!, py!) === el)
+    })).toBe(true)
+
     await mark.click()
     await expect.poll(() => page.evaluate(() => location.hash)).toBe(linkage.refHref)
     await back.click()

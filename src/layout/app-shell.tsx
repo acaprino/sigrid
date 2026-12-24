@@ -1021,7 +1021,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
     <div data-slot="inspector-header" data-page="" className="flex min-h-(--row-height) shrink-0 items-center gap-1 border-b border-line ps-1 pe-4">
       {onOpenChange ? (
         <Button ref={entry as React.RefObject<HTMLButtonElement | null>} variant="ghost" size="icon" data-slot="inspector-close" aria-label={words.common.close} onClick={() => onOpenChange(false)} className={QUIET_ICON}>
-          <Icon name="back" className="rtl:-scale-x-100" />
+          <Icon name="back" />
         </Button>
       ) : null}
       <h2 ref={headingRef} tabIndex={onOpenChange ? undefined : -1} className={cn("min-w-0 flex-1 text-balance type-headline text-ink", FOCUS_TARGET, !onOpenChange && "ps-3")}>{title}</h2>

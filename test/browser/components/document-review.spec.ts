@@ -253,7 +253,11 @@ test('Document review components and assemblies cover full behavior, resizing, R
     await expect(copyBtn).toHaveAttribute('data-state', 'copied')
 
     // Accepting the first edit immediately resets CopyButton back to `idle` and updates revised text.
-    await review.getByRole('button', { name: 'Accept', exact: true }).first().click()
+    const acceptBtn = review.getByRole('button', { name: 'Accept', exact: true }).first()
+    const acceptWidth = (await acceptBtn.boundingBox())!.width
+    await acceptBtn.click()
+    // The same button undoes the choice, as wide as it was, so what stands beside it does not move.
+    expect((await review.getByRole('button', { name: 'Undo', exact: true }).boundingBox())!.width).toBeCloseTo(acceptWidth, 0)
     await expect(copyBtn).toHaveAttribute('data-state', 'idle')
     await expect(review.getByText('📚 Print by 16 May', { exact: true })).toBeVisible()
     await expect(review.getByText('Accepted', { exact: true })).toBeVisible()

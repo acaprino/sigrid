@@ -747,13 +747,13 @@ export function Highlight({ id, className }: { id: string; className?: string })
   )
 }
 
-/** One arrow that turns a quarter when its group opens. */
+/** One arrow that turns a quarter when its group opens. Closed, it points at its label: the scale mirrors outside the turn. */
 export function Turn({ open, children }: { open: boolean; children: ReactNode }) {
   useMotionSettings()
   useMotionFeel()
   return (
     <MotionRoot>
-      <m.span aria-hidden="true" initial={false} animate={{ rotate: open ? 90 : 0 }} transition={motionSpring('reveal', 'calm')} className="inline-flex">
+      <m.span aria-hidden="true" initial={false} animate={{ rotate: open ? 90 : 0 }} transition={motionSpring('reveal', 'calm')} className="inline-flex rtl:-scale-x-100">
         {children}
       </m.span>
     </MotionRoot>

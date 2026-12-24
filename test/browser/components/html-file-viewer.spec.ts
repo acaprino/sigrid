@@ -105,7 +105,12 @@ test('HTML files, sandbox, copy, tab navigation and live resizing', async ({ pag
     await copy.click({ delay: 80 })
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(html)
     await expect.poll(async () => (await getInteractionEvents(page)).some(event => event.label === 'Copy HTML' && event.kind === 'commit')).toBe(true)
-    await expect.poll(async () => (await getAudioSpy(page)).oscillatorsStarted).toBeGreaterThan(0)
+    // The first press also wakes the audio context. Where that takes over 300 ms the sound is dropped by design
+    // (`SOUND_LATE_MS`), so a press on the awake context is the one that has to be heard.
+    await expect(async () => {
+      if ((await getAudioSpy(page)).oscillatorsStarted === 0) await copy.click({ delay: 80 })
+      await expect.poll(async () => (await getAudioSpy(page)).oscillatorsStarted, { timeout: 1000 }).toBeGreaterThan(0)
+    }).toPass({ timeout: 10_000 })
     await setBenchState(page, { sound: { enabled: false } })
   })
 

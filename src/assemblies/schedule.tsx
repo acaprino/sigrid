@@ -465,7 +465,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
                 className="pointer-coarse:min-w-(--touch-target)"
                 onClick={() => navigate('previous')}
               >
-                <Icon name="back" className="size-4 rtl:rotate-180" />
+                <Icon name="back" className="size-4" />
               </Button>
               <Button
                 size="icon-sm"

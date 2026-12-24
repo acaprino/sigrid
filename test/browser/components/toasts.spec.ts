@@ -317,6 +317,20 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await setBenchState(page, { dir: 'ltr' })
     await stage.getByRole('button', { name: 'Clear all' }).click()
 
+    // A column taller than the window scrolls to its oldest notice. Closing one from the keyboard keeps the focus in it.
+    for (let i = 0; i < 10; i++) await stage.getByRole('button', { name: 'Add error' }).click()
+    await page.setViewportSize({ width: 390, height: 400 })
+    const closers = bodyNoticePortal.getByRole('button', { name: /^Close the notice/ })
+    await expect(closers).toHaveCount(10)
+    await closers.last().scrollIntoViewIfNeeded()
+    await expect(closers.last()).toBeInViewport({ ratio: 1 })
+    await closers.last().focus()
+    await page.keyboard.press('Enter')
+    await expect(closers).toHaveCount(9)
+    await expect(bodyNoticePortal).toBeFocused()
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await stage.getByRole('button', { name: 'Clear all' }).click()
+
     await expectResponsiveSweep(page, stage, {
       containerWidths: [720, 360, 240],
       preserveState: async () => {

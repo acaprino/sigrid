@@ -41,6 +41,8 @@ export type Space = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl"
 // Whole class names, so that Tailwind finds them in this file.
 const GAP: Record<Space, string> = { xs: "gap-1", sm: "gap-2", md: "gap-3", lg: "gap-4", xl: "gap-6", "2xl": "gap-8", "3xl": "gap-12", "4xl": "gap-16" }
 const PAD: Record<Space, string> = { xs: "p-1", sm: "p-2", md: "p-3", lg: "p-4", xl: "p-6", "2xl": "p-8", "3xl": "p-12", "4xl": "p-16" }
+// How far a quiet row or button may reach into the space of an area that scrolls, which cuts what goes past it.
+const REACH: Partial<Record<Space, string>> = { xs: "[--edge-reach:0.25rem]", sm: "[--edge-reach:0.5rem]", md: "[--edge-reach:0.75rem]" }
 
 /** What a part of the layout hands to its element: its id, its role, its `aria-*` and `data-*`; never a class or a style. */
 export type LayoutAttributes = Omit<React.HTMLAttributes<HTMLElement>, "className" | "style" | "children">
@@ -370,9 +372,11 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
     }
   }, [])
 
+  // `scroll-p-1` keeps the ring of a control reached with Tab whole at the edge (2px, 2px outside the control), as in the
+  // toolkit's other scrolling bodies.
   if (!onRefresh) {
     return (
-      <div role="region" tabIndex={0} {...own(props)} data-slot="scroll-area" className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-x-contain overscroll-held", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}>
+      <div role="region" tabIndex={0} {...own(props)} data-slot="scroll-area" className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-x-contain overscroll-held scroll-p-1", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], pad && REACH[pad], FOCUS_RING_INSET)}>
         {children}
       </div>
     )
@@ -477,7 +481,7 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchCancel}
-      className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-x-contain overscroll-held", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}
+      className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-x-contain overscroll-held scroll-p-1", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], pad && REACH[pad], FOCUS_RING_INSET)}
     >
       <div
         role="status"

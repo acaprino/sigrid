@@ -199,16 +199,16 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
       </span>
       {twoLines ? (
         <span className="flex min-w-0 flex-1 flex-col">
-          <span data-slot="nav-item-label" className="truncate">
+          <span data-slot="nav-item-label" title={name} className="truncate">
             {children}
           </span>
-          <span data-slot="nav-item-description" className={cn("truncate text-xs font-normal", current ? "opacity-80" : MUTE[tone])}>
+          <span data-slot="nav-item-description" title={typeof description === "string" ? description : undefined} className={cn("truncate text-xs font-normal", current ? "opacity-80" : MUTE[tone])}>
             {description}
           </span>
         </span>
       ) : (
         // On the rail the name stays for screen readers: the row is still named by it.
-        <span data-slot="nav-item-label" className={rail ? "sr-only" : "min-w-0 flex-1 truncate"}>
+        <span data-slot="nav-item-label" title={rail ? undefined : name} className={rail ? "sr-only" : "min-w-0 flex-1 truncate"}>
           {children}
         </span>
       )}
@@ -255,7 +255,7 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
                 onClick={() => onExpandedChange?.(!expanded)}
                 className={cn("grid size-6 shrink-0 cursor-default place-items-center rounded-md pointer-coarse:size-11", tone === "sidebar" ? "text-sidebar-mute hover:bg-sidebar-ink/10 hover:text-sidebar-ink active:bg-sidebar-ink/15" : "text-ink-mute hover:bg-ink/8 hover:text-ink active:bg-ink/12", FOCUS_RING_INSET)}
               >
-                {Turn ? <Turn open={expanded}><Icon name="chevron" className="size-3.5" /></Turn> : <Icon name="chevron" className={cn("size-3.5", expanded && "rotate-90")} />}
+                {Turn ? <Turn open={expanded}><Icon name="chevron" className="size-3.5" /></Turn> : <Icon name="chevron" className={cn("size-3.5", expanded ? "rotate-90" : "rtl:-scale-x-100")} />}
               </button>
             ) : null}
             {contextualActions !== false && actions ? <span {...rowActionAttrs(contextualActions, "group")} className="flex items-center gap-0.5">{actions}</span> : actions}

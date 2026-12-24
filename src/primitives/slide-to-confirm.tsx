@@ -313,10 +313,10 @@ function SlideToConfirm({
           disabled={disabled}
           data-slot="slide-confirm-thumb"
           className={cn(
-            "relative z-2 inline-flex size-10 shrink-0 cursor-grab items-center justify-center rounded-full shadow-sm active:cursor-grabbing touch-none pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']",
+            "relative z-2 inline-flex size-10 shrink-0 cursor-grab items-center justify-center rounded-full shadow-sm active:cursor-grabbing disabled:cursor-not-allowed touch-none pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']",
             variant === "destructive"
-              ? "bg-destructive text-destructive-foreground"
-              : "bg-primary text-primary-foreground",
+              ? "bg-destructive text-destructive-foreground enabled:not-aria-disabled:hover:bg-destructive-hover enabled:not-aria-disabled:active:bg-destructive-active"
+              : "bg-primary text-primary-foreground enabled:not-aria-disabled:hover:bg-accent-hover enabled:not-aria-disabled:active:bg-accent-active",
             FOCUS_RING,
           )}
           onPointerDown={(event) => {

@@ -1,10 +1,12 @@
 // Per-component Playwright E2E suite for `Select` (behavior, interaction, resizing & adaptivity).
 import { expect, test } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
   openBench,
+  pointerLooks,
   readArrivals,
   setBenchState,
   setStageWidth,
@@ -160,6 +162,14 @@ test('Select behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(kineticDesc).toHaveCSS('overflow', 'hidden')
     await expectCleanAudit(page)
 
+    // The foot of the card under the pointer is seen in dark too.
+    await setBenchState(page, { scheme: 'dark' })
+    await cards.nth(1).hover()
+    await expect(cards.nth(1)).toHaveAttribute('data-highlighted', '')
+    const [foot, face] = await cards.nth(1).evaluate((el) => [el.children[1]!, el].map((node) => getComputedStyle(node).backgroundColor))
+    expect(await contrastOf(page, foot!, face!)).toBeGreaterThan(1.12)
+    await setBenchState(page, { scheme: 'light' })
+
     await cardList.getByRole('option', { name: /Kinetic/ }).click()
     await expect(cardList).toBeHidden()
     await expect(directionTrigger).toContainText('Kinetic')
@@ -197,6 +207,12 @@ test('Select behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(soft).toHaveAttribute('data-variant', 'soft')
     await expect(soft).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
     expect(await soft.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+    // A press is one step over the hover on every surface.
+    for (const field of [soft, quiet]) {
+      const looks = await pointerLooks(field)
+      expect(looks.hover.fill).not.toBe(looks.rest.fill)
+      expect(looks.press.fill).not.toBe(looks.hover.fill)
+    }
 
     // Portal escapes overflow:hidden host without clipping.
     const clippedTrigger = stage.getByRole('combobox', { name: 'Clipped host view', exact: true })

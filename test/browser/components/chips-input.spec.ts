@@ -3,10 +3,13 @@
 // and `ChipStrip` (selection, disabled guard, keyboard navigation, wrapping & horizontal scrolling).
 import { expect, test } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectThreeLooks,
   openBench,
+  pointerLooks,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -132,6 +135,12 @@ test('ChipsInput and ChipStrip behavior, keyboard, wrapping, scrolling and adapt
     await expect(plainInput).toHaveValue('')
     await expect(telemetry).toContainText('plain:design mobile sprint |')
 
+    // A chip is no taller than its field allows: with one row of them the control keeps its height, Margin's 26px too.
+    await setBenchState(page, { theme: 'margin' })
+    const [tall, control] = await plainField.locator('[data-slot="chips-control"]').evaluate((el) => [el.getBoundingClientRect().height, parseFloat(getComputedStyle(el).minHeight)])
+    expect(tall).toBe(control)
+    await setBenchState(page, { theme: 'base' })
+
     // Comma separator commits chip immediately and clears input.
     await plainInput.pressSequentially('release,')
     await expect(plainInput).toHaveValue('')
@@ -246,6 +255,32 @@ test('ChipsInput and ChipStrip behavior, keyboard, wrapping, scrolling and adapt
     await expect(telemetry).toContainText('filters:work inbox |')
     const pressedBg = await inboxChip.evaluate((el) => getComputedStyle(el).backgroundColor)
     expect(pressedBg).not.toBe(unpressedBg)
+
+    // A chip, chosen or not, has three looks in every chrome. The fill of one that is not chosen is opaque, so the step
+    // is seen over its own surface and not over the page.
+    for (const [theme, scheme] of [['base', 'light'], ['base', 'dark'], ['lume', 'light'], ['kinetic', 'dark'], ['margin', 'dark']] as const) {
+      await setBenchState(page, { theme, scheme, motion: 'off' })
+      for (const [name, chip] of [['chosen', workChip], ['on a card', errandsChip], ['on a sheet', scrollStrip.locator('[aria-pressed="false"]').first()]] as const) {
+        const looks = await pointerLooks(chip)
+        expectThreeLooks(looks, `${name} ${theme} ${scheme}`)
+        expect(looks.hover.fill, `${name} ${theme} ${scheme}`).not.toMatch(/rgba|\/ /)
+        expect(await contrastOf(page, looks.hover.fill, looks.rest.fill), `${name} ${theme} ${scheme}`).toBeGreaterThan(1.05)
+      }
+      // As tall as the control of its density; the tactile chrome keeps a height of its own.
+      if (theme === 'margin') {
+        const control = await stage.evaluate((el) => {
+          const probe = el.appendChild(document.createElement('div'))
+          probe.style.height = 'var(--control-md)'
+          const height = probe.getBoundingClientRect().height
+          probe.remove()
+          return height
+        })
+        expect(control).toBeLessThan(36)
+        expect((await workChip.boundingBox())!.height).toBeCloseTo(control, 0)
+      }
+    }
+    await page.mouse.move(0, 0)
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
 
     // Disabled chip cannot be activated and is skipped by keyboard Tab.
     await expect(archivedChip).toBeDisabled()

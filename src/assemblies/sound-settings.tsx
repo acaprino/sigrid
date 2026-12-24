@@ -32,7 +32,7 @@ export type SoundSettingsText = Words['soundSettings']
 export const DEFAULT_SOUND_SETTINGS_TEXT: SoundSettingsText = DEFAULT_WORDS.soundSettings
 
 /** The Italian labels for the sound settings and the built-in library (`ITALIAN_WORDS.soundSettings`). */
-export const ITALIAN_SOUND_SETTINGS_TEXT: SoundSettingsText = ITALIAN_WORDS.soundSettings
+export const ITALIAN_SOUND_SETTINGS_TEXT: SoundSettingsText = /* @__PURE__ */ (() => ITALIAN_WORDS.soundSettings)()
 
 /**
  * The labels of the sound settings in each language the toolkit speaks (`SigridLanguage`), for an app that passes

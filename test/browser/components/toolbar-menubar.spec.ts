@@ -577,13 +577,23 @@ test('TitleBar, Toolbar family, Menubar, ToolbarMenu, ToolbarSplitButton and Sel
     const primaryBtn = splitGroup.getByRole('button', { name: 'Export', exact: true })
     const splitMenuBtn = splitGroup.getByRole('button', { name: 'Other export formats', exact: true })
     const splitPopup = page.getByRole('menu', { name: 'Other export formats' })
+    // Its line takes no room: the pair is as tall as each of its halves.
+    const splitHeight = (await splitGroup.boundingBox())!.height
+    expect(splitHeight).toBe((await primaryBtn.boundingBox())!.height)
+    expect(splitHeight).toBe((await splitMenuBtn.boundingBox())!.height)
 
     await primaryBtn.click()
     await expect(telemetry).toContainText('split:primary-export')
 
+    // The fill of the open menu leaves the line around the pair in sight.
+    const splitBox = (await splitGroup.boundingBox())!
+    const edge = { x: Math.round(splitBox.x + splitBox.width) - 1, y: Math.round(splitBox.y + splitBox.height / 2), width: 1, height: 4 }
+    await page.mouse.move(0, 0)
+    const closedEdge = await page.screenshot({ clip: edge })
     await splitMenuBtn.click()
     await expect(splitPopup).toBeVisible()
     await expect(splitPopup).toBeFocused()
+    expect((await page.screenshot({ clip: edge })).equals(closedEdge)).toBe(true)
     await splitPopup.getByRole('menuitem', { name: 'Export PDF' }).click()
     await expect(splitPopup).toBeHidden()
     await expect(splitMenuBtn).toBeFocused()

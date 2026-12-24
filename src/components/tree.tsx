@@ -306,13 +306,13 @@ const RowBody = React.memo(function RowBody({ nameId, name, branches, branch, op
           {/* The chevron of the sidebar's groups, at the start when the tree has branches; a leaf keeps its slot, empty. */}
           {branches ? (
             <span aria-hidden="true" data-slot="tree-chevron" className={cn("pointer-events-none flex size-4 items-center justify-center", quiet)}>
-              {branch ? motion ? <motion.Turn open={open}>{arrow}</motion.Turn> : <span className={cn("inline-flex", open && "rotate-90")}>{arrow}</span> : null}
+              {branch ? motion ? <motion.Turn open={open}>{arrow}</motion.Turn> : <span className={cn("inline-flex", open ? "rotate-90" : "rtl:-scale-x-100")}>{arrow}</span> : null}
             </span>
           ) : null}
           {icons ? image !== undefined ? <Logo src={image} icon={icon} decorative /> : icon !== undefined ? <Icon name={icon} /> : <span aria-hidden="true" data-slot="tree-icon-empty" className="size-4" /> : null}
         </span>
       ) : null}
-      <span id={nameId} data-slot="tree-name" className={cn("min-w-0 flex-1 truncate", chosen && "font-semibold")}>
+      <span id={nameId} data-slot="tree-name" title={name} className={cn("min-w-0 flex-1 truncate", chosen && "font-semibold")}>
         {name}
       </span>
       {detail ? (

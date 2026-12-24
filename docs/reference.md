@@ -1520,11 +1520,16 @@ Parts for common flows across apps.
   with `busy` it waits and the window stays. For routine reversible actions, offer Undo after success. See [feedback and overlays](screen-rules.md#feedback-and-overlays).
 - `Wizard` (`/assemblies`) is a path of steps taken one at a time: the path above (`Steps`), one question on the
   screen, «Back» and the one solid button at its foot. The app holds `current` and the answers; a step with
-  `canContinue: false` keeps the person there; a step already done is a button of the path.
+  `canContinue: false` keeps the person there; a step already done is a button of the path. Going back keeps the way
+  made: the steps done stay done, and the path leads forward to the step reached, up to one left without an answer.
+  When the app itself sets `current` back, or the list of steps changes, the path starts again from there.
+- `DecisionInbox` (`/assemblies`) is a queue of open decisions with two answers each. To offer Undo, take an answered
+  decision out of `decisions` and pass it again: it opens again with both answers.
 - `AuthForm` (`/assemblies`) is the form to sign in or up, in three `mode`s: `signIn`, `signUp` (with `askName`, a
   name too) and `link` (an address alone; with `sentTo` it says where to look). `providers` are the accounts kept
-  elsewhere, above the fields. What is wrong is said under its field; a refusal of the server is `error`. It gives
-  the app what was written (`onSubmit(values, mode)`) and knows no server.
+  elsewhere, above the fields. Signing up, the least length of the password (`passwordMin`) is said under its field.
+  What is wrong is said under its field. While `busy` the fields are read-only and keep the focus; a refusal of the
+  server is `error`. It gives the app what was written (`onSubmit(values, mode)`) and knows no server.
 - `ContactForm` (`/assemblies`) collects a name, reply address and message. It focuses the first invalid field and
   calls the app's `onSubmit` with the trimmed values. The callback can return a promise. Returning `false` or
   rejecting keeps the draft available for retry. On success, the form focuses the confirmation and offers a fresh

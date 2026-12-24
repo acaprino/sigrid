@@ -1,7 +1,7 @@
 // Browse interactive mobile & desktop UX flows or individual screens across Sigrid themes and Stringers references.
 import * as React from 'react'
-import { THEME_PRESET_IDS, isThemePresetId, type ThemePresetId } from '../src/index'
-import { Button, Cluster, Column, Grid, Icon, Input, Select, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import { THEME_PRESET_IDS, isThemePresetId, useMedia, type ThemePresetId } from '../src/index'
+import { Button, Cluster, Column, Count, Grid, Icon, Input, Select, Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle, SheetTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Empty, PreviewCard } from '../src/components'
 import { Page, useShowcaseLinks } from './parts'
 import { THEME_LABELS, type FlowPlatform } from './flow-look'
@@ -69,6 +69,8 @@ export function FlowIndex({ catalog, preview, hidden }: {
   const [pattern, setPattern] = React.useState('all')
   const [page, setPage] = React.useState(0)
   const resultsGrid = React.useRef<HTMLDivElement>(null)
+  // On a phone the seven filters would fill the first screen: they wait behind one button.
+  const narrow = useMedia('(width < 620px)')
 
   const indexed = React.useMemo(() => {
     const categoryOf = (flow: FlowStudy) => flow.category ?? 'Imported'
@@ -129,6 +131,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
   const current = Math.min(page, last)
   const offset = current * pageSize
 
+  const applied = [pattern !== 'all', flowType, themeFilter, family !== 'all', material !== 'all', face !== 'all', category].filter(Boolean).length
   const resetFilters = () => {
     setQuery('')
     setFamily('all')
@@ -150,6 +153,59 @@ export function FlowIndex({ catalog, preview, hidden }: {
       resultsGrid.current?.scrollIntoView({ block: 'start' })
     })
   }
+
+  const filters = (
+    <>
+      <Select
+        aria-label="Filter by pattern"
+        value={pattern}
+        onValueChange={value => { setPattern(value); setPage(0) }}
+        options={[
+          { value: 'all', label: 'All patterns' },
+          ...indexed.patterns.map(label => ({ value: label, label })),
+        ]}
+      />
+      <Select
+        aria-label="Filter by UX flow"
+        value={flowType || 'all'}
+        onValueChange={value => {
+          setFlowType(value === 'all' ? '' : value)
+          setPage(0)
+        }}
+        options={[
+          { value: 'all', label: 'All UX flows' },
+          ...indexed.flowTypes.map(name => ({ value: name, label: name })),
+        ]}
+      />
+      <Select
+        aria-label="Filter by theme"
+        value={themeFilter || 'all'}
+        onValueChange={value => {
+          setThemeFilter(value === 'all' ? '' : isThemePresetId(value) ? value : '')
+          setPage(0)
+        }}
+        options={[
+          { value: 'all', label: 'All themes' },
+          ...THEME_PRESET_IDS.map(themeId => ({ value: themeId, label: THEME_LABELS[themeId] })),
+        ]}
+      />
+      <Select aria-label="Filter by family" value={family} onValueChange={v => { setFamily(v); setPage(0) }} options={optionsOf(families, 'All families')} />
+      <Select aria-label="Filter by material" value={material} onValueChange={v => { setMaterial(v); setPage(0) }} options={optionsOf(materials, 'All materials')} />
+      <Select aria-label="Filter by typeface" value={face} onValueChange={v => { setFace(v); setPage(0) }} options={optionsOf(faces, 'All typefaces')} />
+      <Select
+        aria-label="Filter by category"
+        value={category || 'all'}
+        onValueChange={value => {
+          setCategory(value === 'all' ? '' : value)
+          setPage(0)
+        }}
+        options={[
+          { value: 'all', label: 'All categories' },
+          ...categories.map(name => ({ value: name, label: name })),
+        ]}
+      />
+    </>
+  )
 
   const controls = (
     <Cluster gap="sm" wrap>
@@ -217,7 +273,23 @@ export function FlowIndex({ catalog, preview, hidden }: {
             <ToggleGroupItem value="mobile">Mobile</ToggleGroupItem>
             <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
           </ToggleGroup>
-          <div className="min-w-0 flex-1 basis-52">
+          {narrow ? (
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline">Filters <Count value={applied} label="applied" /></Button>
+              </SheetTrigger>
+              <SheetContent side="bottom" aria-describedby={undefined}>
+                <SheetHeader><SheetTitle>Filters</SheetTitle></SheetHeader>
+                <SheetBody>
+                  <Column gap="sm" pad="md">
+                    {filters}
+                    <Button variant="ghost" disabled={!applied} onClick={resetFilters}>Clear filters</Button>
+                  </Column>
+                </SheetBody>
+              </SheetContent>
+            </Sheet>
+          ) : null}
+          <div className={narrow ? 'basis-full' : 'min-w-0 flex-1 basis-52'}>
             <Input
               type="search"
               aria-label="Search gallery"
@@ -229,54 +301,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
               }}
             />
           </div>
-          <Select
-            aria-label="Filter by pattern"
-            value={pattern}
-            onValueChange={value => { setPattern(value); setPage(0) }}
-            options={[
-              { value: 'all', label: 'All patterns' },
-              ...indexed.patterns.map(label => ({ value: label, label })),
-            ]}
-          />
-          <Select
-            aria-label="Filter by UX flow"
-            value={flowType || 'all'}
-            onValueChange={value => {
-              setFlowType(value === 'all' ? '' : value)
-              setPage(0)
-            }}
-            options={[
-              { value: 'all', label: 'All UX flows' },
-              ...indexed.flowTypes.map(name => ({ value: name, label: name })),
-            ]}
-          />
-          <Select
-            aria-label="Filter by theme"
-            value={themeFilter || 'all'}
-            onValueChange={value => {
-              setThemeFilter(value === 'all' ? '' : isThemePresetId(value) ? value : '')
-              setPage(0)
-            }}
-            options={[
-              { value: 'all', label: 'All themes' },
-              ...THEME_PRESET_IDS.map(themeId => ({ value: themeId, label: THEME_LABELS[themeId] })),
-            ]}
-          />
-          <Select aria-label="Filter by family" value={family} onValueChange={v => { setFamily(v); setPage(0) }} options={optionsOf(families, 'All families')} />
-          <Select aria-label="Filter by material" value={material} onValueChange={v => { setMaterial(v); setPage(0) }} options={optionsOf(materials, 'All materials')} />
-          <Select aria-label="Filter by typeface" value={face} onValueChange={v => { setFace(v); setPage(0) }} options={optionsOf(faces, 'All typefaces')} />
-          <Select
-            aria-label="Filter by category"
-            value={category || 'all'}
-            onValueChange={value => {
-              setCategory(value === 'all' ? '' : value)
-              setPage(0)
-            }}
-            options={[
-              { value: 'all', label: 'All categories' },
-              ...categories.map(name => ({ value: name, label: name })),
-            ]}
-          />
+          {narrow ? null : filters}
         </Cluster>
 
         <div className="flex flex-wrap items-center justify-between gap-2">

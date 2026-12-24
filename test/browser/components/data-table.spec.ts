@@ -228,6 +228,19 @@ test('DataTable, DataTableColumnsMenu and Table behavior, resizing, RTL and adap
     await expect(nameHeader).toHaveAttribute('aria-sort', 'none')
     expect(await rowOrder(defaultTable)).toEqual(['a', 'b', 'c'])
 
+    // A heading that sorts says so under the pointer: a fill, and the arrow in the room kept for it.
+    const sortArrow = sortName.locator(':scope > [aria-hidden="true"]')
+    await page.mouse.move(0, 0)
+    await sortName.blur()
+    await expect(sortArrow).toBeHidden()
+    const plainFill = await sortName.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const headingWidth = (await nameHeader.boundingBox())!.width
+    await sortName.hover()
+    await expect(sortArrow).toBeVisible()
+    expect(await sortName.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(plainFill)
+    expect((await nameHeader.boundingBox())!.width).toBe(headingWidth)
+    await page.mouse.move(0, 0)
+
     // With motion enabled under `reducedMotion: 'no-preference'`, sorting cycles asc -> desc -> none and runs FLIP translateY animations.
     await setBenchState(page, { motion: 'calm' })
     await page.emulateMedia({ reducedMotion: 'no-preference' })

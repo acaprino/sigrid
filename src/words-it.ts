@@ -1102,7 +1102,7 @@ export const ITALIAN_WORDS: Words = {
     name: 'Nome',
     email: 'Email',
     password: 'Password',
-    show: 'Mostra',
+    show: 'Mostra la password',
     continueWith: (provider) => `Continua con ${provider}`,
     or: 'oppure',
     haveAccount: 'Hai già un account?',

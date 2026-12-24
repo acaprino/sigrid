@@ -3,6 +3,7 @@
 // (supersedes UI assertions from `test/card.test.tsx` and Metric/Count assertions from `test/interaction.test.tsx`).
 import { expect, test, type Locator } from 'playwright/test'
 import {
+  baselineOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -88,6 +89,8 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     await expect(headedCard.getByText('Pancakes and yogurt')).toHaveAttribute('data-slot', 'card-description')
     await expect(headedCard.getByText('499 kcal')).toHaveAttribute('data-slot', 'card-end')
     await expect(headedCard.getByRole('button')).toHaveCount(0)
+    // The amount is written on the title's line.
+    expect(Math.abs((await baselineOf(headedCard.getByText('499 kcal'))) - (await baselineOf(headedCard.getByRole('heading', { name: 'Breakfast' }))))).toBeLessThan(0.75)
     await expect(headedCard).toHaveAttribute('data-head', '')
     await expect(headedCard.locator('[data-slot="card-chevron"]')).toHaveCount(0)
 
@@ -318,6 +321,10 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     await expect(dlStart).toHaveAttribute('data-values', 'start')
     const startValues = dlStart.locator('dd')
     await expect(startValues).toHaveCount(4)
+    // A name and its value are written on one line, in the text's face or in the code's.
+    for (const at of [0, 1, 2, 3]) {
+      expect(Math.abs((await baselineOf(startValues.nth(at))) - (await baselineOf(dlStart.locator('dt').nth(at)))), `value ${at}`).toBeLessThan(0.75)
+    }
 
     await expect(startValues.nth(0)).not.toHaveAttribute('class', /text-end/)
     await expect(startValues.nth(0)).not.toHaveAttribute('data-selectable', /.*/)
@@ -466,8 +473,24 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     const metricCount = metricSection.locator('[data-slot="count"]')
     const delta = metricSection.locator('[data-slot="metric-delta"]')
     await expect(metricCount).toHaveText('€1000')
+    // A label cut by a narrow card opens in place with the keyboard, and shows the whole of it under the pointer.
+    const metricLabel = metricSection.locator('[data-slot="metric-label"]')
+    const labelText = (await metricLabel.textContent())!
+    await expect(metricLabel).toHaveAttribute('title', labelText)
+    await expect(metricLabel).not.toHaveAttribute('tabindex', '0')
+    await metricLabel.evaluate((el) => { el.textContent = 'Durchschnittlicher Bestellwert der wiederkehrenden Kundschaft '.repeat(8) })
+    await expect(metricLabel).toHaveAttribute('tabindex', '0')
+    await metricLabel.focus()
+    await expect(metricLabel).toHaveCSS('white-space', 'normal')
+    expect(await metricLabel.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true)
+    await metricLabel.blur()
+    await metricLabel.evaluate((el, text) => { el.textContent = text }, labelText)
+    await expect(metricLabel).not.toHaveAttribute('tabindex', '0')
     await expect(metricCount).toHaveCSS('font-variant-numeric', 'tabular-nums')
     expect(await metricSection.evaluate((el) => el.closest('[data-slot="card"]') === null)).toBe(true)
+    // A chip like any other: the change has the corners the theme gives a Badge.
+    const chipCorner = await badgesGroup.locator('[data-slot="badge"]').first().evaluate((el) => getComputedStyle(el).borderRadius)
+    await expect(delta).toHaveCSS('border-radius', chipCorner)
 
     await metricGroup.getByRole('button', { name: 'Bump revenue', exact: true }).click()
     await expect(metricCount).toHaveText('€2500')

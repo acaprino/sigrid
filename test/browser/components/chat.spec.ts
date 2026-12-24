@@ -584,6 +584,19 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     await expect.poll(() => getClipboardWrites(page)).toEqual([
       'Night Atlas launches on 16 May at 18:30. Seats are limited to 70.',
     ])
+
+    // With ten versions or more, Next stays under the pointer as the count takes a second digit.
+    const moreBtn = branchSection.getByRole('button', { name: 'Nine more versions', exact: true })
+    await moreBtn.click()
+    for (let version = 1; version < 9; version++) await nextBtn.click()
+    await expect(versionStatus).toContainText('9 / 12')
+    const nextAt = (await nextBtn.boundingBox())!.x
+    await nextBtn.click()
+    await expect(versionStatus).toContainText('10 / 12')
+    expect((await nextBtn.boundingBox())!.x).toBeCloseTo(nextAt, 0)
+    for (let version = 10; version > 1; version--) await prevBtn.click()
+    await moreBtn.click()
+    await expect(versionStatus).toContainText('1 / 3')
   })
 
   await test.step('TokenAlternatives swaps inline alternatives, copies resolved sentence and focuses Copy on Reset', async () => {

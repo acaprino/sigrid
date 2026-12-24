@@ -26,11 +26,16 @@ test('Sheet behavior, SheetBody scrolling, Dialog drawer, origin FLIP, RTL, resi
 
   await test.step('right sheet traps Tab focus, scrolls SheetBody while keeping SheetBar & SheetFooter pinned, reports SheetCloseReason and restores focus', async () => {
     const opener = stage.getByRole('button', { name: 'Open right sheet', exact: true })
+    const lockVariable = () => page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--scrollbar-width'))
+    const unlocked = await lockVariable()
     await opener.click()
 
     const sheet = page.getByRole('dialog', { name: 'Sheet details' })
     await expect(sheet).toBeVisible()
     await expect(sheet).toHaveAttribute('data-slot', 'sheet-content')
+    // Locked, without a new value on the root for every element to be styled again.
+    await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden')
+    expect(await lockVariable()).toBe(unlocked)
     await expect(sheet).toHaveAttribute('data-side', 'right')
     await expect(telemetry).toContainText('side:right width:sm')
     await expect(telemetry).toContainText('bodyRef:true')

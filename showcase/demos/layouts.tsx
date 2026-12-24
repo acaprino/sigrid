@@ -22,6 +22,7 @@ import {
 } from '../../src/layout'
 import { CommandPalette, useCommandKey, type SchemeChoice } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
+import { FOCUS_RING_INSET } from '../../src/lib/focus'
 import { PreviewIcons } from '../preview-icons'
 import { AccountMenu } from '../nav-components'
 import { ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
@@ -1304,7 +1305,7 @@ export function DocumentTabsSample({ animated }: { animated: boolean }) {
           ))}
         </DocumentTabs>
         {plain.value ? (
-          <div id={panelId} role="tabpanel" aria-labelledby={panelId + plain.value} tabIndex={0} className="rounded-md bg-paper-2 p-4">
+          <div id={panelId} role="tabpanel" aria-labelledby={panelId + plain.value} tabIndex={0} className={cn('rounded-md bg-paper-2 p-4', FOCUS_RING_INSET)}>
             <Text>{plain.docs.find((doc) => doc.id === plain.value)?.title}</Text>
           </div>
         ) : null}

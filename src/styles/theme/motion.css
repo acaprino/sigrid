@@ -327,13 +327,13 @@
   }
   [data-chrome="tactile"] [data-slot="switch-thumb"][data-moving] {
     transition:
-      translate var(--motion-t-press) var(--motion-ease-move),
+      translate min(var(--motion-t-press), var(--motion-t-stamp)) var(--motion-ease-move),
       width var(--motion-t-press) var(--motion-ease-move),
       background-color var(--motion-t-colour) var(--motion-ease-move);
   }
 
   /* Visceral one-shot feedback on buttons (`command` / `onAction`), field validation (`FormField`), and distant cued
-     counts (`Count cue`): never loops, always under 250 ms, gated on motion allowed. */
+     counts (`Count cue`): never loops, within its registered time (`pulse`, `reject`), gated on motion allowed. */
   [data-slot="button"][data-interaction="pulse"][data-interaction-motion] {
     animation: button-pulse var(--motion-t-pulse) var(--motion-ease-move);
   }
@@ -808,8 +808,8 @@
     }
     & [data-slot="switch-thumb"] {
       transition:
-        transform var(--motion-fast) var(--motion-ease-move),
-        translate var(--motion-fast) var(--motion-ease-move),
+        transform var(--motion-t-stamp) var(--motion-ease-move),
+        translate var(--motion-t-stamp) var(--motion-ease-move),
         background-color var(--motion-t-colour) var(--motion-ease-move);
     }
 
@@ -847,6 +847,9 @@
     transition:
       opacity min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) min(var(--motion-t-sidebar), var(--motion-follow)),
       translate min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) min(var(--motion-t-sidebar), var(--motion-follow));
+  }
+  /* Only as the column widens: on first paint, and when a search brings a row back, the names are in place at once. */
+  [data-sidebar-expanding] :is([data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"], [data-slot="sidebar-footer"]) {
     @starting-style {
       opacity: 0;
       translate: calc(var(--motion-travel-hint) * -1) 0;
@@ -883,12 +886,15 @@
       translate: 0 calc(var(--motion-travel-hint) * -1);
     }
   }
+  /* What leaves is quicker than what arrives. */
   [data-reveal=""]:is([hidden], [data-state="closed"]) {
     height: 0;
     padding-block: 0;
     opacity: 0;
+    transition-duration: min(var(--motion-fast), var(--motion-t-reveal));
   }
   [data-reveal=""]:is([hidden], [data-state="closed"]) > :nth-child(-n+6) {
+    transition-duration: min(var(--motion-fast), var(--motion-t-reveal));
     translate: 0 calc(var(--motion-travel-hint) * -1);
   }
   :where(:root[data-motion]) {
@@ -982,8 +988,8 @@
     }
     & [data-slot="page-head-sticky"] {
       transition:
-        opacity var(--motion-fast) var(--motion-ease-enter),
-        translate var(--motion-fast) var(--motion-ease-enter);
+        opacity min(var(--motion-fast), var(--motion-t-reveal)) var(--motion-ease-enter),
+        translate min(var(--motion-fast), var(--motion-t-reveal)) var(--motion-ease-enter);
       @starting-style {
         opacity: 0;
         translate: 0 calc(var(--motion-travel-hint) * -1);
@@ -1393,8 +1399,8 @@
   /* A plain switch thumb glides smoothly in both directions without overshoot; spring bounce is strictly opt-in (`bouncy`). */
   [data-slot="switch-thumb"][data-moving] {
     transition:
-      transform var(--motion-fast) var(--motion-ease-move),
-      translate var(--motion-fast) var(--motion-ease-move),
+      transform var(--motion-t-stamp) var(--motion-ease-move),
+      translate var(--motion-t-stamp) var(--motion-ease-move),
       background-color var(--motion-t-colour) var(--motion-ease-move);
   }
   /* Opt-in bouncy Switch (`Switch bouncy`): bounded elastic spring settle inside the track + continuous inward press stretch. */

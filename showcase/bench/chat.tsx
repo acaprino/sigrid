@@ -775,6 +775,22 @@ export default function ChatBench() {
             setBranches((prev) => prev.map((branch) => (branch.id === id ? { ...branch, vote } : branch)))
           }
         />
+        <Cluster gap="sm" wrap>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-pressed={branches.length > INITIAL_BRANCHES.length}
+            onClick={() =>
+              setBranches((prev) =>
+                prev.length > INITIAL_BRANCHES.length
+                  ? prev.slice(0, INITIAL_BRANCHES.length)
+                  : [...prev, ...Array.from({ length: 9 }, (_, index) => ({ id: `draft-${index}`, label: 'Draft', text: 'Night Atlas, 16 May.' }))],
+              )
+            }
+          >
+            Nine more versions
+          </Button>
+        </Cluster>
       </Column>
 
       <Separator decorative />

@@ -381,6 +381,14 @@ test('Navigation controls behavior, keyboard nav, NavPages origin FLIP, resizing
     await expect(dockLibrary).toHaveAttribute('tabindex', '0')
     await expect(dockArchive).toHaveAttribute('tabindex', '-1')
 
+    // The trigger is filled at rest, and a step deeper under the pointer.
+    const switcherFill = () => switcherTrigger.evaluate((el) => getComputedStyle(el).backgroundColor)
+    await page.mouse.move(0, 0)
+    const switcherRest = await switcherFill()
+    await switcherTrigger.hover()
+    const alpha = (color: string) => Number(/[\d.]+(?=\)$)/.exec(color)![0])
+    expect(alpha(await switcherFill()) - alpha(switcherRest)).toBeCloseTo(0.03, 2)
+
     // PlaceSwitcher opens dropdown menu, closes on Escape restoring focus, and switches place cleanly.
     await switcherTrigger.click()
     const switcherMenu = page.getByRole('menu')
@@ -693,6 +701,19 @@ test('Navigation controls behavior, keyboard nav, NavPages origin FLIP, resizing
     expect(paperBg).not.toBe(softBg)
     expect(softBg).not.toBe(accentBg)
     expect(paperBg).not.toBe(accentBg)
+
+    // A press on a head is seen on each tone while it is held, with motion off too.
+    for (const head of [paperHead, softHead, accentHead]) {
+      await head.scrollIntoViewIfNeeded()
+      const at = (await head.boundingBox())!
+      const wash = () => head.evaluate((el) => getComputedStyle(el).backgroundImage)
+      await page.mouse.move(at.x + 24, at.y + 16)
+      expect(await wash()).toBe('none')
+      await page.mouse.down()
+      expect(await wash()).toContain('linear-gradient')
+      await page.mouse.move(0, 0)
+      await page.mouse.up()
+    }
 
     // Re-open Today so responsive sweep verifies an active open sheet.
     await softHead.click()

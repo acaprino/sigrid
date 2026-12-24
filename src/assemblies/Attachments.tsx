@@ -356,7 +356,7 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
               {said.link}
             </label>
             <Input id={linkId} value={link} onChange={(e) => setLink(e.target.value)} placeholder={said.pasteLink} inputMode="url" />
-            <Button type="submit" variant="ghost" size="sm" disabled={!link.trim()}>
+            <Button type="submit" variant="ghost" disabled={!link.trim()}>
               {said.addLink}
             </Button>
           </form>

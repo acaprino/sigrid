@@ -40,6 +40,7 @@ export function App({ initialScreen = 'all-notes' }: { initialScreen?: Screen })
     if (activeDoc === id) setActiveDoc(left[Math.min(at, left.length - 1)]?.id ?? null)
   }
   const [search, setSearch] = useState('')
+  const [title, setTitle] = useState('Trip to Lisbon')
   const [choice, setChoice] = useState('travel')
   const [day, setDay] = useState<string | null>(null)
   const [row, setRow] = useState(0)
@@ -59,7 +60,7 @@ export function App({ initialScreen = 'all-notes' }: { initialScreen?: Screen })
   const content: Record<Screen, ReactNode> = {
     'all-notes': (
       <Column gap="lg" pad="lg" width="prose">
-        <Heading size="page">Trip to Lisbon</Heading>
+        <Heading size="page">{title || 'Untitled'}</Heading>
         <Text as="p" variant="muted">Four days in May, and the train from Porto on the way back.</Text>
         <MarkdownBlocks
           text={"**Before leaving**\n\n- [x] Book the flight\n- [ ] Book the train back from Porto\n- [ ] Ask Marta about the tram passes"}
@@ -70,7 +71,7 @@ export function App({ initialScreen = 'all-notes' }: { initialScreen?: Screen })
       <Column gap="lg" pad="sm">
         <ItemList aria-label="Notes in Travel">
           <ItemRow
-            title="Trip to Lisbon"
+            title={title || 'Untitled'}
             description="Four days in May"
             meta="Today"
             current={row === 0}
@@ -123,7 +124,7 @@ export function App({ initialScreen = 'all-notes' }: { initialScreen?: Screen })
     'all-notes': (
       <Inspector title="Note" open={details} onOpenChange={setDetails}>
         <Column gap="lg">
-          <FormField label="Title"><Input placeholder="Trip to Lisbon" autoComplete="off" /></FormField>
+          <FormField label="Title"><Input value={title} placeholder="Untitled" autoComplete="off" onChange={(event) => setTitle(event.target.value)} /></FormField>
           <FormField label="Folder">
             <Select
               options={[

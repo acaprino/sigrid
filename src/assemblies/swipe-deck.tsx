@@ -247,7 +247,7 @@ function SwipeDeck<T>({
       aria-label={label}
       className={cn("flex min-w-0 flex-col gap-4", className)}
     >
-      <div data-slot="swipe-deck-stage" className={cn("grid min-w-0", stacked && items.length > 1 && "pb-4")}>
+      <div data-slot="swipe-deck-stage" className={cn("grid min-w-0", stacked && "pb-4")}>
         {top === undefined ? (
           <div ref={emptied} tabIndex={-1} data-slot="swipe-deck-empty" className={cn("col-start-1 row-start-1 flex flex-col items-center justify-center p-4 text-sm text-ink-mute", FOCUS_TARGET)}>
             {isEmptyNode(empty) ? words.empty : empty}

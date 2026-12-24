@@ -28,7 +28,7 @@ import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { rowActionAttrs, GROUP_LABEL } from "../lib/rows"
 import { COARSE, NARROW, useMedia } from "../internal/media"
-import { useMotion, useMotionAllowed, useMotionState } from "../internal/motion"
+import { moveMs, useMotion, useMotionAllowed, useMotionState } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
 import { useWords } from "../words"
 import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellContext, useShellEffectiveMax } from "../internal/frame"
@@ -437,6 +437,18 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
     laidOut.current = to
     shellResize.slideSidebar(el, from, to)
   }, [rail, slides, shellResize])
+  // The names ease in as the column widens. The mark is set in the render that widens it, before the slide lays it out.
+  const [railShown, setRailShown] = React.useState(rail)
+  const [expanding, setExpanding] = React.useState(false)
+  if (railShown !== rail) {
+    setRailShown(rail)
+    setExpanding(sidebarMotion && !rail && !narrow)
+  }
+  React.useEffect(() => {
+    if (!expanding) return
+    const timer = setTimeout(() => setExpanding(false), moveMs("sidebar"))
+    return () => clearTimeout(timer)
+  }, [expanding])
   const [typed, setTyped, memory] = useSidebarFilter(Boolean(search))
   const query = rail ? "" : typed.trim().toLowerCase()
   // One icon at the foot, at its end on the column and in the middle of the rail: the name is a hint and the button's name, not
@@ -472,6 +484,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       data-slot="sidebar"
       // "slide": the frame slides its work area and the width does not ease (theme/motion.css).
       data-sidebar-motion={sidebarMotion && !narrow && !sizing.dragging ? (slides ? "slide" : "") : undefined}
+      data-sidebar-expanding={expanding ? "" : undefined}
       data-collapsed={rail || undefined}
       // The mobile sheet paints the sidebar's surface once, behind this transparent body.
       {...(narrow ? {} : tintAttrs(tint, { region: "sidebar", style: widthStyle }))}
@@ -699,10 +712,10 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ra
           {collapsible && !query && !rows.results ? (
             <button type="button" data-slot="sidebar-group-heading" aria-expanded={shown} aria-controls={id} onClick={event => { if (event.detail) reveal.pressed(); setOpen(!shown) }} className={cn(CONTROL, current && GROUP_CURRENT)}>
               {heading}
-              {motion ? <motion.Turn key={reveal.changes} open={shown}>{arrow}</motion.Turn> : <span aria-hidden="true" className={cn("inline-flex", shown && "rotate-90")}>{arrow}</span>}
+              {motion ? <motion.Turn key={reveal.changes} open={shown}>{arrow}</motion.Turn> : <span aria-hidden="true" className={cn("inline-flex", shown ? "rotate-90" : "rtl:-scale-x-100")}>{arrow}</span>}
             </button>
           ) : (
-            <div data-slot="sidebar-group-heading" className={cn("flex min-h-6 min-w-0 flex-1 items-center gap-2 px-(--row-pad) pt-1 pb-0.5", rows.results ? "text-ink-mute" : "text-sidebar-mute", GROUP_LABEL)}>
+            <div data-slot="sidebar-group-heading" className={cn("flex min-h-(--control-xs) min-w-0 flex-1 items-center gap-2 px-(--row-pad) pointer-coarse:min-h-6", rows.results ? "text-ink-mute" : "text-sidebar-mute", GROUP_LABEL)}>
               {heading}
             </div>
           )}

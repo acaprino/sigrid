@@ -7,7 +7,8 @@
 // stroke draws, with Motion from `motion-impl` (`popCheck`), only after the user's click, never on a mark already
 // present at mount and never with `prefers-reduced-motion`.
 // With `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the
-// row as tall as the smallest control (44px with a finger), in the text of what is around it.
+// row as tall as the smallest control (44px with a finger), in the text of what is around it. The box answers the pointer
+// wherever it is on that label (`group/check`), words included.
 import * as React from "react"
 import { ownColorAttrs } from "../internal/own-color"
 import { Checkbox as CheckboxPrimitive } from "@ark-ui/react/checkbox"
@@ -48,7 +49,7 @@ type CheckboxNativeProps = Omit<
 >
 
 const CONTROL_CLASS =
-  "peer relative grid size-4.5 shrink-0 place-content-center rounded-sm after:absolute after:-inset-1.5 after:content-[''] pointer-coarse:after:-inset-3.5 border border-control-edge data-[state=unchecked]:bg-raised not-data-disabled:data-[state=unchecked]:hover:border-ink-mute not-data-disabled:data-[state=unchecked]:active:border-ink not-data-disabled:data-[state=unchecked]:active:bg-ink/6 not-data-disabled:data-[state=checked]:hover:border-accent-mark-hover not-data-disabled:data-[state=checked]:hover:bg-accent-mark-hover not-data-disabled:data-[state=checked]:active:border-accent-mark-active not-data-disabled:data-[state=checked]:active:bg-accent-mark-active not-data-disabled:data-[state=indeterminate]:hover:border-accent-mark-hover not-data-disabled:data-[state=indeterminate]:hover:bg-accent-mark-hover not-data-disabled:data-[state=indeterminate]:active:border-accent-mark-active not-data-disabled:data-[state=indeterminate]:active:bg-accent-mark-active data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[invalid]:border-destructive! data-[state=checked]:border-accent-mark data-[state=checked]:bg-accent-mark data-[state=checked]:text-accent-mark-foreground data-[state=indeterminate]:border-accent-mark data-[state=indeterminate]:bg-accent-mark data-[state=indeterminate]:text-accent-mark-foreground outline-hidden data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring"
+  "peer relative grid size-4.5 shrink-0 place-content-center rounded-sm after:absolute after:-inset-1.5 after:content-[''] pointer-coarse:after:-inset-3.5 border border-control-edge data-[state=unchecked]:bg-raised not-data-disabled:data-[state=unchecked]:group-hover/check:border-ink-mute not-data-disabled:data-[state=unchecked]:group-active/check:border-ink not-data-disabled:data-[state=unchecked]:group-active/check:bg-ink/6 not-data-disabled:data-[state=checked]:group-hover/check:border-accent-mark-hover not-data-disabled:data-[state=checked]:group-hover/check:bg-accent-mark-hover not-data-disabled:data-[state=checked]:group-active/check:border-accent-mark-active not-data-disabled:data-[state=checked]:group-active/check:bg-accent-mark-active not-data-disabled:data-[state=indeterminate]:group-hover/check:border-accent-mark-hover not-data-disabled:data-[state=indeterminate]:group-hover/check:bg-accent-mark-hover not-data-disabled:data-[state=indeterminate]:group-active/check:border-accent-mark-active not-data-disabled:data-[state=indeterminate]:group-active/check:bg-accent-mark-active data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[invalid]:border-destructive! data-[state=checked]:border-accent-mark data-[state=checked]:bg-accent-mark data-[state=checked]:text-accent-mark-foreground data-[state=indeterminate]:border-accent-mark data-[state=indeterminate]:bg-accent-mark data-[state=indeterminate]:text-accent-mark-foreground outline-hidden data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring"
 
 function CheckPop({
   checked,
@@ -111,8 +112,8 @@ function Checkbox({
       {...ownColorAttrs(color)}
       className={
         hasLabel
-          ? "relative flex min-h-(--control-xs) min-w-0 items-center gap-2 text-sm pointer-coarse:min-h-11"
-          : "relative inline-flex items-center align-middle"
+          ? "group/check relative flex min-h-(--control-xs) min-w-0 items-center gap-2 text-sm pointer-coarse:min-h-11"
+          : "group/check relative inline-flex items-center align-middle"
       }
       {...(checked !== undefined ? { checked } : {})}
       {...(defaultChecked !== undefined ? { defaultChecked } : {})}

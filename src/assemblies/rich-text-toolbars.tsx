@@ -272,7 +272,7 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
             key={key}
             label={ed.fontName}
             disabled={disabled}
-            triggerClassName="max-w-28 gap-1 px-2 text-xs font-normal"
+            triggerClassName="w-28 justify-between gap-1 px-2 text-xs font-normal"
             triggerChildren={
               <>
                 <span className="truncate">{activeFont?.label ?? ed.defaultFont}</span>
@@ -303,7 +303,7 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
             key={key}
             label={ed.fontSize}
             disabled={disabled}
-            triggerClassName="min-w-14 gap-1 px-2 text-xs font-normal tabular-nums"
+            triggerClassName="w-25 justify-between gap-1 px-2 text-xs font-normal tabular-nums"
             triggerChildren={
               <>
                 <span className="truncate">{activeSizeLabel}</span>
@@ -375,7 +375,7 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
             key={key}
             label={ed.formats}
             disabled={disabled}
-            triggerClassName="max-w-28 gap-1 px-2 text-xs font-normal"
+            triggerClassName="w-28 justify-between gap-1 px-2 text-xs font-normal"
             triggerChildren={
               <>
                 <span className="truncate">{formatLabels[state.blockFormat] ?? ed.paragraph}</span>

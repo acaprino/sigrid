@@ -15,7 +15,7 @@
 // button is stamped when the run changes state; never at the first paint. A run under way has the theme's second
 // colour as a dot before its state (the spot: what is running now); it stands still. A note confirmed by its id also
 // cues its destination. The small mark travels only between nearby visible points.
-import { watchHeading } from '../internal/typography'
+import { watchEllipsis, watchHeading } from '../internal/typography'
 import * as React from 'react'
 import { cn } from '../lib/utils'
 import { motionCurve, moveMs, useMotionAllowed, useMotionSettings } from '../internal/motion'
@@ -25,6 +25,7 @@ import { Dot } from '../primitives/dot'
 import { useWords } from '../words'
 import { Icon } from '../icons'
 import { Button } from '../primitives/button'
+import { SwapLabel } from '../internal/swap-label'
 import { Steps, type StepItem } from '../components/steps'
 import { formatKeys } from './commands'
 import { PromptInput } from '../components/prompt-input'
@@ -274,7 +275,7 @@ function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running'
             <span key={paused ? 'play' : 'pause'} data-slot="agent-steering-pause-icon" data-changed={shown ? '' : undefined} className="inline-flex">
               <Icon name={paused ? 'play' : 'pause'} />
             </span>
-            {paused ? words.resume : words.pause}
+            <SwapLabel first={words.pause} second={words.resume} showSecond={paused} align="start" />
           </Button>
         ) : null}
       </div>
@@ -314,7 +315,7 @@ function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running'
               <span data-note-from={note.id} aria-hidden="true" className="inline-flex size-3.5 shrink-0 text-ink-mute">
                 <Icon name="waiting" className="size-full" />
               </span>
-              <span className="min-w-0 flex-1 truncate ps-1 text-sm text-ink">{note.text}</span>
+              <span ref={watchEllipsis} title={note.text} className="min-w-0 flex-1 truncate ps-1 text-sm text-ink">{note.text}</span>
               {onInterrupt === undefined ? null : (
                 <Button variant="ghost" size="sm" animated={animated} disabled={done} aria-label={words.nowOf(note.text)} onClick={() => applyNow(note.text, note.id)}>
                   {words.now}

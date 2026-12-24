@@ -2,6 +2,7 @@
 // Sigrid's `ThemeShell theme="neotokyo"` and standard primitives, components, layout, code, terminal and assemblies.
 import * as React from 'react'
 import { ComparisonCopy, useExampleState } from './example-state'
+import { PlaceTitle, useTitleLevel } from './title-level'
 import { DEFAULT_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
 import {
   Attention,
@@ -559,6 +560,7 @@ function NeoTokyoDemoInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [termBuffer, termTick])
 
+  const titleLevel = useTitleLevel()
   const openGatesCount = (netDecision === undefined ? 1 : 0) + (fsDecision === undefined ? 1 : 0)
   const placesWithCounts = React.useMemo<readonly ThemePlace[]>(
     () => PLACES.map((p) => (p.id === 'gates' && openGatesCount > 0 ? { ...p, count: openGatesCount } : p)),
@@ -572,7 +574,7 @@ function NeoTokyoDemoInner({
     <>
       <ThemeShell
         frame="hud"
-        pageHead={{ level: 2 }}
+        pageHead={{ level: titleLevel }}
         desktop={desktop}
         animated={animated}
         brand={{ name: 'Relay HUD', page: [PLACES.find((p) => p.id === place)?.label ?? 'Session'] }}
@@ -630,6 +632,7 @@ function NeoTokyoDemoInner({
           </StatusBar>
         }
       >
+        {desktop ? <PlaceTitle>{PLACES.find((p) => p.id === place)?.label}</PlaceTitle> : null}
         {place === 'session' ? (
           <ScrollArea aria-label="Relay HUD workspace" fill>
             <Page wide>
@@ -1146,7 +1149,7 @@ function NeoTokyoDemoInner({
         )}
       </ThemeShell>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
     </>
   )
 }

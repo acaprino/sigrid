@@ -143,7 +143,7 @@ export function ResponseStreamChips({
               className="flex min-h-(--control-xs) min-w-0 items-center gap-2 rounded-md bg-raised ps-2 pe-1 shadow-xs pointer-coarse:min-h-11"
             >
               <span data-slot="response-stream-chip-icon" aria-hidden="true" className="inline-flex size-3.5 shrink-0 items-center justify-center text-ink-mute">
-                <Icon name={isSteer ? 'forward' : 'clock'} className={cn('size-3.5', isSteer && 'rtl:-scale-x-100')} />
+                <Icon name={isSteer ? 'forward' : 'clock'} className="size-3.5" />
               </span>
               <Badge variant="secondary" tone={isSteer ? 'spot' : undefined}>
                 {badgeText}
@@ -255,7 +255,7 @@ function ResponseStreamBody({
               aria-label={words.bendLabel(item.text)}
               className="flex min-w-0 items-center gap-2 text-2xs text-ink-mute"
             >
-              <Icon name="forward" aria-hidden="true" className="size-3.5 shrink-0 rtl:-scale-x-100" />
+              <Icon name="forward" aria-hidden="true" className="size-3.5 shrink-0" />
               <span title={item.text} className="min-w-0 truncate">
                 {label}
               </span>

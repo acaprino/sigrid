@@ -273,7 +273,7 @@ function OrbitSpacesInner({ scheme, onToggleScheme, desktop = true, place: contr
         )}
       </ThemeShell>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }
@@ -456,7 +456,7 @@ function FolioNotesInner({ scheme, onToggleScheme, desktop = true, place: contro
         </Page>
       </ThemeShell>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }
@@ -603,7 +603,7 @@ function AtelierCanvasInner({ scheme, onToggleScheme, desktop = true, place: con
         )}
       </ThemeShell>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }
@@ -733,7 +733,7 @@ function CutStudioInner({ scheme, onToggleScheme, desktop = true, place: control
         </Page>
       </ThemeShell>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }
@@ -839,7 +839,7 @@ function ParcelSectionsInner({ scheme, onToggleScheme, desktop = true, place: co
         </Page>
       </ThemeShell>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }
@@ -963,7 +963,7 @@ function MatchdayInner({ scheme, onToggleScheme, desktop = true, place: controll
         )}
       </ThemeShell>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }
@@ -1095,7 +1095,7 @@ function AlmanacReadingInner({ scheme, onToggleScheme, desktop = true, place: co
         )}
       </ThemeShell>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }
@@ -1210,7 +1210,7 @@ function TriageFocusInner({ scheme, onToggleScheme, desktop = true, place: contr
         )}
       </ThemeShell>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }
@@ -1365,7 +1365,7 @@ function ArchiveDirectoryInner({ scheme, onToggleScheme, desktop = true, place: 
         </Page>
       </ThemeShell>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }

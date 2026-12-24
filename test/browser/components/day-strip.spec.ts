@@ -29,6 +29,17 @@ test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navi
     await expect(head.locator('[data-slot="page-head-start"]')).toHaveText('Back')
     await expect(head.locator('[data-slot="page-head-end"]')).toHaveText('Add')
     await expect(head.locator('[data-slot="day-strip"]')).toBeVisible()
+    // Over a description too, the title's line is centred on the controls beside it.
+    for (const theme of ['lume', 'base']) {
+      await setBenchState(page, { theme })
+      const offset = await head.evaluate((el) => {
+        const title = el.querySelector('[data-slot="page-head-title"]')!
+        const button = el.querySelector('[data-slot="page-head-end"] button')!.getBoundingClientRect()
+        const { paddingTop, lineHeight } = getComputedStyle(title)
+        return title.getBoundingClientRect().top + parseFloat(paddingTop) + parseFloat(lineHeight) / 2 - (button.top + button.height / 2)
+      })
+      expect(Math.abs(offset), theme).toBeLessThanOrEqual(1)
+    }
 
     // A clipped page title can be read even when the app also targets it on navigation.
     const title = head.locator('[data-slot="page-head-title"]')
@@ -103,6 +114,16 @@ test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navi
     await expect(strip).toBeVisible()
     expect(await frame()).toEqual(still)
     expect(await placeOf(last)).toBeCloseTo(place, 0)
+
+    // The strip fades and settles in with motion on; in Minimal, where only a press or a state moves, it is there at once.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const arrival = () => strip.evaluate((el) => getComputedStyle(el).transitionDuration.split(', ').every((time) => time === '0s'))
+    await setBenchState(page, { motion: 'premium' })
+    expect(await arrival()).toBe(false)
+    await setBenchState(page, { motion: 'quiet' })
+    expect(await arrival()).toBe(true)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await setBenchState(page, { motion: 'off' })
 
     // The strip lies over the top of the content: going back up with the keyboard, each button is brought into view
     // under it, never behind it, and the heading of the group in sight holds under it too.

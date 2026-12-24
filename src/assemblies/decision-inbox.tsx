@@ -40,7 +40,7 @@ export type DecisionItem = {
 }
 
 export type DecisionInboxProps = {
-  /** Decisions in priority order. */
+  /** Decisions in priority order. One that was answered, left the list and is passed again opens again: the app's Undo. */
   decisions: readonly DecisionItem[]
   /** Called when the person picks an answer. A rejected promise leaves the decision open. */
   onDecide?: ((decision: DecisionItem, answer: DecisionAnswer) => void | Promise<void>) | undefined
@@ -84,6 +84,18 @@ function DecisionInbox({
     Object.fromEntries(decisions.map((decision) => [decision.id, { open: !decision.collapsed }])),
   )
   const [announcement, setAnnouncement] = React.useState('')
+  // An answered decision that left the list and comes back was taken back by the app: it opens again.
+  const ids = decisions.map((decision) => decision.id)
+  const [known, setKnown] = React.useState<readonly string[]>(ids)
+  if (ids.length !== known.length || ids.some((id, index) => id !== known[index])) {
+    setKnown(ids)
+    const before = new Set(known)
+    const returned = decisions.filter((decision) => !before.has(decision.id) && rows[decision.id]?.answered)
+    if (returned.length > 0) {
+      setRows((prev) => ({ ...prev, ...Object.fromEntries(returned.map((decision) => [decision.id, { open: !decision.collapsed }])) }))
+      setAnnouncement('')
+    }
+  }
   const rootRef = React.useRef<HTMLElement>(null)
   const timersRef = React.useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
   const pendingRef = React.useRef(new Set<string>())
@@ -125,7 +137,8 @@ function DecisionInbox({
   }
 
   const foldRow = (decidedId: string) => {
-    setRows((prev) => ({ ...prev, [decidedId]: { ...prev[decidedId]!, gone: true } }))
+    // A decision taken back before its fold is no longer answered: it stays.
+    setRows((prev) => (prev[decidedId]?.answered ? { ...prev, [decidedId]: { ...prev[decidedId], gone: true } } : prev))
   }
 
   const confirmAnswer = (decision: DecisionItem, answer: DecisionAnswer, source: HTMLButtonElement) => {
@@ -257,7 +270,7 @@ function DecisionInbox({
                       aria-label={words.expand(decision.title)}
                       onClick={(event) => expandRow(decision.id, event.currentTarget, event.detail > 0)}
                       className={cn(
-                        'flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm text-ink-mute hover:bg-ink/4 hover:text-ink',
+                        'flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm text-ink-mute hover:bg-ink/4 hover:text-ink active:bg-ink/9',
                         EASE_COLOURS,
                         FOCUS_RING_INSET,
                       )}

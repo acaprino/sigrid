@@ -310,7 +310,7 @@ function ToolCallCard({
           setOpen(!open)
         }}
         className={cn(
-          'flex min-h-11 w-full items-center gap-3 rounded-lg px-4 py-2 text-start hover:bg-ink/4',
+          'flex min-h-11 w-full items-center gap-3 rounded-lg px-4 py-2 text-start hover:bg-ink/4 active:bg-ink/9',
           EASE_COLOURS,
           FOCUS_RING_INSET,
         )}
@@ -497,7 +497,7 @@ function ToolCallGroup({
           onOpenChange?.(next)
         }}
         className={cn(
-          'inline-flex min-h-(--control-sm) max-w-full items-center gap-2 self-start rounded-md px-2 py-1 text-start text-xs font-medium text-ink-soft hover:bg-ink/6 hover:text-ink pointer-coarse:min-h-11',
+          'inline-flex min-h-(--control-sm) max-w-full items-center gap-2 self-start rounded-md px-2 py-1 text-start text-xs font-medium text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/9 pointer-coarse:min-h-11',
           EASE_COLOURS,
           FOCUS_RING,
         )}
