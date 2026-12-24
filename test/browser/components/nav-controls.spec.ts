@@ -381,6 +381,14 @@ test('Navigation controls behavior, keyboard nav, NavPages origin FLIP, resizing
     await expect(dockLibrary).toHaveAttribute('tabindex', '0')
     await expect(dockArchive).toHaveAttribute('tabindex', '-1')
 
+    // The trigger is filled at rest, and a step deeper under the pointer.
+    const switcherFill = () => switcherTrigger.evaluate((el) => getComputedStyle(el).backgroundColor)
+    await page.mouse.move(0, 0)
+    const switcherRest = await switcherFill()
+    await switcherTrigger.hover()
+    const alpha = (color: string) => Number(/[\d.]+(?=\)$)/.exec(color)![0])
+    expect(alpha(await switcherFill()) - alpha(switcherRest)).toBeCloseTo(0.03, 2)
+
     // PlaceSwitcher opens dropdown menu, closes on Escape restoring focus, and switches place cleanly.
     await switcherTrigger.click()
     const switcherMenu = page.getByRole('menu')

@@ -182,6 +182,7 @@ export function ScheduleEventItem({
         isCompact ? 'h-6 px-2 text-xs pointer-coarse:min-h-8' : 'min-h-10 px-3 py-2 text-sm pointer-coarse:min-h-11',
         onDoneChange && (isCompact ? 'ps-7' : 'ps-9'),
         onDoneChange && 'pointer-coarse:min-h-11 pointer-coarse:ps-11',
+        draggable && 'cursor-grab active:cursor-grabbing',
         selected ? 'bg-selected text-selected-ink' : 'text-ink hover:bg-ink/6 active:bg-ink/10',
         FOCUS_RING_INSET,
         className,
@@ -310,6 +311,7 @@ export function ScheduleSpanBar({
         onDoneChange && 'ps-7 pointer-coarse:min-h-11 pointer-coarse:ps-11',
         markWhenNarrow && '@max-[4.5rem]:justify-center @max-[4.5rem]:px-0',
         roomAfter > 0 && 'relative',
+        draggable && 'cursor-grab active:cursor-grabbing',
         selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
         FOCUS_RING_INSET,
         className,
@@ -458,6 +460,7 @@ export function ScheduleTimeBlock({
         className={cn(
           'flex h-full w-full min-w-0 touch-manipulation select-none flex-col items-stretch overflow-hidden rounded-md text-start',
           layout === 1 ? 'justify-center px-2 py-0' : layout === 2 ? 'justify-center gap-0.5 px-2 py-0.5 @max-[8rem]/time-block:justify-start' : 'gap-0.5 px-2 py-2',
+          draggable && 'cursor-grab active:cursor-grabbing',
           selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
           FOCUS_RING_INSET,
         )}

@@ -1095,7 +1095,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
                     aria-label={words.table.sortBy(columnName(column))}
                     onClick={() => setSort(nextSort(sorted, column.id))}
                     className={cn(
-                      '-mx-1 inline-flex min-h-6 items-center gap-1 rounded-md px-1 py-0.5 text-2xs font-medium pointer-coarse:min-h-11 hover:text-ink active:bg-ink/6 active:text-ink',
+                      'group/sort -mx-1 inline-flex min-h-6 items-center gap-1 rounded-md px-1 py-0.5 text-2xs font-medium pointer-coarse:min-h-11 hover:bg-ink/4 hover:text-ink active:bg-ink/6 active:text-ink',
                       direction !== 'none' && 'text-ink',
                       column.align === 'end' && 'flex-row-reverse',
                       // Cut at the width of the heading, with the 4px the button stands out of it at each side.
@@ -1104,8 +1104,9 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
                     )}
                   >
                     {layout ? <span className="min-w-0 truncate">{column.header}</span> : column.header}
-                    {/* The arrow keeps its room when the column is not the one sorted by, so the headings do not shift. */}
-                    <span aria-hidden="true" className={cn('inline-flex [&_svg]:size-3.5', direction === 'none' && 'invisible')}>
+                    {/* The arrow keeps its room when the column is not the one sorted by, so the headings do not shift. Quiet, it
+                        shows under the pointer and with the keyboard's focus: this heading sorts. */}
+                    <span aria-hidden="true" className={cn('inline-flex [&_svg]:size-3.5', direction === 'none' && 'invisible text-ink-mute group-hover/sort:visible group-focus-visible/sort:visible')}>
                       {direction === 'descending' ? <ArrowDown /> : <ArrowUp />}
                     </span>
                   </button>

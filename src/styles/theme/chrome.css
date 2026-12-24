@@ -946,7 +946,8 @@ svg[data-local-sec-tone="muted"] {
     border-radius: var(--radius-md);
   }
   & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current]) {
-    background-color: var(--surface-muted);
+    /* In light the muted surface is the sidebar's own colour: a tint of the ink stays over the hover on any ground. */
+    background-color: var(--own-light, color-mix(in srgb, var(--color-ink) 9%, transparent)) var(--own-dark, var(--color-popover));
     color: var(--color-ink);
     font-weight: 600;
   }

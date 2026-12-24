@@ -98,7 +98,7 @@ test('Sidebar navigation paints hover, press and selection in one frame across b
   await expect(nav.locator('[data-slot="hover-highlight"]')).toHaveCount(0)
   await expect(nav.locator('[data-slot="highlight"]')).toHaveCount(0)
 
-  for (const theme of ['base', 'ashfall'] as const) {
+  for (const theme of ['base', 'kinetic', 'lume', 'ashfall'] as const) {
     await setBenchState(page, { theme, motion: 'premium' })
     const selectedFill = await inboxItem.evaluate(rowFill)
     expect(selectedFill).not.toBe('rgba(0, 0, 0, 0)')
@@ -109,7 +109,14 @@ test('Sidebar navigation paints hover, press and selection in one frame across b
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
       const hoverFill = await hovered.evaluate(rowFill)
       expect(hoverFill, `${theme}: hovered row paints its own tint at once`).not.toBe('rgba(0, 0, 0, 0)')
-      expect(hoverFill, `${theme}: hovered tint stays lighter than selection`).not.toBe(selectedFill)
+      const ground = await sidebar.evaluate((el) => {
+        for (let at: Element | null = el; at; at = at.parentElement) {
+          const color = getComputedStyle(at).backgroundColor
+          if (!/(?:, 0\)|\/ 0\)|transparent)$/.test(color)) return color
+        }
+        return 'white'
+      })
+      expect(await contrastOf(page, selectedFill, ground), `${theme}: hovered tint stays lighter than selection`).toBeGreaterThan(await contrastOf(page, hoverFill, ground))
       expect(await resting.evaluate(rowFill), `${theme}: unhovered row stays clear`).toBe('rgba(0, 0, 0, 0)')
       await expect(nav.locator('[data-slot="hover-highlight"]')).toHaveCount(0)
     }

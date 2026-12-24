@@ -304,9 +304,9 @@ export function MonthView<T extends ScheduleEvent>({
                       className={cn(
                         'pointer-events-auto inline-flex size-6 touch-manipulation items-center justify-center rounded-full text-xs tabular-nums',
                         isToday
-                          ? 'bg-spot font-semibold text-spot-foreground'
+                          ? 'bg-spot font-semibold text-spot-foreground hover:bg-spot-hover active:bg-spot-active'
                           : outside
-                            ? 'text-ink-mute hover:bg-ink/6 hover:text-ink'
+                            ? 'text-ink-mute hover:bg-ink/6 hover:text-ink active:bg-ink/10'
                             : 'font-medium text-ink hover:bg-ink/6 active:bg-ink/10',
                         FOCUS_RING,
                       )}
@@ -798,7 +798,7 @@ export function TimeGridView<T extends ScheduleEvent>({
                 onClick={() => onDayPress(d)}
                 className={cn(
                   'flex min-h-11 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md py-1 text-2xs',
-                  isActive ? 'bg-selected text-selected-ink font-semibold' : 'text-ink-soft hover:bg-ink/6',
+                  isActive ? 'bg-selected text-selected-ink font-semibold' : 'text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10',
                   FOCUS_RING_INSET,
                 )}
               >

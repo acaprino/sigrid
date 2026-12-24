@@ -643,6 +643,8 @@ function ItemRow({ title, wrapTitle = false, lead = false, wrapDescription = fal
   // row that is swiped or dragged keeps the button its gestures start from.
   const reads = !plain && onClick === undefined && href === undefined && !disabled && !hasSwipe && drag === undefined
   // A row whose press goes away while the keys are on it (its action done), or comes back, keeps the focus: taken away
+  // Swiped and nothing else: the gesture stays on the button, and a press, which does nothing, shows nothing.
+  const still = hasSwipe && onClick === undefined && href === undefined && !disabled && drag === undefined
   // with the element that held it, the focus would fall to the page.
   const handed = React.useRef<HTMLElement | null>(null)
   const pressRef = React.useRef<HTMLElement | null>(null)
@@ -884,9 +886,9 @@ function ItemRow({ title, wrapTitle = false, lead = false, wrapDescription = fal
       "data-slot": "item-row",
       "data-control": hasControl ? controlSide : undefined,
       "data-current": current ? "" : undefined,
-      "data-plain": reads ? "" : undefined,
+      "data-plain": reads || still ? "" : undefined,
       // A lead row is alone in its card: its control and its words start where the card's do, and its tint goes past them.
-      className: cn(reads ? ROW_BOX_READ : followed ? ROW_BOX_FOLLOWED : ROW_BOX, lead && "-mx-3 w-[calc(100%+1.5rem)]", className),
+      className: cn(reads || still ? ROW_BOX_READ : followed ? ROW_BOX_FOLLOWED : ROW_BOX, lead && "-mx-3 w-[calc(100%+1.5rem)]", className),
     }
     if (exiting || hasSwipe || hasBelow) return wrap(<div {...box}>{parts}</div>)
     return (
@@ -902,7 +904,7 @@ function ItemRow({ title, wrapTitle = false, lead = false, wrapDescription = fal
       </div>,
     )
   }
-  const shared = { ref: keep, "data-slot": "item-row", "aria-current": currentAttr, className: cn(followed ? ROW_FOLLOWED : ROW, className) }
+  const shared = { ref: keep, "data-slot": "item-row", "data-plain": still ? "" : undefined, "aria-current": currentAttr, className: cn(still ? ROW_READ : followed ? ROW_FOLLOWED : ROW, className) }
   return wrap(
     href !== undefined && !disabled ? (
       <a {...shared} href={href} onClick={onClick}>

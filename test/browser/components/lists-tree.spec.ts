@@ -156,6 +156,18 @@ test('A moving ItemList brings added rows in one after the other, holds a remove
       return colour
     })
     expect(await ground(onPage)).toBe(paper)
+    // Only the swipe acts on these rows: a press does nothing, so the pointer over one and a press on it show nothing.
+    const still = list.locator('[data-slot="item-row"]').first()
+    const box = await requireBox(still)
+    const rest = await ground(still)
+    await page.mouse.move(box.x + 40, box.y + box.height / 2)
+    await waitFrames(page, 2)
+    expect(await ground(still)).toBe(rest)
+    await page.mouse.down()
+    await waitFrames(page, 2)
+    expect(await ground(still)).toBe(rest)
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
   })
 
   await test.step('a removed row leaves inert, holds its empty room, then closes up', async () => {
