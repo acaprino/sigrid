@@ -931,6 +931,20 @@ svg[data-local-sec-tone="muted"] {
     font-weight: 600;
     color: var(--color-ink-mute);
   }
+  /* Stacked, an item is a row: its 44px area would lie over the item above and take its presses. */
+  @media (pointer: coarse) {
+    & [data-slot="toggle-group"][data-fit="stack"] > [data-slot="toggle-group-item"] {
+      min-height: var(--touch-target);
+    }
+  }
+  @media (hover: hover) {
+    & [data-slot="toggle-group-item"]:hover:not([data-state="on"], :disabled) {
+      color: var(--color-ink);
+    }
+  }
+  & [data-slot="toggle-group-item"]:active:not([data-state="on"], :disabled) {
+    color: var(--color-ink);
+  }
   & [data-slot="toggle-group-item"][data-state="on"] {
     background-color: var(--color-ink);
     color: var(--color-paper);
