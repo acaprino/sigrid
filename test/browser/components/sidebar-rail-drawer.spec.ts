@@ -59,9 +59,31 @@ async function trackSelection(nav: Locator, chosen: Locator, left: Locator) {
 
 test('Sidebar follows the resize handle directly and restores the rail transition after release', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    const eased: string[] = []
+    ;(window as unknown as { __eased: string[] }).__eased = eased
+    document.addEventListener('transitionrun', (event) => {
+      const el = event.target as HTMLElement
+      if (event.propertyName === 'opacity' && el.matches('[data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"]')) eased.push(el.dataset['slot']!)
+    })
+  })
+  const eased = async () => { await waitFrames(page, 3); return page.evaluate(() => (window as unknown as { __eased: string[] }).__eased.splice(0)) }
   const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer', { motion: 'premium' })
   const host = stage.getByTestId('sidebar-host')
   const sidebar = host.locator('[data-slot="sidebar"]')
+  // The names are in place on first paint and when a search brings them back. They ease in only as the column widens.
+  expect(await eased(), 'first paint').toEqual([])
+  const search = sidebar.getByRole('searchbox')
+  await search.fill('zz')
+  await search.fill('')
+  await expect(sidebar.getByRole('button', { name: /^Tasks\b/ })).toBeVisible()
+  expect(await eased(), 'a search cleared').toEqual([])
+  await sidebar.getByRole('button', { name: 'Collapse the sidebar' }).click()
+  await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+  await eased()
+  await sidebar.getByRole('button', { name: 'Expand the sidebar' }).click()
+  await expect.poll(eased).toContain('nav-item-label')
+  await expect(sidebar).not.toHaveAttribute('data-sidebar-expanding')
   const handle = host.getByRole('separator', { name: 'Resize the sidebar' })
   await expect(sidebar).toHaveCSS('transition-property', 'width')
   await handle.scrollIntoViewIfNeeded()
@@ -98,7 +120,7 @@ test('Sidebar navigation paints hover, press and selection in one frame across b
   await expect(nav.locator('[data-slot="hover-highlight"]')).toHaveCount(0)
   await expect(nav.locator('[data-slot="highlight"]')).toHaveCount(0)
 
-  for (const theme of ['base', 'ashfall'] as const) {
+  for (const theme of ['base', 'kinetic', 'lume', 'ashfall'] as const) {
     await setBenchState(page, { theme, motion: 'premium' })
     const selectedFill = await inboxItem.evaluate(rowFill)
     expect(selectedFill).not.toBe('rgba(0, 0, 0, 0)')
@@ -109,7 +131,14 @@ test('Sidebar navigation paints hover, press and selection in one frame across b
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
       const hoverFill = await hovered.evaluate(rowFill)
       expect(hoverFill, `${theme}: hovered row paints its own tint at once`).not.toBe('rgba(0, 0, 0, 0)')
-      expect(hoverFill, `${theme}: hovered tint stays lighter than selection`).not.toBe(selectedFill)
+      const ground = await sidebar.evaluate((el) => {
+        for (let at: Element | null = el; at; at = at.parentElement) {
+          const color = getComputedStyle(at).backgroundColor
+          if (!/(?:, 0\)|\/ 0\)|transparent)$/.test(color)) return color
+        }
+        return 'white'
+      })
+      expect(await contrastOf(page, selectedFill, ground), `${theme}: hovered tint stays lighter than selection`).toBeGreaterThan(await contrastOf(page, hoverFill, ground))
       expect(await resting.evaluate(rowFill), `${theme}: unhovered row stays clear`).toBe('rgba(0, 0, 0, 0)')
       await expect(nav.locator('[data-slot="hover-highlight"]')).toHaveCount(0)
     }
@@ -280,6 +309,12 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     // Header SidebarRow renders label and independent trailing action button.
     const headerRow = sidebar.locator('[data-slot="sidebar-header"] [data-slot="sidebar-row"]')
     await expect(headerRow).toContainText('Studio Venti')
+    // The headings of two groups have one height, whether or not the group folds.
+    const headings = await sidebar.locator('[data-slot="sidebar-group-heading"]').evaluateAll((all) => all.map((el) => [el.tagName, el.getBoundingClientRect().height]))
+    expect(new Set(headings.map(([tag]) => tag))).toEqual(new Set(['DIV', 'BUTTON']))
+    expect(new Set(headings.map(([, height]) => height)).size).toBe(1)
+    // A name cut by a narrow column shows the whole of it under the pointer.
+    await expect(sidebar.getByRole('button', { name: /^Inbox\b/ }).locator('[data-slot="nav-item-label"]')).toHaveAttribute('title', 'Inbox')
     await headerRow.getByRole('button', { name: 'New workspace item', exact: true }).click()
     await expect(telemetry).toContainText('rowActions:1')
 
@@ -593,6 +628,11 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await failingToggle.focus()
     await expect(panelActions).toHaveCSS('opacity', '1')
     await panel.getByRole('button', { name: 'Build source' }).press('Enter')
+    // First in the body that scrolls, the row keeps its whole focus ring inside it.
+    expect(await panel.getByRole('button', { name: 'Build source' }).evaluate((el) => {
+      const { outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(el)
+      return outlineStyle === 'solid' && el.getBoundingClientRect().top - parseFloat(outlineOffset) - parseFloat(outlineWidth) >= el.closest('[data-slot="panel-body"]')!.getBoundingClientRect().top
+    })).toBe(true)
     await expect(panel.getByText('Main branch')).toBeVisible()
     await expect(panelActions).toHaveCSS('opacity', '0')
     await expect(failingToggle).toHaveAttribute('aria-pressed', 'false')

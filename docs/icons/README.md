@@ -92,6 +92,8 @@ Every pack satisfies the same structural, rendering, accessibility, and ADHD-rea
 
 When drawing any of these 13 icons, orient them strictly for **LTR** reading (left-to-right progress, forward right, back left) and avoid embedding non-mirrorable Latin letters or digits inside them.
 
+Never add an `rtl:` flip to one of these names: the two cancel out and the arrow points the wrong way. `chevron` is not in the list, because it turns a quarter when its group opens. Its call site mirrors it with `rtl:-scale-x-100`, only while it points sideways (`open ? 'rotate-90' : 'rtl:-scale-x-100'`). The same class goes on the chrome glyphs that point left or right.
+
 ### 4. Shared-Skeleton State Families (ADHD Recognition Rule)
 Icons that represent states or paired directions of the **same concept** MUST reuse identical base coordinates within each pack so only the semantic delta changes across UI transitions:
 

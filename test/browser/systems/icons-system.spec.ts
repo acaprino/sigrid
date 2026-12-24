@@ -5,6 +5,7 @@
 // `MorphIcon` (`plus` & `menu`) active morphing, RTL directional mirroring, responsive sweep and mobile touch audit.
 import { expect, test, type Locator } from 'playwright/test'
 import {
+  arrowsAgainstReading,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -301,6 +302,21 @@ test('IconProvider switches 6 official packs with unique SVG markup, valid boxes
   })
 
   assertNoErrors()
+})
+
+test('In RTL every arrow of the parts turns once with the reading, never twice', async ({ page }) => {
+  test.slow()
+  const drawings = new Set<string>()
+  const benches = [
+    'schedule', 'agent-workflows', 'chat', 'document-tabs', 'article', 'motion-primitives', 'disclosure-controls',
+    'lists-tree', 'nav-controls', 'sidebar-rail-drawer', 'file-changes-review', 'media', 'card', 'date-field', 'app-shell',
+  ]
+  for (const bench of benches) {
+    const { assertNoErrors } = await openBench(page, bench)
+    expect(await arrowsAgainstReading(page, drawings), `${bench}: arrows that point against the reading`).toEqual([])
+    assertNoErrors()
+  }
+  expect(drawings.size).toBeGreaterThan(3)
 })
 
 test.describe('Icons system on touch mobile', () => {

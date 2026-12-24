@@ -4,6 +4,7 @@
 // exposes its native styles, corners, optical grids and live `IconProvider` rendering parameters (`strokeWidth`, `cap`,
 // `join`, `secondaryOpacity`, `secondaryTone`), and shares the 11-area theme taxonomy and bilingual semantic search.
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { createIconIndex, searchIcons } from '../bin/icon-search.mjs'
@@ -34,7 +35,7 @@ import {
 import { SearchField } from '../src/components'
 import { ICON_PACK_IMPORTS, iconVariant, isIconPackId } from '../showcase/icon-pack-imports'
 import { loadIcons } from '../showcase/preview-icons'
-import { root, settle } from './helpers'
+import { root, settle, walk } from './helpers'
 
 const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean; capAttr?: string }[] = [
   { pack: DREAMDIVER_ICONS, glyphAttr: 'data-glyph=""', capAttr: 'data-glyph-cap="butt"' },
@@ -333,4 +334,16 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     expect(host.hasAttribute('data-icon-sec-opacity')).toBe(false)
     expect(host.hasAttribute('data-icon-sec-tone')).toBe(false)
   })
+})
+
+test('no icon that the theme mirrors in right to left has a flip of its own', () => {
+  const css = readFileSync(`${root}src/styles/theme/chrome.css`, 'utf8')
+  const rule = /:is\(([^()]*)\)\s*\{\s*scale: -1 1;/.exec(css)![1]!
+  const mirrored = [...rule.matchAll(/\[data-icon="(\w+)"\]/g)].map((match) => match[1]!)
+  expect(mirrored).toContain('back')
+  const twice = ['src', 'showcase', 'agents/starter/src'].flatMap((dir) => walk(`${root}${dir}`)).filter((file) => file.endsWith('.tsx')).flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(/<Icon\b[^>]*?\/>/g)].map(([tag]) => tag)
+      .filter((tag) => /\brtl:/.test(tag) && mirrored.some((name) => /name=(?:"[^"]*"|\{[^}]*\})/.exec(tag)?.[0].match(new RegExp(`['"]${name}['"]`))))
+      .map((tag) => `${file.slice(root.length)}: ${tag}`))
+  expect(twice).toEqual([])
 })

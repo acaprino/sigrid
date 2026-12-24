@@ -329,6 +329,60 @@ export async function contrastOf(page: Page, on: string, under: string): Promise
     return (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05)
   }, [on, under])
 }
+
+/** The names of `Icon` that point along the line: the ones `chrome.css` mirrors by itself, and `chevron`, mirrored where it is used. */
+const ALONG_THE_LINE = ['back', 'forward', 'reply', 'replyAll', 'undo', 'redo', 'send', 'external', 'signOut', 'moveLeft', 'moveRight', 'sidebarClose', 'sidebarOpen', 'chevron']
+
+/**
+ * The visible arrows of the bench that still point the left-to-right way once the page is right to left: mirrored twice
+ * (an `rtl:` class on a name the theme mirrors by itself) or never. An arrow that points up or down stays as it is, and
+ * so does one under a `dir="ltr"` of its own. `drawings` carries the drawings of the arrows from one bench to the next,
+ * so a chrome glyph with the drawing of an `Icon` is found too.
+ */
+export async function arrowsAgainstReading(page: Page, drawings: Set<string>): Promise<string[]> {
+  const read = () => page.evaluate(({ names, known }) => {
+    const seen = new Set(known)
+    for (const icon of document.querySelectorAll<HTMLElement>('[data-icon]')) {
+      const svg = icon.querySelector('svg')
+      if (svg && names.includes(icon.dataset['icon']!)) seen.add(svg.innerHTML)
+    }
+    const arrows = [...document.querySelectorAll('svg')].filter((svg) => seen.has(svg.innerHTML)).map((svg) => {
+      let turn = new DOMMatrix()
+      for (let el: Element | null = svg; el; el = el.parentElement) {
+        const { rotate, scale, transform } = getComputedStyle(el)
+        const [x = 1, y = x] = scale === 'none' ? [] : scale.split(' ').map(Number)
+        turn = new DOMMatrix().rotate(rotate === 'none' ? 0 : parseFloat(rotate)).scale(x, y).multiply(new DOMMatrix(transform === 'none' ? '' : transform)).multiply(turn)
+      }
+      const slots: string[] = []
+      for (let el = svg.parentElement; el && slots.length < 4; el = el.parentElement) {
+        const name = el.dataset['icon'] ?? el.dataset['slot']
+        if (name) slots.unshift(name)
+      }
+      // A picker of icons shows the drawing itself, whichever way the page reads.
+      const fixed = svg.closest('[dir="ltr"]:not(html), [data-slot="emoji-picker"]') !== null
+      return { along: turn.a, name: slots.join(' > '), fixed: fixed || !svg.checkVisibility({ visibilityProperty: true }) }
+    })
+    return { arrows, seen: [...seen] }
+  }, { names: ALONG_THE_LINE, known: [...drawings] })
+  const ltr = await read()
+  for (const drawing of ltr.seen) drawings.add(drawing)
+  await setBenchState(page, { dir: 'rtl' })
+  const rtl = await read()
+  await setBenchState(page, { dir: 'ltr' })
+  expect(rtl.arrows.length, 'the same arrows in both directions').toBe(ltr.arrows.length)
+  return ltr.arrows.flatMap(({ along, fixed, name }, at) => (!fixed && Math.abs(along) > 0.5 && along * rtl.arrows[at]!.along > 0 ? [name] : []))
+}
+
+/** Where the first line of text of a part is written: the foot of a box with no size put before it. */
+export async function baselineOf(part: Locator): Promise<number> {
+  return part.evaluate((el) => {
+    const probe = document.createElement('span')
+    probe.style.cssText = 'display:inline-block;width:0;height:0'
+    el.prepend(probe)
+    const { bottom } = probe.getBoundingClientRect()
+    probe.remove()
+    return bottom
+  })
 }
 
 /** Waits N animation frames so ResizeObserver, Floating UI and CSS layout settle deterministically. */

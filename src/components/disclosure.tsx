@@ -15,7 +15,7 @@ import * as React from "react"
 import { Collapsible } from "@ark-ui/react/collapsible"
 import { Icon } from "../icons"
 import { cn, isEmptyNode } from "../lib/utils"
-import { FOCUS_RING } from "../lib/focus"
+import { FOCUS_RING_INSET } from "../lib/focus"
 import { useMotionState } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
 import { FieldProblemContext, useFieldRow } from "../internal/field-group"
@@ -159,7 +159,7 @@ function Disclosure({ label, summary, summaryWhen, collapseBelow, revealErrors, 
           setOwn(next)
           onOpenChange?.(next)
         }}
-        className={cn(DISCLOSURE_ROW, inGroup && IN_GROUP_ROW, "-mx-(--pad-xs) max-w-full self-start rounded-md px-(--pad-xs) hover:bg-ink/6 hover:text-ink active:bg-ink/9 disabled:pointer-events-none disabled:opacity-50", (hasSummary || summaryWhen === "closed") && "w-full", FOCUS_RING)}
+        className={cn(DISCLOSURE_ROW, inGroup && IN_GROUP_ROW, "-mx-[min(var(--pad-xs),var(--edge-reach,1rem))] max-w-full self-start rounded-md px-[min(var(--pad-xs),var(--edge-reach,1rem))] hover:bg-ink/6 hover:text-ink active:bg-ink/9 disabled:pointer-events-none disabled:opacity-50", (hasSummary || summaryWhen === "closed") && "w-full", FOCUS_RING_INSET)}
       >
         <span aria-hidden="true" data-slot="disclosure-chevron" className={DISCLOSURE_SLOT}>
           {motion ? (
@@ -167,7 +167,7 @@ function Disclosure({ label, summary, summaryWhen, collapseBelow, revealErrors, 
               {arrow}
             </motion.Turn>
           ) : (
-            <span className={cn("inline-flex", isOpen && "rotate-90")}>{arrow}</span>
+            <span className={cn("inline-flex", isOpen ? "rotate-90" : "rtl:-scale-x-100")}>{arrow}</span>
           )}
         </span>
         <span data-slot="disclosure-label" className={cn("flex min-w-0 items-center gap-2 wrap-anywhere", caption && "max-w-3/5 shrink-0")}>

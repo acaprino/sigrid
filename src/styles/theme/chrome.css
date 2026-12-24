@@ -2,7 +2,9 @@
    what it holds, so at the edge of a page its icon stands that much inside the margin and reads as out of line with
    the title over it and the rows under it. With `edge` the button moves out by that room: its padding on that side
    (3px less where an icon comes first or last, 2px at the smallest size: the optical padding of button.tsx), or, for
-   a button of an icon alone, half of what its box has more than the glyph. Outside the layers, as the theme's shape. */
+   a button of an icon alone, half of what its box has more than the glyph. Outside the layers, as the theme's shape.
+   It never moves out by more than the space of what holds it (`--edge-reach`, set by a `ScrollArea` with a small pad;
+   16px, the least of a dialog, a sheet and a card): past that its fill and its ring would be cut. */
 [data-slot="button"][data-edge] { --edge-room: var(--pad-md); --edge-icon: 0.1875rem; }
 [data-slot="button"][data-edge][data-size="sm"] { --edge-room: var(--pad-sm); }
 [data-slot="button"][data-edge][data-size="xs"] { --edge-room: var(--pad-xs); --edge-icon: 0.125rem; }
@@ -13,8 +15,10 @@
 [data-slot="button"][data-edge][data-size="icon-xs"] { --edge-room: calc((var(--control-xs) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
 [data-slot="button"][data-edge~="start"] { margin-inline-start: calc(var(--edge-room) * -1); }
 [data-slot="button"][data-edge~="end"] { margin-inline-end: calc(var(--edge-room) * -1); }
-[data-slot="button"][data-edge~="start"]:is([data-icon-side="start"], [data-icon-side="both"]) { margin-inline-start: calc((var(--edge-room) - var(--edge-icon)) * -1); }
-[data-slot="button"][data-edge~="end"]:is([data-icon-side="end"], [data-icon-side="both"]) { margin-inline-end: calc((var(--edge-room) - var(--edge-icon)) * -1); }
+[data-slot="button"][data-edge~="start"]:not([data-size^="icon"], [data-size="inline"], [data-expandable]) { --edge-out-start: min(var(--edge-room), var(--edge-reach, 1rem)); margin-inline-start: calc(var(--edge-out-start) * -1); padding-inline-start: var(--edge-out-start); }
+[data-slot="button"][data-edge~="end"]:not([data-size^="icon"], [data-size="inline"], [data-expandable]) { --edge-out-end: min(var(--edge-room), var(--edge-reach, 1rem)); margin-inline-end: calc(var(--edge-out-end) * -1); padding-inline-end: var(--edge-out-end); }
+[data-slot="button"][data-edge~="start"]:is([data-icon-side="start"], [data-icon-side="both"]):not([data-size^="icon"], [data-size="inline"], [data-expandable]) { --edge-out-start: min(calc(var(--edge-room) - var(--edge-icon)), var(--edge-reach, 1rem)); }
+[data-slot="button"][data-edge~="end"]:is([data-icon-side="end"], [data-icon-side="both"]):not([data-size^="icon"], [data-size="inline"], [data-expandable]) { --edge-out-end: min(calc(var(--edge-room) - var(--edge-icon)), var(--edge-reach, 1rem)); }
 
 
 [data-slot="title-bar"] {
@@ -343,8 +347,8 @@ svg[data-local-sec-tone="muted"] {
     stroke: var(--on-solid);
   }
 }
-/* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). Written with `[dir="rtl"]` rather than `:dir(rtl)` so LightningCSS never lowers it to `:lang(...)` and drops `<html dir="rtl" lang="en">`. */
-:is([dir="rtl"] [data-icon], [data-icon][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]):is(
+/* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; the scroll arrows of `Tabs` follow the direction of their own strip; `chevron` turns to open, so its call sites mirror it with `rtl:-scale-x-100`, never the names listed here). Written with `[dir="rtl"]` rather than `:dir(rtl)` so LightningCSS never lowers it to `:lang(...)` and drops `<html dir="rtl" lang="en">`. */
+:is([dir="rtl"] [data-icon], [data-icon][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"], [data-slot^="tabs-scroll-"] *):is(
   [data-icon="back"],
   [data-icon="forward"],
   [data-icon="reply"],
@@ -360,9 +364,6 @@ svg[data-local-sec-tone="muted"] {
   [data-icon="sidebarOpen"]
 ) {
   scale: -1 1;
-}
-:is([dir="rtl"] [data-slot="tabs-overflow"] [data-icon], [data-slot="tabs-overflow"][dir="rtl"] [data-icon]) {
-  scale: revert-layer;
 }
 
 /* Solid and bordered buttons: the theme's l2 radius; icon buttons read --radius-icon-button (9999px under kinetic). */
@@ -1006,7 +1007,8 @@ svg[data-local-sec-tone="muted"] {
     border-radius: var(--radius-md);
   }
   & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current]) {
-    background-color: var(--surface-muted);
+    /* In light the muted surface is the sidebar's own colour: a tint of the ink stays over the hover on any ground. */
+    background-color: var(--own-light, color-mix(in srgb, var(--color-ink) 9%, transparent)) var(--own-dark, var(--color-popover));
     color: var(--color-ink);
     font-weight: 600;
   }
@@ -1437,7 +1439,8 @@ svg[data-local-sec-tone="muted"] {
   [data-slot="swipe-deck-back"],
   [data-slot="card-carousel-card"],
   [data-slot="date-field-content"],
-  [data-slot="dialog-content"]
+  [data-slot="dialog-content"],
+  [data-slot="ribbon"] > [data-slot="tabs"] > [data-slot="tabs-content"]
 ) {
   --surface-inner-radius: var(--radius-md, 6px);
   --surface-pad: 1rem;
@@ -1447,6 +1450,7 @@ svg[data-local-sec-tone="muted"] {
 [data-slot="field-group"][data-variant="raised"],
 [data-slot="item-group-rows"][data-variant="raised"] { --surface-pad: 0.25rem; }
 [data-slot="graph-view-bar"] { --surface-pad: 2px; }
+[data-slot="ribbon"] > [data-slot="tabs"] > [data-slot="tabs-content"] { --surface-pad: 0.25rem; }
 :is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"]) { --surface-pad: 0.25rem; }
 [data-slot="select-content"][data-layout="cards"] { --surface-pad: 0.5rem; }
 :is([data-slot="color-picker-content"], [data-slot="color-picker-inline"]) { --surface-pad: 0.75rem; }

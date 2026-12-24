@@ -352,10 +352,10 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
                 />
               </Cell>
               <Button size="icon" aria-label="Previous shader" variant="outline" onAction={() => turn(-1)}>
-                <Icon name="moveLeft" className="rtl:rotate-180" />
+                <Icon name="moveLeft" />
               </Button>
               <Button size="icon" aria-label="Next shader" variant="outline" onAction={() => turn(1)}>
-                <Icon name="moveRight" className="rtl:rotate-180" />
+                <Icon name="moveRight" />
               </Button>
             </Cluster>
             {preset.sample && (

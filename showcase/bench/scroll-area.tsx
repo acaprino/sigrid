@@ -1,6 +1,8 @@
 // Pull-to-refresh outcomes on an isolated, scrollable list. A retry resolves on the next pull.
 import * as React from 'react'
-import { Button, Column, Heading, ScrollArea, Slider, Text } from '../../src/primitives'
+import { Disclosure } from '../../src/components'
+import { Icon } from '../../src/icons'
+import { Button, Cluster, Column, Heading, ScrollArea, Slider, Text } from '../../src/primitives'
 
 export default function ScrollAreaBench() {
   const [calls, setCalls] = React.useState(0)
@@ -21,6 +23,15 @@ export default function ScrollAreaBench() {
           {Array.from({ length: 32 }, (_, i) => <Text key={i}>Report {i + 1}</Text>)}
           <Button variant="outline">Open the archive</Button>
           <Text>End of the list</Text>
+        </Column>
+      </ScrollArea>
+      {/* A small pad: quiet controls that reach out of the line of the text meet the edge that clips them. */}
+      <ScrollArea aria-label="Tight list" pad="md">
+        <Column gap="sm">
+          <Text>Three files</Text>
+          <Cluster><Button variant="ghost" edge="start">Show all</Button></Cluster>
+          <Cluster><Button variant="ghost" size="sm" edge="start" actionDisplay="both" icon={<Icon name="undo" />}>Undo the move</Button></Cluster>
+          <Disclosure label="Details"><Text>Moved today</Text></Disclosure>
         </Column>
       </ScrollArea>
     </Column>

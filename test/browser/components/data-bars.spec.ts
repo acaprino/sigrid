@@ -58,8 +58,15 @@ test('Sparkbars, BarList, CategoryBar and Tracker behavior, keyboard/pointer int
     await expect(rows.nth(0)).toHaveAttribute('aria-pressed', 'true')
 
     // Clicking another row selects it; clicking it again clears selection to null.
+    const fillOf = (row: Locator) => row.locator('[data-slot="bar-list-fill"]').evaluate((el) => getComputedStyle(el).backgroundColor)
+    const restFill = await fillOf(rows.nth(1))
+    const chosenFill = await fillOf(rows.nth(0))
+    await rows.nth(1).hover()
+    expect([restFill, chosenFill]).not.toContain(await fillOf(rows.nth(1)))
     await rows.nth(1).click()
     await expect(telemetry).toContainText('route:charts')
+    // Under the pointer the chosen bar stays the strongest.
+    expect(await fillOf(rows.nth(1))).toBe(chosenFill)
     await expect(rows.nth(1)).toHaveAttribute('aria-pressed', 'true')
     await expect(rows.nth(0)).toHaveAttribute('aria-pressed', 'false')
 
@@ -263,8 +270,17 @@ test.describe('Data bars on touch mobile', () => {
     const telemetry = stage.getByTestId('data-bars-telemetry')
 
     const routes = stage.getByRole('list', { name: 'Top routes' }).locator('button[data-slot="bar-list-row"]')
+    const fillOf = (row: Locator) => row.locator('[data-slot="bar-list-fill"]').evaluate((el) => getComputedStyle(el).backgroundColor)
+    const chosenFill = await fillOf(routes.nth(0))
+    const restFill = await fillOf(routes.nth(2))
     await routes.nth(2).tap()
     await expect(telemetry).toContainText('route:themes')
+    // A tap leaves no hover on the bar: chosen it has the chosen fill, and let go it is like its neighbours.
+    expect(await fillOf(routes.nth(2))).toBe(chosenFill)
+    await routes.nth(2).tap()
+    await expect(telemetry).toContainText('route:none')
+    expect(await fillOf(routes.nth(2))).toBe(restFill)
+    await routes.nth(2).tap()
 
     const qSlots = stage.getByRole('figure', { name: 'Queue checks' }).locator('button[data-slot="tracker-slot"]')
     await qSlots.nth(0).tap()

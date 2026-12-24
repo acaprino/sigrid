@@ -784,7 +784,7 @@ function ToolbarBrand({ name, mark, page, className }: ToolbarBrandProps) {
         const last = i === path.length - 1
         return (
           <React.Fragment key={`${i}-${place}`}>
-            <ChevronRight aria-hidden="true" {...drag} className={cn("size-3.5 shrink-0 text-ink-mute", NARROW_GONE)} />
+            <ChevronRight aria-hidden="true" {...drag} className={cn("size-3.5 shrink-0 text-ink-mute rtl:-scale-x-100", NARROW_GONE)} />
             <span data-slot="toolbar-brand-page" aria-current={last ? "page" : undefined} {...drag} className={cn("truncate text-sm", last ? "font-medium text-ink" : cn("text-ink-mute", NARROW_GONE))}>
               {place}
             </span>

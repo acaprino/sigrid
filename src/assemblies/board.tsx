@@ -21,6 +21,7 @@ import { COARSE, NARROW, useMedia } from "../internal/media"
 import { motionCurve, moveMs, useMotion, type MotionImpl } from "../internal/motion"
 import { carryBoardCard, holdBoardCard, type CarriedCard, type HeldCard } from "../internal/board-drag-preview"
 import { followEdges, useEdgeAutoScroll } from "../internal/edge-scroll"
+import { watchEllipsis } from "../internal/typography"
 import { useWords } from "../words"
 import { Count } from "../primitives/count"
 import { Dot, type DotProps } from "../primitives/dot"
@@ -858,7 +859,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
       >
         {col.icon ? <span data-slot="board-column-icon" className="flex size-4 shrink-0 items-center justify-center text-ink-soft [&_svg:not([class*='size-'])]:size-4">{col.icon}</span> : null}
         {col.color || col.tone ? <Dot color={col.color} tone={col.tone} /> : null}
-        <Name id={id} className="min-w-0 truncate text-sm font-semibold leading-5 text-ink">
+        <Name ref={watchEllipsis} id={id} title={col.title} className="min-w-0 truncate text-sm font-semibold leading-5 text-ink">
           {col.title}
         </Name>
         {col.count === undefined ? null : <Count value={col.count} showZero rolling={false} className="font-medium" />}

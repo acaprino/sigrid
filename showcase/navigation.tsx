@@ -183,7 +183,7 @@ export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDe
       {before ? (
         <Button variant="outline" asChild className="max-w-full min-w-0">
           <a {...link(before.view, before.id)} rel="prev">
-            <Icon name="moveLeft" className="rtl:rotate-180" />
+            <Icon name="moveLeft" />
             <span className="truncate">{before.title}</span>
           </a>
         </Button>
@@ -192,7 +192,7 @@ export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDe
         <Button variant="outline" asChild className="max-w-full min-w-0">
           <a {...link(after.view, after.id)} rel="next">
             <span className="truncate">{after.title}</span>
-            <Icon name="moveRight" className="rtl:rotate-180" />
+            <Icon name="moveRight" />
           </a>
         </Button>
       ) : null}

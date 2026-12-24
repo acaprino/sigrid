@@ -88,8 +88,10 @@
   width: var(--bar-width, 0%);
   background-color: var(--bar-fill);
 }
-:is(button, a)[data-slot="bar-list-row"]:hover [data-slot="bar-list-fill"] {
-  background-color: var(--bar-hover);
+@media (hover: hover) {
+  :is(button, a)[data-slot="bar-list-row"]:not([data-selected]):hover [data-slot="bar-list-fill"] {
+    background-color: var(--bar-hover);
+  }
 }
 [data-slot="bar-list-row"][data-selected] [data-slot="bar-list-fill"] {
   background-color: var(--bar-on);

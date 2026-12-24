@@ -34,7 +34,7 @@ import { ownColorAttrs } from "../internal/own-color"
 import { clsx, type ClassValue } from "clsx"
 import { ark } from "@ark-ui/react/factory"
 import { cn, isEmptyNode } from "../lib/utils"
-import { FOCUS_RING } from "../lib/focus"
+import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { resolveActionDisplay, useActionDisplay } from "../internal/action-display"
 import type { ActionDisplay } from "../theme-catalog"
 import { useMotionSettings, useMotionState } from "../internal/motion"
@@ -755,6 +755,8 @@ function Button({
       edges.lead && LEAD[effectiveSize ?? "default"],
       edges.trail && TRAIL[effectiveSize ?? "default"],
       hasExpandLabel && (EXPAND_PAD[effectiveSize ?? "default"] ?? "w-auto gap-0 px-2.5"),
+      // Out by its padding it meets the edge of a sheet or a scrolling area, which would cut a ring around it.
+      edge && variant === "ghost" && FOCUS_RING_INSET,
       className,
       (holdMs > 0 || morphActive || (pop && !asChild)) && "relative",
       morphActive && "isolate",
