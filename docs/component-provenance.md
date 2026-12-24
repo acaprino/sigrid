@@ -6,16 +6,25 @@ The register covers the source and Git history available from [`f09a717`](https:
 
 ## Sigrid Canvas
 
-[Antidraw](https://github.com/AntidrawHQ/antidraw/tree/4ad3db0e229f260548a4cda7b5cf3151f8eff302) 0.0.25-alpha
-informed the comparison workflow. The [MIT notice](../THIRD_PARTY.md#antidraw) identifies the pinned revision.
+Sigrid Canvas adapts code from [Antidraw](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4) 0.0.27-alpha (commit `3619a557`, MIT).
+The files are in [`showcase/canvas/antidraw/`](../showcase/canvas/antidraw/README.md) under their upstream paths.
+[Commit `12053b09`](https://github.com/acaprino/sigrid/commit/12053b09) holds them byte for byte, so
+`git diff 12053b09 -- showcase/canvas/antidraw` shows every change made for Sigrid.
+The [MIT notice](../THIRD_PARTY.md#antidraw) covers the copied files.
 
-| Upstream reference | Sigrid adaptation |
-| --- | --- |
-| [React Flow preview nodes](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/Canvas.tsx) and [frame sizes](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/frame-size.ts) | [Comparison](../showcase/canvas/board.tsx) uses React Flow 13, Sigrid controls and local sources: the React examples, the test and theme apps and the UX flows. Several frames may point to a single screen. The Wide preset matches Antidraw's Desktop size. |
-| [Published layout v1](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/renderer/canvas/canvas-file.ts) | [intakeLayout](../showcase/canvas/layout.ts) reads matching positions and sizes only. The skip reasons, case-insensitive matching and matching by hand are Sigrid's. |
-| [Agent workflow](https://github.com/AntidrawHQ/antidraw/blob/4ad3db0e229f260548a4cda7b5cf3151f8eff302/packages/shell/src/main/mcp/instructions.ts) | [sigrid-canvas-mcp](../bin/sigrid-canvas-mcp.mjs) implements a local snapshot handoff for review of the selection and comments. Resolving a comment the agent acted on, with a reply Canvas reads back from the same file, is Sigrid's. |
+| Upstream source | Relationship | Sigrid implementation |
+| --- | --- | --- |
+| [`renderer/canvas`](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/renderer/canvas) | Copied, then adapted | Frames, sizes and loading queue in `antidraw/renderer/canvas`. Runs on React Flow 13 with Sigrid controls, sizes and touch gestures. |
+| [`renderer/canvas-edit`](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/renderer/canvas-edit), [`renderer/canvas-find`](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/renderer/canvas-find) and [`renderer/keys`](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/renderer/keys) | Copied, then adapted | Copying, moving and finding frames, in the folders of the same names. Shortcuts use Sigrid's `useCommand` and edits use the board's Undo history. |
+| [`agent`](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/agent), [`shared/design.ts`](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/shared/design.ts) and [`renderer/inspector`](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/renderer/inspector) | Copied, then adapted | Pointing at an element inside a frame. Most agent files are unchanged. |
+| [`renderer/comments`](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/renderer/comments) | Copied, then adapted | Comments pinned to an element. Chat and server code are removed. |
+| [`plugin-runtime`](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/plugin-runtime) | Copied, then reduced | `antidraw/plugin-runtime/tag-source.mjs` marks each element with its source file, on the development server only. |
+| [Published layout v1](https://github.com/AntidrawHQ/antidraw/blob/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/renderer/canvas/canvas-file.ts) | File format read | [`intakeLayout`](../showcase/canvas/layout.ts) reads matching positions and sizes only. The skip reasons, case-insensitive matching and matching by hand are Sigrid's. |
+| [Agent workflow](https://github.com/AntidrawHQ/antidraw/blob/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4/packages/shell/src/main/mcp/instructions.ts) | Design reference | [`sigrid-canvas-mcp`](../bin/sigrid-canvas-mcp.mjs) is Sigrid's own local handoff for the selection and its comments. |
 
-Sigrid implements the behaviours independently. No upstream shell, service, runtime, interface assets or workspace code ship with Sigrid Canvas.
+The Electron app, accounts, chat, publishing, cloud services, interface assets and Design panel were not imported.
+The Design panel writes pixel and hex values, while Sigrid screens use theme tokens.
+The first version of Sigrid Canvas used Antidraw 0.0.25-alpha (`4ad3db0e`) only as a design reference.
 
 ## Full-screen navigation
 
