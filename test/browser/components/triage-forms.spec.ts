@@ -240,19 +240,23 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     await expect(inbox.getByText('muro', { exact: true })).toBeVisible()
     await expect(inbox.getByText('codex', { exact: true })).toBeVisible()
 
-    // First Apply stays pending; clicking Skip while in-flight is ignored and open count remains 2.
+    // First Apply stays pending; the other answer is out of reach while it is in flight (it looked pressable and
+    // a press on it played the failure cue), and open count remains 2.
     await applyBtn.click()
     await expect(telemetry).toContainText('decideCalls:1')
     await expect(inbox.locator('[data-decision-id="one"]')).toHaveAttribute('aria-busy', 'true')
-    await skipBtn.click()
+    await expect(skipBtn).toBeDisabled()
+    await expect(applyBtn).toBeFocused()
+    await skipBtn.click({ force: true })
     await expect(telemetry).toContainText('decideCalls:1')
     await expect(inbox).toContainText('2 need your input')
 
-    // Rejecting the pending decision leaves the row open and surfaces the retry alert.
+    // Rejecting the pending decision leaves the row open, gives both answers back and surfaces the retry alert.
     await inboxSection.getByRole('button', { name: 'Reject pending decision', exact: true }).click()
     const alert = inbox.getByRole('alert')
     await expect(alert).toBeVisible()
     await expect(alert).toContainText(/Try again/)
+    await expect(skipBtn).toBeEnabled()
 
     // Focusing Apply and retrying succeeds: foldDelayMs=0 folds first row, unfolds second, and moves focus to Continue.
     await applyBtn.focus()

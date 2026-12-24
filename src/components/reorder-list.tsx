@@ -67,7 +67,7 @@ function ReorderRow({ id, name, duration, children }: { id: string; name: string
         {...attributes}
         {...listeners}
         aria-label={words.reorder.handle(name)}
-        className={cn("touch-none", QUIET_ICON)}
+        className={cn("cursor-grab touch-none active:cursor-grabbing", QUIET_ICON)}
       >
         <GripVertical aria-hidden="true" className="size-4" />
       </Button>

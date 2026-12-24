@@ -830,6 +830,8 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     const gammaHandle = reorderList.getByRole('button', { name: 'Move Gamma', exact: true })
 
     await expect(handles).toHaveCount(4)
+    // A handle that is only dragged says so under the pointer, as a Board card and a widget's grip do.
+    await expect(handles.first()).toHaveCSS('cursor', 'grab')
     await expect(handles.first()).toHaveAccessibleName('Move Alpha')
     await expect(telemetry).toContainText('order:alpha,beta,gamma,delta')
 

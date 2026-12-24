@@ -617,6 +617,13 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(syncProgressBar).toHaveAttribute('aria-valuetext', '40%')
 
     const syncBtn = statusBar.getByRole('button', { name: 'Sync', exact: true })
+    // The bar clips above and below: a control of a cell draws its 2px ring inside itself, whole.
+    await syncBtn.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(syncBtn).toBeFocused()
+    await expect(syncBtn).toHaveCSS('outline-style', 'solid')
+    await expect(syncBtn).toHaveCSS('outline-offset', '-2px')
     await syncBtn.click()
     await expect(liveStatus).toHaveText('Syncing')
     await expect(syncProgressBar).toHaveAttribute('aria-valuenow', '70')

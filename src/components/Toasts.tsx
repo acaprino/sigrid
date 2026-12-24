@@ -421,7 +421,7 @@ function Notice({ id }: { id: string }) {
                 ) : null}
                 <Button
                   variant="ghost"
-                  size="xs"
+                  size="icon-xs"
                   aria-label={words.common.closeNotice(item.text)}
                   className={cn(TOAST_GHOST, ON_TOAST_FOCUS)}
                   disabled={out}
@@ -430,7 +430,8 @@ function Notice({ id }: { id: string }) {
                     column.close?.(id)
                   }}
                 >
-                  <span aria-hidden="true">×</span>
+                  {/* The cross of the app's icon pack, as every other close of the toolkit: never a typed character. */}
+                  <Icon name="close" aria-hidden="true" className="size-3.5" />
                 </Button>
               </>
             ) : null}
