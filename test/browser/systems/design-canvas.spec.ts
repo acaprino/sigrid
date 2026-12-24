@@ -276,6 +276,7 @@ test('the design canvas compares local screens with Antidraw layouts and scopes 
 })
 
 test('the canvas pans, zooms, selects and finds as a drawing board does', async ({ page }) => {
+  test.slow()
   const { button, frames, frame, caption, selected, view, place, status, section, choose } = board(page)
   await page.goto('/canvas.html')
   await expect(frames).toHaveCount(3)
@@ -333,6 +334,17 @@ test('the canvas pans, zooms, selects and finds as a drawing board does', async 
     await caption('frame-2').locator('[data-frame-name]').click()
     await expect(selected).toHaveCount(1)
     await expect(page.getByRole('combobox', { name: 'Selected frame' })).toContainText('2 · Board')
+    // Without a box selection there is no rect: the click is the name's, or the frame's.
+    await page.keyboard.press('ControlOrMeta+a')
+    await expect(selected).toHaveCount(3)
+    await caption('frame-3').locator('[data-frame-name]').click()
+    await expect(selected).toHaveCount(1)
+    await expect(status).toContainText('Frame 3 of 3, Settings')
+    await page.keyboard.press('ControlOrMeta+a')
+    await expect(selected).toHaveCount(3)
+    await frame('frame-2').click({ position: { x: 100, y: 200 } })
+    await expect(selected).toHaveCount(1)
+    await expect(status).toContainText('Frame 2 of 3, Board')
     // With Ctrl the others stay, for the step after this one.
     await frame('frame-1').click({ modifiers: ['ControlOrMeta'] })
     await expect(selected).toHaveCount(2)
@@ -348,6 +360,29 @@ test('the canvas pans, zooms, selects and finds as a drawing board does', async 
     await expect.poll(async () => Math.round((await view()).x - start.x)).toBe(70)
     expect(await place('frame-2')).toEqual(was)
     await button('Fit all frames').click()
+  })
+
+  await test.step('Space and a drag pan over a box selection, which stays', async () => {
+    await button('Zoom out').click()
+    await button('Zoom out').click()
+    const [first, second] = [(await frame('frame-1').boundingBox())!, (await frame('frame-2').boundingBox())!]
+    await drag(page, { x: first.x - 12, y: first.y + first.height + 20 }, { x: second.x + 40, y: second.y + 40 })
+    await expect(selected).toHaveCount(2)
+    await expect(page.locator('.react-flow__nodesselection-rect')).toBeVisible()
+    const start = await view()
+    const over = await at(frame('frame-2'), 60, 100)
+    await page.mouse.move(over.x, over.y)
+    await page.keyboard.down('Space')
+    await drag(page, over, { x: over.x + 70, y: over.y + 40 })
+    await page.keyboard.up('Space')
+    await expect.poll(async () => Math.round((await view()).x - start.x)).toBe(70)
+    await expect(selected).toHaveCount(2)
+    await button('Fit all frames').click()
+    // The same two, without the rect of a box selection over them.
+    await caption('frame-2').locator('[data-frame-name]').click()
+    await expect(selected).toHaveCount(1)
+    await frame('frame-1').click({ modifiers: ['ControlOrMeta'] })
+    await expect(selected).toHaveCount(2)
   })
 
   await test.step('a look and a size go to every selected frame as one step', async () => {
@@ -993,23 +1028,39 @@ test('names cover no other frame’s name, and keep their letters while their de
     const name = await at(caption(id).locator('[data-frame-name]'), 4, 12)
     expect(await under(name.x, name.y)).toBe(id)
   }
+  // A comment takes from the name's room: the size gives way, not the name.
+  const left = () => caption('frame-1').locator('[data-frame-name] > [dir]').first().evaluate(el => el.getBoundingClientRect().width)
+  expect(await left()).toBeGreaterThan(36)
+  await page.getByLabel('Frame comment').fill('Look here')
+  await board(page).button('Add comment').click()
+  await expect(caption('frame-1').getByText('1 open comment')).toBeAttached()
+  await expect(caption('frame-1').getByRole('button', { name: /^Frame size/ })).toHaveCount(0)
+  expect(await left()).toBeGreaterThan(36)
   await page.goto('/canvas.html')
   await drawn('frame-1')
   await board(page).button('Close').click()
   const name = caption('frame-3').locator('[data-frame-name] > [dir]')
   await expect(name.first()).toHaveText('3 · Settings')
-  // The canvas narrows: the size beside the name is cut, its letters are not.
-  for (const width of [1000, 900, 700, 620]) {
-    await page.setViewportSize({ width, height: 768 })
-    await board(page).button('Fit all frames').click()
-    const [whole, room, frame] = await caption('frame-3').evaluate(el => {
-      const [name] = el.querySelectorAll('[data-frame-name] > [dir]')
+  // Zoomed out step by step, the size beside the name is cut to nothing before a letter of the name is.
+  await page.mouse.move(600, 700)
+  await page.keyboard.down('Control')
+  let tight = 0
+  for (let step = 0; step < 60; step++) {
+    const { zoom } = await board(page).view()
+    if (zoom < 0.3) break
+    await page.mouse.wheel(0, 3)
+    await expect.poll(async () => (await board(page).view()).zoom).toBeLessThan(zoom)
+    const [whole, room, detail] = await caption('frame-3').evaluate(el => {
+      const [name, detail] = el.querySelectorAll('[data-frame-name] > [dir]')
       const range = document.createRange()
       range.selectNodeContents(name!)
-      return [range.getBoundingClientRect().width, name!.getBoundingClientRect().width, el.getBoundingClientRect().width]
+      return [range.getBoundingClientRect().width, name!.getBoundingClientRect().width, detail!.getBoundingClientRect().width]
     })
-    expect(room, `${width}px`).toBeGreaterThanOrEqual(Math.min(whole!, frame!) - 0.1)
+    if (detail! > 0 && detail! < 100) tight++
+    if (detail! > 1) expect(room, `zoom ${zoom}, ${detail} px of detail`).toBeGreaterThanOrEqual(whole! - 0.02)
   }
+  await page.keyboard.up('Control')
+  expect(tight).toBeGreaterThan(5)
 })
 
 test('a comment is edited in its row, also where the inspector covers the canvas', async ({ browser }) => {

@@ -23,7 +23,7 @@ The canvas, the frame editing, the Inspect tool and the pinned comments are adap
 
 | To | Mouse or trackpad | Touch |
 | --- | --- | --- |
-| Pan | Scroll. Or drag with the middle button, or with Space held. The right button pans on the empty canvas | Swipe |
+| Pan | Scroll. Or drag with the middle button, or with Space held. The right button pans on the empty canvas, and so do the others while Inspect or Comment is on | Swipe |
 | Zoom | Ctrl/Cmd and scroll, or pinch | Pinch |
 | Select a frame | Click it. One of several selected frames is then selected alone | Tap it |
 | Select several | Drag on the empty canvas, or Ctrl/Cmd and click | Ctrl/Cmd+A on a keyboard |
@@ -33,7 +33,7 @@ The canvas, the frame editing, the Inspect tool and the pinned comments are adap
 
 **Fit** in the toolbar brings every frame into view. A small map appears on a wide canvas while a frame is out of sight.
 The toolbar over a selected frame changes its size, reloads its screen (**Refresh**) or opens it in a new tab. It is never
-wider than the frame: on a narrow one, those two actions are in the size menu, and far zoomed out only the name is left.
+wider than the frame: on a narrow one, those two actions are in the size menu, and where the name has no room beside them, only the name is left.
 
 | Key | What it does |
 | --- | --- |

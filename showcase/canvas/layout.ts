@@ -42,9 +42,9 @@ export const MIN_WIDTH = 320
 export const MIN_HEIGHT = 320
 export const MAX_SIZE = 4096
 const FRAME_GAP = 64
-/** The room a board is usually seen in, a laptop window beside the inspector: its shape and its height in pixels. */
+/** The room a board is seen in, a laptop window beside the inspector: its usual shape, and its height in pixels in a small one. */
 const VIEW_SHAPE = 1.5
-const VIEW_HEIGHT = 660
+const VIEW_HEIGHT = 460
 /** What a frame's name takes above it, in pixels on screen at any zoom (toolbarTransform in Canvas.tsx). */
 const NAME_ROOM = 44
 // Wide is the Desktop size of an Antidraw canvas.

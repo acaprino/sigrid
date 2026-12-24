@@ -22,6 +22,12 @@
   pointer-events: none !important;
 }
 
+/* Sigrid: with Space held the view pans, also from the rect React Flow lays over
+   a group after a box selection. */
+[data-panning] .react-flow__nodesselection-rect {
+  pointer-events: none !important;
+}
+
 /* Ensure smooth transforms during drag */
 .react-flow__node.dragging {
   /* Disable transitions during drag for immediate response */

@@ -56,7 +56,7 @@ test('a frame that grows covers none that stood clear of it, and a new screen ta
   const at = (list: BoardFrame[]) => list.map(f => [f.id, f.x, f.y])
   // Wider: the row moves along. Taller: what is under it moves down.
   expect(at(resizeFrame([...frames, under], 'frame-1', { width: 1280 }))).toEqual([['frame-1', 0, 0], ['frame-2', 1344, 0], ['frame-3', 1798, 0], ['frame-9', 0, 972]])
-  expect(at(resizeFrame([...frames, under], 'frame-1', { height: 1024 }))).toEqual([['frame-1', 0, 0], ['frame-2', 454, 0], ['frame-3', 908, 0], ['frame-9', 0, 1152]])
+  expect(at(resizeFrame([...frames, under], 'frame-1', { height: 1024 }))).toEqual([['frame-1', 0, 0], ['frame-2', 454, 0], ['frame-3', 908, 0], ['frame-9', 0, 1198]])
   // Smaller: nothing else moves. An unknown frame changes nothing.
   expect(at(resizeFrame(frames, 'frame-1', { width: 320 }))).toEqual(at(frames))
   expect(resizeFrame(frames, 'frame-7', { width: 320 })).toBe(frames)
@@ -136,10 +136,12 @@ test('the gap between rows grows with the board, so names keep clear of the fram
     const frames = defaultFrames(Array.from({ length: n }, (_, i) => ({ id: 's' + i, name: 'S' + i })), 'desktop')
     const [first, second] = [...new Set(frames.map(f => f.y))].sort((a, b) => a - b)
     const size = (axis: 'x' | 'y', side: 'width' | 'height') => Math.max(...frames.map(f => f[axis] + f[side]))
-    // The board's room in a window of 1440 by 900, beside the inspector and under the bars.
-    const zoom = Math.min(1024 / size('x', 'width'), 660 / size('y', 'height'), 1)
-    // A name is 36 px and stands 8 px above its frame.
-    expect((second! - first! - frames[0]!.height) * zoom, `${n} frames`).toBeGreaterThanOrEqual(43.5)
+    // The board's room beside the inspector and under the bars, in a window of 1440 by 900 and in one of 1280 by 720.
+    for (const [width, height] of [[1024, 660], [860, 480]] as const) {
+      const zoom = Math.min(width / size('x', 'width'), height / size('y', 'height'), 1)
+      // A name is 36 px and stands 8 px above its frame.
+      expect((second! - first! - frames[0]!.height) * zoom, `${n} frames in ${width}x${height}`).toBeGreaterThanOrEqual(43.5)
+    }
   }
 })
 

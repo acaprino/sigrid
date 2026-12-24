@@ -214,9 +214,12 @@ const toolbarHidden = (px: number) => (px < MIN_TOOLBAR_WIDTH ? "hidden" : "");
 // Sigrid: a selected frame's too, so it covers no other frame's name. Its size
 // and buttons are beside the name while the frame is wide enough on screen;
 // under the first width only the size is, with the rest in its menu, and under
-// the second only the name.
+// the second only the name, which would keep too few letters.
 const WIDE_TOOLBAR = 384;
-const NARROW_TOOLBAR = 112;
+const NARROW_TOOLBAR = 144;
+// What the count of open comments and the failure mark take from the name.
+const NOTES_WIDTH = 40;
+const FAILED_WIDTH = 22;
 
 // Sizes a frame's toolbar to its frame on screen or, with no width, lets it
 // take what it needs. The one writer of its width and visibility, for its
@@ -666,15 +669,16 @@ const IframeNodeRenderer = ({
   const multiSelected = useStore((s) => selected && s.nodes.filter((n) => n.selected).length > 1);
   // The one frame selected: its toolbar opens, its whole name and its buttons.
   const solo = selected && !multiSelected;
+  const { onFullscreen, onSeeCode, onRefresh, onFrameActivity, onFrameSize, MenuCovers, readOnly, live, panning } = useContext(FrameActionsContext);
+  const asleep = !!live && !live.has(id);
+  const [state, setState] = useState<FrameState>("waiting");
   // Sigrid: what its toolbar has room for. A zoom renders it only as this changes.
   const room = useStore((s) => {
     const node = solo && (s.nodeLookup.get(id) as IframeReactFlowNode | undefined);
     const px = node ? toolbarWidth(frameWidth(node), s.transform[2]) : 0;
-    return px >= WIDE_TOOLBAR ? "all" : px >= NARROW_TOOLBAR ? "size" : "name";
+    const marks = (data.notes ? NOTES_WIDTH : 0) + (state === "failed" ? FAILED_WIDTH : 0);
+    return px >= WIDE_TOOLBAR ? "all" : px >= NARROW_TOOLBAR + marks ? "size" : "name";
   });
-  const { onFullscreen, onSeeCode, onRefresh, onFrameActivity, onFrameSize, MenuCovers, readOnly, live, panning } = useContext(FrameActionsContext);
-  const asleep = !!live && !live.has(id);
-  const [state, setState] = useState<FrameState>("waiting");
   const shownUrlRef = useRef(url);
   shownUrlRef.current = url;
 
@@ -1574,28 +1578,29 @@ export const Canvas = ({
     }
   }, [soloBoxSelection, store]);
 
+  // Sigrid: React Flow pans with Space held only where nothing is dragged.
+  const panning = useKeyPress(keysOff ? null : "Space");
+
   // Sigrid: a plain click on one of several selected frames selects it alone:
   // React Flow leaves the group. After a box selection the click lands on the
   // rect over the group.
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
-      if (e.shiftKey || e.ctrlKey || e.metaKey || !(e.target as HTMLElement).matches(".react-flow__nodesselection-rect")) return;
+      if (panning || e.shiftKey || e.ctrlKey || e.metaKey || !(e.target as HTMLElement).matches(".react-flow__nodesselection-rect")) return;
       const at = reactFlow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
       const under = nodesRef.current.filter(
         (n) => n.selected && at.x >= n.position.x && at.x <= n.position.x + frameWidth(n) && at.y >= n.position.y && at.y <= n.position.y + frameHeight(n),
       ).at(-1);
       if (under) selectOnly(under.id);
     },
-    [reactFlow, selectOnly],
+    [reactFlow, selectOnly, panning],
   );
   const handleNodeClick = useCallback(
     (e: React.MouseEvent, node: IframeReactFlowNode) => {
-      if (!e.shiftKey && !e.ctrlKey && !e.metaKey) selectOnly(node.id);
+      if (!panning && !e.shiftKey && !e.ctrlKey && !e.metaKey) selectOnly(node.id);
     },
-    [selectOnly],
+    [selectOnly, panning],
   );
-  // Sigrid: React Flow pans with Space held only where nothing is dragged.
-  const panning = useKeyPress(keysOff ? null : "Space");
 
   // The toolbars' layer (FrameToolbar), kept in step with the viewport.
   const domNode = useStore((s) => s.domNode);
@@ -1663,7 +1668,8 @@ export const Canvas = ({
      <ToolbarLayerContext.Provider value={toolbarLayer}>
       <div
         // Sigrid: nokey while a tool has the screens: Escape is the tool's then, and React Flow's own would deselect the frame.
-        className={cn("@container/canvas h-full w-full bg-paper-2 relative", framesTakePointer && "nokey", panning && "[&_.react-flow\\_\\_nodesselection-rect]:pointer-events-none!", className)}
+        className={cn("@container/canvas h-full w-full bg-paper-2 relative", framesTakePointer && "nokey", className)}
+        data-panning={panning || undefined}
         onPointerDownCapture={onPress}
         onClick={handleClick}
         onKeyDownCapture={handleFrameKeys}
