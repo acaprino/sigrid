@@ -28,8 +28,11 @@ function board(page: Page) {
     /** A closed part of the inspector, by the name it starts with: its row says what is in it too. */
     section: (name: string) => page.locator('[data-slot="disclosure-row"]').filter({ hasText: new RegExp(`^${name}`) }),
     choose: async (label: string, name: RegExp) => {
-      await page.getByRole('combobox', { name: label, exact: true }).click()
+      const list = page.getByRole('combobox', { name: label, exact: true })
+      await list.click()
       await page.getByRole('option', { name }).click()
+      // Another frame brings its own comment field: what is typed before it is there goes to the last one.
+      await expect(list).toContainText(name)
     },
     pick: async (name: RegExp) => {
       await page.getByRole('combobox', { name: 'Example, app or flow' }).fill(name.source)
