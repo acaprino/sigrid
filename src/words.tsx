@@ -2679,7 +2679,7 @@ export const DEFAULT_WORDS: Words = {
     name: 'Name',
     email: 'Email',
     password: 'Password',
-    show: 'Show',
+    show: 'Show password',
     continueWith: (provider) => `Continue with ${provider}`,
     or: 'or',
     haveAccount: 'Already have an account?',

@@ -5,7 +5,8 @@
 // The app holds where the person is (`current`) and what they answered; the wizard draws the step and asks to move.
 // A step that is not answered yet keeps the person there: its button is off (`canContinue: false`), and the app says
 // what is missing in the step itself, or in a quiet line beside the button (`blockedReason`). A step already done is a button of the path: going back never loses an answer,
-// since the answers are the app's. Enter in a field of the step goes on, as in any form.
+// since the answers are the app's, nor the way made: the steps done keep their check, and the path leads forward again
+// as far as the person had got, up to a step left without an answer. Enter in a field of the step goes on, as in any form.
 // When the step changes, its title takes the focus. With motion on, the step enters from its side of the path
 // and the body eases to its new height. When the host bounds the wizard, the body scrolls above fixed actions.
 import * as React from 'react'
@@ -16,7 +17,7 @@ import { FOCUS_TARGET } from '../internal/focus-target'
 import { moveMs, onMotionChange, useMotionState } from '../internal/motion'
 import { useWords } from '../words'
 import { Button } from '../primitives/button'
-import { Steps } from '../components/steps'
+import { Steps, type StepItem } from '../components/steps'
 
 /** One step of a path. */
 export type WizardStep = {
@@ -83,6 +84,14 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
     setPage({ at, current, stepId, ...(moving ? { from: at > page.at ? 'end' : 'start' } : {}) })
   }
   const from = motionAllowed ? page.from : undefined
+  // The furthest step reached. It outlives a move back asked here; a list that changed, or an app that goes back by
+  // itself (a path started again), is a new start.
+  const ids = steps.map((item) => item.id).join('\n')
+  const [reached, setReached] = React.useState<{ ids: string; at: number; furthest: number; asked?: number }>({ ids, at, furthest: at })
+  if (reached.ids !== ids || reached.at !== at) {
+    const kept = reached.ids === ids && (at > reached.at || at === reached.asked)
+    setReached({ ids, at, furthest: kept ? Math.max(reached.furthest, at) : at })
+  }
   const measure = duration > 0 && step !== undefined
 
   const stopHeight = React.useCallback(() => {
@@ -124,14 +133,23 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
   if (step === undefined) return null
   const ready = step.canContinue !== false && !busy
   const blocked = step.canContinue === false && step.blockedReason?.trim() ? step.blockedReason : undefined
+  const move = (index: number) => {
+    setReached((now) => ({ ...now, asked: index }))
+    onCurrentChange(index)
+  }
   const go = () => {
     if (!ready) return
     if (last) onFinish()
-    else onCurrentChange(at + 1)
+    else move(at + 1)
   }
+  const unanswered = steps.findIndex((item, index) => index >= at && item.canContinue === false)
+  const path = steps.map((item, index): StepItem => {
+    if (index > reached.furthest || (index === at && index === reached.furthest)) return { label: item.label }
+    return { label: item.label, status: index < reached.furthest ? 'done' : 'todo', disabled: unanswered !== -1 && index > unanswered }
+  })
   return (
     <div data-slot="wizard" className={cn('flex min-h-0 min-w-0 flex-col gap-6', className)}>
-      <Steps aria-label={label} orientation="horizontal" steps={steps.map((item) => ({ label: item.label }))} current={at} onStepSelect={busy ? undefined : onCurrentChange} className="w-full shrink-0" />
+      <Steps aria-label={label} orientation="horizontal" steps={path} current={at} onStepSelect={busy ? undefined : move} className="w-full shrink-0" />
       <form
         data-slot="wizard-step"
         noValidate
@@ -159,7 +177,7 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
         </div>
         <div data-slot="wizard-actions" className="flex shrink-0 items-center gap-2">
           {/* On the first step Back keeps its place, unseen and out of reach, so Continue does not move (R14). */}
-          <Button type="button" variant="outline" disabled={at === 0 || busy} animated={animated} className={at === 0 ? 'invisible' : undefined} onClick={() => onCurrentChange(at - 1)}>
+          <Button type="button" variant="outline" disabled={at === 0 || busy} animated={animated} className={at === 0 ? 'invisible' : undefined} onClick={() => move(at - 1)}>
             {words.back}
           </Button>
           {/* The reason is the button's description; the line beside it is the same words for the eye. */}
