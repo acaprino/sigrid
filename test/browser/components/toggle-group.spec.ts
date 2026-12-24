@@ -458,6 +458,13 @@ test.describe('ToggleGroup on touch mobile', () => {
         await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height - 3)
         await expect(item, `${theme} ${name}`).toHaveAttribute('aria-pressed', 'true')
       }
+      // The track holds the pill of its first item: its corner is no rounder than the item's and the inset between them.
+      const room = await viewGroup.evaluate((el) => {
+        const item = el.firstElementChild!
+        const corner = (node: Element) => Math.min(parseFloat(getComputedStyle(node).borderTopLeftRadius), node.getBoundingClientRect().height / 2)
+        return corner(item) + (item.getBoundingClientRect().top - el.getBoundingClientRect().top) - corner(el)
+      })
+      expect(room, `${theme}: the corner of the track`).toBeGreaterThanOrEqual(-0.5)
     }
 
     await expectNoHorizontalOverflow(stage)
