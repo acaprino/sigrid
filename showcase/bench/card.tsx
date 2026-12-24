@@ -103,6 +103,17 @@ export default function CardBench() {
           Body
         </Card>
 
+        {/* An end wider than the head goes under the title: the title is never squeezed to a letter per line. */}
+        <div data-testid="card-wide-end-box" className="w-full max-w-60">
+          <Card
+            data-testid="card-wide-end"
+            title="Vault"
+            end={<Cluster gap="xs"><Button variant="outline" size="sm">Export archive</Button><Button variant="outline" size="sm">Share vault</Button></Cluster>}
+          >
+            Body
+          </Card>
+        </div>
+
         <Grid min="sm" gap="md" data-testid="cards-interactive">
           <Card
             data-testid="card-clickable"

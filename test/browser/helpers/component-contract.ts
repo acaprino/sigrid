@@ -266,6 +266,29 @@ export async function readTabLine(tab: Locator): Promise<TabLine> {
   })
 }
 
+/**
+ * WCAG contrast of two CSS colours as the browser paints them (any syntax; a translucent first colour is laid over
+ * the second). For a state a spec reads from computed styles: a ring on its ground, a thumb on its track.
+ */
+export async function contrastOf(page: Page, on: string, under: string): Promise<number> {
+  return page.evaluate(([a, b]) => {
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+    const paint = (colors: string[]) => {
+      context.clearRect(0, 0, 1, 1)
+      for (const color of colors) {
+        context.fillStyle = color
+        context.fillRect(0, 0, 1, 1)
+      }
+      const [r, g, bl] = context.getImageData(0, 0, 1, 1).data
+      const channel = (v: number) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)
+      return 0.2126 * channel(r!) + 0.7152 * channel(g!) + 0.0722 * channel(bl!)
+    }
+    const front = paint([b!, a!])
+    const back = paint([b!])
+    return (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05)
+  }, [on, under])
+}
+
 /** Waits N animation frames so ResizeObserver, Floating UI and CSS layout settle deterministically. */
 export async function waitFrames(page: Page, count = 2): Promise<void> {
   await page.evaluate(

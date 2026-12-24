@@ -359,6 +359,10 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(next.locator(cue)).toHaveCount(0)
     await expect(history.getByRole('button', { name: /Next sync|Sync log/ })).toHaveCount(0)
     expect(await next.evaluate((el: HTMLElement) => [el.tagName, el.tabIndex])).toEqual(['DIV', -1])
+    // A muted Text given as the meta of the chosen row takes the row's ink: the row dims it once, not twice.
+    const metaText = history.getByTestId('current-meta-text')
+    const inks = await metaText.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el.closest('[data-slot="item-row"]')!).color])
+    expect(inks[0]).toBe(inks[1])
     const log = history.getByRole('button', { name: 'Open log', exact: true })
     const actions = history.locator('[data-slot="item-row-actions"]').filter({ hasText: 'Open log' })
     await page.mouse.move(0, 0)

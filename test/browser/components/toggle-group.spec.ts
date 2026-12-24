@@ -4,6 +4,7 @@
 // `data-fit="scroll"` + `keepInSight`, RTL arrow mirroring, `[720, 360, 240]` resizing, and touch mobile audit).
 import { expect, test, type Locator } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -210,6 +211,38 @@ test('ToggleGroup single-choice behavior, keyboard, disabled, sliding pill, fill
     await expect(backlogItem).toHaveAttribute('aria-pressed', 'true')
 
     await setBenchState(page, { dir: 'ltr' })
+
+    // A group with every item disabled is no Tab stop: the keys pass over it in both directions.
+    const locked = stage.getByRole('group', { name: 'Locked scope' })
+    await expect(locked).toHaveAttribute('tabindex', '-1')
+    await expect(stage.getByRole('group', { name: 'Workspace view' })).not.toHaveAttribute('tabindex', '-1')
+    for (const key of ['Tab', 'Shift+Tab']) {
+      await backlogItem.focus()
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press(key)
+        expect(await locked.evaluate((el) => el === document.activeElement || el.contains(document.activeElement))).toBe(false)
+      }
+    }
+
+    // Under the quiet chrome in dark the chosen sheet is lighter than its track and carries a hairline.
+    for (const theme of ['ashfall', 'velina'] as const) {
+      await setBenchState(page, { theme, scheme: 'dark' })
+      const sheet = await stage.getByTestId('view-section').locator('[data-slot="toggle-group-item"][data-state="on"]').evaluate((el) => {
+        const mark = el.querySelector('[data-slot="highlight"]') ?? el
+        // The ground under the track: the first ancestor that paints an opaque colour.
+        let ground = 'rgb(0, 0, 0)'
+        for (let node = el.parentElement!.parentElement; node; node = node.parentElement) {
+          const color = getComputedStyle(node).backgroundColor
+          if (!/(?:, 0\)|\/ 0\)|transparent)$/.test(color)) { ground = color; break }
+        }
+        return { fill: getComputedStyle(mark).backgroundColor, edge: getComputedStyle(mark).boxShadow, track: getComputedStyle(el.parentElement!).backgroundColor, ground }
+      })
+      expect(sheet.edge).not.toBe('none')
+      // Both stand over the same ground: the sheet clearly lighter than the track's own wash.
+      const lift = (await contrastOf(page, sheet.fill, sheet.ground)) / (await contrastOf(page, sheet.track, sheet.ground))
+      expect(lift).toBeGreaterThanOrEqual(1.2)
+    }
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
   })
 
   await test.step('animated sliding pill respects reduced motion and tracks selection and [720, 360, 240] resizing', async () => {

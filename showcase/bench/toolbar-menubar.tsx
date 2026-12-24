@@ -50,6 +50,11 @@ const SELECTABLE_ITEMS = [
   { id: 'gamma', label: 'Gamma' },
 ] as const
 
+const WINDOW_MENUS: readonly MenubarMenu[] = [
+  { id: 'window', label: 'Window', items: <DropdownMenuItem value="window-minimise">Minimise</DropdownMenuItem> },
+  { id: 'help', label: 'Help', items: <DropdownMenuItem value="help-guide">Open guide</DropdownMenuItem> },
+]
+
 export default function ToolbarMenubarBench() {
   // 1. TitleBar & WindowControls
   const [maximized, setMaximized] = React.useState(false)
@@ -332,6 +337,10 @@ export default function ToolbarMenubarBench() {
       <Column as="section" gap="md" data-testid="menubar-section">
         <Heading level={2}>Menubar</Heading>
         <Menubar aria-label="Editor menu" menus={editorMenus} />
+        {/* The flush form of a title bar: its triggers fill the bar, and keyboard focus draws the ring inside them. */}
+        <div data-testid="menubar-flush" className="flex h-(--control-sm) items-stretch">
+          <Menubar aria-label="Window menu" variant="flush" menus={WINDOW_MENUS} />
+        </div>
       </Column>
 
       <Separator decorative />

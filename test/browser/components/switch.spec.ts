@@ -3,6 +3,7 @@
 import { expect, test, type Locator } from 'playwright/test'
 import {
   clearInteractionEvents,
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -158,6 +159,13 @@ test('Switch behavior, bouncy opt-in, audio cue, resizing and adaptivity', async
     await expect(invalid.input).toHaveAttribute('aria-invalid', 'true')
     await expect(invalid.root).toHaveAttribute('data-invalid', '')
     await expect(invalid.control).toHaveAttribute('data-invalid', '')
+    // Off and invalid, the thumb stands 3:1 on the soft error track in light and in dark.
+    for (const scheme of ['light', 'dark'] as const) {
+      await setBenchState(page, { scheme })
+      const [thumb, track] = await invalid.control.evaluate((el) => [getComputedStyle(el.querySelector('[data-slot="switch-thumb"]')!).backgroundColor, getComputedStyle(el).backgroundColor])
+      expect(await contrastOf(page, thumb!, track!)).toBeGreaterThanOrEqual(3)
+    }
+    await setBenchState(page, { scheme: 'light' })
     await invalid.root.click()
     await expect(invalid.input).toBeChecked()
     await expect(invalid.input).toHaveAttribute('aria-invalid', 'true')
@@ -398,6 +406,24 @@ test('Switch behavior, bouncy opt-in, audio cue, resizing and adaptivity', async
       await expect(control).toHaveCSS('height', flat ? '31px' : '28px')
       await expect(thumb).toHaveCSS('width', flat ? '27px' : '22px')
       expect(await control.evaluate(el => getComputedStyle(el).backgroundImage === 'none')).toBe(flat)
+      if (!flat) {
+        // On, the recessed track keeps an edge 3:1 on the page even where the primary is a light colour (Kinetic's amber).
+        const wasChecked = await input.isChecked()
+        if (!wasChecked) await control.click()
+        await page.mouse.move(0, 0)
+        await input.blur()
+        const edge = await control.evaluate((el) => {
+          let ground = 'rgb(255, 255, 255)'
+          for (let node = el.parentElement; node; node = node.parentElement) {
+            const color = getComputedStyle(node).backgroundColor
+            if (!/(?:, 0\)|\/ 0\)|transparent)$/.test(color)) { ground = color; break }
+          }
+          return { color: getComputedStyle(el).outlineColor, style: getComputedStyle(el).outlineStyle, ground }
+        })
+        expect(edge.style).toBe('solid')
+        expect(await contrastOf(page, edge.color, edge.ground)).toBeGreaterThanOrEqual(3)
+        if (!wasChecked) await control.click()
+      }
 
       // Enter by keyboard even after the pointer checks on the previous theme.
       await bouncy.input.focus()
