@@ -104,6 +104,16 @@ test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navi
     expect(await frame()).toEqual(still)
     expect(await placeOf(last)).toBeCloseTo(place, 0)
 
+    // The strip fades and settles in with motion on; in Minimal, where only a press or a state moves, it is there at once.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const arrival = () => strip.evaluate((el) => getComputedStyle(el).transitionDuration.split(', ').every((time) => time === '0s'))
+    await setBenchState(page, { motion: 'premium' })
+    expect(await arrival()).toBe(false)
+    await setBenchState(page, { motion: 'quiet' })
+    expect(await arrival()).toBe(true)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await setBenchState(page, { motion: 'off' })
+
     // The strip lies over the top of the content: going back up with the keyboard, each button is brought into view
     // under it, never behind it, and the heading of the group in sight holds under it too.
     const seen = () => page.evaluate(() => {

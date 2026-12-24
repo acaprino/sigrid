@@ -57,7 +57,7 @@ export function useRange({ min, max, value, step = 1, formatValue = String, disa
     "aria-valuemin": min, "aria-valuemax": max, "aria-valuetext": formatValue(current),
     onKeyDown, onPointerDown(event: Pointer) {
       if (stop || event.button !== 0 || !event.isPrimary) return
-      event.currentTarget.focus({ preventScroll: true })
+      // The press focuses the control by itself (`tabIndex`): a scripted focus would draw the keyboard's ring.
       event.currentTarget.setPointerCapture(event.pointerId)
     },
   }
@@ -184,7 +184,7 @@ function WheelPicker({ options, value, onValueChange, disabled, "aria-label": la
           }, 120)
         }}>
         {options.map((option, i) => <button key={option.value} type="button" disabled={range.stop} tabIndex={-1} id={id + i} role="option" aria-selected={i === index}
-          className="block h-11 w-full cursor-pointer snap-center truncate px-3 text-center leading-[2.75rem] text-ink-soft aria-selected:font-semibold aria-selected:text-ink"
+          className="block h-11 w-full snap-center truncate rounded-md enabled:cursor-pointer enabled:active:bg-ink/9 disabled:cursor-not-allowed px-3 text-center leading-[2.75rem] text-ink-soft aria-selected:font-semibold aria-selected:text-ink"
           onClick={() => {
             clearTimeout(timer.current)
             list.current?.focus({ preventScroll: true })

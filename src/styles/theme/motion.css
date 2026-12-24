@@ -982,8 +982,8 @@
     }
     & [data-slot="page-head-sticky"] {
       transition:
-        opacity var(--motion-fast) var(--motion-ease-enter),
-        translate var(--motion-fast) var(--motion-ease-enter);
+        opacity min(var(--motion-fast), var(--motion-t-reveal)) var(--motion-ease-enter),
+        translate min(var(--motion-fast), var(--motion-t-reveal)) var(--motion-ease-enter);
       @starting-style {
         opacity: 0;
         translate: 0 calc(var(--motion-travel-hint) * -1);

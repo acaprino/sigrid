@@ -139,6 +139,7 @@ test('NumberField steps, types, clamps and keeps its place', async ({ page }) =>
 
   await test.step('off, nothing answers', async () => {
     await expect(stage.getByRole('spinbutton', { name: 'Locked' })).toBeDisabled()
+    await expect(stage.getByRole('spinbutton', { name: 'Locked' })).toHaveCSS('cursor', 'not-allowed')
     await expect(stage.getByRole('button', { name: 'Increase Locked' })).toBeDisabled()
   })
 

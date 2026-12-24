@@ -11,6 +11,7 @@ import {
   expectTouchTargets,
   getInteractionEvents,
   openBench,
+  pointerLooks,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -141,6 +142,25 @@ test('RotaryDial, RulerSlider, WheelPicker, Rating, LevelMeter and Waveform beha
   const staticWave = meterWaveSection.getByRole('img', { name: 'Session recording', exact: true })
   const neutralWave = meterWaveSection.getByRole('img', { name: 'Reference tone', exact: true })
   const liveWave = meterWaveSection.getByRole('img', { name: 'Live input stream', exact: true })
+
+  await test.step('a mouse press focuses the dial and the rating without the ring of the keyboard, which the first key brings', async () => {
+    // On a page where nothing has the focus yet: a focus written by a script would count as the keyboard's.
+    for (const control of [rating, dial]) {
+      await page.reload()
+      await expect(control).toBeVisible()
+      const before = await control.getAttribute('aria-valuenow')
+      await control.scrollIntoViewIfNeeded()
+      const at = await requireBox(control)
+      await page.mouse.click(at.x + at.width * 0.7, at.y + at.height * 0.35)
+      await expect(control).toBeFocused()
+      await expect(control).toHaveCSS('outline-style', 'none')
+      await page.keyboard.press('ArrowLeft')
+      await expect(control).toHaveCSS('outline-style', 'solid')
+      expect(await control.getAttribute('aria-valuenow')).not.toBe(before)
+    }
+    await page.reload()
+    await expect(dial).toHaveAttribute('aria-valuenow', '40')
+  })
 
   await test.step('RotaryDial exposes slider ARIA, steps with all keyboard keys, tracks rim pointer drag, and blocks disabled input', async () => {
     await expect(dial).toHaveAttribute('data-slot', 'rotary-dial')
@@ -356,6 +376,11 @@ test('RotaryDial, RulerSlider, WheelPicker, Rating, LevelMeter and Waveform beha
     expect(id50).toBeTruthy()
     await expect(wheelListbox).toHaveAttribute('aria-activedescendant', id50!)
 
+    // A press on a neighbour is seen while it is held, with motion off too; it chooses only when it ends there.
+    const pressed = await pointerLooks(opt85)
+    expect(pressed.press.fill).not.toBe(pressed.hover.fill)
+    await expect(opt50).toHaveAttribute('aria-selected', 'true')
+
     // Click visible neighbour option (`85 mm`).
     await opt85.click()
     await expect(opt85).toHaveAttribute('aria-selected', 'true')
@@ -422,6 +447,7 @@ test('RotaryDial, RulerSlider, WheelPicker, Rating, LevelMeter and Waveform beha
     await expect(disabledOptions).toHaveCount(5)
     for (let i = 0; i < 5; i += 1) {
       await expect(disabledOptions.nth(i)).toBeDisabled()
+      await expect(disabledOptions.nth(i)).toHaveCSS('cursor', 'not-allowed')
     }
     await expect(disabledWheelListbox.getByRole('option', { name: 'f/2.8', exact: true })).toHaveAttribute('aria-selected', 'true')
 

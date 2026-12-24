@@ -1131,6 +1131,10 @@
 [data-slot="sheet-pile-head"][data-tone="accent"] {
   background-color: var(--color-selected);
 }
+/* The still sign of a press, over any of the tones: the scale of motion.css is only an addition to it. */
+[data-slot="sheet-pile-head"]:active {
+  background-image: linear-gradient(color-mix(in srgb, var(--color-ink) 8%, transparent), color-mix(in srgb, var(--color-ink) 8%, transparent));
+}
 [data-slot="sheet-pile-head"][data-last] {
   margin-bottom: 0;
   min-height: 3.75rem;

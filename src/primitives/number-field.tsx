@@ -187,7 +187,7 @@ function NumberField({
         size={Math.max(2, ...[min, max, value].map((n) => format.format(n).length))}
         onKeyDownCapture={() => { source.current = "keyboard" }}
         onInputCapture={() => { source.current = "typing" }}
-        className={cn("min-w-8 bg-transparent text-center tabular-nums outline-none pointer-coarse:-my-px pointer-coarse:h-11 pointer-coarse:min-w-11", FIELD_TEXT)}
+        className={cn("min-w-8 bg-transparent text-center tabular-nums outline-none disabled:cursor-not-allowed pointer-coarse:-my-px pointer-coarse:h-11 pointer-coarse:min-w-11", FIELD_TEXT)}
       />
       {button(1)}
     </NumberInput.Root>
