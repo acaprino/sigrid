@@ -138,14 +138,14 @@ test('ConfirmDialog and ConfirmButton behavior, async recovery, keyboard, RTL, r
     // The word is the button's name (a status inside it would take the name away); the status beside it is silent at rest.
     await expect(stage.getByRole('button', { name: 'Reset workspace', exact: true })).toHaveCount(1)
     const resetStatus = stage.locator('[data-testid="confirm-reset"] + [data-slot="confirm-button-status"]')
-    await expect(resetBtn).toHaveText('Reset workspace')
+    await expect(resetBtn).toHaveText('Reset workspace', { useInnerText: true })
     await expect(resetStatus).toHaveText('')
 
     // Double-click within the 400ms same-gesture window arms the button without firing onConfirm.
     await resetBtn.dblclick()
     await expect(resetBtn).toHaveAttribute('data-armed', '')
     await expect(resetBtn).toHaveAttribute('data-variant', 'destructive')
-    await expect(resetBtn).toHaveText('Reset now?')
+    await expect(resetBtn).toHaveText('Reset now?', { useInnerText: true })
     await expect(stage.getByRole('button', { name: 'Reset now?', exact: true })).toHaveCount(1)
     await expect(resetStatus).toHaveAttribute('role', 'status')
     await expect(resetStatus).toHaveText('Reset now?')
@@ -158,7 +158,7 @@ test('ConfirmDialog and ConfirmButton behavior, async recovery, keyboard, RTL, r
     await page.keyboard.press('Escape')
     await expect(resetBtn).not.toHaveAttribute('data-armed', '')
     await expect(resetBtn).toHaveAttribute('data-variant', 'outline')
-    await expect(resetBtn).toHaveText('Reset workspace')
+    await expect(resetBtn).toHaveText('Reset workspace', { useInnerText: true })
     await expect(resetBtn).toBeFocused()
     await expect(telemetry).toContainText('resets:0')
 
@@ -180,20 +180,25 @@ test('ConfirmDialog and ConfirmButton behavior, async recovery, keyboard, RTL, r
     await expect(resetBtn).toHaveAttribute('data-variant', 'outline')
     await expect(telemetry).toContainText('resets:1')
 
-    // Pointer two-step confirmation commits cleanly after the 400ms window.
-    await resetBtn.click()
+    // Pointer two-step confirmation commits cleanly after the 400ms window. Armed, the button and the one beside it have
+    // not moved, so a second press at the same point, near its end, lands on it.
+    const place = async () => [await resetBtn.boundingBox(), await timeoutBtn.boundingBox()]
+    const atRest = await place()
+    const point = { x: atRest[0]!.x + atRest[0]!.width * 0.9, y: atRest[0]!.y + atRest[0]!.height / 2 }
+    await page.mouse.click(point.x, point.y)
     await expect(resetBtn).toHaveAttribute('data-armed', '')
+    expect(await place()).toEqual(atRest)
     await page.waitForTimeout(450)
-    await resetBtn.click()
+    await page.mouse.click(point.x, point.y)
     await expect(resetBtn).not.toHaveAttribute('data-armed', '')
     await expect(telemetry).toContainText('resets:2')
 
     // Custom timeout auto-disarms without confirming.
     await timeoutBtn.click()
     await expect(timeoutBtn).toHaveAttribute('data-armed', '')
-    await expect(timeoutBtn).toHaveText('Clear cache?')
+    await expect(timeoutBtn).toHaveText('Clear cache?', { useInnerText: true })
     await expect(timeoutBtn).not.toHaveAttribute('data-armed', '', { timeout: 2500 })
-    await expect(timeoutBtn).toHaveText('Clear cache')
+    await expect(timeoutBtn).toHaveText('Clear cache', { useInnerText: true })
     await expect(telemetry).toContainText('cache:0')
 
     // Disabled ConfirmButton ignores activation and never arms.
@@ -268,7 +273,7 @@ test.describe('ConfirmDialog & ConfirmButton on touch mobile', () => {
     const resetBtn = stage.getByTestId('confirm-reset')
     await resetBtn.tap()
     await expect(resetBtn).toHaveAttribute('data-armed', '')
-    await expect(resetBtn).toHaveText('Reset now?')
+    await expect(resetBtn).toHaveText('Reset now?', { useInnerText: true })
     await page.waitForTimeout(450)
     await resetBtn.tap()
     await expect(resetBtn).not.toHaveAttribute('data-armed', '')
