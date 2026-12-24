@@ -199,16 +199,16 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
       </span>
       {twoLines ? (
         <span className="flex min-w-0 flex-1 flex-col">
-          <span data-slot="nav-item-label" className="truncate">
+          <span data-slot="nav-item-label" title={name} className="truncate">
             {children}
           </span>
-          <span data-slot="nav-item-description" className={cn("truncate text-xs font-normal", current ? "opacity-80" : MUTE[tone])}>
+          <span data-slot="nav-item-description" title={typeof description === "string" ? description : undefined} className={cn("truncate text-xs font-normal", current ? "opacity-80" : MUTE[tone])}>
             {description}
           </span>
         </span>
       ) : (
         // On the rail the name stays for screen readers: the row is still named by it.
-        <span data-slot="nav-item-label" className={rail ? "sr-only" : "min-w-0 flex-1 truncate"}>
+        <span data-slot="nav-item-label" title={rail ? undefined : name} className={rail ? "sr-only" : "min-w-0 flex-1 truncate"}>
           {children}
         </span>
       )}

@@ -18,6 +18,7 @@ import * as React from 'react'
 import { Icon, type IconName } from '../icons'
 import { GripVertical } from '../internal/chrome-glyphs'
 import { trackSurface } from '../internal/surfaces'
+import { watchEllipsis } from '../internal/typography'
 import {
   COLUMNS,
   GAP,
@@ -234,7 +235,7 @@ function WidgetCell<Item extends WidgetGridItem>({
               <Icon name={item.icon} className="size-3.5" />
             </span>
           ) : null}
-          <Title data-slot="widget-title" className="m-0 min-w-0 truncate text-xs font-medium text-ink-soft">
+          <Title ref={watchEllipsis} data-slot="widget-title" title={item.title} className="m-0 min-w-0 truncate text-xs font-medium text-ink-soft">
             {item.title}
           </Title>
           {editable ? (

@@ -309,6 +309,12 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     // Header SidebarRow renders label and independent trailing action button.
     const headerRow = sidebar.locator('[data-slot="sidebar-header"] [data-slot="sidebar-row"]')
     await expect(headerRow).toContainText('Studio Venti')
+    // The headings of two groups have one height, whether or not the group folds.
+    const headings = await sidebar.locator('[data-slot="sidebar-group-heading"]').evaluateAll((all) => all.map((el) => [el.tagName, el.getBoundingClientRect().height]))
+    expect(new Set(headings.map(([tag]) => tag))).toEqual(new Set(['DIV', 'BUTTON']))
+    expect(new Set(headings.map(([, height]) => height)).size).toBe(1)
+    // A name cut by a narrow column shows the whole of it under the pointer.
+    await expect(sidebar.getByRole('button', { name: /^Inbox\b/ }).locator('[data-slot="nav-item-label"]')).toHaveAttribute('title', 'Inbox')
     await headerRow.getByRole('button', { name: 'New workspace item', exact: true }).click()
     await expect(telemetry).toContainText('rowActions:1')
 
@@ -612,6 +618,11 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await failingToggle.focus()
     await expect(panelActions).toHaveCSS('opacity', '1')
     await panel.getByRole('button', { name: 'Build source' }).press('Enter')
+    // First in the body that scrolls, the row keeps its whole focus ring inside it.
+    expect(await panel.getByRole('button', { name: 'Build source' }).evaluate((el) => {
+      const { outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(el)
+      return outlineStyle === 'solid' && el.getBoundingClientRect().top - parseFloat(outlineOffset) - parseFloat(outlineWidth) >= el.closest('[data-slot="panel-body"]')!.getBoundingClientRect().top
+    })).toBe(true)
     await expect(panel.getByText('Main branch')).toBeVisible()
     await expect(panelActions).toHaveCSS('opacity', '0')
     await expect(failingToggle).toHaveAttribute('aria-pressed', 'false')
@@ -647,11 +658,6 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
 
     const syncBtn = statusBar.getByRole('button', { name: 'Sync', exact: true })
     // The bar clips above and below: a control of a cell draws its 2px ring inside itself, whole.
-    // First in the body that scrolls, the row keeps its whole focus ring inside it.
-    expect(await panel.getByRole('button', { name: 'Build source' }).evaluate((el) => {
-      const { outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(el)
-      return outlineStyle === 'solid' && el.getBoundingClientRect().top - parseFloat(outlineOffset) - parseFloat(outlineWidth) >= el.closest('[data-slot="panel-body"]')!.getBoundingClientRect().top
-    })).toBe(true)
     await syncBtn.focus()
     await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Tab')

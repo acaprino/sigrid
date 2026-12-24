@@ -31,6 +31,7 @@ import { usePinchCancel } from "../internal/gesture-target"
 import { settleGroup } from "../internal/group-settle"
 import { useReveal } from "../internal/reveal"
 import { trackSurface } from "../internal/surfaces"
+import { watchEllipsis } from "../internal/typography"
 import { Count } from "../primitives/count"
 import { useMotion, useMotionAllowed, useMotionState, useSteadyMotion } from "../internal/motion"
 import type { ListRowMotion } from "../internal/motion-impl"
@@ -642,9 +643,9 @@ function ItemRow({ title, wrapTitle = false, lead = false, wrapDescription = fal
   // Nothing to do when pressed: the row is read, not a button. A disabled row stays a button, which says it is off; a
   // row that is swiped or dragged keeps the button its gestures start from.
   const reads = !plain && onClick === undefined && href === undefined && !disabled && !hasSwipe && drag === undefined
-  // A row whose press goes away while the keys are on it (its action done), or comes back, keeps the focus: taken away
   // Swiped and nothing else: the gesture stays on the button, and a press, which does nothing, shows nothing.
   const still = hasSwipe && onClick === undefined && href === undefined && !disabled && drag === undefined
+  // A row whose press goes away while the keys are on it (its action done), or comes back, keeps the focus: taken away
   // with the element that held it, the focus would fall to the page.
   const handed = React.useRef<HTMLElement | null>(null)
   const pressRef = React.useRef<HTMLElement | null>(null)
@@ -1054,10 +1055,10 @@ function ItemGroup({ title, level = 2, icon, count, actions, contextualActions, 
           {icon}
         </span>
       ) : null}
-      <span className="min-w-0 truncate">{title}</span>
+      <span ref={watchEllipsis} data-slot="item-group-title" title={title} className="min-w-0 truncate">{title}</span>
       {count === undefined ? null : prominent ? <span data-slot="item-group-count" className="ms-auto ps-2 text-xs font-normal text-ink-mute"><Count value={count} animated={animated} showZero className="text-xs" /></span> : <Count value={count} animated={animated} />}
       {!shown && summary != null && summary !== false ? (
-        <span data-slot="item-group-summary" className="ms-auto max-w-1/2 truncate text-2xs font-normal tracking-normal text-ink-mute normal-case">{summary}</span>
+        <span data-slot="item-group-summary" title={typeof summary === "string" ? summary : undefined} className="ms-auto max-w-1/2 truncate text-2xs font-normal tracking-normal text-ink-mute normal-case">{summary}</span>
       ) : null}
     </>
   )

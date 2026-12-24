@@ -314,6 +314,10 @@ test('DocumentTabs pill/attached looks, fillets, onReselect, close handling, ids
     expect(dotInfo.innerClass).toContain('truncate')
     await expect(replyTab.locator('[data-slot="dot"]')).toHaveCount(0)
 
+    // The × is out of the Tab order: a tab that closes says the key, one that cannot does not.
+    await expect(quoteTab).toHaveAttribute('aria-keyshortcuts', 'Delete')
+    await expect(replyTab).not.toHaveAttribute('aria-keyshortcuts')
+
     // `closeDisabled`: × button stays present and disabled, and Delete + middle-click `auxclick` are ignored.
     const replyCross = statusSection.getByRole('button', { name: 'Close Reply', exact: true })
     await expect(replyCross).toBeDisabled()

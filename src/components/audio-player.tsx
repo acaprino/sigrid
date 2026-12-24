@@ -21,6 +21,7 @@ import { useWords } from "../words"
 import { ownColorAttrs } from "../internal/own-color"
 import { formatClock } from "../internal/clock-time"
 import { loadPeaks } from "../internal/audio-peaks"
+import { watchEllipsis } from "../internal/typography"
 import { Button } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
 import { Waveform } from "../primitives/waveform"
@@ -264,11 +265,11 @@ function AudioPlayer({ src, label, title, subtitle, variant = "waveform", artwor
         <div data-slot="audio-player-head" className="flex min-w-0 items-center justify-end gap-2">
           {headed ? (
             <div className={cn("flex min-w-0 flex-1", record ? "flex-col gap-1" : "items-baseline gap-2")}>
-              <span data-slot="audio-player-title" className={cn("truncate font-medium text-ink", record ? "text-base" : "text-sm")}>
+              <span ref={watchEllipsis} data-slot="audio-player-title" title={typeof title === "string" ? title : undefined} className={cn("truncate font-medium text-ink", record ? "text-base" : "text-sm")}>
                 {title}
               </span>
               {isEmptyNode(subtitle) ? null : (
-                <span data-slot="audio-player-subtitle" className="truncate text-xs text-ink-soft">
+                <span ref={watchEllipsis} data-slot="audio-player-subtitle" title={typeof subtitle === "string" ? subtitle : undefined} className="truncate text-xs text-ink-soft">
                   {subtitle}
                 </span>
               )}

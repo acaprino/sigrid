@@ -312,7 +312,7 @@ const RowBody = React.memo(function RowBody({ nameId, name, branches, branch, op
           {icons ? image !== undefined ? <Logo src={image} icon={icon} decorative /> : icon !== undefined ? <Icon name={icon} /> : <span aria-hidden="true" data-slot="tree-icon-empty" className="size-4" /> : null}
         </span>
       ) : null}
-      <span id={nameId} data-slot="tree-name" className={cn("min-w-0 flex-1 truncate", chosen && "font-semibold")}>
+      <span id={nameId} data-slot="tree-name" title={name} className={cn("min-w-0 flex-1 truncate", chosen && "font-semibold")}>
         {name}
       </span>
       {detail ? (

@@ -473,6 +473,19 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     const metricCount = metricSection.locator('[data-slot="count"]')
     const delta = metricSection.locator('[data-slot="metric-delta"]')
     await expect(metricCount).toHaveText('€1000')
+    // A label cut by a narrow card opens in place with the keyboard, and shows the whole of it under the pointer.
+    const metricLabel = metricSection.locator('[data-slot="metric-label"]')
+    const labelText = (await metricLabel.textContent())!
+    await expect(metricLabel).toHaveAttribute('title', labelText)
+    await expect(metricLabel).not.toHaveAttribute('tabindex', '0')
+    await metricLabel.evaluate((el) => { el.textContent = 'Durchschnittlicher Bestellwert der wiederkehrenden Kundschaft '.repeat(8) })
+    await expect(metricLabel).toHaveAttribute('tabindex', '0')
+    await metricLabel.focus()
+    await expect(metricLabel).toHaveCSS('white-space', 'normal')
+    expect(await metricLabel.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true)
+    await metricLabel.blur()
+    await metricLabel.evaluate((el, text) => { el.textContent = text }, labelText)
+    await expect(metricLabel).not.toHaveAttribute('tabindex', '0')
     await expect(metricCount).toHaveCSS('font-variant-numeric', 'tabular-nums')
     expect(await metricSection.evaluate((el) => el.closest('[data-slot="card"]') === null)).toBe(true)
 

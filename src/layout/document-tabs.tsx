@@ -336,6 +336,8 @@ function DocumentTab({ value, icon, color, closable, onClose, closeLabel, closeD
         disabled={disabled}
         // The caller's own attributes and handlers on the tab (`aria-expanded` for a tab that opens a panel, a `title`).
         {...rest}
+        // The × is out of the Tab order: the tab says the key that closes it.
+        aria-keyshortcuts={canClose && !closeDisabled && !disabled ? (rest["aria-keyshortcuts"] ?? "Delete") : rest["aria-keyshortcuts"]}
         // A press on the chosen tab is no choice, and the strip hears it apart (`onReselect`), before Ark does: Ark acts on
         // a press a moment later, and would then choose the tab again if the app has meanwhile left none chosen.
         onClickCapture={(event) => {
