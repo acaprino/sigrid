@@ -106,6 +106,10 @@ test('DocumentTabs pill/attached looks, fillets, onReselect, close handling, ids
     await expect(lisbonTab).toHaveAttribute('aria-controls', 'draft-panel-a')
     await expect(panel).toHaveAttribute('id', 'draft-panel-a')
     await expect(panel).toHaveAccessibleName('Trip to Lisbon')
+    await lisbonTab.focus()
+    for (let i = 0; i < 6 && !(await panel.evaluate((node) => node === document.activeElement)); i += 1) await page.keyboard.press('Tab')
+    await expect(panel).toBeFocused()
+    await expect(panel).toHaveCSS('outline', /2px solid/)
 
     // Without `onReselect`, clicking the already-chosen tab reaches the caller's own `onClick` and does not call `onValueChange`.
     await lisbonTab.click()

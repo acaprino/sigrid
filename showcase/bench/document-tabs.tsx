@@ -5,6 +5,7 @@
 import * as React from 'react'
 import { Button, Cluster, Column, Heading, Separator, Text } from '../../src/primitives'
 import { DocumentTab, DocumentTabs } from '../../src/layout'
+import { FOCUS_RING_INSET } from '../../src/lib/focus'
 import { cn } from '../../src/lib/utils'
 
 type DocEntry = {
@@ -171,7 +172,7 @@ export default function DocumentTabsBench() {
             role="tabpanel"
             aria-labelledby={`draft-tab-${activePillDoc.id}`}
             tabIndex={0}
-            className="rounded-md bg-paper-2 p-4"
+            className={cn('rounded-md bg-paper-2 p-4', FOCUS_RING_INSET)}
           >
             <Text>{activePillDoc.title}</Text>
           </div>
@@ -231,6 +232,7 @@ export default function DocumentTabsBench() {
               tabIndex={0}
               className={cn(
                 'min-w-0 flex-1 rounded-lg border border-line bg-raised p-4 shadow-md',
+                FOCUS_RING_INSET,
                 underFlush === 'first' && activeUnderDoc.id === underDocs[0]?.id && 'rounded-es-none',
               )}
             >

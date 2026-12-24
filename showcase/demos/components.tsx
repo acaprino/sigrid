@@ -24,6 +24,7 @@ import {
   type BarListItem, type DateRange, type EmojiPickerItem, type FileDropRefusal, type FilterField, type FilterRule, type InquiryDecision, type PromptInputMark, type StepItem,
   type ThoughtStep, type ToastItem, type TrackerSlot, type TreeNode,
 } from '../../src/components'
+import { FOCUS_RING } from '../../src/lib/focus'
 import { Cell, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
 import { PAINT_CARDS } from './color-fan-data'
@@ -2831,7 +2832,7 @@ export function Lightboxes({ animated }: { animated: boolean }) {
               setOrigin(element ? { imageId: picture.id, element } : undefined)
               setAt(index)
               setOpen(true)
-            }} className="h-20 w-32 overflow-hidden rounded-md shadow-xs outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            }} className={cn('h-20 w-32 overflow-hidden rounded-md shadow-xs', FOCUS_RING)}>
               <img ref={(element) => { if (element) thumbnails.current.set(picture.id, element); else thumbnails.current.delete(picture.id) }} src={picture.src} alt="" className="size-full object-cover" />
             </button>
           ))}
