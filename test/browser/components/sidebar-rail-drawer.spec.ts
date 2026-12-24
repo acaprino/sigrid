@@ -59,9 +59,31 @@ async function trackSelection(nav: Locator, chosen: Locator, left: Locator) {
 
 test('Sidebar follows the resize handle directly and restores the rail transition after release', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    const eased: string[] = []
+    ;(window as unknown as { __eased: string[] }).__eased = eased
+    document.addEventListener('transitionrun', (event) => {
+      const el = event.target as HTMLElement
+      if (event.propertyName === 'opacity' && el.matches('[data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"]')) eased.push(el.dataset['slot']!)
+    })
+  })
+  const eased = async () => { await waitFrames(page, 3); return page.evaluate(() => (window as unknown as { __eased: string[] }).__eased.splice(0)) }
   const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer', { motion: 'premium' })
   const host = stage.getByTestId('sidebar-host')
   const sidebar = host.locator('[data-slot="sidebar"]')
+  // The names are in place on first paint and when a search brings them back. They ease in only as the column widens.
+  expect(await eased(), 'first paint').toEqual([])
+  const search = sidebar.getByRole('searchbox')
+  await search.fill('zz')
+  await search.fill('')
+  await expect(sidebar.getByRole('button', { name: /^Tasks\b/ })).toBeVisible()
+  expect(await eased(), 'a search cleared').toEqual([])
+  await sidebar.getByRole('button', { name: 'Collapse the sidebar' }).click()
+  await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+  await eased()
+  await sidebar.getByRole('button', { name: 'Expand the sidebar' }).click()
+  await expect.poll(eased).toContain('nav-item-label')
+  await expect(sidebar).not.toHaveAttribute('data-sidebar-expanding')
   const handle = host.getByRole('separator', { name: 'Resize the sidebar' })
   await expect(sidebar).toHaveCSS('transition-property', 'width')
   await handle.scrollIntoViewIfNeeded()

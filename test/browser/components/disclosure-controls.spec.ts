@@ -103,6 +103,13 @@ test('Disclosure honours its own animated prop when the global preference is off
   await expect(panel).toHaveCSS('transition-duration', /^0s(, 0s)*$/)
   await setBenchState(page, { motion: 'calm' })
   await expect(panel).not.toHaveCSS('transition-duration', /^0s(, 0s)*$/)
+  // What leaves is quicker than what arrives.
+  await setBenchState(page, { motion: 'premium' })
+  const slowest = (el: Element) => Math.max(...getComputedStyle(el).transitionDuration.split(',').map(parseFloat))
+  const opening = await panel.evaluate(slowest)
+  await trigger.click()
+  expect(await stage.locator('[data-slot="disclosure-panel"][data-reveal][data-state="closed"]').evaluate(slowest)).toBeLessThan(opening)
+  await trigger.click()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(panel).toHaveCount(0)
   await expect(trigger).toHaveAttribute('aria-expanded', 'true')

@@ -28,7 +28,7 @@ import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { rowActionAttrs, GROUP_LABEL } from "../lib/rows"
 import { COARSE, NARROW, useMedia } from "../internal/media"
-import { useMotion, useMotionAllowed, useMotionState } from "../internal/motion"
+import { moveMs, useMotion, useMotionAllowed, useMotionState } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
 import { useWords } from "../words"
 import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellContext, useShellEffectiveMax } from "../internal/frame"
@@ -437,6 +437,18 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
     laidOut.current = to
     shellResize.slideSidebar(el, from, to)
   }, [rail, slides, shellResize])
+  // The names ease in as the column widens. The mark is set in the render that widens it, before the slide lays it out.
+  const [railShown, setRailShown] = React.useState(rail)
+  const [expanding, setExpanding] = React.useState(false)
+  if (railShown !== rail) {
+    setRailShown(rail)
+    setExpanding(sidebarMotion && !rail && !narrow)
+  }
+  React.useEffect(() => {
+    if (!expanding) return
+    const timer = setTimeout(() => setExpanding(false), moveMs("sidebar"))
+    return () => clearTimeout(timer)
+  }, [expanding])
   const [typed, setTyped, memory] = useSidebarFilter(Boolean(search))
   const query = rail ? "" : typed.trim().toLowerCase()
   // One icon at the foot, at its end on the column and in the middle of the rail: the name is a hint and the button's name, not
@@ -472,6 +484,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       data-slot="sidebar"
       // "slide": the frame slides its work area and the width does not ease (theme/motion.css).
       data-sidebar-motion={sidebarMotion && !narrow && !sizing.dragging ? (slides ? "slide" : "") : undefined}
+      data-sidebar-expanding={expanding ? "" : undefined}
       data-collapsed={rail || undefined}
       // The mobile sheet paints the sidebar's surface once, behind this transparent body.
       {...(narrow ? {} : tintAttrs(tint, { region: "sidebar", style: widthStyle }))}
