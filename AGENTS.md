@@ -499,6 +499,8 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
 - Start a new source file with a comment describing it. The catalogue reads that comment. Regenerate
   after changes to props, arguments, comments, public entries or example sources. Keep `agents/starter`
   hand-written. Test its types and app rules alongside the examples.
+- `showcase/canvas/antidraw` is code copied from Antidraw. It keeps its own style and its jsdom tests. Change it with
+  small marked patches, as [its README](showcase/canvas/antidraw/README.md) says.
 - A deliberate exception to the scale (such as a mark sized by its datum) belongs in `OWN_PARTS` in
   `bin/page-audit.mjs`. Use `KNOWN` there for an outstanding toolkit issue. Fix a faulty component
   in Sigrid so every app benefits.
