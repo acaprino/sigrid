@@ -702,7 +702,7 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ra
               {motion ? <motion.Turn key={reveal.changes} open={shown}>{arrow}</motion.Turn> : <span aria-hidden="true" className={cn("inline-flex", shown ? "rotate-90" : "rtl:-scale-x-100")}>{arrow}</span>}
             </button>
           ) : (
-            <div data-slot="sidebar-group-heading" className={cn("flex min-h-6 min-w-0 flex-1 items-center gap-2 px-(--row-pad) pt-1 pb-0.5", rows.results ? "text-ink-mute" : "text-sidebar-mute", GROUP_LABEL)}>
+            <div data-slot="sidebar-group-heading" className={cn("flex min-h-(--control-xs) min-w-0 flex-1 items-center gap-2 px-(--row-pad) pointer-coarse:min-h-6", rows.results ? "text-ink-mute" : "text-sidebar-mute", GROUP_LABEL)}>
               {heading}
             </div>
           )}

@@ -256,7 +256,7 @@ function PageHead({
       )}
     >
       <div className={description != null && !isCollapsed ? "flex min-w-0 items-start gap-2" : "flex min-w-0 items-center gap-2"}>
-        {start ? <div data-slot="page-head-start" className="-ms-2 flex min-h-8 shrink-0 items-center">{start}</div> : null}
+        {start ? <div data-slot="page-head-start" className="-ms-2 flex min-h-[max(2rem,var(--control-sm))] shrink-0 items-center">{start}</div> : null}
         <div className="flex min-w-0 flex-1 flex-col">
           <Title
             ref={headingRef}
@@ -265,6 +265,9 @@ function PageHead({
             className={cn(
               // Give tall glyphs room inside the ellipsis clip while preserving the title row height.
               "mx-0 -my-0.5 w-fit max-w-full truncate py-0.5 text-ink",
+              // Over a description the row aligns at its top: the title's line is centred on the controls beside it.
+              // design-check-ignore-next-line dimension-value: half of what the controls' row has more than one line, less the 2px of the clip room
+              description != null && !isCollapsed && "mt-[max(-0.125rem,calc((max(2rem,var(--control-sm))_-_1lh)/2_-_0.125rem))]",
               isCollapsed ? "type-headline" : "type-title",
               titleRef && FOCUS_TARGET,
             )}
@@ -274,7 +277,7 @@ function PageHead({
           {description != null && !isCollapsed ? <p data-slot="page-head-description" className="m-0 text-xs text-ink-mute">{description}</p> : null}
         </div>
         {/* At least as tall as the title's line, growing with 44px touch buttons so actions never spill outside the head. */}
-        {end ? <div data-slot="page-head-end" className="flex min-h-8 shrink-0 items-center gap-1">{end}</div> : null}
+        {end ? <div data-slot="page-head-end" className="flex min-h-[max(2rem,var(--control-sm))] shrink-0 items-center gap-1">{end}</div> : null}
       </div>
       {search == null ? children : (
         // Both in one cell of a grid: the cell is as tall as the taller, and the one not shown keeps its room.

@@ -577,6 +577,10 @@ test('TitleBar, Toolbar family, Menubar, ToolbarMenu, ToolbarSplitButton and Sel
     const primaryBtn = splitGroup.getByRole('button', { name: 'Export', exact: true })
     const splitMenuBtn = splitGroup.getByRole('button', { name: 'Other export formats', exact: true })
     const splitPopup = page.getByRole('menu', { name: 'Other export formats' })
+    // Its outline takes no room: the pair is as tall as each of its halves.
+    const splitHeight = (await splitGroup.boundingBox())!.height
+    expect(splitHeight).toBe((await primaryBtn.boundingBox())!.height)
+    expect(splitHeight).toBe((await splitMenuBtn.boundingBox())!.height)
 
     await primaryBtn.click()
     await expect(telemetry).toContainText('split:primary-export')

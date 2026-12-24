@@ -29,6 +29,17 @@ test('DayStrip, PageHead and DescriptionList note column behavior, keyboard navi
     await expect(head.locator('[data-slot="page-head-start"]')).toHaveText('Back')
     await expect(head.locator('[data-slot="page-head-end"]')).toHaveText('Add')
     await expect(head.locator('[data-slot="day-strip"]')).toBeVisible()
+    // Over a description too, the title's line is centred on the controls beside it.
+    for (const theme of ['lume', 'base']) {
+      await setBenchState(page, { theme })
+      const offset = await head.evaluate((el) => {
+        const title = el.querySelector('[data-slot="page-head-title"]')!
+        const button = el.querySelector('[data-slot="page-head-end"] button')!.getBoundingClientRect()
+        const { paddingTop, lineHeight } = getComputedStyle(title)
+        return title.getBoundingClientRect().top + parseFloat(paddingTop) + parseFloat(lineHeight) / 2 - (button.top + button.height / 2)
+      })
+      expect(Math.abs(offset), theme).toBeLessThanOrEqual(1)
+    }
 
     // A clipped page title can be read even when the app also targets it on navigation.
     const title = head.locator('[data-slot="page-head-title"]')

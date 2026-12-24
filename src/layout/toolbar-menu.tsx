@@ -71,11 +71,12 @@ export type ToolbarSplitButtonProps = Omit<ToolbarMenuProps, 'iconOnly' | 'align
 /** Two joined controls inside a Toolbar. The default action and the menu always stay together. */
 export function ToolbarSplitButton({ label, menuLabel, icon, onClick, disabled, primaryDisabled, menuDisabled, className, ...menu }: ToolbarSplitButtonProps) {
   return (
-    <span data-slot="toolbar-split-button" role="group" aria-label={label} className={cn('inline-flex shrink-0 items-center rounded-md border border-line bg-paper shadow-xs', className)}>
+    // An outline takes no room: the pair stays as tall as the controls beside it.
+    <span data-slot="toolbar-split-button" role="group" aria-label={label} className={cn('inline-flex shrink-0 items-center rounded-md bg-paper shadow-xs outline-1 -outline-offset-1 outline-line', className)}>
       <ToolbarButton label={label} icon={icon} disabled={disabled || primaryDisabled} onClick={onClick} className="rounded-e-none pointer-coarse:min-h-11 pointer-coarse:min-w-11">
         {label}
       </ToolbarButton>
-      <ToolbarMenu {...menu} label={menuLabel} iconOnly icon={<ChevronDown aria-hidden="true" />} disabled={disabled || menuDisabled} align="end" className="rounded-s-none border-s border-line" />
+      <ToolbarMenu {...menu} label={menuLabel} iconOnly icon={<ChevronDown aria-hidden="true" />} disabled={disabled || menuDisabled} align="end" className="relative rounded-s-none before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:border-s before:border-line before:content-['']" />
     </span>
   )
 }
