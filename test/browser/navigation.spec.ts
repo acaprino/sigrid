@@ -216,13 +216,15 @@ test('desktop navigation keeps UX gallery state consistent across studies and br
   })
 
   await test.step('on a phone the filters wait behind one button and the results start in the upper half', async () => {
-    await page.getByRole('searchbox', { name: 'Search gallery' }).clear()
+    const search = page.getByRole('searchbox', { name: 'Search gallery' })
+    await search.clear()
     await page.setViewportSize({ width: 390, height: 844 })
     const filter = page.getByRole('combobox', { name: 'Filter by theme' })
     await expect(filter).toHaveCount(0)
     const results = page.getByRole('list', { name: 'Gallery results' })
     const top = async () => (await results.boundingBox())!.y - (await page.getByRole('heading', { level: 1 }).boundingBox())!.y
     expect(await top()).toBeLessThan(844 / 2)
+    await search.fill('list')
     const opener = page.getByRole('button', { name: /^Filters/ })
     await opener.click()
     await filter.click()
@@ -231,8 +233,13 @@ test('desktop navigation keeps UX gallery state consistent across studies and br
     await expect(opener).toBeFocused()
     await expect(opener).toContainText('1')
     await opener.click()
-    await page.getByRole('button', { name: 'Clear filters' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Filters' })
+    await sheet.getByRole('button', { name: 'Clear filters' }).press('Enter')
     await expect(filter).toContainText('All themes')
+    // The sheet clears what it shows, so the words of the search stay, and keeps the focus.
+    await expect(sheet.getByRole('heading', { name: 'Filters' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(search).toHaveValue('list')
   })
 })
 

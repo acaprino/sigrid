@@ -106,7 +106,7 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
   useCommand({ id: 'go.home', label: 'Go to Start', group: 'Go to', keys: '1', icon: PLACES.home.icon, run: () => go('home') })
   useCommand({ id: 'go.settings', label: 'Go to Settings', group: 'Go to', keys: '2', icon: PLACES.settings.icon, run: () => go('settings') })
   // What can be taken back is done at once and offers Undo in a notice; Z takes the latest back.
-  useInteractionUndo({
+  const { undoLast } = useInteractionUndo({
     group: 'Steps',
     onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
     onConsumed: (entry) => dismiss(entry.id),
@@ -150,7 +150,8 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
           <Button
             variant="outline"
             onAction={() => {
-              setDone((list) => list.slice(0, -1))
+              // Its own Undo, so that the notice still in sight and Z do not offer the same step again.
+              if (!undoLast()) setDone((list) => list.slice(0, -1))
               // This button goes with the screen it is on.
               focusContent()
             }}

@@ -2,7 +2,7 @@
 // A whole app in the toolkit's frame, written by hand (showcase/written/mail.tsx) and run in the showcase. It is `src/App.tsx`
 // of a project; where it runs and its window come from `@acaprino/sigrid/tauri`.
 import { useState, type ReactNode } from 'react'
-import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
+import { focusContent, useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import {
   Avatar, Button, Cluster, Column, Count, Heading, Icon, Switch, Text,
 } from '@acaprino/sigrid/primitives'
@@ -66,6 +66,8 @@ export function App({ initialScreen = 'inbox' }: { initialScreen?: Screen }) {
     const left = messages.filter((other) => other !== entry)
     setMessages(left)
     setSelected(left[Math.min(at, left.length - 1)]?.id ?? '')
+    // The button leaves with the last message.
+    if (!left.length) focusContent()
     say('Archived', () => {
       setMessages((list) => [...list.slice(0, at), entry, ...list.slice(at)])
       setSelected(entry.id)

@@ -1,6 +1,6 @@
 // Tasks: A to-do list: a sidebar on a computer, tabs at the foot on a phone, a list with its details, a board and a settings page.
 import { useState, type ReactNode } from 'react'
-import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
+import { focusContent, useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import {
   Avatar, Button, Card, Cluster, Column, Count, Grid, Heading, Icon, Input, Switch, Text, Textarea,
   ToggleGroup, ToggleGroupItem,
@@ -75,11 +75,14 @@ export function App({ initialScreen = 'today' }: { initialScreen?: Screen }) {
     setTasks((list) => [...list, task])
     setSelected(task.id)
     setDetails(true)
+    if (!now) focusContent()
     go('today')
     say('Added to Today', () => setTasks((list) => list.filter((entry) => entry.id !== task.id)))
   }
   const complete = (id: string) => {
     change(id, { done: true })
+    // The button leaves with the last task.
+    if (open.length === 1) focusContent()
     say('Completed', () => change(id, { done: false }))
   }
 

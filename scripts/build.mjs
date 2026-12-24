@@ -119,6 +119,7 @@ for (const [entry, name, engine] of [
 // it holds, first where it is used and then beside a part that has nothing to do with it.
 for (const [what, text, entry, user, other] of [
   ['the Italian words', 'Suoni dell\'interfaccia', 'assemblies', 'ITALIAN_SOUND_SETTINGS_TEXT', 'useCommand'],
+  ['the Italian words', 'Suoni dell\'interfaccia', 'assemblies', 'ITALIAN_SOUND_SETTINGS_TEXT', 'applyKeptScheme'],
   ['the sound bank', 'bandpass', 'assemblies', 'SoundSettings', 'useCommand'],
   ['the list of the theme variables', 'listThemeVariables', 'index', 'copyTheme', 'applyTheme'],
 ]) {
