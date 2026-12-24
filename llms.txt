@@ -15,7 +15,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [Choose a part by its job](AGENTS.md#choose-a-part-by-its-job) for primitives, components, assemblies and layouts. Look up each import in the installed catalogue, including dedicated entries such as `/avatar-picker`, `/chart` and `/generative`.
 - [Choose the control by the need](docs/screen-rules.md#choose-the-control-by-the-need) for filters, amounts, ratings, days and other choices
 - [Quick start](README.md#quick-start) to scaffold an app with `sigrid-new` from a release
-- [Sigrid Canvas and the sigrid-canvas skill](docs/design-canvas.md) for live frame comparisons of the examples, test apps and UX flows, Antidraw layout intake, MCP review of a selected frame and its comments, and resolving a comment after the requested change is made and checked
+- [Sigrid Canvas and the sigrid-canvas skill](docs/design-canvas.md) for live frame comparisons of the examples, test apps and UX flows, comments pinned to an element, inspecting a preview, Antidraw layout intake, MCP review of a selected frame, and resolving or dismissing a comment
 - [Starter instructions](agents/starter/AGENTS.md) for the routes, commands, preferences and checks
 - [Theme](agents/starter/src/look.ts), [entry file](agents/starter/src/main.tsx), [app shell](agents/starter/src/App.tsx) and [settings](agents/starter/src/Settings.tsx) for working provider and Undo wiring
 - [Catalogue](agents/catalog.json) generated from public exports. Query `npm exec --no -- sigrid-catalog Button useCommand ToastItem --json` for import paths, props, calls and types.

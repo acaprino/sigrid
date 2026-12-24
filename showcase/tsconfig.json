@@ -9,8 +9,10 @@
       "vite/client"
     ],
     "resolveJsonModule": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "baseUrl": "..",
     "paths": {
+      "@/*": ["showcase/canvas/antidraw/*"],
       "@acaprino/sigrid": [
         "src/index.ts"
       ],

@@ -8,6 +8,7 @@
     "types": ["node"],
     "baseUrl": ".",
     "paths": {
+      "@/*": ["showcase/canvas/antidraw/*"],
       "@acaprino/sigrid": ["src/index.ts"],
       "@acaprino/sigrid/tauri": ["tauri/index.ts"],
       "@acaprino/sigrid/shell": ["shell/index.ts"],

@@ -921,9 +921,15 @@ desktop targets:
 
 ## Antidraw
 
-[Antidraw 0.0.25-alpha](https://github.com/AntidrawHQ/antidraw/tree/4ad3db0e229f260548a4cda7b5cf3151f8eff302)
-(Copyright 2026 AntidrawHQ) informed Sigrid Canvas, layout reader and local agent handoff.
-See the [source mapping](docs/component-provenance.md#sigrid-canvas). The integration adds no Antidraw dependency.
+[Antidraw 0.0.27-alpha](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4)
+(commit `3619a557`, **MIT**, Copyright (c) 2026 AntidrawHQ) supplies the canvas, frame editing, element inspector and
+pinned comments of Sigrid Canvas. The copied and adapted files are in `showcase/canvas/antidraw/`, with the upstream
+`LICENSE` beside them. They run in the showcase only and are not in the npm package.
+The package does contain one Antidraw function: `revOf` in `bin/canvas-selection.mjs`, from
+`packages/shell/src/shared/utils/rev.ts`. See the [source mapping](docs/component-provenance.md#sigrid-canvas).
+
+The copied stores use `zustand` 5.1.0 (**MIT**, Copyright (c) 2019 Paul Henschel), pinned as a development dependency
+of the showcase. React Flow installs the same library for `GraphCanvas`.
 
 ```text
 MIT License

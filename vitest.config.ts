@@ -4,6 +4,8 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   resolve: {
     alias: [
+      // The code copied from Antidraw keeps its own import paths.
+      { find: /^@\//, replacement: fileURLToPath(new URL('./showcase/canvas/antidraw/', import.meta.url)) },
       ...['primitives', 'components', 'layout', 'assemblies', 'reorder', 'widget-grid', 'shaders', 'chart', 'motion', 'generative/core', 'generative'].map((entry) => ({
         find: `@acaprino/sigrid/${entry}`,
         replacement: fileURLToPath(new URL(`./src/${entry}.ts`, import.meta.url)),
@@ -15,7 +17,7 @@ export default defineConfig({
     ],
   },
   test: {
-    include: ['test/**/*.test.ts', 'test/**/*.test.tsx'],
+    include: ['test/**/*.test.ts', 'test/**/*.test.tsx', 'showcase/canvas/antidraw/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: ['test/setup.ts'],
     // Material Color Utilities imports its own files without the `.js` extension: Node's ESM loader refuses them, so

@@ -17,10 +17,16 @@ function fileOf(id: ExampleId) {
   return BENCH_APPS.has(id) ? 'showcase/theme-bench-apps.tsx' : 'showcase/theme-layout-apps.tsx'
 }
 
-function AppPreview({ app, screen, theme, scheme: initialScheme }: PreviewProps & { app: ExampleId }) {
+function AppPreview({ app, screen, theme, scheme: given }: PreviewProps & { app: ExampleId }) {
   const info = exampleInfo(app)
   const [place, setPlace] = React.useState(screen)
-  const [scheme, setScheme] = React.useState<Scheme>(initialScheme)
+  // The app's own switch holds until the frame's scheme changes: on Default, that is when the system's does.
+  const [scheme, setScheme] = React.useState<Scheme>(given)
+  const [last, setLast] = React.useState<Scheme>(given)
+  if (last !== given) {
+    setLast(given)
+    setScheme(given)
+  }
   const { width, height } = useViewport()
   const choice: ThemeChoice = theme === 'base' ? 'base' : isThemePresetId(theme) ? theme : isThemePresetId(app) ? app : 'base'
   const desktop = width >= 600
