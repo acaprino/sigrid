@@ -679,7 +679,8 @@ function ItemRow({ title, wrapTitle = false, lead = false, wrapDescription = fal
     node.focus({ preventScroll: true })
   })
   // On the chosen row the muted ink would not keep its contrast on the tint: the row's own ink, a step quieter.
-  const quiet = current ? "opacity-80" : "text-ink-mute"
+  // A toned `Text` given as the meta takes that ink too, or its own muted colour would be dimmed twice.
+  const quiet = current ? "opacity-80 [&_[data-slot=text]]:text-inherit" : "text-ink-mute"
   const body = (
     <>
       {unread === undefined ? null : (

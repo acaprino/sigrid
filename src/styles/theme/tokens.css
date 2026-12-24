@@ -240,8 +240,9 @@
   --color-sidebar-place-count: #1f1f1f;
   --color-sidebar-place-count-ink: #fafafa;
 
-  /* The words over a picture (`CoverLayout`): one fixed colour each, light over a dark picture and dark over a light
-     one. The picture is the same in light and in dark, so they do not follow the scheme. */
+  /* The words over a picture (`CoverLayout`, the captions of `MediaCard` and `MediaStage`, the line of `ImageCompare`):
+     one fixed colour each, light over a dark picture and dark over a light one. The picture is the same in light and
+     in dark, so they do not follow the scheme. */
   --color-picture-ink-light: #ffffff;
   --color-picture-ink-dark: #161616;
 }

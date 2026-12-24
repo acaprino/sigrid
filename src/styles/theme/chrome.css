@@ -843,9 +843,12 @@ svg[data-local-sec-tone="muted"] {
     outline: 1.5px solid var(--color-ink-mute);
     outline-offset: -1.5px;
   }
+  /* The on track keeps an edge in the 3:1 mark: a light primary (Kinetic's amber, 1.8:1 on the page) would have none.
+     Where the primary is the mark itself the edge is the fill's own colour. */
   & [data-slot="switch-control"][data-state="checked"] {
     background-color: var(--color-primary);
-    outline: none;
+    outline: 1.5px solid var(--color-accent-mark);
+    outline-offset: -1.5px;
   }
   /* The resting edge above is an outline too: the keyboard ring comes after it, so it is never hidden. */
   & [data-slot="switch-control"][data-focus-visible] {
@@ -939,7 +942,7 @@ svg[data-local-sec-tone="muted"] {
     display: none;
   }
   & :is([data-slot="nav-item"]:not([data-in-surface]), [data-slot="nav-item-surface"]) {
-    border-radius: 12px;
+    border-radius: var(--radius-md);
   }
   & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current]) {
     background-color: var(--surface-muted);
@@ -1049,10 +1052,11 @@ svg[data-local-sec-tone="muted"] {
     border-radius: var(--radius-sm);
     font-size: 0.8125rem;
     font-weight: 500;
+    /* In dark `raised` is the track's own shade (1.01:1): the chosen sheet is a step lighter there, with a hairline. */
     &[data-state="on"] {
-      background-color: var(--color-raised);
+      background-color: var(--own-light, var(--color-raised)) var(--own-dark, color-mix(in srgb, var(--color-ink) 12%, var(--color-raised)));
       color: var(--color-ink);
-      box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
+      box-shadow: var(--own-light, 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent)) var(--own-dark, inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent));
       &:has([data-slot="highlight"]) {
         background-color: transparent;
         box-shadow: none;
@@ -1060,8 +1064,8 @@ svg[data-local-sec-tone="muted"] {
     }
     & [data-slot="highlight"] {
       border-radius: var(--radius-sm);
-      background-color: var(--color-raised);
-      box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
+      background-color: var(--own-light, var(--color-raised)) var(--own-dark, color-mix(in srgb, var(--color-ink) 12%, var(--color-raised)));
+      box-shadow: var(--own-light, 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent)) var(--own-dark, inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent));
     }
   }
   & [data-slot="table-header"] {
@@ -1264,8 +1268,9 @@ svg[data-local-sec-tone="muted"] {
 [data-slot="input-group"] > [data-slot="input"] {
   box-shadow: none;
 }
+/* The composer is a field: the field's own contact shadow, never a card's ring around its border (two edges). */
 [data-slot="prompt-input"]:not(:has(textarea:focus-visible)) {
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--surface-field);
 }
 @media (hover: hover) {
   [data-slot="card"][data-pressed]:hover {
@@ -1280,6 +1285,10 @@ svg[data-local-sec-tone="muted"] {
 :is([data-slot="slider-thumb"], [data-slot="switch-thumb"]:not([data-state="checked"])) {
   background-color: var(--own-light, var(--color-raised)) var(--own-dark, var(--color-ink));
 }
+/* Off and invalid, the track is the soft error tint: a light thumb would vanish on it (1.1:1), so the thumb is the error colour. */
+[data-slot="switch-thumb"][data-invalid]:not([data-state="checked"]) {
+  background-color: var(--color-destructive);
+}
 [data-slot="badge"] {
   border-radius: var(--radius-chip, 6px);
 }
@@ -1287,7 +1296,7 @@ svg[data-local-sec-tone="muted"] {
 /* Nested concentric border radius (R_outer = R_inner + padding, DESIGN.md R7 / Shapes):
    Every padded surface computes its outer corner from `--radius-md` (or `--radius-sm`) plus its padding so arcs share
    one centre of curvature across all ThemeShape presets (`sharp`, `soft`, `round`) and custom radii.
-   Capped at `l3 + 6px` (12px `sharp`, 16px `soft`, 20px `round`; `l3` alone, so no corner, under `square`) so large padded containers stay cohesive with the
+   Capped at `l3 + min(6px, l3)` (12px `sharp`, 16px `soft`, 20px `round`; `l3` alone, so no corner, under `square`) so large padded containers stay cohesive with the
    controls inside them. */
 :where(
   [data-slot="preview-card"],
@@ -1368,8 +1377,15 @@ svg[data-local-sec-tone="muted"] {
     background-color: var(--color-popover);
   }
 }
-/* A card nested inside another card, dialog or popover inherits l2 so `(l2 + pad) - pad = l2` stays concentric. */
-:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="card"] {
+/* A card nested inside another card, dialog or popover inherits l2 so `(l2 + pad) - pad = l2` stays concentric. The
+   padded surfaces a card holds (a note, a choice, an attachment, a drop area, a preview) do the same: outside a card
+   they keep their own concentric corner, inside one they are never rounder than the card around them. */
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="card"],
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="note"],
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="choice-card"],
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="attachment-item"],
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="file-drop"],
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="preview-card"] {
   border-radius: var(--radius-md, 6px);
 }
 /* A segment track holds its items half a spacing step inside its edge, so the chosen item lies in the track and never
@@ -1385,4 +1401,9 @@ svg[data-local-sec-tone="muted"] {
 [data-tabs="bold"] [data-slot="toggle-group"] {
   --segment-track-radius: min(var(--radius-md, 6px), calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
   border-radius: var(--segment-track-radius);
+}
+/* The pills of an InputGroup stay round under bold tabs: a 6px track around pill items read as two shapes. The quiet
+   chrome keeps its own l2 track and l1 items. */
+[data-tabs="bold"]:not([data-chrome="quiet"]) [data-slot="input-group"] [data-slot="toggle-group"] {
+  --segment-track-radius: 9999px;
 }

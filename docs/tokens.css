@@ -475,11 +475,11 @@
   --text-xs--line-height: calc(1.125 / 0.8125);
 }
 @media (pointer: coarse) {
-  :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="workspace-switcher-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+  :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-icon-empty], [data-slot="tree-icon-empty"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="workspace-switcher-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
     --spacing: calc(0.25rem * var(--glyph-step, 1.25));
   }
 }
-[data-touch-text] :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="workspace-switcher-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+[data-touch-text] :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-icon-empty], [data-slot="tree-icon-empty"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="workspace-switcher-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
   --spacing: calc(0.25rem * var(--glyph-step, 1.25));
 }
 :root {
@@ -970,11 +970,32 @@
 [data-tabs="bold"] [data-slot="toggle-group"] {
   --segment-track-radius: min(var(--radius-md, 6px), calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
 }
+[data-tabs="bold"]:not([data-chrome="quiet"]) [data-slot="input-group"] [data-slot="toggle-group"] {
+  --segment-track-radius: 9999px;
+}
 [data-slot="material-surface"][data-texture="node-pulse"] {
   --pulse-link: #71a6c8;
   --pulse-link-lit: #ffc574;
   --pulse-node: #86afc9;
   --pulse-node-lit: #ffdc96;
+}
+[data-slot="silk-stage-ground"] {
+  --silk-tint: var(--color-selected);
+  --silk-a: var(--own-light, var(--silk-tint)) var(--own-dark, color-mix(in oklab, var(--color-primary) 42%, var(--color-paper-2)));
+  --silk-b: var(--own-light, color-mix(in oklab, var(--color-accent-mark) 36%, var(--silk-tint))) var(--own-dark, color-mix(in oklab, var(--color-primary) 58%, var(--color-paper-2)));
+  --silk-c: var(--own-light, color-mix(in oklab, var(--silk-tint) 74%, var(--color-paper-2))) var(--own-dark, color-mix(in oklab, var(--color-accent-mark) 32%, var(--color-paper-2)));
+  --silk-main: var(--own-light, 0.6) var(--own-dark, 0.38);
+  --silk-soft: var(--own-light, 0.4) var(--own-dark, 0.26);
+  --silk-fold: var(--own-light, 0.56) var(--own-dark, 0.32);
+  --silk-edge: var(--own-light, 0.12) var(--own-dark, 0.13);
+}
+[data-own-color] [data-slot="silk-stage-ground"] {
+  --silk-tint: color-mix(in oklab, var(--color-accent-mark) 18%, var(--color-paper));
+}
+[data-slot="silk-stage"][data-lit] > [data-slot="silk-stage-ground"] {
+  --silk-main: var(--own-light, 0.82) var(--own-dark, 0.52);
+  --silk-soft: var(--own-light, 0.54) var(--own-dark, 0.38);
+  --silk-edge: var(--own-light, 0.2) var(--own-dark, 0.18);
 }
 [data-slot="heatmap"] {
   --heat-0: color-mix(in srgb, var(--color-ink) 7%, transparent);

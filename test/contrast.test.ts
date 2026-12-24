@@ -61,6 +61,11 @@ function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [stri
     out.push(['sidebar-ink on sidebar-paper', contrast(at('sidebar-ink'), bar), 7])
     text('sidebar-mute on sidebar-paper', at('sidebar-mute'), bar)
     text('sidebar-accent on sidebar-paper', at('sidebar-accent'), bar)
+    // Inside the bar the focus ring is the bar's own accent (`data-sidebar="own"`, surfaces.css): R8 on the bar and on its chosen row.
+    part('the focus ring on sidebar-paper', at('sidebar-accent'), bar)
+    part('the focus ring on sidebar-selected', at('sidebar-accent'), at('sidebar-selected'))
+    // A ghost button in the bar reads in the bar's ink, at rest and on its 10% hover fill.
+    text('sidebar-ink on a hovered control of the bar', at('sidebar-ink'), over(at('sidebar-ink'), bar, 0.1))
     text('sidebar-selected-ink on sidebar-selected', at('sidebar-selected-ink'), at('sidebar-selected'))
     part('sidebar-selected-accent on sidebar-selected', at('sidebar-selected-accent'), at('sidebar-selected'))
     text('sidebar-selected-accent-ink on sidebar-selected-accent', at('sidebar-selected-accent-ink'), at('sidebar-selected-accent'))

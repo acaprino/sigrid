@@ -371,7 +371,6 @@
     --data-gradient: linear-gradient(135deg, var(--data-gradient-start) 0%, var(--data-gradient-end) 100%);
   }
   [data-chrome="tactile"] {
-    --radius-nest: 0px;
     --radius-icon-button: 9999px;
     --ring-stroke-sm: 3px;
     --ring-stroke-md: 5px;
@@ -692,6 +691,17 @@
     --color-info-soft: var(--_tl, #e1e6ed) var(--_td, #2c3547);
     --line-subtle: color-mix(in srgb, var(--color-ink) 10%, transparent);
     --glass-overlay-background: initial;
+  }
+}
+
+/* A bar of its own colours (`data-sidebar="own"`, a dark or solid column) draws the focus ring in its own accent: the
+   page's ring is solved for the page's grounds and can be as dark as the bar (1.2:1 on Brera's navy). R8 holds 3:1
+   there too (test/contrast.test.ts). In the layer: a tinted bar states its own ring above. */
+@layer theme {
+  :root[data-sidebar="own"] [data-slot="sidebar"],
+  :root[data-sidebar="own"] [data-slot="rail"],
+  :root[data-sidebar="own"] [data-slot="drawer"] {
+    --color-ring: var(--color-sidebar-accent);
   }
 }
 

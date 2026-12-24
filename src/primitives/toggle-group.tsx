@@ -107,6 +107,12 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
     const chosen = el.querySelector<HTMLElement>(':scope > [data-slot="toggle-group-item"][data-state="on"]')
     if (chosen) keepInSight(el, chosen)
   }, [fit, value])
+  // With every item disabled the group has nothing to move to: out of the Tab order, or it is a stop with no ring.
+  const [reachable, setReachable] = React.useState(true)
+  React.useLayoutEffect(() => {
+    const el = track.current
+    if (el) setReachable(el.querySelector(':scope > [data-slot="toggle-group-item"]:not(:disabled)') !== null)
+  })
   // In an inline row of a form the group sits beside the label, on the same line as the other rows' values.
   const compact = row?.inRow === true && row.layout === "inline" && !fill
   const group = React.useMemo(() => ({ value, motion, id, fill, compact }), [value, motion, id, fill, compact])
@@ -151,6 +157,7 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
         fill ? "w-full" : "w-fit",
         className
       )}
+      {...(reachable ? {} : { tabIndex: -1 })}
       {...props}
     >
       <GroupContext.Provider value={group}>{children}</GroupContext.Provider>

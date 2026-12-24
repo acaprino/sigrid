@@ -7251,7 +7251,7 @@
         {
          "name": "end",
          "type": "React.ReactNode",
-         "doc": "At the end of the title's line, before the built-in chevron on cards that open: a `Badge`, an amount, a time."
+         "doc": "At the end of the title's line, before the built-in chevron on cards that open: a `Badge`, an amount, a time. Where it does not fit beside the title it moves to a line of its own under it."
         },
         {
          "name": "href",

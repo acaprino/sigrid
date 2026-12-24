@@ -11,6 +11,7 @@ import { useWords } from "../words"
 import { SearchField } from "../components/search-field"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { SIDEBAR_HEADER_CLASS, SIDEBAR_SEARCH_CLASS, SidebarNav, useSidebarFilter } from "./sidebar"
+import { SIDEBAR_GHOST_CLASS } from "./sidebar-row"
 
 export type DrawerProps = {
   /** Name of the navigation for screen readers («Main»); also the accessible title of the drawer. */
@@ -48,7 +49,7 @@ function Drawer({ "aria-label": label, open, onOpenChange, side = "left", header
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side={side} showCloseButton={false} initialFocus={coarse ? touchFocus : undefined} animated={animated} {...tintAttrs(tint, { region: "sidebar" })} className="gap-0 bg-sidebar-paper">
         <SheetTitle className="sr-only">{label}</SheetTitle>
-        <div data-slot="drawer" className={cn("flex h-full w-full shrink-0 flex-col gap-(--sidebar-gap) p-(--sidebar-pad) text-sm text-sidebar-ink [--search-pad:var(--row-pad)]", className)}>
+        <div data-slot="drawer" className={cn("flex h-full w-full shrink-0 flex-col gap-(--sidebar-gap) p-(--sidebar-pad) text-sm text-sidebar-ink [--search-pad:var(--row-pad)]", SIDEBAR_GHOST_CLASS, className)}>
           {header ? (
             <div data-slot="drawer-header" className={cn("shrink-0", SIDEBAR_HEADER_CLASS)}>
               {header}

@@ -541,12 +541,12 @@ function ImageNodeView({ node, selected, editor, updateAttributes }: NodeViewPro
         />
         {showHandles ? (
           <>
-            <span data-resize-handle="nw" onPointerDown={startResize('both', -1, -1)} className="absolute -start-1.5 -top-1.5 size-3 cursor-nwse-resize rtl:cursor-nesw-resize rounded-xs border border-raised bg-accent-mark" />
-            <span data-resize-handle="ne" onPointerDown={startResize('both', 1, -1)} className="absolute -end-1.5 -top-1.5 size-3 cursor-nesw-resize rtl:cursor-nwse-resize rounded-xs border border-raised bg-accent-mark" />
-            <span data-resize-handle="sw" onPointerDown={startResize('both', -1, 1)} className="absolute -start-1.5 -bottom-1.5 size-3 cursor-nesw-resize rtl:cursor-nwse-resize rounded-xs border border-raised bg-accent-mark" />
-            <span data-resize-handle="se" onPointerDown={startResize('both', 1, 1)} className="absolute -end-1.5 -bottom-1.5 size-3 cursor-nwse-resize rtl:cursor-nesw-resize rounded-xs border border-raised bg-accent-mark" />
-            <span data-resize-handle="e" onPointerDown={startResize('x', 1, 0)} className="absolute -end-1.5 top-1/2 size-2.5 -translate-y-1/2 cursor-ew-resize rounded-xs border border-raised bg-accent-mark" />
-            <span data-resize-handle="s" onPointerDown={startResize('y', 0, 1)} className="absolute start-1/2 -bottom-1.5 size-2.5 -translate-x-1/2 cursor-ns-resize rounded-xs border border-raised bg-accent-mark" />
+            <span data-resize-handle="nw" onPointerDown={startResize('both', -1, -1)} className="absolute -start-1.5 -top-1.5 size-3 cursor-nwse-resize rtl:cursor-nesw-resize rounded-sm border border-raised bg-accent-mark" />
+            <span data-resize-handle="ne" onPointerDown={startResize('both', 1, -1)} className="absolute -end-1.5 -top-1.5 size-3 cursor-nesw-resize rtl:cursor-nwse-resize rounded-sm border border-raised bg-accent-mark" />
+            <span data-resize-handle="sw" onPointerDown={startResize('both', -1, 1)} className="absolute -start-1.5 -bottom-1.5 size-3 cursor-nesw-resize rtl:cursor-nwse-resize rounded-sm border border-raised bg-accent-mark" />
+            <span data-resize-handle="se" onPointerDown={startResize('both', 1, 1)} className="absolute -end-1.5 -bottom-1.5 size-3 cursor-nwse-resize rtl:cursor-nesw-resize rounded-sm border border-raised bg-accent-mark" />
+            <span data-resize-handle="e" onPointerDown={startResize('x', 1, 0)} className="absolute -end-1.5 top-1/2 size-2.5 -translate-y-1/2 cursor-ew-resize rounded-sm border border-raised bg-accent-mark" />
+            <span data-resize-handle="s" onPointerDown={startResize('y', 0, 1)} className="absolute start-1/2 -bottom-1.5 size-2.5 -translate-x-1/2 cursor-ns-resize rounded-sm border border-raised bg-accent-mark" />
           </>
         ) : null}
       </span>
