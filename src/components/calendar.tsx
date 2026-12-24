@@ -1,8 +1,10 @@
 // Month, year and day calendar grid on Ark UI's DatePicker (`@ark-ui/react/date-picker`): title between two plain
 // arrows, weekday row in semibold muted text, days as 36px plain buttons with l2 corners and a quiet fill under the
 // pointer, the chosen day solid in the accent, today marked by a short spot dash under the number, 16px of padding.
+// With large text on a narrow place the title takes the lines it needs and the days that do not fit scroll sideways.
 // The grid itself is not written here: it is the day, month and year views of Ark UI's DatePicker. It lives inside a `DatePicker.Root` (see
-// `components/DateField.tsx`), which holds the value.
+// `components/DateField.tsx`), which holds the value. In an `inline` root the calendar is also the picker's content (Zag
+// looks there for the day to focus): it stands bare in the root, with no `DatePicker.Content` around it.
 // Ark gives the grid and its keyboard (arrows between days, PageUp and PageDown for the month, with Shift for the year,
 // Home and End for the week, Enter chooses; one day only has `tabIndex` 0), the days outside the month, today, the
 // title that opens the months and then the years, and the announcement of the month when it changes.
@@ -74,7 +76,7 @@ function Header({ view }: { view: View }) {
       </DatePicker.PrevTrigger>
       <DatePicker.ViewTrigger
         aria-label={next}
-        className={cn('h-(--cell-size) min-w-0 flex-1 select-none rounded-md px-2 font-semibold text-sm hover:bg-ink/6 active:bg-ink/10 disabled:hover:bg-transparent', FOCUS_RING)}
+        className={cn('min-h-(--cell-size) min-w-0 flex-1 select-none rounded-md px-1 wrap-anywhere font-semibold text-sm hover:bg-ink/6 active:bg-ink/10 disabled:hover:bg-transparent', FOCUS_RING)}
       >
         <DatePicker.RangeText key={range} data-reveal={changed ? 'label' : undefined} />
       </DatePicker.ViewTrigger>
@@ -83,6 +85,14 @@ function Header({ view }: { view: View }) {
       </DatePicker.NextTrigger>
     </DatePicker.ViewControl>
   )
+}
+
+/** Zag focuses a day without scrolling: where the days scroll sideways, the focused one is brought in with its ring. */
+function revealDay({ currentTarget: box, target }: React.FocusEvent<HTMLDivElement>) {
+  if (box.scrollWidth <= box.clientWidth) return
+  const day = target.getBoundingClientRect()
+  const { left, right } = box.getBoundingClientRect()
+  box.scrollLeft += Math.min(0, day.left - 4 - left) + Math.max(0, day.right + 4 - right)
 }
 
 /** The twelve months, or the years of a decade: four per row. */
@@ -187,7 +197,12 @@ function Calendar({ onPressSelected, animated, className }: CalendarProps) {
     heading?: string,
     headingId?: string,
   ) => (
-    <div className="flex w-(--month-width) max-w-full flex-col gap-2">
+    // The 4px around the days, taken back by the margin, is the room of a focus ring at the edge of a box that scrolls.
+    <div
+      onFocus={revealDay}
+      // design-check-ignore-next-line dimension-value: the month's width and the 4px of room on each side
+      className="-m-1 flex w-[calc(var(--month-width)+0.5rem)] max-w-[calc(100%+0.5rem)] flex-col gap-2 overflow-x-auto overscroll-x-contain p-1"
+    >
       {heading ? (
         <p id={headingId} className="text-center text-xs font-medium text-ink-soft">
           {heading}
@@ -251,6 +266,7 @@ function Calendar({ onPressSelected, animated, className }: CalendarProps) {
   )
   return (
     <div
+      {...(picker.inline ? picker.getContentProps() : {})}
       ref={root}
       data-slot="calendar"
       data-label-motion={motion ? '' : undefined}
@@ -259,12 +275,13 @@ function Calendar({ onPressSelected, animated, className }: CalendarProps) {
         // The calendar is as wide as its days at their size (`--cell-base`), and never wider than its place: it is the
         // container its days are measured in (`cqi`), so where the place is narrower (a phone of 320px, a narrow card)
         // each day is a seventh of what is left, still square, and the arrows and Sunday stay inside.
-        '@container w-(--calendar-width) max-w-full p-4 [--cell-base:var(--control-sm)] pointer-coarse:[--cell-base:2.75rem]',
+        // design-check-ignore-next-line dimension-value: 16px whatever the size of the text, whose growth the days need
+        '@container w-(--calendar-width) max-w-full p-[16px] outline-hidden [--cell-base:var(--control-sm)] pointer-coarse:[--cell-base:2.75rem]',
         // One month (or two, one under the other): seven days, the six 4px gaps between them, 16px of padding each side.
         // Two side by side: twice that, and 16px between the months.
         sideBySide
-          ? '[--calendar-width:calc(14*var(--cell-base)+6rem)] [--cell-size:min(var(--cell-base),calc(((100cqi-1rem)/2-1.5rem)/7))]'
-          : '[--calendar-width:calc(7*var(--cell-base)+3.5rem)] [--cell-size:min(var(--cell-base),calc((100cqi-1.5rem)/7))]',
+          ? '[--calendar-width:calc(14*var(--cell-base)+4rem+32px)] [--cell-size:min(var(--cell-base),calc(((100cqi-1rem)/2-1.5rem)/7))]'
+          : '[--calendar-width:calc(7*var(--cell-base)+1.5rem+32px)] [--cell-size:min(var(--cell-base),calc((100cqi-1.5rem)/7))]',
         '[--month-width:calc(7*var(--cell-size)+1.5rem)]',
         className,
       )}
