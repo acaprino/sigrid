@@ -5,7 +5,8 @@
 // - A second press that comes with the first (a double click) is not a confirmation: nothing is done in the 400ms
 //   after it is armed.
 // - Both words keep their room, so it is as wide armed as at rest: a second press at the same point lands on it, and
-//   the controls beside it do not move (R14).
+//   the controls beside it do not move (R14). An `icon` shown alone (`ActionDisplay` `'icons'`) keeps no room for the
+//   question, which appears beside it once armed.
 // - The change of its word is said to screen readers (a polite status beside the button, as `CopyButton` does: a
 //   status inside a button takes its name away), so the question is heard, not only seen.
 import * as React from "react"

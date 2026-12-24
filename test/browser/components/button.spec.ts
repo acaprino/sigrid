@@ -332,6 +332,11 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
       if (theme === 'margin') {
         const [atRest, hovered] = [await contrastOf(page, looks.rest.edge, looks.rest.fill), await contrastOf(page, looks.hover.edge, looks.rest.fill)]
         expect(hovered).toBeGreaterThan(atRest)
+        // The edge of an error is not repainted by the stronger one.
+        await outline.evaluate((el) => el.setAttribute('aria-invalid', 'true'))
+        const invalid = await pointerLooks(outline)
+        expect([invalid.hover.edge, invalid.press.edge]).toEqual([invalid.rest.edge, invalid.rest.edge])
+        await outline.evaluate((el) => el.removeAttribute('aria-invalid'))
       }
       // A toggle that is on takes the same two steps over its own tint, in every variant.
       for (const [name, toggled] of [['ghost', stage.getByTestId('toggled-ghost')], ['outline', stage.locator('[data-testid^="action-mode-"][aria-pressed="true"]')]] as const) {
@@ -339,6 +344,11 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
         expect(on.hover.fill, `toggled ${name} ${theme} ${scheme}`).not.toBe(on.rest.fill)
         expect(on.press.fill, `toggled ${name} ${theme} ${scheme}`).not.toBe(on.hover.fill)
         expect(on.press.fill, `toggled ${name} ${theme} ${scheme} is not the press of an untoggled one`).not.toBe(looks.press.fill)
+        // Disabled and still in the Tab order (a disabled reason), it stays as it is.
+        await toggled.evaluate((el) => el.setAttribute('data-disabled', ''))
+        const off = await pointerLooks(toggled)
+        expect([off.hover.fill, off.press.fill], `disabled toggled ${name} ${theme} ${scheme}`).toEqual([off.rest.fill, off.rest.fill])
+        await toggled.evaluate((el) => el.removeAttribute('data-disabled'))
       }
       // The capsule of `morph` paints the fill of its variant: it has the variant's states too.
       for (const id of ['morph-outline', 'morph-secondary']) {

@@ -932,8 +932,16 @@ svg[data-local-sec-tone="muted"] {
     font-weight: 600;
     color: var(--color-ink-mute);
   }
-  /* Stacked, an item is a row: its 44px area would lie over the item above and take its presses. */
+  /* Stacked, the track turns its corners one inset (3px and its border) outside those of an item: a capsule as tall as
+     the stack would leave the chosen pill outside it. */
+  & [data-slot="toggle-group"][data-fit="stack"] {
+    border-radius: calc(0.875rem + 4px);
+  }
+  /* With a finger an item is a row: its 44px area would lie over the item above and take its presses. */
   @media (pointer: coarse) {
+    & [data-slot="toggle-group"][data-fit="stack"] {
+      border-radius: calc(var(--touch-target) / 2 + 4px);
+    }
     & [data-slot="toggle-group"][data-fit="stack"] > [data-slot="toggle-group-item"] {
       min-height: var(--touch-target);
     }
