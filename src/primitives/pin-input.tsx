@@ -220,8 +220,8 @@ function PinInput({
               aria-label={words.digit(index + 1, length)}
               data-slot="pin-input-cell"
               className={cn(
-                "size-11 rounded-md border border-input bg-raised text-center font-mono text-base font-semibold text-ink tabular-nums placeholder:text-ink-mute/50 enabled:hover:border-ink-mute/60 disabled:cursor-not-allowed disabled:opacity-50",
-                isInvalid && "border-destructive bg-destructive-soft text-destructive enabled:hover:border-destructive",
+                "size-11 rounded-md border border-input bg-raised text-center font-mono text-base font-semibold text-ink tabular-nums placeholder:text-ink-mute/50 hover:border-ink-mute/60 disabled:hover:border-input disabled:cursor-not-allowed disabled:opacity-50",
+                isInvalid && "border-destructive bg-destructive-soft text-destructive hover:border-destructive disabled:hover:border-destructive",
                 FOCUS_FIELD,
               )}
             />

@@ -269,12 +269,24 @@ test('Slider keyboard, pointer drag, RTL direction, disabled guard, detent cue, 
     await expect(telemetry).toContainText(`volume:${afterClick}`)
     await expect(stage.getByTestId('volume-readout')).toHaveText(`${afterClick}%`)
 
+    // Dragged from the track, the thumb under the pointer has the edge of a thumb that is held, not of a hovered one.
+    const thumbEdge = () => vol.thumb.evaluate((el) => getComputedStyle(el).borderTopColor)
+    await page.mouse.move(trackBox.x + trackBox.width * 0.5, trackBox.y + trackBox.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(trackBox.x + trackBox.width * 0.55, trackBox.y + trackBox.height / 2, { steps: 4 })
+    await waitFrames(page, 2)
+    const draggedEdge = await thumbEdge()
+    await page.mouse.up()
+    await waitFrames(page, 2)
+    expect(await thumbEdge()).not.toBe(draggedEdge)
+
     // Grab the thumb and drag back near 20% along the track.
     const thumbBox = (await vol.thumb.boundingBox())!
     const dragY = thumbBox.y + thumbBox.height / 2
     await page.mouse.move(thumbBox.x + thumbBox.width / 2, dragY)
     await page.mouse.down()
     await expect(vol.thumb).toHaveAttribute('data-dragging', '')
+    expect(await thumbEdge()).toBe(draggedEdge)
     await page.mouse.move(trackBox.x + trackBox.width * 0.2, dragY, { steps: 12 })
     const bubble = page.locator('[data-slot="slider-value-bubble"]')
     await expect(bubble).toHaveText((await vol.thumb.getAttribute('aria-valuetext'))!)
