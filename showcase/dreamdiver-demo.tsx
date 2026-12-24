@@ -722,26 +722,10 @@ function DreamdiverDemoInner({
                       description="Select any tile to inspect its footprint"
                       end={
                         !cachePurged ? (
-                          <Cluster gap="xs">
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              hold
-                              holdText="Holding purge…"
-                              confirmText="Cache reclaimed"
-                              animated={animated}
-                              onAction={() => {
-                                setCachePurged(true)
-                                setSelectedTile('v-weights')
-                              }}
-                            >
-                              Hold to purge
-                            </Button>
-                            <Button variant="outline" size="sm" onClick={() => setConfirmPurge(true)}>
-                              <Icon name="trash" />
-                              Reclaim 890 MB cache
-                            </Button>
-                          </Cluster>
+                          <Button variant="outline" size="sm" onClick={() => setConfirmPurge(true)}>
+                            <Icon name="trash" />
+                            Reclaim 890 MB cache
+                          </Button>
                         ) : (
                           <Badge tone="success">Cache reclaimed</Badge>
                         )
@@ -763,6 +747,7 @@ function DreamdiverDemoInner({
                       description="Removes 890 MB of intermediate artifacts. Active models and media renders stay untouched."
                       confirmLabel="Purge cache"
                       onConfirm={() => {
+                        setConfirmPurge(false)
                         setCachePurged(true)
                         setSelectedTile('v-weights')
                       }}

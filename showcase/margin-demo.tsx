@@ -5,8 +5,8 @@ import * as React from 'react'
 import { useExampleState } from './example-state'
 import { PlaceTitle, useTitleLevel } from './title-level'
 import { DEFAULT_WORDS, WordsProvider, extendFrame, type FrameDef, type ThemeScheme } from '../src/index'
-import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, ScrollArea, SlideToConfirm, Sparkline, type BadgeTone, type IconName } from '../src/primitives'
-import { ArticleHeader, ChipStrip, CopyButton, DescriptionList, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, Toasts, type ToastItem } from '../src/components'
+import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, NumberField, ScrollArea, SlideToConfirm, Sparkline, type BadgeTone, type IconName } from '../src/primitives'
+import { ArticleHeader, ChipStrip, CopyButton, DescriptionList, FormField, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, Toasts, type ToastItem } from '../src/components'
 import { ReadingLayout, StatusBar, StatusCell, ThemeShell, ToolbarButton, ToolbarSeparator, type MenubarMenu, type ThemePlace } from '../src/layout'
 import { CommandPalette, CommandsProvider, KeyHints, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
 import { Dock, type DockTabParams, type DockviewApi, type IDockviewPanelProps } from '../src/dock'
@@ -814,8 +814,12 @@ function Phone({
   const titleLevel = useTitleLevel()
   const [ticket, setTicket] = React.useState(false)
   const [side, setSide] = useExampleState('side', 'buy')
+  const [size, setSize] = useExampleState('size', 2)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
   const quote = QUOTES.find((q) => q.symbol === symbol) ?? QUOTES[0]!
+  const order = `${size.toFixed(2)} ${quote.symbol}`
+  // Half a percent from the price: the stop on the losing side of the order, the target on the other.
+  const distance = quote.last * (side === 'buy' ? 0.005 : -0.005)
   const shown = QUOTES.filter(CLASSES.find((c) => c.id === group)!.has)
   const dayPnl = POSITIONS.reduce((sum, p) => sum + p.pnl, 0)
   const page = more ? MORE.find((m) => m.id === more)! : null
@@ -865,23 +869,25 @@ function Phone({
                     <ToggleGroupItem value="buy">Buy {px(quote.ask)}</ToggleGroupItem>
                     <ToggleGroupItem value="sell">Sell {px(quote.bid)}</ToggleGroupItem>
                   </ToggleGroup>
+                  <FormField label="Size" help="In lots">
+                    <NumberField min={0.5} max={10} step={0.5} value={size} onValueChange={setSize} />
+                  </FormField>
                   <DescriptionList
                     values="end"
                     items={[
-                      { name: 'Size', value: '2.00 lots' },
-                      { name: 'Stop', value: '1.0790', code: true },
-                      { name: 'Target', value: '1.0890', code: true },
-                      { name: 'Risk', value: '0.48% of equity' },
+                      { name: 'Stop', value: px(quote.last - distance), code: true },
+                      { name: 'Target', value: px(quote.last + distance), code: true },
+                      { name: 'Risk', value: `${(size * 0.24).toFixed(2)}% of equity` },
                     ]}
                   />
                   <SlideToConfirm
                     variant={side === 'sell' ? 'destructive' : 'default'}
-                    label={`Slide to ${side === 'buy' ? 'buy' : 'sell'} 2.00 ${quote.symbol}`}
+                    label={`Slide to ${side === 'buy' ? 'buy' : 'sell'} ${order}`}
                     confirmedLabel="Order sent"
                     onConfirm={async () => {
                       await new Promise((resolve) => setTimeout(resolve, 350))
                       setTicket(false)
-                      setNotices([{ id: `${Date.now()}`, text: `${side === 'buy' ? 'Bought' : 'Sold'} 2.00 ${quote.symbol}`, undo: { label: 'Undo', onClick: () => setNotices([]) } }])
+                      setNotices([{ id: `${Date.now()}`, text: `${side === 'buy' ? 'Bought' : 'Sold'} ${order}` }])
                     }}
                   />
                 </Column>

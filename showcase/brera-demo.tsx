@@ -215,7 +215,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
   const selected = ACCOUNTS.find((account) => account.id === selectedId) ?? null
 
   const columns = React.useMemo<readonly DataColumn<Account>[]>(() => {
-    const name: DataColumn<Account> = { id: 'name', header: 'Cliente', grow: true, hideable: false, sortValue: (row) => row.name, cell: (row) => <Text truncate>{row.name}</Text> }
+    const name: DataColumn<Account> = { id: 'name', header: 'Cliente', grow: true, hideable: false, sortValue: (row) => row.name, cell: (row) => <Text truncate={desktop}>{row.name}</Text> }
     const revenue: DataColumn<Account> = { id: 'revenue', header: 'Ricavi', align: 'end', sortValue: (row) => row.revenue, cell: (row) => euro.format(row.revenue) }
     const health: DataColumn<Account> = { id: 'health', header: 'Stato', sortValue: (row) => row.health, cell: (row) => <Badge tone={HEALTH[row.health].tone}>{HEALTH[row.health].label}</Badge> }
     if (!desktop) return [name, revenue, health]

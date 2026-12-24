@@ -39,7 +39,7 @@ import {
   ToggleGroupItem,
   Sparkline,
 } from '../src/primitives'
-import { CopyButton, FormField, ItemList, ItemRow, SearchField, SettingRow, Toasts, type ToastItem } from '../src/components'
+import { CopyButton, Empty, FormField, ItemList, ItemRow, SearchField, SettingRow, Toasts, type ToastItem } from '../src/components'
 import { BarChart } from '../src/chart'
 import {
   ContentSplit,
@@ -356,6 +356,16 @@ function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace
   const [searchOpen, setSearchOpen] = React.useState(false)
   const palette = useCommandPalette()
 
+  const [activated, setActivated] = useExampleState('activated', false)
+  const activatedTitle = React.useRef<HTMLSpanElement>(null)
+  const nameField = React.useRef<HTMLInputElement>(null)
+  // The button just pressed leaves with its screen: the focus goes on to what took its place, here and not in a comparison.
+  const followFocus = React.useRef(false)
+  React.useEffect(() => {
+    if (!followFocus.current) return
+    followFocus.current = false
+    ;(activated ? activatedTitle : nameField).current?.focus()
+  }, [activated])
   const notify = React.useCallback((text: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
     setNotices((list) => [...list.slice(-2), { id, text }])
@@ -583,6 +593,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace
           ) : undefined
         }
       >
+        {desktop && place !== 'overview' && place !== 'agenda' ? <PlaceTitle>{places.find((p) => p.id === place)?.label}</PlaceTitle> : null}
         {place === 'overview' ? (
           <Page wide>
             <div ref={dashboard} className="@container/venti flex min-w-0 flex-col gap-4">
@@ -593,7 +604,6 @@ function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace
                     <Text variant="note">Giovedì 10 dicembre · Trimestre Q4</Text>
                   </Column>
                   <Cluster gap="sm" wrap>
-        {desktop && place !== 'overview' && place !== 'agenda' ? <PlaceTitle>{places.find((p) => p.id === place)?.label}</PlaceTitle> : null}
                     <Button variant="outline" size="sm" onClick={() => notify('Report CSV esportato.')}>Esporta</Button>
                     <Button size="sm" onClick={() => setPlace('records')}>
                       <Icon name="plus" />
@@ -948,52 +958,73 @@ function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace
           <Page>
             <Column width="page" gap="lg">
               <Card title="Nuova sede o reparto" description="Configurazione guidata che conserva le risposte tornando indietro.">
-                <Wizard
-                  label="Configurazione reparto"
-                  current={wizardStep}
-                  onCurrentChange={setWizardStep}
-                  finishLabel="Attiva reparto"
-                  animated={animated}
-                  onFinish={() => {
-                    notify(`Reparto «${workspaceName}» attivato (${workspacePlan}).`)
-                    setWizardStep(0)
-                  }}
-                  steps={[
-                    {
-                      id: 'ws-name',
-                      label: 'Reparto',
-                      title: 'Nome del reparto',
-                      canContinue: workspaceName.trim().length > 0,
-                      blockedReason: 'Inserisci un nome valido',
-                    },
-                    { id: 'ws-plan', label: 'Profilo', title: 'Scegli il profilo operativo' },
-                  ]}
-                >
-                  {(step) =>
-                    step.id === 'ws-name' ? (
-                      <FormField label="Nome reparto">
-                        <Input
-                          aria-label="Nome reparto"
-                          value={workspaceName}
-                          onChange={(e) => setWorkspaceName(e.target.value)}
-                        />
-                      </FormField>
-                    ) : (
-                      <RadioGroup
-                        aria-label="Profilo operativo"
-                        value={workspacePlan}
-                        onValueChange={setWorkspacePlan}
+                {activated ? (
+                  <Empty
+                    title={<span ref={activatedTitle} tabIndex={-1} className="outline-hidden">Reparto «{workspaceName}» attivato</span>}
+                    description={workspacePlan === 'team' ? 'Posta, pratiche e agenda sono condivise con il team.' : 'Contratti e allegati firmati vanno in archivio.'}
+                    action={
+                      <Button
+                        variant="outline"
+                        onAction={() => {
+                          followFocus.current = true
+                          setWizardStep(0)
+                          setWorkspaceName('')
+                          setActivated(false)
+                        }}
                       >
-                        <RadioGroupItem value="team">
-                          Studio condiviso — posta a 3 colonne, pratiche e agenda team
-                        </RadioGroupItem>
-                        <RadioGroupItem value="audit">
-                          Conformità &amp; archivio — conservazione contratti e firma allegati
-                        </RadioGroupItem>
-                      </RadioGroup>
-                    )
-                  }
-                </Wizard>
+                        Aggiungi un altro
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <Wizard
+                    label="Configurazione reparto"
+                    current={wizardStep}
+                    onCurrentChange={setWizardStep}
+                    finishLabel="Attiva reparto"
+                    animated={animated}
+                    onFinish={() => {
+                      followFocus.current = true
+                      setActivated(true)
+                    }}
+                    steps={[
+                      {
+                        id: 'ws-name',
+                        label: 'Reparto',
+                        title: 'Nome del reparto',
+                        canContinue: workspaceName.trim().length > 0,
+                        blockedReason: 'Inserisci un nome valido',
+                      },
+                      { id: 'ws-plan', label: 'Profilo', title: 'Scegli il profilo operativo' },
+                    ]}
+                  >
+                    {(step) =>
+                      step.id === 'ws-name' ? (
+                        <FormField label="Nome reparto">
+                          <Input
+                            ref={nameField}
+                            aria-label="Nome reparto"
+                            value={workspaceName}
+                            onChange={(e) => setWorkspaceName(e.target.value)}
+                          />
+                        </FormField>
+                      ) : (
+                        <RadioGroup
+                          aria-label="Profilo operativo"
+                          value={workspacePlan}
+                          onValueChange={setWorkspacePlan}
+                        >
+                          <RadioGroupItem value="team">
+                            Studio condiviso — posta a 3 colonne, pratiche e agenda team
+                          </RadioGroupItem>
+                          <RadioGroupItem value="audit">
+                            Conformità &amp; archivio — conservazione contratti e firma allegati
+                          </RadioGroupItem>
+                        </RadioGroup>
+                      )
+                    }
+                  </Wizard>
+                )}
               </Card>
             <Card title="Utenti dello studio" description="Accessi attivi e dispositivi autorizzati." end={<Badge variant="secondary">3 attivi</Badge>}>
               <Table>

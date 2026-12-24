@@ -117,6 +117,11 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
   React.useEffect(() => {
     if (drawer && visible.includes(drawer)) setDrawer(null)
   }, [drawer, visible])
+  // An address that names another place opens its pane where there is no room to dock it.
+  const optionsDocked = visible.includes('options')
+  React.useEffect(() => {
+    if (place !== 'map' && !optionsDocked) setDrawer('options')
+  }, [place, optionsDocked])
   function load(scan: Scan) {
     if (job) return
     setReport(scan)
