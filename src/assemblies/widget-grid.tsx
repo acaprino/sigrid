@@ -18,6 +18,7 @@ import * as React from 'react'
 import { Icon, type IconName } from '../icons'
 import { GripVertical } from '../internal/chrome-glyphs'
 import { trackSurface } from '../internal/surfaces'
+import { watchEllipsis } from '../internal/typography'
 import {
   COLUMNS,
   GAP,
@@ -227,14 +228,15 @@ function WidgetCell<Item extends WidgetGridItem>({
         />
       </motion.div>
 
-      <div data-slot="widget-content" className="relative flex h-full min-w-0 flex-col p-4 pt-3">
-        <div data-slot="widget-head" className="mb-2 flex h-7 shrink-0 items-center gap-2">
+      <div data-slot="widget-content" className="relative isolate flex h-full min-w-0 flex-col p-4 pt-3">
+        {/* Over the step the body takes under it for its focus rings, so the grip keeps its whole touch area. */}
+        <div data-slot="widget-head" className="relative z-1 mb-2 flex h-7 shrink-0 items-center gap-2">
           {item.icon ? (
             <span aria-hidden="true" className="inline-flex shrink-0 items-center text-ink-mute">
               <Icon name={item.icon} className="size-3.5" />
             </span>
           ) : null}
-          <Title data-slot="widget-title" className="m-0 min-w-0 truncate text-xs font-medium text-ink-soft">
+          <Title ref={watchEllipsis} data-slot="widget-title" title={item.title} className="m-0 min-w-0 truncate text-xs font-medium text-ink-soft">
             {item.title}
           </Title>
           {editable ? (
@@ -262,14 +264,15 @@ function WidgetCell<Item extends WidgetGridItem>({
           ) : null}
         </div>
 
-        <div data-slot="widget-body" className="relative min-h-0 flex-1 overflow-hidden">
+        <div data-slot="widget-body" className="relative -mx-1 -mt-1 min-h-0 flex-1 overflow-hidden">
           <AnimatePresence initial={false}>
             {/* The body scrolls when its content is taller than the cell (a long list, a phone's narrow column, a large
                 text), and fades on the edge where it goes on. Its one row is at least the cell's height and grows with
                 the content, so content set to the foot (`h-full` with `justify-end`) grows downwards into the scroll
                 instead of upwards past the top, where nothing could reach it. The scroller reaches one step under the
                 body, which hides it, and keeps that step as padding: the pixel by which a tight line's letters stand
-                out of its line is not a scroll, and a body that fits shows no fade. */}
+                out of its line is not a scroll, and a body that fits shows no fade. The same step at the sides and at
+                the top, outside the lines of the content, is the room of the focus ring of a control at the edge. */}
             <motion.div
               key={size}
               data-slot="widget-scroll"
@@ -278,7 +281,7 @@ function WidgetCell<Item extends WidgetGridItem>({
               animate={{ opacity: 1 }}
               exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: crossfadeSec, ease: crossfadeEase }}
-              className="absolute inset-x-0 top-0 -bottom-1 grid grid-cols-1 grid-rows-[minmax(max-content,100%)] overflow-y-auto overscroll-held pb-1"
+              className="absolute inset-x-0 top-0 -bottom-1 grid grid-cols-1 grid-rows-[minmax(max-content,100%)] overflow-y-auto overscroll-held scroll-py-1 px-1 pt-1 pb-1"
             >
               <div className="flex min-h-0 min-w-0 flex-col">{renderItem(item, size)}</div>
             </motion.div>

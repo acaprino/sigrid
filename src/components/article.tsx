@@ -146,7 +146,7 @@ export function Footnotes({ items }: FootnotesProps) {
         {items.map((note, at) => (
           <li key={note.id} id={noteId(note.id)} className="scroll-mt-4 ps-1">
             {note.text}{' '}
-            <a href={`#${markId(note.id)}`} aria-label={words.back(at + 1)} className={cn('inline-flex rounded-sm align-middle text-ink-mute touch-area hover:text-ink', FOCUS_RING)}>
+            <a href={`#${markId(note.id)}`} aria-label={words.back(at + 1)} className={cn("relative inline-flex rounded-sm align-middle text-ink-mute touch-area hover:text-ink pointer-fine:after:absolute pointer-fine:after:-inset-1.25 pointer-fine:after:content-['']", FOCUS_RING)}>
               <Icon name="undo" className="size-3.5" />
             </a>
           </li>
@@ -203,7 +203,7 @@ function Turn({ target, word, end }: { target: PageTurnTarget; word: string; end
         <span className="text-2xs text-ink-mute">{word}</span>
         <span className="truncate text-sm font-medium group-hover:underline">{target.title}</span>
       </span>
-      {end ? <span className="text-ink-mute group-hover:text-ink"><Icon name="chevron" /></span> : null}
+      {end ? <span className="text-ink-mute group-hover:text-ink"><Icon name="chevron" className="rtl:-scale-x-100" /></span> : null}
     </>
   )
   return target.href !== undefined ? (

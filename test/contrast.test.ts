@@ -2,6 +2,7 @@
 // What colorPalette makes from one colour holds every contrast it promises, in both schemes: text 4.5:1 on what it lies
 // on, every part of a control 3:1 (WCAG 1.4.3 & 1.4.11). Covers all 4 harmonies, 3 vividness tones, 3 sidebar styles
 // (`tenue`, `piena`, `scura`), default / neutral / tinted grounds, and all complete built-in themes.
+import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { COLOR_HARMONIES, colorPalette } from '../src/color-palette'
 import { COLORS as USER_MARKS } from '../src/colors'
@@ -76,7 +77,7 @@ function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [stri
     }
   }
   text('spot-ink on spot-soft', at('spot-ink'), at('spot-soft'))
-  text('label on spot', at('spot-foreground'), at('spot'))
+  for (const fill of ['spot', 'spot-hover', 'spot-active']) text(`label on ${fill}`, at('spot-foreground'), at(fill))
   text('the text of a chosen row', at('selected-ink'), at('selected'))
   text('the second line of a chosen row', over(at('selected-ink'), at('selected'), 0.8), at('selected'))
   text('accent text on a chosen row', at('accent'), at('selected'))
@@ -182,4 +183,35 @@ test('dark mode holds APCA readability/graphic floors and keeps selection surfac
     expect(fromHex(dark['selected']!).C, `${preset.id} dark selected chroma`).toBeLessThanOrEqual(0.025)
     expect(fromHex(light['selected']!).C, `${preset.id} light selected chroma`).toBeLessThanOrEqual(0.025)
   }
+})
+
+test('the highlighted row of a floating list in dark is seen on its card, and its words read on it and while pressed', () => {
+  // The shares of the ink the stylesheets state, in the base and on a tinted menu. The base palette is read in the browser.
+  const styles = ['base', 'surfaces'].map((file) => readFileSync(new URL(`../src/styles/theme/${file}.css`, import.meta.url), 'utf8'))
+  const share = (name: string) => styles.map((css) => Number(new RegExp(`--${name}: .*var\\(--(?:own-dark|_td), color-mix\\(in srgb, var\\(--color-ink\\) (\\d+)%`).exec(css)?.[1]) / 100)
+  const [inkHighlight, tintedHighlight] = share('list-highlight') as [number, number]
+  const [inkPress, tintedPress] = share('list-press') as [number, number]
+  expect([tintedHighlight, tintedPress]).toEqual([inkHighlight, inkPress])
+  const failed: string[] = []
+  const looks = [
+    ...THEME_PRESETS.map((preset) => ({ name: preset.id as string, colors: tokensFor(themeSpec({ theme: preset }), 'dark', themePresetTone(preset)).colors })),
+    ...COLORS.flatMap((color) => TONE_PRESETS.map((tone) => ({ name: `${color} ${tone}`, colors: tokensFor(colorPalette({ id: 't', label: 'T', color }), 'dark', presetTone(tone)).colors }))),
+  ]
+  for (const { name, colors } of looks) {
+    // Menus and lists lie on `popover`, the command palette on `overlay`.
+    for (const ground of ['popover', 'overlay'] as const) {
+      const card = colors[ground]!
+      const highlight = over(colors.ink!, card, inkHighlight)
+      const press = over(colors.ink!, card, inkPress)
+      const shown = contrast(highlight, card)
+      if (shown < 1.12) failed.push(`${name}: the highlighted row on ${ground} ${shown.toFixed(3)}`)
+      for (const [state, fill] of [['highlighted', highlight], ['pressed', press]] as const) {
+        const mute = contrast(colors['ink-mute']!, fill)
+        if (mute < 4.5) failed.push(`${name}: ink-mute on a ${state} row of ${ground} ${mute.toFixed(2)}`)
+      }
+      const chosen = contrast(colors['selected-ink']!, press)
+      if (chosen < 4.5) failed.push(`${name}: the words of a pressed row of ${ground} ${chosen.toFixed(2)}`)
+    }
+  }
+  expect(failed).toEqual([])
 })

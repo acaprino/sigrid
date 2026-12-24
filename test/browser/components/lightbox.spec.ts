@@ -49,6 +49,9 @@ test('Lightbox keyboard, pointer navigation, resizing and adaptivity', async ({ 
       expect(meta.naturalWidth).toBeGreaterThan(0)
     }
 
+    await page.keyboard.press('Tab')
+    await expect(thumb1).toBeFocused()
+    await expect(thumb1).toHaveCSS('outline-style', 'solid')
     await thumb1.press('Enter')
 
     await expect(lightbox.getByRole('heading', { name: 'Photos of the site' })).toBeFocused()

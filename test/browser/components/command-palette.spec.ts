@@ -4,6 +4,7 @@
 import { expect, test, type Locator } from 'playwright/test'
 import {
   clearInteractionEvents,
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -292,6 +293,14 @@ test('CommandPalette, CommandMenubar, CommandToolbarItems, KeyHints, CommandsPro
 
     const input = dialog.getByRole('combobox')
     const footer = dialog.locator('[data-slot="command-palette-footer"]')
+
+    // The row the arrows reached is seen on the dark card.
+    for (const theme of ['base', 'ashfall']) {
+      await setBenchState(page, { scheme: 'dark', theme })
+      const [fill, card] = await dialog.evaluate((el) => [el.querySelector('[role="option"][data-highlighted], [role="option"][aria-selected="true"]')!, el].map((node) => getComputedStyle(node).backgroundColor))
+      expect(await contrastOf(page, fill!, card!), `${theme}: the row reached on its card`).toBeGreaterThan(1.12)
+    }
+    await setBenchState(page, { scheme: 'light', theme: 'base' })
 
     // Recent section shows the nested command with its ancestor prefix before typing.
     await expect(dialog.getByText('Recent', { exact: true })).toBeVisible()

@@ -2,6 +2,7 @@
 // search/categories/skin tones/icon colours, 2D keyboard navigation, Web Audio cues, live resizing, RTL, and auditPage).
 import { expect, test } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -37,6 +38,13 @@ test('EmojiPicker behavior, flexible emoji/icon sets, keyboard, sound, resizing 
     await search.fill('fuoco')
     const fireOption = popup.getByRole('option', { name: 'Fire', exact: true })
     await expect(fireOption).toBeVisible()
+    // The cell under the pointer or the arrows is as visible in dark as the highlighted row of a menu.
+    await setBenchState(page, { scheme: 'dark' })
+    await fireOption.hover()
+    await waitFrames(page, 2)
+    const [cell, sheet] = await Promise.all([fireOption, popup].map((part) => part.evaluate((el) => getComputedStyle(el).backgroundColor)))
+    expect(await contrastOf(page, cell!, sheet!)).toBeGreaterThan(1.1)
+    await setBenchState(page, { scheme: 'light' })
 
     await search.fill('fuco')
     await expect(fireOption).toBeVisible()
@@ -144,6 +152,17 @@ test('EmojiPicker behavior, flexible emoji/icon sets, keyboard, sound, resizing 
     await expect(objectsTab).toHaveAttribute('aria-selected', 'true')
     const scrolledTop = await popup.locator('[data-slot="emoji-picker-list"]').evaluate((el) => el.scrollTop)
     expect(scrolledTop).toBeGreaterThan(0)
+
+    // The icon alone does not say its category: the arrows show the name of the tab they reach.
+    await page.mouse.move(5, 5)
+    await objectsTab.focus()
+    await page.keyboard.press('Home')
+    const firstTab = popup.locator('[data-slot="emoji-picker-category"]').first()
+    await expect(firstTab).toBeFocused()
+    await expect(page.locator('[data-slot="tooltip-content"]')).toHaveText((await firstTab.getAttribute('aria-label'))!)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-slot="tooltip-content"]')).toHaveCount(0)
+    await expect(popup).toBeVisible()
 
     await page.keyboard.press('Escape')
     await expect(popup).toBeHidden()

@@ -3,6 +3,8 @@
 import * as React from 'react'
 import { Button, Cluster, Column, Heading, Text } from '../../src/primitives'
 import { Lightbox, type LightboxImage } from '../../src/components'
+import { FOCUS_RING } from '../../src/lib/focus'
+import { cn } from '../../src/lib/utils'
 
 const drawn = (ground: string, sun: string, hill: string): string =>
   `data:image/svg+xml,${encodeURIComponent(
@@ -62,7 +64,7 @@ export default function LightboxBench() {
               type="button"
               aria-label={`Open: ${picture.alt}`}
               onClick={() => openFromThumbnail(index)}
-              className="h-20 w-32 overflow-hidden rounded-md shadow-xs outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className={cn('h-20 w-32 overflow-hidden rounded-md shadow-xs', FOCUS_RING)}
             >
               <img
                 ref={(element) => {

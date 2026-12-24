@@ -91,8 +91,9 @@ Choose the actual layout and assets separately.
 
 ## Build a document workspace
 
-Start with [Document desk](../agents/examples/document-desk.tsx) in Sigrid Canvas. Its four tabs hold local passage
-search, field verification, revision decisions and plain-text masking. Each task stays in a reading column.
+Start with [Document desk](../agents/examples/document-desk.tsx) in Sigrid Canvas. Its five tabs hold local passage
+search, field verification, revision decisions, plain-text masking and a chat with an assistant. Each task stays in a
+reading column.
 Keep drafts, selections and review decisions in the parent so switching tabs preserves work until the app closes.
 Keep the source IDs stable between the selection, the answer and its numbered references.
 See [AI tools and document review](ai-documents.md) for provider wiring, cancellation and safe offsets.

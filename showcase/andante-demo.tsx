@@ -7,6 +7,7 @@ import { NavItem, SidebarGroup, ThemeShell, ToolbarButton, useAppShell, type The
 import { CommandsProvider, useCommand, useInteractionUndo } from '../src/assemblies'
 import type { BenchAppProps } from './theme-bench-apps'
 import { useExampleState } from './example-state'
+import { useTitleLevel } from './title-level'
 
 const FRAME = extendFrame('feed', { measure: 'page', foot: 'none' })
 
@@ -51,12 +52,13 @@ function groupOf(task: Task) {
 }
 
 function PlannerHeading({ title, summary }: { title: string; summary: string }) {
+  const titleLevel = useTitleLevel()
   // On a narrow frame PageHead and the centre action in BottomTabs take over.
   if (useAppShell().sidebar === 'drawer') return null
   return (
     <Cluster justify="between">
       <Column gap="xs">
-        <Heading level={2} size="page">{title}</Heading>
+        <Heading level={titleLevel} size="page">{title}</Heading>
         <Text variant="note">{summary}</Text>
       </Column>
       <Button command="ritmo.add"><Icon name="plus" />Aggiungi attività</Button>
@@ -86,6 +88,9 @@ function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChan
   const [tasks, setTasks] = useExampleState('tasks', INITIAL_TASKS)
   const [project, setProject] = useExampleState('project', '')
   const [draft, setDraft] = React.useState<Task | null>(null)
+  // A new task left with Esc, the cross or a press outside is offered again as it was. «Annulla» discards it, and an
+  // edit of an existing task is dropped whichever way it closes.
+  const kept = React.useRef<Task | null>(null)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
   const [nextId, setNextId] = useExampleState('nextId', INITIAL_TASKS.length + 1)
   const { emit } = useInteraction()
@@ -97,6 +102,7 @@ function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChan
   useCommand({
     id: 'ritmo.add', label: 'Aggiungi attività', keys: 'N', when: !draft,
     run: () => {
+      if (kept.current) return setDraft(kept.current)
       setDraft({ id: nextId, title: '', time: '', day: place === 'done' ? 'today' : place, project: project || 'personal', done: false })
       setNextId((id) => id + 1)
     },
@@ -135,6 +141,14 @@ function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChan
     commit(task, original, original ? 'Attività aggiornata' : 'Attività aggiunta')
     if (project && project !== task.project) setProject('')
     if (viewOf(task) !== place) onPlaceChange?.(viewOf(task))
+    discard()
+  }
+  function discard() {
+    if (!original) kept.current = null
+    setDraft(null)
+  }
+  function leave() {
+    if (draft && !original) kept.current = draft.title.trim() ? draft : null
     setDraft(null)
   }
 
@@ -147,7 +161,7 @@ function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChan
       places={places}
       place={place}
       onPlaceChange={(id) => onPlaceChange?.(id)}
-      pageHead={{ title, level: 2, description: summary }}
+      pageHead={{ title, level: useTitleLevel(), description: summary }}
       bottomAction={{ label: 'Aggiungi attività', command: 'ritmo.add' }}
       tools={<ToolbarButton label={scheme === 'dark' ? 'Tema chiaro' : 'Tema scuro'} icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />} onClick={onToggleScheme} />}
       sidebarExtraLabel="Progetti"
@@ -164,10 +178,10 @@ function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChan
       }
       actions={notices.length > 0 && <Toasts inline items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />}
       overlays={
-        <Dialog open={draft !== null} onOpenChange={(open) => { if (!open) setDraft(null) }}
+        <Dialog open={draft !== null} onOpenChange={(open) => { if (!open) leave() }}
           title={original ? 'Modifica attività' : 'Nuova attività'} animated={animated}
           footer={<>
-            <Button variant="ghost" onAction={() => setDraft(null)}>Annulla</Button>
+            <Button variant="ghost" onAction={discard}>Annulla</Button>
             <Button disabled={!draft?.title.trim()} onAction={save}>{original ? 'Salva' : 'Aggiungi'}</Button>
           </>}>
           {draft && (
@@ -193,7 +207,8 @@ function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChan
       <Page>
         <PlannerHeading title={title} summary={summary} />
         {project && <Cluster><Button variant="ghost" edge="start" onAction={() => setProject('')}><Icon name="clearFilter" />Tutti i progetti</Button></Cluster>}
-        {visible.length === 0 && <Empty title="Nessuna attività" description={project ? 'Prova a mostrare tutti i progetti.' : 'Le attività di questa sezione appariranno qui.'} />}
+        {visible.length === 0 && <Empty title="Nessuna attività" description={project ? 'Prova a mostrare tutti i progetti.' : 'Le attività di questa sezione appariranno qui.'}
+          action={!project && place !== 'done' ? <Button variant="outline" command="ritmo.add">Aggiungi attività</Button> : undefined} />}
         {Object.entries(groups).map(([name, items]) => (
           <ItemGroup key={name} title={name} level={3} flush prominent collapsible summary={items.length === 1 ? '1 attività' : items.length + ' attività'} animated={animated}>
             <ItemList aria-label={name} flush divided animated={animated}>

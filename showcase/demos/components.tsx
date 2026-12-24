@@ -24,6 +24,7 @@ import {
   type BarListItem, type DateRange, type EmojiPickerItem, type FileDropRefusal, type FilterField, type FilterRule, type InquiryDecision, type PromptInputMark, type StepItem,
   type ThoughtStep, type ToastItem, type TrackerSlot, type TreeNode,
 } from '../../src/components'
+import { FOCUS_RING } from '../../src/lib/focus'
 import { Cell, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
 import { PAINT_CARDS } from './color-fan-data'
@@ -448,7 +449,7 @@ export function Pickers() {
           <InputGroup start={<InputGroupText>https://</InputGroupText>} end={<CopyButton value={`https://${site}`} label="Copy the address" />} value={site} onChange={(event) => setSite(event.target.value)} />
         </FormField>
         <FormField label="Password" className="w-64">
-          <InputGroup type={shown ? 'text' : 'password'} defaultValue="correct horse" end={<InputGroupButton label="Show" pressed={shown} onClick={() => setShown(!shown)} />} />
+          <InputGroup type={shown ? 'text' : 'password'} defaultValue="correct horse" end={<InputGroupButton label="Show password" pressed={shown} onClick={() => setShown(!shown)} />} />
         </FormField>
         <FormField label="Weight" error="Write a number." className="w-64">
           <InputGroup defaultValue="heavy" end={<InputGroupText>kg</InputGroupText>} />
@@ -2166,7 +2167,7 @@ export function ConversationParts({ animated }: { animated?: boolean | undefined
     <Section id="conversation" collapsible title="Conversation and PromptInput" note="The thread follows new messages until you scroll up. Enter sends a message and Shift+Enter starts a line. Try the second example to capture several lines with one submission.">
       <Row label="a conversation">
         <div className="flex w-full max-w-2xl flex-col gap-3">
-          <div className="flex h-96 w-full flex-col gap-3">
+          <div className="flex h-112 w-full flex-col">
             <Conversation label="Chat with the assistant" busy={busy} animated={animated}>
               {turns.map((turn, index) =>
                 turn.from === 'user' ? (
@@ -2189,24 +2190,26 @@ export function ConversationParts({ animated }: { animated?: boolean | undefined
               )}
               {busy ? <Reasoning busy animated={animated}>Reading the request…</Reasoning> : null}
             </Conversation>
-            <Suggestions items={CHAT_SUGGESTIONS} onSelect={(item) => setDraft(item.label)} animated={animated} />
-            <PromptInput
-              value={draft}
-              onValueChange={setDraft}
-              onSubmit={send}
-              busy={busy}
-              onStop={stop}
-              animated={animated}
-              placeholder="Ask about your tasks"
-              maxLength={2000}
-              tools={
-                <Tooltip label="Attach a file" animated={animated}>
-                  <Button variant="ghost" size="icon-sm" aria-label="Attach a file" animated={animated}>
-                    <Icon name="attach" />
-                  </Button>
-                </Tooltip>
-              }
-            />
+            <Column width="page" pad="lg" gap="md">
+              <Suggestions items={CHAT_SUGGESTIONS} onSelect={(item) => setDraft(item.label)} animated={animated} />
+              <PromptInput
+                value={draft}
+                onValueChange={setDraft}
+                onSubmit={send}
+                busy={busy}
+                onStop={stop}
+                animated={animated}
+                placeholder="Ask about your tasks"
+                maxLength={2000}
+                tools={
+                  <Tooltip label="Attach a file" animated={animated}>
+                    <Button variant="ghost" size="icon-sm" aria-label="Attach a file" animated={animated}>
+                      <Icon name="attach" />
+                    </Button>
+                  </Tooltip>
+                }
+              />
+            </Column>
           </div>
           <Cluster gap="sm" wrap>
             <See view="assemblies" id="chat">See full human-in-the-loop AI agent Chat</See>
@@ -2831,7 +2834,7 @@ export function Lightboxes({ animated }: { animated: boolean }) {
               setOrigin(element ? { imageId: picture.id, element } : undefined)
               setAt(index)
               setOpen(true)
-            }} className="h-20 w-32 overflow-hidden rounded-md shadow-xs outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            }} className={cn('h-20 w-32 overflow-hidden rounded-md shadow-xs', FOCUS_RING)}>
               <img ref={(element) => { if (element) thumbnails.current.set(picture.id, element); else thumbnails.current.delete(picture.id) }} src={picture.src} alt="" className="size-full object-cover" />
             </button>
           ))}

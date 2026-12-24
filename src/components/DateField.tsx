@@ -30,7 +30,7 @@ import { NARROW, useMedia } from '../internal/media'
 import { weekStartOf, type WeekDay } from '../internal/week-start'
 import { cn } from '../lib/utils'
 import { FOCUS_FIELD } from '../lib/focus'
-import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_PRESS, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from '../lib/rows'
 
 const DEFAULT_LOCALE = 'en-US'
@@ -59,7 +59,7 @@ function parseDay(value: string | null | undefined): CalendarDate | null {
 const dayText = (day: CalendarDate, locale: string = DEFAULT_LOCALE) => longDate(locale).format(new Date(day.year, day.month - 1, day.day))
 
 // Base layout and interaction of the calendar button (same height and touch-area rule as `Select`).
-const TRIGGER_BASE = cn('touch-area flex w-full min-w-0 items-center gap-2 px-(--pad-sm) py-1 active:bg-ink/6', FIELD_TEXT, FIELD_OFF, FOCUS_FIELD, 'not-aria-invalid:data-[state=open]:border-ring')
+const TRIGGER_BASE = cn('touch-area flex w-full min-w-0 items-center gap-2 px-(--pad-sm) py-1', FIELD_TEXT, FIELD_OFF, FOCUS_FIELD, 'not-aria-invalid:data-[state=open]:border-ring')
 
 // The button is named by the field's `<label>`: Ark's own name for it («Open calendar») would replace that.
 const NO_TRIGGER_NAME = () => undefined as unknown as string
@@ -207,6 +207,7 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
             TRIGGER_BASE,
             inlineRow ? (row?.quietGroup ? 'justify-end pe-0 text-end' : 'justify-end pe-(--pad-xs) text-end') : 'text-start',
             surface,
+            PICKER_PRESS[resolvedVariant],
             resolvedVariant === 'outline' && FIELD_HOVER,
             size === 'sm' ? cn(FIELD_HEIGHT_SM, 'w-auto') : FIELD_HEIGHT,
           )}

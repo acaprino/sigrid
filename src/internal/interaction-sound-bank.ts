@@ -456,7 +456,7 @@ export const SOUND_RECIPES = {
 export type InteractionSoundName = keyof typeof SOUND_RECIPES
 
 /** The sounds available to play directly or assign to UI events. */
-export const INTERACTION_SOUNDS = Object.freeze(Object.keys(SOUND_RECIPES) as InteractionSoundName[])
+export const INTERACTION_SOUNDS = /* @__PURE__ */ (() => Object.freeze(Object.keys(SOUND_RECIPES) as InteractionSoundName[]))()
 
 export function isInteractionSoundName(value: unknown): value is InteractionSoundName {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(SOUND_RECIPES, value)

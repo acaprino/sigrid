@@ -1,7 +1,8 @@
 // A single horizontal scrolling row of toggleable pill chips, for quick picks (places, tags, filters) on a phone
 // card or inside a sheet. Chips stay on one line so the next chip peeks at the edge; pressed chips fill in the
 // primary colour, and an optional 8px colour dot marks user-coloured items (R10). Marks itself with `data-scroll-x`
-// so a parent horizontal page swipe yields to scrolling the strip.
+// so a parent horizontal page swipe yields to scrolling the strip. A chip is as tall as a control at every density. Its
+// states are two opaque steps of ink over its own surface; those of a pressed chip are in styles/theme/components.css.
 import * as React from "react"
 
 import { FOCUS_RING } from "../lib/focus"
@@ -68,13 +69,13 @@ function ChipStrip({ "aria-label": label, items, onToggle, surface = "card", wra
           onClick={() => onToggle(item.value)}
           data-slot="chip-strip-item"
           className={cn(
-            "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50",
+            "inline-flex min-h-(--control-md) shrink-0 items-center gap-1.5 rounded-full px-(--pad-sm) text-xs font-medium whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50",
             FOCUS_RING,
             item.pressed
-              ? "bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active"
+              ? "bg-primary text-primary-foreground"
               : surface === "sheet"
-                ? "bg-paper-2 text-ink hover:bg-selected/60 active:bg-selected active:text-selected-ink"
-                : "bg-raised text-ink hover:bg-selected/60 active:bg-selected active:text-selected-ink",
+                ? "bg-paper-2 text-ink hover:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-paper-2))] active:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-paper-2))]"
+                : "bg-raised text-ink hover:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-raised))] active:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-raised))]",
           )}
         >
           {item.color ? <Dot color={item.color} /> : null}

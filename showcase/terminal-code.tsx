@@ -88,13 +88,13 @@ export function Terminals({ overview = false }: { overview?: boolean }) {
       <Row label={overview ? "Navigate the buffer" : "a live terminal"}>
         <div data-sample="terminal" className="flex w-full max-w-4xl flex-col gap-3">
           <Cluster>
-            <Button variant="outline" size="sm" onClick={() => terminal.current?.clear()}>
+            <Button variant="outline" onClick={() => terminal.current?.clear()}>
               Clear
             </Button>
-            <Button variant="outline" size="sm" onClick={() => terminal.current?.scrollToBottom()}>
+            <Button variant="outline" onClick={() => terminal.current?.scrollToBottom()}>
               To the end
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setOpened(terminal.current?.getSelection() || 'nothing is selected')}>
+            <Button variant="ghost" onClick={() => setOpened(terminal.current?.getSelection() || 'nothing is selected')}>
               Read the selection
             </Button>
             <ToggleGroup aria-label="Input" value={readOnly ? 'read' : 'type'} onValueChange={(value) => setReadOnly(value === 'read')}>
@@ -230,15 +230,13 @@ export function CodeViews() {
       <Row label="editable, by file">
         <div data-sample="code" className="flex w-full max-w-4xl flex-col gap-3">
           <Cluster wrap>
-            <div className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <ToggleGroup aria-label="File" value={file} onValueChange={setFile}>
-                {FILES.map((f) => (
-                  <ToggleGroupItem key={f.id} value={f.id}>
-                    {f.id}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
+            <ToggleGroup aria-label="File" value={file} onValueChange={setFile}>
+              {FILES.map((f) => (
+                <ToggleGroupItem key={f.id} value={f.id}>
+                  {f.id}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
             <ToggleGroup aria-label="Line numbers" value={lines ? 'on' : 'off'} onValueChange={(value) => setLines(value === 'on')}>
               <ToggleGroupItem value="on">Line numbers</ToggleGroupItem>
               <ToggleGroupItem value="off">None</ToggleGroupItem>

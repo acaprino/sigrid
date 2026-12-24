@@ -2,7 +2,7 @@
 import * as React from 'react'
 import { Portal } from '@ark-ui/react/portal'
 import { usePresenceContext } from '@ark-ui/react/presence'
-import { THEME_ATTRIBUTES, THEME_VARIABLES } from '../themes'
+import { THEME_ATTRIBUTES, themeVariableNames } from '../themes'
 import { pageDirection } from './direction'
 import { useNoticePortalContainer, usePortalContainer } from './portal-container'
 
@@ -46,11 +46,16 @@ function hasInlineThemeVar(element: Element): boolean {
   return false
 }
 
+const isFrame = (element: Element): boolean => element.getAttribute('data-slot') === 'app-shell'
+
+/** A theme's attribute on an element. The frame's `data-sidebar` says where its sidebar stands (`AppShell`): it is not one. */
+function themeAttribute(element: Element, name: string): string | null {
+  if (name === 'data-sidebar' && isFrame(element)) return null
+  return element.getAttribute(name)
+}
+
 function hasAnyThemeAttribute(element: Element): boolean {
-  for (const attr of THEME_ATTRIBUTES) {
-    if (element.hasAttribute(attr)) return true
-  }
-  return false
+  return THEME_ATTRIBUTES.some((name) => themeAttribute(element, name) !== null)
 }
 
 function inlineProperty(styles: readonly CSSStyleDeclaration[], name: string): string {
@@ -126,7 +131,8 @@ function syncTheme(source: Element, host: HTMLElement, scope: Element[], syncedV
   const modifiers = theme === -1 ? scope : scope.slice(0, theme + 1)
   for (const name of THEME_ATTRIBUTES) {
     const chain = INHERITED_ATTRIBUTES.has(name) ? scope : modifiers
-    const value = chain.find((element) => element.hasAttribute(name))?.getAttribute(name) ?? null
+    const owner = chain.find((element) => themeAttribute(element, name) !== null)
+    const value = owner?.getAttribute(name) ?? null
     if (value === host.getAttribute(name)) continue
     if (value === null) host.removeAttribute(name)
     else host.setAttribute(name, value)
@@ -141,7 +147,10 @@ function syncTheme(source: Element, host: HTMLElement, scope: Element[], syncedV
   const sharesTheme =
     sameRoot &&
     between !== null &&
-    between.every((element) => !hasAnyThemeAttribute(element) && !hasInlineThemeVar(element))
+    between.every((element) => !hasAnyThemeAttribute(element) && !hasInlineThemeVar(element)) &&
+    // A class of `CoverLayout` sets the ring over its picture, which only the computed style knows: in a frame the
+    // overlays opened there have always taken it.
+    !(between.some(isFrame) && between.some((element) => element.getAttribute('data-slot') === 'cover-layout'))
 
   if (sharesTheme) {
     if (syncedVars.size > 0) {
@@ -161,7 +170,7 @@ function syncTheme(source: Element, host: HTMLElement, scope: Element[], syncedV
     const targetStyle = target.ownerDocument.defaultView?.getComputedStyle(target)
     if (!style || !targetStyle || !sourceStyle) return
     direction = sourceStyle.direction
-    variables = THEME_VARIABLES.map((name) => {
+    variables = themeVariableNames().map((name) => {
       const value = style.getPropertyValue(name)
       // Unset here and set on the target: `initial` keeps the target's value out of the host.
       return [name, value === targetStyle.getPropertyValue(name) ? '' : value || 'initial'] as const
@@ -172,7 +181,7 @@ function syncTheme(source: Element, host: HTMLElement, scope: Element[], syncedV
     const sourceStyles = themeScope.map(inlineStyle).filter((style): style is CSSStyleDeclaration => style !== null)
     const targetStyles = ancestors(target).map(inlineStyle).filter((style): style is CSSStyleDeclaration => style !== null)
     direction = inlineDirection(scope)
-    variables = THEME_VARIABLES.map((name) => {
+    variables = themeVariableNames().map((name) => {
       const value = inlineProperty(sourceStyles, name)
       return [name, value === inlineProperty(targetStyles, name) ? '' : value] as const
     })

@@ -51,7 +51,7 @@ x-zsd:
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
       - "R6: nav rows and menus carry a Sigrid icon or empty slot, weight-matched; iconless group headings omit the slot, and column headers/brands and list search magnifiers share the 0px inline-start edge of the row content below. Action buttons with a semantic `icon` follow `ActionDisplay` (`icons` with Tooltip by default, `both`, or `labels`; destructive/hold keep their verb under inherited `icons` per R3; per-button `actionDisplay` overrides)."
       - "R7: use typographic roles, theme corners and density. Base UI uses 12–24px, 400/500/600 and 4/6/10px corners. Use three spacing levels from 4/8/12/16/24/32px."
-      - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
+      - "R8: 2px accent focus ring, 2px offset (inside where an edge would clip it), >=3:1 on every control."
       - "R9: accent text >=4.5:1 on page surfaces. Use the engine’s accent-text role."
       - "R10: user data colours appear as 8px dots."
       - "R11: Base defaults to Balanced. A theme can set its starting tone. Calm/Balanced/Vivid shift accents, marks, charts via data-tone, never surfaces."

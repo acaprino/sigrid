@@ -19,7 +19,7 @@ import { cn, isEmptyNode } from "../lib/utils"
 import { useMergedRef } from "../lib/refs"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { useWords } from "../words"
-import { ConversationLatest, useStickToEnd, type ConversationProps } from "./conversation"
+import { CONVERSATION_SCROLL, CONVERSATION_THREAD_COLUMN, ConversationLatest, useStickToEnd, type ConversationProps } from "./conversation"
 import { useVirtualRows } from "./virtual-list"
 
 /** The room above the first message and under the last, in px: `p-4`, as `Conversation`. */
@@ -77,7 +77,7 @@ function VirtualConversation({ label, busy = false, empty, animated, className, 
     [end, leave, box, virtualizer, count],
   )
   return (
-    <div data-slot="conversation" data-virtual="" className={cn("relative flex min-h-0 min-w-0 flex-1 flex-col", className)}>
+    <div data-slot="conversation" data-virtual="" className={cn("@container/conversation relative flex min-h-0 min-w-0 flex-1 flex-col", className)}>
       <div
         ref={boxRef}
         data-slot="conversation-thread"
@@ -87,9 +87,9 @@ function VirtualConversation({ label, busy = false, empty, animated, className, 
         aria-live={away ? "off" : undefined}
         tabIndex={0}
         onScroll={onScroll}
-        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-held", FOCUS_RING_INSET)}
+        className={cn("relative min-h-0 flex-1", CONVERSATION_SCROLL, FOCUS_RING_INSET)}
       >
-        <div ref={list} data-slot="conversation-content" className={cn("mx-auto flex w-full max-w-3xl flex-col gap-6 px-4", count === 0 && "py-4")} style={count === 0 ? undefined : room}>
+        <div ref={list} data-slot="conversation-content" className={cn(CONVERSATION_THREAD_COLUMN, "flex flex-col gap-6", count === 0 && "py-4")} style={count === 0 ? undefined : room}>
           {count === 0 && !isEmptyNode(empty)
             ? empty
             : drawn.map((item) => <React.Fragment key={rowKey ? rowKey(item.index) : item.index}>{children(item.index)}</React.Fragment>)}

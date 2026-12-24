@@ -25,10 +25,15 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     await expect(trigger).toHaveAttribute('data-state', 'closed')
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
 
+    const resting = await trigger.evaluate((el) => getComputedStyle(el).backgroundColor)
     await trigger.click()
     await expect(popover).toBeVisible()
     await expect(trigger).toHaveAttribute('data-state', 'open')
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    // Open, the trigger keeps the fill of the pointer once the pointer has left it.
+    await page.mouse.move(0, 0)
+    await waitFrames(page, 2)
+    expect(await trigger.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(resting)
 
     // PopoverHeader / PopoverTitle / PopoverDescription wire aria-labelledby and aria-describedby.
     const title = popover.locator('[data-slot="popover-title"]')
@@ -187,6 +192,22 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     await page.keyboard.press('Escape')
     await expect(tooltip).toBeHidden()
     await expect(archiveBtn).toBeFocused()
+
+    // A pointer parked in the window's corner, where the hint lies until it has its place, does not close it.
+    await page.mouse.move(5, 5)
+    await focusBefore.focus()
+    await page.keyboard.press('Tab')
+    await expect(tooltip).toContainText('Archive thread')
+    await page.waitForTimeout(600)
+    await expect(tooltip).toBeVisible()
+    // Placed, the hint takes the pointer: crossing from the button onto it keeps it open.
+    await archiveBtn.hover()
+    await tooltip.hover()
+    await page.waitForTimeout(600)
+    await expect(tooltip).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(tooltip).toBeHidden()
+    await page.mouse.move(0, 0)
 
     // Tab from an open hint to the next icon button hands the hint over: the next one opens, the first one closes.
     await focusBefore.focus()

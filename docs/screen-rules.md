@@ -432,7 +432,8 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   is the meaning.
 - With a finger a row and a text field are at least 44px tall, and every other control (a button, a segment, a box,
   a switch) is drawn at least 36px (`--touch-control`) with an area of 44px (`--touch-target`) to press laid around
-  it (`.touch-area`), so that a press never needs a larger drawing (the owner's rule of 2026-11-28). The text of a row,
+  it (`.touch-area`), so that a press never needs a larger drawing (the owner's rule of 2026-11-28). The segments of a
+  `ToggleGroup fill` that stacks are rows: 44px each, so the area of one never covers the one above. The text of a row,
   a button and a paragraph steps up to 16px (the line under a title to 14px) and every text field is 16px so iOS never
   zooms: the toolkit's components do it by themselves; a part added to the toolkit does it with `pointer-coarse:min-h-11`
   on a row or a field, `touch-area` on a control, and `FIELD_TEXT` (`pointer-coarse:text-base`). Solid fills press with opaque tokens (`active:bg-accent-active`,

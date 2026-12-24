@@ -114,6 +114,23 @@ for (const [entry, name, engine] of [
   }
 }
 
+// What an app leaves out has to go with the import: a constant worked out at the top of a module, or only read there from
+// a pack or a bank, would keep it whole. Each lives in a chunk shared with other code, so it is looked for by a text only
+// it holds, first where it is used and then beside a part that has nothing to do with it.
+for (const [what, text, entry, user, other] of [
+  ['the Italian words', 'Suoni dell\'interfaccia', 'assemblies', 'ITALIAN_SOUND_SETTINGS_TEXT', 'useCommand'],
+  ['the Italian words', 'Suoni dell\'interfaccia', 'assemblies', 'ITALIAN_SOUND_SETTINGS_TEXT', 'applyKeptScheme'],
+  ['the sound bank', 'bandpass', 'assemblies', 'SoundSettings', 'useCommand'],
+  ['the list of the theme variables', 'listThemeVariables', 'index', 'copyTheme', 'applyTheme'],
+]) {
+  const holds = async (name) => (await build({
+    stdin: { contents: `export { ${name} } from './dist/${entry}.js'`, resolveDir: root },
+    external: ['react', 'react-dom'], format: 'esm', bundle: true, write: false, logOverride: { 'ignored-bare-import': 'silent' },
+  })).outputFiles[0].text.includes(text)
+  if (!(await holds(user))) throw new Error(`"${text}" no longer finds ${what} in ${user}: correct this check`)
+  if (await holds(other)) throw new Error(`Importing ${other} alone pulled in ${what}`)
+}
+
 // The stylesheet of the graph canvas, with React Flow's own layout rules inside it: one file for an app to import.
 await build({ entryPoints: [`${root}src/styles/graph.css`], outfile: `${root}dist/graph.css`, bundle: true, minify: true, logLevel: 'warning' })
 

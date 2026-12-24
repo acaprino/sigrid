@@ -1,6 +1,6 @@
 // Product-like flows across the two-tier showcase: persistent top Theme selector on Tier 1,
 // flagship multi-place theme apps on Tier 2, Undo feedback, Wizard continuity, and R14 frame stability.
-import { expect, test, type Page } from 'playwright/test'
+import { expect, test, type Locator, type Page } from 'playwright/test'
 
 async function checkTourFrame(page: Page) {
   await page.goto('/?view=tutorial')
@@ -35,6 +35,21 @@ async function checkTourFrame(page: Page) {
   await back.press('Enter')
   await expect(page.locator('#tutorial-interaction-title')).toBeFocused()
   expect(await frame()).toEqual(initial)
+}
+
+/** A notice a person can read and press: whole inside its stage, with nothing over it. */
+async function expectNoticeInReach(stage: Locator, card: Locator) {
+  // Bring the stage into the window, never the notice: that would scroll the app to it.
+  await stage.scrollIntoViewIfNeeded()
+  await expect.poll(async () => {
+    const frame = (await stage.boundingBox())!
+    const box = (await card.boundingBox())!
+    const inside = box.x >= frame.x && box.x + box.width <= frame.x + frame.width && box.y >= frame.y && box.y + box.height <= frame.y + frame.height
+    return inside && await card.evaluate((node) => {
+      const { left, top, width, height } = node.getBoundingClientRect()
+      return node.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+    })
+  }).toBe(true)
 }
 
 test('Faro keeps room settings separate and opens the schedule above the page in Lume', async ({ page }) => {
@@ -122,6 +137,8 @@ test('Faro keeps room settings separate and opens the schedule above the page in
 })
 
 test('action feedback supports Undo and an honest save retry', async ({ page }) => {
+  // Each step opens the page of another app.
+  test.slow()
   await test.step('undo restores the completed task to the same list in Daodan Studio (Dreamdiver)', async () => {
     await page.goto('/?view=theme-dreamdiver')
     const app = page.getByRole('group', { name: 'Daodan Studio live preview' })
@@ -148,6 +165,49 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await expect(notice).toContainText(task)
     await notice.getByRole('button', { name: 'Undo' }).click()
     await expect(row).toBeVisible()
+
+    // On the bench the app is the page: its notice fits the stage, and each place has the page's one h1.
+    await page.goto('/theme-bench.html?theme=dreamdiver&app=dreamdiver')
+    const bench = page.getByRole('group', { name: 'Daodan Studio in Dreamdiver' })
+    await bench.getByRole('checkbox', { name: `Complete “${task}”` }).press('Space')
+    await expectNoticeInReach(bench.locator('[data-stage-id="bench"]'), bench.getByRole('status', { name: 'Notices' }).locator('[data-part="root"]').first())
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today in Daodan')
+
+    await page.goto('/theme-bench.html?theme=dreamdiver&app=dreamdiver&place=vault')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vault')
+    await expect(bench.getByRole('button', { name: 'Hold to purge' })).toHaveCount(0)
+    await bench.getByRole('button', { name: 'Reclaim 890 MB cache' }).click()
+    const purge = page.getByRole('dialog', { name: 'Purge stale build cache?' })
+    await purge.getByRole('button', { name: 'Purge cache' }).click()
+    await expect(purge).toHaveCount(0)
+    await expect(bench.getByText('Cache reclaimed')).toBeVisible()
+  })
+
+  await test.step('an order in Margin carries its own symbol, side and size', async () => {
+    await page.goto('/theme-bench.html?theme=margin&app=margin&device=phone')
+    const app = page.getByRole('group', { name: 'Margin Workstation in Margin' })
+    await app.getByRole('button', { name: /BTCUSD/ }).click()
+    await app.getByRole('button', { name: 'New order' }).click()
+    const order = page.getByRole('dialog', { name: 'New order' })
+    const level = async (name: string) => Number((await order.getByRole('definition').nth(name === 'Stop' ? 0 : 1).innerText()).replace(/[^\d.]/g, ''))
+    expect(await level('Stop')).toBeLessThan(67_412)
+    expect(await level('Stop')).toBeGreaterThan(60_000)
+    expect(await level('Target')).toBeGreaterThan(67_412)
+    await order.getByRole('button', { name: /^Sell/ }).click()
+    await expect.poll(() => level('Stop')).toBeGreaterThan(67_412)
+    await order.getByRole('spinbutton', { name: 'Size' }).press('ArrowUp')
+    const slide = order.getByRole('slider', { name: 'Slide to sell 2.50 BTCUSD' })
+    await expect(slide).toBeInViewport()
+    await slide.press('End')
+    await expect(app.getByText('Sold 2.50 BTCUSD')).toBeVisible()
+    await expect(app.getByRole('button', { name: 'Undo' })).toHaveCount(0)
+  })
+
+  await test.step('client names in Brera wrap on a phone instead of being cut', async () => {
+    await page.goto('/theme-bench.html?theme=brera&app=brera&device=phone&place=accounts')
+    const name = page.getByText('Studio Legale Cordusio', { exact: true })
+    await expect(name).toBeVisible()
+    expect(await name.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0)
   })
 
   await test.step('Distinta updates the balance and restores keyboard focus after collection in Velina', async () => {
@@ -157,6 +217,18 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     const invoice = app.getByRole('button', { name: /Fonderia Nord/ })
     await expect(balance).toContainText('12.850')
     await expect(balance.getByText(/12\.850/)).toHaveCSS('font-family', /IBM Plex Mono/)
+    // The summary button names no invoice: nothing can be booked before one is chosen.
+    const collect = app.getByRole('button', { name: 'Registra incasso' })
+    await collect.press('Enter')
+    const unnamed = app.getByRole('dialog', { name: 'Registra incasso' })
+    await expect(unnamed.getByRole('combobox', { name: 'Fattura' })).toContainText('Scegli la fattura')
+    await expect(unnamed.getByRole('button', { name: 'Conferma incasso' })).toBeDisabled()
+    await unnamed.getByRole('combobox', { name: 'Fattura' }).click()
+    await page.getByRole('option', { name: 'Teatro Nuovo' }).click()
+    await expect(unnamed).toContainText('FT-086')
+    await expect(unnamed.getByRole('button', { name: 'Conferma incasso' })).toBeEnabled()
+    await page.keyboard.press('Escape')
+    await expect(collect).toBeFocused()
     await invoice.press('Enter')
     const dialog = app.getByRole('dialog', { name: 'Registra incasso' })
     await expect(dialog).toContainText('FT-084')
@@ -178,6 +250,15 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await addTask.click()
     const editor = app.getByRole('dialog', { name: 'Nuova attività' })
     const title = editor.getByRole('textbox', { name: 'Attività' })
+    // Esc leaves the draft where it was, «Annulla» discards it.
+    await title.fill('Una bozza')
+    await page.keyboard.press('Escape')
+    await expect(editor).toBeHidden()
+    await addTask.click()
+    await expect(title).toHaveValue('Una bozza')
+    await editor.getByRole('button', { name: 'Annulla' }).click()
+    await addTask.click()
+    await expect(title).toHaveValue('')
     await title.fill(task)
     await title.press('Enter')
     const box = app.getByRole('checkbox', { name: task })
@@ -192,6 +273,10 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await notice.getByRole('button', { name: 'Annulla' }).click()
     await expect(box).not.toBeChecked()
     await expect(box).toBeVisible()
+    await app.getByRole('button', { name: /^Prossime/ }).click()
+    for (const next of ['Ordinare le stampe', 'Portare i libri in biblioteca']) await app.getByRole('checkbox', { name: next }).press('Space')
+    await app.locator('[data-slot="empty"]').getByRole('button', { name: 'Aggiungi attività' }).click()
+    await expect(editor).toBeVisible()
 
     await page.goto('/?view=theme-corallo')
     await expect(page.getByRole('radiogroup', { name: 'Theme', exact: true }).getByRole('radio', { name: /Andante/ })).toHaveAttribute('aria-checked', 'true')
@@ -215,10 +300,7 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     const notice = phazly.getByRole('status', { name: 'Notifiche' })
     const card = notice.locator('[data-part="root"]').first()
     await expect(card).toContainText('Registrato «Pranzo»')
-    const frame = (await phazly.locator('[data-sample="theme-stage"]').boundingBox())!
-    const toast = (await card.boundingBox())!
-    expect(toast.x).toBeGreaterThanOrEqual(frame.x)
-    expect(toast.x + toast.width).toBeLessThanOrEqual(frame.x + frame.width)
+    await expectNoticeInReach(phazly.locator('[data-sample="theme-stage"]'), card)
     await notice.getByRole('button', { name: 'Annulla' }).click()
     await expect(phazly).toContainText('2 di 4 registrati')
     await phazly.getByRole('button', { name: 'Registra pasto' }).click()
@@ -313,6 +395,46 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await log.click()
     await expect(calories).toHaveText('786')
     await expect(calories).not.toHaveAttribute('data-last-roll')
+  })
+
+  await test.step('the examples agents copy keep the details, the counts and the claims on the same data', async () => {
+    await page.goto('/canvas.html?source=tasks&screen=today')
+    const tasks = page.getByRole('list', { name: 'Tasks to do' })
+    const title = page.getByRole('textbox', { name: 'Title' })
+    await expect(title).toHaveValue('Read the terms of the new contract')
+    await tasks.getByRole('button', { name: /Ask the carpenter/ }).click()
+    await expect(title).toHaveValue('Ask the carpenter for a quote')
+    await page.getByRole('button', { name: 'New task' }).click()
+    await expect(tasks.getByRole('listitem')).toHaveCount(4)
+    await title.fill('Water the plants')
+    await expect(tasks).toContainText('Water the plants')
+    await page.getByRole('button', { name: 'Complete' }).click()
+    await expect(tasks.getByRole('listitem')).toHaveCount(3)
+
+    await page.goto('/canvas.html?source=mail&screen=inbox')
+    const messages = page.getByRole('list', { name: 'Messages' })
+    await messages.getByRole('button', { name: /Sofia/ }).click()
+    await expect(page.getByText('sofia@example.com, to you')).toBeVisible()
+    await page.getByRole('button', { name: 'Archive', exact: true }).last().click()
+    await expect(messages.getByRole('listitem')).toHaveCount(3)
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(messages.getByRole('listitem').nth(2)).toContainText('Sofia')
+
+    await page.goto('/canvas.html?source=triage&screen=sort')
+    await expect(page.getByText('3 of 12 sorted')).toBeVisible()
+    await page.getByRole('button', { name: 'Looks good' }).click()
+    await expect(title).toHaveValue('Send the slides to Priya')
+    await expect(page.getByText('4 of 12 sorted')).toBeVisible()
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(title).toHaveValue('Call the plumber about the leak')
+    for (let left = 9; left > 0; left -= 1) await page.getByRole('button', { name: 'Looks good' }).click()
+    await expect(page.getByText('Everything is sorted')).toBeVisible()
+    await expect(page.locator('[data-slot="app-shell-content"]')).toBeFocused()
+    await page.getByRole('button', { name: 'Write more down' }).click()
+    await page.getByRole('textbox', { name: 'What is on your mind' }).fill('Buy stamps\n\nCall Marta')
+    await page.getByRole('button', { name: 'Add items to triage' }).click()
+    await expect(title).toHaveValue('Buy stamps')
+    await expect(page.getByText('12 of 14 sorted')).toBeVisible()
   })
 
   await test.step('a failed save can be retried without losing newer edits', async () => {
@@ -476,7 +598,11 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
   await expect(name).toHaveValue('Harbor Studio')
   await app.getByRole('button', { name: 'Avanti' }).click()
   await app.getByRole('button', { name: 'Attiva reparto' }).click()
-  await expect(app.getByRole('status', { name: 'Notifiche' })).toContainText('Harbor Studio')
+  // The setup ends on what it did, with the next thing to do, not on its first step again.
+  await expect(app.getByText('Reparto «Harbor Studio» attivato')).toBeFocused()
+  await app.getByRole('button', { name: 'Aggiungi un altro' }).click()
+  await expect(name).toBeFocused()
+  await expect(name).toHaveValue('')
 
   // Regional tinting in real Chromium CSS cascade: darker StatusBar (`StatusCell tone="success"`), darker TitleBar on
   // Dreamdiver's `frame="sheet"`, and darker Cards in Light mode paint opaque dark surfaces (winning over @layer
@@ -563,8 +689,16 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
 test('Atlante keeps the report dark and its scan intact across pane changes', async ({ page }) => {
   await page.goto('/?view=theme-meridian')
   await expect(page.getByRole('group', { name: 'Atlante live preview' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Meridian')
   const launch = page.getByRole('link', { name: 'Open Atlante' })
   await expect(launch).toHaveAttribute('href', './atlante.html')
+  // The address of a place opens its pane on a phone, where no column has room for it.
+  await page.goto('/theme-bench.html?theme=meridian&app=meridian&device=phone&place=history')
+  const history = page.getByRole('dialog')
+  await expect(history.getByRole('heading', { name: 'Cronologia' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(history).toHaveCount(0)
+
   await page.goto('/atlante.html')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'meridian')
   await expect(page.locator('[data-slot="multi-pane"]')).toHaveAttribute('data-visible-columns', '3')

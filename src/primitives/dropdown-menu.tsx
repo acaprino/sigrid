@@ -21,6 +21,7 @@ import { FrameTintsContext } from "../internal/frame"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useMergedRef } from "../lib/refs"
 import { OverlayPortal, PresentOverlayPortal } from "../internal/portal"
+import { NO_OWN_LABEL } from "../internal/no-label"
 import { SharedTriggerIdContext } from "../internal/trigger-id"
 import { Tooltip } from "./tooltip"
 
@@ -341,7 +342,7 @@ function DropdownMenuContent({
 }
 
 function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof Menu.ItemGroup>) {
-  return <Menu.ItemGroup data-slot="dropdown-menu-group" {...props} />
+  return <Menu.ItemGroup data-slot="dropdown-menu-group" aria-labelledby={NO_OWN_LABEL} {...props} />
 }
 
 // design-check-ignore-next-line dimension-value: row side padding plus 16px icon/indicator slot and 10px gap (gap-2.5)
@@ -352,7 +353,7 @@ const DATA_INSET_START = "data-[inset]:ps-[calc(var(--row-pad)_+_1.625rem)]"
 /** A row of the menu: the row of every list (`LIST_ROW`) with l2 corners. */
 const ITEM = cn(
   LIST_ROW,
-  "gap-2.5 rounded-md px-(--row-pad) outline-hidden focus-visible:bg-selected/60 focus-visible:text-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "gap-2.5 rounded-md px-(--row-pad) outline-hidden focus-visible:bg-(--list-highlight) focus-visible:text-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   DATA_INSET_START,
 )
 
@@ -400,7 +401,7 @@ function DropdownMenuItem({ className, value: valueProp, disabled, closeOnSelect
       data-variant={variant}
       className={cn(
         ITEM,
-        "[&_svg:not([class*='text-'])]:text-muted-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive data-[variant=destructive]:active:bg-destructive/16 data-[variant=destructive]:active:text-destructive data-[variant=destructive]:focus-visible:bg-destructive/10 data-[variant=destructive]:focus-visible:text-destructive data-[variant=destructive]:*:[svg]:text-destructive!",
+        "[&_svg:not([class*='text-'])]:text-muted-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive data-[variant=destructive]:data-highlighted:active:bg-destructive/16 data-[variant=destructive]:data-highlighted:active:text-destructive-hover data-[variant=destructive]:focus-visible:bg-destructive/10 data-[variant=destructive]:focus-visible:text-destructive data-[variant=destructive]:*:[svg]:text-destructive!",
         className,
       )}
       onClick={(event) => {
@@ -456,6 +457,7 @@ function DropdownMenuRadioGroup({ onValueChange, value, ...props }: Omit<React.C
   return (
     <Menu.RadioItemGroup
       data-slot="dropdown-menu-radio-group"
+      aria-labelledby={NO_OWN_LABEL}
       {...(value !== undefined ? { value: inside(value) } : {})}
       onValueChange={onValueChange ? (details) => onValueChange(outside(details.value)) : undefined}
       {...props}
@@ -614,7 +616,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ms-auto size-4" />
+      <ChevronRightIcon className="ms-auto size-4 rtl:-scale-x-100" />
     </Menu.TriggerItem>
   )
 }

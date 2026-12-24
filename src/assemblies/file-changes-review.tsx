@@ -66,14 +66,14 @@ function ChangedFile({ file, diff, first, checked, onCheck, wrap, animated }: {
     <li className="min-w-0 rounded-md border border-line">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1">
         <button type="button" aria-controls={panel} aria-expanded={open}
-          className={cn(DISCLOSURE_ROW, 'min-w-0 flex-auto basis-48 rounded-sm hover:bg-ink/6', FOCUS_RING_INSET)}
+          className={cn(DISCLOSURE_ROW, 'min-w-0 flex-auto basis-48 rounded-sm hover:bg-ink/6 active:bg-ink/8', FOCUS_RING_INSET)}
           onClick={event => {
             if (event.detail > 0) reveal.pressed()
             setOpen(!open)
           }}>
           <span className={DISCLOSURE_SLOT}>
             {motion ? <motion.Turn key={reveal.changes} open={open}>{arrow}</motion.Turn>
-              : <span className={cn('inline-flex', open && 'rotate-90')}>{arrow}</span>}
+              : <span className={cn('inline-flex', open ? 'rotate-90' : 'rtl:-scale-x-100')}>{arrow}</span>}
           </span>
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 py-1 wrap-anywhere">
             <bdi dir="ltr" className="font-mono text-xs text-ink">{file.path}</bdi>

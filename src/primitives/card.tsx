@@ -166,6 +166,8 @@ function Card({
   } = props as LayoutAttributes & { className?: unknown; style?: unknown }
 
   const Title = `h${level}` as "h2" | "h3" | "h4"
+  // Text at the end sits on the title's line of writing; a badge, a button or the chevron alone is centred on it.
+  const textEnd = typeof end === "string" || typeof end === "number"
   const pressed = !hasExpandable && title != null && (href !== undefined || onClick !== undefined)
   const toggleExpanded: React.MouseEventHandler<HTMLButtonElement> = (event) => {
     onClick?.(event)
@@ -179,7 +181,7 @@ function Card({
   const head =
     title != null || description != null || end != null || hasExpandable ? (
       <div data-slot="card-head" className={cn("flex min-w-0 flex-col gap-0.5", hasExpandable && "relative")}>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className={cn("flex min-w-0 flex-wrap gap-2", textEnd ? "items-baseline" : "items-center")}>
           {title != null ? (
             <Title ref={watchHeading} id={titleId} data-slot="card-title" className={TITLE}>
               {hasExpandable ? (

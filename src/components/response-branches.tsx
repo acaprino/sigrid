@@ -44,7 +44,8 @@ export function ResponseBranches({ branches, value, onValueChange, onFeedback }:
         <span className="flex items-center gap-1">
           <Button ref={previous} variant="ghost" size="icon-sm" aria-label={words.previous} disabled={!at}
             onClick={event => move(event.currentTarget, at - 1)}><Icon name="back" /></Button>
-          <span role="status" className="tabular-nums"><span className="sr-only">{words.version} </span><bdi dir="ltr">{at + 1} / {branches.length}</bdi></span>
+          {/* Room for the longest count, so Next stays under the pointer from 9 to 10. */}
+          <span role="status" className="tabular-nums"><span className="sr-only">{words.version} </span><bdi dir="ltr" className="inline-block text-center" style={{ minWidth: `${String(branches.length).length * 2 + 3}ch` }}>{at + 1} / {branches.length}</bdi></span>
           <Button ref={next} variant="ghost" size="icon-sm" aria-label={words.next} disabled={at === branches.length - 1}
             onClick={event => move(event.currentTarget, at + 1)}><Icon name="chevron" className="rtl:-scale-x-100" /></Button>
         </span>

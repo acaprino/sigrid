@@ -3,7 +3,7 @@ import * as React from 'react'
 import { Field } from '@ark-ui/react/field'
 import { cn } from '../lib/utils'
 import { FOCUS_FIELD } from '../lib/focus'
-import { FIELD_HOVER, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
+import { FIELD_HOVER, FIELD_SOFT, FIELD_STILL, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 
 // Styled with l2 corners, side padding from `--pad-sm`, `border-input` and 7px vertical padding so one line matches field height.
@@ -47,7 +47,7 @@ function Textarea({ className, ref, mono = false, maxRows, variant, style, ...pr
     <Field.Textarea
       data-slot="textarea"
       data-variant={resolvedVariant !== 'outline' ? resolvedVariant : undefined}
-      className={cn(TEXTAREA_BASE, surface, stackRow && (row?.quietGroup ? 'px-0' : 'px-2'), row?.inRow && 'resize-none', mono && 'font-mono', className)}
+      className={cn(TEXTAREA_BASE, surface, FIELD_STILL[resolvedVariant], stackRow && (row?.quietGroup ? 'px-0' : 'px-2'), row?.inRow && 'resize-none', mono && 'font-mono', className)}
       {...(capped ? { style: capped } : {})}
       {...props}
       ref={ref}

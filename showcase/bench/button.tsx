@@ -17,6 +17,7 @@ export default function ButtonBench() {
   const [holdCount, setHoldCount] = React.useState(0)
   const [asChildHoldLog, setAsChildHoldLog] = React.useState('')
   const [liked, setLiked] = React.useState(false)
+  const [details, setDetails] = React.useState(true)
   const [running, setRunning] = React.useState(true)
   const [blockedClicks, setBlockedClicks] = React.useState(0)
   const [actionMode, setActionMode] = React.useState<ActionDisplay>('icons')
@@ -67,6 +68,9 @@ export default function ButtonBench() {
           <Button variant="ghost" onClick={() => setClicks((n) => n + 1)}>Ghost</Button>
           <Button variant="destructive" onClick={() => setClicks((n) => n + 1)}>Delete</Button>
           <Button variant="link" onClick={() => setClicks((n) => n + 1)}>Learn more</Button>
+          <Button morph variant="outline" onClick={() => setClicks((n) => n + 1)} data-testid="morph-outline">Sync now</Button>
+          <Button morph variant="secondary" onClick={() => setClicks((n) => n + 1)} data-testid="morph-secondary">Refresh</Button>
+          <Button variant="ghost" aria-pressed={details} onClick={() => setDetails((v) => !v)} data-testid="toggled-ghost">Details</Button>
         </Cluster>
         <Cluster gap="sm" wrap>
           <Button variant="outline" size="sm" disabled={!asyncPending} onClick={() => finishAsync('ok')}>

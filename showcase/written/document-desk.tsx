@@ -1,18 +1,39 @@
-// Document desk: Search passages locally, verify extracted fields, review suggested edits and mask contact details in plain text.
+// Document desk: Search passages locally, verify extracted fields, review suggested edits, mask contact details in plain
+// text and ask an assistant that acts only when the person allows it, in a chat as wide as the page.
 import { useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
-import { Column, Heading, Icon } from '@acaprino/sigrid/primitives'
+import { Column, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
 import {
   AppShell, BottomTab, BottomTabs, Places, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab,
   ToolbarTabs, WindowControls,
 } from '@acaprino/sigrid/layout'
 import {
-  DocumentAssistant, ExtractionReview, RedactionReview, RevisionReview,
+  Chat, DocumentAssistant, ExtractionReview, RedactionReview, RevisionReview, type ChatMessage,
 } from '@acaprino/sigrid/assemblies'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
-type Screen = 'sources' | 'fields' | 'revisions' | 'privacy'
-export const SCREENS: Record<Screen, string> = { sources: 'Sources', fields: 'Fields', revisions: 'Revisions', privacy: 'Privacy' }
+type Screen = 'sources' | 'fields' | 'revisions' | 'privacy' | 'assistant'
+export const SCREENS: Record<Screen, string> = { sources: 'Sources', fields: 'Fields', revisions: 'Revisions', privacy: 'Privacy', assistant: 'Assistant' }
+
+// A turn of the assistant that waits for an answer: what would change is said before, and nothing changes by itself.
+const FIRST_TURNS: readonly ChatMessage[] = [
+  { id: 'ask', from: 'user', text: 'Move the launch to 16 May' },
+  {
+    id: 'move',
+    from: 'assistant',
+    text: 'The printer delivers on 14 May, so the new date works. I will send it once you allow it.',
+    permissions: [{
+      id: 'move-date',
+      icon: 'date',
+      title: 'Move the Night Atlas launch?',
+      target: 'Print brief, page 1',
+      items: [{ id: 'date', label: 'Launch date', facts: [{ name: 'Now', value: '14 May' }, { name: 'New', value: '16 May, 18:30' }] }],
+      note: 'The 12 guests who already answered get the new date by email.',
+      allowLabel: 'Move to 16 May',
+      denyLabel: 'Keep 14 May',
+    }],
+  },
+]
 // Where the app runs: a Tauri window of its own on a computer, or a browser (or a phone, where the system draws the window).
 const HOST = readHost()
 
@@ -24,6 +45,15 @@ export function App({ initialScreen = 'sources' }: { initialScreen?: Screen }) {
   const [extracted, setExtracted] = useState<Readonly<Record<string, import('@acaprino/sigrid/components').ExtractedValue>>>({})
   const [decisions, setDecisions] = useState<Record<string, import('@acaprino/sigrid/assemblies').EditDecision>>({})
   const [redaction, setRedaction] = useState<import('@acaprino/sigrid/assemblies').RedactionDraft>({"text":"Send proof AT-042 to dana@example.org.","terms":["AT-042"],"email":true,"phone":true})
+  const [turns, setTurns] = useState<readonly ChatMessage[]>(FIRST_TURNS)
+  const [message, setMessage] = useState('')
+  const settle = (turn: ChatMessage, permission: string, allowed: boolean) =>
+    setTurns((all) => all.map((one) => one.id !== turn.id ? one : {
+      ...one,
+      permissions: one.permissions?.map((asked) => asked.id !== permission ? asked : {
+        ...asked, decision: { allowed, text: allowed ? 'Launch moved to 16 May' : 'Launch stays on 14 May' },
+      }),
+    }))
   // Under this width the frame is laid out as on a phone: the sidebar is a drawer, the tabs are at the foot.
   const narrow = useMedia('(width < 620px)')
   // A window of its own on a computer: the app draws the window's bar, and takes the browser's own keys away.
@@ -86,6 +116,34 @@ export function App({ initialScreen = 'sources' }: { initialScreen?: Screen }) {
         <RedactionReview value={redaction} onValueChange={setRedaction} />
       </Column>
     ),
+    // `Column width="page" pad="lg"` is the column `Chat` keeps its messages and its field in: the heading lines up with both.
+    assistant: (
+      <Column fill gap="xs">
+        <Column width="page" pad="lg" gap="xs">
+          <Heading size="page">Ask about the launch</Heading>
+          <Text variant="muted">Reads the print brief and the delivery note.</Text>
+        </Column>
+        <Chat
+          label="Launch assistant"
+          messages={turns}
+          draft={message}
+          onDraftChange={setMessage}
+          // An app sends the text to its model here; this example has none, and says so.
+          onSend={(text) => setTurns((all) => [
+            ...all,
+            { id: `ask-${all.length}`, from: 'user', text },
+            { id: `answer-${all.length}`, from: 'assistant', text: 'This example has no model behind it. Connect yours in `onSend`.' },
+          ])}
+          onAllowPermission={(turn, asked) => settle(turn, asked.id, true)}
+          onDenyPermission={(turn, asked) => settle(turn, asked.id, false)}
+          placeholder="Ask, or say what to change"
+          maxLength={4000}
+        />
+        <Column pad="sm" align="center">
+          <Text variant="caption">Nothing changes until you allow it.</Text>
+        </Column>
+      </Column>
+    ),
   }
 
   return (
@@ -108,6 +166,7 @@ export function App({ initialScreen = 'sources' }: { initialScreen?: Screen }) {
               <ToolbarTab value="fields">Fields</ToolbarTab>
               <ToolbarTab value="revisions">Revisions</ToolbarTab>
               <ToolbarTab value="privacy">Privacy</ToolbarTab>
+              <ToolbarTab value="assistant">Assistant</ToolbarTab>
             </ToolbarTabs>
           </Toolbar>
         ) : undefined
@@ -119,6 +178,7 @@ export function App({ initialScreen = 'sources' }: { initialScreen?: Screen }) {
             <BottomTab value="fields" icon={<Icon name="clipboardList" />}>Fields</BottomTab>
             <BottomTab value="revisions" icon={<Icon name="rename" />}>Revisions</BottomTab>
             <BottomTab value="privacy" icon={<Icon name="lock" />}>Privacy</BottomTab>
+            <BottomTab value="assistant" icon={<Icon name="ai" />}>Assistant</BottomTab>
           </BottomTabs>
         ) : undefined
       }

@@ -1,8 +1,9 @@
 // Isolated bench for `ConfirmDialog` (destructive vs default tone, safe initial focus on Cancel, custom cancelLabel,
 // children details, async busy pending / rejection recovery / retry resolution) and `ConfirmButton` (two-step arming,
-// 400ms same-gesture double-click guard, Escape/blur/timeout disarm, keyboard activation, and disabled state).
+// 400ms same-gesture double-click guard, Escape/blur/timeout disarm, keyboard activation, disabled state,
+// and an icon shown alone).
 import * as React from 'react'
-import { Button, Cluster, Column, Heading, Separator, Text, TextList } from '../../src/primitives'
+import { Button, Cluster, Column, Heading, Icon, Separator, Text, TextList } from '../../src/primitives'
 import { ConfirmButton, ConfirmDialog, Note } from '../../src/components'
 
 type Deferred = {
@@ -26,6 +27,7 @@ export default function ConfirmDialogBench() {
 
   const [resetCount, setResetCount] = React.useState(0)
   const [cacheClears, setCacheClears] = React.useState(0)
+  const [drafts, setDrafts] = React.useState(0)
   const [disabledCalls, setDisabledCalls] = React.useState(0)
 
   const handleAsyncOpenChange = React.useCallback((next: boolean) => {
@@ -70,7 +72,7 @@ export default function ConfirmDialogBench() {
       <Column gap="xs">
         <Heading level={1}>Confirm dialog bench</Heading>
         <Text variant="muted" data-testid="confirm-telemetry">
-          deleted:{deletedCount} published:{publishedCount} asyncCalls:{asyncCalls} asyncDone:{asyncDone} resets:{resetCount} cache:{cacheClears} disabled:{disabledCalls}
+          deleted:{deletedCount} published:{publishedCount} asyncCalls:{asyncCalls} asyncDone:{asyncDone} resets:{resetCount} cache:{cacheClears} drafts:{drafts} disabled:{disabledCalls}
         </Text>
       </Column>
 
@@ -118,6 +120,14 @@ export default function ConfirmDialogBench() {
             onConfirm={() => setDisabledCalls((n) => n + 1)}
           >
             Purge locked
+          </ConfirmButton>
+          <ConfirmButton
+            data-testid="confirm-icon"
+            icon={<Icon name="delete" />}
+            confirmLabel="Discard now?"
+            onConfirm={() => setDrafts((n) => n + 1)}
+          >
+            Discard draft
           </ConfirmButton>
         </Cluster>
       </Column>

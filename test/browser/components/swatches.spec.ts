@@ -6,7 +6,9 @@ import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectThreeLooks,
   openBench,
+  pointerLooks,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -234,6 +236,19 @@ test('Swatches pointer click, keyboard navigation, focus outline clearance, resi
     await expect(blue.input).toHaveAttribute('aria-checked', 'true')
     await expect(emerald.input).toHaveAttribute('aria-checked', 'false')
     await expect(telemetry).toContainText('palette:#297abc')
+  })
+
+  await test.step('a swatch that is not chosen previews its ring under the pointer and deepens it on a press, with motion off; its fill, which is data, stays', async () => {
+    for (const [theme, scheme] of [['base', 'light'], ['lume', 'dark']] as const) {
+      await setBenchState(page, { theme, scheme })
+      const swatch = compactGroup.locator('[data-slot="radio-group-item"]').and(compactGroup.locator('[data-state="unchecked"]')).first()
+      const looks = await pointerLooks(swatch)
+      expectThreeLooks(looks, `${theme} ${scheme}`)
+      expect([looks.hover.fill, looks.press.fill]).toEqual([looks.rest.fill, looks.rest.fill])
+      const chosen = await pointerLooks(compactGroup.locator('[data-slot="radio-group-item"][data-state="checked"]'))
+      expect(chosen.press).toEqual(chosen.rest)
+    }
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
   })
 
   await test.step('keyboard ArrowRight, ArrowLeft, wrap-around, End and Home keep the full focus outline inside the scroll viewport', async () => {

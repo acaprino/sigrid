@@ -304,9 +304,9 @@ export function MonthView<T extends ScheduleEvent>({
                       className={cn(
                         'pointer-events-auto inline-flex size-6 touch-manipulation items-center justify-center rounded-full text-xs tabular-nums',
                         isToday
-                          ? 'bg-spot font-semibold text-spot-foreground'
+                          ? 'bg-spot font-semibold text-spot-foreground hover:bg-spot-hover active:bg-spot-active'
                           : outside
-                            ? 'text-ink-mute hover:bg-ink/6 hover:text-ink'
+                            ? 'text-ink-mute hover:bg-ink/6 hover:text-ink active:bg-ink/10'
                             : 'font-medium text-ink hover:bg-ink/6 active:bg-ink/10',
                         FOCUS_RING,
                       )}
@@ -798,7 +798,7 @@ export function TimeGridView<T extends ScheduleEvent>({
                 onClick={() => onDayPress(d)}
                 className={cn(
                   'flex min-h-11 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md py-1 text-2xs',
-                  isActive ? 'bg-selected text-selected-ink font-semibold' : 'text-ink-soft hover:bg-ink/6',
+                  isActive ? 'bg-selected text-selected-ink font-semibold' : 'text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10',
                   FOCUS_RING_INSET,
                 )}
               >
@@ -1394,7 +1394,7 @@ export function UnscheduledTray<T extends ScheduleEvent>({
         >
           {/* The arrow of every row that opens in place (`Disclosure`): a quarter turn when open. */}
           <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
-            <Icon name="chevron" className={cn('size-3.5', open && 'rotate-90')} />
+            <Icon name="chevron" className={cn('size-3.5', open ? 'rotate-90' : 'rtl:-scale-x-100')} />
           </span>
           <span id={labelId} className="min-w-0 truncate uppercase tracking-wide">{label}</span>
           <span className="ms-auto shrink-0 font-normal tabular-nums">{events.length}</span>

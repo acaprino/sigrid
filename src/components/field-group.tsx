@@ -12,7 +12,7 @@ import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
 import type { FieldVariant } from "../lib/field"
 import { GROUP_LABEL } from "../lib/rows"
-import { FieldRowContext, useFieldProblem, useFieldRow, type FieldContextValue } from "../internal/field-group"
+import { FieldRowContext, useFieldProblem, useFieldRow, useLabelTarget, type FieldContextValue } from "../internal/field-group"
 import { Disclosure } from "./disclosure"
 import { useInteractionBridge } from "../internal/interaction"
 import { useMotionAllowed } from "../internal/motion"
@@ -189,6 +189,7 @@ function FieldRow({ label, icon, help, error, end, layout = "inline", variant, r
   const hasIcon = shown(icon)
   const hasEnd = shown(end)
   const labelId = `${controlId}-label`
+  const labelTarget = useLabelTarget(controlId)
   const noteId = `${controlId}-note`
   const described = [children.props["aria-describedby"], hasError || hasHelp ? noteId : undefined].filter(Boolean).join(" ")
   const bridge = useInteractionBridge()
@@ -269,7 +270,7 @@ function FieldRow({ label, icon, help, error, end, layout = "inline", variant, r
         {layout === "stack" ? (
           <div className="flex min-w-0 flex-col gap-1 py-2">
             <div className={cn("flex min-w-0 items-center justify-between gap-2", quietGroup ? "px-0" : "px-(--pad-sm)")}>
-              <label id={labelId} data-slot="field-row-label" htmlFor={controlId} className="flex min-w-0 items-center gap-2 text-start text-xs font-medium text-ink-soft select-none">
+              <label id={labelId} data-slot="field-row-label" {...labelTarget} className="flex min-w-0 items-center gap-2 text-start text-xs font-medium text-ink-soft select-none">
                 {hasIcon ? <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-ink-mute">{icon}</span> : null}
                 <span className="truncate">{label}</span>
                 {required ? <span aria-hidden="true" className="text-ink">*</span> : null}
@@ -283,7 +284,7 @@ function FieldRow({ label, icon, help, error, end, layout = "inline", variant, r
         ) : layout === "fill" ? (
           <div className={cn("flex min-h-(--row-height) min-w-0 items-start gap-x-3 py-1 pointer-coarse:min-h-11", quietGroup ? "px-0" : "px-(--pad-sm)")}>
             {/* The names are a margin beside one column of fields: as wide as each other, as tall as a field's first line. */}
-            <label id={labelId} data-slot="field-row-label" htmlFor={controlId} className="flex min-h-(--control-md) w-16 shrink-0 items-center gap-2 text-start text-sm text-ink-mute select-none pointer-coarse:min-h-11">
+            <label id={labelId} data-slot="field-row-label" {...labelTarget} className="flex min-h-(--control-md) w-16 shrink-0 items-center gap-2 text-start text-sm text-ink-mute select-none pointer-coarse:min-h-11">
               {hasIcon ? <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">{icon}</span> : null}
               <span className="truncate">{label}</span>
               {required ? <span aria-hidden="true" className="text-ink">*</span> : null}
@@ -295,7 +296,7 @@ function FieldRow({ label, icon, help, error, end, layout = "inline", variant, r
           </div>
         ) : (
           <div className={cn("flex min-h-(--row-height) min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1 pointer-coarse:min-h-11", quietGroup ? "px-0" : "px-(--pad-sm)")}>
-            <label id={labelId} data-slot="field-row-label" htmlFor={controlId} className="flex shrink-0 items-center gap-2 text-start text-sm font-medium text-ink-soft select-none">
+            <label id={labelId} data-slot="field-row-label" {...labelTarget} className="flex shrink-0 items-center gap-2 text-start text-sm font-medium text-ink-soft select-none">
               {hasIcon ? <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-ink-mute">{icon}</span> : null}
               <span>{label}</span>
               {required ? <span aria-hidden="true" className="text-ink">*</span> : null}

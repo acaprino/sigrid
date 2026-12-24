@@ -10,6 +10,7 @@ import {
   expectResponsiveSweep,
   expectTouchTargets,
   openBench,
+  pointerLooks,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -124,6 +125,8 @@ test('ToggleGroup single-choice behavior, keyboard, disabled, sliding pill, fill
 
     // Inline `FieldRow` wires accessible description and compact side padding.
     await expect(priorityGroup).toHaveAccessibleDescription('Sets default triage urgency.')
+    // A group is named by its `aria-label`: the visible label has no `for` that points at nothing.
+    await expect(stage.locator('[data-slot="field-row-label"]', { hasText: 'Priority' })).not.toHaveAttribute('for')
     await expect(medPriority).toHaveAttribute('aria-pressed', 'true')
     const [periodPad, compactPad] = await Promise.all([
       dayItem.evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft)),
@@ -224,6 +227,22 @@ test('ToggleGroup single-choice behavior, keyboard, disabled, sliding pill, fill
       }
     }
 
+    // Tab enters on the chosen item, forward and back, and leaves in one stop; with the keys the focus moves from there.
+    await expect(weekItem).toHaveAttribute('aria-pressed', 'true')
+    const reset = periodSection.getByRole('button').and(periodSection.locator(':not([data-slot="toggle-group-item"])')).first()
+    await reset.focus()
+    await page.keyboard.press('Shift+Tab')
+    await expect(weekItem).toBeFocused()
+    await expect(weekItem).toHaveCSS('outline-style', 'solid')
+    await page.keyboard.press('ArrowRight')
+    await expect(yearItem).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(reset).toBeFocused()
+    await expect(highPriority).toHaveAttribute('aria-pressed', 'true')
+    await stage.getByRole('group', { name: 'Workspace view' }).getByRole('button', { name: 'Schedule', exact: true }).focus()
+    for (let i = 0; i < 8 && !(await priorityGroup.evaluate((el) => el.contains(document.activeElement))); i++) await page.keyboard.press('Tab')
+    await expect(highPriority).toBeFocused()
+
     // The ring of a focused item that is not the chosen one comes over the chosen sheet beside it; the chosen item
     // gets no stacking order of its own (it hosts the sliding pill).
     const ringItems = stage.getByTestId('view-section').locator('[data-slot="toggle-group-item"]')
@@ -237,6 +256,15 @@ test('ToggleGroup single-choice behavior, keyboard, disabled, sliding pill, fill
     const ringed = stage.getByTestId('view-section').locator('[data-slot="toggle-group-item"]:focus-visible')
     if ((await ringed.getAttribute('data-state')) === 'off') await expect(ringed).toHaveCSS('z-index', '10')
     await expect(ringItems.and(stage.locator('[data-state="on"]')).first()).toHaveCSS('z-index', 'auto')
+
+    // The words of an item that is not chosen darken under the pointer, also where the chrome repaints them (Lume).
+    for (const [theme, scheme] of [['base', 'light'], ['lume', 'light'], ['kinetic', 'dark']] as const) {
+      await setBenchState(page, { theme, scheme, motion: 'off' })
+      const { rest, hover, press } = await pointerLooks(dayItem)
+      expect(hover.ink, `${theme} hover`).not.toBe(rest.ink)
+      expect(press.fill, `${theme} press`).not.toBe(hover.fill)
+    }
+    await setBenchState(page, { motion: 'premium' })
 
     // Under the quiet chrome in dark the chosen sheet is lighter than its track and carries a hairline.
     for (const theme of ['ashfall', 'velina'] as const) {
@@ -420,6 +448,26 @@ test.describe('ToggleGroup on touch mobile', () => {
     await highPriority.tap()
     await expect(highPriority).toHaveAttribute('aria-pressed', 'true')
     await expect(telemetry).toContainText('priority:high')
+
+    // Stacked, every pixel an item draws is its own: a press 3px inside its lower edge chooses it, not the next one.
+    for (const theme of ['kinetic', 'base']) {
+      await setBenchState(page, { theme })
+      await expect(viewGroup).toHaveAttribute('data-fit', 'stack')
+      for (const name of ['Backlog', 'Kanban']) {
+        const item = viewGroup.getByRole('button', { name, exact: true })
+        await item.scrollIntoViewIfNeeded()
+        const box = (await item.boundingBox())!
+        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height - 3)
+        await expect(item, `${theme} ${name}`).toHaveAttribute('aria-pressed', 'true')
+      }
+      // The track holds the pill of its first item: its corner is no rounder than the item's and the inset between them.
+      const room = await viewGroup.evaluate((el) => {
+        const item = el.firstElementChild!
+        const corner = (node: Element) => Math.min(parseFloat(getComputedStyle(node).borderTopLeftRadius), node.getBoundingClientRect().height / 2)
+        return corner(item) + (item.getBoundingClientRect().top - el.getBoundingClientRect().top) - corner(el)
+      })
+      expect(room, `${theme}: the corner of the track`).toBeGreaterThanOrEqual(-0.5)
+    }
 
     await expectNoHorizontalOverflow(stage)
     await expectTouchTargets(stage, 44)

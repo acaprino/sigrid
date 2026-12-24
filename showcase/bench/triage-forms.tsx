@@ -164,7 +164,11 @@ const INITIAL_BOARD_COLUMNS: readonly BoardColumn<TriageTask>[] = [
   },
 ]
 
-const AUTH_PROVIDERS = [{ id: 'acme', name: 'Acme', icon: 'key' as const }] as const
+// The second name is longer than the form is wide: its button takes two lines.
+const AUTH_PROVIDERS = [
+  { id: 'acme', name: 'Acme', icon: 'key' as const },
+  { id: 'nordlicht', name: 'Nordlicht Werkstätten Unternehmenskonto', icon: 'globe' as const },
+] as const
 
 const COLOR_MATCH_SWATCHES = [
   { color: COLORS[10], label: 'Cobalt' },
@@ -226,6 +230,8 @@ export default function TriageFormsBench() {
   const failFirstDecisionRef = React.useRef(true)
   const pendingRejectRef = React.useRef<((reason?: unknown) => void) | null>(null)
   const [itDecided, setItDecided] = React.useState('open')
+  // This app takes an answered decision out of its list, and puts it back when the answer is taken back.
+  const [itDecisions, setItDecisions] = React.useState(ITALIAN_DECISIONS)
 
   const handleDecision = React.useCallback((decision: DecisionItem, answer: DecisionAnswer) => {
     setDecideCalls((n) => n + 1)
@@ -362,7 +368,19 @@ export default function TriageFormsBench() {
   const [authSubmits, setAuthSubmits] = React.useState(0)
   const [authLastSubmit, setAuthLastSubmit] = React.useState('none')
 
+  const [authBusy, setAuthBusy] = React.useState(false)
+  const [authError, setAuthError] = React.useState<string | undefined>(undefined)
+
   const handleAuthSubmit = React.useCallback((values: AuthValues, mode: AuthMode) => {
+    setAuthError(undefined)
+    if (mode === 'signIn' && values.email.startsWith('wrong')) {
+      setAuthBusy(true)
+      setTimeout(() => {
+        setAuthBusy(false)
+        setAuthError('That address and password do not match')
+      }, 300)
+      return
+    }
     setAuthSubmits((n) => n + 1)
     setAuthLastSubmit(`${mode}:${values.email}${values.name ? `:${values.name}` : ''}`)
     if (mode === 'link') setAuthSentTo(values.email)
@@ -423,11 +441,19 @@ export default function TriageFormsBench() {
         <Column gap="xs" data-testid="decision-inbox-it">
           <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
             <DecisionInbox
-              foldDelayMs={0}
-              onDecide={(decision, answer) => setItDecided(`${decision.id}:${answer}`)}
-              decisions={ITALIAN_DECISIONS}
+              foldDelayMs={300}
+              onDecide={(decision, answer) => {
+                setItDecided(`${decision.id}:${answer}`)
+                setItDecisions((prev) => prev.filter((item) => item.id !== decision.id))
+              }}
+              decisions={itDecisions}
             />
           </WordsProvider>
+          <Cluster gap="sm" wrap>
+            <Button variant="outline" size="sm" disabled={itDecisions.length > 0} onClick={() => setItDecisions(ITALIAN_DECISIONS)}>
+              Take the answer back
+            </Button>
+          </Cluster>
         </Column>
       </Column>
 
@@ -638,6 +664,11 @@ export default function TriageFormsBench() {
             )
           }}
         </Wizard>
+        <Cluster gap="sm" wrap>
+          <Button variant="outline" size="sm" onClick={() => setWizardStep(0)}>
+            Start over
+          </Button>
+        </Cluster>
       </Column>
 
       <Separator decorative />
@@ -647,7 +678,10 @@ export default function TriageFormsBench() {
         <Heading level={2}>Authentication form</Heading>
         <AuthForm
           mode={authMode}
+          busy={authBusy}
+          error={authError}
           onModeChange={(next) => {
+            setAuthError(undefined)
             setAuthSentTo(undefined)
             setAuthMode(next)
           }}

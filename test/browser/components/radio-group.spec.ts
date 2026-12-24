@@ -6,7 +6,9 @@ import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectThreeLooks,
   openBench,
+  pointerLooks,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -115,6 +117,11 @@ test('RadioGroup behavior, keyboard roving tabindex, RTL reversal, states, resiz
     await expect(archive.input).not.toBeChecked()
     await expect(telemetry).toContainText('delivery:daily')
     await expect(telemetry).toContainText('changes:0')
+
+    // The circle answers the pointer and the press from its words too; a disabled choice stays still.
+    expectThreeLooks(await pointerLooks(weekly.item, { at: 'end', painted: weekly.control }), 'the words of a radio')
+    const off = await pointerLooks(archive.item, { painted: archive.control })
+    expect(off.press).toEqual(off.rest)
 
     // Clicking the visible label text selects the option and marks the group as touched.
     await weekly.text.click()
@@ -274,6 +281,8 @@ test('RadioGroup behavior, keyboard roving tabindex, RTL reversal, states, resiz
   })
 
   await test.step('disabled group blocks pointer and keyboard input and is skipped by Tab; invalid state exposes ARIA and destructive border', async () => {
+    // A group is named by its `aria-label`: the visible label has no `for` that points at nothing.
+    await expect(stage.locator('[data-slot="field-label"]', { hasText: 'Approval policy' })).not.toHaveAttribute('for')
     await expect(disabledGroup).toHaveAttribute('aria-disabled', 'true')
     await expect(disabledGroup).toHaveAttribute('data-disabled', '')
     await expect(standardTier.input).toBeDisabled()

@@ -308,6 +308,11 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     expect((await readStyle(h1)).textTransform).toBe('uppercase')
     expect((await readStyle(h2)).textTransform).toBe('uppercase')
     expect((await readStyle(cardTitle)).fontSize).toBe(14)
+    // The capitals of a readout have the spacing meant for them, whatever size utility the part wears.
+    for (const readout of [kbdHint, stage.locator('[data-slot="metric-label"]').first()]) {
+      const spacing = await readout.evaluate((el) => parseFloat(getComputedStyle(el).letterSpacing) / parseFloat(getComputedStyle(el).fontSize))
+      expect(spacing).toBeCloseTo(0.04, 3)
+    }
     await expectCleanAudit(page)
 
     await pickSelectOption(page, stage, 'Type scale', 'Expressive')

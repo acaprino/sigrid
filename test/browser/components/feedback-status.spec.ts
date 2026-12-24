@@ -531,6 +531,15 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await expect(calendar.getByRole('button', { name: 'Wednesday, May 27, 2026' })).toHaveAttribute('data-selected', '')
     await expect(telemetry).toContainText('cal:2026-05-27')
 
+    // The title opens the months from the keyboard, and a month brings the focus back to its days.
+    await rangeBtn.focus()
+    await page.keyboard.press('Enter')
+    const inView = () => calendar.evaluate((el) => (el.contains(document.activeElement) ? document.activeElement!.getAttribute('data-view') : 'outside'))
+    await expect(calendar.locator('[data-part="table-cell-trigger"][data-view="month"]:focus')).toHaveCount(1)
+    await page.keyboard.press('Enter')
+    await expect.poll(inView).toBe('day')
+    await expect(rangeBtn).toHaveText('May 2026')
+
     // Prev month -> April 2026: dates before `min` (`2026-04-10`) are disabled; April 15 is selectable.
     await prevMonthBtn.click()
     await expect(rangeBtn).toHaveText('April 2026')

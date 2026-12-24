@@ -10,7 +10,7 @@ import { useArrivalStagger } from '../internal/stagger'
 import { useMergedRef } from '../lib/refs'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
-import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_PRESS, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { FOCUS_FIELD } from '../lib/focus'
 import { LIST_CARD, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from '../lib/rows'
 import { cn } from '../lib/utils'
@@ -163,10 +163,11 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
         aria-describedby={describedBy || undefined}
         aria-invalid={invalid || ariaInvalid === true || ariaInvalid === 'true' || rejected || undefined}
         className={cn(
-          'flex w-full min-w-0 items-center gap-2 pe-(--pad-xs) ps-(--pad-sm) touch-area active:bg-ink/6',
+          'flex w-full min-w-0 items-center gap-2 pe-(--pad-xs) ps-(--pad-sm) touch-area',
           inlineRow ? 'justify-end text-end' : 'justify-between text-start',
           inlineRow && row?.quietGroup && 'pe-0',
           surface,
+          PICKER_PRESS[resolvedVariant],
           FIELD_TEXT,
           resolvedVariant === 'outline' && FIELD_HOVER,
           FIELD_OFF,

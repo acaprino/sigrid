@@ -366,6 +366,15 @@ the suite about 20% slower, but without it two runs in two lost a key or measure
 below): the time it saves is not worth a red run. A spec that passes only under that load is a race all the same; fix
 it as the pitfalls say.
 
+**For long work, start on several machines (the owner's rule of 2026-12-24).** Nobody should have to ask for it:
+
+1. While you work, run only the specs of the parts you change on your own machine.
+2. As soon as the first group of changes passes the typechecks, commit it and open a draft pull request to `develop`.
+   Its eight browser jobs run the full suite in both engines at the same time, so do not run the full suite locally too.
+3. Split work that does not share files between separate machines or sessions, one branch each. Several agents on one
+   machine share its cores, and their browser tests slow each other down.
+4. Push in groups: a new push stops the run of the commit it replaces.
+
 ### Known Browser & CSS Pitfalls (Use These Patterns)
 
 - **A key pressed in the frame after an overlay or a move shows is lost**: Playwright presses a key in the same frame a click returns, which no person does. `openBench` therefore paces the page: `page.keyboard.press`, `down` and `type` and `page.mouse.down` and `click` each wait two frames first. A spec that opens its page another way, or sends a key through a locator (`locator.press`), is not paced. Where two frames are not what the key needs, wait for the thing itself. Escape on a dialog or popover: `escapeLayer(page, overlay)` (visible and focused is not enough, the dismiss listener comes a frame later). Arrows on a dialog that handles them (`Lightbox`): `await expect(heading).toBeFocused()`. Space or Enter after an arrow in a roving group: `await expect(nextItem).toBeFocused()`. A drop after an arrow in a `ReorderList`: wait for the announced place (`'Gamma at 2 of 4'`).

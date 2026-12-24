@@ -156,6 +156,8 @@ For AI agent chats, step-by-step reasoning, live steering and human-in-the-loop 
 on `Chat` or `PromptInput` so `Stop` stays anchored at inline-end while `busy` (R14), pass `composer={false}`
 on a companion `AgentSteering` panel beside `Chat` so `PromptInput` remains the single composer (R3), and use
 `Inquiry` for inline free-text or single/multiple-choice pauses rather than custom chat cards.
+For a chat that fills a page, follow “A chat as wide as the page” in `docs/ai-documents.md` and keep the title
+in the column of the messages.
 
 For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
 Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with

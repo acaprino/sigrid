@@ -6,6 +6,7 @@ import { DescriptionList, Dialog, Empty, FormField, ItemGroup, ItemList, ItemRow
 import { ThemeShell, ToolbarButton, useAppShell, type ThemePlace } from '../src/layout'
 import { CommandsProvider, useInteractionUndo } from '../src/assemblies'
 import { useExampleState } from './example-state'
+import { useTitleLevel } from './title-level'
 import type { BenchAppProps } from './theme-bench-apps'
 
 const FRAME = extendFrame('suite', { shell: 'line', statusBar: false, measure: 'page' })
@@ -33,12 +34,13 @@ const title = 'Incassi di dicembre'
 
 function Summary({ outstanding, paid, action }: { outstanding: number; paid: number; action: React.ReactNode }) {
   const narrow = useAppShell().sidebar === 'drawer'
+  const titleLevel = useTitleLevel()
   const received = billed - outstanding
   return (
     <>
       {!narrow && (
         <Split>
-          <Heading level={2} size="page">{title}</Heading>
+          <Heading level={titleLevel} size="page">{title}</Heading>
           {action}
         </Split>
       )}
@@ -63,6 +65,8 @@ function Summary({ outstanding, paid, action }: { outstanding: number; paid: num
 function Register({ scheme, onToggleScheme, desktop, place = 'open', onPlaceChange, animated }: BenchAppProps) {
   const [paid, setPaid] = useExampleState('paid', ['FT-081', 'FT-082', 'FT-083'])
   const [selected, select] = React.useState<Invoice | null>(null)
+  // The summary button names no invoice: the person says which one was paid.
+  const [choosing, setChoosing] = React.useState(false)
   const opener = React.useRef<Invoice | null>(null)
   const listId = React.useId()
   const emptyAction = React.useRef<HTMLButtonElement>(null)
@@ -83,6 +87,11 @@ function Register({ scheme, onToggleScheme, desktop, place = 'open', onPlaceChan
     setPaid((ids) => received ? [...ids, id] : ids.filter((entry) => entry !== id))
   }
 
+  function close() {
+    select(null)
+    setChoosing(false)
+  }
+
   function restoreFocus(event: Event) {
     const row = opener.current
     opener.current = null
@@ -94,32 +103,35 @@ function Register({ scheme, onToggleScheme, desktop, place = 'open', onPlaceChan
   return (
     <ThemeShell frame={FRAME} brand={{ name: 'Distinta', mark: <Icon name="receipt" /> }}
       desktop={desktop} animated={animated} places={VELINA_PLACES} place={place} onPlaceChange={(id) => onPlaceChange?.(id)}
-      pageHead={{ title, level: 2, end: themeSwitch }} tools={themeSwitch}
+      pageHead={{ title, level: useTitleLevel(), end: themeSwitch }} tools={themeSwitch}
       actions={notices.length > 0 && <Toasts inline items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />}
       overlays={
-        <Dialog open={selected !== null} onOpenChange={(value) => { if (!value) select(null) }}
+        <Dialog open={selected !== null || choosing} onOpenChange={(value) => { if (!value) close() }}
           title={settled ? 'Fattura incassata' : 'Registra incasso'} animated={animated} onCloseAutoFocus={restoreFocus}
-          footer={selected && <>
-            <Button variant="ghost" onAction={() => select(null)}>Chiudi</Button>
-            <Button onAction={() => { record(selected.id, !settled); select(null) }}
-              undo={{ label: `${selected.id} ${settled ? 'riaperta' : 'incassata'}`, run: () => record(selected.id, settled) }}>
+          footer={(selected || choosing) && <>
+            <Button variant="ghost" onAction={close}>Chiudi</Button>
+            <Button disabled={!selected} disabledReason="Scegli la fattura"
+              onAction={() => { if (selected) record(selected.id, !settled); close() }}
+              undo={selected ? { label: `${selected.id} ${settled ? 'riaperta' : 'incassata'}`, run: () => record(selected.id, settled) } : undefined}>
               {settled ? 'Riapri fattura' : 'Conferma incasso'}
             </Button>
           </>}>
-          {selected && (
+          {(selected || choosing) && (
             <Column gap="lg">
-              {settled ? <Heading level={3} size="card">{selected.client}</Heading> : (
+              {selected && settled ? <Heading level={3} size="card">{selected.client}</Heading> : (
                 <FormField label="Fattura">
-                  <Select value={selected.id} options={open.map((row) => ({ value: row.id, label: row.client }))}
+                  <Select value={selected?.id ?? ''} placeholder="Scegli la fattura" options={open.map((row) => ({ value: row.id, label: row.client }))}
                     onValueChange={(id) => select(open.find((row) => row.id === id) ?? null)} />
                 </FormField>
               )}
-              <DescriptionList items={[
-                { name: 'Numero', value: selected.id, code: true },
-                { name: 'Lavoro', value: selected.work },
-                { name: 'Scadenza', value: <Text numeric>{selected.due}</Text> },
-                { name: 'Importo', value: <Text numeric>{euro.format(selected.amount)}</Text> },
-              ]} />
+              {selected && (
+                <DescriptionList items={[
+                  { name: 'Numero', value: selected.id, code: true },
+                  { name: 'Lavoro', value: selected.work },
+                  { name: 'Scadenza', value: <Text numeric>{selected.due}</Text> },
+                  { name: 'Importo', value: <Text numeric>{euro.format(selected.amount)}</Text> },
+                ]} />
+              )}
             </Column>
           )}
         </Dialog>
@@ -127,7 +139,7 @@ function Register({ scheme, onToggleScheme, desktop, place = 'open', onPlaceChan
     >
       <Page>
         <Summary outstanding={total(open)} paid={paid.length}
-          action={open.length > 0 && <Button onAction={() => select(open[0]!)}>Registra incasso</Button>} />
+          action={open.length > 0 && <Button onAction={() => open.length === 1 ? select(open[0]!) : setChoosing(true)}>Registra incasso</Button>} />
         {visible.length ? (
           <ItemGroup id={listId} level={3} title={label} variant="raised" icon={<Icon name="receipt" />} flush>
             <ItemList aria-label={label} animated={animated}>

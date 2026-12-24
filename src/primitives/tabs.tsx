@@ -315,7 +315,11 @@ function TabsTrigger({ value, disabled, className, children, end, itemClassName,
   )
   if (end === undefined) return trigger
   return (
-    <span data-slot="tabs-item" className={cn("relative inline-flex items-center", itemClassName)}>
+    <span
+      data-slot="tabs-item"
+      // The ring of the button after the tab comes over the chosen tab beside it, as a tab's own does.
+      className={cn("relative inline-flex items-center [&>:not([data-slot=tabs-trigger],.absolute):focus-visible]:relative [&>:not([data-slot=tabs-trigger]):focus-visible]:z-10", itemClassName)}
+    >
       {trigger}
       {end}
     </span>

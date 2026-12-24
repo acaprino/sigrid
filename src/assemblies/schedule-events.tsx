@@ -182,6 +182,7 @@ export function ScheduleEventItem({
         isCompact ? 'h-6 px-2 text-xs pointer-coarse:min-h-8' : 'min-h-10 px-3 py-2 text-sm pointer-coarse:min-h-11',
         onDoneChange && (isCompact ? 'ps-7' : 'ps-9'),
         onDoneChange && 'pointer-coarse:min-h-11 pointer-coarse:ps-11',
+        draggable && 'cursor-grab active:cursor-grabbing',
         selected ? 'bg-selected text-selected-ink' : 'text-ink hover:bg-ink/6 active:bg-ink/10',
         FOCUS_RING_INSET,
         className,
@@ -193,7 +194,7 @@ export function ScheduleEventItem({
           {time}
         </span>
       ) : null}
-      <span className={cn('min-w-0 flex-1 truncate font-medium', done && 'line-through text-ink-mute')}>
+      <span title={typeof title === 'string' ? title : undefined} className={cn('min-w-0 flex-1 truncate font-medium', done && 'line-through text-ink-mute')}>
         {title}
       </span>
       {meta && !isCompact ? (
@@ -310,6 +311,7 @@ export function ScheduleSpanBar({
         onDoneChange && 'ps-7 pointer-coarse:min-h-11 pointer-coarse:ps-11',
         markWhenNarrow && '@max-[4.5rem]:justify-center @max-[4.5rem]:px-0',
         roomAfter > 0 && 'relative',
+        draggable && 'cursor-grab active:cursor-grabbing',
         selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
         FOCUS_RING_INSET,
         className,
@@ -320,7 +322,7 @@ export function ScheduleSpanBar({
       ) : (
         <Dot color={color} tone={tone} />
       )}
-      <span data-slot="schedule-span-bar-title" className={cn('min-w-0', !meta && 'flex-1', 'truncate font-medium', done && 'line-through text-ink-mute', hideWhenNarrow)}>
+      <span title={typeof title === 'string' ? title : undefined} data-slot="schedule-span-bar-title" className={cn('min-w-0', !meta && 'flex-1', 'truncate font-medium', done && 'line-through text-ink-mute', hideWhenNarrow)}>
         {title}
       </span>
       {meta ? (
@@ -336,7 +338,7 @@ export function ScheduleSpanBar({
           {detail}
         </span>
       ) : null}
-      {continuesAfter ? <Icon name="chevron" className={cn('size-3.5 text-ink-mute', hideWhenNarrow)} /> : null}
+      {continuesAfter ? <Icon name="chevron" className={cn('size-3.5 text-ink-mute rtl:-scale-x-100', hideWhenNarrow)} /> : null}
       {markWhenNarrow && roomAfter > 0 ? (
         <span
           data-slot="schedule-span-bar-beside"
@@ -458,6 +460,7 @@ export function ScheduleTimeBlock({
         className={cn(
           'flex h-full w-full min-w-0 touch-manipulation select-none flex-col items-stretch overflow-hidden rounded-md text-start',
           layout === 1 ? 'justify-center px-2 py-0' : layout === 2 ? 'justify-center gap-0.5 px-2 py-0.5 @max-[8rem]/time-block:justify-start' : 'gap-0.5 px-2 py-2',
+          draggable && 'cursor-grab active:cursor-grabbing',
           selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
           FOCUS_RING_INSET,
         )}
@@ -465,7 +468,7 @@ export function ScheduleTimeBlock({
         {layout === 1 ? (
           <span className="flex min-w-0 shrink-0 items-center gap-2 text-2xs leading-4">
             <Dot color={color} tone={tone} />
-            <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
+            <span title={typeof title === 'string' ? title : undefined} className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
             {/* Beside the title on its one line, the start time goes under 10rem: the block's place already says it. */}
             <span className={cn('ms-auto shrink-0 tabular-nums @max-[10rem]/time-block:sr-only', selected ? 'text-selected-ink' : 'text-ink-mute')}>
               {startTime ?? timeRange}
@@ -477,7 +480,7 @@ export function ScheduleTimeBlock({
               <span className="flex h-4 shrink-0 items-center">
                 <Dot color={color} tone={tone} />
               </span>
-              <span className={cn('min-w-0 truncate font-medium', titleWraps, done && 'line-through text-ink-mute')}>{title}</span>
+              <span title={typeof title === 'string' ? title : undefined} className={cn('min-w-0 truncate font-medium', titleWraps, done && 'line-through text-ink-mute')}>{title}</span>
             </span>
             <span className={cn('shrink-0 truncate ps-4 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
               {meta ? <>{timeRange} · {meta}</> : timeRange}
@@ -489,7 +492,7 @@ export function ScheduleTimeBlock({
               <span className="flex h-4 shrink-0 items-center">
                 <Dot color={color} tone={tone} />
               </span>
-              <span className={cn('min-w-0 truncate font-medium', titleWraps, done && 'line-through text-ink-mute')}>{title}</span>
+              <span title={typeof title === 'string' ? title : undefined} className={cn('min-w-0 truncate font-medium', titleWraps, done && 'line-through text-ink-mute')}>{title}</span>
             </span>
             <span className={cn('shrink-0 truncate ps-4 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
               {timeRange}

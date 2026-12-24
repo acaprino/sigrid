@@ -94,6 +94,18 @@ test('MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Card
     await expect(cards.nth(0)).toContainText('Walking guide')
     await expect.poll(() => cards.nth(0).locator('img').evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0)
 
+    // A light picture under its caption keeps the edge of any other picture; the ring of the keyboard replaces it.
+    const outline = (host: Locator) => host.evaluate((el) => {
+      const { content, outlineStyle, outlineWidth } = getComputedStyle(el, '::after')
+      return content === 'none' || outlineStyle === 'none' ? '0px' : outlineWidth
+    })
+    expect(await outline(cards.nth(0))).toBe('1px')
+    expect(await outline(collectionSection.locator('[data-slot="media-stage"] > :has(> [data-slot="picture"])'))).toBe('1px')
+    await cards.nth(1).focus()
+    await page.keyboard.press('Shift+Tab')
+    await expect(cards.nth(0)).toBeFocused()
+    expect(await outline(cards.nth(0))).toBe('0px')
+
     // Clicking a MediaCard selects it and updates badge, metadata readout, and telemetry.
     const faroeCard = mediaGrid.getByRole('button', { name: /Faroe/ })
     await faroeCard.click()
@@ -190,6 +202,11 @@ test('MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Card
     await expect(slider).toHaveAttribute('aria-valuetext', '50%')
     await expect(compareRoot).toContainText('Morning · 50%')
     await expect(compareRoot).toContainText('Sunset · 50%')
+
+    // Without shadows (forced colours) the handle over the picture keeps a line around it.
+    await page.emulateMedia({ forcedColors: 'active' })
+    await expect(compareRoot.locator('[data-slot="image-compare-handle"]')).toHaveCSS('border-top-width', '1px')
+    await page.emulateMedia({ forcedColors: 'none' })
 
     // Keyboard navigation in LTR (step = 5).
     await slider.focus()
@@ -476,7 +493,14 @@ test('MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Card
 
     // Play / pause toggle updates button label, `data-playing`, telemetry, and native `audio.paused`.
     await expect(playBtn).toHaveAttribute('aria-label', 'Play')
+    // A triangle is heavier at its base: it stands 1px towards its point, and the pause bars on the middle.
+    const glyphShift = () => playBtn.locator('svg').evaluate((el) => {
+      const [glyph, box] = [el.getBoundingClientRect(), el.closest('button')!.getBoundingClientRect()]
+      return glyph.x + glyph.width / 2 - box.x - box.width / 2
+    })
+    expect(await glyphShift()).toBeCloseTo(1, 1)
     await playBtn.click()
+    expect(await glyphShift()).toBeCloseTo(0, 1)
     await expect(player).toHaveAttribute('data-playing', '')
     await expect(playBtn).toHaveAttribute('aria-label', 'Pause')
     await expect(telemetry).toContainText('play:true')
@@ -490,6 +514,7 @@ test('MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Card
 
     // Playback rate cycles 1× -> 1.25× -> 1.5× -> 2× -> 1× and syncs `audio.playbackRate`.
     await expect(rateBtn).toHaveAttribute('aria-label', 'Speed 1×')
+    const rateBox = await requireBox(rateBtn)
     for (const [label, expectedRate] of [
       ['Speed 1.25×', 1.25],
       ['Speed 1.5×', 1.5],
@@ -499,6 +524,10 @@ test('MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Card
       await rateBtn.click()
       await expect(rateBtn).toHaveAttribute('aria-label', label)
       expect(await audioEl.evaluate((el: HTMLAudioElement) => el.playbackRate)).toBe(expectedRate)
+      // Pressed again and again, it stays under the pointer.
+      const nowBox = await requireBox(rateBtn)
+      expect(nowBox.x).toBeCloseTo(rateBox.x, 0)
+      expect(nowBox.width).toBeCloseTo(rateBox.width, 0)
     }
 
     // Keyboard seeking on the waveform slider (`role="slider"`).

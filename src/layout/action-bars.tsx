@@ -65,7 +65,7 @@ export function Ribbon({ tabs, value, onValueChange, animated, end, className, '
           {end}
         </div>
         {tabs.map((tab) => (
-          <TabsContent key={tab.id} value={tab.id} className="min-w-0 rounded-md bg-paper-2 p-1">
+          <TabsContent key={tab.id} value={tab.id} className="min-w-0 bg-paper-2 p-1">
             <Toolbar aria-label={tab.label} {...bar}>{tab.tools}</Toolbar>
           </TabsContent>
         ))}

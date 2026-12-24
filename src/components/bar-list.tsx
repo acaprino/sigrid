@@ -6,6 +6,7 @@ import * as React from 'react'
 import { hueScale, type HueName } from '../hues'
 import { Icon, isIconName, type IconName } from '../icons'
 import { useChartLook } from '../internal/chart-scheme'
+import { watchEllipsis } from '../internal/typography'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
 import type { TonePreset } from '../theme-engine'
@@ -188,7 +189,7 @@ export function BarList({
                   )}
                 >
                   {leadingIcon}
-                  <span className="truncate">{item.label}</span>
+                  <span ref={watchEllipsis} title={item.label} className="truncate">{item.label}</span>
                 </span>
                 <span
                   data-slot="bar-list-value"

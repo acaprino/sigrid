@@ -9,6 +9,7 @@ import {
   expectResponsiveSweep,
   expectTouchTargets,
   openBench,
+  pointerLooks,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -181,6 +182,12 @@ test('Input, Textarea, DurationField and InputGroup behavior, states, resizing, 
     await expect(readOnlyInput).toBeFocused()
     await page.keyboard.type('Mutated')
     await expect(readOnlyInput).toHaveValue('Locked reference ID')
+    // The border sharpens under the pointer only where something can be written.
+    await readOnlyInput.blur()
+    const fixedLook = await pointerLooks(readOnlyInput)
+    expect(fixedLook.hover).toEqual(fixedLook.rest)
+    const openLook = await pointerLooks(projectInput)
+    expect(openLook.hover.edge).not.toBe(openLook.rest.edge)
 
     // `disabled` rejects focus and is skipped by Tab from `Read-only input` -> `Long token input`.
     await expect(disabledInput).toBeDisabled()
@@ -259,6 +266,11 @@ test('Input, Textarea, DurationField and InputGroup behavior, states, resizing, 
       el.focus()
     })
     await expect(disabledNotes).not.toBeFocused()
+    // Off, a long note still scrolls under the pointer: it keeps its look there, as a read-only one does.
+    for (const field of [readOnlyNotes, disabledNotes]) {
+      const looks = await pointerLooks(field)
+      expect(looks.hover).toEqual(looks.rest)
+    }
   })
 
   await test.step('DurationField supports entering parts, normalizing negative/empty to 0, keyboard stepping bounds, preset shortcuts and None', async () => {
