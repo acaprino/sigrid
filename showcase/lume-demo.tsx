@@ -9,6 +9,7 @@ import { Dialog, FieldGroup, FieldRow, Toasts, type ToastItem } from '../src/com
 import { Places, ThemeShell, ToolbarButton, useAppShell, type ThemePlace } from '../src/layout'
 import { CommandsProvider, useInteractionUndo } from '../src/assemblies'
 import { useExampleState } from './example-state'
+import { useTitleLevel } from './title-level'
 import type { BenchAppProps } from './theme-bench-apps'
 
 const FRAME = extendFrame('suite', { shell: 'line', statusBar: false, measure: 'page', tabIcons: true })
@@ -101,7 +102,7 @@ function Lighting({ scheme, onToggleScheme, desktop, place, onPlaceChange, anima
   return (
     <ThemeShell frame={FRAME} brand={{ name: 'Faro', mark: <Icon name="lightbulb" /> }}
       desktop={desktop} animated={animated} places={LUME_PLACES} place={id} onPlaceChange={(next) => onPlaceChange?.(next)}
-      pageHead={{ title: label, level: 2, end: toggle }} tools={toggle}
+      pageHead={{ title: label, level: useTitleLevel(), end: toggle }} tools={toggle}
       actions={notices.length > 0 && <Toasts inline items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />}
       overlays={
         <ScheduleEditor room={target} schedule={rooms[target.id].schedule} edit={edit} desktop={!!desktop}
@@ -121,6 +122,7 @@ const RoomScreen = React.memo(function RoomScreen({ place, room, onEdit, update 
   update: ChangeRoom
 }) {
   const narrow = useAppShell().sidebar === 'drawer'
+  const titleLevel = useTitleLevel()
   const { id, label } = place
   const { level, lamps, schedule } = room
   const lit = lamps.filter((lamp) => lamp.on).length
@@ -130,7 +132,7 @@ const RoomScreen = React.memo(function RoomScreen({ place, room, onEdit, update 
   const dim = (next: number) => update(id, { level: Math.min(100, Math.max(1, next)) })
   return (
     <Page>
-      {!narrow && <Heading size="page" level={2}>{label}</Heading>}
+      {!narrow && <Heading size="page" level={titleLevel}>{label}</Heading>}
       <Grid gap="xl">
         <Column gap={narrow ? 'lg' : 'xl'}>
           <Cluster justify="center">

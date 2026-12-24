@@ -7,6 +7,7 @@ import { NavItem, SidebarGroup, ThemeShell, ToolbarButton, useAppShell, type The
 import { CommandsProvider, useCommand, useInteractionUndo } from '../src/assemblies'
 import type { BenchAppProps } from './theme-bench-apps'
 import { useExampleState } from './example-state'
+import { useTitleLevel } from './title-level'
 
 const FRAME = extendFrame('feed', { measure: 'page', foot: 'none' })
 
@@ -51,12 +52,13 @@ function groupOf(task: Task) {
 }
 
 function PlannerHeading({ title, summary }: { title: string; summary: string }) {
+  const titleLevel = useTitleLevel()
   // On a narrow frame PageHead and the centre action in BottomTabs take over.
   if (useAppShell().sidebar === 'drawer') return null
   return (
     <Cluster justify="between">
       <Column gap="xs">
-        <Heading level={2} size="page">{title}</Heading>
+        <Heading level={titleLevel} size="page">{title}</Heading>
         <Text variant="note">{summary}</Text>
       </Column>
       <Button command="ritmo.add"><Icon name="plus" />Aggiungi attività</Button>
@@ -147,7 +149,7 @@ function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChan
       places={places}
       place={place}
       onPlaceChange={(id) => onPlaceChange?.(id)}
-      pageHead={{ title, level: 2, description: summary }}
+      pageHead={{ title, level: useTitleLevel(), description: summary }}
       bottomAction={{ label: 'Aggiungi attività', command: 'ritmo.add' }}
       tools={<ToolbarButton label={scheme === 'dark' ? 'Tema chiaro' : 'Tema scuro'} icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />} onClick={onToggleScheme} />}
       sidebarExtraLabel="Progetti"

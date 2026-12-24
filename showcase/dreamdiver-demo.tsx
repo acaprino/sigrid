@@ -2,6 +2,7 @@
 // `ThemeShell theme="dreamdiver"` and standard primitives, components, layout, reorder and assemblies.
 import * as React from 'react'
 import { useExampleState } from './example-state'
+import { PlaceTitle, useTitleLevel } from './title-level'
 import { DEFAULT_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
 import {
   Badge,
@@ -262,6 +263,7 @@ function DreamdiverDemoInner({
     onPlaceChange?.(next)
   }, [onPlaceChange])
 
+  const titleLevel = useTitleLevel()
   const palette = useCommandPalette()
   const [notices, setNotices] = React.useState<ToastItem[]>([])
 
@@ -389,7 +391,7 @@ function DreamdiverDemoInner({
     <>
       <ThemeShell
         frame="suite"
-        pageHead={{ level: 2 }}
+        pageHead={{ level: titleLevel }}
         desktop={desktop}
         animated={animated}
         brand={{ name: 'Daodan Studio', page: [PLACES.find((p) => p.id === place)?.label ?? 'Triage'] }}
@@ -434,13 +436,14 @@ function DreamdiverDemoInner({
           </StatusBar>
         }
       >
+        {desktop && place !== 'triage' ? <PlaceTitle>{PLACES.find((p) => p.id === place)?.label}</PlaceTitle> : null}
         {place === 'triage' ? (
           <ScrollArea aria-label="Daodan workspace" fill>
             <Page wide>
               <div className="grid gap-6 @3xl/content:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.95fr)]">
                 <div data-primary-region="" className="min-w-0">
                   <Column gap="lg">
-                    <Heading level={2} size="section">Today in Daodan</Heading>
+                    <Heading level={desktop ? titleLevel : 2} size="section">Today in Daodan</Heading>
 
                     <FocusCard
                       eyebrow="Next in focus"

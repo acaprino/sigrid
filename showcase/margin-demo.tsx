@@ -3,6 +3,7 @@
 // grid the person rearranges, a graph of the strategy as it runs, a wiki page of the playbook and a rich text journal.
 import * as React from 'react'
 import { useExampleState } from './example-state'
+import { PlaceTitle, useTitleLevel } from './title-level'
 import { DEFAULT_WORDS, WordsProvider, extendFrame, type FrameDef, type ThemeScheme } from '../src/index'
 import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, ScrollArea, SlideToConfirm, Sparkline, type BadgeTone, type IconName } from '../src/primitives'
 import { ArticleHeader, ChipStrip, CopyButton, DescriptionList, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, Toasts, type ToastItem } from '../src/components'
@@ -504,6 +505,7 @@ const PLACES: readonly (ThemePlace & { id: MarginPlaceId; icon: IconName; keys: 
 const TAPE = QUOTES.slice(0, 4)
 
 function Workstation({ scheme, onToggleScheme, place, onPlaceChange, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: MarginPlaceId; onPlaceChange: (place: MarginPlaceId) => void; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
+  const titleLevel = useTitleLevel()
   const palette = useCommandPalette()
   const [muted, setMuted] = useExampleState('muted', false)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -623,7 +625,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, frame, expa
   return (
     <ThemeShell
       frame={extendFrame(FRAME, { ...frame, nav: expandedToolbar ? 'keys' : 'tabs' })}
-      pageHead={{ level: 2 }}
+      pageHead={{ level: titleLevel }}
       brand={{ name: 'Margin', mark: <Icon name="candlestick" /> }}
       places={PLACES}
       place={place}
@@ -711,6 +713,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, frame, expa
       }
       footerKeys={<KeyHints ids={['desk.terminal', 'desk.board', 'desk.strategy', 'desk.playbook', 'desk.journal', 'desk.buy', 'desk.sell', 'desk.reconnect']} />}
     >
+      <PlaceTitle>{PLACES.find((p) => p.id === place)?.label}</PlaceTitle>
       {place === 'terminal' ? (
         <div className="h-full">
           <Dock label="Trading panels" components={DOCK_COMPONENTS} defaultLayout={layTerminal} groupActions={['float', 'maximize']} gap={4} />
@@ -808,6 +811,7 @@ function Phone({
     }
   }, [marginPlace])
 
+  const titleLevel = useTitleLevel()
   const [ticket, setTicket] = React.useState(false)
   const [side, setSide] = useExampleState('side', 'buy')
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -830,7 +834,7 @@ function Phone({
       swipePlaces={false}
       bottomAction={{ label: 'New order', icon: <Icon name="plus" />, onClick: () => setTicket(true), expanded: ticket }}
       pageHead={{
-        level: 2,
+        level: titleLevel,
         ...(place === 'markets'
           ? {
               title: 'Markets',

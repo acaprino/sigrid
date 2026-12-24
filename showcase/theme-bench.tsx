@@ -6,6 +6,7 @@ import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { MotionProvider, applyTheme, applyThemePreset, colorPalette, isThemePresetId, type ThemeScheme } from '../src/index'
 import { benchSearch, readStagePick } from './theme-address'
+import { TitleLevel } from './title-level'
 import { readThemePresetId } from '../src/theme-presets'
 import { Select, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer } from '../src/layout'
@@ -97,18 +98,20 @@ function Bench() {
             height={phone ? Math.min(800, stageHeight) : stageHeight}
             label={`${info.appName} in ${COMPARISON_OPTIONS.find((option) => option.value === choice)?.label ?? choice}`}
           >
-            <ExampleAppRenderer
-              colors={start.pick}
-              exampleId={example}
-              choice={choice}
-              scheme={scheme}
-              onToggleScheme={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
-              desktop={!phone}
-              activePlace={activePlace}
-              onPlaceChange={setPlace}
-              animated={animated}
-              keysIn='[data-stage-id="bench"]'
-            />
+            <TitleLevel.Provider value={1}>
+              <ExampleAppRenderer
+                colors={start.pick}
+                exampleId={example}
+                choice={choice}
+                scheme={scheme}
+                onToggleScheme={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
+                desktop={!phone}
+                activePlace={activePlace}
+                onPlaceChange={setPlace}
+                animated={animated}
+                keysIn='[data-stage-id="bench"]'
+              />
+            </TitleLevel.Provider>
           </IsolatedThemeStage>
         </div>
       </div>

@@ -2,6 +2,7 @@
 // team schedule and airy hairline Settings/Admin using only Sigrid's `ThemeShell theme="ashfall"` and standard parts.
 import * as React from 'react'
 import { useExampleState } from './example-state'
+import { PlaceTitle, useTitleLevel } from './title-level'
 import { useDashboardChartHeight } from './dashboard'
 import { COLORS, ITALIAN_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
 import {
@@ -323,6 +324,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace
     setInternalPlace(next)
     onPlaceChange?.(next)
   }, [onPlaceChange])
+  const titleLevel = useTitleLevel()
   const [messages, setMessages] = useExampleState<readonly MailMessage[]>('messages', INITIAL_MAIL)
   const [mailFilter, setMailFilter] = useExampleState<MailFilter>('mailFilter', 'all')
   const [mailQuery, setMailQuery] = useExampleState('mailQuery', '')
@@ -477,7 +479,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace
         places={places}
         place={place}
         onPlaceChange={(id) => setPlace(id as PlaceId)}
-        pageHead={{ collapse: true, level: 2 }}
+        pageHead={{ collapse: true, level: titleLevel }}
         tools={
           <ToolbarButton
             label={scheme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
@@ -587,10 +589,11 @@ function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace
               {desktop ? (
                 <Split>
                   <Column gap="xs">
-                    <Heading size="page" level={2}>Panoramica studio</Heading>
+                    <Heading size="page" level={titleLevel}>Panoramica studio</Heading>
                     <Text variant="note">Giovedì 10 dicembre · Trimestre Q4</Text>
                   </Column>
                   <Cluster gap="sm" wrap>
+        {desktop && place !== 'overview' && place !== 'agenda' ? <PlaceTitle>{places.find((p) => p.id === place)?.label}</PlaceTitle> : null}
                     <Button variant="outline" size="sm" onClick={() => notify('Report CSV esportato.')}>Esporta</Button>
                     <Button size="sm" onClick={() => setPlace('records')}>
                       <Icon name="plus" />
@@ -910,7 +913,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace
         ) : place === 'agenda' ? (
           <Page>
             <Column gap="md">
-              <Heading level={2} size="section">Agenda dello studio</Heading>
+              <Heading level={desktop ? titleLevel : 2} size="section">Agenda dello studio</Heading>
               <div className="h-128 overflow-hidden rounded-md border border-line">
                 <Schedule
                   aria-label="Calendario Studio Venti"

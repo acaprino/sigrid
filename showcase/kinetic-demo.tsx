@@ -5,6 +5,7 @@ import * as React from 'react'
 import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
 import { useExampleState } from './example-state'
+import { PlaceTitle, useTitleLevel } from './title-level'
 import { ITALIAN_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
 import {
   Avatar,
@@ -158,6 +159,7 @@ function KineticDemoInner({
     onPlaceChange?.(next)
   }, [onPlaceChange])
 
+  const titleLevel = useTitleLevel()
   const [selectedDay, setSelectedDay] = useExampleState('selectedDay', 'thu')
   const [lunchLogged, setLunchLogged] = useExampleState('lunchLogged', false)
   const [period, setPeriod] = useExampleState<'day' | 'week' | 'month' | 'year'>('period', 'week')
@@ -279,7 +281,7 @@ function KineticDemoInner({
   const head =
     tab === 'home' ? (
       <PageHead
-        level={2}
+        level={titleLevel}
         title="Buon pomeriggio, Marco"
         description="Giovedì 10 dicembre · È ora di pranzo"
         collapse={48}
@@ -294,7 +296,7 @@ function KineticDemoInner({
       />
     ) : tab === 'diario' ? (
       <PageHead
-        level={2}
+        level={titleLevel}
         title="Diario"
         description="Dicembre 2026"
         collapse={48}
@@ -308,7 +310,7 @@ function KineticDemoInner({
       </PageHead>
     ) : tab === 'coach' ? (
       <PageHead
-        level={2}
+        level={titleLevel}
         title="Coach AI"
         description="Adattamento giornaliero"
         end={
@@ -320,7 +322,7 @@ function KineticDemoInner({
       />
     ) : tab === 'stats' ? (
       <PageHead
-        level={2}
+        level={titleLevel}
         title="Statistiche"
         collapse={48}
         end={
@@ -339,7 +341,7 @@ function KineticDemoInner({
       {desktop ? (
         <Split>
           <Column gap="xs">
-            <Heading size="page" level={2}>Buon pomeriggio, Marco</Heading>
+            <Heading size="page" level={titleLevel}>Buon pomeriggio, Marco</Heading>
             <Text variant="note">Giovedì 10 dicembre · È ora di pranzo</Text>
           </Column>
           <Button variant="outline" size="sm" onClick={() => onTabChange('coach')}>
@@ -570,7 +572,7 @@ function KineticDemoInner({
                 <>
                   <Split>
                     <Column gap="xs">
-                      <Heading size="page" level={2}>Diario</Heading>
+                      <Heading size="page" level={titleLevel}>Diario</Heading>
                       <Text variant="note">Dicembre 2026</Text>
                     </Column>
                     <Button variant="outline" size="sm" shape="pill" onClick={logLunch} disabled={lunchLogged} disabledReason={lunchLogged ? 'Pranzo già registrato oggi' : undefined}>
@@ -761,7 +763,7 @@ function KineticDemoInner({
         <Page>
           {desktop ? (
             <Split>
-              <Heading size="page" level={2}>Statistiche</Heading>
+              <Heading size="page" level={titleLevel}>Statistiche</Heading>
               <ToggleGroup aria-label="Periodo" value={period} onValueChange={(v) => v && setPeriod(v as typeof period)}>
                 <ToggleGroupItem value="day">Giorno</ToggleGroupItem>
                 <ToggleGroupItem value="week">Sett.</ToggleGroupItem>
@@ -853,7 +855,7 @@ function KineticDemoInner({
               <Avatar name="Marco" size="md" />
             )}
             <Column gap="xs">
-              <Heading size="page" level={2}>{avatarChoice?.displayName ?? 'Marco'}</Heading>
+              <Heading size="page" level={titleLevel}>{avatarChoice?.displayName ?? 'Marco'}</Heading>
               <Text variant="note">Definizione · settimana 5 di 12</Text>
             </Column>
             <Spacer />
@@ -1057,7 +1059,7 @@ function KineticDemoInner({
       <>
         <ThemeShell
           frame="feed"
-          pageHead={{ level: 2 }}
+          pageHead={{ level: titleLevel }}
           desktop
           animated={animated}
           brand="Phazly"
@@ -1080,6 +1082,7 @@ function KineticDemoInner({
           }
           sidebarFooter={<SidebarAccount name="Marco" description="Definizione · sett. 5" />}
         >
+          {tab === 'coach' ? <PlaceTitle>Coach AI</PlaceTitle> : null}
           {body}
         </ThemeShell>
         {quickAddSheet}

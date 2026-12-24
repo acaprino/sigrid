@@ -6,6 +6,7 @@ import { DescriptionList, Dialog, Empty, FormField, ItemGroup, ItemList, ItemRow
 import { ThemeShell, ToolbarButton, useAppShell, type ThemePlace } from '../src/layout'
 import { CommandsProvider, useInteractionUndo } from '../src/assemblies'
 import { useExampleState } from './example-state'
+import { useTitleLevel } from './title-level'
 import type { BenchAppProps } from './theme-bench-apps'
 
 const FRAME = extendFrame('suite', { shell: 'line', statusBar: false, measure: 'page' })
@@ -33,12 +34,13 @@ const title = 'Incassi di dicembre'
 
 function Summary({ outstanding, paid, action }: { outstanding: number; paid: number; action: React.ReactNode }) {
   const narrow = useAppShell().sidebar === 'drawer'
+  const titleLevel = useTitleLevel()
   const received = billed - outstanding
   return (
     <>
       {!narrow && (
         <Split>
-          <Heading level={2} size="page">{title}</Heading>
+          <Heading level={titleLevel} size="page">{title}</Heading>
           {action}
         </Split>
       )}
@@ -94,7 +96,7 @@ function Register({ scheme, onToggleScheme, desktop, place = 'open', onPlaceChan
   return (
     <ThemeShell frame={FRAME} brand={{ name: 'Distinta', mark: <Icon name="receipt" /> }}
       desktop={desktop} animated={animated} places={VELINA_PLACES} place={place} onPlaceChange={(id) => onPlaceChange?.(id)}
-      pageHead={{ title, level: 2, end: themeSwitch }} tools={themeSwitch}
+      pageHead={{ title, level: useTitleLevel(), end: themeSwitch }} tools={themeSwitch}
       actions={notices.length > 0 && <Toasts inline items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />}
       overlays={
         <Dialog open={selected !== null} onOpenChange={(value) => { if (!value) select(null) }}
