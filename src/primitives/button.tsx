@@ -106,7 +106,7 @@ function resolveMagneticPx(magnetic: boolean | number | undefined): number {
 }
 
 const BUTTON_BASE = clsx(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:hover:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-selected))] aria-pressed:active:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-selected))] aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:hover:[&:where(:not([data-disabled]))]:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-selected))] aria-pressed:active:[&:where(:not([data-disabled]))]:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-selected))] aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
   FOCUS_RING,
 )
 
@@ -117,7 +117,7 @@ const BUTTON_VARIANT = {
   destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active [&:where([aria-haspopup][aria-expanded=true])]:bg-destructive-hover",
   // Machined tactile outline keycap on a raised surface; sharpens edge on hover. The two steps of ink are opaque, over
   // its own sheet: a translucent fill would show the page through it, and in dark hardly change it.
-  outline: "border border-line bg-raised text-ink hover:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-raised))] hover:border-ink/20 active:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-raised))] [&:where([aria-haspopup][aria-expanded=true])]:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-raised))] [:where([data-controls=strong])_&]:border-input [:where([data-controls=strong])_&]:hover:border-ink-mute",
+  outline: "border border-line bg-raised text-ink hover:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-raised))] hover:border-ink/20 active:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-raised))] [&:where([aria-haspopup][aria-expanded=true])]:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-raised))] [:where([data-controls=strong])_&]:border-input [:where([data-controls=strong])_&]:not-aria-invalid:hover:border-ink-mute",
   // Subtle matte fill with faint etched inset hairline for crisp edge definition.
   secondary: "bg-ink/6 text-ink inset-ring inset-ring-ink/6 hover:bg-ink/10 hover:inset-ring-ink/10 active:bg-ink/14 [&:where([aria-haspopup][aria-expanded=true])]:bg-ink/10",
   // Plain: text only; a quiet fill under the pointer and deeper wash on touchdown.
