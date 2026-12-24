@@ -6,7 +6,9 @@ import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectThreeLooks,
   openBench,
+  pointerLooks,
   setBenchState,
   setStageWidth,
   waitFrames,
@@ -115,6 +117,11 @@ test('RadioGroup behavior, keyboard roving tabindex, RTL reversal, states, resiz
     await expect(archive.input).not.toBeChecked()
     await expect(telemetry).toContainText('delivery:daily')
     await expect(telemetry).toContainText('changes:0')
+
+    // The circle answers the pointer and the press from its words too; a disabled choice stays still.
+    expectThreeLooks(await pointerLooks(weekly.item, { at: 'end', painted: weekly.control }), 'the words of a radio')
+    const off = await pointerLooks(archive.item, { painted: archive.control })
+    expect(off.press).toEqual(off.rest)
 
     // Clicking the visible label text selects the option and marks the group as touched.
     await weekly.text.click()

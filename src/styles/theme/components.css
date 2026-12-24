@@ -1594,6 +1594,15 @@
   background-color: var(--own-light, var(--color-selected-ink)) var(--own-dark, var(--color-primary));
   color: var(--own-light, var(--color-raised)) var(--own-dark, var(--color-primary-foreground));
 }
+/* The chosen fill is outside the layers, so its two steps are too. */
+@media (hover: hover) {
+  [data-slot="chip-strip-item"][aria-pressed="true"]:hover:not(:disabled) {
+    background-color: var(--own-light, color-mix(in srgb, var(--color-selected-ink) 88%, var(--color-raised))) var(--own-dark, var(--color-accent-hover));
+  }
+}
+[data-slot="chip-strip-item"][aria-pressed="true"]:active:not(:disabled) {
+  background-color: var(--own-light, color-mix(in srgb, var(--color-selected-ink) 78%, var(--color-raised))) var(--own-dark, var(--color-accent-active));
+}
 [data-chrome="tactile"] [data-slot="chip-strip-item"][aria-pressed="true"] {
   background-color: var(--color-ink);
   color: var(--color-paper);

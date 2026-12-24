@@ -62,6 +62,47 @@ export async function pressWithoutMotion(trigger: Locator) {
   expect(await moving()).toEqual([])
 }
 
+/** What a person sees of a control: its fill, its edge, its ink and its shadow, as computed. */
+export type PointerLook = { fill: string; edge: string; ink: string; shadow: string }
+
+/**
+ * The look of a control at rest, under the pointer and held down by a real press, which is then let go away from it so
+ * nothing is activated. `at: 'end'` puts the pointer on the last pixels of the target (the words of a labelled control)
+ * and `painted` is the part that answers, when it is not the target itself. For benches with motion off or reduced.
+ */
+export async function pointerLooks(
+  target: Locator,
+  options: { at?: 'middle' | 'end'; painted?: Locator; pseudo?: string } = {},
+): Promise<{ rest: PointerLook; hover: PointerLook; press: PointerLook }> {
+  const page = target.page()
+  const look = async (): Promise<PointerLook> => {
+    await waitFrames(page, 2)
+    return (options.painted ?? target).evaluate((el, pseudo) => {
+      const style = getComputedStyle(el, pseudo)
+      return { fill: style.backgroundColor, edge: style.borderTopColor, ink: style.color, shadow: style.boxShadow }
+    }, options.pseudo)
+  }
+  await target.scrollIntoViewIfNeeded()
+  await page.mouse.move(0, 0)
+  const rest = await look()
+  const box = await target.boundingBox()
+  if (!box) throw new Error('The control has no visible bounds')
+  await page.mouse.move(options.at === 'end' ? box.x + box.width - 4 : box.x + box.width / 2, box.y + box.height / 2)
+  const hover = await look()
+  await page.mouse.down()
+  const press = await look()
+  await page.mouse.move(0, 0)
+  await page.mouse.up()
+  return { rest, hover, press }
+}
+
+/** The three looks are three: the pointer changes the control, and the press changes it again. */
+export function expectThreeLooks(looks: { rest: PointerLook; hover: PointerLook; press: PointerLook }, name: string): void {
+  expect.soft(looks.hover, `${name}: under the pointer`).not.toEqual(looks.rest)
+  expect.soft(looks.press, `${name}: pressed, after the pointer`).not.toEqual(looks.hover)
+  expect.soft(looks.press, `${name}: pressed, after rest`).not.toEqual(looks.rest)
+}
+
 export type BenchSoundPatch = {
   enabled?: boolean
   pack?: string

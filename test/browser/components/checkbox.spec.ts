@@ -6,10 +6,12 @@ import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectThreeLooks,
   getAudioSpy,
   getInteractionEvents,
   installAudioSpy,
   openBench,
+  pointerLooks,
   resetAudioSpy,
   setBenchState,
   setStageWidth,
@@ -228,6 +230,20 @@ test('Checkbox behavior, indeterminate group, audio cue, resizing and adaptivity
     await expect(redAccent.input).toBeChecked()
     await page.mouse.move(0, 0)
     await expect(redAccent.control).toHaveCSS('background-color', redBg)
+  })
+
+  await test.step('the box answers the pointer and the press from anywhere on its row, words included, in every chrome', async () => {
+    for (const [theme, scheme] of [['base', 'light'], ['lume', 'light'], ['kinetic', 'dark']] as const) {
+      await setBenchState(page, { theme, scheme })
+      for (let i = 0; i < 2; i++) {
+        const looks = await pointerLooks(defaultAccent.root, { at: 'end', painted: defaultAccent.control })
+        expectThreeLooks(looks, `${theme} ${scheme} ${await defaultAccent.input.isChecked() ? 'checked' : 'unchecked'}`)
+        await defaultAccent.root.click()
+      }
+      const off = await pointerLooks(disabled.root, { at: 'end', painted: disabled.control })
+      expect(off.press, `${theme} disabled`).toEqual(off.rest)
+    }
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
   })
 
   await test.step('indeterminate Select all parent syncs with its two child checkboxes', async () => {

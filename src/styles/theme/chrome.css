@@ -878,6 +878,15 @@ svg[data-local-sec-tone="muted"] {
     background-color: var(--color-raised);
     color: var(--color-ink);
   }
+  /* These rules are outside the layers and hide the parts' own state classes, so every state is said again here. */
+  @media (hover: hover) {
+    & [data-slot="chip-strip-item"][aria-pressed="false"]:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
+    }
+  }
+  & [data-slot="chip-strip-item"][aria-pressed="false"]:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised));
+  }
 /* Graphite selection holds even when a nested [data-scheme="dark"] container sits inside a tactile-chrome document. */
   & [data-slot="chip-strip-item"][aria-pressed="true"],
   & [data-scheme="dark"] [data-slot="chip-strip-item"][aria-pressed="true"] {
@@ -885,6 +894,14 @@ svg[data-local-sec-tone="muted"] {
     background-color: var(--color-ink);
     color: var(--color-paper);
     box-shadow: none;
+  }
+  @media (hover: hover) {
+    & [data-slot="chip-strip-item"][aria-pressed="true"]:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--color-ink) 88%, var(--color-paper));
+    }
+  }
+  & [data-slot="chip-strip-item"][aria-pressed="true"]:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-ink) 78%, var(--color-paper));
   }
   & [data-slot="toggle-group"] {
     border-radius: 9999px;
@@ -931,6 +948,24 @@ svg[data-local-sec-tone="muted"] {
     border-color: var(--color-ink);
     background-color: var(--color-ink);
     color: var(--color-paper);
+  }
+  /* The whole row answers, words included, as the primitive's own classes do. */
+  @media (hover: hover) {
+    & :is([data-slot="checkbox-label"], [data-slot="checkbox"]):hover [data-slot="checkbox-control"][data-state="unchecked"]:not([data-disabled]) {
+      border-color: var(--color-ink-soft);
+    }
+    & :is([data-slot="checkbox-label"], [data-slot="checkbox"]):hover [data-slot="checkbox-control"]:is([data-state="checked"], [data-state="indeterminate"]):not([data-disabled]) {
+      border-color: color-mix(in srgb, var(--color-ink) 88%, var(--color-paper));
+      background-color: color-mix(in srgb, var(--color-ink) 88%, var(--color-paper));
+    }
+  }
+  & :is([data-slot="checkbox-label"], [data-slot="checkbox"]):active [data-slot="checkbox-control"][data-state="unchecked"]:not([data-disabled]) {
+    border-color: var(--color-ink);
+    background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+  & :is([data-slot="checkbox-label"], [data-slot="checkbox"]):active [data-slot="checkbox-control"]:is([data-state="checked"], [data-state="indeterminate"]):not([data-disabled]) {
+    border-color: color-mix(in srgb, var(--color-ink) 78%, var(--color-paper));
+    background-color: color-mix(in srgb, var(--color-ink) 78%, var(--color-paper));
   }
   & button[data-slot="setting-row"] {
     border-radius: 0;

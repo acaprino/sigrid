@@ -183,8 +183,8 @@ const ITEM_CLASSES = {
     // 18px circle, matching the checkbox control size.
     "peer relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-control-edge bg-raised after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3.5",
     "outline-hidden data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring",
-    // Under the pointer the ring sharpens cleanly, as a field's border and a checkbox do.
-    "not-data-disabled:data-[state=unchecked]:hover:border-ink-mute not-data-disabled:data-[state=unchecked]:active:border-ink not-data-disabled:data-[state=unchecked]:active:bg-ink/6 data-[invalid]:border-destructive! data-[state=checked]:border-accent-mark not-data-disabled:data-[state=checked]:hover:border-accent-mark-hover not-data-disabled:data-[state=checked]:active:border-accent-mark-active"
+    // Under the pointer, on the circle or on its words, the ring sharpens cleanly, as a field's border and a checkbox do.
+    "not-data-disabled:data-[state=unchecked]:group-hover/radio:border-ink-mute not-data-disabled:data-[state=unchecked]:group-active/radio:border-ink not-data-disabled:data-[state=unchecked]:group-active/radio:bg-ink/6 data-[invalid]:border-destructive! data-[state=checked]:border-accent-mark not-data-disabled:data-[state=checked]:group-hover/radio:border-accent-mark-hover not-data-disabled:data-[state=checked]:group-active/radio:border-accent-mark-active"
   ),
   // 24 px, 44 with touch; `ink` selection ring on `paper` (2 px, detached by 2 px) and the focus ring (accent text, R8)
   // at 6 px: the 2px offset of R8 is taken by the selection ring, so focus sits outside it (approved exception).
@@ -192,7 +192,9 @@ const ITEM_CLASSES = {
     "relative inline-flex size-6 shrink-0 rounded-full pointer-coarse:size-11",
     "outline-hidden data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-6 data-[focus-visible]:outline-ring",
     // `SWATCH_CHOSEN`, on the radio Ark marks checked.
-    "data-[state=checked]:ring-2 data-[state=checked]:ring-ink data-[state=checked]:ring-offset-2 data-[state=checked]:ring-offset-paper"
+    "data-[state=checked]:ring-2 data-[state=checked]:ring-ink data-[state=checked]:ring-offset-2 data-[state=checked]:ring-offset-paper",
+    // The fill is data and never changes: what answers the pointer is a faint form of the ring the choice will have.
+    "not-data-disabled:data-[state=unchecked]:group-hover/radio:ring-2 not-data-disabled:data-[state=unchecked]:group-hover/radio:ring-ink/30 not-data-disabled:data-[state=unchecked]:group-hover/radio:ring-offset-2 not-data-disabled:data-[state=unchecked]:group-hover/radio:ring-offset-paper not-data-disabled:data-[state=unchecked]:group-active/radio:ring-2 not-data-disabled:data-[state=unchecked]:group-active/radio:ring-ink/60 not-data-disabled:data-[state=unchecked]:group-active/radio:ring-offset-2 not-data-disabled:data-[state=unchecked]:group-active/radio:ring-offset-paper"
   ),
 } as const
 
@@ -249,7 +251,7 @@ function RadioGroupItem({
       disabled={disabled}
       title={title}
       // With a finger the row is 44px tall, as a checkbox with its words: what a finger presses never reaches the next row.
-      className={cn("relative inline-flex items-center", hasLabel && "gap-2 pointer-coarse:min-h-11", disabled && "cursor-not-allowed")}
+      className={cn("group/radio relative inline-flex items-center", hasLabel && "gap-2 pointer-coarse:min-h-11", disabled && "cursor-not-allowed")}
     >
       <RadioGroupPrimitive.ItemContext>
         {(item) => (
