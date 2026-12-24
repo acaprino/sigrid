@@ -37,7 +37,7 @@ import { cn, isEmptyNode } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
 import { resolveActionDisplay, useActionDisplay } from "../internal/action-display"
 import type { ActionDisplay } from "../theme-catalog"
-import { moves, useMotionSettings, useMotionState } from "../internal/motion"
+import { useMotionSettings, useMotionState } from "../internal/motion"
 import { MOTION_TIMING, movementPlays } from "../internal/motion-registry"
 import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCommandId, type SigridCueId } from "../internal/interaction"
 import { useMergedRef } from "../lib/refs"
@@ -66,15 +66,14 @@ const NOOP = () => {}
 const SERVER_VERSION = () => 0
 
 /**
- * Whether a waiting button says so yet, in words. A short wait would only flash
- * "Saving…", so with motion on the words wait `MOTION_TIMING.busy.showAfter` and, once shown, stay at least `holdFor`;
- * the button is `aria-busy` and ignores clicks from the first moment either way. With motion off the words are at once.
+ * Whether a waiting button says so yet, in words or with the ring of `morph`. A short wait would only flash them, so
+ * they wait `MOTION_TIMING.busy.showAfter` and, once shown, stay at least `holdFor`. It is a rule of time, not a
+ * movement: the same with motion on or off. The button is `aria-busy` and ignores clicks from the first moment.
  */
-function useBusyWord(busy: boolean, timed: boolean): boolean {
+function useBusyWord(busy: boolean): boolean {
   const [shown, setShown] = React.useState(false)
   const since = React.useRef(0)
   React.useEffect(() => {
-    if (!timed) return
     if (busy) {
       if (shown) return
       const timer = setTimeout(() => {
@@ -86,8 +85,8 @@ function useBusyWord(busy: boolean, timed: boolean): boolean {
     if (!shown) return
     const timer = setTimeout(() => setShown(false), Math.max(0, MOTION_TIMING.busy.holdFor - (Date.now() - since.current)))
     return () => clearTimeout(timer)
-  }, [busy, shown, timed])
-  return timed ? shown : busy
+  }, [busy, shown])
+  return shown
 }
 
 function resolveHoldMs(hold: boolean | number | undefined): number {
@@ -634,7 +633,7 @@ function Button({
   }, [motion, el, hoverScale, tapScale])
 
   const isBusy = loading || actionBusy || (snapshot?.busy ?? false)
-  const busyWord = useBusyWord(isBusy, motionAllowed && moves("busy"))
+  const busyWord = useBusyWord(isBusy)
   const pressed = props["aria-pressed"] ?? (snapshot?.checked !== undefined ? snapshot.checked : undefined)
   const pressedOn = pressed === true || pressed === "true"
   const prevPressed = React.useRef(pressedOn)
@@ -662,7 +661,7 @@ function Button({
   const effectiveSize = iconOnlyAction && size ? (ICON_SIZE_OF[size] ?? size) : size
   const extractedAction = iconOnlyAction ? extractActionLabel(content) : null
   const morphActive = morph && !asChild && !hasExpandLabel
-  const morphState: "idle" | "busy" | "done" = isBusy ? "busy" : confirmed ? "done" : "idle"
+  const morphState: "idle" | "busy" | "done" = busyWord ? "busy" : confirmed && !isBusy ? "done" : "idle"
   const morphMotion = morphActive && motionAllowed && movementPlays("button-morph", motionSettings)
   const popMotion = pop && !asChild && motionAllowed && movementPlays("pop-burst", motionSettings)
   const glassAttr = glass === true ? "" : glass || undefined

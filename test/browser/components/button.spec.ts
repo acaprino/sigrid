@@ -106,6 +106,31 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(save).not.toHaveAttribute('aria-busy', 'true')
     await expect(save).not.toHaveAttribute('data-morph-state', 'done')
     await expect(telemetry).toContainText('async:3')
+
+    // An action shorter than the wait of 300 ms is locked at once and never flashes the ring: it goes straight to done,
+    // with motion on and off.
+    for (const [i, motion] of (['premium', 'off'] as const).entries()) {
+      await setBenchState(page, { motion })
+      await expect(save).toHaveAttribute('data-morph-state', 'idle')
+      const seen = await save.evaluate(async (el: HTMLButtonElement) => {
+        const states: string[] = []
+        const watch = new MutationObserver(() => states.push(`${el.dataset['morphState']}${el.ariaBusy === 'true' ? ' locked' : ''}`))
+        watch.observe(el, { attributes: true, attributeFilter: ['data-morph-state', 'aria-busy'] })
+        el.click()
+        await new Promise((resolve) => setTimeout(resolve, 80))
+        const finish = [...document.querySelectorAll('button')].find((button) => button.textContent === 'Resolve async')!
+        finish.click()
+        await new Promise((resolve) => setTimeout(resolve, 500))
+        watch.disconnect()
+        return states
+      })
+      expect(seen[0], motion).toBe('idle locked')
+      expect(seen, motion).toContain('done')
+      expect(seen.filter((state) => state.startsWith('busy')), motion).toEqual([])
+      await expect(telemetry).toContainText(`async:${4 + i}`)
+      await expect(save).toHaveAttribute('data-morph-state', 'idle', { timeout: 3000 })
+    }
+    await setBenchState(page, { motion: 'premium' })
   })
 
   await test.step('hold ignores quick clicks, cancels on early release, commits on full hold and asChild keyboard hold survives pointer leave', async () => {
