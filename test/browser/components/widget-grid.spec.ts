@@ -234,6 +234,16 @@ test('WidgetGrid keyboard/pointer resize & reorder, teardown, RTL, Italian and r
     const taskBtn = widgets.getByRole('button', { name: 'Mark task', exact: true })
     const notesGrip = widgets.getByRole('button', { name: 'Move Notes (medium)', exact: true })
 
+    // A control on the edge of the body has the room of its focus ring (4px) inside what clips it.
+    const room = await taskBtn.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      return ['[data-slot="widget-scroll"]', '[data-slot="widget-body"]'].map((clip) => {
+        const edge = el.closest(clip)!.getBoundingClientRect()
+        return Math.min(box.left - edge.left, box.top - edge.top)
+      })
+    })
+    for (const step of room) expect(step).toBeGreaterThanOrEqual(3.9)
+
     await taskBtn.click()
     await expect(telemetry).toContainText('tasks:1')
     await expect(notesGrip).toHaveAttribute('aria-pressed', 'false')

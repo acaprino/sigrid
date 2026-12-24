@@ -468,6 +468,9 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     await expect(metricCount).toHaveText('€1000')
     await expect(metricCount).toHaveCSS('font-variant-numeric', 'tabular-nums')
     expect(await metricSection.evaluate((el) => el.closest('[data-slot="card"]') === null)).toBe(true)
+    // A chip like any other: the change has the corners the theme gives a Badge.
+    const chipCorner = await badgesGroup.locator('[data-slot="badge"]').first().evaluate((el) => getComputedStyle(el).borderRadius)
+    await expect(delta).toHaveCSS('border-radius', chipCorner)
 
     await metricGroup.getByRole('button', { name: 'Bump revenue', exact: true }).click()
     await expect(metricCount).toHaveText('€2500')

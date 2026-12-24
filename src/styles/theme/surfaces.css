@@ -267,6 +267,8 @@
   :where([data-slot="status-bar"], [data-slot="badge"], [data-slot="kbd"], [data-slot="metric-label"]) {
     font-family: var(--type-readout-family, revert-layer);
     letter-spacing: var(--type-readout-tracking, revert-layer);
+    /* The size utility of a badge, a key or a metric label sets its own spacing in a later layer, and reads this first. */
+    --tw-tracking: var(--type-readout-tracking);
     text-transform: var(--type-readout-case, revert-layer);
   }
   [data-type-scale="expressive"] {
