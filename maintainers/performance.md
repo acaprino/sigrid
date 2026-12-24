@@ -110,11 +110,16 @@ import; it cannot drop what Sigrid imports for it.
   `primitives`, `components`, `layout` or `assemblies`. `motion` stays in its lazy chunk (`test/layers.test.ts`).
 - Nothing at the top level of a module has an effect: no registration, no listener, no write to the DOM. A constant
   built by a call carries `/* @__PURE__ */`. `"sideEffects"` in `package.json` names the stylesheets and nothing else.
+- **A property read at the top level counts as an effect.** `export const X = ITALIAN_WORDS.motionChoice` kept the whole
+  Italian pack (40 KB, 15 KB compressed) in every app that imported anything from `/assemblies`. Read it in a call
+  marked pure: `/* @__PURE__ */ (() => ITALIAN_WORDS.motionChoice)()`.
 - Check individual imports after building the package. [The build](../scripts/build.mjs) bundles `GraphLegend` and
   `MotionDialogClose` separately and checks that the graph and animation engines stay out of their initial JavaScript.
   Keep the graph's shared line styles independent of the canvas. The [native dialog controls](../src/components/motion/dialog-parts.tsx)
   share the dialog context without importing the engine. Keep their direct re-exports in the build aligned with
   [the motion entry](../src/motion.ts). Check the shared JavaScript chunks too, stopping at dynamic imports.
+  The build also checks that `useCommand` alone brings neither the Italian words nor the sound bank, and `applyTheme`
+  alone not the list of the theme's variables, which costs the computing of a theme.
 - Add no dependency for a few lines, and none that is not tree-shakeable. Look at what the starter's bundle gains
   before and after.
 - Utilities compiled into an app's stylesheet come from every class Sigrid's source names. Do not write a class in a
