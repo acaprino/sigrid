@@ -125,7 +125,7 @@ function PlaceRow({ dock, ...props }: NavDockProps & { dock: boolean }) {
               'flex min-h-11 items-center justify-center rounded-md px-2 py-1 font-medium aria-disabled:pointer-events-none aria-disabled:opacity-50 forced-colors:aria-current:underline',
               dock ? 'min-w-11 max-w-28 flex-auto flex-col gap-0.5 text-xs [&_svg]:size-5' : 'min-w-32 max-w-64 flex-1 gap-2 text-sm [&_svg]:size-4',
               !dock && place.description && 'min-w-44',
-              active ? cn('text-selected-ink', motion ? 'relative' : 'bg-selected') : 'text-ink-soft enabled:hover:bg-ink/5 enabled:hover:text-ink active:bg-ink/10',
+              active ? cn('text-selected-ink', motion ? 'relative' : 'bg-selected') : 'text-ink-soft enabled:hover:bg-ink/5 enabled:hover:text-ink enabled:active:bg-ink/10 enabled:active:text-ink',
             )}
           >
             {active && motion ? <motion.Highlight id={markId} className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-selected" /> : null}

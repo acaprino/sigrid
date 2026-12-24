@@ -14,8 +14,11 @@ export type StatusBarProps = React.ComponentProps<"div"> & {
   tint?: ComponentTint | undefined
 }
 
+/** The bar clips above and below (it scrolls sideways): a control of a cell draws its focus ring inside itself. */
+const CELL_RING_INSIDE = "[&_button]:focus-visible:-outline-offset-2 [&_button]:focus-visible:[--sigrid-focus-offset:-2px] [&_a]:focus-visible:-outline-offset-2 [&_a]:focus-visible:[--sigrid-focus-offset:-2px]"
+
 function StatusBar({ tint, className, style, ...props }: StatusBarProps) {
-  return <div data-slot="status-bar" data-scroll-x="" data-scroll-shade="x" className={cn("-mx-4 flex min-w-0 flex-1 items-stretch self-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)} {...props} {...tintAttrs(tint, { region: "statusBar", style })} />
+  return <div data-slot="status-bar" data-scroll-x="" data-scroll-shade="x" className={cn("-mx-4 flex min-w-0 flex-1 items-stretch self-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", CELL_RING_INSIDE, className)} {...props} {...tintAttrs(tint, { region: "statusBar", style })} />
 }
 
 export type StatusCellProps = React.ComponentProps<"div"> & {

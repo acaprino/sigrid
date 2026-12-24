@@ -373,6 +373,8 @@ export default function ListsTreeBench() {
           <ItemRow title="Last sync" meta="09:30" plain />
           {/* Nothing to do when pressed: read, not a button, and still the chosen one; its action stays a button. */}
           <ItemRow title="Next sync" meta="10:30" current />
+          {/* A muted Text as the meta of the chosen row takes the row's ink: it is not dimmed twice. */}
+          <ItemRow title="Sync window" meta={<Text variant="note" data-testid="current-meta-text">11:00</Text>} current />
           <ItemRow title="Sync log" contextualActions actions={<Button variant="ghost" size="sm">Open log</Button>} />
           {/* Pressed once, its action is done and the row is read: the keys stay on it, not on the page. */}
           <ItemRow title="Sync alert" meta={alertSeen ? 'Seen' : 'New'} onClick={alertSeen ? undefined : () => setAlertSeen(true)} />

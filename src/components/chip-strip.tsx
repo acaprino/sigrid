@@ -55,7 +55,9 @@ function ChipStrip({ "aria-label": label, items, onToggle, surface = "card", wra
       data-scroll-x={wrap ? undefined : ""}
       data-scroll-shade={wrap ? undefined : "x"}
       data-entering={(allowed && shown) || undefined}
-      className={cn("relative flex gap-2", wrap ? "flex-wrap p-0" : "overflow-x-auto overscroll-x-contain p-1 scroll-px-1", className)}
+      // `-m-1 p-1`: the room of the chips' focus rings inside the box that scrolls, at no cost to the layout around it,
+      // so the first chip starts on the content's own line (as `DayStrip` does).
+      className={cn("relative flex gap-2", wrap ? "flex-wrap p-0" : "-m-1 overflow-x-auto overscroll-x-contain p-1 scroll-px-1", className)}
     >
       {items.map((item) => (
         <button

@@ -7251,7 +7251,7 @@
         {
          "name": "end",
          "type": "React.ReactNode",
-         "doc": "At the end of the title's line, before the built-in chevron on cards that open: a `Badge`, an amount, a time."
+         "doc": "At the end of the title's line, before the built-in chevron on cards that open: a `Badge`, an amount, a time. Where it does not fit beside the title it moves to a line of its own under it."
         },
         {
          "name": "href",
@@ -12808,7 +12808,7 @@
     },
     {
      "file": "src/components/confirm-button.tsx",
-     "about": "A button for what cannot be taken back, confirmed in place: the first press arms it (its word becomes the question,\nin the solid red), a second press does it. It suits a dense panel where a dialog for every row would be too much; a\nloss that needs words to be understood is a `ConfirmDialog`.\n- Armed, it waits `timeout` ms (3000) and then goes back; Escape, or the focus leaving it, takes it back at once.\n- A second press that comes with the first (a double click) is not a confirmation: nothing is done in the 400ms\n  after it is armed.\n- The change of its word is said to screen readers (a polite status), so the question is heard, not only seen.",
+     "about": "A button for what cannot be taken back, confirmed in place: the first press arms it (its word becomes the question,\nin the solid red), a second press does it. It suits a dense panel where a dialog for every row would be too much; a\nloss that needs words to be understood is a `ConfirmDialog`.\n- Armed, it waits `timeout` ms (3000) and then goes back; Escape, or the focus leaving it, takes it back at once.\n- A second press that comes with the first (a double click) is not a confirmation: nothing is done in the 400ms\n  after it is armed.\n- The change of its word is said to screen readers (a polite status beside the button, as `CopyButton` does: a\n  status inside a button takes its name away), so the question is heard, not only seen.",
      "components": [
       {
        "name": "ConfirmButton",

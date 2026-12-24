@@ -308,6 +308,20 @@ test('SplitPane, ContentSplit, MultiPane, CoverLayout and ReadingLayout behavior
     await expect(coverLayout.getByRole('img', { name: 'Layered horizon backdrop' })).toHaveCount(1)
     await expect(coverLayout.getByRole('heading', { level: 3, name: 'Walk a quiet path.' })).toBeVisible()
 
+    // Over the picture the focus ring is the picture's own ink (the scheme's ring vanished on the dark photograph);
+    // in the panel it stays the scheme's.
+    const coverSkip = coverLayout.getByRole('button', { name: 'Skip', exact: true })
+    await coverSkip.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(coverSkip).toBeFocused()
+    await expect(coverSkip).toHaveCSS('outline-style', 'solid')
+    const pictureInk = await coverLayout.locator('[data-slot="cover-layout-name"]').evaluate((el) => getComputedStyle(el).color)
+    await expect(coverSkip).toHaveCSS('outline-color', pictureInk)
+    const coverStart = coverPanel.getByRole('button', { name: 'Get started', exact: true })
+    await coverStart.focus()
+    expect(await coverStart.evaluate((el) => getComputedStyle(el).outlineColor)).not.toBe(pictureInk)
+
     const wideCoverBox = (await coverLayout.boundingBox())!
     const widePanelBox = (await coverPanel.boundingBox())!
     expect(widePanelBox.width).toBeLessThanOrEqual(386)

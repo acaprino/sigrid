@@ -151,6 +151,16 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     expect(Math.abs(startPicBox.x - startCardBox.x)).toBeLessThanOrEqual(1.5)
     expect(Math.abs(startPicBox.y - startCardBox.y)).toBeLessThanOrEqual(1.5)
     expect(Math.abs(startPicBox.height - startCardBox.height)).toBeLessThanOrEqual(1.5)
+
+    // An end wider than the head goes under the title: the title keeps a readable width and the end stays in the card.
+    const wide = stage.getByTestId('card-wide-end')
+    const wideTitle = await requireBox(wide.locator('[data-slot="card-title"]'))
+    const wideEnd = await requireBox(wide.locator('[data-slot="card-end"]'))
+    const wideCard = await requireBox(wide)
+    expect(wideTitle.width).toBeGreaterThan(40)
+    expect(wideTitle.height).toBeLessThan(40)
+    expect(wideEnd.y).toBeGreaterThanOrEqual(wideTitle.y + wideTitle.height - 1)
+    expect(wideEnd.x + wideEnd.width).toBeLessThanOrEqual(wideCard.x + wideCard.width + 0.5)
   })
 
   await test.step('Expandable Card toggles in place and pointer spotlight tracks Rich motion only', async () => {

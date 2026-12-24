@@ -126,7 +126,7 @@ const BUTTON_VARIANT = {
 
 const BUTTON_SIZE = {
   // A control is 36px tall, with a finger too: what is pressed is 44px around it (`touch-area`, from the base classes). The heights and the side padding are the
-  // density tokens (`src/density.ts`): 36/32/28px and 12/10/8px at `normal`.
+  // density tokens (`src/density.ts`): 36/32/28px and 16/12/10px at `normal`.
   default: "h-(--control-md) min-w-(--control-md) px-(--pad-md)",
   // Compact xs and sm controls: only inside a dense row.
   xs: "h-(--control-xs) min-w-(--control-xs) px-(--pad-xs)",
@@ -1104,7 +1104,8 @@ function Button({
   const body = morphActive ? (
     <>
       <span aria-hidden="true" data-slot="button-morph-surface"><span /><span /></span>
-      <span aria-hidden={morphState !== "idle" || undefined} data-slot="button-morph-idle" className="inline-flex items-center justify-center gap-2">
+      {/* Never hidden from assistive tech: it is the button's name while the wait and the done mark cover it. */}
+      <span data-slot="button-morph-idle" className="inline-flex items-center justify-center gap-2">
         {label}
       </span>
       <span aria-hidden={morphState !== "busy" || undefined} data-slot="button-morph-spinner">

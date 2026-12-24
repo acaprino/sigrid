@@ -82,7 +82,7 @@ const engineSamples = {
       {SOUND_BARS.map((height, index) => <span key={index} className="w-1 rounded-full bg-ink-mute" style={{ height: `${height}%` }} />)}
     </div>
   ),
-  typography: <span className="font-heading text-5xl font-semibold tracking-tight text-ink">Aa</span>,
+  typography: <span className="type-display font-heading text-ink">Aa</span>,
   icons: (
     <div className="grid grid-cols-4 gap-4 text-ink-soft">
       {SAMPLE_ICONS.map((name) => <Icon key={name} name={name} className="size-5" />)}

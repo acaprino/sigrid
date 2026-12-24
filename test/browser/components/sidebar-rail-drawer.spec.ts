@@ -5,6 +5,7 @@
 // overflow/live updates, resizing [720, 360, 240], RTL, and mobile touch adaptivity).
 import { expect, test, type Locator } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -616,6 +617,13 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(syncProgressBar).toHaveAttribute('aria-valuetext', '40%')
 
     const syncBtn = statusBar.getByRole('button', { name: 'Sync', exact: true })
+    // The bar clips above and below: a control of a cell draws its 2px ring inside itself, whole.
+    await syncBtn.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(syncBtn).toBeFocused()
+    await expect(syncBtn).toHaveCSS('outline-style', 'solid')
+    await expect(syncBtn).toHaveCSS('outline-offset', '-2px')
     await syncBtn.click()
     await expect(liveStatus).toHaveText('Syncing')
     await expect(syncProgressBar).toHaveAttribute('aria-valuenow', '70')
@@ -679,6 +687,55 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
         await expect(telemetry).toContainText('statusSyncs:2')
       },
     })
+  })
+
+  await test.step('A bar of its own colours (brera, light) keeps its ghost buttons and its focus ring 3:1 on the bar', async () => {
+    await setBenchState(page, { theme: 'brera', scheme: 'light', dir: 'ltr' })
+    await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'own')
+    for (const host of ['sidebar', 'rail']) {
+      const bar = stage.locator(`[data-slot="${host}"]`).first()
+      const ground = await bar.evaluate((el) => getComputedStyle(el).backgroundColor)
+      const ghosts = bar.locator('[data-slot="button"][data-variant="ghost"]')
+      expect(await ghosts.count()).toBeGreaterThan(0)
+      for (const ghost of await ghosts.all()) {
+        if (!(await ghost.isVisible())) continue
+        const ink = await ghost.evaluate((el) => getComputedStyle(el).color)
+        expect(await contrastOf(page, ink, ground), await ghost.getAttribute('aria-label') ?? host).toBeGreaterThanOrEqual(3)
+        await ghost.hover()
+        const hovered = await ghost.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor])
+        // The hover fill is a wash of the bar's ink over the bar: the glyph is read over that wash.
+        const washOverBar = await contrastOf(page, hovered[1]!, ground)
+        expect(await contrastOf(page, hovered[0]!, ground) / washOverBar, 'hovered ghost').toBeGreaterThanOrEqual(3)
+      }
+      await page.mouse.move(0, 0)
+      // Keyboard focus on a row of the bar: the ring is the bar's own accent, 3:1 on the bar and on the current row.
+      const row = bar.locator('[data-slot="nav-item"]').first()
+      await row.focus()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+      const ring = await bar.evaluate((el) => {
+        const focused = el.contains(document.activeElement) ? document.activeElement! : el
+        return { color: getComputedStyle(focused).outlineColor, style: getComputedStyle(focused).outlineStyle }
+      })
+      expect(ring.style).toBe('solid')
+      expect(await contrastOf(page, ring.color, ground), `${host} ring`).toBeGreaterThanOrEqual(3)
+    }
+    // The search field of the bar focuses with a text-grade ring on its own focused fill (Margin's amber was 2.96:1).
+    await setBenchState(page, { theme: 'margin', scheme: 'light' })
+    const search = stage.locator('[data-slot="sidebar"] input[type="search"]').first()
+    await search.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    const field = await search.evaluate((el) => {
+      let ground = 'rgb(255, 255, 255)'
+      for (let node: Element | null = el.closest('[data-slot="sidebar"]'); node; node = node.parentElement) {
+        const color = getComputedStyle(node).backgroundColor
+        if (!/(?:, 0\)|\/ 0\)|transparent)$/.test(color)) { ground = color; break }
+      }
+      return { ring: getComputedStyle(el).outlineColor, fill: getComputedStyle(el).backgroundColor, ground, focused: el === document.activeElement }
+    })
+    if (field.focused) expect(await contrastOf(page, field.ring, field.ground)).toBeGreaterThanOrEqual(3)
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
   })
 
   assertNoErrors()

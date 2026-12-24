@@ -64,6 +64,8 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
   const popupLabelId = `${generated}-popup-label`
   const requiredId = `${generated}-required`
   const trigger = React.useRef<HTMLButtonElement>(null)
+  /** True while a forward Tab moves focus through the trigger on its way to the next control. */
+  const passing = React.useRef(false)
   const root = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLDivElement>(null)
   const [externalLabel, setExternalLabel] = React.useState<string>()
@@ -220,6 +222,20 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
             onKeyDown={(event) => {
               // The input handles choosing first. Even with nothing highlighted, Enter belongs to this popup.
               if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault()
+              // Tab leaves the popup as it leaves a Select: the browser goes on from the trigger to the next control
+              // (the popup is in a portal, so its own next stop would be the end of the page), and focus landing
+              // outside closes the list. Closing it here instead would call focus back to the trigger a frame later.
+              if (event.key === 'Tab' && !event.shiftKey) {
+                passing.current = true
+                trigger.current?.focus()
+                passing.current = false
+              }
+              // Shift+Tab goes back to the trigger, which is not the stop before the portal: the search field's
+              // blur then closes the list.
+              if (event.key === 'Tab' && event.shiftKey) {
+                event.preventDefault()
+                trigger.current?.focus()
+              }
             }}
           >
             <ComboboxPrimitive.Input asChild aria-label={search} aria-controls={listId} placeholder={search}>
@@ -234,13 +250,15 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
                   if (event.key === 'Home' || event.key === 'End') event.stopPropagation()
                 }}
                 onBlur={(event) => {
-                  if (event.relatedTarget !== trigger.current) return
+                  // Shift+Tab stops on the trigger, so the list closes here. A forward Tab only passes through it.
+                  if (event.relatedTarget !== trigger.current || passing.current) return
                   setOpen(false)
                   setQuery('')
                 }}
               />
             </ComboboxPrimitive.Input>
-            <ComboboxPrimitive.List id={listId} className="min-h-0 overflow-y-auto overscroll-contain">
+            {/* Out of the Tab order: a scrolling box is a stop of its own in Chromium, and the search field moves through it. */}
+            <ComboboxPrimitive.List id={listId} tabIndex={-1} className="min-h-0 overflow-y-auto overscroll-contain">
               {shown.map((option) => (
                 <ComboboxOptionRow key={option.value} option={option} slot="searchable-select-option" />
               ))}

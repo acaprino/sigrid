@@ -301,7 +301,7 @@ const TOP_START_INSET = cn(SIDEBAR_TOGGLE_INSET, "ps-[calc(var(--titlebar-start,
 // it) needs nothing of its own. Elsewhere (the shared sidebar, a `TitleBar`) nothing changes.
 const TOP_START_OWN = cn(
   "in-data-[sidebar=own]:bg-sidebar-paper in-data-[sidebar=own]:text-sidebar-ink",
-  "in-data-[sidebar=own]:[--color-ink:var(--color-sidebar-ink)] in-data-[sidebar=own]:[--color-ink-soft:var(--color-sidebar-ink)] in-data-[sidebar=own]:[--color-ink-mute:var(--color-sidebar-mute)]",
+  "in-data-[sidebar=own]:[--color-ink:var(--color-sidebar-ink)] in-data-[sidebar=own]:[--color-ink-soft:var(--color-sidebar-ink)] in-data-[sidebar=own]:[--color-ink-mute:var(--color-sidebar-mute)] in-data-[sidebar=own]:[--color-ring:var(--color-sidebar-accent)]",
 )
 /** Outside the one top row: the sidebar keeps its own button and head, and a strip of tabs its own look. */
 const NOT_UNIFIED: UnifiedShellState = { unifiedTop: false, collapsed: false, attachedTabs: false }

@@ -169,7 +169,7 @@ function LiveStreamingDemo({ animated }: { animated: boolean }) {
         </Badge>
       </Cluster>
 
-      <div className="grid min-w-0 grid-cols-1 items-start gap-5 @4xl:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-6 @4xl:grid-cols-2">
         <Column gap="md">
           <GenerativeSurface
             code={code}
