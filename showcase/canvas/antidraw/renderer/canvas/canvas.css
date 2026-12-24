@@ -45,15 +45,37 @@
   z-index: 1000 !important;
 }
 
-/* Antidraw Light (renderer/theme.css): the selection in the one blue, its
-   corner handles white with a blue ring, as Figma's. Dark keeps React Flow's
-   own #3367D9. */
-[data-theme="light"] .react-flow {
-  --xy-resize-background-color: var(--ad-select);
+/* Sigrid: the selection, its handles and the focus in the toolkit's tokens,
+   the same in both schemes. */
+.react-flow {
+  --xy-resize-background-color: var(--color-accent-mark);
+  --xy-selection-background-color: color-mix(in oklab, var(--color-accent-mark) 8%, transparent);
+  --xy-selection-border: 1px solid var(--color-accent-mark);
+  --xy-attribution-background-color: transparent;
 }
-[data-theme="light"] .react-flow .react-flow__resize-control.handle {
-  background-color: var(--ad-handle-fill);
-  border: 1.5px solid var(--ad-handle-ring);
+.react-flow .react-flow__resize-control.handle {
+  background-color: var(--color-raised);
+  border: 1.5px solid var(--color-accent-mark);
+  border-radius: 0;
+}
+.react-flow .react-flow__node:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 3px;
+}
+
+/* Sigrid: a finger needs more than the 12px handle it sees. */
+@media (pointer: coarse) {
+  .react-flow .react-flow__resize-control.handle::after {
+    position: absolute;
+    inset: -16px;
+    content: "";
+  }
+}
+
+/* A screen keeps its own colour scheme: under a dark page, a transparent one
+   would be given an opaque ground. */
+.iframe-content {
+  color-scheme: normal;
 }
 
 /* The frames' toolbars (Canvas.tsx's FrameToolbar): one layer, moved as one

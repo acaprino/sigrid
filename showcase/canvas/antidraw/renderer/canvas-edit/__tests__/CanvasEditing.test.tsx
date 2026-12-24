@@ -1,30 +1,19 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { ReactFlowProvider, useStoreApi } from "@xyflow/react";
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { ok, err } from "neverthrow";
-import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { FrameLayout } from "@/renderer/canvas/Canvas";
-import { queryKeys } from "@/renderer/lib/query-keys";
-import { useInspectorStore } from "@/renderer/inspector/store";
-import { useWorkspaceStore } from "@/renderer/store/workspace";
-import { useAppKeys } from "@/renderer/keys/__tests__/app-keys";
+import { ReactFlowProvider } from "@xyflow/react";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { CommandsProvider } from "@acaprino/sigrid/assemblies";
+import { Button } from "@acaprino/sigrid/primitives";
+import { useStoreApi } from "@/renderer/canvas/flow-store";
+import { markFromFrame } from "@/renderer/keys/dispatcher";
 import { useCanvasToolStore } from "@/renderer/store/canvas-tool";
+import { revise, type BoardFrame, type Change, type History } from "../../../../layout";
+import { boardFrames, layoutOf } from "../board-frames";
 
-useAppKeys();
-
-// The shell's editing of the canvas, over the real canvas in jsdom: what the
-// clipboard and the keys ask of the files (mocked: the API), and
-// where the frames they make land.
-
-const api = vi.hoisted(() => ({
-  createComponents: vi.fn(),
-  deleteComponents: vi.fn(),
-  getComponentSource: vi.fn(),
-  saveFrameLayouts: vi.fn(),
-}));
-vi.mock("@/renderer/lib/api", async (original) => ({ ...(await original<object>()), ...api }));
+// The canvas's editing over the real canvas and the board's real history, in
+// jsdom: what the clipboard and the keys ask of the board, how many entries of
+// its history that is, and where the frames land.
 
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -42,28 +31,7 @@ beforeAll(() => {
   (globalThis as { DOMMatrixReadOnly?: unknown }).DOMMatrixReadOnly = class {
     m22 = 1;
   };
-});
-
-const files = new Map<string, string>();
-beforeEach(() => {
-  files.clear();
-  files.set("Card", "// Card\n");
-  files.set("Hero", "// Hero\n");
-  api.getComponentSource.mockImplementation(async (_ws: string, name: string) =>
-    files.has(name) ? ok({ name, source: files.get(name)! }) : err({ status: 404, code: "NOT_FOUND", message: "gone" }),
-  );
-  api.saveFrameLayouts.mockImplementation(async () => ok(undefined));
-  api.createComponents.mockImplementation(async (_ws: string, components: { name: string; source: string }[]) => {
-    const taken = components.find((c) => files.has(c.name));
-    if (taken) return err({ status: 409, code: "EXISTS", message: `${taken.name} is already on the canvas` });
-    for (const c of components) files.set(c.name, c.source);
-    return ok(components.map((c) => c.name));
-  });
-  api.deleteComponents.mockImplementation(async (_ws: string, names: string[]) => {
-    const deleted = names.map((name) => ({ name, source: files.get(name)! }));
-    for (const name of names) files.delete(name);
-    return ok({ deleted, failed: [] });
-  });
+  Element.prototype.scrollIntoView = () => {};
 });
 
 let root: Root | undefined;
@@ -71,31 +39,38 @@ afterEach(() => {
   act(() => root?.unmount());
   root = undefined;
   document.body.innerHTML = "";
-  vi.clearAllMocks();
 });
 
-let workspace = 0;
-const savedLayouts: FrameLayout[] = [
-  { componentName: "Card", x: 10, y: 20, width: 300, height: 200 },
-  { componentName: "Hero", x: 600, y: 20, width: 300, height: 200 },
-];
+const TODAY: BoardFrame = {
+  id: "frame-1", screen: "today", x: 10, y: 20, width: 390, height: 400, theme: "brera", scheme: "dark",
+  comments: [{ id: "note-1", text: "Too tall" }],
+};
+const WEEK: BoardFrame = { id: "frame-2", screen: "week", x: 600, y: 20, width: 390, height: 400, comments: [] };
 
-// The canvas as the shell has it: its components and their places are what
-// the app knows of the files (its queries). `sync` is the watcher: the list
-// read again from the files.
-async function renderEditing({ withFind = false }: { withFind?: boolean } = {}) {
+// The board as Sigrid's host has it: its history, and the canvas drawn from it.
+async function renderEditing({
+  frames = [TODAY, WEEK],
+  source = "tasks",
+  children,
+}: { frames?: BoardFrame[]; source?: string; children?: ReactNode } = {}) {
   const { Canvas } = await import("@/renderer/canvas/Canvas");
   const { CanvasEditing } = await import("../CanvasEditing");
   const { CanvasFind } = await import("@/renderer/canvas-find/CanvasFind");
-  const { useSaveFrameLayouts } = await import("@/renderer/lib/frame-layout-ops");
-  // Each test its own workspace: the undo stacks are the app's.
-  const workspaceId = `ws-${++workspace}`;
-  const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
-  const listKey = queryKeys.userComponents.byWorkspace(workspaceId);
-  const layoutsKey = queryKeys.frameLayouts.byWorkspace(workspaceId);
-  const listed = () => [...files.keys()].map((name) => ({ name }));
-  queryClient.setQueryData(listKey, listed());
-  queryClient.setQueryData(layoutsKey, savedLayouts.map((l) => ({ ...l, workspaceId })));
+  let history: History = { current: { frames, selected: frames[0]!.id }, past: [], future: [] };
+  const listeners = new Set<() => void>();
+  const dispatch = (change: Change) => {
+    history = revise(history, change);
+    for (const listener of listeners) listener();
+  };
+  const notices: string[] = [];
+  const board = boardFrames({
+    source,
+    sourceName: source === "tasks" ? "Tasks" : "Mail",
+    history: () => history,
+    dispatch,
+    label: (f) => (f.screen === "today" ? "Today" : "Week"),
+    notice: (message) => notices.push(message),
+  });
   // React Flow's own state, for a test that sets what a held key would.
   const flow: { store?: ReturnType<typeof useStoreApi> } = {};
   const CatchStore = () => {
@@ -103,80 +78,97 @@ async function renderEditing({ withFind = false }: { withFind?: boolean } = {}) 
     return null;
   };
   const Host = () => {
-    const { data: components = [] } = useQuery({ queryKey: listKey, queryFn: async () => listed() });
-    const { data: layouts } = useQuery<FrameLayout[]>({ queryKey: layoutsKey, queryFn: async () => [] });
-    // As the shell saves them: a move is still made when the canvas is next up.
-    const saveLayouts = useSaveFrameLayouts(workspaceId);
+    const { current } = useSyncExternalStore(
+      (listener) => (listeners.add(listener), () => listeners.delete(listener)),
+      () => history,
+    );
+    const layouts = useMemo(() => current.frames.map(layoutOf), [current.frames]);
+    const components = useMemo(() => current.frames.map((f) => ({ name: f.id, label: f.screen, detail: `${f.width} × ${f.height}` })), [current.frames]);
     return (
       <Canvas
         components={components}
         savedLayouts={layouts}
-        frameUrl={(name) => `https://site.test/preview?componentName=${name}`}
-        onLayoutsChange={saveLayouts}
+        frameUrl={(id) => `https://site.test/preview?frame=${id}`}
+        onLayoutsCommit={(moved) => {
+          const to = new Map(moved.map((l) => [l.componentName, l]));
+          dispatch({
+            frames: history.current.frames.map((f) => {
+              const l = to.get(f.id);
+              return l ? { ...f, x: l.x, y: l.y, width: l.width, height: l.height } : f;
+            }),
+          });
+        }}
         onFullscreen={() => {}}
       >
-        <CanvasEditing workspaceId={workspaceId} />
-        {withFind && <CanvasFind components={components} />}
+        <CanvasEditing board={board} layouts={layouts} />
+        <CanvasFind components={components} />
         <CatchStore />
+        <button id="on-canvas">A control on the canvas</button>
       </Canvas>
     );
   };
-  const outside = document.body.appendChild(document.createElement("textarea"));
-  const mount = async () => {
-    const container = document.body.appendChild(document.createElement("div"));
-    root = createRoot(container);
-    await act(async () =>
-      root!.render(
-        <QueryClientProvider client={queryClient}>
-          <ReactFlowProvider>
-            {/* The canvas's size in the window. */}
-            <div style={{ width: 1200, height: 800 }}>
-              <Host />
-            </div>
-          </ReactFlowProvider>
-        </QueryClientProvider>,
-      ),
-    );
-  };
-  await mount();
+  const container = document.body.appendChild(document.createElement("div"));
+  root = createRoot(container);
+  await act(async () =>
+    root!.render(
+      <CommandsProvider>
+        <textarea id="note" defaultValue="A note" />
+        <button id="elsewhere">Elsewhere</button>
+        {children}
+        <ReactFlowProvider>
+          <div style={{ width: 1200, height: 800 }}>
+            <Host />
+          </div>
+        </ReactFlowProvider>
+      </CommandsProvider>,
+    ),
+  );
   return {
-    sync: () => act(async () => queryClient.invalidateQueries({ queryKey: listKey })),
-    // The canvas down and up again (the dev server restarted), on what the
-    // app knows now.
-    remount: async () => {
-      act(() => root!.unmount());
-      await mount();
-    },
-    outside,
     flow,
-    // Where the app has each frame saved to go.
-    places: () =>
-      Object.fromEntries((queryClient.getQueryData<FrameLayout[]>(layoutsKey) ?? []).map((l) => [l.componentName, `${l.x},${l.y}`])),
-    place: (layout: FrameLayout) =>
-      queryClient.setQueryData<FrameLayout[]>(layoutsKey, (saved = []) => [...saved, { ...layout, workspaceId } as FrameLayout]),
+    notices,
+    dispatch: (change: Change) => act(async () => dispatch(change)),
+    frames: () => history.current.frames,
+    ids: () => history.current.frames.map((f) => f.id),
+    // How many changes Undo could take back.
+    entries: () => history.past.length,
   };
 }
 
-const node = (name: string) => document.querySelector<HTMLElement>(`.react-flow__node[data-id="${name}-1"]`)!;
+const $ = (id: string) => document.getElementById(id)!;
+const node = (id: string) => document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)!;
+const pane = () => document.querySelector<HTMLElement>(".react-flow")!;
 const positions = () =>
   Object.fromEntries(
-    [...document.querySelectorAll<HTMLElement>(".react-flow__node")].map((n) => [n.dataset.id, n.style.transform]),
+    [...document.querySelectorAll<HTMLElement>(".react-flow__node")].map((n) => [
+      n.dataset.id,
+      n.style.transform.match(/-?[\d.]+/g)!.map(Number).join(),
+    ]),
   );
-const selected = () =>
-  [...document.querySelectorAll<HTMLElement>(".react-flow__node.selected")].map((n) => n.dataset.id);
+const selected = () => [...document.querySelectorAll<HTMLElement>(".react-flow__node.selected")].map((n) => n.dataset.id);
 
 // A press on the frame, and Enter, which selects it.
-const pick = (name: string) =>
+const pick = (id: string) =>
   act(async () => {
-    node(name).dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    node(name).focus();
-    node(name).dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    node(id).dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    node(id).focus();
+    node(id).dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   });
 
-const press = (key: string, init: KeyboardEventInit = {}, target: EventTarget = document.activeElement ?? document) =>
-  act(async () => {
-    target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init }));
+// Gives back whether the page still has the key.
+const press = async (key: string, init: KeyboardEventInit = {}, target: EventTarget = document.activeElement ?? document) => {
+  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+  await act(async () => {
+    target.dispatchEvent(event);
   });
+  return !event.defaultPrevented;
+};
+const keys = (key: string, init: KeyboardEventInit, times: number, target: EventTarget = document.body) =>
+  act(async () => {
+    for (let i = 0; i < times; i++) {
+      target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init }));
+    }
+  });
+const ctrl = { ctrlKey: true };
 
 // jsdom has no DataTransfer: the clipboard's, as a page sees it.
 const clipboard = () => {
@@ -190,8 +182,8 @@ const clipboard = () => {
     },
   };
 };
-// A change made, and drawn: its file written, and the canvas showing it.
-// Each turn its own act: what one draws, the next goes on from.
+// A change made, and drawn. Each turn its own act: what one draws, the next
+// goes on from.
 const settle = async () => {
   for (let i = 0; i < 6; i++) await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 };
@@ -203,381 +195,445 @@ const clipboardEvent = async (type: "copy" | "cut" | "paste", clipboardData: Ret
   });
   await settle();
 };
+const over = (clientX: number, clientY: number) =>
+  act(async () => {
+    pane().dispatchEvent(Object.assign(new Event("pointermove", { bubbles: true }), { clientX, clientY }));
+  });
 
-it("copies the selected frame and pastes it beside it, as a new file, selected", async () => {
+it("copies the selected frame and pastes it beside it, as a new frame, selected, in one entry", async () => {
   const canvas = await renderEditing();
-  await pick("Card");
+  await pick("frame-1");
   const data = clipboard();
   await clipboardEvent("copy", data);
   await clipboardEvent("paste", data);
-  await canvas.sync();
   expect({
     // Its id, which a paste knows it by, and its names, for a paste elsewhere.
     clipboard: { ...Object.fromEntries(data.data), "application/x-antidraw-frames": data.getData("application/x-antidraw-frames").length },
-    created: api.createComponents.mock.calls.map(([, c]) => c),
-    at: positions()["CardCopy-1"],
+    // What it shows, and not the notes written on the one it's a copy of.
+    made: canvas.frames()[2],
+    at: positions()["frame-3"],
     selected: selected(),
-  }).toMatchInlineSnapshot(`
-    {
-      "at": "translate(50px,60px)",
-      "clipboard": {
-        "application/x-antidraw-frames": 36,
-        "text/plain": "Card",
-      },
-      "created": [
-        [
-          {
-            "name": "CardCopy",
-            "source": "// Card
-    ",
-          },
-        ],
-      ],
-      "selected": [
-        "CardCopy-1",
-      ],
-    }
-  `);
+    focused: document.activeElement === node("frame-3"),
+    entries: canvas.entries(),
+  }).toEqual({
+    clipboard: { "application/x-antidraw-frames": 36, "text/plain": "Today" },
+    made: { id: "frame-3", screen: "today", theme: "brera", scheme: "dark", x: 50, y: 60, width: 390, height: 400, comments: [] },
+    at: "50,60",
+    selected: ["frame-3"],
+    focused: true,
+    entries: 1,
+  });
 });
 
 it("leaves the page's clipboard be with nothing selected, and text copied since", async () => {
-  await renderEditing();
-  await pick("Card");
-  const copied = clipboard();
-  await clipboardEvent("copy", copied);
+  const canvas = await renderEditing();
+  const none = clipboard();
+  await clipboardEvent("copy", none);
+  await pick("frame-1");
+  await clipboardEvent("copy", clipboard());
   const text = clipboard();
   text.setData("text/plain", "some text");
   await clipboardEvent("paste", text);
-  expect(api.createComponents).not.toHaveBeenCalled();
+  expect({ none: none.types, ids: canvas.ids() }).toEqual({ none: [], ids: ["frame-1", "frame-2"] });
 });
 
-it("deletes the selected frame to the trash, and undo writes it back where it was", async () => {
+it("refuses to paste into another source, and says which one the frames are of", async () => {
+  await renderEditing();
+  await pick("frame-1");
+  const data = clipboard();
+  await clipboardEvent("copy", data);
+  act(() => root!.unmount());
+  const mail = await renderEditing({ source: "mail" });
+  await clipboardEvent("paste", data);
+  expect({ ids: mail.ids(), entries: mail.entries(), notices: mail.notices }).toEqual({
+    ids: ["frame-1", "frame-2"],
+    entries: 0,
+    notices: ["These frames come from Tasks. Frames paste only into the source they were copied from."],
+  });
+});
+
+it("deletes the selected frame, and undo puts it back where it was, notes and all, under its id", async () => {
   const canvas = await renderEditing();
-  await pick("Card");
+  await pick("frame-1");
   await press("Delete");
   await settle();
-  await canvas.sync();
   const afterDelete = Object.keys(positions());
-  await press("z", { ctrlKey: true });
+  // The focus went with the frame: the canvas has it, and its keys.
+  const focused = document.activeElement === pane();
+  await press("z", ctrl);
   await settle();
-  await canvas.sync();
-  expect({
-    deleted: api.deleteComponents.mock.calls.map(([, names]) => names),
-    afterDelete,
-    restored: api.createComponents.mock.calls.map(([, c]) => c),
-    at: positions()["Card-1"],
-  }).toMatchInlineSnapshot(`
-    {
-      "afterDelete": [
-        "Hero-1",
-      ],
-      "at": "translate(10px,20px)",
-      "deleted": [
-        [
-          "Card",
-        ],
-      ],
-      "restored": [
-        [
-          {
-            "name": "Card",
-            "source": "// Card
-    ",
-          },
-        ],
-      ],
-    }
-  `);
+  expect({ afterDelete, focused, at: positions()["frame-1"], frames: canvas.frames(), selected: selected() }).toEqual({
+    afterDelete: ["frame-2"],
+    focused: true,
+    at: "10,20",
+    frames: [TODAY, WEEK],
+    selected: ["frame-1"],
+  });
 });
 
-it("undoes a paste only if the pasted file is as it was written", async () => {
+it("undoes and redoes a paste as one step", async () => {
   const canvas = await renderEditing();
-  await pick("Card");
+  await pick("frame-1");
+  await press("a", ctrl);
   const data = clipboard();
   await clipboardEvent("copy", data);
   await clipboardEvent("paste", data);
-  await canvas.sync();
-  await press("z", { ctrlKey: true });
+  const pasted = [canvas.ids(), canvas.entries()];
+  await press("z", ctrl);
   await settle();
-  expect(api.deleteComponents.mock.calls.map(([, names, expected]) => ({ names, expected }))).toMatchInlineSnapshot(`
-    [
-      {
-        "expected": [
-          {
-            "name": "CardCopy",
-            "source": "// Card
-    ",
-          },
-        ],
-        "names": [
-          "CardCopy",
-        ],
-      },
-    ]
-  `);
+  const undone = Object.keys(positions());
+  await press("z", { ctrlKey: true, shiftKey: true }, document.body);
+  await settle();
+  expect({ pasted, undone, redone: Object.keys(positions()), selected: selected() }).toEqual({
+    pasted: [["frame-1", "frame-2", "frame-3", "frame-4"], 1],
+    undone: ["frame-1", "frame-2"],
+    redone: ["frame-1", "frame-2", "frame-3", "frame-4"],
+    selected: ["frame-3", "frame-4"],
+  });
 });
 
-it("undoes and redoes a move made with the arrow keys", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
-  try {
-    await renderEditing();
-    await pick("Hero");
-    await press("ArrowRight");
-    await press("ArrowRight");
-    const moved = positions()["Hero-1"];
-    await press("z", { ctrlKey: true });
-    const undone = positions()["Hero-1"];
-    await press("z", { ctrlKey: true, shiftKey: true });
-    expect({ moved, undone, redone: positions()["Hero-1"] }).toMatchInlineSnapshot(`
-      {
-        "moved": "translate(610px,20px)",
-        "redone": "translate(610px,20px)",
-        "undone": "translate(600px,20px)",
-      }
-    `);
-  } finally {
-    vi.useRealTimers();
-  }
-});
-
-it("leaves the keys to a text field being typed in", async () => {
+it("moves the selected frames with Alt and the arrows, one entry a run, and undoes it before it has settled", async () => {
   const canvas = await renderEditing();
-  await pick("Card");
-  canvas.outside.focus();
-  await press("Delete", {}, canvas.outside);
-  await press("a", { ctrlKey: true }, canvas.outside);
-  await press("d", { ctrlKey: true }, canvas.outside);
-  expect({ deleted: api.deleteComponents.mock.calls.length, created: api.createComponents.mock.calls.length, selected: selected() })
-    .toEqual({ deleted: 0, created: 0, selected: ["Card-1"] });
+  await pick("frame-2");
+  await press("ArrowRight", { altKey: true });
+  await press("ArrowRight", { altKey: true });
+  await press("ArrowUp", { altKey: true, shiftKey: true });
+  const moved = [positions()["frame-2"], canvas.entries()];
+  await press("z", ctrl);
+  await settle();
+  const undone = [positions()["frame-2"], canvas.entries()];
+  await press("y", ctrl);
+  await settle();
+  expect({ moved, undone, redone: positions()["frame-2"], entries: canvas.entries(), other: positions()["frame-1"] }).toEqual({
+    moved: ["632,19", 0],
+    undone: ["600,20", 0],
+    redone: "632,19",
+    entries: 1,
+    other: "10,20",
+  });
+});
+
+it("goes from frame to frame with the arrows alone, and never moves one with them", async () => {
+  const canvas = await renderEditing();
+  await pick("frame-1");
+  const seen = [];
+  for (const [key, init] of [["ArrowRight"], ["ArrowLeft"], ["ArrowDown"], ["ArrowRight", { shiftKey: true }], ["ArrowRight", ctrl]] as const) {
+    await press(key, init);
+    seen.push([selected(), document.activeElement === node(selected()[0]!)]);
+  }
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 350)));
+  expect({ seen, positions: positions(), entries: canvas.entries() }).toEqual({
+    seen: [
+      [["frame-2"], true],
+      [["frame-1"], true],
+      // No row below: the frame stays.
+      [["frame-1"], true],
+      [["frame-1"], true],
+      [["frame-1"], true],
+    ],
+    positions: { "frame-1": "10,20", "frame-2": "600,20" },
+    entries: 0,
+  });
+});
+
+it("waits with the arrows while a frame is being dragged", async () => {
+  const canvas = await renderEditing();
+  await pick("frame-1");
+  const drag = (dragging: boolean, x: number) =>
+    act(async () => canvas.flow.store!.getState().triggerNodeChanges([{ id: "frame-1", type: "position", position: { x, y: 20 }, dragging }]));
+  await drag(true, 30);
+  await press("ArrowRight");
+  await press("ArrowRight", { altKey: true });
+  const during = [selected(), positions()["frame-1"]];
+  await drag(false, 30);
+  await press("ArrowRight");
+  expect({ during, after: selected() }).toEqual({ during: [["frame-1"], "30,20"], after: ["frame-2"] });
+});
+
+it("leaves Tab to the page, on a frame and off it", async () => {
+  await renderEditing();
+  await pick("frame-1");
+  expect([await press("Tab"), await press("Tab", { shiftKey: true }), await press("Tab", {}, document.body), selected()]).toEqual([
+    true, true, true, ["frame-1"],
+  ]);
+});
+
+it("leaves every key and the clipboard to a text field being typed in", async () => {
+  const canvas = await renderEditing();
+  await pick("frame-1");
+  await press("d", ctrl);
+  await settle();
+  const before = canvas.ids();
+  $("note").focus();
+  const kept = [];
+  for (const [key, init] of [["Delete"], ["a", ctrl], ["d", ctrl], ["z", ctrl], ["y", ctrl], ["f", ctrl], ["ArrowRight"], ["ArrowRight", { altKey: true }], ["Escape"]] as const) {
+    kept.push(await press(key, init));
+  }
+  const data = clipboard();
+  await clipboardEvent("copy", data);
+  await clipboardEvent("cut", data);
+  await settle();
+  expect({ kept, copied: data.types, ids: canvas.ids(), selected: selected() }).toEqual({
+    kept: Array(9).fill(true),
+    copied: [],
+    ids: before,
+    selected: ["frame-3"],
+  });
+});
+
+it("leaves the keys to an open dialog or menu, wherever the focus is", async () => {
+  const canvas = await renderEditing();
+  await pick("frame-1");
+  await press("d", ctrl);
+  await settle();
+  const before = canvas.ids();
+  const layer = document.body.appendChild(document.createElement("div"));
+  layer.dataset.state = "open";
+  const results = [];
+  for (const open of [{ role: "dialog", "aria-modal": "true" }, { role: "menu" }]) {
+    for (const [name, value] of Object.entries(open)) layer.setAttribute(name, value);
+    const data = clipboard();
+    results.push([await press("Delete"), await press("z", ctrl), await press("d", ctrl), await press("a", ctrl)]);
+    await clipboardEvent("copy", data);
+    results.push(data.types);
+    layer.removeAttribute("aria-modal");
+  }
+  layer.dataset.state = "closed";
+  await settle();
+  const ids = canvas.ids();
+  await press("Delete");
+  await settle();
+  expect({ results, ids, closed: canvas.ids() }).toEqual({
+    results: [[true, true, true, true], [], [true, true, true, true], []],
+    ids: before,
+    closed: before.filter((id) => id !== "frame-3"),
+  });
+});
+
+it("leaves a control its own keys, and the rest of the page its Delete, Escape and Ctrl+A", async () => {
+  const canvas = await renderEditing();
+  await pick("frame-1");
+  $("on-canvas").focus();
+  const control = [await press("Delete"), await press("ArrowRight"), await press("ArrowRight", { altKey: true })];
+  $("elsewhere").focus();
+  const elsewhere = [await press("Delete"), await press("a", ctrl), await press("Escape"), await press("f", ctrl), await press("ArrowRight")];
+  await settle();
+  // An Undo pressed there is still the board's, as from its toolbar's button.
+  await press("d", ctrl);
+  await settle();
+  const duplicated = canvas.ids().length;
+  $("elsewhere").focus();
+  await press("z", ctrl);
+  await settle();
+  expect({ control, elsewhere, duplicated, undone: canvas.ids(), focused: document.activeElement?.id }).toEqual({
+    control: [true, true, true],
+    elsewhere: [true, true, true, true, true],
+    duplicated: 3,
+    undone: ["frame-1", "frame-2"],
+    focused: "elsewhere",
+  });
 });
 
 it("acts on the canvas with the focus on nothing, not only from a frame", async () => {
-  await renderEditing();
-  await pick("Card");
-  // Nothing focused (a field let go): the canvas's keys work, as they do from
-  // a chat row (keys/__tests__/dispatcher.test.ts).
+  const canvas = await renderEditing();
+  await pick("frame-1");
   await act(async () => (document.activeElement as HTMLElement | null)?.blur());
-  await press("d", { ctrlKey: true }, document.body);
-  expect(api.createComponents.mock.calls.length).toBe(1);
+  await press("d", ctrl, document.body);
+  await settle();
+  await act(async () => (document.activeElement as HTMLElement | null)?.blur());
+  await press("Delete", {}, document.body);
+  await settle();
+  expect([canvas.entries(), canvas.ids()]).toEqual([2, ["frame-1", "frame-2"]]);
 });
 
-it("has its keys from the start, before any press", async () => {
+it("selects all and clears the selection, and leaves both keys to the page when there's nothing to clear", async () => {
   await renderEditing();
-  await press("a", { ctrlKey: true }, document.body);
-  expect(selected()).toEqual(["Card-1", "Hero-1"]);
-});
-
-it("selects all, clears the selection, and steps from frame to frame", async () => {
-  await renderEditing();
-  await pick("Card");
-  await press("a", { ctrlKey: true });
+  await press("a", ctrl, document.body);
   const all = selected();
-  await press("Escape");
-  const none = selected();
-  await press("Tab");
-  const first = selected();
-  await press("Tab");
-  const second = selected();
-  await press("Tab", { shiftKey: true });
-  expect({ all, none, first, second, back: selected() }).toEqual({
-    all: ["Card-1", "Hero-1"],
+  await press("Escape", {}, document.body);
+  expect({ all, none: selected(), escape: await press("Escape", {}, document.body) }).toEqual({
+    all: ["frame-1", "frame-2"],
     none: [],
-    first: ["Card-1"],
-    second: ["Hero-1"],
-    back: ["Card-1"],
+    escape: true,
   });
 });
 
-it("cuts a frame and pastes it back under its own name, and one undo each", async () => {
+it("keeps the last frame of the board, and says so", async () => {
   const canvas = await renderEditing();
-  await pick("Card");
+  await press("a", ctrl, document.body);
+  await press("Delete", {}, document.body);
   const data = clipboard();
   await clipboardEvent("cut", data);
-  await canvas.sync();
+  await press("Escape", {}, document.body);
+  // Two deletes, the second before the first has gone.
+  await pick("frame-1");
+  await keys("Delete", {}, 1, document.activeElement!);
+  await settle();
+  await pick("frame-2");
+  await press("Delete");
+  await settle();
+  expect({ ids: canvas.ids(), cut: data.types, entries: canvas.entries(), notices: canvas.notices }).toEqual({
+    ids: ["frame-2"],
+    cut: [],
+    entries: 1,
+    notices: Array(3).fill("A board keeps at least one frame, so nothing was deleted."),
+  });
+});
+
+it("cuts a frame and pastes it back, again further on, with one undo each", async () => {
+  const canvas = await renderEditing();
+  // The canvas's size on screen: the place the frame left is in view.
+  pane().getBoundingClientRect = () => new DOMRect(0, 0, 1200, 800);
+  await pick("frame-1");
+  const data = clipboard();
+  await clipboardEvent("cut", data);
   const afterCut = Object.keys(positions());
   await clipboardEvent("paste", data);
-  await canvas.sync();
-  const pasted = api.createComponents.mock.calls.map(([, c]) => c.map((x: { name: string }) => x.name));
-  // Undo the paste, then the cut.
-  await press("z", { ctrlKey: true });
-  await settle();
-  await canvas.sync();
-  await press("z", { ctrlKey: true });
-  await settle();
-  await canvas.sync();
-  expect({ afterCut, pasted, files: [...files.keys()].sort(), at: positions()["Card-1"] }).toEqual({
-    afterCut: ["Hero-1"],
-    pasted: [["Card"]],
-    files: ["Card", "Hero"],
-    at: "translate(10px,20px)",
-  });
-});
-
-it("gives each of two duplicates pressed one after the other its own name", async () => {
-  await renderEditing();
-  await pick("Card");
-  // The second before the first is written, let alone drawn.
-  await act(async () => {
-    for (let i = 0; i < 2; i++) {
-      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "d", ctrlKey: true, bubbles: true, cancelable: true }));
-    }
-  });
-  await settle();
-  expect({
-    created: api.createComponents.mock.calls.map(([, c]) => c.map((x: { name: string }) => x.name)),
-    // The second is of the first's copy, selected by then: further on, not under it.
-    at: [positions()["CardCopy-1"], positions()["CardCopy2-1"]],
-    selected: selected(),
-  }).toEqual({
-    created: [["CardCopy"], ["CardCopy2"]],
-    at: ["translate(50px,60px)", "translate(90px,100px)"],
-    selected: ["CardCopy2-1"],
-  });
-});
-
-it("undoes a delete and the move before it, pressed one after the other, back to where the frame began", async () => {
-  await renderEditing();
-  await pick("Hero");
-  await press("ArrowRight");
-  await press("ArrowRight");
-  await press("Delete");
-  await settle();
-  const deleted = Object.keys(positions());
-  // The second undo before the first has its frame back on the canvas.
-  await act(async () => {
-    for (let i = 0; i < 2; i++) {
-      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true, cancelable: true }));
-    }
-  });
-  await settle();
-  const undone = positions()["Hero-1"];
-  await press("z", { ctrlKey: true, shiftKey: true }, document.body);
-  await settle();
-  expect({ deleted, undone, redone: positions()["Hero-1"] }).toEqual({
-    deleted: ["Card-1"],
-    undone: "translate(600px,20px)",
-    redone: "translate(610px,20px)",
-  });
-});
-
-it("undoes on the canvas that's up now what was done on one since taken down", async () => {
-  const canvas = await renderEditing();
-  await pick("Hero");
-  await press("ArrowRight");
-  // Saved, as the shell saves a move a moment after it.
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 600)));
-  await pick("Card");
-  await press("Delete");
-  await settle();
-  await canvas.remount();
-  const remounted = positions();
-  await pick("Hero");
-  await press("z", { ctrlKey: true });
-  await settle();
-  const restored = positions()["Card-1"];
-  await press("z", { ctrlKey: true });
-  await settle();
-  expect({ remounted, restored, moved: positions()["Hero-1"] }).toEqual({
-    remounted: { "Hero-1": "translate(605px,20px)" },
-    restored: "translate(10px,20px)",
-    moved: "translate(600px,20px)",
-  });
-});
-
-it("brings every frame back to a canvas emptied of them", async () => {
-  await renderEditing();
-  await pick("Card");
-  await press("a", { ctrlKey: true });
-  await press("Delete");
-  await settle();
-  const emptied = Object.keys(positions());
-  await press("z", { ctrlKey: true }, document.body);
-  await settle();
-  expect({ emptied, back: positions() }).toEqual({
-    emptied: [],
-    back: { "Card-1": "translate(10px,20px)", "Hero-1": "translate(600px,20px)" },
-  });
-});
-
-it("leaves Escape to the Inspect tool while it's on", async () => {
-  await renderEditing();
-  await pick("Card");
-  // Off the frame: React Flow has a focused frame's Escape itself.
-  await act(async () => (document.activeElement as HTMLElement).blur());
-  useCanvasToolStore.setState({ tool: "inspect" });
-  try {
-    await press("Escape", {}, document.body);
-    const inspecting = selected();
-    useCanvasToolStore.setState({ tool: "pointer" });
-    await press("Escape", {}, document.body);
-    expect({ inspecting, after: selected() }).toEqual({ inspecting: ["Card-1"], after: [] });
-  } finally {
-    useCanvasToolStore.setState({ tool: "pointer" });
-  }
-});
-
-it("redoes an undone paste as the frames the trash took, and cuts nothing the trash refused", async () => {
-  const canvas = await renderEditing();
-  await pick("Card");
-  await press("a", { ctrlKey: true });
-  const data = clipboard();
-  await clipboardEvent("copy", data);
+  const pasted = positions();
   await clipboardEvent("paste", data);
-  // The trash takes CardCopy and refuses HeroCopy.
-  api.deleteComponents.mockImplementationOnce(async () => {
-    files.delete("CardCopy");
-    return ok({ deleted: [{ name: "CardCopy", source: "// Card\n" }], failed: ["HeroCopy"] });
+  const again = positions();
+  for (let i = 0; i < 3; i++) {
+    await press("z", ctrl);
+    await settle();
+  }
+  expect({ afterCut, pasted, again, undone: positions(), entries: canvas.entries() }).toEqual({
+    afterCut: ["frame-2"],
+    pasted: { "frame-2": "600,20", "frame-3": "10,20" },
+    again: { "frame-2": "600,20", "frame-3": "10,20", "frame-4": "50,60" },
+    undone: { "frame-1": "10,20", "frame-2": "600,20" },
+    entries: 0,
   });
-  await press("z", { ctrlKey: true });
-  await settle();
-  await canvas.sync();
-  await press("z", { ctrlKey: true, shiftKey: true });
-  await settle();
-  const redone = api.createComponents.mock.calls.at(-1)![1].map((c: { name: string }) => c.name);
+});
 
-  // And refuses every frame of a cut: nothing to undo, nothing to paste.
-  api.deleteComponents.mockImplementationOnce(async (_ws: string, names: string[]) => ok({ deleted: [], failed: names }));
-  await press("Escape");
-  await pick("Hero");
-  const cut = clipboard();
-  await clipboardEvent("cut", cut);
-  const made = api.createComponents.mock.calls.length;
-  await clipboardEvent("paste", cut);
-  expect({ redone, pasted: api.createComponents.mock.calls.length - made, frames: Object.keys(positions()).sort() }).toEqual({
-    redone: ["CardCopy"],
-    pasted: 0,
-    frames: ["Card-1", "CardCopy-1", "Hero-1", "HeroCopy-1"],
+it("duplicates beside the frame, moves the later ones of its row along, and undoes both at once", async () => {
+  const canvas = await renderEditing();
+  await pick("frame-1");
+  await press("d", ctrl);
+  await settle();
+  const made = [positions(), selected(), canvas.entries()];
+  await press("z", ctrl);
+  await settle();
+  expect({ made, undone: positions(), selected: selected() }).toEqual({
+    made: [{ "frame-1": "10,20", "frame-2": "918,20", "frame-3": "464,20" }, ["frame-3"], 1],
+    undone: { "frame-1": "10,20", "frame-2": "600,20" },
+    // The board's own selection then.
+    selected: ["frame-1"],
+  });
+});
+
+it("makes the second of two duplicates of the first's copy, and one of a key held down", async () => {
+  const canvas = await renderEditing();
+  await pick("frame-1");
+  // The second before the first is drawn.
+  await keys("d", ctrl, 2, document.activeElement!);
+  await keys("d", { ctrlKey: true, repeat: true }, 5);
+  await settle();
+  expect({ ids: canvas.ids(), xs: canvas.frames().map((f) => f.x), selected: selected() }).toEqual({
+    ids: ["frame-1", "frame-3", "frame-4", "frame-2"],
+    xs: [10, 464, 918, 1372],
+    selected: ["frame-4"],
   });
 });
 
 it("selects a duplicate alone, though the key that made it is still down", async () => {
   const canvas = await renderEditing();
-  await pick("Card");
+  await pick("frame-1");
   // Cmd, held through Cmd+D, is React Flow's key for adding to a selection.
   await act(async () => canvas.flow.store!.setState({ multiSelectionActive: true }));
-  await press("d", { ctrlKey: true });
+  await press("d", ctrl);
   await settle();
-  expect(selected()).toEqual(["CardCopy-1"]);
+  expect(selected()).toEqual(["frame-3"]);
 });
 
-const keys = (key: string, init: KeyboardEventInit, times: number, target: EventTarget = document.body) =>
-  act(async () => {
-    for (let i = 0; i < times; i++) {
-      target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init }));
-    }
+it("says why a full board takes no more frames, and changes nothing", async () => {
+  const many = Array.from({ length: 199 }, (_, i): BoardFrame => ({ ...WEEK, id: `frame-${i + 1}`, x: i * 500, comments: [] }));
+  const canvas = await renderEditing({ frames: many });
+  await act(async () => {
+    canvas.flow.store!.getState().addSelectedNodes(["frame-1", "frame-2"]);
   });
+  const data = clipboard();
+  await clipboardEvent("copy", data);
+  await clipboardEvent("paste", data);
+  await press("d", ctrl, document.body);
+  await settle();
+  expect([canvas.ids().length, canvas.entries(), canvas.notices]).toEqual([
+    199, 0, Array(2).fill("A board holds up to 200 frames. Remove one to add another."),
+  ]);
+});
+
+it("undoes a delete and the move before it, pressed one after the other, back to where the frame began", async () => {
+  await renderEditing();
+  await pick("frame-2");
+  await press("ArrowRight", { altKey: true });
+  await press("Delete");
+  await settle();
+  const deleted = Object.keys(positions());
+  // The second undo before the first has its frame back on the canvas.
+  await keys("z", ctrl, 2);
+  await settle();
+  const undone = positions()["frame-2"];
+  await press("z", { ctrlKey: true, shiftKey: true }, document.body);
+  await settle();
+  expect({ deleted, undone, redone: positions()["frame-2"] }).toEqual({ deleted: ["frame-1"], undone: "600,20", redone: "616,20" });
+});
+
+it("puts the frames where the board has them when it changes by itself, and leaves the selection", async () => {
+  const canvas = await renderEditing();
+  await pick("frame-2");
+  await canvas.dispatch({ frames: canvas.frames().map((f) => ({ ...f, x: f.x + 100, width: 500 })) });
+  expect({ positions: positions(), width: node("frame-1").style.width, selected: selected(), entries: canvas.entries() }).toEqual({
+    positions: { "frame-1": "110,20", "frame-2": "700,20" },
+    width: "500px",
+    selected: ["frame-2"],
+    entries: 1,
+  });
+});
+
+it("keeps the keyboard when the frame that has it is taken off the board by someone else", async () => {
+  const canvas = await renderEditing();
+  await pick("frame-1");
+  await canvas.dispatch({ frames: [WEEK], selected: "frame-2" });
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+  const focused = document.activeElement === pane();
+  await press("ArrowRight");
+  expect({ focused, selected: selected() }).toEqual({ focused: true, selected: ["frame-2"] });
+});
+
+it("leaves Escape to the Inspect tool while it's on, and the frames' own keys to the tools", async () => {
+  const canvas = await renderEditing();
+  await pick("frame-1");
+  // Off the frame: React Flow has a focused frame's Escape itself.
+  await act(async () => (document.activeElement as HTMLElement).blur());
+  useCanvasToolStore.setState({ tool: "inspect" });
+  try {
+    await press("Escape", {}, document.body);
+    // As the inspector's bridge replays a key pressed in a frame.
+    for (const [key, init] of [["Delete"], ["d", ctrl], ["ArrowRight"], ["a", ctrl]] as const) {
+      const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+      markFromFrame(event);
+      await act(async () => void pane().dispatchEvent(event));
+    }
+    await settle();
+    const inspecting = [selected(), canvas.ids().length];
+    useCanvasToolStore.setState({ tool: "pointer" });
+    await press("Escape", {}, document.body);
+    expect({ inspecting, after: selected() }).toEqual({ inspecting: [["frame-1"], 2], after: [] });
+  } finally {
+    useCanvasToolStore.setState({ tool: "pointer" });
+  }
+});
 
 it("deletes a frame once, though Delete is pressed again before it's gone", async () => {
-  await renderEditing();
-  await pick("Card");
+  const canvas = await renderEditing({ frames: [TODAY, WEEK, { ...WEEK, id: "frame-3", x: 1200 }] });
+  await pick("frame-1");
   await keys("Delete", {}, 2, document.activeElement!);
   await settle();
-  expect(api.deleteComponents.mock.calls.map(([, names]) => names)).toEqual([["Card"]]);
+  expect([canvas.ids(), canvas.entries()]).toEqual([["frame-2", "frame-3"], 1]);
 });
 
 it("keeps a cut's frames to paste, though it's cut again before it's gone", async () => {
-  await renderEditing();
-  await pick("Card");
+  const canvas = await renderEditing();
+  await pick("frame-1");
   const first = clipboard();
   const second = clipboard();
   await act(async () => {
@@ -589,140 +645,131 @@ it("keeps a cut's frames to paste, though it's cut again before it's gone", asyn
   });
   await settle();
   await clipboardEvent("paste", first);
-  expect({
-    // The second cut was of nothing: the page's own.
-    second: second.types,
-    deleted: api.deleteComponents.mock.calls.map(([, names]) => names),
-    pasted: api.createComponents.mock.calls.map(([, c]) => c.map((x: { name: string }) => x.name)),
-  }).toEqual({ second: [], deleted: [["Card"]], pasted: [["Card"]] });
+  // The second cut was of nothing: the page's own.
+  expect({ second: second.types, ids: canvas.ids() }).toEqual({ second: [], ids: ["frame-2", "frame-3"] });
 });
 
-it("leaves a frame its place when an undo that would write over it is refused", async () => {
-  const canvas = await renderEditing();
-  await pick("Card");
-  await press("Delete");
-  await settle();
-  // The agent writes a Card of its own, and it's put somewhere.
-  files.set("Card", "// the agent's\n");
-  canvas.place({ componentName: "Card", x: 900, y: 500, width: 300, height: 200 });
-  await canvas.sync();
-  await press("z", { ctrlKey: true }, document.body);
-  await settle();
-  expect({ source: files.get("Card"), place: canvas.places().Card }).toEqual({ source: "// the agent's\n", place: "900,500" });
-});
-
-it("copies the frame, not text left selected elsewhere in the window", async () => {
+it("copies the frame, not text left selected elsewhere in the window, and the text when it's selected since", async () => {
   await renderEditing();
-  await pick("Card");
-  // A chat message's text, selected, and still selected at the press on the
-  // frame: Chromium keeps it through one. (jsdom drops it on focus, so the
-  // press here is only the press.)
+  await pick("frame-1");
+  // A note's text, selected, and still selected at the press on the frame:
+  // Chromium keeps it through one. (jsdom drops it on focus, so the press
+  // here is only the press.)
   const message = document.body.appendChild(document.createElement("p"));
-  message.textContent = "a chat message";
+  message.textContent = "a note";
   const range = document.createRange();
   range.selectNodeContents(message);
   document.getSelection()!.removeAllRanges();
   document.getSelection()!.addRange(range);
-  const before = document.getSelection()!.toString();
+  const text = clipboard();
+  await clipboardEvent("copy", text);
   await act(async () => {
-    node("Card").dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    node("frame-1").dispatchEvent(new Event("pointerdown", { bubbles: true }));
   });
   const data = clipboard();
   await clipboardEvent("copy", data);
-  expect({ before, after: document.getSelection()!.toString(), copied: data.getData("text/plain") }).toEqual({
-    before: "a chat message",
+  expect({ text: text.types, after: document.getSelection()!.toString(), copied: data.getData("text/plain") }).toEqual({
+    text: [],
     after: "",
-    copied: "Card",
+    copied: "Today",
   });
 });
 
-it("does nothing while its keys are off (the dashboard is over the canvas)", async () => {
+it("copies the text selected in a read-only field, not the frames", async () => {
   await renderEditing();
-  await pick("Card");
-  // The keys and the clipboard follow the dashboard (keys/context).
+  await pick("frame-1");
+  const field = document.body.appendChild(document.createElement("input"));
+  field.readOnly = true;
+  field.value = "canvas.html?source=tasks";
+  field.focus();
+  field.select();
   const data = clipboard();
-  useWorkspaceStore.setState({ dashboardShown: true });
-  try {
-    await press("Delete");
-    await press("d", { ctrlKey: true });
-    await clipboardEvent("copy", data);
-  } finally {
-    useWorkspaceStore.setState({ dashboardShown: false });
-  }
-  expect({
-    deleted: api.deleteComponents.mock.calls.length,
-    created: api.createComponents.mock.calls.length,
-    copied: data.types,
-  }).toEqual({ deleted: 0, created: 0, copied: [] });
+  await clipboardEvent("copy", data);
+  expect(data.types).toEqual([]);
 });
 
 it("pastes again under a pointer that hasn't moved further on, not on top", async () => {
   await renderEditing();
-  await pick("Card");
+  await pick("frame-1");
   const data = clipboard();
   await clipboardEvent("copy", data);
-  await act(async () => {
-    const move = new Event("pointermove", { bubbles: true });
-    Object.assign(move, { clientX: 400, clientY: 300 });
-    document.querySelector(".react-flow")!.dispatchEvent(move);
-  });
+  await over(400, 300);
   await clipboardEvent("paste", data);
   await clipboardEvent("paste", data);
-  const at = (name: string) => positions()[`${name}-1`]!.match(/-?\d+/g)!.map(Number);
-  const [first, second] = [at("CardCopy"), at("CardCopy2")];
-  expect([second[0]! - first[0]!, second[1]! - first[1]!]).toEqual([40, 40]);
+  const at = (id: string) => positions()[id]!.split(",").map(Number);
+  const [first, second] = [at("frame-3"), at("frame-4")];
+  expect([first, second[0]! - first[0]!, second[1]! - first[1]!]).toEqual([[205, 100], 40, 40]);
 });
 
-it("undoes a paste one of whose files is gone already, and redoes the rest", async () => {
+it("runs from a button too, with its state, and keeps the keyboard where it was pressed", async () => {
+  const canvas = await renderEditing({
+    children: (
+      <>
+        <Button command="canvas.duplicate">Duplicate</Button>
+        <Button command="canvas.undo">Undo</Button>
+      </>
+    ),
+  });
+  const button = (name: string) => [...document.querySelectorAll("button")].find((b) => b.textContent === name)!;
+  const off = (name: string) => button(name).disabled || button(name).getAttribute("aria-disabled") === "true";
+  const before = [off("Duplicate"), off("Undo")];
+  await pick("frame-1");
+  const picked = off("Duplicate");
+  await act(async () => {
+    button("Duplicate").focus();
+    button("Duplicate").click();
+  });
+  await settle();
+  expect({ before, picked, ids: canvas.ids().length, undo: off("Undo"), focused: document.activeElement === button("Duplicate") }).toEqual({
+    before: [true, true],
+    picked: false,
+    ids: 3,
+    undo: false,
+    focused: true,
+  });
+});
+
+// The find (⌘F) over the canvas: every key typed in it is its own, and none of
+// its buttons is a way to the frames' keys.
+it("opens the find from the canvas only, and leaves the find's keys to it", async () => {
   const canvas = await renderEditing();
-  await pick("Card");
-  await press("a", { ctrlKey: true });
-  const data = clipboard();
-  await clipboardEvent("copy", data);
-  await clipboardEvent("paste", data);
-  // The agent has deleted HeroCopy since; the canvas hasn't heard.
-  api.deleteComponents.mockImplementationOnce(async () => {
-    files.delete("CardCopy");
-    files.delete("HeroCopy");
-    return ok({ deleted: [{ name: "CardCopy", source: "// Card\n" }], failed: [], missing: ["HeroCopy"] });
-  });
-  await press("z", { ctrlKey: true });
+  const fromPage = await press("f", ctrl, document.body);
+  await pick("frame-1");
+  await press("f", ctrl);
+  const field = document.querySelector<HTMLInputElement>('[role="search"] input')!;
+  const focused = document.activeElement === field;
+  const tab = await press("Tab", {}, field);
+  const close = [...document.querySelectorAll<HTMLElement>('[role="search"] button')].find((b) => b.textContent === "Close")!;
+  const kept = [];
+  for (const target of [field, close]) {
+    target.focus();
+    kept.push([await press("Delete"), await press("d", ctrl), await press("a", ctrl)]);
+  }
+  await press("Escape", {}, close);
   await settle();
-  const undone = Object.keys(positions()).sort();
-  await press("z", { ctrlKey: true, shiftKey: true }, document.body);
-  await settle();
-  await canvas.sync();
-  expect({ undone, redone: Object.keys(positions()).sort() }).toEqual({
-    undone: ["Card-1", "Hero-1"],
-    redone: ["Card-1", "CardCopy-1", "Hero-1"],
+  expect({
+    fromPage, focused, tab, kept,
+    ids: canvas.ids(),
+    open: !!document.querySelector('[role="search"]'),
+    selected: selected(),
+    back: document.activeElement === node("frame-1"),
+  }).toEqual({
+    fromPage: true, focused: true, tab: true,
+    kept: [[true, true, true], [true, true, true]],
+    ids: ["frame-1", "frame-2"], open: false, selected: ["frame-1"], back: true,
   });
 });
 
-// The find (⌘F) over the canvas: its field keeps every key it's typed in,
-// Tab included, which would otherwise take the focus to its buttons, where
-// Delete and Escape are the canvas's.
-it("leaves the find's keys to the find: Tab, Delete and Escape", async () => {
-  await renderEditing({ withFind: true });
-  Element.prototype.scrollIntoView ??= () => {};
-  await pick("Card");
-  await press("f", { ctrlKey: true, code: "KeyF" });
-  const field = document.querySelector<HTMLInputElement>('input[placeholder="Find a component"]')!;
-  expect(document.activeElement).toBe(field);
-
-  const tab = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+it("goes on from the frame the find went to", async () => {
+  await renderEditing();
+  await pick("frame-1");
+  await press("f", ctrl);
+  const field = document.querySelector<HTMLInputElement>('[role="search"] input')!;
   await act(async () => {
-    field.dispatchEvent(tab);
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "week");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  const buttons = [...field.closest(".w-\\[280px\\]")!.querySelectorAll("button")];
-  await press("Delete", {}, field);
+  await press("Enter", {}, field);
   await press("Escape", {}, field);
-  await settle();
-
-  expect({
-    tabStays: tab.defaultPrevented,
-    tabbable: buttons.filter((b) => b.tabIndex >= 0).length,
-    deleted: api.deleteComponents.mock.calls.length,
-    findOpen: !!document.querySelector('input[placeholder="Find a component"]'),
-    selected: selected(),
-  }).toEqual({ tabStays: true, tabbable: 0, deleted: 0, findOpen: false, selected: ["Card-1"] });
+  expect({ selected: selected(), focused: document.activeElement === node("frame-2") }).toEqual({ selected: ["frame-2"], focused: true });
 });

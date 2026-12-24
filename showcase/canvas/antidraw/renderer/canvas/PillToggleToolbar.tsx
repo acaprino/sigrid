@@ -1,64 +1,12 @@
-import { motion, LayoutGroup } from "motion/react";
-import { Code, RefreshCw, Maximize2 } from "lucide-react";
-import { Toolbar, ToolbarButton, ToolbarSeparator } from "@ui-sdk/react/toolbar";
+import type { ComponentType, PointerEvent } from "react";
+import { Icon } from "@acaprino/sigrid/primitives";
+import { Toolbar, ToolbarButton, ToolbarSeparator } from "@acaprino/sigrid/layout";
 import { cn } from "@/renderer/lib/utils";
-import { useTheme } from "@/renderer/lib/theme";
 import { SizeMenu } from "./SizeMenu";
 import type { FrameSize } from "./frame-size";
-import type { ComponentType } from "react";
 
-const spring = { type: "spring" as const, stiffness: 800, damping: 40, mass: 0.4 };
-const springGentle = { type: "spring" as const, stiffness: 700, damping: 35, mass: 0.35 };
-// Back to a name at once, on a deselect: its frame's width (Canvas) takes it
-// in the same frame, with nothing still on its way out to squeeze into it.
-const instant = { type: false as const };
-// The pill's fill and its name's colour, animated, so literals: theme.css's
-// --ad-float, --ad-ink-70 and --ad-ink-55 in each theme. Its fill fades in
-// from its own colour, clear, so light's doesn't pass through grey.
-const PILL = {
-  dark: { bg: "#262626", bgIdle: "rgba(0,0,0,0)", name: "rgba(255,255,255,0.7)", nameIdle: "rgba(255,255,255,0.55)" },
-  light: { bg: "#ffffff", bgIdle: "rgba(255,255,255,0)", name: "rgba(0,0,0,0.72)", nameIdle: "rgba(0,0,0,0.58)" },
-};
-
-// A button in the toolbar's (@ui-sdk) Toolbar, which arrow keys move between.
-const IconBtn = ({
-  icon,
-  label,
-  ariaLabel,
-  danger,
-  accent,
-  onClick,
-  size = 28,
-}: {
-  icon: React.ReactNode;
-  label?: string;
-  // For a button without a label.
-  ariaLabel?: string;
-  danger?: boolean;
-  accent?: boolean;
-  onClick?: () => void;
-  size?: number;
-}) => (
-  <ToolbarButton
-    onClick={onClick}
-    aria-label={ariaLabel}
-    className={cn(
-      "flex items-center justify-center gap-[5px] border-none bg-transparent cursor-pointer rounded-md text-xs font-medium font-[inherit] transition-all duration-150 ease-[cubic-bezier(0.25,0.1,0.25,1)] active:scale-[0.92] outline-none focus-visible:text-(--ad-ink-80) focus-visible:ring-1 focus-visible:ring-(--ad-focus)",
-      label && "w-auto px-2",
-      danger && "text-(--ad-ink-50) hover:text-red-500 hover:bg-red-500/[0.12]",
-      accent && "text-(--ad-ink-50) hover:text-indigo-500 hover:bg-indigo-500/15",
-      !danger && !accent && "text-(--ad-ink-50) hover:text-(--ad-ink-70) hover:bg-(--ad-w-06)",
-    )}
-    style={{ width: label ? undefined : size, height: size }}
-  >
-    {icon}
-    {label && <span>{label}</span>}
-  </ToolbarButton>
-);
-
-const Divider = ({ className }: { className?: string }) => (
-  <ToolbarSeparator className={cn("w-px h-4 bg-(--ad-hair-06) shrink-0", className)} />
-);
+// Sigrid: the same pill, drawn with the toolkit's toolbar and tokens. Its
+// opening isn't animated: the frame's own outline already says what was picked.
 
 type PillToggleToolbarProps = {
   componentName: string;
@@ -77,81 +25,69 @@ type PillToggleToolbarProps = {
     // Rendered in the menu while it's open (Canvas's sizeMenu).
     Covers?: ComponentType;
   };
+  // Sigrid: a short second text (theme, scheme), the open notes, whether the
+  // screen could not be drawn, and the start of a drag by the name.
+  detail?: string;
+  notes?: number;
+  failed?: boolean;
+  onNamePointerDown?: (e: PointerEvent<HTMLElement>) => void;
 };
 
-export const PillToggleToolbar = ({ componentName, nodeId, selected, onRefresh, onFullscreen, onSeeCode, size }: PillToggleToolbarProps) => {
-  const theme = useTheme();
-  return (
-    <LayoutGroup id={nodeId}>
-      <div>
-        <div className="relative h-9 z-[1]">
-          <div className="canvas-frame-pill absolute top-0 left-0">
-            <motion.div
-              transition={selected ? spring : instant}
-              className="flex items-center cursor-pointer overflow-visible origin-left h-9 relative"
-              initial={false}
-              animate={{
-                paddingTop: 5,
-                paddingBottom: 5,
-                paddingLeft: selected ? 12 : 0,
-                // None by a name not selected: it takes its frame's width, all of it.
-                paddingRight: selected ? 12 : 0,
-                background: selected ? PILL[theme].bg : PILL[theme].bgIdle,
-                borderRadius: selected ? 20 : 9,
-              }}
-            >
-              <motion.div
-                className="absolute inset-0 rounded-[inherit] shadow-(--ad-float-shadow) pointer-events-none"
-                animate={{ opacity: selected ? 1 : 0 }}
-                transition={selected ? { duration: 0.15, ease: "easeOut" } : instant}
-              />
-              <motion.span
-                className="min-w-0 truncate text-xs font-medium font-[inherit]"
-                title={componentName}
-                animate={{ color: selected ? PILL[theme].name : PILL[theme].nameIdle }}
-                transition={selected ? springGentle : instant}
-              >
-                {componentName}
-              </motion.span>
+export const PillToggleToolbar = ({ componentName, nodeId, selected, onRefresh, onFullscreen, onSeeCode, size, detail, notes = 0, failed, onNamePointerDown }: PillToggleToolbarProps) => (
+  <div className="relative h-9 pointer-coarse:h-11">
+    <div
+      data-frame-pill={nodeId}
+      className={cn(
+        "canvas-frame-pill absolute start-0 top-0 flex h-full items-center rounded-full text-xs",
+        selected && "bg-raised px-3 shadow-float",
+      )}
+    >
+      {/* One element, selected or not: a drag that starts on it goes on through the select. */}
+      <span
+        data-frame-name=""
+        onPointerDown={onNamePointerDown}
+        title={detail ? `${componentName} · ${detail}` : componentName}
+        className={cn(
+          "flex h-full min-w-0 items-center gap-2 select-none",
+          onNamePointerDown && "cursor-grab touch-none active:cursor-grabbing",
+        )}
+      >
+        {failed && (
+          <>
+            <Icon name="alert" className="size-3.5 shrink-0 text-destructive" />
+            <span className="sr-only">Could not be drawn.</span>
+          </>
+        )}
+        <span dir="auto" className={cn("min-w-0 truncate font-medium", selected ? "max-w-48 text-ink @max-lg/canvas:max-w-24" : "text-ink-soft")}>
+          {componentName}
+        </span>
+        {/* Gives way before the name does, and altogether beside the buttons on a phone. */}
+        {detail && <span dir="auto" className={cn("min-w-0 shrink-[99] truncate text-ink-mute", selected && "max-w-48 @max-lg/canvas:hidden")}>{detail}</span>}
+        {notes > 0 && (
+          <span className="flex shrink-0 items-center gap-1 text-ink-mute">
+            <Icon name="comment" className="size-3.5" />
+            <span className="tabular-nums" aria-hidden="true">{notes}</span>
+            <span className="sr-only">{notes === 1 ? "1 open note" : `${notes} open notes`}</span>
+          </span>
+        )}
+      </span>
 
-              {selected && (
-                <motion.div
-                  initial={{ width: 0, opacity: 0, marginLeft: 0 }}
-                  animate={{ width: "auto", opacity: 1, marginLeft: 10 }}
-                  transition={{
-                    ...spring,
-                    opacity: { type: "spring", stiffness: 800, damping: 30, mass: 0.3 },
-                  }}
-                  className="overflow-hidden origin-left"
-                >
-                  <Toolbar
-                    aria-label={`${componentName} frame`}
-                    className="flex items-center whitespace-nowrap w-max"
-                  >
-                    <Divider className="mx-2" />
-                    {size && (
-                      <>
-                        <SizeMenu
-                          size={size.value}
-                          onSizeChange={size.onChange}
-                          huggedHeight={size.huggedHeight}
-                          Covers={size.Covers}
-                        />
-                        <Divider className="mx-1.5" />
-                      </>
-                    )}
-                    {onSeeCode && (
-                      <IconBtn icon={<Code size={14} aria-hidden="true" />} label="Code" size={26} onClick={onSeeCode} />
-                    )}
-                    <IconBtn icon={<RefreshCw size={14} aria-hidden="true" />} ariaLabel="Refresh" size={26} onClick={onRefresh} />
-                    <IconBtn icon={<Maximize2 size={14} aria-hidden="true" />} ariaLabel="Full screen" size={26} onClick={onFullscreen} />
-                  </Toolbar>
-                </motion.div>
-              )}
-            </motion.div>
-          </div>
-        </div>
-      </div>
-    </LayoutGroup>
-  );
-};
+      {selected && (
+        // The toolkit's toolbar measures its own width and takes none from its
+        // tools: here it is as wide as they are.
+        <Toolbar aria-label={`${componentName} frame`} size="sm" className="ms-2 w-max flex-none [container-type:normal]!">
+          <ToolbarSeparator />
+          {size && (
+            <>
+              <SizeMenu size={size.value} onSizeChange={size.onChange} huggedHeight={size.huggedHeight} Covers={size.Covers} />
+              <ToolbarSeparator />
+            </>
+          )}
+          {onSeeCode && <ToolbarButton label="Code" icon={<Icon name="code" />} onClick={onSeeCode} />}
+          <ToolbarButton label="Refresh" icon={<Icon name="refresh" />} onClick={onRefresh} />
+          <ToolbarButton label="Open in a new tab" icon={<Icon name="external" />} onClick={onFullscreen} />
+        </Toolbar>
+      )}
+    </div>
+  </div>
+);

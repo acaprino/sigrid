@@ -1,25 +1,9 @@
 import type { FrameLayout } from "@/renderer/canvas/Canvas";
 
-// The names and places of the frames a paste or a duplicate makes.
-
-// A copy's name, as its file's: Card → CardCopy → CardCopy2, and with the
-// spaces a spaced name has, Hero Card → Hero Card Copy → Hero Card Copy 2.
-// A copy of a copy counts on from it. `taken` is lower case (macOS's file
-// system ignores case) and gets the name, so a batch's names differ too.
-// For a name that's taken: a free one can come back as it is (CardCopy).
-export const copyName = (name: string, taken: Set<string>) => {
-  const spaced = /\s/.test(name);
-  const base = (spaced ? name.replace(/\sCopy(\s\d+)?$/, "") : name.replace(/Copy\d*$/, "")) || name;
-  for (let n = 1; ; n++) {
-    const candidate = spaced
-      ? `${base} Copy${n === 1 ? "" : ` ${n}`}`
-      : `${base}Copy${n === 1 ? "" : n}`;
-    if (!taken.has(candidate.toLowerCase())) {
-      taken.add(candidate.toLowerCase());
-      return candidate;
-    }
-  }
-};
+// The places of the frames a paste makes, and the way from one frame to the next.
+//
+// Sigrid: a copy is a new frame id of the same screen, so upstream's copyName
+// is left out.
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -53,4 +37,29 @@ export const centredOn = (layouts: FrameLayout[], point: { x: number; y: number 
 export const offsetBy = (layouts: FrameLayout[], steps: number) => {
   const bounds = boundsOf(layouts);
   return moveTo(layouts, { x: bounds.x + PASTE_OFFSET * steps, y: bounds.y + PASTE_OFFSET * steps });
+};
+
+// Frames in reading order: rows, top to bottom, then left to right.
+const ROW = 200;
+const readingOrder = (a: FrameLayout, b: FrameLayout) =>
+  Math.floor(a.y / ROW) - Math.floor(b.y / ROW) || a.x - b.x;
+
+export type StepKey = "ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown";
+
+// The frame an arrow goes to from the ones selected: the next or the one
+// before in reading order, round the ends, or the nearest in a row below or
+// above. Undefined: there's none that way.
+export const frameTowards = (frames: FrameLayout[], selected: ReadonlySet<string>, key: StepKey): FrameLayout | undefined => {
+  const ordered = [...frames].sort(readingOrder);
+  const on = key === "ArrowRight" || key === "ArrowDown";
+  // From the last selected going on, the first going back.
+  const picked = ordered.flatMap((f, i) => (selected.has(f.componentName) ? [i] : []));
+  const current = on ? picked[picked.length - 1] : picked[0];
+  if (current === undefined) return ordered[on ? 0 : ordered.length - 1];
+  if (key === "ArrowLeft" || key === "ArrowRight") return ordered[(current + (on ? 1 : -1) + ordered.length) % ordered.length];
+  const from = ordered[current]!;
+  const apart = (f: FrameLayout) => Math.abs(f.y - from.y) + Math.abs(f.x + f.width / 2 - from.x - from.width / 2);
+  return ordered
+    .filter((f) => (on ? f.y >= from.y + from.height / 2 : from.y >= f.y + f.height / 2))
+    .sort((a, b) => apart(a) - apart(b))[0];
 };

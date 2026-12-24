@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCommand } from "@/renderer/keys/react";
-import { useFocusComponent } from "@/renderer/canvas/Canvas";
-import { useDesignStore } from "@/renderer/design/store";
-import { CoversCanvas } from "@/renderer/lib/thumbnail";
-import { cn } from "@/renderer/lib/utils";
-import { ComponentSearch } from "./ComponentSearch";
+import { useFocusComponent, type FrameNode } from "@/renderer/canvas/Canvas";
+import { useStoreApi } from "@/renderer/canvas/flow-store";
+import { focusFrame, selectFrames } from "@/renderer/canvas-edit/frame-focus";
+import { ComponentSearch, type FindableFrame } from "./ComponentSearch";
 
-// ⌘F (Ctrl+F off macOS) finds a component on the canvas and goes to it, as a
-// Components tab row does, but at once: no flight. Rendered inside the Canvas.
+// ⌘F (Ctrl+F off macOS), with the focus on the canvas, finds a frame, selects
+// it and goes to it at once: no flight. Rendered inside the Canvas. A button
+// with command="canvas.find" opens it too.
 //
-// Open, it stays open (like a browser's find) until Esc, × or a click outside
+// Open, it stays open (like a browser's find) until Esc, Close or a click outside
 // it; ⌘F again puts the focus back in it with its text selected. Closed and reopened, it has
 // the last query.
 
@@ -17,35 +17,50 @@ export const CanvasFind = ({
   components,
   keysOff = false,
 }: {
-  components: { name: string }[];
-  // Out of sight (under the dashboard), or no frames to find: ⌘F isn't the
-  // canvas's, and an open find closes (keeping its query).
+  // As the Canvas has them: a frame's id, its name, and its theme, scheme and size.
+  components: FindableFrame[];
+  // No frames to find: ⌘F isn't the canvas's, and an open find closes
+  // (keeping its query).
   keysOff?: boolean;
 }) => {
   const focusComponent = useFocusComponent();
   const [open, setOpen] = useState(false);
   const lastQuery = useRef("");
   const card = useRef<HTMLDivElement>(null);
-  const names = useMemo(() => components.map((c) => c.name), [components]);
-  // The right panel hidden, its Show button has the corner.
-  const panelOpen = useDesignStore((s) => s.panelOpen);
+  const store = useStoreApi<FrameNode>();
+  // Sigrid: the frame it went to and what had the focus before it: the
+  // keyboard goes there as it closes.
+  const wentTo = useRef<string | null>(null);
+  const opener = useRef<Element | null>(null);
 
-  // The keymap's canvas.find (Mod+F), typing or not. With its keys off, the
-  // key passes on.
-  useCommand("canvas.find", () => {
-    if (keysOff) return false;
-    const input = card.current?.querySelector("input");
-    if (input) {
-      input.focus();
-      input.select();
-    } else setOpen(true);
-  });
+  // The keymap's canvas.find (Mod+F).
+  useCommand(
+    "canvas.find",
+    () => {
+      const input = card.current?.querySelector("input");
+      if (input) {
+        input.focus();
+        input.select();
+      } else {
+        wentTo.current = null;
+        opener.current = document.activeElement;
+        setOpen(true);
+      }
+    },
+    () => !keysOff,
+  );
 
   const close = () => {
     // Only when open: closed (keysOff coming on), the query stays as it was.
     const input = card.current?.querySelector("input");
     if (input) lastQuery.current = input.value;
     setOpen(false);
+  };
+  const closeAndGiveBack = () => {
+    close();
+    const to = opener.current;
+    if (wentTo.current || !(to instanceof HTMLElement) || !to.isConnected || to === document.body) focusFrame(store, wentTo.current);
+    else to.focus({ preventScroll: true });
   };
   const closeRef = useRef(close);
   closeRef.current = close;
@@ -82,20 +97,16 @@ export const CanvasFind = ({
   if (!open) return null;
 
   return (
-    <div
-      ref={card}
-      className={cn(
-        "nodrag nopan nowheel absolute z-40",
-        panelOpen ? "right-3 top-3" : "right-[60px] top-4",
-      )}
-    >
-      {/* Over the canvas: not in its thumbnail. */}
-      <CoversCanvas />
+    <div ref={card} className="nodrag nopan nowheel nokey absolute right-3 top-3 z-40 w-72 max-w-[calc(100%-1.5rem)]">
       <ComponentSearch
-        components={names}
+        components={components}
         initialQuery={lastQuery.current}
-        onGoTo={(name) => focusComponent(name, { duration: 0 })}
-        onClose={close}
+        onGoTo={(name) => {
+          wentTo.current = name;
+          selectFrames(store, [name]);
+          focusComponent(name, { duration: 0 });
+        }}
+        onClose={closeAndGiveBack}
       />
     </div>
   );

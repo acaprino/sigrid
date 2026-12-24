@@ -21,7 +21,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 // First: an agent, once started, stays for the page.
 test("has no agent on the page's full-screen view", async () => {
-  history.replaceState(null, "", "/preview?componentName=Card&fullscreen=true")
+  history.replaceState(null, "", "/preview?frame=Card&fullscreen=true")
   document.body.innerHTML = `<div id="root"></div>`
   const sent = readies()
   await import("../index")
@@ -29,7 +29,7 @@ test("has no agent on the page's full-screen view", async () => {
 })
 
 test("starts on what the page's root holds until the component's element is there, then on that, and only once a page", async () => {
-  history.replaceState(null, "", "/preview?componentName=Card")
+  history.replaceState(null, "", "/preview?frame=Card")
   document.body.innerHTML = `<div id="root"><p>Loading</p></div>`
   const sent = readies()
   await import("../index")

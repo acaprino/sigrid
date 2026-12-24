@@ -1,28 +1,31 @@
-import { Laptop, Monitor, Smartphone, Tablet } from "lucide-react";
+import { MAX_SIZE, MIN_WIDTH, PRESETS as SIZES } from "../../../layout";
 
 // The sizes a frame's toolbar offers (SizeMenu), and how a frame's size reads
 // as one of them.
 
-export type PresetId = "mobile" | "tablet" | "laptop" | "desktop";
-export type Preset = { id: PresetId; label: string; w: number; h: number; Icon: typeof Smartphone };
+// Sigrid: the board's own presets and limits (showcase/canvas/layout.ts). The
+// menu draws each one's shape: the icon set has a telephone, not a phone's.
+export type PresetId = "phone" | "tablet" | "laptop" | "desktop" | "wide";
+export type Preset = { id: PresetId; label: string; w: number; h: number };
 
-export const PRESETS: Preset[] = [
-  { id: "mobile", label: "Mobile", w: 390, h: 844, Icon: Smartphone },
-  { id: "tablet", label: "Tablet", w: 768, h: 1024, Icon: Tablet },
-  { id: "laptop", label: "Laptop", w: 1280, h: 800, Icon: Laptop },
-  { id: "desktop", label: "Desktop", w: 1920, h: 1080, Icon: Monitor },
-];
+export const PRESETS: Preset[] = (Object.keys(SIZES) as (keyof typeof SIZES)[]).map((label) => ({
+  id: label.toLowerCase() as PresetId,
+  label,
+  w: SIZES[label][0],
+  h: SIZES[label][1],
+}));
 
-// The smallest a size typed or stepped in the menu goes. There's no largest:
-// a size the user sets is theirs.
-export const MIN_SIZE = 50;
+// The smallest and the largest a side goes, typed or dragged. One limit for
+// both sides: a turned frame stays within it.
+export const MIN_SIZE = MIN_WIDTH;
+export { MAX_SIZE };
 
 // A frame's size as the menu has it. h null: the frame's height hugs its
 // content (Auto).
 export type FrameSize = { w: number; h: number | null };
 
 // Phones and tablets turn on their side; laptops and desktops don't.
-const TURNS: PresetId[] = ["mobile", "tablet"];
+const TURNS: PresetId[] = ["phone", "tablet"];
 
 // The preset a size is: its own, or a phone or tablet turned on its side.
 export const presetAt = ({ w, h }: FrameSize): { preset: Preset; turned: boolean } | null => {
@@ -32,4 +35,4 @@ export const presetAt = ({ w, h }: FrameSize): { preset: Preset; turned: boolean
   return turned ? { preset: turned, turned: true } : null;
 };
 
-export const clampSize = (n: number) => Math.max(MIN_SIZE, Math.round(n));
+export const clampSize = (n: number) => Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(n)));

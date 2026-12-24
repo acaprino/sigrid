@@ -46,8 +46,8 @@ const px = (v: string) => parseFloat(v) || 0
 const sides = (cs: CSSStyleDeclaration, prop: (side: string) => string): Sides =>
   ["top", "right", "bottom", "left"].map((side) => px(cs.getPropertyValue(prop(side)))) as Sides
 
-export function startInspector(container: HTMLElement, componentName: string, provisional = false): () => void {
-  const ownFile = `${USER_COMPONENTS_DIR}${componentName}.tsx`
+// Sigrid: `ownFile`, the file the frame's screen is written in, is given: its name says no more than a frame's id.
+export function startInspector(container: HTMLElement, componentName: string, provisional = false, ownFile = `${USER_COMPONENTS_DIR}${componentName}.tsx`): () => void {
   // Where the shell talks from; answers go only there.
   let canvasOrigin: string | null = null
   let selected: Element | null = null
@@ -406,7 +406,7 @@ export function startInspector(container: HTMLElement, componentName: string, pr
   }
 
   const walk = (dir: WalkDirection) => {
-    if (!selected) return null
+    if (!selected) return dir === "child" ? container.firstElementChild : null // Sigrid: nothing picked yet, so the screen's first element
     const next = {
       parent: parentOf(selected),
       child: selected.firstElementChild,
@@ -462,6 +462,7 @@ export function startInspector(container: HTMLElement, componentName: string, pr
   ]
   // Where the pointer is. Coming in, the shell is told: it tells this frame
   // when the pointer has gone, which the frame isn't always told itself.
+  let finger: { x: number; y: number } | null = null
   const pointAt = (e: MouseEvent) => {
     if (!point) post({ type: "hovering" })
     point = { x: e.clientX, y: e.clientY }
@@ -477,12 +478,14 @@ export function startInspector(container: HTMLElement, componentName: string, pr
     // canvas isn't cancelled: a frame that cancels one takes the gesture,
     // and the glide after the fingers lift never comes, so the pan stops
     // dead. The page can't scroll with it meanwhile (overlay.holdStill).
-    const keep = e.type === "pointermove" || e.type === "mousemove" || (e.type === "wheel" && wheelMode === "pass")
+    // Sigrid: nor a touch's start and end: a browser makes no click of a tap whose touch was cancelled.
+    const keep = e.type === "pointermove" || e.type === "mousemove" || e.type === "touchstart" || e.type === "touchend" || (e.type === "wheel" && wheelMode === "pass")
     if (!keep && e.cancelable) e.preventDefault()
     const m = e as MouseEvent
     switch (e.type) {
       case "pointermove":
-        pointAt(m)
+        // Sigrid: a finger rests on nothing once it lifts.
+        if ((e as PointerEvent).pointerType !== "touch") pointAt(m)
         return
       case "pointerleave":
         point = null
@@ -492,6 +495,17 @@ export function startInspector(container: HTMLElement, componentName: string, pr
         if (tool === "inspect") post({ type: "selected", info: select(el) })
         else if (tool === "comment")
           post({ type: "comment-at", x: Math.round(m.clientX), y: Math.round(m.clientY), info: el && infoFor(el) })
+        return
+      }
+      // Sigrid: a swipe pans the canvas, as on a frame without a tool on. By the finger's place on the screen: the
+      // frame moves under it. The canvas pans 1.2 times what a wheel says.
+      case "touchstart":
+      case "touchmove": {
+        const { touches } = e as TouchEvent
+        const at = touches.length === 1 ? { x: touches[0]!.screenX, y: touches[0]!.screenY } : null
+        if (e.type === "touchmove" && at && finger && wheelMode === "pass")
+          post({ type: "wheel", x: touches[0]!.clientX, y: touches[0]!.clientY, deltaX: (finger.x - at.x) / 1.2, deltaY: (finger.y - at.y) / 1.2, deltaMode: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false })
+        finger = at
         return
       }
       case "wheel": {

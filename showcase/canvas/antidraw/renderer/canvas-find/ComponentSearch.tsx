@@ -1,62 +1,47 @@
 /**
- * ⌘F component search: the card. As designed in the Antidraw workspace's
- * ComponentSearchCard frame; CanvasFind puts it on the canvas.
+ * Find a frame: the card. CanvasFind puts it on the canvas.
  *
  * WHERE IT GOES
  *   Floats over the canvas, top right, 12px in from the canvas's edges. The
- *   canvas is not dimmed, and nothing on it is highlighted or selected.
+ *   canvas is not dimmed.
  *
  * BEHAVIOUR
- *   ⌘F / Ctrl+F    opens it with the field focused and its text selected
+ *   Ctrl+F         opens it with the field focused and its text selected
  *                  (reopening keeps the last query, like browser find).
  *   typing         lists the matches, the first highlighted.
  *   ↓ / ↑          moves the highlight (wraps); the canvas stays put.
  *   ↵              goes to the highlighted match.
  *   click a row    goes to that match.
- *   Esc / ×        closes; the camera stays where it is.
- *   "Goes to" = what clicking a row in the Components tab does: the camera
- *   frames it (here at once, not flying), selecting nothing. With no query,
- *   or no matches, only the field shows. The focus stays in the field
- *   throughout, so its keys stay its own.
+ *   Esc / Close    closes; the camera stays where it is.
+ *   With no query only the field shows. The focus stays in the field while
+ *   the matches are gone through. Tab moves it on, as anywhere.
  *
  * MATCHING
- *   Case-insensitive, spaces ignored (in the query and the name). A
- *   substring match first; otherwise the
- *   letters in order ("chf" → CheckoutForm). Substring matches rank first,
- *   then by where the match starts. Matched letters are #f5f5f5, the rest of
- *   the name #a3a3a3.
+ *   Case-insensitive, spaces ignored (in the query and the name). The name
+ *   first; then every word of the query in the name or the second text (theme,
+ *   scheme, size); then the letters of the name in order ("chf" →
+ *   CheckoutForm). Names rank by where the match starts.
  *
- * SPEC
- *   card     280px wide, 10px radius, #2c2c2c
- *            border: 0.5px #373737 (box-shadow spread, the dashboard menus' colour)
- *            shadow: 5 layers, 0 {1,2,4,8,16}px {2,4,8,16,32}px rgba(0,0,0,.06)
- *   field    32px tall, 10px left / 4px right padding, 8px gap
- *            search icon 14px #a3a3a3 · text 13px #e0e0e0 · placeholder #a3a3a3
- *            close: 24px button, 6px radius, 12px icon #a3a3a3,
- *                   hover #373737 bg / #e0e0e0 icon
- *            (same as the dashboard's search field)
- *   divider  0.5px #373737
- *   list     4px padding, max 232px tall, then scrolls
- *   row      px 10 / py 6, 6px radius, 8px gap, 13px · lucide Blocks 14px
- *            (the dashboard's menu item)
- *            idle icon #a3a3a3 · hover bg white/3% ·
- *            current bg white/6%, icon #e0e0e0
- *   font     Geist
- *   (Dark's. In light, theme.css's tokens for the same: a white card with
- *   --ad-popover-shadow, #1e1e1e and #5c5c5c type, a #E6E6E6 divider.)
+ * Sigrid: the parts, colours and sizes are the toolkit's. A board shows one
+ * screen in many frames, so a match is a frame's id, and its second text tells
+ * it from the others.
  */
-import { Blocks, Search, X } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { Button } from "@acaprino/sigrid/primitives"
+import { SearchField } from "@acaprino/sigrid/components"
+import { cn } from "@/renderer/lib/utils"
 
-const SHADOW = ["0 0 0 0.5px #373737", ...[1, 2, 4, 8, 16].map((d) => `0 ${d}px ${d * 2}px rgba(0,0,0,0.06)`)].join(", ")
+/** A frame to find: its id, its name, and the second text that tells it from another of that name. */
+export type FindableFrame = { name: string; label?: string; detail?: string }
 
 /* ── Matching ─────────────────────────────────────────────────────────── */
 
-type Hit = { name: string; idx: number[]; substring: boolean }
+type Hit = { frame: string; label: string; detail: string; idx: number[]; detailIdx: number[]; rank: number }
 
 // A letter lowercased, kept to one code point so the indices stay the name's:
 // "İ" lowercases to "i" and a combining dot, and is matched as "i".
-const lower = (ch: string) => [...ch.toLowerCase()][0]!
+// Sigrid: a size is written 390 × 844 and typed 390x844.
+const lower = (ch: string) => (ch === "×" ? "x" : [...ch.toLowerCase()][0]!)
 
 // Indices are into [...name] (code points, as Name draws it), spaces skipped
 // on both sides, so "hero section" is a substring of "Hero Section".
@@ -78,13 +63,36 @@ function match(q: string, name: string): { idx: number[]; substring: boolean } |
   return idx.length === s.length ? { idx, substring: false } : null
 }
 
-function search(q: string, names: string[]): Hit[] {
+function find(q: string, label: string, detail: string): Pick<Hit, "idx" | "detailIdx" | "rank"> | null {
+  const name = match(q, label)
+  if (name?.substring) return { idx: name.idx, detailIdx: [], rank: 0 }
+  const within = (word: string, text: string) => {
+    const m = match(word, text)
+    return m?.substring ? m.idx : null
+  }
+  // A size typed whole (390 × 844) is one piece of the second text.
+  const whole = within(q, detail)
+  if (whole) return { idx: [], detailIdx: whole, rank: 1 }
+  const words = q.trim().split(/\s+/).map((word) => ({ idx: within(word, label), detailIdx: within(word, detail) }))
+  if (words.every((w) => w.idx || w.detailIdx)) {
+    return { idx: words.flatMap((w) => w.idx ?? []), detailIdx: words.flatMap((w) => (w.idx ? [] : w.detailIdx!)), rank: 1 }
+  }
+  return name && { idx: name.idx, detailIdx: [], rank: 2 }
+}
+
+function search(q: string, frames: FindableFrame[]): Hit[] {
   if (!q.trim()) return []
-  const hits = names.flatMap((name) => {
-    const m = match(q, name)
-    return m ? [{ name, ...m }] : []
+  // Two frames alike in every word are told apart by their place on the board.
+  const seen = new Map<string, number>()
+  const alike = (f: FindableFrame) => JSON.stringify([f.label ?? f.name, f.detail])
+  for (const f of frames) seen.set(alike(f), (seen.get(alike(f)) ?? 0) + 1)
+  const hits = frames.flatMap((f, i) => {
+    const label = f.label ?? f.name
+    const detail = [f.detail, seen.get(alike(f))! > 1 ? `#${i + 1}` : ""].filter(Boolean).join(" · ")
+    const m = find(q, label, detail)
+    return m ? [{ frame: f.name, label, detail, ...m }] : []
   })
-  return hits.sort((a, b) => Number(b.substring) - Number(a.substring) || a.idx[0]! - b.idx[0]!)
+  return hits.sort((a, b) => a.rank - b.rank || (a.idx[0] ?? 0) - (b.idx[0] ?? 0))
 }
 
 function Name({ text, idx }: { text: string; idx: number[] }) {
@@ -98,11 +106,15 @@ function Name({ text, idx }: { text: string; idx: number[] }) {
   })
   return (
     <>
-      {runs.map((r, i) => (
-        <span key={i} className={r.on ? "text-(--ad-text-0)" : "text-(--ad-text-4)"}>
-          {r.s}
-        </span>
-      ))}
+      {runs.map((r, i) =>
+        r.on ? (
+          <mark key={i} className="bg-transparent font-medium text-ink underline underline-offset-2">
+            {r.s}
+          </mark>
+        ) : (
+          <span key={i}>{r.s}</span>
+        ),
+      )}
     </>
   )
 }
@@ -115,37 +127,39 @@ export function ComponentSearch({
   onGoTo,
   onClose,
 }: {
-  /** Names of the components on the canvas. */
-  components: string[]
+  /** The frames on the canvas. */
+  components: FindableFrame[]
   initialQuery?: string
-  /** Go to this component (frame it, as a Components tab row does). */
+  /** Go to this frame: select it and bring it into view. */
   onGoTo?: (name: string) => void
   onClose?: () => void
 }) {
+  const id = useId()
   const [q, setQ] = useState(initialQuery)
-  // The highlighted match, by name: ↓ / ↑ move it, ↵ goes to it. By name so
-  // it stays on the same component while the list changes under it (a frame
-  // added or deleted); the first match when it's gone, or after typing.
+  // The highlighted match, by frame: ↓ / ↑ move it, ↵ goes to it. By frame so
+  // it stays on the same one while the list changes under it (a frame added
+  // or deleted); the first match when it's gone, or after typing.
   const [curName, setCurName] = useState<string | null>(null)
   const hits = useMemo(() => search(q, components), [q, components])
-  const cur = Math.max(0, hits.findIndex((h) => h.name === curName))
+  const cur = Math.max(0, hits.findIndex((h) => h.frame === curName))
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
 
   const move = (i: number) => {
-    if (hits.length) setCurName(hits[(i + hits.length) % hits.length]!.name)
+    if (hits.length) setCurName(hits[(i + hits.length) % hits.length]!.frame)
   }
   const go = (i: number) => {
     const hit = hits[i]
     if (!hit) return
-    setCurName(hit.name)
-    onGoTo?.(hit.name)
+    setCurName(hit.frame)
+    onGoTo?.(hit.frame)
   }
-
-  useEffect(() => {
+  const focusField = () => {
     input.current?.focus()
     input.current?.select()
-  }, [])
+  }
+
+  useEffect(focusField, [])
 
   useEffect(() => {
     list.current?.querySelector<HTMLElement>(`[data-i="${cur}"]`)?.scrollIntoView({ block: "nearest" })
@@ -160,77 +174,89 @@ export function ComponentSearch({
     } else if (e.key === "Enter") {
       e.preventDefault()
       go(cur)
-    } else if (e.key === "Tab") {
-      // The focus stays in the field: on × or a row, Backspace and Esc would
-      // be the canvas's (deleting the selected frames).
-      e.preventDefault()
-    } else if (e.key === "Escape" && !e.defaultPrevented) {
+    }
+  }
+  // Wherever the focus is in the card.
+  const onCardKey = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === "Escape" && !e.defaultPrevented) {
       // Not when a popover already took it (it closes first).
       e.preventDefault()
       onClose?.()
+    } else if (e.key.toLowerCase() === "f" && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
+      e.preventDefault()
+      focusField()
     }
   }
 
   return (
     <div
-      // In light, the popover's shadow: --find-shadow is set in light only.
-      className="w-[280px] overflow-hidden rounded-[10px] bg-(--ad-popover) light:[--find-shadow:var(--ad-popover-shadow)]"
-      style={{ boxShadow: `var(--find-shadow, ${SHADOW})` }}
-      // A press on a row, ×, or the card around them leaves the focus in the
-      // field (and Tab does, and they're out of the tab order): a focused row
-      // would hand Esc, Backspace and letters to the canvas.
-      onMouseDown={(e) => {
-        if (e.target !== input.current) e.preventDefault()
-      }}
+      role="search"
+      aria-label="Find a frame"
+      className="w-72 max-w-full overflow-hidden rounded-lg border border-line bg-raised text-ink shadow-float"
+      onKeyDown={onCardKey}
     >
-      <div className="flex h-[32px] items-center gap-2 pr-1 pl-2.5">
-        <Search className="size-3.5 shrink-0 text-(--ad-text-4)" />
-        <input
+      <div className="flex items-center gap-1 p-2">
+        <SearchField
           ref={input}
+          variant="inset"
+          className="min-w-0 flex-1"
           value={q}
-          onChange={(e) => {
-            setQ(e.target.value)
+          onValueChange={(next) => {
+            setQ(next)
             setCurName(null)
           }}
           onKeyDown={onKey}
-          placeholder="Find a component"
-          className="min-w-0 flex-1 bg-transparent text-[13px] text-(--ad-text-strong) outline-none placeholder:text-(--ad-text-4)"
+          placeholder="Name, theme or size"
+          aria-label="Find a frame"
+          aria-controls={hits.length > 0 ? `${id}-list` : undefined}
+          aria-activedescendant={hits.length > 0 ? `${id}-${cur}` : undefined}
+          autoComplete="off"
+          spellCheck={false}
         />
-        <button
-          aria-label="Close"
-          tabIndex={-1}
-          onClick={onClose}
-          className="grid size-[24px] shrink-0 place-items-center rounded-[6px] text-(--ad-text-4) hover:bg-(--ad-field) hover:text-(--ad-text-strong)"
-        >
-          <X className="size-3" strokeWidth={1.8} />
-        </button>
+        <Button variant="ghost" size="sm" onClick={onClose}>
+          Close
+        </Button>
       </div>
 
+      <p role="status" className={cn("px-3 pb-3 text-sm text-ink-soft", (hits.length > 0 || !q.trim()) && "sr-only")}>
+        {!q.trim() ? "" : hits.length === 0 ? "No frame matches." : hits.length === 1 ? "1 frame" : `${hits.length} frames`}
+      </p>
       {hits.length > 0 && (
-        <>
-          <div className="h-[0.5px] bg-[#373737] light:bg-[#E6E6E6]" />
-          <div ref={list} className="max-h-[232px] overflow-y-auto p-1">
-            {hits.map((h, i) => {
-              const on = i === cur
-              return (
-                <button
-                  key={h.name}
-                  data-i={i}
-                  tabIndex={-1}
-                  onClick={() => go(i)}
-                  className={`flex w-full items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-[13px] ${on ? "bg-(--ad-w-06)" : "hover:bg-(--ad-w-03)"}`}
-                >
-                  <Blocks className={`size-3.5 shrink-0 ${on ? "text-(--ad-text-strong)" : "text-(--ad-text-4)"}`} />
-                  <span className="min-w-0 flex-1 truncate">
-                    <Name text={h.name} idx={h.idx} />
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </>
+        <div
+          ref={list}
+          id={`${id}-list`}
+          role="listbox"
+          aria-label="Frames found"
+          className="max-h-60 overflow-y-auto border-t border-line p-1"
+          // A press on a row leaves the focus in the field: ↓, ↑ and ↵ go on from it.
+          onMouseDown={(e) => e.preventDefault()}
+        >
+          {hits.map((h, i) => (
+            <div
+              key={h.frame}
+              id={`${id}-${i}`}
+              data-i={i}
+              role="option"
+              aria-selected={i === cur}
+              onClick={() => go(i)}
+              className={cn(
+                "flex min-h-(--row-height) cursor-default flex-col justify-center rounded-md px-2 py-1 text-sm text-ink-soft",
+                i === cur ? "bg-selected" : "hover:bg-ink/4",
+              )}
+            >
+              <span data-find-name="" className="truncate text-ink">
+                <Name text={h.label} idx={h.idx} />
+              </span>
+              {h.detail && (
+                <span data-find-detail="" className="truncate text-xs">
+                  <Name text={h.detail} idx={h.detailIdx} />
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
       )}
     </div>
   )
 }
-

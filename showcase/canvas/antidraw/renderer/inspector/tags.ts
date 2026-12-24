@@ -6,8 +6,9 @@ import { samePick, useInspectorStore, type Picked } from "./store";
 // grouped by the component whose frame they were picked in. The system
 // prompt (main/api/claude-code-ops.ts) says what each line means.
 
-// Where a frame's component is written (see main/api/services/component.service.ts).
-const componentFile = (frame: string) => `src/components/user-components/${frame}.tsx`;
+// Sigrid: a frame is named by its id, so the board says which screen it shows and where that is written.
+export type FrameSource = { file: string; screen?: string };
+export type SourceOf = (frame: string) => FrameSource | null | undefined;
 
 export const elementName = (info: ElementInfo) =>
   info.tag + (info.id ? `#${info.id}` : "") + info.classes.map((c) => `.${c}`).join("");
@@ -96,7 +97,7 @@ export function describeLastSeen({ frame, info }: Picked) {
 // frame in the order they were first picked, and by the frame's size: one
 // picked in a frame's own window was measured at another than the canvas's.
 // One the frame couldn't describe joins its frame's first group.
-export function describeTags(picks: { pick: Picked; context: ElementContext | null }[]) {
+export function describeTags(picks: { pick: Picked; context: ElementContext | null }[], sourceOf: SourceOf) {
   const sizeOf = (p: (typeof picks)[number]) =>
     p.context?.viewport.join("×") ??
     picks.find((q) => q.pick.frame === p.pick.frame && q.context)?.context?.viewport.join("×") ??
@@ -109,7 +110,7 @@ export function describeTags(picks: { pick: Picked; context: ElementContext | nu
       const [frame, size] = JSON.parse(group) as [string, string];
       const inGroup = picks.filter((p) => keyOf(p) === group);
       return [
-        `<component${attr("name", frame)}${attr("file", componentFile(frame))}${attr("preview", frameUrl(frame))}${attr("frame", size)}>`,
+        `<component${attr("name", frame)}${attr("screen", sourceOf(frame)?.screen)}${attr("file", sourceOf(frame)?.file)}${attr("preview", frameUrl(frame))}${attr("frame", size)}>`,
         ...inGroup.map((p) => (p.context ? describeContext(p.context) : describeLastSeen(p.pick))),
         "</component>",
       ];
@@ -143,10 +144,10 @@ export function splitTagged(message: string): { tags: string[]; text: string } {
 // when tagged (see Picked), and the tags it holds. They stay tagged until
 // the message is on its way (untagTags), and come back if it fails
 // (retagTags).
-export function describePendingTags() {
+export function describePendingTags(sourceOf: SourceOf) {
   const { tags } = useInspectorStore.getState();
   if (!tags.length) return { block: "", tags };
-  return { block: describeTags(tags.map((pick) => ({ pick, context: usableContext(pick.seen) }))), tags };
+  return { block: describeTags(tags.map((pick) => ({ pick, context: usableContext(pick.seen) })), sourceOf), tags };
 }
 
 export const untagTags = (sent: Picked[]) => {

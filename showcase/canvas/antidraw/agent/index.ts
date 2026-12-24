@@ -16,7 +16,7 @@ declare global {
 }
 
 const params = new URLSearchParams(location.search)
-const componentName = params.get("componentName")
+const componentName = params.get("frame") // Sigrid: the frame's id
 
 if (componentName && params.get("fullscreen") !== "true" && !window.__antidrawAgent) {
   window.__antidrawAgent = true
@@ -36,8 +36,13 @@ if (componentName && params.get("fullscreen") !== "true" && !window.__antidrawAg
     if (now === container) return
     stop?.()
     container = now
-    stop = now && startInspector(now, componentName, !now.hasAttribute(PREVIEW_ATTRIBUTE))
+    // Sigrid: preview.tsx writes the screen's source file on the marker.
+    stop = now && startInspector(now, componentName, !now.hasAttribute(PREVIEW_ATTRIBUTE), now.getAttribute(PREVIEW_ATTRIBUTE) ?? undefined)
   }
   follow()
   new MutationObserver(follow).observe(document.documentElement, { childList: true, subtree: true })
 }
+
+// Sigrid: a name for preview.tsx to use. package.json says our modules have no side effects, so a build drops one that
+// is imported only to run.
+export const started = !!window.__antidrawAgent

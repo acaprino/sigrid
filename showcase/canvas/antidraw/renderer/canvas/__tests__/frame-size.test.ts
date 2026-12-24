@@ -22,12 +22,12 @@ it("reads a size as its preset, a phone or tablet turned on its side, or none", 
       "other": "custom",
       "tablet": "tablet",
       "turnedLaptop": "custom",
-      "turnedMobile": "mobile (turned)",
+      "turnedMobile": "phone (turned)",
       "turnedTablet": "tablet (turned)",
     }
   `);
 });
 
-it("keeps a size whole and at least 50, with no largest", () => {
-  expect([clampSize(12), clampSize(767.6), clampSize(9000)]).toEqual([50, 768, 9000]);
+it("keeps a size whole and from 320 to 4096, the board's limits", () => {
+  expect([clampSize(12), clampSize(767.6), clampSize(9000)]).toEqual([320, 768, 4096]);
 });

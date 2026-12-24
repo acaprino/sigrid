@@ -9,6 +9,7 @@ import type { Pos } from "./store";
 // by an edit). The frames follow the elements and say where they've gone.
 // Where a frame doesn't say (its element is gone, or its runtime is from
 // before), the pin stays where it was dropped.
+// Sigrid: one whose element the frame looked for and didn't find says so (`gone`).
 
 // The pin's spot in its element when dropped, as a share of its size, put
 // on the element's box now.
@@ -22,10 +23,13 @@ export const pinIn = (c: Cmt, now: Rect | null | undefined): Pos => {
   };
 };
 
+// Sigrid: an element that's there but not drawn (a hidden tab's) is measured as nothing at 0, 0, which is no place for a pin.
+const drawn = (now: Rect | null | undefined) => (now && (now.width || now.height) ? now : null);
+
 // The flow with each pin where its element is now, for the frames `shown`
 // says are on screen here.
 export const useAnchoredFlow = (f: Flow, shown: (frame: string) => boolean = () => true): Flow => {
-  const all = [...f.draft, ...f.sends.flatMap((s) => s.comments), ...f.outside].filter((c) => c.element && shown(c.frame));
+  const all = [...f.draft, ...f.outside].filter((c) => c.element && shown(c.frame));
   // What to follow in each frame, as a key that changes only when that does.
   const byFrame = new Map<string, Cmt[]>();
   for (const c of all) byFrame.set(c.frame, [...(byFrame.get(c.frame) ?? []), c]);
@@ -41,7 +45,7 @@ export const useAnchoredFlow = (f: Flow, shown: (frame: string) => boolean = () 
         (now) =>
           setRects((prev) => {
             const next = new Map(prev);
-            cs.forEach(([id], i) => next.set(id, now[i] ?? null));
+            cs.forEach(([id], i) => next.set(id, drawn(now[i])));
             return next;
           }),
       ),
@@ -50,7 +54,7 @@ export const useAnchoredFlow = (f: Flow, shown: (frame: string) => boolean = () 
   }, [key]);
 
   return useMemo(() => {
-    const place = (c: Cmt) => (rects.has(c.id) ? { ...c, pos: pinIn(c, rects.get(c.id)) } : c);
-    return { draft: f.draft.map(place), sends: f.sends.map((s) => ({ ...s, comments: s.comments.map(place) })), outside: f.outside.map(place) };
+    const place = (c: Cmt) => (rects.has(c.id) ? { ...c, pos: pinIn(c, rects.get(c.id)), gone: rects.get(c.id) === null } : c);
+    return { draft: f.draft.map(place), outside: f.outside.map(place) };
   }, [f, rects]);
 };

@@ -1,6 +1,2 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
+// Sigrid: the toolkit's own cn, which knows its sizes and colours (text-2xs beside text-ink).
+export { cn } from "../../../../../src/lib/utils"

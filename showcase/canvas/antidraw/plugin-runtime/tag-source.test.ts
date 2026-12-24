@@ -1,24 +1,21 @@
+// @vitest-environment node
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { expect, test } from "vitest"
-import { createServer, type Plugin } from "vite"
-import react from "@vitejs/plugin-react"
-import { antidraw } from "@antidrawapp/runtime/plugin"
+import { createServer, resolveConfig } from "vite"
+import { tagSource as plugin } from "./tag-source.mjs"
 
-// The dev server stamps each DOM element in the workspace's JSX with where it
-// is written (data-ad-loc), for the canvas's inspector.
+// The dev server stamps each element in the showcase's and the toolkit's JSX
+// with where it is written (data-ad-loc), for the canvas's inspector.
 
-const here = path.dirname(fileURLToPath(import.meta.url))
-const fixture = path.join(here, "fixture")
+const repo = fileURLToPath(new URL("../../../../", import.meta.url))
+const configFile = path.join(repo, "showcase/vite.config.mjs")
 
 const tagSource = () => {
-  const plugin = antidraw().find((p) => p.name === "antidraw:tag-source") as Plugin & {
-    configResolved: (config: { root: string }) => void
-    transform: { handler: (code: string, id: string) => { code: string } | null }
-  }
-  plugin.configResolved({ root: fixture })
-  return (code: string, file: string) => plugin.transform.handler(code, path.join(fixture, file))?.code ?? null
+  const { handler } = plugin({ root: repo }).transform
+  return (code: string, file: string) => handler(code, path.join(repo, file))?.code ?? null
 }
 
 test("stamps DOM elements with file, line and column, and leaves components alone", () => {
@@ -87,43 +84,58 @@ test("skips files that aren't JSX, aren't the workspace's, or don't parse", () =
   expect(transform(`export const A = () => <Card />`, "src/components/user-components/A.tsx")).toBeNull()
 })
 
-test("is part of the dev server only, after which the element still gets the attribute", async () => {
-  expect(
-    antidraw().find((p) => p.name === "antidraw:tag-source")?.apply,
-  ).toBe("serve")
+// Sigrid: a screen of the showcase has almost no DOM tags of its own.
+test("stamps the component tags of a screen too, except those that take no props", () => {
+  const transform = tagSource()
+  const code = `export const A = () => (
+  <Look.Provider value={1}>
+    <Suspense fallback={<Loading />}>
+      <Card><DatePicker.Root<Date> /><b>x</b></Card>
+    </Suspense>
+  </Look.Provider>
+)
+`
+  expect(transform(code, "showcase/written/a.tsx")).toMatchInlineSnapshot(`
+    "export const A = () => (
+      <Look.Provider value={1}>
+        <Suspense fallback={<Loading data-ad-loc={"showcase/written/a.tsx:3:25"} />}>
+          <Card data-ad-loc={"showcase/written/a.tsx:4:7"}><DatePicker.Root<Date> data-ad-loc={"showcase/written/a.tsx:4:13"} /><b data-ad-loc={"showcase/written/a.tsx:4:38"}>x</b></Card>
+        </Suspense>
+      </Look.Provider>
+    )
+    "
+  `)
+  expect(transform(code, "showcase/canvas/board.tsx")).toBeNull()
+  expect(transform(code, "test/a.tsx")).toBeNull()
+  // A file's text, shown or copied as an example, holds no elements.
+  expect(transform(`export default ${JSON.stringify(code)}`, "showcase/written/a.tsx?raw")).toBeNull()
+})
+
+test("is part of the showcase's dev server, and not of its build", async () => {
+  const names = async (command: "serve" | "build") =>
+    (await resolveConfig({ configFile, logLevel: "silent" }, command)).plugins.map((p) => p.name)
+  expect(await names("serve")).toContain("antidraw:tag-source")
+  expect(await names("build")).not.toContain("antidraw:tag-source")
+
+  // Its own cache: a dev server may be running on the project's.
+  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "tag-source-"))
   const server = await createServer({
-    root: fixture,
-    configFile: false,
+    configFile,
+    cacheDir,
     logLevel: "silent",
-    plugins: [react(), ...antidraw()],
     server: { middlewareMode: true, ws: false },
-    optimizeDeps: { noDiscovery: true, entries: [] },
+    optimizeDeps: { noDiscovery: true, include: [], entries: [] },
   })
   try {
-    const card = await server.transformRequest("/src/components/user-components/Card.tsx")
-    expect(card?.code).toMatch(/"data-ad-loc": "src\/components\/user-components\/Card\.tsx:2:10"/)
-    // Stamped before plugin-react reprints the file, though it's listed first.
-    const shifted = await server.transformRequest("/src/lib/Shifted.tsx")
-    const source = fs.readFileSync(path.join(fixture, "src/lib/Shifted.tsx"), "utf8").split("\n")
-    expect(
-      [...shifted!.code.matchAll(/"data-ad-loc": "src\/lib\/Shifted\.tsx:(\d+):(\d+)"/g)].map(([, line, column]) =>
-        source[Number(line) - 1]!.slice(Number(column) - 1, Number(column) + 7),
-      ),
-    ).toMatchInlineSnapshot(`
-      [
-        "<div>",
-        "<p>first",
-        "<br/>sec",
-        "<b>bold<",
-        "<input d",
-        "<label>n",
-        "<i data-",
-        "<span>af",
-        "<em>yes<",
-        "<s>no</s",
-      ]
-    `)
+    // Stamped on the file as written, before plugin-react reprints it.
+    const file = "showcase/written/tasks.tsx"
+    const served = await server.transformRequest("/written/tasks.tsx")
+    const source = fs.readFileSync(path.join(repo, file), "utf8").split("\n")
+    const stamps = [...served!.code.matchAll(/"data-ad-loc": "showcase\/written\/tasks\.tsx:(\d+):(\d+)"/g)]
+    expect(stamps.length).toBeGreaterThan(50)
+    for (const [, line, column] of stamps) expect(source[Number(line) - 1]!.slice(Number(column) - 1)).toMatch(/^<[A-Za-z]/)
   } finally {
     await server.close()
+    fs.rmSync(cacheDir, { recursive: true, force: true })
   }
-})
+}, 30_000)

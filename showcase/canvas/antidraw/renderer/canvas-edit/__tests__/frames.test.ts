@@ -1,33 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { centredOn, copyName, offsetBy } from "../frames";
-
-describe("copyName", () => {
-  test("counts on from the name, and from a copy's", () => {
-    const taken = new Set(["card", "cardcopy"]);
-    expect([copyName("Card", taken), copyName("Card", taken), copyName("CardCopy2", taken)]).toEqual([
-      "CardCopy2",
-      "CardCopy3",
-      "CardCopy4",
-    ]);
-  });
-
-  test("a spaced name's copies are spaced", () => {
-    const taken = new Set(["hero card"]);
-    expect([copyName("Hero Card", taken), copyName("Hero Card", taken), copyName("Hero Card Copy", taken)]).toEqual([
-      "Hero Card Copy",
-      "Hero Card Copy 2",
-      "Hero Card Copy 3",
-    ]);
-  });
-
-  test("a name taken in another case is taken", () => {
-    expect(copyName("Card", new Set(["card", "cardcopy"]))).toBe("CardCopy2");
-  });
-
-  test("a name that's only the suffix keeps it", () => {
-    expect(copyName("Copy", new Set(["copy"]))).toBe("CopyCopy");
-  });
-});
+import { centredOn, frameTowards, offsetBy } from "../frames";
 
 describe("placing frames", () => {
   const layouts = [
@@ -47,5 +19,28 @@ describe("placing frames", () => {
       { x: 93, y: 101 },
       { x: 493, y: 141 },
     ]);
+  });
+});
+
+describe("the frame an arrow goes to", () => {
+  // Two rows: A B C, and D under the middle.
+  const at = (componentName: string, x: number, y: number) => ({ componentName, x, y, width: 300, height: 600 });
+  const board = [at("D", 420, 900), at("C", 800, 0), at("A", 0, 0), at("B", 400, 20)];
+  const to = (key: Parameters<typeof frameTowards>[2], ...selected: string[]) =>
+    frameTowards(board, new Set(selected), key)?.componentName;
+
+  test("on and back in reading order, round the ends", () => {
+    expect([to("ArrowRight", "A"), to("ArrowRight", "C"), to("ArrowRight", "D"), to("ArrowLeft", "A"), to("ArrowLeft", "D")]).toEqual([
+      "B", "D", "A", "D", "C",
+    ]);
+  });
+
+  test("up and down to the nearest frame of another row, and nowhere without one", () => {
+    expect([to("ArrowDown", "A"), to("ArrowDown", "D"), to("ArrowUp", "D"), to("ArrowUp", "B")]).toEqual(["D", undefined, "B", undefined]);
+  });
+
+  test("from several, the last going on and the first going back; from none, an end", () => {
+    expect([to("ArrowRight", "A", "B"), to("ArrowLeft", "B", "C"), to("ArrowDown"), to("ArrowLeft")]).toEqual(["C", "A", "A", "D"]);
+    expect(frameTowards([], new Set(), "ArrowRight")).toBeUndefined();
   });
 });

@@ -20,23 +20,20 @@ it("imports only what the share page can run", () => {
   }
   expect([...imports].sort()).toMatchInlineSnapshot(`
     [
+      "../../../layout",
       "./Canvas",
       "./PillToggleToolbar",
       "./SizeMenu",
       "./canvas.css",
+      "./flow-store",
       "./frame-size",
       "./semaphore",
       "@/renderer/hooks/use-mount-effect",
-      "@/renderer/lib/theme",
       "@/renderer/lib/utils",
-      "@ui-sdk/react/listbox",
-      "@ui-sdk/react/number-input",
-      "@ui-sdk/react/popover",
-      "@ui-sdk/react/toolbar",
+      "@acaprino/sigrid/layout",
+      "@acaprino/sigrid/primitives",
       "@xyflow/react",
       "@xyflow/react/dist/style.css",
-      "lucide-react",
-      "motion/react",
       "react",
       "react-dom",
     ]

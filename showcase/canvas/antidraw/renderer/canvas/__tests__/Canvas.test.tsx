@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { act, StrictMode, type ComponentType, type ReactNode } from "react";
+import { act, StrictMode, type ComponentProps, type ComponentType, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { ReactFlowProvider, useStoreApi } from "@xyflow/react";
+import { ReactFlowProvider } from "@xyflow/react";
 import { afterEach, beforeAll, expect, it, onTestFinished, vi } from "vitest";
-import type { CanvasControls, FrameLayer, FrameLayout } from "../Canvas";
+import type { Canvas as CanvasType, CanvasComponent, CanvasControls, FrameLayer, FrameLayout } from "../Canvas";
+import { useStoreApi } from "../flow-store";
 
 // The shared canvas in jsdom, as the shell and the share page render it: what
 // each frame loads, which messages may size a frame, and where layout changes go.
@@ -49,18 +50,21 @@ async function renderCanvas(
     strict = false,
     sizeMenu = false,
     children,
+    props,
   }: {
-    components?: { name: string }[];
+    components?: CanvasComponent[];
     savedLayouts?: FrameLayout[];
     strict?: boolean;
     sizeMenu?: boolean | { Covers?: ComponentType };
     children?: ReactNode;
+    // Sigrid: what else a host passes.
+    props?: Partial<ComponentProps<typeof CanvasType>>;
   } = {},
 ) {
   const { Canvas } = await import("../Canvas");
   const container = document.body.appendChild(document.createElement("div"));
   const Mode = strict ? StrictMode : "div";
-  const render = (onChange: typeof onLayoutsChange, list = components, layouts = savedLayouts) =>
+  const render = (onChange: typeof onLayoutsChange, list = components, layouts = savedLayouts, more = props) =>
     root!.render(
       <Mode>
         <ReactFlowProvider>
@@ -73,6 +77,7 @@ async function renderCanvas(
               onFullscreen={() => {}}
               frameLayer={frameLayer}
               sizeMenu={sizeMenu}
+              {...more}
             >
               {children}
             </Canvas>
@@ -90,6 +95,7 @@ async function renderCanvas(
     // And where its frames are saved to go, when the host has more to say.
     setComponents: (list: { name: string }[], layouts?: FrameLayout[]) =>
       act(() => render(onLayoutsChange, list, layouts)),
+    setProps: (more: typeof props) => act(async () => render(onLayoutsChange, components, savedLayouts, { ...props, ...more })),
   };
 }
 
@@ -123,12 +129,12 @@ it("gives each component a frame of its Preview page", async () => {
   expect(frames()).toMatchInlineSnapshot(`
     [
       {
-        "node": "Card-1",
+        "node": "Card",
         "size": "300px × 200px",
         "src": "https://paper-shaders.sites.test/preview?componentName=Card",
       },
       {
-        "node": "Hero Card-1",
+        "node": "Hero Card",
         "size": "400px × 300px",
         "src": "https://paper-shaders.sites.test/preview?componentName=Hero%20Card",
       },
@@ -173,9 +179,9 @@ it("sizes a frame no bigger than 3840 a side from what its component reports, bu
   await postSize(SITE, 6000, 25000, "Footer");
   expect(frames().map((f) => `${f.node}: ${f.size}`)).toMatchInlineSnapshot(`
     [
-      "Card-1: 3840px × 3840px",
-      "Hero Card-1: 390px × 3840px",
-      "Footer-1: 5000px × 9000px",
+      "Card: 3840px × 3840px",
+      "Hero Card: 390px × 3840px",
+      "Footer: 5000px × 9000px",
     ]
   `);
 });
@@ -216,22 +222,22 @@ it("sizes a frame from its toolbar's size menu, and saves the size as set", asyn
   vi.useFakeTimers();
   const saved = vi.fn();
   await renderCanvas(saved, undefined, { sizeMenu: true });
-  const node = () => document.querySelector<HTMLElement>('.react-flow__node[data-id="Card-1"]')!;
+  const node = () => document.querySelector<HTMLElement>('.react-flow__node[data-id="Card"]')!;
   await act(async () => {
     node().dispatchEvent(new MouseEvent("click", { bubbles: true }));
   });
   const trigger = () => document.querySelector<HTMLButtonElement>('button[aria-label^="Frame size"]');
   const label = trigger()?.getAttribute("aria-label");
   await act(async () => trigger()!.click());
-  const tablet = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) =>
+  const tablet = [...document.querySelectorAll<HTMLElement>('[aria-label="Presets"] button')].find((o) =>
     o.textContent?.includes("Tablet"),
   )!;
   // Arrows in the menu move its highlight, not the frame.
-  const at = positions()["Card-1"];
+  const at = positions()["Card"];
   await act(async () => {
     tablet.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
   });
-  expect(positions()["Card-1"]).toBe(at);
+  expect(positions()["Card"]).toBe(at);
   await act(async () => tablet.click());
   await act(async () => vi.advanceTimersByTime(600));
   vi.useRealTimers();
@@ -262,7 +268,7 @@ it("hands a failed frame's place in the loading queue to the next frame, on its 
   await renderCanvas(undefined, undefined, { components, savedLayouts: [] });
   await act(async () => {});
   // jsdom loads no page, so the ten frames let in keep their places.
-  const loading = () => frames().filter((frame) => frame.src).map((frame) => frame.node!.replace(/-1$/, ""));
+  const loading = () => frames().filter((frame) => frame.src).map((frame) => frame.node!);
   const postFailed = (origin: string, componentName: string) =>
     act(async () => {
       window.dispatchEvent(
@@ -294,22 +300,22 @@ it("lines new frames up after the others, and keeps them apart as they grow", as
   expect({ placed, grown, added, regrown: positions() }).toMatchInlineSnapshot(`
     {
       "added": {
-        "Card-1": "translate(10px,20px)",
-        "Footer-1": "translate(1750px,20px)",
-        "Hero Card-1": "translate(750px,20px)",
+        "Card": "translate(10px,20px)",
+        "Footer": "translate(1750px,20px)",
+        "Hero Card": "translate(750px,20px)",
       },
       "grown": {
-        "Card-1": "translate(10px,20px)",
-        "Hero Card-1": "translate(750px,20px)",
+        "Card": "translate(10px,20px)",
+        "Hero Card": "translate(750px,20px)",
       },
       "placed": {
-        "Card-1": "translate(10px,20px)",
-        "Hero Card-1": "translate(410px,20px)",
+        "Card": "translate(10px,20px)",
+        "Hero Card": "translate(410px,20px)",
       },
       "regrown": {
-        "Card-1": "translate(10px,20px)",
-        "Footer-1": "translate(1850px,20px)",
-        "Hero Card-1": "translate(750px,20px)",
+        "Card": "translate(10px,20px)",
+        "Footer": "translate(1850px,20px)",
+        "Hero Card": "translate(750px,20px)",
       },
     }
   `);
@@ -323,29 +329,29 @@ it("lines new frames up after the frame reaching furthest right, level with it",
       { componentName: "Narrow", x: 500, y: 400, width: 300, height: 200 },
     ],
   });
-  expect(positions()["New-1"]).toBe("translate(2100px,0px)");
+  expect(positions()["New"]).toBe("translate(2100px,0px)");
 });
 
 it("starts the row at 100, 100 when nothing is saved", async () => {
   await renderCanvas(undefined, undefined, { savedLayouts: [] });
   expect(positions()).toMatchInlineSnapshot(`
     {
-      "Card-1": "translate(100px,100px)",
-      "Hero Card-1": "translate(600px,100px)",
+      "Card": "translate(100px,100px)",
+      "Hero Card": "translate(600px,100px)",
     }
   `);
 });
 
 it("leaves the frames where they are once the user picks one", async () => {
   await renderCanvas();
-  const hero = document.querySelector<HTMLElement>('.react-flow__node[data-id="Hero Card-1"]')!;
+  const hero = document.querySelector<HTMLElement>('.react-flow__node[data-id="Hero Card"]')!;
   await act(async () => {
     hero.focus();
     hero.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   });
   // Card grows past the gap it had before Hero Card.
   await postSize(SITE, 640, 480);
-  expect(positions()["Hero Card-1"]).toBe("translate(410px,20px)");
+  expect(positions()["Hero Card"]).toBe("translate(410px,20px)");
 });
 
 it("saves a change with the callback given when it happened", async () => {
@@ -410,13 +416,13 @@ it("takes a deleted component's frame off the canvas, out of the row and out of 
       .toMatchInlineSnapshot(`
         {
           "deleted": {
-            "Card-1": "translate(10px,20px)",
-            "Footer-1": "translate(410px,20px)",
+            "Card": "translate(10px,20px)",
+            "Footer": "translate(410px,20px)",
           },
           "placed": {
-            "Card-1": "translate(10px,20px)",
-            "Footer-1": "translate(910px,20px)",
-            "Hero Card-1": "translate(410px,20px)",
+            "Card": "translate(10px,20px)",
+            "Footer": "translate(910px,20px)",
+            "Hero Card": "translate(410px,20px)",
           },
           "saved": [
             {
@@ -435,8 +441,8 @@ it("takes a deleted component's frame off the canvas, out of the row and out of 
             },
           ],
           "toolbars": [
-            "Card-1",
-            "Footer-1",
+            "Card",
+            "Footer",
           ],
         }
       `);
@@ -497,13 +503,13 @@ it("keeps an Auto height through a drag of the frame's side edge, at its content
     children: <CatchStore />,
   });
   // Card's right edge, dragged out: the page reflows shorter as it widens.
-  await resize("Card-1", 800, 1800, true);
+  await resize("Card", 800, 1800, true);
   await postContentHeight(1100);
-  await resize("Card-1", 1280, 1800, true);
-  await resize("Card-1", 1280, 1800, false);
+  await resize("Card", 1280, 1800, true);
+  await resize("Card", 1280, 1800, false);
   // Hero Card's bottom edge, dragged down.
-  await resize("Hero Card-1", 390, 2000, true);
-  await resize("Hero Card-1", 390, 2000, false);
+  await resize("Hero Card", 390, 2000, true);
+  await resize("Hero Card", 390, 2000, false);
   await act(async () => vi.advanceTimersByTime(600));
   vi.useRealTimers();
   expect({
@@ -511,7 +517,7 @@ it("keeps an Auto height through a drag of the frame's side edge, at its content
     card: savedOf(saved, "Card"),
     hero: savedOf(saved, "Hero Card"),
   }).toEqual({
-    sizes: ["Card-1: 1280px × 1100px", "Hero Card-1: 390px × 2000px"],
+    sizes: ["Card: 1280px × 1100px", "Hero Card: 390px × 2000px"],
     card: { componentName: "Card", x: 0, y: 0, width: 1280, height: 1100, sized: true, autoHeight: true },
     hero: { componentName: "Hero Card", x: 900, y: 0, width: 390, height: 2000, sized: true },
   });
@@ -544,7 +550,7 @@ it("stops an Auto height that its content's height goes with, where it is", asyn
 const select = (name: string) =>
   act(async () => {
     document
-      .querySelector<HTMLElement>(`.react-flow__node[data-id="${name}-1"]`)!
+      .querySelector<HTMLElement>(`.react-flow__node[data-id="${name}"]`)!
       .dispatchEvent(new MouseEvent("click", { bubbles: true }));
   });
 const sizeTrigger = () => document.querySelector<HTMLButtonElement>('button[aria-label^="Frame size"]')!;
@@ -583,13 +589,13 @@ it("draws the size menu outside the canvas, so the keys pressed in it aren't the
 it("leaves the arrows pressed on a frame's toolbar to the toolbar, not moving the frame", async () => {
   await renderCanvas();
   await select("Card");
-  const at = positions()["Card-1"];
+  const at = positions()["Card"];
   const button = document.querySelector<HTMLElement>('.canvas-frame-toolbar button[aria-label="Refresh"]')!;
   button.focus();
   await act(async () => {
     button.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
   });
-  expect({ moved: positions()["Card-1"] !== at }).toEqual({ moved: false });
+  expect({ moved: positions()["Card"] !== at }).toEqual({ moved: false });
 });
 
 // A frame's toolbar, as its width and visibility are on the page.
@@ -605,22 +611,22 @@ const zoomTo = (zoom: number) =>
 it("fits a frame's name to its frame at each zoom, hidden where it can't, and gives the one selected all of it", async () => {
   await renderCanvas(undefined, undefined, { children: <CatchStore /> });
   // Its width as measured: jsdom measures none.
-  await resize("Card-1", 300, 200, false);
-  const atOne = toolbarOf("Card-1");
+  await resize("Card", 300, 200, false);
+  const atOne = toolbarOf("Card");
   // 300 × 0.05: 15px, under MIN_TOOLBAR_WIDTH, so hidden.
   await zoomTo(0.05);
-  const tooNarrow = toolbarOf("Card-1");
+  const tooNarrow = toolbarOf("Card");
   // Selected, while hidden: its whole name and its buttons, at any zoom.
   await select("Card");
-  const selected = toolbarOf("Card-1");
+  const selected = toolbarOf("Card");
   await zoomTo(1);
-  const selectedAtOne = toolbarOf("Card-1");
+  const selectedAtOne = toolbarOf("Card");
   await act(async () => flow.store!.getState().unselectNodesAndEdges());
-  const deselected = toolbarOf("Card-1");
+  const deselected = toolbarOf("Card");
   // Hidden again, then widened to 600 with no zoom: 30px, room for its name.
   await zoomTo(0.05);
-  await resize("Card-1", 600, 200, false);
-  const widened = toolbarOf("Card-1");
+  await resize("Card", 600, 200, false);
+  const widened = toolbarOf("Card");
   expect({ atOne, tooNarrow, selected, selectedAtOne, deselected, widened }).toEqual({
     atOne: { width: "300px", visibility: "", w: "300" },
     tooNarrow: { width: "15px", visibility: "hidden", w: "300" },
@@ -645,7 +651,7 @@ const key = (target: HTMLElement, k: string) =>
     target.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
   });
 
-it("keeps the frame's width when Home or End is pressed in W, or a step is taken from W emptied", async () => {
+it("keeps the frame's width when Home or End is pressed in W, or W is left empty", async () => {
   await renderCanvas(undefined, undefined, { sizeMenu: true });
   await select("Card");
   await act(async () => sizeTrigger().click());
@@ -654,12 +660,12 @@ it("keeps the frame's width when Home or End is pressed in W, or a step is taken
   await key(field, "Home");
   await key(field, "End");
   const afterHomeEnd = frames()[0]!.size;
-  // Emptied, then a step up.
   await type(field, "");
-  await key(field, "ArrowUp");
-  expect({ afterHomeEnd, afterStep: frames()[0]!.size }).toEqual({
+  await key(field, "Enter");
+  expect({ afterHomeEnd, afterEmpty: frames()[0]!.size, shown: field.value }).toEqual({
     afterHomeEnd: "300px × 200px",
-    afterStep: "300px × 200px",
+    afterEmpty: "300px × 200px",
+    shown: "300",
   });
 });
 
@@ -696,21 +702,21 @@ it("puts a frame that arrives where it's saved to go, and lines the rest up, lea
   // like any new frame.
   await canvas.setComponents([...first, { name: "Footer" }], [CARD]);
   await canvas.setComponents([...first, { name: "Footer" }, { name: "CardCopy" }], [CARD]);
-  expect({ placed, again: positions()["CardCopy-1"] }).toMatchInlineSnapshot(`
+  expect({ placed, again: positions()["CardCopy"] }).toMatchInlineSnapshot(`
     {
       "again": "translate(1410px,20px)",
       "placed": {
         "positions": {
-          "Card-1": "translate(10px,20px)",
-          "CardCopy-1": "translate(48px,640px)",
-          "Footer-1": "translate(910px,20px)",
-          "Hero Card-1": "translate(410px,20px)",
+          "Card": "translate(10px,20px)",
+          "CardCopy": "translate(48px,640px)",
+          "Footer": "translate(910px,20px)",
+          "Hero Card": "translate(410px,20px)",
         },
         "sizes": [
-          "Card-1: 300px × 200px",
-          "Hero Card-1: 400px × 300px",
-          "CardCopy-1: 300px × 200px",
-          "Footer-1: 400px × 300px",
+          "Card: 300px × 200px",
+          "Hero Card: 400px × 300px",
+          "CardCopy: 300px × 200px",
+          "Footer: 400px × 300px",
         ],
       },
     }
@@ -723,7 +729,7 @@ it("opens with no frames, and takes its first where they'd start", async () => {
   await canvas.setComponents([{ name: "Card" }, { name: "Hero" }], []);
   expect({ empty, first: positions() }).toEqual({
     empty: {},
-    first: { "Card-1": "translate(100px,100px)", "Hero-1": "translate(600px,100px)" },
+    first: { "Card": "translate(100px,100px)", "Hero": "translate(600px,100px)" },
   });
 });
 
@@ -747,11 +753,11 @@ it("tells the host of each move the user makes once it ends, from where it began
     const { controls } = await withControls();
     const moves = vi.fn();
     controls.onFramesMoved(moves);
-    await pressOn("Hero Card-1", "Enter");
-    for (let i = 0; i < 3; i++) await pressOn("Hero Card-1", "ArrowRight");
+    await pressOn("Hero Card", "Enter");
+    for (let i = 0; i < 3; i++) await pressOn("Hero Card", "ArrowRight");
     const during = moves.mock.calls.length;
     await act(async () => vi.advanceTimersByTime(300));
-    expect({ during, moves: moves.mock.calls, now: positions()["Hero Card-1"] }).toMatchInlineSnapshot(`
+    expect({ during, moves: moves.mock.calls, now: positions()["Hero Card"] }).toMatchInlineSnapshot(`
       {
         "during": 0,
         "moves": [
@@ -782,6 +788,9 @@ it("tells the host of each move the user makes once it ends, from where it began
 // A drag of a frame by the mouse, from its corner, dropped where it's let go.
 const drag = async (id: string, by: { x: number; y: number }) => {
   const node = document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)!;
+  // Sigrid: without a size every point is at the canvas's edge, and React Flow
+  // pans along with the drag on each animation frame that lands in it.
+  node.closest(".react-flow")!.getBoundingClientRect = () => new DOMRect(-1000, -1000, 2000, 2000);
   const mouse = (type: string, x: number, y: number, target: EventTarget) =>
     act(async () => {
       const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y });
@@ -792,17 +801,18 @@ const drag = async (id: string, by: { x: number; y: number }) => {
   await mouse("mousedown", 0, 0, node);
   await mouse("mousemove", by.x / 2, by.y / 2, window);
   await mouse("mousemove", by.x, by.y, window);
-  await mouse("mouseup", by.x, by.y, window);
+  // Sigrid: React Flow 13 asks whether the target is inside the frame, so it is an element.
+  await mouse("mouseup", by.x, by.y, document.body);
 };
 
 it("tells the host of a drag as it's dropped, and of the next drag as its own", async () => {
   const { controls } = await withControls();
   const moves = vi.fn();
   controls.onFramesMoved(moves);
-  await drag("Card-1", { x: 80, y: 40 });
+  await drag("Card", { x: 80, y: 40 });
   const afterFirst = moves.mock.calls.length;
   // At once: no waiting for the first to settle.
-  await drag("Hero Card-1", { x: 160, y: 0 });
+  await drag("Hero Card", { x: 160, y: 0 });
   expect({ afterFirst, moves: moves.mock.calls.map(([m]) => m), now: positions() }).toMatchInlineSnapshot(`
     {
       "afterFirst": 1,
@@ -835,8 +845,8 @@ it("tells the host of a drag as it's dropped, and of the next drag as its own", 
         ],
       ],
       "now": {
-        "Card-1": "translate(50px,40px)",
-        "Hero Card-1": "translate(490px,20px)",
+        "Card": "translate(50px,40px)",
+        "Hero Card": "translate(490px,20px)",
       },
     }
   `);
@@ -852,7 +862,7 @@ it("moves frames for the host, and saves it, without calling it the user's move"
     await act(async () => controls.moveFrames([{ componentName: "Card", x: 800, y: 800 }, { componentName: "Gone", x: 0, y: 0 }]));
     await act(async () => vi.advanceTimersByTime(500));
     expect({
-      at: positions()["Card-1"],
+      at: positions()["Card"],
       saved: onLayoutsChange.mock.calls.at(-1)?.[0][0],
       moves: moves.mock.calls.length,
     }).toMatchInlineSnapshot(`
@@ -875,8 +885,8 @@ it("moves frames for the host, and saves it, without calling it the user's move"
 
 it("leaves an interactive frame selected on the Escape that ends its interaction", async () => {
   await renderCanvas();
-  await pressOn("Card-1", "Enter");
-  const node = document.querySelector<HTMLElement>('.react-flow__node[data-id="Card-1"]')!;
+  await pressOn("Card", "Enter");
+  const node = document.querySelector<HTMLElement>('.react-flow__node[data-id="Card"]')!;
   const isSelected = () => node.classList.contains("selected");
   const escape = () =>
     act(async () => {
@@ -899,11 +909,11 @@ it("leaves an interactive frame selected on the Escape that ends its interaction
 
 it("leaves a selected frame on the canvas on Backspace: deleting one is the host's", async () => {
   await renderCanvas();
-  await pressOn("Card-1", "Enter");
+  await pressOn("Card", "Enter");
   await act(async () => {
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", bubbles: true }));
   });
-  expect(Object.keys(positions())).toEqual(["Card-1", "Hero Card-1"]);
+  expect(Object.keys(positions())).toEqual(["Card", "Hero Card"]);
 });
 
 it("takes the focus back from a frame that took it by itself, but leaves it with a frame in use", async () => {
@@ -949,4 +959,305 @@ it("gives the focus a frame took back to the window's field it was taken from, a
   await settle();
   const afterLeaving = await steal();
   expect({ whileTyping, afterLeaving }).toEqual({ whileTyping: "back in the chat", afterLeaving: "not in the chat" });
+});
+
+// Sigrid: what the port adds to upstream's canvas.
+
+const commits = () => vi.fn<(layouts: FrameLayout[]) => void>();
+const SIZED = { componentName: "Card", x: 10, y: 20, width: 400, height: 500, sized: true };
+
+it("commits each gesture once, when it ends, in whole pixels, with only the frames it changed", async () => {
+  vi.useFakeTimers();
+  try {
+    const onLayoutsCommit = commits();
+    await renderCanvas(undefined, undefined, { savedLayouts: [SIZED], sizeMenu: true, children: <CatchStore />, props: { onLayoutsCommit } });
+    // A run of arrow keys: 300 ms after the last.
+    await pressOn("Card", "Enter");
+    for (let i = 0; i < 40; i++) await pressOn("Card", "ArrowRight");
+    const duringKeys = onLayoutsCommit.mock.calls.length;
+    await act(async () => vi.advanceTimersByTime(300));
+    const keys = onLayoutsCommit.mock.calls.splice(0);
+    // A resize from the left edge, which moves the frame too.
+    const drawEdge = (x: number, width: number) =>
+      act(() => {
+        flow.store!.getState().triggerNodeChanges([
+          { id: "Card", type: "position", position: { x, y: 20 } },
+          { id: "Card", type: "dimensions", dimensions: { width, height: 500 }, resizing: true, setAttributes: true },
+        ]);
+      });
+    await drawEdge(200.4, 409.6);
+    await act(async () => vi.advanceTimersByTime(1000));
+    const duringResize = onLayoutsCommit.mock.calls.length;
+    // Its last step and its end before a render, as a quick hand has them.
+    await act(async () => {
+      void drawEdge(150, 460);
+      void resize("Card", 460, 500, false);
+    });
+    const resized = onLayoutsCommit.mock.calls.splice(0);
+    // The size menu.
+    await act(async () => sizeTrigger().click());
+    await act(async () => document.querySelector<HTMLElement>('[data-size-preset="laptop"]')!.click());
+    const menu = onLayoutsCommit.mock.calls.splice(0);
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect({ duringKeys, keys, duringResize, resized, menu, later: onLayoutsCommit.mock.calls }).toEqual({
+      duringKeys: 0,
+      keys: [[[{ ...SIZED, x: 210 }]]],
+      duringResize: 0,
+      resized: [[[{ ...SIZED, x: 150, width: 460 }]]],
+      menu: [[[{ ...SIZED, x: 150, width: 1280, height: 800 }]]],
+      later: [],
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("commits a drag as it's dropped, after the arrow keys still settling before it", async () => {
+  const onLayoutsCommit = commits();
+  await renderCanvas(undefined, undefined, { savedLayouts: [SIZED], props: { onLayoutsCommit } });
+  await pressOn("Card", "Enter");
+  await pressOn("Card", "ArrowDown");
+  await drag("Card", { x: 80, y: 40 });
+  expect(onLayoutsCommit.mock.calls.map(([layouts]) => layouts.map(({ componentName, x, y }) => ({ componentName, x, y })))).toEqual([
+    [{ componentName: "Card", x: 10, y: 25 }],
+    [{ componentName: "Card", x: 50, y: 45 }],
+  ]);
+});
+
+it("places frames where the history says, sizes too, and tells no one", async () => {
+  vi.useFakeTimers();
+  try {
+    const onLayoutsCommit = commits();
+    const onLayoutsChange = vi.fn();
+    const { controls } = await withControls({ savedLayouts: [SIZED], props: { onLayoutsCommit } }, onLayoutsChange);
+    const moves = vi.fn();
+    controls.onFramesMoved(moves);
+    await act(async () =>
+      controls.placeFrames([
+        { componentName: "Card", x: 700, y: 80, width: 768, height: 1024, sized: true },
+        { componentName: "Gone", x: 0, y: 0, width: 400, height: 400 },
+      ]),
+    );
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect({
+      at: positions()["Card"],
+      size: frames()[0]!.size,
+      frames: frames().length,
+      commits: onLayoutsCommit.mock.calls.length,
+      saves: onLayoutsChange.mock.calls.length,
+      moves: moves.mock.calls.length,
+    }).toEqual({ at: "translate(700px,80px)", size: "768px × 1024px", frames: 2, commits: 0, saves: 0, moves: 0 });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("tells of a move still settling at once on a flush, and not again", async () => {
+  vi.useFakeTimers();
+  try {
+    const onLayoutsCommit = commits();
+    const { controls } = await withControls({ savedLayouts: [SIZED], props: { onLayoutsCommit } });
+    await pressOn("Card", "Enter");
+    await pressOn("Card", "ArrowRight");
+    await act(async () => controls.flush());
+    const flushed = onLayoutsCommit.mock.calls.splice(0);
+    await act(async () => controls.flush());
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect({ flushed, again: onLayoutsCommit.mock.calls }).toEqual({ flushed: [[[{ ...SIZED, x: 15 }]]], again: [] });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("shows a frame's label, detail and open notes instead of its id, and keeps two frames of one screen apart", async () => {
+  await renderCanvas(undefined, undefined, {
+    components: [
+      { name: "frame-1", label: "Inbox", detail: "Brera, dark", notes: 2 },
+      { name: "frame-2", label: "Inbox" },
+    ],
+    savedLayouts: [],
+  });
+  const names = [...document.querySelectorAll<HTMLElement>(".canvas-frame-toolbar")].map((t) => t.textContent);
+  const nodes = [...document.querySelectorAll<HTMLElement>(".react-flow__node")].map((n) => `${n.dataset.id}: ${n.getAttribute("aria-label")}`);
+  expect({ names, nodes }).toEqual({
+    names: ["InboxBrera, dark22 open notes", "Inbox"],
+    nodes: ["frame-1: Inbox, Brera, dark, 2 open notes", "frame-2: Inbox"],
+  });
+});
+
+const themed = (theme: string) => (name: string) => `${frameUrl(name)}&theme=${theme}`;
+
+it("loads a kept frame again at its new address, in a new page, where it is", async () => {
+  const canvas = await renderCanvas(undefined, undefined, { props: { frameUrl: themed("a") } });
+  await act(async () => {});
+  const at = positions();
+  const before = document.querySelector("iframe");
+  await canvas.setProps({ frameUrl: themed("b") });
+  const after = document.querySelector("iframe");
+  expect({ src: after?.getAttribute("src"), fresh: after !== before, moved: positions() }).toEqual({
+    src: `${SITE}/preview?componentName=Card&theme=b`,
+    // Not the same page gone on to another address, which Back would undo.
+    fresh: true,
+    moved: at,
+  });
+});
+
+it("holds no loading place for a frame that is back at the address it shows", async () => {
+  const components = Array.from({ length: 20 }, (_, i) => ({ name: `Card ${i}` }));
+  const canvas = await renderCanvas(undefined, undefined, { components, savedLayouts: [], props: { frameUrl: themed("a") } });
+  await act(async () => {});
+  const pages = () => [...document.querySelectorAll("iframe")];
+  // Each page that loads says it has drawn, until no more load.
+  const told = new Set<Element>();
+  const draw = async () => {
+    const news = () => pages().filter((p) => !told.has(p));
+    for (let fresh = news(); fresh.length > 0; fresh = news()) {
+      for (const page of fresh) {
+        told.add(page);
+        await postSize(SITE, 400, 300, new URL(page.src).searchParams.get("componentName")!);
+      }
+      await act(async () => {});
+    }
+  };
+  await draw();
+  const all = pages().length;
+  // To b: ten load it, ten wait their turn at a. And back to a.
+  await canvas.setProps({ frameUrl: themed("b") });
+  await canvas.setProps({ frameUrl: themed("a") });
+  await draw();
+  const back = pages().every((p) => p.src.endsWith("theme=a"));
+  await canvas.addComponents([{ name: "New" }]);
+  await act(async () => {});
+  expect({ all, back, new: !!document.querySelector('.react-flow__node[data-id="New"] iframe') }).toEqual({ all: 20, back: true, new: true });
+});
+
+const postFrom = (data: object, source?: Window | null) =>
+  act(async () => {
+    window.dispatchEvent(new MessageEvent("message", { origin: SITE, data, source: source ?? null }));
+  });
+
+it("lets the host say which frame is in use, and ends it on an Escape no one else took", async () => {
+  const onInteractiveChange = vi.fn();
+  const canvas = await renderCanvas(undefined, undefined, { props: { interactive: null, onInteractiveChange } });
+  await act(async () => {});
+  const cover = () => document.querySelector('.react-flow__node[data-id="Card"] .cursor-grab');
+  const frame = document.querySelector<HTMLIFrameElement>('[data-id="Card"] iframe')!;
+  await act(async () => {
+    cover()!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  });
+  // Asked, not done: the host has the word.
+  const asked = { calls: onInteractiveChange.mock.calls.splice(0), covered: !!cover() };
+  await canvas.setProps({ interactive: "Card" });
+  const inUse = {
+    covered: !!cover(),
+    focused: document.activeElement === frame,
+    tab: frame.tabIndex,
+    selected: !!document.querySelector('.react-flow__node.selected[data-id="Card"]'),
+  };
+  const press = (prevented: boolean) =>
+    act(async () => {
+      const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+      if (prevented) event.preventDefault();
+      document.body.dispatchEvent(event);
+    });
+  await press(true);
+  const taken = onInteractiveChange.mock.calls.splice(0);
+  await press(false);
+  const escaped = onInteractiveChange.mock.calls.splice(0);
+  // Its screen's own word, and only its own window's.
+  await postFrom({ type: "sigrid-canvas:escape" }, window);
+  const fromAnother = onInteractiveChange.mock.calls.splice(0);
+  await postFrom({ type: "sigrid-canvas:escape" }, frame.contentWindow);
+  const fromItself = onInteractiveChange.mock.calls.splice(0);
+  await canvas.setProps({ interactive: null });
+  expect({ asked, inUse, taken, escaped, fromAnother, fromItself, after: { covered: !!cover(), tab: frame.tabIndex } }).toEqual({
+    asked: { calls: [["Card"]], covered: true },
+    inUse: { covered: false, focused: true, tab: 0, selected: true },
+    taken: [],
+    escaped: [[null]],
+    fromAnother: [],
+    fromItself: [[null]],
+    after: { covered: true, tab: -1 },
+  });
+});
+
+it("uses the frame selected on Enter, and leaves use when it's deselected", async () => {
+  await renderCanvas(undefined, undefined, { children: <CatchStore /> });
+  const used = () => document.querySelector('[data-owns-keys]')?.closest<HTMLElement>(".react-flow__node")?.dataset.id;
+  await pressOn("Card", "Enter");
+  const selected = used();
+  await pressOn("Card", "Enter");
+  const entered = used();
+  await act(async () => flow.store!.getState().unselectNodesAndEdges());
+  expect({ selected, entered, deselected: used() }).toEqual({ selected: undefined, entered: "Card", deselected: undefined });
+});
+
+it("says a frame is loading until its screen has drawn, and offers to load again one that can't", async () => {
+  await renderCanvas();
+  await act(async () => {});
+  const card = () => document.querySelector<HTMLElement>('[data-id="Card"]')!;
+  const state = () => card().querySelector<HTMLElement>("[data-frame-state]")!.dataset.frameState;
+  const loading = { state: state(), cover: !!card().querySelector("[data-frame-loading]") };
+  await postSize(SITE, 300, 200);
+  const drawn = { state: state(), cover: !!card().querySelector("[data-frame-loading]") };
+  await postFrom({ type: "component-failed", componentName: "Card" });
+  const failed = { state: state(), named: !!document.querySelector('.canvas-frame-toolbar[data-id="Card"] .text-destructive') };
+  const before = card().querySelector("iframe");
+  await act(async () => card().querySelector<HTMLElement>('[role="status"] button')!.click());
+  const after = card().querySelector("iframe");
+  expect({ loading, drawn, failed, reloaded: { state: state(), fresh: after !== before, src: after?.getAttribute("src") } }).toEqual({
+    loading: { state: "waiting", cover: true },
+    drawn: { state: "drawn", cover: false },
+    failed: { state: "failed", named: true },
+    reloaded: { state: "waiting", fresh: true, src: `${SITE}/preview?componentName=Card&_r=1` },
+  });
+});
+
+// A press that moves, by a finger or a mouse, on a frame's name or its screen.
+const swipe = async (target: Element, pointerType: string, by: { x: number; y: number }) => {
+  const pointer = (type: string, x: number, y: number) =>
+    act(async () => {
+      target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, isPrimary: true, pointerType, clientX: x, clientY: y }));
+    });
+  await pointer("pointerdown", 0, 0);
+  await pointer("pointermove", by.x / 2, by.y / 2);
+  await pointer("pointermove", by.x, by.y);
+  await pointer("pointerup", by.x, by.y);
+};
+
+it("moves a frame under a finger only by its name", async () => {
+  const onLayoutsCommit = commits();
+  await renderCanvas(undefined, undefined, { savedLayouts: [SIZED], props: { onLayoutsCommit } });
+  const node = document.querySelector('.react-flow__node[data-id="Card"]')!;
+  const takesDrag = () => node.classList.contains("draggable");
+  const mouse = takesDrag();
+  await swipe(node, "touch", { x: 0, y: 80 });
+  const finger = { takesDrag: takesDrag(), at: positions()["Card"], commits: onLayoutsCommit.mock.calls.length };
+  await swipe(document.querySelector('[data-id="Card"] [data-frame-name]')!, "touch", { x: 80, y: 40 });
+  const byName = onLayoutsCommit.mock.calls.map(([layouts]) => layouts.map(({ componentName, x, y }) => ({ componentName, x, y })));
+  await swipe(node, "mouse", { x: 0, y: 0 });
+  expect({ mouse, finger, byName, mouseAgain: takesDrag() }).toEqual({
+    mouse: true,
+    finger: { takesDrag: false, at: "translate(10px,20px)", commits: 0 },
+    byName: [[{ componentName: "Card", x: 90, y: 60 }]],
+    mouseAgain: true,
+  });
+});
+
+it("unloads the screens past the host's limit, never the one selected", async () => {
+  vi.useFakeTimers();
+  try {
+    const components = Array.from({ length: 5 }, (_, i) => ({ name: `Card ${i}` }));
+    await renderCanvas(undefined, undefined, { components, savedLayouts: [], props: { maxLive: 2 } });
+    const loaded = () => frames().filter((f) => f.src).map((f) => f.node);
+    const settle = () => act(async () => vi.advanceTimersByTime(300));
+    await settle();
+    const first = loaded();
+    const away = ["Card 0", "Card 4"].find((id) => !first.includes(id))!;
+    await pressOn(away, "Enter");
+    await settle();
+    expect({ first: first.length, then: loaded().length, withSelected: loaded().includes(away) }).toEqual({ first: 2, then: 2, withSelected: true });
+  } finally {
+    vi.useRealTimers();
+  }
 });

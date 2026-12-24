@@ -1,17 +1,16 @@
 import {
   ReactFlow,
-  useNodesState,
   useReactFlow,
-  useStore,
-  useStoreApi,
   type Node,
   type NodeTypes,
   type NodeProps,
   type NodeChange,
+  type FitViewOptions,
   NodeResizer,
   SelectionMode,
   MiniMap,
 } from "@xyflow/react";
+import { applyNodeChanges, useNodesState, useStore, useStoreApi } from "./flow-store";
 import "@xyflow/react/dist/style.css";
 import "./canvas.css";
 import {
@@ -29,12 +28,13 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { Button, Skeleton } from "@acaprino/sigrid/primitives";
+import { ESCAPE_MESSAGE } from "../../../layout";
 import { cn } from "@/renderer/lib/utils";
-import { useTheme } from "@/renderer/lib/theme";
 import { useMountEffect } from "@/renderer/hooks/use-mount-effect";
 import { PrioritySemaphore } from "./semaphore";
 import { PillToggleToolbar } from "./PillToggleToolbar";
-import { clampSize, type FrameSize } from "./frame-size";
+import { MAX_SIZE, MIN_SIZE, clampSize, type FrameSize } from "./frame-size";
 
 // The canvas is shared by the shell and the published viewer, so nothing in
 // this folder reaches for the shell's API, stores or Electron: whatever differs
@@ -55,7 +55,8 @@ export type FrameLayout = {
 };
 
 // The React Flow node that holds a component's frame.
-export const frameNodeId = (componentName: string) => `${componentName}-1`;
+// Sigrid: componentName is the board's frame id (frame-3), and so is the node's.
+export const frameNodeId = (componentName: string) => componentName;
 
 // A move the user made, of one frame.
 export type FrameMove = {
@@ -75,6 +76,12 @@ export type CanvasControls = {
   flushMoves: () => void;
   // Each move the user makes, once it ends. Gives back an unsubscribe.
   onFramesMoved: (listener: (moves: FrameMove[]) => void) => () => void;
+  // Sigrid: puts frames where the board's history says, place and size, and
+  // tells no one: not the move listeners, onLayoutsCommit or onLayoutsChange.
+  placeFrames: (layouts: FrameLayout[]) => void;
+  // Sigrid: tells the move listeners and onLayoutsCommit of a change still
+  // being made now, before an undo or a change of board, which come after it.
+  flush: () => void;
 };
 
 const CanvasControlsContext = createContext<CanvasControls | null>(null);
@@ -92,14 +99,23 @@ const MOVE_SETTLE_MS = 300;
 // controls (a component list, a "View" button): call it inside the same
 // ReactFlowProvider as the canvas.
 // It flies there; `{ duration: 0 }` jumps.
+// Sigrid: it flies only while the page has motion on, and jumps otherwise.
+// React Flow 13 reads a number as pixels, where upstream's 0.3 was a share.
+// Room for the frames' names above them, and never larger than life.
+export const FRAME_PADDING = { top: "64px", bottom: "24px", x: "24px" } as const;
+const FIT: FitViewOptions = { padding: FRAME_PADDING, maxZoom: 1 };
+const flies = () =>
+  document.documentElement.hasAttribute("data-motion") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const flight = () => (flies() ? 300 : 0);
 export const useFocusComponent = () => {
   const reactFlow = useReactFlow();
   return useCallback(
-    (componentName: string, { duration = 300 }: { duration?: number } = {}) => {
+    (componentName: string, { duration = flight() }: { duration?: number } = {}) => {
       reactFlow.fitView({
         nodes: [{ id: frameNodeId(componentName) }],
         duration,
-        padding: 0.3,
+        padding: FRAME_PADDING,
+        maxZoom: 1,
       });
     },
     [reactFlow],
@@ -119,6 +135,22 @@ const useCoarsePointer = () =>
     () => coarsePointer.matches,
   );
 
+// Sigrid: whether the last press was a finger's, on a laptop with a touch
+// screen as on a phone. A finger on a frame pans the view, and moves the frame
+// only by its name (useNameDrag); a mouse drags the whole frame.
+const useFinger = () => {
+  const coarse = useCoarsePointer();
+  const [last, setLast] = useState<boolean | null>(null);
+  const onPress = useCallback((e: React.PointerEvent) => {
+    if (e.pointerType) setLast(e.pointerType === "touch");
+  }, []);
+  // The arrow keys move what a mouse could drag, whatever pressed last.
+  const onKey = useCallback((e: React.KeyboardEvent) => {
+    if (e.key.startsWith("Arrow")) setLast(false);
+  }, []);
+  return { finger: last ?? coarse, onPress, onKey };
+};
+
 // Per-frame actions reach the node renderers through context rather than node
 // data, so nodeTypes can stay module-level (see below).
 type FrameActions = {
@@ -133,6 +165,10 @@ type FrameActions = {
   framesTakePointer?: boolean;
   onFrameActivity?: () => void;
   readOnly?: boolean;
+  // Sigrid: the frame in use, and the frames that may be loaded (null: all).
+  interactive: string | null;
+  setInteractive: (componentName: string | null) => void;
+  live: ReadonlySet<string> | null;
 };
 
 // Drawn over a frame's preview, for a host's own tools (the shell's
@@ -144,6 +180,9 @@ export type FrameLayer = (frame: {
 
 const FrameActionsContext = createContext<FrameActions>({
   onFullscreen: () => {},
+  interactive: null,
+  setInteractive: () => {},
+  live: null,
 });
 
 // The frames' toolbars share one layer over the canvas. A pan moves the
@@ -271,30 +310,41 @@ const takeFocusFrom = (iframe: HTMLIFrameElement) => {
   if (!to || document.activeElement !== to) window.focus();
 };
 
+// Sigrid: what a frame's screen has said of itself: nothing yet, nothing for
+// too long, that it has drawn (component-size) or that it can't. Asleep: it
+// isn't loaded, the host having others nearer to the view (maxLive).
+type FrameState = "asleep" | "waiting" | "late" | "drawn" | "failed";
+
 type IframeNodeProps = {
   componentName: string;
+  title: string;
   url: string | undefined;
   selected: boolean;
+  state: FrameState;
   onLoad?: () => void;
+  onReload: () => void;
 };
 
-const IframeNode = memo(({ componentName, url, selected, onLoad }: IframeNodeProps) => {
-  const [isResizing, setIsResizing] = useState(false);
-  const [interactionMode, setInteractionMode] = useState(false);
+const IframeNode = memo(({ componentName, title, url, selected, state, onLoad, onReload }: IframeNodeProps) => {
+  const [, setIsResizing] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [iframe, setIframe] = useState<HTMLIFrameElement | null>(null);
-  const { frameLayer, framesTakePointer, readOnly } = useContext(FrameActionsContext);
+  const { frameLayer, framesTakePointer, readOnly, interactive, setInteractive } = useContext(FrameActionsContext);
+  // Sigrid: the host says which frame is in use (Canvas's interactive).
+  const interactionMode = interactive === componentName;
   const setIframeRef = useCallback((el: HTMLIFrameElement | null) => {
     iframeRef.current = el;
     setIframe(el);
   }, []);
 
   // Exit interaction mode when node is deselected
+  const wasSelected = useRef(selected);
   useEffect(() => {
-    if (!selected) {
-      setInteractionMode(false);
+    if (wasSelected.current && !selected && interactionMode) {
+      setInteractive(null);
     }
-  }, [selected]);
+    wasSelected.current = selected;
+  }, [selected, interactionMode, setInteractive]);
 
   // A frame's page can take the focus by itself (an input that autofocuses as
   // it loads), and the keys would go to it: none of the window's shortcuts
@@ -329,25 +379,26 @@ const IframeNode = memo(({ componentName, url, selected, onLoad }: IframeNodePro
     if (!inUse && iframe && document.activeElement === iframe) {
       shellFocus = null;
       takeFocusFrom(iframe);
+      // Sigrid: to the frame, so the keyboard goes on from where it was.
+      iframe.closest<HTMLElement>(".react-flow__node")?.focus({ preventScroll: true });
     }
   }, [inUse, iframe]);
 
-  const handleDoubleClick = useCallback(() => {
-    setInteractionMode(true);
-  }, []);
+  // Sigrid: in use, the screen has the keyboard, and its page says when an
+  // Escape was not its own (showcase/canvas/preview.tsx).
+  useEffect(() => {
+    if (!interactionMode || !iframe) return;
+    iframe.focus({ preventScroll: true });
+    const onMessage = (e: MessageEvent) => {
+      if (e.data?.type === ESCAPE_MESSAGE && e.source === iframe.contentWindow) setInteractive(null);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [interactionMode, iframe, setInteractive]);
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === "Escape" && interactionMode) {
-        setInteractionMode(false);
-        // Handled: React Flow's own Escape on a frame (deselecting it) and a
-        // host's (the shell's, clearing the selection) wait for the next.
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    },
-    [interactionMode],
-  );
+  const handleDoubleClick = useCallback(() => {
+    setInteractive(componentName);
+  }, [componentName, setInteractive]);
 
   // Use a class-based approach for resizing to avoid re-renders
   const handleResizeStart = useCallback(() => {
@@ -362,33 +413,50 @@ const IframeNode = memo(({ componentName, url, selected, onLoad }: IframeNodePro
 
   return (
     <div
-      className="iframe-node-container h-full w-full"
-      tabIndex={0}
+      className="iframe-node-container h-full w-full bg-paper shadow-lg"
+      // Sigrid: its node is the Tab stop, with the frame's name.
+      tabIndex={-1}
       // Its Escape, while interactive, is its own: a host's keys (the shell's
       // keymap) leave a key a focused element names here to it.
       data-owns-keys={interactionMode ? "Escape" : undefined}
-      onKeyDown={handleKeyDown}
+      data-frame-state={state}
+      aria-busy={state === "waiting" || undefined}
     >
       <NodeResizer
         isVisible={selected && !readOnly}
-        handleClassName="!w-3 !h-3"
+        minWidth={MIN_SIZE}
+        minHeight={MIN_SIZE}
+        maxWidth={MAX_SIZE}
+        maxHeight={MAX_SIZE}
         onResizeStart={handleResizeStart}
         onResizeEnd={handleResizeEnd}
       />
 
       {/* Iframe wrapper with overflow-hidden to clip iframe content */}
       <div className="absolute inset-0 overflow-hidden">
-        {url ? (
+        {/* Sigrid: a new address is a new iframe, so the browser's Back isn't
+            a step back in one frame. No sandbox: the screens are the page's
+            own origin, where one that lets scripts run isolates nothing, and
+            it would block their forms and dialogs. */}
+        {url && (
           <iframe
+            key={url}
             ref={setIframeRef}
             src={url}
+            title={title}
+            // Tab passes it by, and its page's fields, until it's in use.
+            tabIndex={interactionMode ? 0 : -1}
             className="iframe-content h-full w-full border-0"
-            sandbox="allow-scripts allow-same-origin"
             onLoad={onLoad}
           />
-        ) : (
-          <div className="flex items-center justify-center h-full bg-neutral-900 light:bg-white">
-            <span className="text-xs text-(--ad-text-4)">Loading...</span>
+        )}
+        {state === "asleep" ? (
+          <div className="absolute inset-0 grid place-items-center bg-paper p-6 text-lg text-ink-mute">Select to load this screen</div>
+        ) : (!url || state === "waiting") && (
+          <div data-frame-loading="" className="absolute inset-0 flex flex-col gap-4 bg-paper p-6">
+            <Skeleton width="40%" height={24} />
+            <Skeleton width="80%" />
+            <Skeleton width="60%" />
           </div>
         )}
       </div>
@@ -401,6 +469,17 @@ const IframeNode = memo(({ componentName, url, selected, onLoad }: IframeNodePro
         />
       )}
 
+      {(state === "failed" || state === "late") && (
+        <div
+          role="status"
+          className="nodrag nopan absolute inset-x-4 bottom-4 z-20 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-raised p-3 text-sm text-ink shadow-lg"
+        >
+          <span>{/* What went wrong is on the screen itself (showcase/canvas/preview.tsx). */}
+            {state === "failed" ? "Fix the cause, then reload this screen." : "This screen is taking long to draw."}</span>
+          <Button size="sm" variant="outline" onClick={onReload}>Reload</Button>
+        </div>
+      )}
+
       {frameLayer?.({ componentName, iframe })}
     </div>
   );
@@ -410,6 +489,10 @@ const IframeNode = memo(({ componentName, url, selected, onLoad }: IframeNodePro
 type IframeNodeData = {
   url: string;
   componentName: string;
+  // As in CanvasComponent.
+  label?: string;
+  detail?: string;
+  notes?: number;
   // As in FrameLayout.
   sized?: boolean;
   autoHeight?: boolean;
@@ -433,6 +516,11 @@ const frameRendered = new Map<string, () => void>();
 // runtime is from before component-failed) gives its place up this long after
 // its page loads.
 const RENDER_TIMEOUT_MS = 4000;
+// Sigrid: where each frame hears that its screen has drawn or failed to.
+const frameReports = new Map<string, (state: FrameState) => void>();
+// Sigrid: how long a frame in view waits for that word before it says it's
+// late, with a way to load it again.
+const LATE_MS = 15000;
 
 // How far a frame's middle is from the view's, in screen pixels.
 const distanceFromView = (
@@ -464,6 +552,87 @@ const inView = (
   return right > 0 && bottom > 0 && left < state.width && top < state.height;
 };
 
+// Sigrid: the frames that may be loaded when the host caps them (maxLive): the
+// one in use and the one selected, then the nearest to the middle of the view,
+// chosen again once the view settles. null: all of them.
+const useLiveFrames = (max: number | undefined, interactive: string | null) => {
+  const store = useStoreApi();
+  const [live, setLive] = useState<ReadonlySet<string> | null>(max === undefined ? null : new Set<string>());
+  useEffect(() => {
+    if (max === undefined) {
+      setLive(null);
+      return;
+    }
+    const settle = () => {
+      const state = store.getState();
+      const selected = state.nodes.filter((n) => n.selected);
+      const pinned = new Set([interactive, selected.length === 1 ? selected[0]!.id : null]);
+      const rank = (id: string) => (pinned.has(id) ? -1 : distanceFromView(state, id));
+      const ids = state.nodes.map((n) => ({ id: n.id, rank: rank(n.id) })).sort((a, b) => a.rank - b.rank);
+      const next = new Set(ids.filter((n, i) => i < max || n.rank < 0).map((n) => n.id));
+      setLive((was) => (was?.size === next.size && [...next].every((id) => was.has(id)) ? was : next));
+    };
+    let timer = setTimeout(settle, MOVE_SETTLE_MS);
+    const stop = store.subscribe(() => {
+      clearTimeout(timer);
+      timer = setTimeout(settle, MOVE_SETTLE_MS);
+    });
+    return () => {
+      clearTimeout(timer);
+      stop();
+    };
+  }, [max, interactive, store]);
+  return live;
+};
+
+// Sigrid: a frame moves by its name too, the only way a finger moves it. The
+// frames selected with it go along, as in React Flow's own drag, whose changes
+// these are.
+const useNameDrag = (id: string) => {
+  const store = useStoreApi();
+  return useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      const handle = e.currentTarget;
+      const { pointerId, clientX, clientY } = e;
+      const { nodeLookup, domNode } = store.getState();
+      const together = !!nodeLookup.get(id)?.selected;
+      const from = [...nodeLookup.values()]
+        .filter((n) => (together ? n.selected : n.id === id))
+        .map((n) => ({ id: n.id, ...n.position }));
+      let dragged = false;
+      const tell = (to: PointerEvent, dragging: boolean) => {
+        const { transform, triggerNodeChanges } = store.getState();
+        const x = (to.clientX - clientX) / transform[2];
+        const y = (to.clientY - clientY) / transform[2];
+        triggerNodeChanges(
+          from.map((n) => ({ id: n.id, type: "position", position: { x: n.x + x, y: n.y + y }, dragging })),
+        );
+      };
+      const onMove = (to: PointerEvent) => {
+        if (to.pointerId !== pointerId) return;
+        // A press that slips a little is still a press.
+        dragged ||= Math.hypot(to.clientX - clientX, to.clientY - clientY) > 4;
+        if (dragged) tell(to, true);
+      };
+      const onEnd = (to: PointerEvent) => {
+        if (to.pointerId !== pointerId) return;
+        // As a press on the frame itself gives it the keyboard.
+        domNode?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onEnd);
+        handle.removeEventListener("pointercancel", onEnd);
+        if (dragged) tell(to, false);
+      };
+      handle.setPointerCapture?.(pointerId);
+      handle.addEventListener("pointermove", onMove);
+      handle.addEventListener("pointerup", onEnd);
+      handle.addEventListener("pointercancel", onEnd);
+    },
+    [id, store],
+  );
+};
+
 // Wrapper component that React Flow renders - defined OUTSIDE component to prevent recreation
 const IframeNodeRenderer = ({
   id,
@@ -482,16 +651,30 @@ const IframeNodeRenderer = ({
   const multiSelected = useStore((s) => selected && s.nodes.filter((n) => n.selected).length > 1);
   // The one frame selected: its toolbar opens, its whole name and its buttons.
   const solo = selected && !multiSelected;
-  const { onFullscreen, onSeeCode, onRefresh, onFrameActivity, onFrameSize, MenuCovers } = useContext(FrameActionsContext);
+  const { onFullscreen, onSeeCode, onRefresh, onFrameActivity, onFrameSize, MenuCovers, readOnly, live } = useContext(FrameActionsContext);
+  const asleep = !!live && !live.has(id);
+  const [state, setState] = useState<FrameState>("waiting");
+  const shownUrlRef = useRef(url);
+  shownUrlRef.current = url;
 
   const store = useStoreApi();
   useEffect(() => {
+    if (asleep) {
+      setUrl(undefined);
+      return;
+    }
     let cancelled = false;
 
     frameLoads
       .acquire(() => distanceFromView(store.getState(), id))
       .then((release) => {
         if (cancelled) {
+          release();
+          return;
+        }
+        // Sigrid: back at the address it shows (a theme, and its undo): nothing
+        // loads, so nothing would give the place up.
+        if (shownUrlRef.current === data.url) {
           release();
           return;
         }
@@ -506,7 +689,7 @@ const IframeNodeRenderer = ({
       releaseRef.current = null;
       frameRendered.delete(data.componentName);
     };
-  }, [data.url, data.componentName, id, store]);
+  }, [data.url, data.componentName, id, store, asleep]);
 
   const handleLoad = useCallback(() => {
     const release = releaseRef.current;
@@ -560,6 +743,23 @@ const IframeNodeRenderer = ({
     return parsed.toString();
   }, [url, refreshCounter]);
 
+  // Sigrid: what its screen says of itself, from the start at each address.
+  useLayoutEffect(() => {
+    setState("waiting");
+    frameReports.set(data.componentName, setState);
+    return () => void frameReports.delete(data.componentName);
+  }, [iframeUrl, data.componentName]);
+  useEffect(() => {
+    if (!iframeUrl || state !== "waiting") return;
+    const timer = setInterval(() => {
+      if (inView(store.getState(), id)) setState("late");
+    }, LATE_MS);
+    return () => clearInterval(timer);
+  }, [iframeUrl, state, store, id]);
+
+  const name = data.label ?? data.componentName;
+  const onNamePointerDown = useNameDrag(id);
+
   return (
     <>
       <FrameToolbar
@@ -570,7 +770,11 @@ const IframeNodeRenderer = ({
         zIndex={zIndex}
       >
         <PillToggleToolbar
-          componentName={data.componentName}
+          componentName={name}
+          detail={data.detail}
+          notes={data.notes}
+          failed={state === "failed"}
+          onNamePointerDown={readOnly ? undefined : onNamePointerDown}
           nodeId={id}
           selected={solo}
           onRefresh={handleRefresh}
@@ -581,9 +785,12 @@ const IframeNodeRenderer = ({
       </FrameToolbar>
       <IframeNode
         componentName={data.componentName}
+        title={`${name} preview`}
         url={iframeUrl}
         selected={selected}
+        state={asleep && live.size > 0 ? "asleep" : state}
         onLoad={handleLoad}
+        onReload={handleRefresh}
       />
     </>
   );
@@ -594,30 +801,38 @@ const nodeTypes: NodeTypes = {
   iframe: IframeNodeRenderer,
 };
 
-// The minimap's frames: brighter when selected, like their selection outline;
-// in light, a grey that's 3:1 on the white map, and the selection's blue
-// (theme.css --ad-select). Its viewport's
-// outline. Literals, not theme.css's tokens: none is a minimap's colour.
-const MINIMAP = {
-  dark: { node: "#737373", on: "#a3a3a3", view: "rgba(255, 255, 255, 0.35)" },
-  light: { node: "#949494", on: "#236CB6", view: "rgba(0, 0, 0, 0.25)" },
-};
-const miniMapNodeColor = {
-  dark: (node: Node) => (node.selected ? MINIMAP.dark.on : MINIMAP.dark.node),
-  light: (node: Node) => (node.selected ? MINIMAP.light.on : MINIMAP.light.node),
-};
+// The minimap's frames: stronger when selected, like their selection outline.
+// Sigrid: tokens, which follow the scheme by themselves.
+const miniMapNodeColor = (node: Node) => (node.selected ? "var(--color-accent-mark)" : "var(--color-control-edge)");
 
 const miniMapStyle = {
   width: 180,
   height: 120,
-  borderRadius: 12,
+  borderRadius: "var(--radius-lg)",
   overflow: "hidden",
-  boxShadow: "var(--ad-float-shadow)",
+  boxShadow: "var(--shadow-float)",
 };
 
-type CanvasComponent = {
+export type CanvasComponent = {
+  // The frame's id: what every callback and layout calls componentName.
   name: string;
+  // Sigrid: what people read instead of the id, a short text beside it (its
+  // size, theme and scheme) and how many notes are open on it.
+  label?: string;
+  detail?: string;
+  notes?: number;
 };
+
+const frameData = (component: CanvasComponent, frameUrl: (componentName: string) => string) => ({
+  url: frameUrl(component.name),
+  componentName: component.name,
+  label: component.label,
+  detail: component.detail,
+  notes: component.notes,
+});
+// For the frame's node, the group a screen reader lands on.
+const frameLabel = ({ name, label, detail, notes }: CanvasComponent) =>
+  [label ?? name, detail, notes ? `${notes} open ${notes === 1 ? "note" : "notes"}` : ""].filter(Boolean).join(", ");
 
 // Zero-area nodes match every selection box (xyflow's containment check is
 // overlappingArea >= width * height, trivially true when the area is 0), so
@@ -670,9 +885,9 @@ const placedFrame = (
     width: clampNodeSize(layout.width),
     height: clampNodeSize(layout.height),
   },
+  ariaLabel: frameLabel(component),
   data: {
-    url: frameUrl(component.name),
-    componentName: component.name,
+    ...frameData(component, frameUrl),
     ...(layout.sized && { sized: true }),
     ...(layout.autoHeight && { autoHeight: true }),
   },
@@ -687,10 +902,8 @@ const newFrame = (
   // Set by lineUp.
   position: { x: 0, y: 0 },
   style: { ...NEW_FRAME_SIZE },
-  data: {
-    url: frameUrl(component.name),
-    componentName: component.name,
-  },
+  ariaLabel: frameLabel(component),
+  data: frameData(component, frameUrl),
 });
 
 // Puts the frames the canvas placed (settling, in the order placed) in a row
@@ -733,6 +946,21 @@ type CanvasProps = {
   // Called (debounced) after frames are moved or resized. Without it, changes
   // last only as long as the page.
   onLayoutsChange?: (layouts: FrameLayout[]) => void;
+  // Sigrid: the frames a gesture of the user's moved or resized, once each time
+  // one ends: a drag, a run of arrow keys, a resize, a size from the menu. In
+  // whole pixels. Never for what the host places itself (CanvasControls).
+  onLayoutsCommit?: (layouts: FrameLayout[]) => void;
+  // Sigrid: the frame in use (its screen has the pointer and the keyboard) and
+  // the canvas's word that it changes. A frame is used on its own: it's
+  // selected, and leaves use when it's deselected. Without `interactive`, the
+  // canvas keeps it itself.
+  interactive?: string | null;
+  onInteractiveChange?: (componentName: string | null) => void;
+  // Sigrid: how many screens are loaded at once at most, the nearest to the
+  // view, besides the one in use and the one selected. Without it, all.
+  maxLive?: number;
+  // Sigrid: how the frames are brought into view as the canvas opens.
+  fitViewOptions?: FitViewOptions;
   // A frame loaded or reported its size, for a host that waits for the
   // frames to settle (the shell's thumbnail).
   onFrameActivity?: () => void;
@@ -770,6 +998,11 @@ export const Canvas = ({
   savedLayouts,
   frameUrl,
   onLayoutsChange,
+  onLayoutsCommit,
+  interactive: interactiveProp,
+  onInteractiveChange,
+  maxLive,
+  fitViewOptions = FIT,
   onFrameActivity,
   onFullscreen,
   onSeeCode,
@@ -782,8 +1015,6 @@ export const Canvas = ({
   className,
   children,
 }: CanvasProps) => {
-  // The minimap's colours, which React Flow takes as props.
-  const theme = useTheme();
   // Create initial nodes once on mount, merging saved layouts with defaults
   const initial = useMemo(() => {
     const layoutMap = new Map(
@@ -869,11 +1100,45 @@ export const Canvas = ({
     if (moves.length > 0) for (const listener of moveListenersRef.current) listener(moves);
   }, []);
 
+  // Sigrid: the frames the gesture being made has touched, as they were before
+  // it, for onLayoutsCommit. Beside the moves above, which know no sizes.
+  const gestureRef = useRef(new Map<string, FrameLayout>());
+  const gestureTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const onLayoutsCommitRef = useRef(onLayoutsCommit);
+  onLayoutsCommitRef.current = onLayoutsCommit;
+
+  const commitGesture = useCallback(() => {
+    clearTimeout(gestureTimerRef.current);
+    const before = gestureRef.current;
+    if (before.size === 0) return;
+    gestureRef.current = new Map();
+    const changed = nodesRef.current.flatMap((n) => {
+      const was = before.get(n.id);
+      if (!was) return [];
+      const now = frameLayoutOf(n);
+      const layout = { ...now, x: Math.round(now.x), y: Math.round(now.y), width: Math.round(now.width), height: Math.round(now.height) };
+      return (["x", "y", "width", "height"] as const).some((k) => layout[k] !== Math.round(was[k])) ? [layout] : [];
+    });
+    if (changed.length > 0) onLayoutsCommitRef.current?.(changed);
+  }, []);
+
+  const flush = useCallback(() => {
+    flushMoves();
+    commitGesture();
+  }, [flushMoves, commitGesture]);
+
+  const touchFrame = useCallback((id: string) => {
+    if (gestureRef.current.has(id)) return;
+    const node = nodesRef.current.find((n) => n.id === id);
+    if (node) gestureRef.current.set(id, frameLayoutOf(node));
+  }, []);
+
   // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
       clearTimeout(saveTimeoutRef.current);
       clearTimeout(moveTimerRef.current);
+      clearTimeout(gestureTimerRef.current);
     };
   }, []);
 
@@ -920,6 +1185,7 @@ export const Canvas = ({
 
   const handleNodesChange = useCallback(
     (changes: NodeChange<IframeReactFlowNode>[]) => {
+      const wasDragging = draggingRef.current;
       trackMoves(changes);
       // A height set by hand (NodeResizer's changes say whether it's resizing:
       // the canvas's own don't) isn't Auto any more. A resize of the width
@@ -944,6 +1210,24 @@ export const Canvas = ({
           : { ...c, dimensions: { ...c.dimensions, height: clampReportedSize(content) } };
       });
       onNodesChange(resized);
+      // Sigrid: the gesture, told once it ends. Its frames are as the changes
+      // leave them now, ahead of the render that shows them.
+      const byHand = changes.filter(
+        (c) => (c.type === "position" && c.position) || (c.type === "dimensions" && c.resizing !== undefined),
+      );
+      if (byHand.length > 0) {
+        // A drag or a resize begun while a run of arrow keys settles: that one ends first.
+        const starts = changes.some((c) => (c.type === "position" && c.dragging && !wasDragging) || (c.type === "dimensions" && c.resizing));
+        if (starts && gestureTimerRef.current !== undefined) commitGesture();
+        clearTimeout(gestureTimerRef.current);
+        gestureTimerRef.current = undefined;
+        for (const c of byHand) if ("id" in c) touchFrame(c.id);
+        nodesRef.current = applyNodeChanges(resized, nodesRef.current);
+        const resizing = resizeStartsRef.current.size > 0;
+        const ended = (wasDragging && !draggingRef.current) || (!resizing && changes.some((c) => c.type === "dimensions" && c.resizing === false));
+        if (ended) commitGesture();
+        else if (!resizing && !draggingRef.current) gestureTimerRef.current = setTimeout(commitGesture, MOVE_SETTLE_MS);
+      }
       if (handSized.size > 0) {
         setNodes((nodes) =>
           nodes.map((n) => (handSized.has(n.id) ? { ...n, data: { ...n.data, autoHeight: false } } : n)),
@@ -963,14 +1247,17 @@ export const Canvas = ({
         scheduleSave();
       }
     },
-    [onNodesChange, setNodes, scheduleSave, trackMoves],
+    [onNodesChange, setNodes, scheduleSave, trackMoves, commitGesture, touchFrame],
   );
 
   // The size menu's change to a frame's size. Its size is the one set from
   // then on: the component's own report of its size doesn't change it.
   const resizeFrame = useCallback(
     (id: string, update: (size: FrameSize) => FrameSize) => {
-      setNodes((nodes) =>
+      // Sigrid: what was still being made ends first, and this is a gesture of its own.
+      flush();
+      touchFrame(id);
+      const resize = (nodes: IframeReactFlowNode[]) =>
         nodes.map((n) => {
           if (n.id !== id) return n;
           const next = update({
@@ -983,17 +1270,43 @@ export const Canvas = ({
               ? clampReportedSize(contentHeightsRef.current.get(n.data.componentName) ?? frameHeight(n))
               : clampSize(next.h);
           return { ...n, width: clampSize(next.w), height, data: { ...n.data, sized: true, autoHeight } };
-        }),
-      );
+        });
+      nodesRef.current = resize(nodesRef.current);
+      setNodes(resize);
+      commitGesture();
       scheduleSave();
     },
-    [setNodes, scheduleSave],
+    [setNodes, scheduleSave, flush, touchFrame, commitGesture],
+  );
+
+  const placeFrames = useCallback(
+    (layouts: FrameLayout[]) => {
+      flush();
+      const places = new Map(layouts.map((l) => [frameNodeId(l.componentName), l]));
+      settlingRef.current = [];
+      const place = (nodes: IframeReactFlowNode[]) =>
+        nodes.map((n) => {
+          const to = places.get(n.id);
+          if (!to) return n;
+          if (n.position.x === to.x && n.position.y === to.y && frameWidth(n) === to.width && frameHeight(n) === to.height) return n;
+          return {
+            ...n,
+            position: { x: to.x, y: to.y },
+            width: clampNodeSize(to.width),
+            height: clampNodeSize(to.height),
+            data: { ...n.data, sized: !!to.sized, autoHeight: !!to.autoHeight },
+          };
+        });
+      nodesRef.current = place(nodesRef.current);
+      setNodes(place);
+    },
+    [flush, setNodes],
   );
 
   const controls = useMemo<CanvasControls>(
     () => ({
       moveFrames: (positions) => {
-        flushMoves();
+        flush();
         const ids = new Set(nodesRef.current.map((n) => n.id));
         const changes: NodeChange<IframeReactFlowNode>[] = positions
           .map((p) => ({ id: frameNodeId(p.componentName), type: "position" as const, position: { x: p.x, y: p.y } }))
@@ -1004,12 +1317,64 @@ export const Canvas = ({
         scheduleSave();
       },
       flushMoves,
+      placeFrames,
+      flush,
       onFramesMoved: (listener) => {
         moveListenersRef.current.add(listener);
         return () => moveListenersRef.current.delete(listener);
       },
     }),
-    [flushMoves, onNodesChange, scheduleSave],
+    [flushMoves, onNodesChange, scheduleSave, placeFrames, flush],
+  );
+
+  // Sigrid: the frame in use, the host's to say or, without one, kept here.
+  const [ownInteractive, setOwnInteractive] = useState<string | null>(null);
+  const interactive = interactiveProp === undefined ? ownInteractive : interactiveProp;
+  const onInteractiveChangeRef = useRef(onInteractiveChange);
+  onInteractiveChangeRef.current = onInteractiveChange;
+  const setInteractive = useCallback((componentName: string | null) => {
+    setOwnInteractive(componentName);
+    onInteractiveChangeRef.current?.(componentName);
+  }, []);
+  useEffect(() => {
+    if (!interactive) return;
+    const id = frameNodeId(interactive);
+    setNodes((nodes) =>
+      nodes.some((n) => n.id === id) && nodes.some((n) => !!n.selected !== (n.id === id))
+        ? nodes.map((n) => (!!n.selected === (n.id === id) ? n : { ...n, selected: n.id === id }))
+        : nodes,
+    );
+    // Escape ends it wherever the focus is, unless something open took the key
+    // first. On the document: ahead of the page's own keys, on the window.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setInteractive(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [interactive, setInteractive, setNodes]);
+
+  const { finger, onPress, onKey: onArrowKey } = useFinger();
+  // Keys on a frame itself, before React Flow's own: Enter on the frame
+  // selected uses its screen, and the Escape that ends that leaves the frame
+  // selected (React Flow's would deselect it).
+  const handleFrameKeys = useCallback(
+    (e: React.KeyboardEvent) => {
+      onArrowKey(e);
+      const target = e.target as HTMLElement;
+      if (!target.matches(".react-flow__node, .iframe-node-container")) return;
+      const id = target.closest<HTMLElement>(".react-flow__node")?.dataset.id;
+      const selected = nodesRef.current.filter((n) => n.selected);
+      const node = selected.length === 1 && selected[0]!.id === id ? selected[0] : undefined;
+      if (e.key === "Escape" && interactive) setInteractive(null);
+      else if (e.key === "Enter" && !interactive && node) setInteractive(node.data.componentName);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    [interactive, setInteractive, onArrowKey],
   );
 
   const handleNodesChangeRef = useRef(handleNodesChange);
@@ -1061,6 +1426,7 @@ export const Canvas = ({
       }
       // Rendered, or never will be: its place in the loading queue is free.
       frameRendered.get(componentName)?.();
+      frameReports.get(componentName)?.(type === "component-failed" ? "failed" : "drawn");
       if (type === "component-failed") return;
       // A size set in the size menu stays: only an Auto height takes the
       // component's.
@@ -1111,11 +1477,24 @@ export const Canvas = ({
       const newComponents = components.filter(
         (c) => !existingComponentNames.has(c.name)
       );
-      const keptNodes = currentNodes.filter((n) =>
-        componentNames.has(n.data.componentName),
-      );
+      // Sigrid: a frame that stays takes its address and its texts as they are
+      // now: a new theme is a new address.
+      const byName = new Map(components.map((c) => [c.name, c]));
+      const keptNodes = currentNodes
+        .filter((n) => componentNames.has(n.data.componentName))
+        .map((n) => {
+          const component = byName.get(n.data.componentName)!;
+          const data = frameData(component, frameUrl);
+          return (["url", "label", "detail", "notes"] as const).every((k) => data[k] === n.data[k])
+            ? n
+            : { ...n, ariaLabel: frameLabel(component), data: { ...n.data, ...data } };
+        });
 
-      if (newComponents.length === 0 && keptNodes.length === currentNodes.length) {
+      if (
+        newComponents.length === 0 &&
+        keptNodes.length === currentNodes.length &&
+        keptNodes.every((n, i) => n === currentNodes[i])
+      ) {
         return currentNodes;
       }
 
@@ -1146,7 +1525,7 @@ export const Canvas = ({
     if (arriving.some((c) => layoutMap.has(c.name))) scheduleSave();
     // The first frames of an empty canvas: brought into view, as the frames
     // the canvas opens with are.
-    if (shown.size === 0 && arriving.length > 0) void reactFlow.fitView();
+    if (shown.size === 0 && arriving.length > 0) void reactFlow.fitView(FIT);
   }, [components, frameUrl, setNodes, scheduleSave, reactFlow]);
 
   // After a box selection xyflow keeps a selection rect on top of the selected
@@ -1192,14 +1571,18 @@ export const Canvas = ({
   }, [store, toolbarLayer]);
 
   const touch = useCoarsePointer();
+  // Sigrid: the map is there while a frame is out of sight: with all of them on
+  // show it would only cover one.
+  const mapped = useStore((s) => s.nodes.some((n) => !inView(s, n.id)));
 
   const focusMiniMapNode = useCallback(
     (_: React.MouseEvent, node: IframeReactFlowNode) => {
-      reactFlow.fitView({ nodes: [{ id: node.id }], duration: 300, padding: 0.3 });
+      reactFlow.fitView({ nodes: [{ id: node.id }], duration: flight(), padding: FRAME_PADDING, maxZoom: 1 });
     },
     [reactFlow],
   );
 
+  const live = useLiveFrames(maxLive, interactive);
   const frameActions = useMemo(
     () => ({
       onFullscreen,
@@ -1211,23 +1594,33 @@ export const Canvas = ({
       framesTakePointer,
       onFrameActivity,
       readOnly,
+      interactive,
+      setInteractive,
+      live,
     }),
-    [onFullscreen, sizeMenu, resizeFrame, onSeeCode, onRefresh, frameLayer, framesTakePointer, onFrameActivity, readOnly],
+    [onFullscreen, sizeMenu, resizeFrame, onSeeCode, onRefresh, frameLayer, framesTakePointer, onFrameActivity, readOnly, interactive, setInteractive, live],
   );
 
   return (
     <CanvasControlsContext.Provider value={controls}>
     <FrameActionsContext.Provider value={frameActions}>
      <ToolbarLayerContext.Provider value={toolbarLayer}>
-      <div className={cn("h-full w-full bg-(--ad-canvas) relative", className)}>
+      <div
+        className={cn("@container/canvas h-full w-full bg-paper-2 relative", className)}
+        onPointerDownCapture={onPress}
+        onKeyDownCapture={handleFrameKeys}
+      >
         <ReactFlow
+          aria-label="Frame positions"
           nodes={nodes}
-          onNodesChange={handleNodesChange}
+          onNodesChange={(changes) => handleNodesChange(changes.toArray())}
           nodeTypes={nodeTypes}
           fitView
+          fitViewOptions={fitViewOptions}
           maxZoom={8}
           minZoom={0.05}
-          nodesDraggable={!readOnly}
+          // Sigrid: under a finger a frame isn't dragged, so the swipe is the view's.
+          nodesDraggable={!readOnly && !finger}
           nodesConnectable={false}
           elementsSelectable={true}
           selectNodesOnDrag={true}
@@ -1246,23 +1639,25 @@ export const Canvas = ({
           selectionKeyCode={keysOff ? null : undefined}
           multiSelectionKeyCode={keysOff ? null : undefined}
           zoomActivationKeyCode={keysOff ? null : undefined}
+          // Sigrid: two quick taps on a frame use it, they don't zoom.
+          zoomOnDoubleClick={!finger}
           onlyRenderVisibleElements={false}
-          proOptions={{ hideAttribution: true }}
         >
           {/* Phones have no room for it: they pinch and drag instead. */}
-          {!touch && (
+          {!touch && mapped && (
             <MiniMap
               position="bottom-right"
+              className="@max-lg/canvas:hidden"
               pannable
               zoomable
               onNodeClick={focusMiniMapNode}
-              // The titlebar's colour. No dimming outside the viewport, or the
+              // No dimming outside the viewport, or the
               // whole map turns near-black: its outline marks it instead.
-              bgColor="var(--ad-chrome)"
-              nodeColor={miniMapNodeColor[theme]}
+              bgColor="var(--color-raised)"
+              nodeColor={miniMapNodeColor}
               nodeBorderRadius={6}
               maskColor="transparent"
-              maskStrokeColor={MINIMAP[theme].view}
+              maskStrokeColor="var(--color-ink-mute)"
               maskStrokeWidth={1}
               style={miniMapStyle}
             />

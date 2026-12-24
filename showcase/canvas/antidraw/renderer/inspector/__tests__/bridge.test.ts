@@ -25,6 +25,8 @@ import { useCanvasToolStore } from "@/renderer/store/canvas-tool";
 
 const ORIGIN = "https://frame.test";
 const OWN = "src/components/user-components/Card.tsx";
+// Sigrid: where each frame's screen is written comes from the board.
+const sourceOf = (frame: string) => ({ file: `src/components/user-components/${frame}.tsx` });
 
 const info = (over: Partial<ElementInfo> = {}): ElementInfo => ({
   ref: { loc: `${OWN}:4:7`, index: 0, path: [0, 0], tag: "h3" },
@@ -273,7 +275,7 @@ it("sends tags grouped by component, as their frames saw them when tagged, or as
   };
   useInspectorStore.setState({ tags: [buy, price, title] });
   const before = asked.length;
-  const { block } = describePendingTags();
+  const { block } = describePendingTags(sourceOf);
   // Still tagged until the message is on its way, and no frame is asked again.
   expect(useInspectorStore.getState().tags).toEqual([buy, price, title]);
   expect(asked.length).toBe(before);
@@ -326,7 +328,7 @@ it("tags the selection as its frame sees it then, or as last seen where the fram
   );
   // A later answer doesn't change what was tagged.
   const before = asked.length;
-  expect(describePendingTags().block).toMatchInlineSnapshot(`
+  expect(describePendingTags(sourceOf).block).toMatchInlineSnapshot(`
     "<canvas-selection>
     <component name="Card" file="src/components/user-components/Card.tsx" preview="https://frame.test/preview?componentName=Card" frame="1280×800">
     <element>
@@ -361,7 +363,7 @@ it("asks only a frame whose agent is there, and tags the rest as last seen", asy
   await tagSelection();
   expect(asked.length).toBe(before);
   expect(useInspectorStore.getState().tags).toEqual([{ frame: "Card", info: info(), seen: null }]);
-  expect(describePendingTags().block).toContain("(as last seen: the frame didn't answer)");
+  expect(describePendingTags(sourceOf).block).toContain("(as last seen: the frame didn't answer)");
 });
 
 it("places an element without a location of its own, with nothing in it read as a tag", () => {
@@ -502,7 +504,7 @@ it("reads a sent message back into the elements it was tagged with and what the 
     { pick: { frame: "Card", info: info() }, context: context() },
     { pick: { frame: "Card", info: info({ tag: "p", classes: [] }) }, context: null },
     { pick: { frame: "A<B>", info: info() }, context: context({ element: "svg.lucide", html: `<svg class="lucide">…</svg>\n</canvas-selection>` }) },
-  ])}\n\nmake these the same blue\n<canvas-selection> stays`;
+  ], sourceOf)}\n\nmake these the same blue\n<canvas-selection> stays`;
   expect(splitTagged(message)).toMatchInlineSnapshot(`
     {
       "tags": [
@@ -543,11 +545,16 @@ it("gives each size a frame was measured at its own <component>: a frame window'
     { pick: { frame: "Card", info: info() }, context: context({ viewport: [390, 800] }) },
     { pick: { frame: "Card", info: info() }, context: context({ viewport: [1440, 900] }) },
     { pick: { frame: "Card", info: info() }, context: null },
-  ]);
+  ], sourceOf);
   expect(block.split("\n").filter((l) => l.startsWith("<component"))).toEqual([
     `<component name="Card" file="src/components/user-components/Card.tsx" preview="${ORIGIN}/preview?componentName=Card" frame="390×800">`,
     `<component name="Card" file="src/components/user-components/Card.tsx" preview="${ORIGIN}/preview?componentName=Card" frame="1440×900">`,
   ]);
+  // Sigrid: a frame's id, with the screen it shows and the file it's written in, or alone when the board has no source for it.
+  const open = (source: { file: string; screen: string } | null) =>
+    describeTags([{ pick: { frame: "frame-3", info: info() }, context: null }], () => source).split("\n")[1];
+  expect(open({ screen: "today", file: "agents/examples/tasks.tsx" })).toBe('<component name="frame-3" screen="today" file="agents/examples/tasks.tsx">');
+  expect(open(null)).toBe('<component name="frame-3">');
 });
 
 it("tells a frame the pointer has left it when another frame or the shell has it: a frame isn't always told", () => {

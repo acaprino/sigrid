@@ -10,12 +10,15 @@ import tailwind from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { sigrid } from '../bin/css-optimize.mjs'
+import { tagSource } from './canvas/antidraw/plugin-runtime/tag-source.mjs'
 
 export default defineConfig({
   // Each HTML entry is a separate page. Unknown routes must not serve the showcase shell.
   appType: 'mpa',
   root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [
+    // Dev server only: Sigrid Canvas tells an agent the file and line of the element a comment is on.
+    tagSource({ root: fileURLToPath(new URL('..', import.meta.url)) }),
     react(),
     tailwind(),
     // The showcase is built as an app is: its browser tests then run on the stylesheet the plugin leaves. It shows

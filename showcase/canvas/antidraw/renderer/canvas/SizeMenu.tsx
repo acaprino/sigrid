@@ -1,124 +1,111 @@
-import { useId, useRef, useState, type ComponentType, type KeyboardEvent } from "react";
-import { ArrowLeftRight, Check, ChevronDown, Proportions } from "lucide-react";
-import { Listbox, ListboxItem } from "@ui-sdk/react/listbox";
-import { NumberInput, NumberInputControl, NumberInputGroup, NumberInputScrubArea } from "@ui-sdk/react/number-input";
-import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
-import { ToolbarButton } from "@ui-sdk/react/toolbar";
-import { cn } from "@/renderer/lib/utils";
-import { MIN_SIZE, PRESETS, presetAt, type FrameSize } from "./frame-size";
+import { useEffect, useId, useRef, useState, type ComponentType, type KeyboardEvent, type RefObject } from "react";
+import { Button, Icon, Input, Popover, PopoverContent, PopoverTrigger, Separator } from "@acaprino/sigrid/primitives";
+import { ToolbarButton } from "@acaprino/sigrid/layout";
+import { MAX_SIZE, MIN_SIZE, PRESETS, clampSize, presetAt, type FrameSize } from "./frame-size";
 
 // A frame's size, in its toolbar (PillToggleToolbar). The button names the
 // frame's size (Tablet), and its menu lists the presets with a check at the
 // right edge for the one the frame is. Custom isn't something to pick: it's
 // checked whenever the size is no preset's, and clicking it puts the cursor
 // in W. A swap button between W and H turns the frame on its side. A preset
-// sets both the width and the height; clearing H lets the height hug the
-// content (Auto), which is a custom size.
+// sets both the width and the height.
 //
 // Arrow keys in the list only move the highlight: Enter, Space or a click
 // picks the size, so the frame resizes once, not at every row on the way.
+//
+// Sigrid: the markup is the toolkit's. Auto, stepping by the arrows and
+// scrubbing on a label are left out: a size is one entry of the board's
+// history, so a field changes it once, on Enter or on leaving it.
 
-// The toolbar's buttons. Must sit in the toolbar's (@ui-sdk) Toolbar.
-export const toolButton =
-  "flex items-center justify-center gap-[5px] h-[26px] rounded-md text-xs font-medium text-(--ad-ink-50) outline-none transition-colors hover:text-(--ad-ink-70) hover:bg-(--ad-w-06) focus-visible:text-(--ad-ink-80) focus-visible:ring-1 focus-visible:ring-(--ad-focus)";
-
-// A W or H field, styled as the Design panel's number field. What's typed
-// reaches the frame on Enter or on leaving the field, so typing 1280 doesn't
-// run the frame through 12 and 128 on the way, and Esc drops it. Steps and
-// scrubs apply as they happen; from an empty field they start at
-// `whenEmpty`, not the minimum. Home and End move the cursor, as in any
-// text field, and don't set the size to the minimum (a spinbutton's own).
+// A W or H field. What's typed reaches the frame on Enter or on leaving the
+// field, so typing 1280 doesn't run the frame through 12 and 128 on the way,
+// and Esc drops it. Out of the limits, it takes the nearest; empty or no
+// number, the size the frame has.
 const SizeField = ({
   axis,
   id,
   value,
-  placeholder,
   autoFocus,
-  whenEmpty,
+  dropped,
   onChange,
 }: {
   axis: "W" | "H";
   id?: string;
-  value: number | null;
-  placeholder?: string;
+  value: number;
   autoFocus?: boolean;
-  whenEmpty?: () => number;
-  onChange: (n: number | null) => void;
+  // Escape was pressed: what's typed isn't applied as the field loses the
+  // focus (the menu closing), which commits it.
+  dropped: RefObject<boolean>;
+  onChange: (n: number) => void;
 }) => {
   // undefined: nothing is being typed, and the field shows the frame's size.
-  const [typed, setTyped] = useState<number | null | undefined>(undefined);
-  const shown = typed === undefined ? value : typed;
-  const apply = (n: number | null) => {
-    setTyped(undefined);
-    onChange(n);
+  const [typed, setTyped] = useState<string | undefined>(undefined);
+  // Read by the blur a closing menu brings, before the next render.
+  const pending = useRef<string | undefined>(undefined);
+  const type = (text: string | undefined) => {
+    pending.current = text;
+    setTyped(text);
   };
-  // Esc was pressed: what's typed isn't applied as the field loses the focus
-  // (the menu closing), which commits it.
-  const dropped = useRef(false);
-  const ownKeys = (e: KeyboardEvent) => {
-    if (e.key === "Home" || e.key === "End") e.stopPropagation();
-    if (e.key === "Escape") {
-      dropped.current = true;
-      setTyped(undefined);
-    }
+  const commit = () => {
+    const text = pending.current?.trim();
+    type(undefined);
+    if (dropped.current || !text || !Number.isFinite(Number(text))) return;
+    const n = clampSize(Number(text));
+    if (n !== value) onChange(n);
   };
   return (
-    <NumberInput
-      value={shown}
-      onValueChange={(n, details) => {
-        if (details.reason === "input-change") setTyped(n);
-        else if (shown === null && n !== null && whenEmpty && details.reason !== "input-commit") apply(whenEmpty());
-        else apply(n);
-      }}
-      onValueCommit={(n) => {
-        if (dropped.current) dropped.current = false;
-        else apply(n);
-      }}
-      min={MIN_SIZE}
-      step={1}
-      largeStep={10}
-      format={{ useGrouping: false }}
-    >
-      <NumberInputGroup
-        // Ahead of the field's own key handling.
-        onKeyDownCapture={ownKeys}
-        className="flex items-center h-7 w-[62px] rounded-[6px] bg-(--ad-field) hover:bg-(--ad-field-hover) ring-1 ring-inset ring-transparent focus-within:ring-(--ad-focus) text-[12px]">
-        <NumberInputScrubArea
-          pixelsPerStep={1}
-          className="self-stretch grid place-items-center min-w-5 pl-1.5 pr-1 text-[11px] text-(--ad-text-4) hover:text-[#F2F2F2] light:hover:text-[#1E1E1E] cursor-ew-resize select-none touch-none"
-        >
-          <span aria-hidden="true">{axis}</span>
-        </NumberInputScrubArea>
-        <NumberInputControl
-          id={id}
-          aria-label={axis === "W" ? "Width" : "Height"}
-          placeholder={placeholder}
-          data-autofocus={autoFocus || undefined}
-          onFocus={(e) => {
-            dropped.current = false;
-            e.currentTarget.select();
-          }}
-          onBlur={() => setTyped(undefined)}
-          className="w-full min-w-0 pr-1.5 bg-transparent dk-mono tabular-nums text-[#F2F2F2] light:text-[#1E1E1E] placeholder:text-(--ad-text-4) outline-none"
-        />
-      </NumberInputGroup>
-    </NumberInput>
+    <div className="flex items-center gap-1">
+      <span aria-hidden="true" className="text-xs text-ink-mute">{axis}</span>
+      <Input
+        id={id}
+        aria-label={axis === "W" ? "Width" : "Height"}
+        title={`${MIN_SIZE} to ${MAX_SIZE}`}
+        inputMode="numeric"
+        autoComplete="off"
+        data-autofocus={autoFocus || undefined}
+        value={typed ?? String(value)}
+        onChange={(e) => type(e.target.value)}
+        onFocus={(e) => {
+          // After the press that brought the focus has put its cursor.
+          const field = e.currentTarget;
+          requestAnimationFrame(() => field.select());
+        }}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") commit();
+        }}
+        className="w-16 tabular-nums"
+      />
+    </div>
   );
 };
 
-// One row of the menu. The check at the right edge is the only thing that says
-// which size the frame is; the fill and ring say where the keyboard is, which
-// can be another row until Enter picks it.
-const row = "flex items-center gap-2 h-9 px-2 rounded-lg cursor-default hover:bg-(--ad-w-06)";
-const presetRow = cn(
-  row,
-  "group outline-none data-highlighted:bg-(--ad-w-06) focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--ad-focus)",
+// A size as its shape, in the room of an icon.
+const Shape = ({ w, h }: { w: number; h: number }) => (
+  <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
+    <span className="border-[1.5px] border-current" style={{ width: (16 * w) / Math.max(w, h), height: (16 * h) / Math.max(w, h) }} />
+  </span>
 );
 
 // Arrow keys typed in a W/H field are the field's: they don't reach the
 // toolbar the menu opened from.
 const keepArrows = (e: KeyboardEvent) => {
   if (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End") e.stopPropagation();
+};
+
+const moveInList = (e: KeyboardEvent<HTMLDivElement>) => {
+  keepArrows(e);
+  const rows = [...e.currentTarget.querySelectorAll<HTMLElement>("button")];
+  const at = rows.indexOf(document.activeElement as HTMLElement);
+  const to =
+    e.key === "ArrowDown" ? (at + 1) % rows.length
+    : e.key === "ArrowUp" ? (at - 1 + rows.length) % rows.length
+    : e.key === "Home" ? 0
+    : e.key === "End" ? rows.length - 1
+    : undefined;
+  if (to === undefined || at === -1) return;
+  e.preventDefault();
+  rows[to]?.focus();
 };
 
 export const SizeMenu = ({
@@ -129,7 +116,7 @@ export const SizeMenu = ({
 }: {
   size: FrameSize;
   // Called with how to change the frame's size as it is when applied, so
-  // quick steps and scrubs build on each other.
+  // quick changes build on each other.
   onSizeChange: (update: (size: FrameSize) => FrameSize) => void;
   // The height the frame hugs to right now, for the first step out of Auto.
   huggedHeight: () => number;
@@ -139,121 +126,93 @@ export const SizeMenu = ({
 }) => {
   const [open, setOpen] = useState(false);
   const widthId = useId();
+  const content = useRef<HTMLDivElement>(null);
+  const dropped = useRef(false);
+  // On the window, ahead of the menu's own Escape, which closes it.
+  useEffect(() => {
+    if (!open) return;
+    dropped.current = false;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") dropped.current = true;
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open]);
 
   const at = presetAt(size);
-  const TriggerIcon = at ? at.preset.Icon : Proportions;
+  const height = size.h ?? huggedHeight();
   const dims = `${size.w} × ${size.h ?? "Auto"}`;
+  const name = at ? at.preset.label : "Custom";
 
   // Turns the frame on its side. An Auto height has nothing to swap with.
   const swap = () => onSizeChange((s) => (s.h === null ? s : { w: s.h, h: s.w }));
 
+  const change = (next: boolean) => {
+    // A press outside takes the menu away before the field loses the focus:
+    // what was typed is applied first.
+    if (!next && content.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+    setOpen(next);
+  };
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <ToolbarButton
-        render={<PopoverTrigger />}
-        aria-label={`Frame size: ${at ? at.preset.label : "Custom"}, ${dims}`}
-        title={dims}
-        className={cn(
-          toolButton,
-          "gap-1.5 pl-2 pr-1.5 whitespace-nowrap data-open:bg-(--ad-w-10) data-open:text-(--ad-ink)",
-        )}
-      >
-        <TriggerIcon size={14} aria-hidden="true" className={cn("transition-transform", at?.turned && "rotate-90")} />
-        {at ? at.preset.label : "Custom"}
-        <ChevronDown size={12} aria-hidden="true" className="text-(--ad-ink-40)" />
-      </ToolbarButton>
+    <Popover open={open} onOpenChange={change}>
+      <PopoverTrigger asChild>
+        <ToolbarButton
+          label={`Frame size: ${name}, ${dims}`}
+          title={dims}
+          keepWord
+          actionDisplay="both"
+          icon={<Shape w={size.w} h={height} />}
+        >
+          <span className="@max-lg/canvas:hidden">{name}</span>
+          <Icon name="chevronDown" className="size-3" />
+        </ToolbarButton>
+      </PopoverTrigger>
       <PopoverContent
+        ref={content}
         aria-label="Frame size"
-        side="bottom"
         align="start"
-        sideOffset={10}
-        initialFocus="[data-autofocus]"
-        // In <body>, not in the toolbar (inside the canvas): the keys pressed
-        // in it are the menu's, not the canvas's (the shell's tools take keys
-        // pressed on the canvas first), and it doesn't take the toolbar's styles.
-        container={document.body}
+        sideOffset={8}
         // nokey: as the toolbar's (Canvas's FrameToolbar): React Flow's node
         // gets the menu's keys through React's tree all the same.
-        className="nokey w-[276px] p-1 rounded-xl bg-(--ad-float) text-(--ad-ink) font-normal shadow-(--ad-popover-shadow) origin-(--transform-origin) transition-[opacity,scale] duration-150 data-starting-style:opacity-0 data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:scale-[0.98] motion-reduce:transition-none"
+        className="nokey nodrag nopan flex w-72 pointer-coarse:w-80 flex-col gap-2 p-2"
       >
-        <Listbox
-          aria-label="Presets"
-          activation="manual"
-          value={at ? at.preset.id : null}
-          onValueChange={(id) => {
-            const preset = PRESETS.find((p) => p.id === id);
-            if (preset) onSizeChange(() => ({ w: preset.w, h: preset.h }));
-          }}
-          className="flex flex-col"
-        >
+        <div role="group" aria-label="Presets" onKeyDown={moveInList} className="flex flex-col">
           {PRESETS.map((p) => {
             const checked = at?.preset.id === p.id;
             const turned = checked && at.turned;
             return (
-              <ListboxItem
+              <Button
                 key={p.id}
-                value={p.id}
-                label={p.label}
+                variant="ghost"
+                aria-pressed={checked}
                 data-autofocus={checked || undefined}
-                className={presetRow}
+                data-size-preset={p.id}
+                onClick={() => onSizeChange(() => ({ w: p.w, h: p.h }))}
+                className="w-full justify-start"
               >
-                <p.Icon
-                  size={14}
-                  aria-hidden="true"
-                  className={cn("text-(--ad-ink-55) transition-transform", turned && "rotate-90")}
-                />
-                <span className="text-xs text-(--ad-ink-85)">{p.label}</span>
-                <span className="ml-auto dk-mono text-[11px] tabular-nums text-(--ad-ink-50)">
+                <Shape w={turned ? p.h : p.w} h={turned ? p.w : p.h} />
+                <span>{p.label}</span>
+                <span className="ms-auto text-xs font-normal tabular-nums text-ink-mute">
                   {turned ? `${p.h} × ${p.w}` : `${p.w} × ${p.h}`}
                 </span>
-                <Check
-                  size={12}
-                  aria-hidden="true"
-                  className="shrink-0 text-(--ad-ink) opacity-0 group-data-selected:opacity-100"
-                />
-              </ListboxItem>
+                <Icon name="check" className={checked ? "size-3.5" : "invisible size-3.5"} />
+              </Button>
             );
           })}
-        </Listbox>
-        <div className="h-px bg-(--ad-hair-06) my-1 mx-1" />
-        <div className="flex items-center gap-2 pr-2">
-          <label htmlFor={widthId} className={cn(row, "flex-1")}>
-            <Proportions size={14} aria-hidden="true" className="text-(--ad-ink-55)" />
-            <span className="text-xs text-(--ad-ink-85)">Custom</span>
+        </div>
+        <Separator />
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <label htmlFor={widthId} className="text-sm text-ink-soft">
+            Custom
           </label>
-          <div role="group" aria-label="Custom size" className="flex items-center gap-0.5" onKeyDown={keepArrows}>
-            <SizeField
-              axis="W"
-              id={widthId}
-              value={size.w}
-              autoFocus={!at}
-              whenEmpty={() => size.w}
-              onChange={(n) => n !== null && onSizeChange((s) => ({ ...s, w: n }))}
-            />
-            <button
-              type="button"
-              aria-label="Swap width and height"
-              title="Swap width and height"
-              disabled={size.h === null}
-              onClick={swap}
-              className="grid place-items-center h-7 w-5 rounded-[5px] text-(--ad-text-4) outline-none transition-colors hover:text-[#F2F2F2] light:hover:text-[#1E1E1E] hover:bg-(--ad-w-06) focus-visible:text-[#F2F2F2] light:focus-visible:text-[#1E1E1E] focus-visible:ring-1 focus-visible:ring-(--ad-focus) disabled:opacity-35 disabled:pointer-events-none"
-            >
-              <ArrowLeftRight size={12} aria-hidden="true" />
-            </button>
-            <SizeField
-              axis="H"
-              value={size.h}
-              placeholder="Auto"
-              whenEmpty={huggedHeight}
-              onChange={(n) => onSizeChange((s) => ({ ...s, h: n }))}
-            />
+          <div role="group" aria-label="Custom size" className="flex items-center gap-2" onKeyDown={keepArrows}>
+            <SizeField axis="W" id={widthId} value={size.w} autoFocus={!at} dropped={dropped} onChange={(n) => onSizeChange((s) => ({ ...s, w: n }))} />
+            <Button size="icon-sm" variant="ghost" aria-label="Swap width and height" title="Swap width and height" disabled={size.h === null} onClick={swap}>
+              <Icon name="swap" />
+            </Button>
+            <SizeField axis="H" value={height} dropped={dropped} onChange={(n) => onSizeChange((s) => ({ ...s, h: n }))} />
           </div>
-          <Check
-            size={12}
-            aria-hidden="true"
-            data-custom-check=""
-            className={cn("shrink-0 text-(--ad-ink)", at && "opacity-0")}
-          />
         </div>
         {Covers && <Covers />}
       </PopoverContent>

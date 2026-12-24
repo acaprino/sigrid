@@ -45,8 +45,9 @@ export function flowSource(id: string): LoadedSource | null {
       kind: 'flow', id: 'flow:' + flow.id, name: flow.exercise ? flow.title : `${flow.reference} · ${flow.title}`,
       file: flow.exercise ? 'showcase/scenarios/catalog.ts' : 'showcase/flow-studies.ts',
     },
-    // Step titles repeat across flows and can repeat inside one: a step is named by its number.
-    screens: flow.screens.map((step, i) => ({ id: String(i + 1), name: `${i + 1}. ${step.title}` })),
+    // Step titles repeat across flows and can repeat inside one: a step's name has its number, after
+    // the title, since a frame's own number comes before it.
+    screens: flow.screens.map((step, i) => ({ id: String(i + 1), name: `${step.title} (step ${i + 1})` })),
     device: flow.platform === 'desktop' ? 'desktop' : 'phone',
     theme: flow.look.theme,
     themes: THEME_PRESET_IDS,

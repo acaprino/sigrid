@@ -669,6 +669,28 @@ test("passes the wheel to the shell, whose canvas pans with it, not cancelled: t
   })
 })
 
+test("Sigrid: a finger's tap stays a click, and its swipe pans the canvas by the way it went on the screen", () => {
+  tool("comment")
+  const touch = (type: string, ...at: { x: number; y: number }[]) => {
+    const e = new Event(type, { bubbles: true, composed: true, cancelable: true })
+    Object.assign(e, { touches: at.map(({ x, y }) => ({ screenX: x, screenY: y, clientX: 5, clientY: 6 })) })
+    catcher().dispatchEvent(e)
+    return e.defaultPrevented
+  }
+  // Cancelled, the browser would make no click of it.
+  expect(touch("touchstart", { x: 100, y: 300 })).toBe(false)
+  expect(touch("touchend")).toBe(false)
+  sent.length = 0
+  touch("touchstart", { x: 100, y: 300 })
+  expect(touch("touchmove", { x: 100, y: 240 })).toBe(true)
+  expect(sent.at(-1)!.msg).toMatchObject({ type: "wheel", x: 5, y: 6, deltaX: 0, deltaY: 50, ctrlKey: false })
+  sent.length = 0
+  // A second finger is a pinch, not a swipe.
+  touch("touchmove", { x: 100, y: 230 }, { x: 200, y: 300 })
+  touch("touchmove", { x: 100, y: 200 })
+  expect(sent).toEqual([])
+})
+
 test("passes the tools' keys to the shell, down and up, and leaves the browser's alone", () => {
   const page = vi.fn()
   window.addEventListener("keydown", page)

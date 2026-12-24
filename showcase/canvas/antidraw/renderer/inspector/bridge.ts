@@ -313,6 +313,12 @@ async function selecting(frame: string, msg: Request, keep = false) {
 
 export const select = (frame: string, ref: ElementRef | null) => selecting(frame, { type: "select", ref });
 
+// Sigrid: the first element of a frame's screen, for the keyboard: the arrows go on from there.
+export const pickFirst = (frame: string) => {
+  clearSelection();
+  return selecting(frame, { type: "walk", dir: "child" });
+};
+
 export async function walk(dir: WalkDirection) {
   const selection = store.getState().selection;
   if (selection) await selecting(selection.frame, { type: "walk", dir });

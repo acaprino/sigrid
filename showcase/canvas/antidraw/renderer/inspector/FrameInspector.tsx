@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useStoreApi } from "@xyflow/react";
+import { useReactFlowStoreApi } from "@xyflow/react";
 import type { WheelMode } from "@/agent/protocol";
 import { onFrameWheel, registerFrame, setFrameTool } from "./bridge";
 import { useInspectorStore } from "./store";
@@ -78,7 +78,7 @@ const useOutlineZoom = (frame: string) => {
   const selected = useInspectorStore((s) => s.selection?.frame === frame);
   const commented = useCommentStore((s) => s.box?.frame === frame);
   const outlined = selected || commented;
-  const flow = useStoreApi();
+  const flow = useReactFlowStoreApi().viewportStore; // Sigrid: React Flow 13 keeps the viewport in a store of its own
   const [zoom, setZoom] = useState(() => flow.getState().transform[2]);
   useEffect(() => {
     if (!outlined) return;

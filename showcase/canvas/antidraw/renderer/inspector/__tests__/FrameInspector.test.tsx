@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { ReactFlowProvider, useStoreApi } from "@xyflow/react";
+import { ReactFlowProvider, useReactFlowStoreApi } from "@xyflow/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ElementInfo } from "@/agent/protocol";
 import { useCommentStore } from "@/renderer/comments/store";
@@ -33,12 +33,12 @@ const info: ElementInfo = {
 };
 
 let root: Root;
-let flow: ReturnType<typeof useStoreApi>;
+let flow: ReturnType<typeof useReactFlowStoreApi>;
 const Grab = () => {
-  flow = useStoreApi();
+  flow = useReactFlowStoreApi();
   return null;
 };
-const zoomTo = (z: number) => act(() => flow.setState({ transform: [0, 0, z] }));
+const zoomTo = (z: number) => act(() => flow.viewportStore.setState({ transform: [0, 0, z] }));
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 const to = (frame: string) => sent.filter((m) => m.frame === frame);
 
