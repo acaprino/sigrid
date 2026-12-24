@@ -88,7 +88,7 @@ const DETAIL_SUMMARIES: Record<string, string> = {
 /** Demos whose live preview is a few small controls: they stand centred on a stage of their own, not in its corner. */
 const STAGED_DEMOS = new Set([
   'toggle-group', 'checkbox', 'switch', 'tabs', 'radio', 'menu', 'popover', 'sheet', 'badge', 'avatar', 'logo',
-  'searchable-select', 'swatches', 'color-fan', 'empty', 'overlays', 'confirm', 'hover-card', 'lightbox', 'attachment-viewer',
+  'searchable-select', 'swatches', 'color-fan', 'empty', 'overlays', 'confirm', 'hover-card', 'lightbox',
 ])
 
 /** The active detail supplies its header actions, sibling switcher, import snippet, and drawer triggers. */

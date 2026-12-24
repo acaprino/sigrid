@@ -825,7 +825,7 @@ export function ViewerDemo({ animated }: { animated: boolean }) {
         <Button variant="outline" onClick={() => setViewerKind('error')}>Error state</Button>
       </Row>
       <Row label="inline">
-        <div className="w-full max-w-xl">
+        <div className="w-full"><div className="max-w-xl">
           <AttachmentViewer
             presentation="inline"
             bounded
@@ -839,7 +839,7 @@ export function ViewerDemo({ animated }: { animated: boolean }) {
             onOpenOriginal={() => {}}
             animated={animated}
           />
-        </div>
+        </div></div>
       </Row>
       <AttachmentViewer
         open={viewerKind !== null}
