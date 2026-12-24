@@ -13,6 +13,7 @@ import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, 
 import { FOCUS_FIELD, FOCUS_RING, FOCUS_RING_SWATCH, FOCUS_WITHIN_FIELD } from "../lib/focus"
 import { PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from "../lib/rows"
 import { cn } from "../lib/utils"
+import { Tooltip } from "../primitives/tooltip"
 import type { ColorHarmony } from "../theme-catalog"
 import { harmonyColors, isAccentColor } from "../theme-engine"
 import { useWords } from "../words"
@@ -192,33 +193,35 @@ function PickerPanel({
             data-slot="color-picker-hex"
             className="h-full min-w-0 flex-1 self-stretch bg-transparent font-mono text-xs font-medium tracking-wide text-ink tabular-nums uppercase outline-hidden pointer-coarse:text-base"
           />
-          <button
-            type="button"
-            onClick={copyHex}
-            aria-label={copied ? copiedHexLabel : copyHexLabel}
-            title={copied ? copiedHexLabel : copyHexLabel}
-            className={cn(
-              "inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-mute touch-area hover:bg-ink/8 hover:text-ink active:bg-ink/12",
-              FOCUS_RING,
-            )}
-          >
-            <Icon name={copied ? "check" : "copy"} className="size-3.5" />
-          </button>
+          <Tooltip label={copied ? copiedHexLabel : copyHexLabel}>
+            <button
+              type="button"
+              onClick={copyHex}
+              aria-label={copied ? copiedHexLabel : copyHexLabel}
+              className={cn(
+                "inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-mute touch-area hover:bg-ink/8 hover:text-ink active:bg-ink/12",
+                FOCUS_RING,
+              )}
+            >
+              <Icon name={copied ? "check" : "copy"} className="size-3.5" />
+            </button>
+          </Tooltip>
           <span className="sr-only" aria-live="polite">
             {copied ? copiedHexLabel : ""}
           </span>
         </div>
         {supportsEyeDropper ? (
-          <ColorPickerPrimitive.EyeDropperTrigger
-            aria-label={pickFromScreenLabel}
-            title={pickFromScreenLabel}
-            className={cn(
-              "inline-flex size-(--control-sm) shrink-0 items-center justify-center rounded-md border border-transparent bg-ink/6 text-ink-soft touch-area hover:bg-ink/9 hover:text-ink active:bg-ink/12 pointer-coarse:size-11",
-              FOCUS_RING,
-            )}
-          >
-            <Icon name="target" className="size-4" />
-          </ColorPickerPrimitive.EyeDropperTrigger>
+          <Tooltip label={pickFromScreenLabel}>
+            <ColorPickerPrimitive.EyeDropperTrigger
+              aria-label={pickFromScreenLabel}
+              className={cn(
+                "inline-flex size-(--control-sm) shrink-0 items-center justify-center rounded-md border border-transparent bg-ink/6 text-ink-soft touch-area hover:bg-ink/9 hover:text-ink active:bg-ink/12 pointer-coarse:size-11",
+                FOCUS_RING,
+              )}
+            >
+              <Icon name="target" className="size-4" />
+            </ColorPickerPrimitive.EyeDropperTrigger>
+          </Tooltip>
         ) : null}
       </div>
 
@@ -377,10 +380,10 @@ function ColorPicker({
               className={cn(
                 "flex w-full items-center justify-between gap-2 touch-area outline-hidden",
                 surface,
+                PICKER_PRESS[resolvedVariant],
                 FIELD_TEXT,
                 resolvedVariant === "outline" && FIELD_HOVER,
                 "not-aria-invalid:data-[state=open]:border-ring",
-                PICKER_PRESS[resolvedVariant],
                 disabled && FIELD_OFF_NOW,
                 FOCUS_FIELD,
                 size === "sm" ? cn(FIELD_HEIGHT_SM, "ps-2 pe-3") : cn(FIELD_HEIGHT, "ps-3 pe-(--pad-xs)"),

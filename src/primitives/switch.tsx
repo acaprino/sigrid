@@ -7,7 +7,7 @@
 // edge sharpens, as a checkbox's does, and keeps its fill so the thumb stays 3:1 on it in dark. The hit area grows
 // with a pseudo-element, as the checkbox's: 28px on every pointer, 44px on a coarse one.
 // Behaviour: Ark UI's Switch (a hidden checkbox with `role="switch"` inside a `<label>`; Space toggles). Without
-// `animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 100 ms, never with
+// `animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in `--motion-fast`, never with
 // `prefers-reduced-motion`.
 import * as React from "react"
 import { ownColorAttrs } from "../internal/own-color"

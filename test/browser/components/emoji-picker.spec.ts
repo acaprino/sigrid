@@ -145,6 +145,17 @@ test('EmojiPicker behavior, flexible emoji/icon sets, keyboard, sound, resizing 
     const scrolledTop = await popup.locator('[data-slot="emoji-picker-list"]').evaluate((el) => el.scrollTop)
     expect(scrolledTop).toBeGreaterThan(0)
 
+    // The icon alone does not say its category: the arrows show the name of the tab they reach.
+    await page.mouse.move(5, 5)
+    await objectsTab.focus()
+    await page.keyboard.press('Home')
+    const firstTab = popup.locator('[data-slot="emoji-picker-category"]').first()
+    await expect(firstTab).toBeFocused()
+    await expect(page.locator('[data-slot="tooltip-content"]')).toHaveText((await firstTab.getAttribute('aria-label'))!)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-slot="tooltip-content"]')).toHaveCount(0)
+    await expect(popup).toBeVisible()
+
     await page.keyboard.press('Escape')
     await expect(popup).toBeHidden()
   })

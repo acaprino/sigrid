@@ -22,7 +22,8 @@ Choose `MediaGrid` for covers, `MediaShelf` for a horizontal row and `MediaStage
 a viewfinder. Choose `MediaHero` for [a screen about one pictured thing](patterns.md#a-screen-about-one-pictured-thing).
 Keep a visible subject between the two edges. Pair a value with its unit and let the person
 tap a tick position or a neighbouring wheel option. A radial `SpeedDial` needs space toward the start
-edge and in its opening direction. Its actions remain available through the trigger and arrow keys.
+edge and in its opening direction. The name of an action shows beside it on hover, on focus and while a finger aims.
+Its actions remain available through the trigger and arrow keys.
 
 For [direct manipulation](patterns.md#direct-manipulation), keep the scroll gesture available outside
 the control. Start a table range on a checkbox. When a finger would hide the value, use

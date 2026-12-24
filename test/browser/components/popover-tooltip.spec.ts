@@ -188,6 +188,22 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     await expect(tooltip).toBeHidden()
     await expect(archiveBtn).toBeFocused()
 
+    // A pointer parked in the window's corner, where the hint lies until it has its place, does not close it.
+    await page.mouse.move(5, 5)
+    await focusBefore.focus()
+    await page.keyboard.press('Tab')
+    await expect(tooltip).toContainText('Archive thread')
+    await page.waitForTimeout(600)
+    await expect(tooltip).toBeVisible()
+    // Placed, the hint takes the pointer: crossing from the button onto it keeps it open.
+    await archiveBtn.hover()
+    await tooltip.hover()
+    await page.waitForTimeout(600)
+    await expect(tooltip).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(tooltip).toBeHidden()
+    await page.mouse.move(0, 0)
+
     // Tab from an open hint to the next icon button hands the hint over: the next one opens, the first one closes.
     await focusBefore.focus()
     await page.keyboard.press('Tab')

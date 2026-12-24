@@ -44,7 +44,7 @@ export type SpeedDialProps = {
   closeLabel?: string | undefined
   /** Direction items fan out relative to the trigger: `up` (default) or `down`. */
   direction?: "up" | "down" | undefined
-  /** A quarter circle from the end edge, with compact icon targets and their names on hover. */
+  /** A quarter circle from the end edge, with compact icon targets. A name shows on hover, on focus and under a finger that aims. */
   radial?: boolean | undefined
   /** `inline` (default, anchored within its container) or `floating` (pinned to bottom-end over a screen). */
   placement?: "inline" | "floating" | undefined
@@ -56,6 +56,11 @@ export type SpeedDialProps = {
   animated?: boolean | undefined
   className?: string | undefined
 }
+
+// The name of a compact target on the arc: unseen until its target is hovered, focused or aimed at, and always its name.
+// It stands on the outside of the arc, clear of the other targets and of the finger.
+const ARC_LABEL =
+  "pointer-events-none absolute rounded-md bg-popover px-2 py-1 text-xs font-medium text-ink opacity-0 shadow-md group-hover/dial:opacity-100 group-focus-visible/dial:opacity-100 data-aimed:opacity-100"
 
 /** Expandable `+` → `×` quick-action menu that fans out labelled pill actions with staggered spring motion. */
 function SpeedDial({
@@ -261,13 +266,12 @@ function SpeedDial({
                   disabled={item.disabled}
                   data-slot="speed-dial-item"
                   data-tone={item.tone === "destructive" ? "destructive" : undefined}
-                  title={arc ? item.label : undefined}
                   style={offset}
                   {...fan?.item(item.disabled ? 0.5 : 1) as React.ButtonHTMLAttributes<HTMLButtonElement>}
                   className={cn(
                     // Moving, a pill settles at its own opacity (`fan(…).item`): 0.5 for a disabled one, as here.
                     "inline-flex h-10 shrink-0 items-center gap-3 rounded-full bg-raised px-4 text-sm font-medium whitespace-nowrap text-ink shadow-md hover:bg-paper-2 active:bg-ink/8 disabled:pointer-events-none disabled:opacity-50 touch-area",
-                    arc && "pointer-events-auto absolute size-12 justify-center px-0",
+                    arc && "group/dial pointer-events-auto absolute size-12 justify-center px-0",
                     arc && aim === index && "bg-selected text-selected-ink outline-2 outline-ring",
                     item.tone === "destructive" && "text-destructive hover:bg-destructive-soft",
                     FOCUS_RING,
@@ -275,7 +279,13 @@ function SpeedDial({
                   onClick={event => select(item, event.detail === 0 ? "keyboard" : "pointer")}
                 >
                   <Icon name={item.icon} />
-                  <span className={arc ? "sr-only" : undefined}>{item.label}</span>
+                  <span
+                    data-slot="speed-dial-label"
+                    data-aimed={aim === index || undefined}
+                    className={arc ? cn(ARC_LABEL, staggerOrder <= (ordered.length - 1) / 2 ? "end-full me-2" : cn("end-0", direction === "up" ? "bottom-full mb-1" : "top-full mt-1")) : undefined}
+                  >
+                    {item.label}
+                  </span>
                 </Pill>
               )
             })}
