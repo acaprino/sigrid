@@ -332,7 +332,7 @@ cards, bounce lifts the selected card and pressing a shade pauses a moving hinge
 - **Variants**: `DateField` (day, closes on choice, "Clear the date"), `DateTimeField` (day + optional time, "Done").
 - **States**: day rest, hover (`ink/6`), focus-visible, today (semibold + accent dash), selected (accent fill), outside month (`ink-soft`), disabled; trigger empty (placeholder `ink-soft`) / filled.
 - **Tokens**: `primary`, `primary-foreground`, `accent-hover`, `ink-soft`, `ink-mute`, `popover`, `shadow-lg`, `radius-lg` (card), `radius-md` (cells), cells 36px (44 with a finger).
-- **Composition**: Ark `DatePicker` (Root, Control, Trigger, Positioner, Content, View, ViewControl, Prev/View/NextTrigger, RangeText, Table, TableHead/Header/Body/Row/Cell/CellTrigger); `Checkbox`, `Input`, `Button`.
+- **Composition**: Ark `DatePicker` (Root, Control, Trigger, Positioner, Content, View, ViewControl, Prev/View/NextTrigger, RangeText, Table, TableHead/Header/Body/Row/Cell/CellTrigger); `Checkbox`, `Input`, `Button`. In an `inline` Root the `Calendar` is the Content itself: never put it in another one.
 - **Accessibility**: the trigger is named by the field's label; grid keyboard from Ark plus Home/End for the week; weekday headers readable with `abbr`.
 - **Ark parity**: real Ark. Not used: input, label, clearTrigger, presetTrigger, month/year selects, valueText (own button text). Data attributes used: `data-today`, `data-selected`, `data-outside-range`, `data-focus`, `data-disabled`.
 - **Park parity**: content l3, lg shadow, p 16, gap 12; nav and cells plain 36px buttons, l2; selected solid — same. Trigger = Park input md.

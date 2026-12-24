@@ -157,7 +157,7 @@ function OptionItem<O extends SelectOption>({
         >
           {renderPreview(o)}
         </div>
-        <div className="flex min-w-0 flex-1 items-start gap-2 px-3 py-2 [[data-motion]_&]:motion-safe:transition-colors [[data-motion]_&]:motion-safe:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:ease-(--motion-ease-move) group-data-highlighted:bg-selected/60 group-data-highlighted:text-ink group-active:bg-selected group-active:text-selected-ink group-data-[state=checked]:bg-selected! group-data-[state=checked]:text-selected-ink!">
+        <div className="flex min-w-0 flex-1 items-start gap-2 px-3 py-2 [[data-motion]_&]:motion-safe:transition-colors [[data-motion]_&]:motion-safe:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:ease-(--motion-ease-move) group-data-highlighted:bg-(--list-highlight) group-data-highlighted:text-ink group-active:bg-(--list-press) group-active:text-selected-ink group-data-[state=checked]:bg-selected! group-data-[state=checked]:text-selected-ink!">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <SelectPrimitive.ItemText style={o.style} title={o.label} className="truncate text-xs leading-4 font-medium">
               {o.label}
