@@ -394,6 +394,8 @@ test('Tabs behavior, keyboard activation modes, sliding highlight, overflow scro
 
     await expect(scrollPrev.locator('svg')).toHaveClass(/-scale-x-100/)
     await expect(scrollNext.locator('svg')).toHaveClass(/-scale-x-100/)
+    // The strip turns its arrow by itself: the theme leaves it, or it would turn back.
+    await expect(scrollPrev.locator('[data-icon]')).toHaveCSS('scale', 'none')
     await expect(scrollPrev).toBeDisabled()
     await expect(scrollNext).toBeEnabled()
     await scrollNext.click()
