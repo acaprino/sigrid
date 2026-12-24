@@ -255,7 +255,7 @@ function NavItem({ current = false, icon, end, description, actions, contextualA
                 onClick={() => onExpandedChange?.(!expanded)}
                 className={cn("grid size-6 shrink-0 cursor-default place-items-center rounded-md pointer-coarse:size-11", tone === "sidebar" ? "text-sidebar-mute hover:bg-sidebar-ink/10 hover:text-sidebar-ink active:bg-sidebar-ink/15" : "text-ink-mute hover:bg-ink/8 hover:text-ink active:bg-ink/12", FOCUS_RING_INSET)}
               >
-                {Turn ? <Turn open={expanded}><Icon name="chevron" className="size-3.5" /></Turn> : <Icon name="chevron" className={cn("size-3.5", expanded && "rotate-90")} />}
+                {Turn ? <Turn open={expanded}><Icon name="chevron" className="size-3.5" /></Turn> : <Icon name="chevron" className={cn("size-3.5", expanded ? "rotate-90" : "rtl:-scale-x-100")} />}
               </button>
             ) : null}
             {contextualActions !== false && actions ? <span {...rowActionAttrs(contextualActions, "group")} className="flex items-center gap-0.5">{actions}</span> : actions}

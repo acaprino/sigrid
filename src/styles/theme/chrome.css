@@ -343,8 +343,8 @@ svg[data-local-sec-tone="muted"] {
     stroke: var(--on-solid);
   }
 }
-/* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). Written with `[dir="rtl"]` rather than `:dir(rtl)` so LightningCSS never lowers it to `:lang(...)` and drops `<html dir="rtl" lang="en">`. */
-:is([dir="rtl"] [data-icon], [data-icon][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]):is(
+/* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; the scroll arrows of `Tabs` follow the direction of their own strip; `chevron` turns to open, so its call sites mirror it with `rtl:-scale-x-100`, never the names listed here). Written with `[dir="rtl"]` rather than `:dir(rtl)` so LightningCSS never lowers it to `:lang(...)` and drops `<html dir="rtl" lang="en">`. */
+:is([dir="rtl"] [data-icon], [data-icon][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"], [data-slot^="tabs-scroll-"] *):is(
   [data-icon="back"],
   [data-icon="forward"],
   [data-icon="reply"],
@@ -360,9 +360,6 @@ svg[data-local-sec-tone="muted"] {
   [data-icon="sidebarOpen"]
 ) {
   scale: -1 1;
-}
-:is([dir="rtl"] [data-slot="tabs-overflow"] [data-icon], [data-slot="tabs-overflow"][dir="rtl"] [data-icon]) {
-  scale: revert-layer;
 }
 
 /* Solid and bordered buttons: the theme's l2 radius; icon buttons read --radius-icon-button (9999px under kinetic). */

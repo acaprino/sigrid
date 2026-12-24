@@ -380,6 +380,8 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     await trigger.click()
     await expect(menu).toBeVisible()
     await expect(menu).toHaveAttribute('dir', 'rtl')
+    // The arrow of a submenu points where it opens.
+    await expect(menu.locator('[data-slot="dropdown-menu-sub-trigger"] > svg:last-child').first()).toHaveCSS('scale', '-1 1')
     await expect(menu).toBeInViewport()
     await expectNoHorizontalOverflow(stage)
     await expectCleanAudit(page)

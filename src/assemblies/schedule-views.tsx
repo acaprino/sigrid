@@ -1394,7 +1394,7 @@ export function UnscheduledTray<T extends ScheduleEvent>({
         >
           {/* The arrow of every row that opens in place (`Disclosure`): a quarter turn when open. */}
           <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
-            <Icon name="chevron" className={cn('size-3.5', open && 'rotate-90')} />
+            <Icon name="chevron" className={cn('size-3.5', open ? 'rotate-90' : 'rtl:-scale-x-100')} />
           </span>
           <span id={labelId} className="min-w-0 truncate uppercase tracking-wide">{label}</span>
           <span className="ms-auto shrink-0 font-normal tabular-nums">{events.length}</span>

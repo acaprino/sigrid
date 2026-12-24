@@ -527,7 +527,7 @@ function Caret({ open, onToggle, label }: { open: boolean | undefined; onToggle:
         FOCUS_RING,
       )}
     >
-      <Icon name="chevron" className={cn(open && 'rotate-90')} />
+      <Icon name="chevron" className={cn(open ? 'rotate-90' : 'rtl:-scale-x-100')} />
     </button>
   )
 }

@@ -336,7 +336,7 @@ export function ScheduleSpanBar({
           {detail}
         </span>
       ) : null}
-      {continuesAfter ? <Icon name="chevron" className={cn('size-3.5 text-ink-mute', hideWhenNarrow)} /> : null}
+      {continuesAfter ? <Icon name="chevron" className={cn('size-3.5 text-ink-mute rtl:-scale-x-100', hideWhenNarrow)} /> : null}
       {markWhenNarrow && roomAfter > 0 ? (
         <span
           data-slot="schedule-span-bar-beside"

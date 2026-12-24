@@ -373,7 +373,7 @@ function Chat({
                 aria-label={allWords.responseStream.bendLabel(note.text)}
                 className="flex min-w-0 items-center gap-2 text-2xs text-ink-mute"
               >
-                <Icon name="forward" aria-hidden="true" className="size-3.5 shrink-0 rtl:-scale-x-100" />
+                <Icon name="forward" aria-hidden="true" className="size-3.5 shrink-0" />
                 <span dir="auto" title={note.text} className="min-w-0 truncate">
                   {steerLabel}
                 </span>

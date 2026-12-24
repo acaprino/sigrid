@@ -167,7 +167,7 @@ function Disclosure({ label, summary, summaryWhen, collapseBelow, revealErrors, 
               {arrow}
             </motion.Turn>
           ) : (
-            <span className={cn("inline-flex", isOpen && "rotate-90")}>{arrow}</span>
+            <span className={cn("inline-flex", isOpen ? "rotate-90" : "rtl:-scale-x-100")}>{arrow}</span>
           )}
         </span>
         <span data-slot="disclosure-label" className={cn("flex min-w-0 items-center gap-2 wrap-anywhere", caption && "max-w-3/5 shrink-0")}>

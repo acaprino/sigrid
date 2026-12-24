@@ -421,11 +421,11 @@ function TraceWaterfall({
                     }}
                     className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-ink-mute hover:bg-ink/6 hover:text-ink pointer-coarse:size-11"
                   >
-                    <span aria-hidden="true" className="pointer-events-none inline-flex rtl:-scale-x-100">
+                    <span aria-hidden="true" className="pointer-events-none inline-flex">
                       {motion && turning === span.id ? (
                         <motion.Turn open={!row.collapsed}><Icon name="chevron" className="size-3" /></motion.Turn>
                       ) : (
-                        <Icon name="chevron" className={cn('size-3', !row.collapsed && 'rotate-90')} />
+                        <Icon name="chevron" className={cn('size-3', row.collapsed ? 'rtl:-scale-x-100' : 'rotate-90')} />
                       )}
                     </span>
                   </button>

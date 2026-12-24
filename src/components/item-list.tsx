@@ -1071,7 +1071,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, contextualActions, 
                   {arrow}
                 </motion.Turn>
               ) : (
-                <span aria-hidden="true" className={cn("inline-flex", shown && "rotate-90")}>
+                <span aria-hidden="true" className={cn("inline-flex", shown ? "rotate-90" : "rtl:-scale-x-100")}>
                   {arrow}
                 </span>
               )}

@@ -699,7 +699,7 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ra
           {collapsible && !query && !rows.results ? (
             <button type="button" data-slot="sidebar-group-heading" aria-expanded={shown} aria-controls={id} onClick={event => { if (event.detail) reveal.pressed(); setOpen(!shown) }} className={cn(CONTROL, current && GROUP_CURRENT)}>
               {heading}
-              {motion ? <motion.Turn key={reveal.changes} open={shown}>{arrow}</motion.Turn> : <span aria-hidden="true" className={cn("inline-flex", shown && "rotate-90")}>{arrow}</span>}
+              {motion ? <motion.Turn key={reveal.changes} open={shown}>{arrow}</motion.Turn> : <span aria-hidden="true" className={cn("inline-flex", shown ? "rotate-90" : "rtl:-scale-x-100")}>{arrow}</span>}
             </button>
           ) : (
             <div data-slot="sidebar-group-heading" className={cn("flex min-h-6 min-w-0 flex-1 items-center gap-2 px-(--row-pad) pt-1 pb-0.5", rows.results ? "text-ink-mute" : "text-sidebar-mute", GROUP_LABEL)}>

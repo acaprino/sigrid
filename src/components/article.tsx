@@ -203,7 +203,7 @@ function Turn({ target, word, end }: { target: PageTurnTarget; word: string; end
         <span className="text-2xs text-ink-mute">{word}</span>
         <span className="truncate text-sm font-medium group-hover:underline">{target.title}</span>
       </span>
-      {end ? <span className="text-ink-mute group-hover:text-ink"><Icon name="chevron" /></span> : null}
+      {end ? <span className="text-ink-mute group-hover:text-ink"><Icon name="chevron" className="rtl:-scale-x-100" /></span> : null}
     </>
   )
   return target.href !== undefined ? (

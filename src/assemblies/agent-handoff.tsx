@@ -306,7 +306,7 @@ function AgentHandoff({
                           handleAssign(pickedTask, agent)
                         }}
                       >
-                        <Icon name="moveRight" className="rtl:-scale-x-100" />
+                        <Icon name="moveRight" />
                         {words.dropOn(agent.name)}
                       </Button>
                     </div>
@@ -324,7 +324,7 @@ function AgentHandoff({
                   <div data-slot="agent-handoff-connector" aria-hidden="true" className="flex items-center justify-center gap-2 py-1 text-ink-mute">
                     <span className="h-px flex-1 bg-line" />
                     <span data-slot="agent-handoff-arrow-wide" className="inline-flex shrink-0">
-                      <Icon name="moveRight" className="size-3.5 shrink-0 rtl:-scale-x-100" />
+                      <Icon name="moveRight" className="size-3.5 shrink-0" />
                     </span>
                     <span data-slot="agent-handoff-arrow-narrow" className="hidden shrink-0">
                       <Icon name="moveDown" className="size-3.5 shrink-0" />
@@ -393,7 +393,7 @@ function AgentHandoff({
                                     aria-label={isPicked ? words.cancelAssign : words.assignTask(matchedTask.title)}
                                     onClick={(event) => togglePickup(matchedTask, fromIdx, handoff.id, event.currentTarget)}
                                   >
-                                    <Icon name={isPicked ? 'close' : 'forward'} className={cn(!isPicked && 'rtl:-scale-x-100')} />
+                                    <Icon name={isPicked ? 'close' : 'forward'} />
                                     {isPicked ? words.cancelAssign : null}
                                   </Button>
                                 ) : null}

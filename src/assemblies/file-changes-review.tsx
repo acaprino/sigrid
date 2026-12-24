@@ -73,7 +73,7 @@ function ChangedFile({ file, diff, first, checked, onCheck, wrap, animated }: {
           }}>
           <span className={DISCLOSURE_SLOT}>
             {motion ? <motion.Turn key={reveal.changes} open={open}>{arrow}</motion.Turn>
-              : <span className={cn('inline-flex', open && 'rotate-90')}>{arrow}</span>}
+              : <span className={cn('inline-flex', open ? 'rotate-90' : 'rtl:-scale-x-100')}>{arrow}</span>}
           </span>
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 py-1 wrap-anywhere">
             <bdi dir="ltr" className="font-mono text-xs text-ink">{file.path}</bdi>
