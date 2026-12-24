@@ -25,6 +25,8 @@ export default defineConfig({
   // The example apps written by hand (showcase/written) import the package as an app does: here its entries are the source.
   resolve: {
     alias: [
+      // The code copied from Antidraw (showcase/canvas/antidraw) keeps its own import paths.
+      { find: /^@\//, replacement: fileURLToPath(new URL('./canvas/antidraw/', import.meta.url)) },
       ...['primitives', 'components', 'layout', 'assemblies', 'reorder', 'widget-grid', 'shaders', 'chart', 'motion', 'generative/core', 'generative'].map((entry) => ({ find: `@acaprino/sigrid/${entry}`, replacement: fileURLToPath(new URL(`../src/${entry}.ts`, import.meta.url)) })),
       { find: /^@acaprino\/sigrid\/(icons-[\w-]+)$/, replacement: fileURLToPath(new URL('../src/$1.ts', import.meta.url)) },
       { find: '@acaprino/sigrid/tauri', replacement: fileURLToPath(new URL('../tauri/index.ts', import.meta.url)) },
@@ -32,6 +34,8 @@ export default defineConfig({
       { find: /^@acaprino\/sigrid$/, replacement: fileURLToPath(new URL('../src/index.ts', import.meta.url)) },
     ],
   },
+  // Found late, it would make the dev server bundle React a second time.
+  optimizeDeps: { include: ['zustand'] },
   server: {
     port: 5180,
     host: '127.0.0.1',
