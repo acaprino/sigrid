@@ -1003,6 +1003,10 @@ svg[data-local-sec-tone="muted"] {
         background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
       }
     }
+    /* The press, one step under the pointer's tint: the hover rule above would otherwise hide the row's own. */
+    &:not([aria-current="true"], [data-current], [data-plain]):active {
+      background-color: color-mix(in srgb, var(--color-ink) 5.5%, transparent);
+    }
     &:is([aria-current="true"], [data-current]) {
       background-color: color-mix(in srgb, var(--color-ink) 5.5%, transparent);
       color: var(--color-ink);
@@ -1019,6 +1023,10 @@ svg[data-local-sec-tone="muted"] {
     & [data-hover-follow] [data-slot="nav-item-surface"]:not([data-current]):hover {
       background-color: transparent;
     }
+  }
+  /* The press there is the row's own, over the shared tint under it: together they make the pressed step. */
+  & [data-hover-follow] [data-slot="item-row"]:not([aria-current="true"], [data-current], [data-plain]):active {
+    background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
   }
   & [data-slot="item-list"] > [data-slot="hover-highlight"] {
     background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);

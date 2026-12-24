@@ -224,6 +224,20 @@ test('ToggleGroup single-choice behavior, keyboard, disabled, sliding pill, fill
       }
     }
 
+    // The ring of a focused item that is not the chosen one comes over the chosen sheet beside it; the chosen item
+    // gets no stacking order of its own (it hosts the sliding pill).
+    const ringItems = stage.getByTestId('view-section').locator('[data-slot="toggle-group-item"]')
+    const offItem = ringItems.and(stage.locator('[data-state="off"]')).first()
+    await offItem.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    const focusedItem = stage.getByTestId('view-section').locator('[data-slot="toggle-group-item"]:focus-visible')
+    await expect(focusedItem).toHaveCount(1)
+    if ((await focusedItem.getAttribute('data-state')) === 'on') await page.keyboard.press('ArrowRight')
+    const ringed = stage.getByTestId('view-section').locator('[data-slot="toggle-group-item"]:focus-visible')
+    if ((await ringed.getAttribute('data-state')) === 'off') await expect(ringed).toHaveCSS('z-index', '10')
+    await expect(ringItems.and(stage.locator('[data-state="on"]')).first()).toHaveCSS('z-index', 'auto')
+
     // Under the quiet chrome in dark the chosen sheet is lighter than its track and carries a hairline.
     for (const theme of ['ashfall', 'velina'] as const) {
       await setBenchState(page, { theme, scheme: 'dark' })

@@ -184,6 +184,9 @@ const ITEM = cn(
   // The label stays on one line and the item never shrinks under it: a group too narrow for its items scrolls or stacks.
   "relative inline-flex h-(--segment-size) min-w-(--segment-size) shrink-0 items-center justify-center gap-2 rounded-(--segment-item-radius) px-(--pad-md) text-sm font-medium whitespace-nowrap text-ink-mute touch-area hover:text-ink active:bg-ink/6 active:text-ink data-[state=on]:hover:bg-raised data-[state=on]:active:bg-raised pointer-coarse:min-h-[max(var(--segment-size),var(--touch-control))] pointer-coarse:min-w-[max(var(--segment-size),var(--touch-target))]",
   FOCUS_RING,
+  // The ring of an item that is not the chosen one comes over the chosen sheet beside it, as a tab's does. The chosen
+  // item gets no stacking context: it hosts the sliding pill.
+  "not-data-[state=on]:focus-visible:z-10",
   // In a track that scrolls, the ring is drawn inside the item, where the track's edge does not cut it.
   "[[data-fit=scroll]>&]:focus-visible:-outline-offset-2",
   "data-[state=on]:bg-raised data-[state=on]:text-ink data-[state=on]:shadow-xs",

@@ -328,6 +328,21 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(groupToggle).toHaveAttribute('aria-expanded', 'true')
     await expect(itemGroup.locator('[data-slot="item-group-heading"] [data-slot="count"]')).toContainText('3')
     await expect(invoiceRow).toHaveAttribute('aria-current', 'true')
+
+    // Under the quiet chrome a row that is not the current one answers a held press with a deeper fill than the
+    // pointer's (the chrome's hover rule hid the row's own pressed step).
+    await setBenchState(page, { theme: 'ashfall', scheme: 'light' })
+    const rowFill = () => briefRow.evaluate((el) => getComputedStyle(el.closest('[data-slot="item-row"]')!).backgroundColor)
+    const briefBox = (await briefRow.boundingBox())!
+    await page.mouse.move(briefBox.x + 24, briefBox.y + briefBox.height / 2)
+    await waitFrames(page, 2)
+    const rowHover = await rowFill()
+    await page.mouse.down()
+    await expect.poll(rowFill).not.toBe(rowHover)
+    await page.mouse.move(0, 0)
+    await page.mouse.up()
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
+    await expect(invoiceRow).toHaveAttribute('aria-current', 'true')
     await expect(invoiceRow.locator('[data-slot="item-row-ledger-start"]')).toHaveText('09:30')
     await expect(invoiceRow.locator('[data-slot="item-row-ledger-text"]')).toContainText('Finance')
     await expect(invoiceRow.locator('[data-slot="item-row-figure-value"]')).toHaveText('480')
