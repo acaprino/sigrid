@@ -1118,7 +1118,7 @@ export function ThemesAndColors({
             <span className="truncate">{sw.key === 'seed' ? 'Seed' : sw.label}</span>
             <span className="font-mono text-2xs uppercase text-ink-mute">{sw.hex}</span>
           </span>
-          {!analyzing ? <Icon name="moveRight" className="ms-auto size-3.5 text-ink-mute rtl:rotate-180" /> : null}
+          {!analyzing ? <Icon name="moveRight" className="ms-auto size-3.5 text-ink-mute" /> : null}
         </Button>
       ))}
     </div>
@@ -1253,7 +1253,7 @@ export function ThemesAndColors({
                       }}
                     >
                       {`Try on ${THEME_PRESETS.find((t) => t.id === targetTheme)?.label ?? targetTheme}`}
-                      <Icon name="moveRight" className="rtl:rotate-180" />
+                      <Icon name="moveRight" />
                     </Button>
                   </div>
                 ) : null}

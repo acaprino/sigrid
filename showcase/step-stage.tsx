@@ -181,7 +181,7 @@ export function StepStage({
           animated={animated}
           onClick={() => prev ? onSelect(prev.id) : go('overview')}
         >
-          <Icon name="moveLeft" className="rtl:rotate-180" />
+          <Icon name="moveLeft" />
           {prev?.shortLabel ?? 'Overview'}
         </Button>
         <Button
@@ -190,7 +190,7 @@ export function StepStage({
           onClick={next ? () => onSelect(next.id) : finish}
         >
           {next ? `Next: ${next.shortLabel}` : finishLabel}
-          <Icon name="moveRight" className="rtl:rotate-180" />
+          <Icon name="moveRight" />
         </Button>
       </nav>
     </div>

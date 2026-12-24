@@ -131,7 +131,7 @@ function StudyPage() {
         <Column gap="xl">
           <Split>
             <Button asChild size="sm" variant="ghost">
-              <a href="./?view=primitives#progress"><Icon name="back" className="rtl:rotate-180" /> Sigrid</a>
+              <a href="./?view=primitives#progress"><Icon name="back" /> Sigrid</a>
             </Button>
             <Cluster wrap={false} gap="md">
               <Switch checked={sound.enabled} onCheckedChange={(enabled) => setSound({ enabled })}>Sound</Switch>

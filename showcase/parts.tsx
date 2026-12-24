@@ -53,10 +53,10 @@ export function See({ view, id, example, back = false, children }: { view: ViewT
     // The way back is a short chapter name: kept on one line, where a link in a sentence may wrap.
     <Button variant="ghost" size="xs" edge="start" asChild className={cn('h-auto min-h-(--control-xs) max-w-full text-start text-accent hover:text-accent', back ? 'whitespace-nowrap' : 'whitespace-normal')}>
       <a {...link(view, id, example)}>
-        {back ? <Icon name="moveLeft" className="rtl:rotate-180" /> : null}
+        {back ? <Icon name="moveLeft" /> : null}
         {/* On a phone the way back is its arrow alone, so the chapter's switcher keeps its row. */}
         {back && phone ? <span className="sr-only">{children}</span> : children}
-        {back ? null : <Icon name="moveRight" className="rtl:rotate-180" />}
+        {back ? null : <Icon name="moveRight" />}
       </a>
     </Button>
   )
