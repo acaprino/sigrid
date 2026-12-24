@@ -1104,7 +1104,8 @@ function Button({
   const body = morphActive ? (
     <>
       <span aria-hidden="true" data-slot="button-morph-surface"><span /><span /></span>
-      <span aria-hidden={morphState !== "idle" || undefined} data-slot="button-morph-idle" className="inline-flex items-center justify-center gap-2">
+      {/* Never hidden from assistive tech: it is the button's name while the wait and the done mark cover it. */}
+      <span data-slot="button-morph-idle" className="inline-flex items-center justify-center gap-2">
         {label}
       </span>
       <span aria-hidden={morphState !== "busy" || undefined} data-slot="button-morph-spinner">

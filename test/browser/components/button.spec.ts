@@ -52,6 +52,8 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(save).toHaveAttribute('aria-busy', 'true')
     await expect(save).toHaveAttribute('aria-disabled', 'true')
     await expect(save).toHaveAttribute('data-morph-state', 'busy')
+    // The wait covers the label and keeps it as the button's name.
+    await expect(stage.getByRole('button', { name: 'Save changes', exact: true, disabled: true })).toHaveCount(1)
     expect(await layoutSize()).toEqual(idleSize)
     await expect.poll(async () => {
       const box = await save.boundingBox()
@@ -238,6 +240,36 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
         await expect(like).toBeFocused()
       },
     })
+  })
+
+  await test.step('a chrome that repaints the outline button keeps its hover, press and toggled fills (R5)', async () => {
+    // Tactile (Kinetic), quiet (Ashfall) and instrument (Neotokyo) each restyle the resting outline button outside the
+    // cascade layers: the three states must still read, in both schemes.
+    const fill = (testId: string) => stage.getByTestId(testId).evaluate((el) => getComputedStyle(el).backgroundColor)
+    const chosenMode = await stage.locator('[data-testid^="action-mode-"][aria-pressed="true"]').getAttribute('data-testid')
+    const restMode = await stage.locator('[data-testid^="action-mode-"][aria-pressed="false"]').first().getAttribute('data-testid')
+    for (const theme of ['kinetic', 'ashfall', 'neotokyo']) {
+      for (const scheme of ['light', 'dark'] as const) {
+        await setBenchState(page, { theme, scheme })
+        await page.mouse.move(0, 0)
+        await waitFrames(page, 2)
+        const rest = await fill(restMode!)
+        expect(await fill(chosenMode!), `${theme} ${scheme} toggled`).not.toBe(rest)
+        await stage.getByTestId(restMode!).hover()
+        await expect.poll(() => fill(restMode!), { message: `${theme} ${scheme} hover` }).not.toBe(rest)
+        const hovered = await fill(restMode!)
+        await stage.getByTestId(restMode!).evaluate((el) => el.setAttribute('data-force', 'active'))
+        await expect.poll(() => fill(restMode!), { message: `${theme} ${scheme} press` }).not.toBe(hovered)
+        expect(await fill(restMode!)).not.toBe(rest)
+        await stage.getByTestId(restMode!).evaluate((el) => el.removeAttribute('data-force'))
+        // A toggle the pointer still rests on keeps its chosen fill.
+        await stage.getByTestId(chosenMode!).hover()
+        await waitFrames(page, 2)
+        expect(await fill(chosenMode!), `${theme} ${scheme} toggled under the pointer`).not.toBe(await fill(restMode!))
+      }
+    }
+    await page.mouse.move(0, 0)
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
   })
 
   assertNoErrors()

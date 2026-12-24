@@ -1133,7 +1133,7 @@ svg[data-local-sec-tone="muted"] {
     border-color: var(--color-input);
   }
   @media (hover: hover) {
-    & [data-slot="button"][data-variant="outline"]:where(:not([data-glass])):hover:not(:disabled, [data-disabled]) {
+    & [data-slot="button"][data-variant="outline"]:where(:not([data-glass])):hover:not(:disabled, [data-disabled], [aria-pressed="true"]) {
       border-color: var(--color-accent-mark);
       color: var(--color-accent);
       background-color: color-mix(in srgb, var(--color-accent-mark) 10%, transparent);
@@ -1255,6 +1255,35 @@ svg[data-local-sec-tone="muted"] {
 }
 [data-slot="button"][data-variant="outline"]:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
   box-shadow: none;
+}
+/* A chrome that repaints the resting outline button keeps its three states (R5): the fill under the pointer, the
+   deeper one of a press and the chosen fill of a toggle (`aria-pressed`). Opaque, over the same raised sheet: the
+   resting rules above are outside the layers and would otherwise hide the Button's own state classes. */
+:is([data-chrome="tactile"], [data-chrome="quiet"]) [data-slot="button"][data-variant="outline"]:where(:not([data-glass])) {
+  @media (hover: hover) {
+    &:hover:not(:disabled, [data-disabled], [aria-pressed="true"]) {
+      background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
+    }
+  }
+  &[aria-pressed="true"] {
+    background-color: var(--color-selected);
+  }
+  &:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised));
+  }
+}
+@media (hover: hover) {
+  [data-chrome="quiet"] [data-slot="button"][data-variant="outline"]:where(:not([data-glass])):hover:not(:disabled, [data-disabled], [aria-pressed="true"]) {
+    border-color: color-mix(in srgb, var(--color-ink) 20%, var(--color-raised));
+  }
+}
+[data-chrome="instrument"] [data-slot="button"][data-variant="outline"]:where(:not([data-glass])) {
+  &[aria-pressed="true"] {
+    background-color: var(--color-selected);
+  }
+  &:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
+    background-color: color-mix(in srgb, var(--color-accent-mark) 18%, transparent);
+  }
 }
 [data-slot="checkbox-control"] {
   border-radius: var(--radius-checkbox, var(--radius-sm));
