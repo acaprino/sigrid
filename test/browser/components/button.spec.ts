@@ -143,13 +143,14 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(like).toBeFocused()
 
     const blocked = stage.getByRole('button', { name: 'Book class' })
-    await blocked.click({ force: true })
-    await expect(telemetry).toContainText('blocked:0')
-    await expect(page.getByText('Pick a time first').first()).toBeVisible()
-    // Off with a reason it keeps the pointer for its hint, and draws no answer to it.
+    // Off with a reason it keeps the pointer for its hint, and draws no answer to it. Read before the click, whose refusal
+    // colours the border for a moment.
     const looks = await readPointerLooks(page, blocked)
     expect(looks.hover).toEqual(looks.rest)
     expect(looks.press).toEqual(looks.rest)
+    await blocked.click({ force: true })
+    await expect(telemetry).toContainText('blocked:0')
+    await expect(page.getByText('Pick a time first').first()).toBeVisible()
 
     // Toggling `disabled` + `disabledReason` keeps keyboard focus on the same button.
     const stop = stage.getByRole('button', { name: 'Stop' })
