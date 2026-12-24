@@ -1075,7 +1075,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace
         animated={animated}
       />
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
     </>
   )
 }

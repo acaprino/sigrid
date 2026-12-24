@@ -1,6 +1,6 @@
 // Product-like flows across the two-tier showcase: persistent top Theme selector on Tier 1,
 // flagship multi-place theme apps on Tier 2, Undo feedback, Wizard continuity, and R14 frame stability.
-import { expect, test, type Page } from 'playwright/test'
+import { expect, test, type Locator, type Page } from 'playwright/test'
 
 async function checkTourFrame(page: Page) {
   await page.goto('/?view=tutorial')
@@ -35,6 +35,21 @@ async function checkTourFrame(page: Page) {
   await back.press('Enter')
   await expect(page.locator('#tutorial-interaction-title')).toBeFocused()
   expect(await frame()).toEqual(initial)
+}
+
+/** A notice a person can read and press: whole inside its stage, with nothing over it. */
+async function expectNoticeInReach(stage: Locator, card: Locator) {
+  // Bring the stage into the window, never the notice: that would scroll the app to it.
+  await stage.scrollIntoViewIfNeeded()
+  await expect.poll(async () => {
+    const frame = (await stage.boundingBox())!
+    const box = (await card.boundingBox())!
+    const inside = box.x >= frame.x && box.x + box.width <= frame.x + frame.width && box.y >= frame.y && box.y + box.height <= frame.y + frame.height
+    return inside && await card.evaluate((node) => {
+      const { left, top, width, height } = node.getBoundingClientRect()
+      return node.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+    })
+  }).toBe(true)
 }
 
 test('Faro keeps room settings separate and opens the schedule above the page in Lume', async ({ page }) => {
@@ -215,10 +230,7 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     const notice = phazly.getByRole('status', { name: 'Notifiche' })
     const card = notice.locator('[data-part="root"]').first()
     await expect(card).toContainText('Registrato «Pranzo»')
-    const frame = (await phazly.locator('[data-sample="theme-stage"]').boundingBox())!
-    const toast = (await card.boundingBox())!
-    expect(toast.x).toBeGreaterThanOrEqual(frame.x)
-    expect(toast.x + toast.width).toBeLessThanOrEqual(frame.x + frame.width)
+    await expectNoticeInReach(phazly.locator('[data-sample="theme-stage"]'), card)
     await notice.getByRole('button', { name: 'Annulla' }).click()
     await expect(phazly).toContainText('2 di 4 registrati')
     await phazly.getByRole('button', { name: 'Registra pasto' }).click()

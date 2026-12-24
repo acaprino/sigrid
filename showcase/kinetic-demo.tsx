@@ -1083,7 +1083,7 @@ function KineticDemoInner({
           {body}
         </ThemeShell>
         {quickAddSheet}
-        <Toasts items={notices} inline onDismiss={(id) => setNotices((l) => l.filter((n) => n.id !== id))} animated={animated} />
+        <Toasts items={notices} durationMs={5000} onDismiss={(id) => setNotices((l) => l.filter((n) => n.id !== id))} animated={animated} />
       </>
     )
   }
@@ -1139,7 +1139,7 @@ function KineticDemoInner({
         </div>
       </AppShell>
       {quickAddSheet}
-      <Toasts items={notices} inline onDismiss={(id) => setNotices((l) => l.filter((n) => n.id !== id))} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={(id) => setNotices((l) => l.filter((n) => n.id !== id))} animated={animated} />
     </>
   )
 }

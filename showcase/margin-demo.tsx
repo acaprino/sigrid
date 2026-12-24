@@ -884,7 +884,7 @@ function Phone({
               </SheetBody>
             </SheetContent>
           </Sheet>
-          <Toasts items={notices} onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} />
+          <Toasts items={notices} durationMs={5000} onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} />
         </>
       }
     >
