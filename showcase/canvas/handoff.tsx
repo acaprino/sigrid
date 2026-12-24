@@ -43,7 +43,8 @@ export function Handoff({ make, every, setEvery, sync, readBack, said, solid }: 
   const [refused, setRefused] = React.useState('')
   const status = syncStatus(sync)
   return <Column gap="sm" align="stretch">
-    <Text variant="caption">The file holds frame sizes, positions, themes and open comments. Check for private details before sharing.
+    <Text variant="caption">The file holds frame sizes, positions, themes and open comments. A comment pinned to an element also carries
+      its markup, with values typed in its fields. Check for private details before sharing.
       An agent that made the change a comment asks for can mark it resolved in the file, and Canvas reads it back.</Text>
     <Checkbox checked={every} onCheckedChange={checked => setEvery(checked === true)} label="Include comments on every frame" />
     <Button size="sm" variant={solid ? 'default' : 'outline'} icon={<Icon name="download" />} actionDisplay="both" onClick={() => {
