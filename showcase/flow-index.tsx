@@ -69,6 +69,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
   const [pattern, setPattern] = React.useState('all')
   const [page, setPage] = React.useState(0)
   const resultsGrid = React.useRef<HTMLDivElement>(null)
+  const filtersTitle = React.useRef<HTMLHeadingElement>(null)
   // On a phone the seven filters would fill the first screen: they wait behind one button.
   const narrow = useMedia('(width < 620px)')
 
@@ -132,17 +133,20 @@ export function FlowIndex({ catalog, preview, hidden }: {
   const offset = current * pageSize
 
   const applied = [pattern !== 'all', flowType, themeFilter, family !== 'all', material !== 'all', face !== 'all', category].filter(Boolean).length
-  const resetFilters = () => {
-    setQuery('')
+  const clearFilters = () => {
     setFamily('all')
     setFace('all')
     setMaterial('all')
-    setPlatform('all')
     setThemeFilter('')
     setCategory('')
     setFlowType('')
     setPattern('all')
     setPage(0)
+  }
+  const resetAll = () => {
+    clearFilters()
+    setQuery('')
+    setPlatform('all')
   }
 
   const turnFromBottom = (nextPage: number) => {
@@ -279,11 +283,21 @@ export function FlowIndex({ catalog, preview, hidden }: {
                 <Button variant="outline">Filters <Count value={applied} label="applied" /></Button>
               </SheetTrigger>
               <SheetContent side="bottom" aria-describedby={undefined}>
-                <SheetHeader><SheetTitle>Filters</SheetTitle></SheetHeader>
+                <SheetHeader><SheetTitle ref={filtersTitle} tabIndex={-1}>Filters</SheetTitle></SheetHeader>
                 <SheetBody>
-                  <Column gap="sm" pad="md">
+                  <Column gap="sm">
                     {filters}
-                    <Button variant="ghost" disabled={!applied} onClick={resetFilters}>Clear filters</Button>
+                    <Button
+                      variant="ghost"
+                      disabled={!applied}
+                      onClick={() => {
+                        clearFilters()
+                        // With nothing left to clear the button turns off and would drop the focus.
+                        filtersTitle.current?.focus()
+                      }}
+                    >
+                      Clear filters
+                    </Button>
                   </Column>
                 </SheetBody>
               </SheetContent>
@@ -355,7 +369,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
             title={`No matching ${mode}`}
             description="Adjust the platform, theme, category, or search term to explore the library."
             action={
-              <Button variant="outline" onClick={resetFilters}>
+              <Button variant="outline" onClick={resetAll}>
                 Clear filters
               </Button>
             }
