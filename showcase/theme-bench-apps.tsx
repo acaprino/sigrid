@@ -367,7 +367,7 @@ function SpecimenInner({ scheme, onToggleScheme, desktop = true, place: controll
         <FormField label="Name"><Input defaultValue="Northline" /></FormField>
       </Dialog>
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }
@@ -580,7 +580,7 @@ function FrontDeskInner({ scheme, onToggleScheme, desktop = true, place: control
         }}
       />
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={dismiss} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} animated={animated} />
     </>
   )
 }

@@ -3,6 +3,7 @@
 // `ThemeShell` and standard parts. The frame below is this app's own: it keeps it under any theme.
 import * as React from 'react'
 import { useExampleState } from './example-state'
+import { useTitleLevel } from './title-level'
 import { useDashboardChartHeight } from './dashboard'
 import { ITALIAN_WORDS, WordsProvider, type FrameDef, type ThemeScheme } from '../src/index'
 import {
@@ -172,6 +173,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
     onPlaceChange?.(next)
   }, [onPlaceChange])
 
+  const titleLevel = useTitleLevel()
   const [query, setQuery] = useExampleState('query', '')
   const [segment, setSegment] = useExampleState<Segment>('segment', 'all')
   const [selectedId, setSelectedId] = useExampleState<string | null>('selectedId', null)
@@ -213,7 +215,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
   const selected = ACCOUNTS.find((account) => account.id === selectedId) ?? null
 
   const columns = React.useMemo<readonly DataColumn<Account>[]>(() => {
-    const name: DataColumn<Account> = { id: 'name', header: 'Cliente', grow: true, hideable: false, sortValue: (row) => row.name, cell: (row) => <Text truncate>{row.name}</Text> }
+    const name: DataColumn<Account> = { id: 'name', header: 'Cliente', grow: true, hideable: false, sortValue: (row) => row.name, cell: (row) => <Text truncate={desktop}>{row.name}</Text> }
     const revenue: DataColumn<Account> = { id: 'revenue', header: 'Ricavi', align: 'end', sortValue: (row) => row.revenue, cell: (row) => euro.format(row.revenue) }
     const health: DataColumn<Account> = { id: 'health', header: 'Stato', sortValue: (row) => row.health, cell: (row) => <Badge tone={HEALTH[row.health].tone}>{HEALTH[row.health].label}</Badge> }
     if (!desktop) return [name, revenue, health]
@@ -249,7 +251,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
         places={places}
         place={place}
         onPlaceChange={(id) => setPlace(id as PlaceId)}
-        pageHead={{ collapse: true, level: 2 }}
+        pageHead={{ collapse: true, level: titleLevel }}
         tools={
           <ToolbarButton
             label={scheme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
@@ -319,7 +321,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
                 <Split>
                   <Column gap="xs">
                     <Text variant="kicker">Quarto trimestre 2026</Text>
-                    <Heading size="page" level={2}>Andamento del trimestre</Heading>
+                    <Heading size="page" level={titleLevel}>Andamento del trimestre</Heading>
                     <Text variant="note">Dati consolidati al 13 dicembre, aggiornati alle 09:40</Text>
                   </Column>
                   <Cluster gap="sm" wrap>
@@ -462,7 +464,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
             <Column gap="lg">
               {desktop ? (
                 <Column gap="xs">
-                  <Heading size="page" level={2}>Clienti</Heading>
+                  <Heading size="page" level={titleLevel}>Clienti</Heading>
                   <Text variant="note">{`${visibleAccounts.length} di ${ACCOUNTS.length} clienti · ricavi dell'anno in corso`}</Text>
                 </Column>
               ) : null}
@@ -492,7 +494,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
             <Column gap="lg">
               {desktop ? (
                 <Column gap="xs">
-                  <Heading size="page" level={2}>Pipeline</Heading>
+                  <Heading size="page" level={titleLevel}>Pipeline</Heading>
                   <Text variant="note">Cinque trattative aperte, 1,45 M€ in valore</Text>
                 </Column>
               ) : null}
@@ -535,7 +537,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
               {desktop ? (
                 <Split>
                   <Column gap="xs">
-                    <Heading size="page" level={2}>Report</Heading>
+                    <Heading size="page" level={titleLevel}>Report</Heading>
                     <Text variant="note">Inviati per email a chi li segue, all'orario indicato</Text>
                   </Column>
                   <Button
@@ -602,7 +604,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
             <Column gap="lg">
               {desktop ? (
                 <Column gap="xs">
-                  <Heading size="page" level={2}>Opzioni</Heading>
+                  <Heading size="page" level={titleLevel}>Opzioni</Heading>
                   <Text variant="note">Avvisi e misure valgono per tutto il tuo spazio di lavoro</Text>
                 </Column>
               ) : null}
@@ -670,7 +672,7 @@ function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace =
         }}
       />
       <CommandPalette animated={animated} />
-      <Toasts items={notices} inline onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
+      <Toasts items={notices} durationMs={5000} onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
     </>
   )
 }

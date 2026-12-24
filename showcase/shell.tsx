@@ -361,6 +361,19 @@ type ShowcaseShellProps = {
   shellHost?: ShowcaseShellHost
 }
 
+/**
+ * The look of the page, after the chapters. A command stands where it was declared last, so the browser
+ * shell's scheme, which it reads before anything is drawn, is declared again here only for its place in the list.
+ */
+function LookCommands() {
+  useSchemeCommands({ storageKey: SCHEME_STORAGE_KEY, theme: SHOWCASE_BASE_THEME })
+  return null
+}
+function DisplayCommands() {
+  useActionDisplayCommands({ storageKey: 'sigrid.showcase.action-display' })
+  return null
+}
+
 function BrowserShowcaseShell(props: Omit<ShowcaseShellProps, 'shellHost'>) {
   const kept = useSchemeCommands({ storageKey: SCHEME_STORAGE_KEY, theme: SHOWCASE_BASE_THEME })
   // A link's `?scheme=` overrides the kept choice until a choice from Search.
@@ -410,7 +423,6 @@ function ShowcaseShellBody({
     bridge?.runCommand(`sigrid.scheme.${choice}`, 'program')
   }, [bridge])
   const [sound, setSound] = useKeptSound('sigrid.showcase.sound.global')
-  useActionDisplayCommands({ storageKey: 'sigrid.showcase.action-display' })
 
   // Local isolated state for Guided Tour lessons and cross-page Theme stage jumps (never applied to the outer shell).
   const [tutorialLook, setTutorialLook] = React.useState<{
@@ -926,7 +938,9 @@ function ShowcaseShellBody({
             onGo={go}
             onToggleAnimated={() => setAnimated((prev) => !prev)}
             onOpenCanvas={openCanvas}
-          />
+          >
+            <DisplayCommands />
+          </ShowcaseCommands>
           {shellHost.renderFrame({
             contentLabel,
             breadcrumb,
@@ -959,7 +973,10 @@ function ShowcaseShellBody({
             onGo={go}
             onToggleAnimated={() => setAnimated((prev) => !prev)}
             onOpenCanvas={openCanvas}
-          />
+          >
+            <LookCommands />
+            <DisplayCommands />
+          </ShowcaseCommands>
           <AppShell
             frame="line"
             className="text-ink"

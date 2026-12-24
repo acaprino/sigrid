@@ -306,6 +306,11 @@ test('attachments, toast actions and chart details stay readable on a narrow pho
   await expect(cover).toHaveCount(0)
   await expect(attachments.getByRole('button', { name: 'Remove: Meeting notes.pdf' })).toBeFocused()
 
+  await page.goto('/?view=assemblies#attachment-viewer')
+  const viewer = page.locator('[data-slot="attachment-viewer"]')
+  await expect(viewer).toBeVisible()
+  expect((await viewer.boundingBox())!.width).toBeGreaterThan(200)
+
   await page.goto('/?view=components#toasts')
   const preview = page.getByRole('region', { name: 'Live preview' })
   const undo = preview.getByRole('button', { name: 'Undo' }).first()
