@@ -265,6 +265,10 @@ async function checkDialogFootClear(page: Page, press: 'click' | 'tap') {
     await stage.getByRole('button', { name: 'Open receipt', exact: true })[press]()
     const dialog = page.getByRole('dialog', { name: 'Receipt' })
     await expect(dialog).toBeVisible()
+    // The overlay takes the theme's sidebar from the page, not the place of the frame's sidebar, which has the same name.
+    const themeSidebar = await page.locator('html').getAttribute('data-sidebar')
+    expect(themeSidebar).toMatch(/^(shared|own)$/)
+    await expect(page.locator('[data-sigrid-portal="overlay"]').filter({ has: dialog })).toHaveAttribute('data-sidebar', themeSidebar!)
     const close = dialog.locator('[data-slot="dialog-footer"]').getByRole('button', { name: 'Close', exact: true })
     await waitFrames(page, 2)
     const resting = await close.boundingBox()

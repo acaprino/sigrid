@@ -101,10 +101,16 @@ export const NUMERIC_STRETCH_VARIABLE = '--font-numeric-stretch'
  * write: they are the same for every theme, scheme and density, but for the surfaces of a glass page (`GLASS_VARIABLES`),
  * which only a glass theme writes.
  */
-export const THEME_VARIABLES: readonly string[] = (() => {
+export const THEME_VARIABLES: readonly string[] = /* @__PURE__ */ listThemeVariables()
+
+function listThemeVariables(): readonly string[] {
   const t = themeTokens(BASE_THEME, 'light')
   return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, ...THEME_REGION_TINT_VARIABLES, ...ICON_SETTING_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, FIGURE_FONT_VARIABLE, '--poster-size', '--poster-weight', '--poster-tracking', '--figure-size', '--figure-weight', '--figure-tracking', DISPLAY_FONT_VARIABLE, DISPLAY_STRETCH_VARIABLE, ...DENSITY_VARIABLES]
-})()
+}
+
+let variableNames: readonly string[] | undefined
+/** `THEME_VARIABLES` for the toolkit's own code: listing them computes a theme, so they are listed when first asked for. */
+export const themeVariableNames = (): readonly string[] => (variableNames ??= listThemeVariables())
 
 export function isFontId(value: unknown): value is FontId {
   return value === SYSTEM_FONT.id || value === DISPLAY_FONT.id || FONTS.some((f) => f.id === value)
@@ -339,7 +345,7 @@ export function copyTheme(from: HTMLElement, to: HTMLElement): void {
     if (value === null) to.removeAttribute(name)
     else to.setAttribute(name, value)
   }
-  for (const name of THEME_VARIABLES) {
+  for (const name of themeVariableNames()) {
     const value = from.style.getPropertyValue(name)
     if (value === '') to.style.removeProperty(name)
     else to.style.setProperty(name, value)
