@@ -5,6 +5,7 @@
 // Behaviour: Ark UI's Combobox: typing filters, the arrows move, Enter chooses, Esc closes the list first (and only
 // the list: a dialog, sheet or popover that holds the field stays, see `KeepsEscape`). The text must end as one of the
 // options: on leaving, a text that is none goes back to the chosen one.
+// Opening the list selects the chosen text, so what is typed searches instead of adding to a name.
 // Ours: the options are filtered here by their label, ignoring case, unless the caller answers `onQuery` with a new
 // list (people from a server); the list mounts in `OverlayPortal` so `@container` or scrolling sheets never clip or bury it. The list shares the popup transition.
 import * as React from "react"
@@ -97,6 +98,12 @@ function KeepsEscape({ root, content }: { root: React.RefObject<HTMLDivElement |
   return null
 }
 
+/** The text box. Ark gives back the chosen text on leaving an open list, not after Esc closed it. */
+function BoxInput(props: React.ComponentProps<typeof ComboboxPrimitive.Input>) {
+  const { open, inputValue, valueAsString, setInputValue } = useComboboxContext()
+  return <ComboboxPrimitive.Input {...props} onBlur={() => { if (!open && inputValue !== valueAsString) setInputValue(valueAsString) }} />
+}
+
 /** An option row shared by the inline box and the searchable select. */
 export function ComboboxOptionRow({ option, slot }: { option: ComboboxOption; slot: string }) {
   return (
@@ -168,6 +175,18 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
     if (label && !label.id) label.id = `${generated}-label`
     setLabelId(label?.id)
   }, [open, generated])
+  // Ark puts the caret at the end of the chosen label in the frame after the list opens, from a layout effect: this frame
+  // is asked for later, so it comes after. A text that changed meanwhile is being typed.
+  const typed = React.useRef(false)
+  React.useEffect(() => {
+    const input = root.current?.querySelector("input")
+    const text = input?.value
+    if (!open || typed.current || !input || !text) return
+    const frame = requestAnimationFrame(() => {
+      if (input.ownerDocument.activeElement === input && input.value === text) input.select()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [open])
   const ids = React.useMemo(() => (id ? { input: id } : undefined), [id])
   const chosen = React.useMemo(() => (value === null ? [] : [value]), [value])
   return (
@@ -189,6 +208,7 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
       }}
       onOpenChange={(details) => {
         setOpen(details.open)
+        typed.current = details.reason === "input-change"
         if (details.open) return
         setQuery("")
         onQuery?.("")
@@ -208,7 +228,7 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
       <KeepsEscape root={root} content={contentRef} />
       <div role="status" className="sr-only">{open ? message : undefined}</div>
       <ComboboxPrimitive.Control data-slot="combobox-control" className="relative">
-        <ComboboxPrimitive.Input
+        <BoxInput
           data-slot="combobox-input"
           data-variant={resolvedVariant !== "outline" ? resolvedVariant : undefined}
           aria-label={aria["aria-label"]}

@@ -1,5 +1,5 @@
 // Per-component Playwright E2E suite for `Combobox` (behavior, interaction, resizing & adaptivity).
-import { expect, test } from 'playwright/test'
+import { expect, test, type Locator } from 'playwright/test'
 import {
   contrastOf,
   expectCleanAudit,
@@ -10,6 +10,8 @@ import {
   setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
+
+const selectedText = (box: Locator) => box.evaluate((el: HTMLInputElement) => el.value.slice(el.selectionStart!, el.selectionEnd!))
 
 test('Combobox behavior, interaction, resizing and adaptivity', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'combobox')
@@ -48,6 +50,32 @@ test('Combobox behavior, interaction, resizing and adaptivity', async ({ page })
     await expect(stage.getByRole('status').filter({ hasText: 'No people match' })).toHaveCount(1)
     await stage.getByRole('heading', { name: 'Combobox bench' }).click()
     await expect(box).toHaveValue('Grace Hopper')
+    await expect(telemetry).toContainText('assignee:grace')
+  })
+
+  await test.step('opening the list selects the chosen text, so typing searches instead of adding to it', async () => {
+    const open = {
+      click: () => box.click(),
+      button: () => stage.getByRole('button', { name: 'Show the options' }).first().click(),
+      arrow: () => box.press('ArrowDown'),
+    }
+    for (const [how, act] of Object.entries(open)) {
+      await act()
+      await expect.poll(() => selectedText(box), how).toBe('Grace Hopper')
+      await page.keyboard.type('kath')
+      await expect(box).toHaveValue('kath')
+      await expect(page.getByRole('option')).toHaveCount(1)
+      await page.keyboard.press('Escape')
+      await stage.getByRole('heading', { name: 'Combobox bench' }).click()
+      await expect(box).toHaveValue('Grace Hopper')
+      await box.focus()
+    }
+    // A letter that opens the list is not selected: the next one would replace it.
+    await box.fill('')
+    await page.keyboard.type('ka', { delay: 60 })
+    await expect(box).toHaveValue('ka')
+    await page.keyboard.press('Escape')
+    await stage.getByRole('heading', { name: 'Combobox bench' }).click()
     await expect(telemetry).toContainText('assignee:grace')
   })
 
@@ -202,7 +230,9 @@ test.describe('Combobox on touch mobile', () => {
     const { stage, assertNoErrors } = await openBench(page, 'combobox')
     const box = stage.getByRole('combobox', { name: 'Assignee', exact: true })
     await box.tap()
-    await box.fill('katherine')
+    // The list opens a frame later and selects the text: what is typed takes its place.
+    await expect.poll(() => selectedText(box)).toBe('Ada Lovelace')
+    await page.keyboard.type('katherine')
     const option = page.getByRole('option', { name: /Katherine Johnson/ })
     await expect(option).toBeVisible()
     await option.tap()
