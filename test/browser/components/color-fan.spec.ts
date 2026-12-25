@@ -126,6 +126,9 @@ test('ColorFan previews under the pointer, commits once, cancels and preserves t
 
 test('ColorFan reverses a moving hinge and settles immediately with reduced or disabled motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // The spring is read at a moment of the page's own clock: on a slow machine it can end between two frames.
+  await page.clock.install()
+  const holdClock = async () => page.clock.pauseAt(await page.evaluate(() => Date.now()) + 10_000)
   const { stage, assertNoErrors } = await openBench(page, 'color-fan', { motion: 'calm' })
   const fan = stage.getByRole('group', { name: 'Paint' })
   const deck = fan.locator('[data-slot="color-fan-stage"]')
@@ -134,47 +137,37 @@ test('ColorFan reverses a moving hinge and settles immediately with reduced or d
   for (const motion of ['calm', 'premium'] as const) {
     await setBenchState(page, { motion })
     await expect(deck).toHaveAttribute('data-motion-mode', 'on')
-    const reversed = await pin.evaluate(async button => {
-      if (!(button instanceof HTMLButtonElement)) throw new Error('Missing hinge button')
-      const stage = button.parentElement!.querySelector<HTMLElement>('[data-slot="color-fan-stage"]')!
-      button.click()
-      for (let i = 0; i < 30; i++) {
-        await new Promise(requestAnimationFrame)
-        const current = Number(stage.style.getPropertyValue('--fan-spread'))
-        if (current > 0 && current < 1) {
-          button.click()
-          return true
-        }
-      }
-      return false
-    })
-    expect(reversed).toBe(true)
+    await holdClock()
+    await pin.evaluate((button: HTMLElement) => button.click())
+    await page.clock.runFor(50)
+    const moving = await spread(deck)
+    expect(moving).toBeGreaterThan(0)
+    expect(moving).toBeLessThan(1)
+    await pin.evaluate((button: HTMLElement) => button.click())
+    await page.clock.resume()
     await expect(pin).toHaveAttribute('aria-expanded', 'true')
     await expect.poll(() => spread(deck)).toBe(1)
   }
 
-  // Catch a real moving card before the next frame and hold the pointer still over its centre.
+  // Catch a real moving card and hold the pointer still over its centre.
   await pin.click()
   await expect.poll(() => spread(deck)).toBe(0)
-  const frozen = await deck.evaluate(async node => {
-    node.parentElement!.querySelector('button')!.click()
-    for (let frame = 0; frame < 60; frame++) {
-      await new Promise(requestAnimationFrame)
-      const current = Number(getComputedStyle(node).getPropertyValue('--fan-spread'))
-      if (current <= 0 || current >= 1) continue
-      const box = node.querySelector('[data-fan-shade="#e34432"]')!.getBoundingClientRect()
-      const init = { pointerId: 55, button: 0, isPrimary: true, bubbles: true, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
-      const hit = document.elementFromPoint(init.clientX, init.clientY)!
-      hit.dispatchEvent(new PointerEvent('pointerdown', init))
-      await new Promise(requestAnimationFrame)
-      await new Promise(requestAnimationFrame)
-      const held = Number(getComputedStyle(node).getPropertyValue('--fan-spread'))
-      hit.dispatchEvent(new PointerEvent('pointerup', init))
-      return held === current
-    }
-    return false
-  })
-  expect(frozen).toBe(true)
+  await holdClock()
+  await pin.evaluate((button: HTMLElement) => button.click())
+  await page.clock.runFor(50)
+  const caught = await spread(deck)
+  expect(caught).toBeGreaterThan(0)
+  expect(caught).toBeLessThan(1)
+  const press = (type: 'pointerdown' | 'pointerup') => deck.evaluate((node, type) => {
+    const box = node.querySelector('[data-fan-shade="#e34432"]')!.getBoundingClientRect()
+    const init = { pointerId: 55, button: 0, isPrimary: true, bubbles: true, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
+    document.elementFromPoint(init.clientX, init.clientY)!.dispatchEvent(new PointerEvent(type, init))
+  }, type)
+  await press('pointerdown')
+  await page.clock.runFor(100)
+  expect(await spread(deck)).toBe(caught)
+  await press('pointerup')
+  await page.clock.resume()
   await expect.poll(() => spread(deck)).toBe(1)
   const custom = stage.getByRole('group', { name: 'Vernici' })
   await expect(custom.locator('[data-slot="color-fan-stage"]')).toHaveAttribute('data-motion-mode', 'off')

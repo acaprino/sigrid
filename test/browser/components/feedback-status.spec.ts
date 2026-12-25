@@ -69,7 +69,8 @@ test('compact steps keep distinct marks, progress and current position without c
 
 test('ChangeSummary rows are still at first paint, a row added later fades in and a removed row goes at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  // The opacity of every row, sampled at each frame from the first paint on: a row that fades is seen below 1.
+  // The opacity of every row, sampled at each frame from the first paint on and when
+  // the page changes: a row that fades is seen below 1.
   await page.addInitScript(() => {
     const seen = new Set<string>()
     ;(window as unknown as { __rowFades: Set<string> }).__rowFades = seen
@@ -77,9 +78,14 @@ test('ChangeSummary rows are still at first paint, a row added later fades in an
       for (const row of document.querySelectorAll<HTMLElement>('[data-slot="change-summary-row"]')) {
         if (Number(getComputedStyle(row).opacity) < 0.99) seen.add(row.querySelector('[data-slot="change-summary-label"]')?.textContent ?? '')
       }
-      requestAnimationFrame(sample)
     }
-    requestAnimationFrame(sample)
+    const eachFrame = () => {
+      sample()
+      requestAnimationFrame(eachFrame)
+    }
+    requestAnimationFrame(eachFrame)
+    // Also when a row is added: on a slow machine its whole fade can pass between two frames.
+    new MutationObserver(sample).observe(document, { childList: true, subtree: true })
   })
   const { stage, assertNoErrors } = await openBench(page, 'feedback-status', { motion: 'premium' })
   const section = stage.getByTestId('permission-change-section')
