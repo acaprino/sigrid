@@ -1159,10 +1159,12 @@
 
 /* PillBar: floating pill navigator with overflow-driven icon-over-label stacking and physical safe-area insets. */
 [data-slot="pill-bar"] {
-  container-type: inline-size;
   padding-left: max(0.75rem, var(--safe-area-inset-left, 0px));
   padding-right: max(0.75rem, var(--safe-area-inset-right, 0px));
   padding-bottom: calc(0.75rem + var(--safe-area-max-inset-bottom, 0px));
+}
+[data-slot="pill-bar-track"] {
+  container-type: inline-size;
 }
 [data-slot="pill-bar"][data-in-shell] {
   padding-top: 0.5rem;
@@ -1201,6 +1203,16 @@
 [data-slot="pill-bar-item"][aria-current="page"]:not(:active) [data-slot="count"] {
   color: var(--own-light, var(--color-selected)) var(--own-dark, var(--color-primary-foreground));
 }
+/* When a detached round primary button sits beside the track, active steps keep the soft selection tint so only one solid primary control anchors the foot (R3). */
+[data-slot="pill-bar"][data-has-primary] [data-slot="pill-bar-item"][aria-current="page"]:not(:active),
+[data-slot="pill-bar"][data-has-primary] [data-slot="pill-bar-item"][aria-current="page"]:not(:active) [data-slot="count"] {
+  color: var(--color-selected-ink);
+}
+[data-slot="pill-bar"][data-has-primary] [data-slot="pill-bar-item"][aria-current="page"]:not(:active, :has([data-slot="highlight"])),
+[data-slot="pill-bar"][data-has-primary] [data-slot="pill-bar-item"][aria-current="page"]:not(:active) [data-slot="highlight"] {
+  background-color: var(--color-selected);
+  color: var(--color-selected-ink);
+}
 [data-slot="pill-bar-item"][aria-current="page"]:active:not(:has([data-slot="highlight"])),
 [data-slot="pill-bar-item"][aria-current="page"]:active [data-slot="highlight"] {
   background-color: var(--color-accent-active);
@@ -1208,6 +1220,14 @@
 [data-slot="pill-bar-item"][aria-current="page"]:active,
 [data-slot="pill-bar-item"][aria-current="page"]:active [data-slot="count"] {
   color: var(--color-primary-foreground);
+}
+[data-slot="pill-bar"][data-has-primary] [data-slot="pill-bar-item"][aria-current="page"]:active:not(:has([data-slot="highlight"])),
+[data-slot="pill-bar"][data-has-primary] [data-slot="pill-bar-item"][aria-current="page"]:active [data-slot="highlight"] {
+  background-color: var(--color-selected);
+}
+[data-slot="pill-bar"][data-has-primary] [data-slot="pill-bar-item"][aria-current="page"]:active,
+[data-slot="pill-bar"][data-has-primary] [data-slot="pill-bar-item"][aria-current="page"]:active [data-slot="count"] {
+  color: var(--color-selected-ink);
 }
 @container (width < 280px) {
   [data-slot="pill-bar-item"] :is([data-icon], svg) {

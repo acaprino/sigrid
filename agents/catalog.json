@@ -22656,7 +22656,7 @@
     },
     {
      "file": "src/layout/pill-bar.tsx",
-     "about": "A floating row of pills at the foot of a narrow screen: two to four steps of one flow, with a solid pill under the\nopen step (sliding on the toolkit's spring when motion is on) and an optional round trailing action (such as a More\nmenu). Each item holds an icon, a short word and an optional rolling count; when space gets tight the items stack\ntheir icon over the label inside the same pill height so icons stay visible and labels do not truncate.",
+     "about": "A floating row of pills at the foot of a narrow screen: two to four steps of one flow, with a solid pill under the\nopen step (sliding on the toolkit's spring when motion is on), an optional round trailing action (such as a More\nmenu) and an optional detached round primary action button beside the track (tap for the primary action; optional\nlong-press or context-menu to reveal 2–5 secondary pill actions directly above it). Each item holds an icon, a short\nword and an optional rolling count; when space gets tight the items stack their icon over the label inside the same\npill height so icons stay visible and labels do not truncate.",
      "components": [
       {
        "name": "PillBar",
@@ -22698,7 +22698,12 @@
         {
          "name": "action",
          "type": "PillBarAction",
-         "doc": "Optional round icon-only button at the end of the floating row (for secondary destinations or layout choices)."
+         "doc": "Optional round icon-only button at the end of the floating track (for secondary destinations or layout choices)."
+        },
+        {
+         "name": "primaryAction",
+         "type": "PillBarPrimaryAction",
+         "doc": "Optional detached round primary button beside the floating track. When present, active steps use the soft selection tint so this button remains the single solid primary control at the foot of the screen (R3)."
         },
         {
          "name": "animated",
@@ -22773,6 +22778,95 @@
          "name": "count",
          "type": "number",
          "doc": "How many items wait in this step; nothing is drawn at zero."
+        }
+       ]
+      },
+      {
+       "name": "PillBarMenuItem",
+       "doc": "One secondary action revealed above the detached round primary button on long-press.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Short visible label («Write task», «New note», «Photo or file»)."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Optional leading icon beside the label."
+        },
+        {
+         "name": "onSelect",
+         "type": "() => void",
+         "required": true,
+         "doc": "Called when the user chooses this action (closes the menu automatically)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "tone",
+         "type": "\"default\" | \"destructive\""
+        }
+       ]
+      },
+      {
+       "name": "PillBarPrimaryAction",
+       "doc": "Detached round primary action button placed beside the floating pill track (e.g. voice capture or quick add).",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the round primary button at rest."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Icon shown inside the round primary button at rest."
+        },
+        {
+         "name": "closeIcon",
+         "type": "React.ReactNode",
+         "doc": "Icon shown while `menu` is open (defaults to close icon)."
+        },
+        {
+         "name": "closeLabel",
+         "type": "string",
+         "doc": "Accessible name while `menu` is open."
+        },
+        {
+         "name": "onClick",
+         "type": "() => void",
+         "required": true,
+         "doc": "Primary short-tap activation."
+        },
+        {
+         "name": "menu",
+         "type": "readonly PillBarMenuItem[]",
+         "doc": "Optional secondary actions (2–5) revealed above the round button on long-press, right-click, or ArrowUp / ArrowDown / Shift+F10."
+        },
+        {
+         "name": "menuLabel",
+         "type": "string",
+         "doc": "Accessible name of the popup menu when `menu` is provided."
+        },
+        {
+         "name": "holdMs",
+         "type": "number",
+         "doc": "Long-press hold duration in ms before opening `menu`. Default `380`."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
         }
        ]
       }
@@ -23395,7 +23489,16 @@
         {
          "name": "defaultOpen",
          "type": "boolean",
-         "doc": "A group that opens and closes: open at first (the default) or closed."
+         "doc": "A group that opens and closes: open at first (the default) or closed, when the group keeps its own state."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Open or closed, when the app keeps it."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
         },
         {
          "name": "actions",
