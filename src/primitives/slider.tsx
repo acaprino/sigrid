@@ -155,7 +155,7 @@ function Slider({ value, onValueChange, min, max, step = 1, disabled, className,
             sourceRef.current = "keyboard"
             vertical(event)
           }}
-          className={cn("top-1/2 z-2 size-5 -translate-y-1/2 rounded-full border-2 border-accent-mark bg-paper hover:border-accent-mark-hover active:border-accent-mark-active data-[dragging]:border-accent-mark-active after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3.5", FOCUS_RING)}
+          className={cn("top-1/2 z-2 size-5 -translate-y-1/2 rounded-full border-2 border-accent-mark bg-paper hover:border-accent-mark-hover active:border-accent-mark-active data-[dragging]:border-accent-mark-active data-disabled:hover:border-accent-mark data-disabled:active:border-accent-mark after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3.5", FOCUS_RING)}
         >
           <SliderPrimitive.HiddenInput />
         </SliderPrimitive.Thumb>

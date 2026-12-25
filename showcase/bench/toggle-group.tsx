@@ -112,6 +112,15 @@ export default function ToggleGroupBench() {
 
       <Separator decorative />
 
+      {/* Every item disabled: the group leaves the Tab order instead of being a stop with nothing to move to. */}
+      <Column as="section" gap="md" data-testid="locked-section">
+        <Heading level={2}>Locked scope</Heading>
+        <ToggleGroup aria-label="Locked scope" value="team" onValueChange={() => {}}>
+          <ToggleGroupItem value="team" disabled>Team</ToggleGroupItem>
+          <ToggleGroupItem value="org" disabled>Organisation</ToggleGroupItem>
+        </ToggleGroup>
+      </Column>
+
       {/* Compact inline ToggleGroup inside FieldGroup / FieldRow with accessible help description. */}
       <Column as="section" gap="md" data-testid="field-row-section">
         <Heading level={2}>Inline field row</Heading>

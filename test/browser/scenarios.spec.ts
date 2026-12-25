@@ -19,8 +19,11 @@ function exercise(page: Page, panel: Locator) {
     fill: (name: string, value: string) => panel.getByLabel(name, { exact: true }).fill(value),
     press: (name: string, key: string) => panel.getByRole('slider', { name, exact: true }).press(key),
     async choose(name: string, option: string) {
-      await panel.getByRole('combobox', { name, exact: true }).click()
+      const box = panel.getByRole('combobox', { name, exact: true })
+      await box.click()
       await page.getByRole('option', { name: option, exact: true }).click()
+      // The focus goes back to the field a frame after the list closes. A key pressed before it would land on the field.
+      await expect(box).toBeFocused()
     },
     has: (text: string) => expect(panel).toContainText(text),
     value: (name: string, text: string) => expect(panel.getByLabel(name, { exact: true })).toHaveValue(text),

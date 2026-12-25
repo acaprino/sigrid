@@ -105,7 +105,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['DESIGN.md', 'Rules R1–R15 and the base design tokens.'],
   ['docs/screen-rules.md', <>Choose feedback by what needs attention. <See view="guidelines" id="guidelines-feedback">Compare eight patterns</See></>],
   ['docs/patterns.md', <>Compare <See view="components" id="adaptive-details">theme defaults and overrides</See> and try <See view="components" id="pickers">responsive details</See>. Test keyboard focus, touch and validation.</>],
-  ['docs/design-canvas.md', <>Compare examples, test apps and UX flows in <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a> at several sizes, themes and schemes, import Antidraw positions, review a selected frame and its comments over local MCP, and let an agent resolve a comment it acted on.</>],
+  ['docs/design-canvas.md', <>Compare examples, test apps and UX flows in <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a> at several sizes, themes and schemes, inspect an element, pin a comment on it, import Antidraw positions, review a selected frame over local MCP, and let an agent answer a comment. Lists what the file reveals.</>],
   ['docs/ai-documents.md', 'Agent Chat (ChainOfThought, live steering, HIL Inquiry & PermissionRequest), cited document review, standalone panels, fenced Chat prompts, allowed actions and host validation. Use /generative/core for the parser alone.'],
   ['docs/reference.md', 'Setup, public entries and theme options. Follow the links in the installed AGENTS.md for screen rules and checks.'],
 ]
@@ -113,7 +113,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
 const SKILLS: readonly (readonly [string, React.ReactNode])[] = [
   ['sigrid-new-app', 'Start a project or mockup in a new or empty folder.'],
   ['sigrid', 'Build or change screens using the installed catalogue and examples.'],
-  ['sigrid-canvas', 'Match Antidraw layouts, compare frames of examples, apps and flows, and review a selection with a file or local MCP.'],
+  ['sigrid-canvas', 'Match Antidraw layouts, compare frames of examples, apps and flows, and read and answer comments with a file or local MCP.'],
   ['sigrid-theme', 'Choose colours, density, typography, row actions, summaries, icons, motion, sound and language.'],
   ['sigrid-native', 'Wrap the app in Tauri: the window, the system bars, the menus and the share sheet of each system.'],
   ['sigrid-review', 'Review a task at phone and desktop widths and rank usability findings.'],
@@ -243,13 +243,14 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
             note="Work with a selection file or a local MCP server. Review the file for private text before sharing it.">
             <div className="max-w-3xl">
               <Column gap="md">
-                <Text as="p">Open <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>. Pick an example, select a frame and add a comment. Choose <strong>Download selection</strong> and share the file with the review prompt.</Text>
+                <Text as="p">Open <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a>. Pick an example, app or flow, choose <strong>Comment</strong> and click the element to change. Under <strong>Agent handoff</strong>, choose <strong>Download selection</strong> and share the file with the review prompt.</Text>
                 <Snippet label="Review a selection" text={REVIEW_PROMPT} />
                 <Terms items={[
                   ['Antidraw canvas.json', 'Open Antidraw layout to review positions and dimensions of matching screens. Unmatched screens are skipped.'],
-                  ['sigrid-canvas.json', 'The example name, frame geometry, selected screen and its frame comments. For local MCP setup, read docs/design-canvas.md.'],
+                  ['sigrid-canvas.json', 'The source, the geometry of every frame, the selected screen and its open comments. For local MCP setup, read docs/design-canvas.md.'],
+                  ['Private data', 'A comment on an element adds its markup to the file, with the text on screen and the values typed in form fields. Password, hidden and card fields are left out. Use sample data and read the file before sharing it.'],
                   ['Live checks', 'Select Interact to test the example. Confirm the result at each size before recommending a source change.'],
-                  ['Resolved by an agent', 'After making and checking a change you asked for, an agent can resolve that comment over local MCP. Canvas reads the reply from a file it keeps in sync, or from Read answers from a file. Undo reopens it.'],
+                  ['Resolved by an agent', 'After making and checking a change you asked for, an agent can resolve that comment over local MCP. It can dismiss one you agreed needs no change. A comment you rewrote since is refused. Canvas reads the reply from a file it keeps in sync, or from Read answers from a file. Undo reopens it.'],
                 ]} />
               </Column>
             </div>

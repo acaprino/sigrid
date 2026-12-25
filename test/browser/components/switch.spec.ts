@@ -3,13 +3,16 @@
 import { expect, test, type Locator } from 'playwright/test'
 import {
   clearInteractionEvents,
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectThreeLooks,
   getAudioSpy,
   getInteractionEvents,
   installAudioSpy,
   openBench,
+  pointerLooks,
   resetAudioSpy,
   setBenchState,
   setStageWidth,
@@ -29,14 +32,14 @@ function switchParts(container: Locator, name: string | RegExp) {
 /**
  * Verifies 44px touch targets on coarse-pointer viewports across enabled `[data-slot="switch-control"]` tracks
  * (whose `pointer-coarse:after:-inset-3` expands the hit target around Ark's visually-hidden `<input role="switch">`)
- * and enabled buttons.
+ * and enabled buttons. The words of a labelled switch answer too: its whole label is a row 44px tall.
  */
 async function expectSwitchTouchTargets(container: Locator, minPx = 44): Promise<void> {
   const report = await container.evaluate((node, min) => {
     const issues: string[] = []
     let checked = 0
     const targets = node.querySelectorAll<HTMLElement>(
-      '[data-slot="switch-control"]:not([data-disabled]), button:not(:disabled)',
+      '[data-slot="switch-control"]:not([data-disabled]), [data-slot="switch"]:has([data-slot="switch-label"]):not([data-disabled]), button:not(:disabled)',
     )
     for (const el of targets) {
       const style = getComputedStyle(el)
@@ -158,6 +161,13 @@ test('Switch behavior, bouncy opt-in, audio cue, resizing and adaptivity', async
     await expect(invalid.input).toHaveAttribute('aria-invalid', 'true')
     await expect(invalid.root).toHaveAttribute('data-invalid', '')
     await expect(invalid.control).toHaveAttribute('data-invalid', '')
+    // Off and invalid, the thumb stands 3:1 on the soft error track in light and in dark.
+    for (const scheme of ['light', 'dark'] as const) {
+      await setBenchState(page, { scheme })
+      const [thumb, track] = await invalid.control.evaluate((el) => [getComputedStyle(el.querySelector('[data-slot="switch-thumb"]')!).backgroundColor, getComputedStyle(el).backgroundColor])
+      expect(await contrastOf(page, thumb!, track!)).toBeGreaterThanOrEqual(3)
+    }
+    await setBenchState(page, { scheme: 'light' })
     await invalid.root.click()
     await expect(invalid.input).toBeChecked()
     await expect(invalid.input).toHaveAttribute('aria-invalid', 'true')
@@ -190,6 +200,58 @@ test('Switch behavior, bouncy opt-in, audio cue, resizing and adaptivity', async
     await expect(redAccent.input).toBeChecked()
     await page.mouse.move(0, 0)
     await expect(redAccent.control).toHaveCSS('background-color', redBg)
+  })
+
+  await test.step('the track answers the pointer and the press from its words too, and an invalid one stays in the colour of the error', async () => {
+    const seen = (looks: { fill: string; shadow: string }) => ({ fill: looks.fill, shadow: looks.shadow })
+    for (const [theme, scheme] of [['base', 'light'], ['lume', 'light'], ['kinetic', 'light'], ['kinetic', 'dark']] as const) {
+      await setBenchState(page, { theme, scheme, motion: 'off' })
+      for (const parts of [defaultAccent, invalid]) {
+        for (let i = 0; i < 2; i++) {
+          const on = await parts.input.isChecked()
+          const looks = await pointerLooks(parts.root, { at: 'end', painted: parts.control })
+          const name = `${theme} ${scheme} ${parts === invalid ? 'invalid' : 'plain'} ${on ? 'on' : 'off'}`
+          expect(seen(looks.hover), `${name}: hover`).not.toEqual(seen(looks.rest))
+          expect(seen(looks.press), `${name}: press`).not.toEqual(seen(looks.hover))
+          if (parts === invalid && on) {
+            for (const fill of [looks.rest.fill, looks.hover.fill, looks.press.fill]) {
+              const [red, green, blue] = fill.match(/[\d.]+/g)!.map(Number)
+              expect(red! - Math.max(green!, blue!), `${name}: ${fill} is red`).toBeGreaterThan(60)
+            }
+            const thumb = await parts.thumb.evaluate((el) => getComputedStyle(el).backgroundColor)
+            expect(await contrastOf(page, thumb, looks.rest.fill), `${name}: the thumb reads`).toBeGreaterThanOrEqual(3)
+          }
+          await parts.root.click()
+        }
+      }
+    }
+    await setBenchState(page, { theme: 'base', scheme: 'light', motion: 'premium' })
+
+    // The thumb travels with the check marks (`stamp`): in Minimal it is in its new place at once, as they are.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const travels = async () => {
+      await page.mouse.move(0, 0)
+      return defaultAccent.root.evaluate(async (el: HTMLElement) => {
+        const moved: string[] = []
+        const note = (event: Event) => {
+          const { propertyName } = event as TransitionEvent
+          if (['translate', 'transform'].includes(propertyName)) moved.push(propertyName)
+        }
+        el.addEventListener('transitionrun', note)
+        el.click()
+        await new Promise((resolve) => setTimeout(resolve, 250))
+        el.removeEventListener('transitionrun', note)
+        return moved.length
+      })
+    }
+    for (const theme of ['base', 'lume']) {
+      await setBenchState(page, { theme, motion: 'premium' })
+      expect(await travels(), `${theme} Rich`).toBeGreaterThan(0)
+      await setBenchState(page, { motion: 'quiet' })
+      expect(await travels(), `${theme} Minimal`).toBe(0)
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await setBenchState(page, { theme: 'base', motion: 'premium' })
   })
 
   await test.step('bouncy and size="lg" are opt-in, respect motion="calm" and reducedMotion="reduce", and size="lg" renders larger dimensions', async () => {
@@ -398,6 +460,24 @@ test('Switch behavior, bouncy opt-in, audio cue, resizing and adaptivity', async
       await expect(control).toHaveCSS('height', flat ? '31px' : '28px')
       await expect(thumb).toHaveCSS('width', flat ? '27px' : '22px')
       expect(await control.evaluate(el => getComputedStyle(el).backgroundImage === 'none')).toBe(flat)
+      if (!flat) {
+        // On, the recessed track keeps an edge 3:1 on the page even where the primary is a light colour (Kinetic's amber).
+        const wasChecked = await input.isChecked()
+        if (!wasChecked) await control.click()
+        await page.mouse.move(0, 0)
+        await input.blur()
+        const edge = await control.evaluate((el) => {
+          let ground = 'rgb(255, 255, 255)'
+          for (let node = el.parentElement; node; node = node.parentElement) {
+            const color = getComputedStyle(node).backgroundColor
+            if (!/(?:, 0\)|\/ 0\)|transparent)$/.test(color)) { ground = color; break }
+          }
+          return { color: getComputedStyle(el).outlineColor, style: getComputedStyle(el).outlineStyle, ground }
+        })
+        expect(edge.style).toBe('solid')
+        expect(await contrastOf(page, edge.color, edge.ground)).toBeGreaterThanOrEqual(3)
+        if (!wasChecked) await control.click()
+      }
 
       // Enter by keyboard even after the pointer checks on the previous theme.
       await bouncy.input.focus()

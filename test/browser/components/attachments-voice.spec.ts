@@ -152,6 +152,7 @@ test('AttachmentsSection, AttachmentMarks, AttachmentViewer, FileDrop, Transcrip
     // Typing an invalid URL warns; typing a bare host normalizes via `typedUrl` to https:// and adds a link item.
     const linkInput = attachmentsSection.getByRole('textbox', { name: 'Link', exact: true })
     const addLinkBtn = attachmentsSection.getByRole('button', { name: 'Add link', exact: true })
+    expect((await addLinkBtn.boundingBox())!.height).toBe((await linkInput.boundingBox())!.height)
     await expect(addLinkBtn).toBeDisabled()
     await linkInput.fill('not a url')
     await expect(addLinkBtn).toBeEnabled()

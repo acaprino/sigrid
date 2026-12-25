@@ -2,7 +2,7 @@
 // pointer left to the row it is on, between rows of different heights too, and fades when the pointer leaves the list
 // or the list scrolls under it. It is for a list whose rows are the app's own (the rows of `ItemList` have it by
 // themselves, with `animated`): the app gives it the element that holds the rows and how a row is found, and draws it
-// inside that element. It is the tint of every row under the pointer (`ROW_HIGHLIGHT`), with the corners of the row it
+// inside that element. It is the tint of every row under the pointer (`ROW_HOVER`), with the corners of the row it
 // is under, and it lies under the rows: it never takes the pointer from them, and a row with a fill of its own (the
 // chosen one) covers it. A mouse or a pen only: a finger has no hover.
 // It never adds to what its holder can scroll: it is placed and sized from the last measure, and a holder that narrows

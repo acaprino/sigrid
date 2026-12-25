@@ -40,7 +40,8 @@ async function written(id: string): Promise<LoadedSource | null> {
   const { ExamplePreview } = await import('./example-preview')
   const screens = Object.entries(SCREENS).map(([key, name]) => ({ id: key, name }))
   return {
-    ref: { kind: 'example', id, name: entry.name, file: `agents/examples/${id}.tsx` },
+    // The file to edit. `npm run agents` writes the packaged copy in agents/examples from it.
+    ref: { kind: 'example', id, name: entry.name, file: `showcase/written/${id}.tsx` },
     screens, device: 'phone', theme: 'base', themes: ALL_THEMES,
     Preview: props => <ExamplePreview {...props} App={App} />,
   }

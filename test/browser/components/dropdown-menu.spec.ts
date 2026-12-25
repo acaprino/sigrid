@@ -3,11 +3,13 @@
 // `animated` popup surface motion & bottom-edge flip, ContextMenu right-click/Shift+F10/edge clamping, resize & touch).
 import { expect, test, type Locator } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
   expectTouchTargets,
   openBench,
+  pointerLooks,
   readArrivals,
   setBenchState,
   setStageWidth,
@@ -61,6 +63,22 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     await expect(trigger).toBeFocused()
     await expect(trigger).toHaveAttribute('data-state', 'closed')
 
+    // While its layer is open the trigger keeps the fill of the pointer, wherever the pointer is.
+    for (const theme of ['base', 'lume', 'ashfall', 'neotokyo']) {
+      await setBenchState(page, { theme })
+      await page.mouse.move(0, 0)
+      const fill = () => trigger.evaluate((el) => getComputedStyle(el).backgroundColor)
+      const closed = await fill()
+      await trigger.focus()
+      await page.keyboard.press('Enter')
+      await expect(menu).toBeVisible()
+      expect(await fill(), theme).not.toBe(closed)
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeHidden()
+      await expect.poll(fill, { message: theme }).toBe(closed)
+    }
+    await setBenchState(page, { theme: 'base' })
+
     // Space also opens menu with first enabled item highlighted; Escape closes and restores focus.
     await page.keyboard.press('Space')
     await expect(menu).toBeVisible()
@@ -69,6 +87,27 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
     await expect(trigger).toBeFocused()
+
+    // The highlight is the keyboard cursor: in dark it is seen on the card, in the base and in every theme named here
+    // (Neotokyo tints its menus). A destructive row answers the press too, and its words still read.
+    await setBenchState(page, { scheme: 'dark' })
+    for (const theme of ['base', 'ashfall', 'neotokyo', 'andante']) {
+      await setBenchState(page, { theme })
+      await trigger.focus()
+      await page.keyboard.press('Enter')
+      const highlighted = menu.locator('[data-highlighted]')
+      await expect(highlighted).toHaveText(/Rename/)
+      const card = await menu.evaluate((el) => getComputedStyle(el).backgroundColor)
+      const fill = await highlighted.evaluate((el) => getComputedStyle(el).backgroundColor)
+      expect(await contrastOf(page, fill, card), `${theme}: the highlighted row on its card`).toBeGreaterThan(1.12)
+      const remove = await pointerLooks(menu.getByRole('menuitem', { name: 'Delete' }))
+      expect(remove.press.fill).not.toBe(remove.hover.fill)
+      expect((await contrastOf(page, remove.press.ink, card)) / (await contrastOf(page, remove.press.fill, card)), `${theme}: Delete while pressed`).toBeGreaterThanOrEqual(4.5)
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeHidden()
+    }
+    await setBenchState(page, { scheme: 'light', theme: 'base' })
+    await trigger.focus()
 
     // ArrowDown opens menu; ArrowDown/ArrowUp skip disabled "Archive"; Enter activates item and returns focus.
     await page.keyboard.press('ArrowDown')
@@ -106,6 +145,8 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     expect(describedLines).toEqual(['@ada', 'ada@sigrid.test'])
 
     await expect(menu.locator('[data-slot="dropdown-menu-label"]')).toHaveText(['Actions', 'View', 'Sort by'])
+    // A group without a label part of its own does not point at one.
+    await expect(menu.locator('[data-slot="dropdown-menu-radio-group"]')).not.toHaveAttribute('aria-labelledby')
     await expect(menu.getByRole('separator')).toHaveCount(5)
     await expect(menu.locator('[data-slot="dropdown-menu-shortcut"]')).toHaveText(['F2', 'Ctrl D'])
     await expect(menu.getByRole('menuitem', { name: 'Delete' })).toHaveAttribute('data-variant', 'destructive')
@@ -380,6 +421,8 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     await trigger.click()
     await expect(menu).toBeVisible()
     await expect(menu).toHaveAttribute('dir', 'rtl')
+    // The arrow of a submenu points where it opens.
+    await expect(menu.locator('[data-slot="dropdown-menu-sub-trigger"] > svg:last-child').first()).toHaveCSS('scale', '-1 1')
     await expect(menu).toBeInViewport()
     await expectNoHorizontalOverflow(stage)
     await expectCleanAudit(page)

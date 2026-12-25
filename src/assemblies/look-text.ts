@@ -3,6 +3,8 @@
 // translates them. `MotionChoice` and `SoundSettings` also read theirs from `WordsProvider`; the others (the base
 // colour, the combination, the tone, the themes, the density and the switch of the sounds) only from `text`. The notes
 // of the themes are the app's (its themes are its own): an app adds them to `themeCatalog.notes`.
+// A pack is read here inside a call marked pure: a bundler keeps a bare property read at the top of a module, and with it
+// the whole Italian pack in an app that never uses it.
 import type { SigridLanguage } from '../languages'
 import { DEFAULT_WORDS } from '../words'
 import { ITALIAN_WORDS } from '../words-it'
@@ -12,7 +14,7 @@ import type { ActionDisplayText, BaseColorText, DensityText, MotionChoiceText, S
 export const DEFAULT_MOTION_CHOICE_TEXT: MotionChoiceText = DEFAULT_WORDS.motionChoice
 
 /** The Italian words of `MotionChoice`, every movement named (`ITALIAN_WORDS.motionChoice`). */
-export const ITALIAN_MOTION_CHOICE_TEXT: MotionChoiceText = ITALIAN_WORDS.motionChoice
+export const ITALIAN_MOTION_CHOICE_TEXT: MotionChoiceText = /* @__PURE__ */ (() => ITALIAN_WORDS.motionChoice)()
 
 /** The words of `MotionChoice` in each language, for an app that passes `text` itself. */
 export const MOTION_CHOICE_TEXT_BY_LANGUAGE: Readonly<Record<SigridLanguage, MotionChoiceText>> = {
@@ -24,7 +26,7 @@ export const MOTION_CHOICE_TEXT_BY_LANGUAGE: Readonly<Record<SigridLanguage, Mot
 export const DEFAULT_ACTION_DISPLAY_TEXT: ActionDisplayText = DEFAULT_WORDS.actionDisplay
 
 /** The Italian words of `ActionDisplayChoice` (`ITALIAN_WORDS.actionDisplay`). */
-export const ITALIAN_ACTION_DISPLAY_TEXT: ActionDisplayText = ITALIAN_WORDS.actionDisplay
+export const ITALIAN_ACTION_DISPLAY_TEXT: ActionDisplayText = /* @__PURE__ */ (() => ITALIAN_WORDS.actionDisplay)()
 
 /** The words of `ActionDisplayChoice` in each language, for an app that passes `text` itself. */
 export const ACTION_DISPLAY_TEXT_BY_LANGUAGE: Readonly<Record<SigridLanguage, ActionDisplayText>> = {
@@ -74,7 +76,7 @@ const ENGLISH_LOOK_TEXT: LookText = {
       large: { name: 'Large', note: 'Taller controls and more room: easier to read and to press' },
     },
   },
-  sound: DEFAULT_WORDS.soundSettings.enabled,
+  sound: /* @__PURE__ */ (() => DEFAULT_WORDS.soundSettings.enabled)(),
 }
 
 const ITALIAN_LOOK_TEXT: LookText = {
@@ -108,7 +110,7 @@ const ITALIAN_LOOK_TEXT: LookText = {
       large: { name: 'Ampia', note: 'Controlli più alti e più spazio: più facile leggere e premere' },
     },
   },
-  sound: ITALIAN_WORDS.soundSettings.enabled,
+  sound: /* @__PURE__ */ (() => ITALIAN_WORDS.soundSettings.enabled)(),
 }
 
 /** The words of the choices of the look in each language: `LOOK_TEXT_BY_LANGUAGE.it.density` is `DensityChoice`'s `text`. */

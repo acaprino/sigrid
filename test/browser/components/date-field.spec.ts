@@ -1,20 +1,24 @@
 // Per-component Playwright E2E suite for `DateField`, `DateTimeField`, `DateRangeField` and `Calendar`
 // (behavior, interaction, Italian localization, short-window scrolling, mobile focus reveal, Sheet Escape layering, resizing & adaptivity).
-import { expect, test } from 'playwright/test'
+import { expect, test, type Page } from 'playwright/test'
 import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
   openBench,
+  pointerLooks,
   setBenchState,
   waitFrames,
 } from '../helpers/component-contract'
+
+/** The calendar of the field that is open: the bench draws an inline one, with the same role and name, on the page too. */
+const popupCalendar = (page: Page) => page.getByRole('application', { name: 'Calendar' }).and(page.locator('[data-slot="date-field-content"]'))
 
 test('DateField follows the popup preset and keeps month changes inside the same control', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const { stage, assertNoErrors } = await openBench(page, 'date-field', { motion: 'premium' })
   const trigger = stage.getByRole('button', { name: 'Due date', exact: true })
-  const popup = page.getByRole('application', { name: 'Calendar' })
+  const popup = popupCalendar(page)
   await trigger.click()
   await expect(popup).toHaveCSS('transition-property', 'opacity, translate, scale')
   await expect(popup).toHaveCSS('transition-duration', '0.19s, 0.19s, 0.19s')
@@ -47,7 +51,7 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
 
     // Escape closes without mutating value and returns focus to trigger.
     await dueTrigger.click()
-    const calendar = page.getByRole('application', { name: 'Calendar' })
+    const calendar = popupCalendar(page)
     await expect(calendar).toBeVisible()
     await expect(calendar.getByRole('button', { name: 'Friday, November 20, 2026' })).toBeFocused()
     await page.keyboard.press('Escape')
@@ -104,6 +108,8 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
     const defaultBox = (await dueTrigger.boundingBox())!
     const quietBox = (await quietTrigger.boundingBox())!
     expect(quietBox.height).toBeLessThan(defaultBox.height)
+    const quietLook = await pointerLooks(quietTrigger)
+    expect(quietLook.press.fill).not.toBe(quietLook.hover.fill)
 
     await quietTrigger.click()
     const positioner = page.locator('[data-slot="date-field-positioner"]')
@@ -126,7 +132,7 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
     await expect(reminderTrigger).toContainText('November 21, 2026, 09:30')
     await reminderTrigger.click()
 
-    const calendar = page.getByRole('application', { name: 'Calendar' })
+    const calendar = popupCalendar(page)
     const wheels = calendar.getByRole('group', { name: 'Time of day' })
     const removeTime = calendar.getByRole('button', { name: 'Remove the time', exact: true })
 
@@ -180,8 +186,10 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
     await expect(rangeTrigger).toContainText(/November 20.*24, 2026/)
     await rangeTrigger.click()
 
-    const calendar = page.getByRole('application', { name: 'Calendar' })
+    const calendar = popupCalendar(page)
     await expect(calendar.locator('[data-slot="calendar"]')).toHaveAttribute('data-months', '2')
+    // At its usual size the card holds every day: nothing in it scrolls sideways.
+    expect(await calendar.evaluate((el) => [el, ...el.querySelectorAll('*')].filter((node) => getComputedStyle(node).overflowX === 'auto' && node.scrollWidth > node.clientWidth).length)).toBe(0)
     await expect(calendar.getByRole('grid')).toHaveCount(2)
     await expect(calendar.getByRole('button', { name: 'Friday, November 20, 2026' })).toHaveAttribute('data-selected', '')
     await expect(calendar.getByRole('button', { name: 'Sunday, November 22, 2026' })).toHaveAttribute('data-in-range', '')
@@ -207,6 +215,46 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
     await inlineCal.getByRole('button', { name: 'Thursday, November 19, 2026' }).click()
     await expect(inlineCal.getByRole('button', { name: 'Thursday, November 19, 2026' })).toHaveAttribute('data-selected', '')
     await expect(telemetry).toContainText('inline:2026-11-19')
+
+    // The focus follows the arrows here as it does in the popup: the day focused is the day Enter chooses.
+    const focused = inlineCal.locator('[data-part="table-cell-trigger"]:focus')
+    await page.keyboard.press('ArrowRight')
+    await expect(focused).toHaveAccessibleName(/November 20, 2026/)
+    await page.keyboard.press('ArrowDown')
+    await expect(focused).toHaveAccessibleName(/November 27, 2026/)
+    await page.keyboard.press('Enter')
+    await expect(telemetry).toContainText('inline:2026-11-27')
+  })
+
+  await test.step('at 200% text the calendar keeps its title above the weekdays and clear of the arrows, and scrolls its days inside the card', async () => {
+    const inlineCal = stage.locator('[data-testid="inline-calendar-card"] [data-slot="calendar"]')
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+      await waitFrames(page, 2)
+      const at = await inlineCal.evaluate((el) => {
+        const shown = (selector: string) => [...el.querySelectorAll<HTMLElement>(selector)].filter((node) => node.getClientRects().length > 0)
+        const words = document.createRange()
+        words.selectNodeContents(shown('[data-part="view-trigger"]')[0]!)
+        const last = shown('th')[6]!
+        last.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        const title = words.getBoundingClientRect()
+        const card = el.getBoundingClientRect()
+        return {
+          aboveWeekdays: shown('th')[0]!.getBoundingClientRect().top - title.bottom,
+          beforeNext: shown('[data-part="next-trigger"]')[0]!.getBoundingClientRect().left - title.right,
+          lastInside: card.right - last.getBoundingClientRect().right,
+          spill: el.scrollWidth - el.clientWidth,
+        }
+      })
+      expect(at.aboveWeekdays, `${width}px: title above the weekdays`).toBeGreaterThanOrEqual(0)
+      expect(at.beforeNext, `${width}px: title clear of the next arrow`).toBeGreaterThanOrEqual(0)
+      expect(at.lastInside, `${width}px: last weekday reached inside the card`).toBeGreaterThanOrEqual(0)
+      expect(at.spill, `${width}px: the card holds its days`).toBeLessThanOrEqual(0)
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = '' })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await waitFrames(page, 2)
   })
 
   await test.step('WordsProvider Italian section renders localized placeholder and calendar controls', async () => {
@@ -232,7 +280,7 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
     await reminderTrigger.scrollIntoViewIfNeeded()
     await reminderTrigger.click()
 
-    const calendar = page.getByRole('application', { name: 'Calendar' })
+    const calendar = popupCalendar(page)
     const main = page.getByRole('main')
     await expect(calendar).toBeInViewport({ ratio: 0.99 })
 
@@ -279,7 +327,7 @@ test.describe('DateField, DateTimeField, DateRangeField and Calendar on touch mo
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     const { stage, assertNoErrors } = await openBench(page, 'date-field', { motion: 'premium' })
     await stage.getByRole('button', { name: 'Due date', exact: true }).tap()
-    const popup = page.getByRole('application', { name: 'Calendar' })
+    const popup = popupCalendar(page)
     await expect(popup).toBeVisible()
     const [offset, scale, travel] = await popup.evaluate((node) => {
       const css = getComputedStyle(node)
@@ -311,7 +359,7 @@ test.describe('DateField, DateTimeField, DateRangeField and Calendar on touch mo
     await test.step('DateRangeField with months={2} collapses to 1 month on 390px touch screen', async () => {
       const rangeTrigger = stage.getByRole('button', { name: 'Stay dates', exact: true })
       await rangeTrigger.tap()
-      const calendar = page.getByRole('application', { name: 'Calendar' })
+      const calendar = popupCalendar(page)
       await expect(calendar).toBeInViewport({ ratio: 0.99 })
       await expect(calendar.locator('[data-slot="calendar"]')).toHaveAttribute('data-months', '1')
       await page.keyboard.press('Escape')
@@ -326,7 +374,7 @@ test.describe('DateField, DateTimeField, DateRangeField and Calendar on touch mo
       const reminderTrigger = stage.getByRole('button', { name: 'Reminder', exact: true })
       await reminderTrigger.tap()
 
-      const calendar = page.getByRole('application', { name: 'Calendar' })
+      const calendar = popupCalendar(page)
       const initialDay = calendar.getByRole('button', { name: 'Saturday, November 21, 2026' })
       const nextWeekDay = calendar.getByRole('button', { name: 'Saturday, November 28, 2026' })
       await expect(initialDay).toBeFocused()
@@ -361,7 +409,7 @@ test.describe('DateField, DateTimeField, DateRangeField and Calendar on touch mo
       const dateTrigger = sheet.getByRole('button', { name: 'Sheet due date', exact: true })
       await dateTrigger.tap()
 
-      const calendar = page.getByRole('application', { name: 'Calendar' })
+      const calendar = popupCalendar(page)
       await expect(calendar).toBeInViewport({ ratio: 0.99 })
 
       // First Escape closes calendar and returns focus to trigger while keeping sheet open.

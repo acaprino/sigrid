@@ -1,6 +1,7 @@
 // Atlante, the Meridian flagship. Sidebar and MultiPane handle the standalone app, the theme page and its phone preview.
 import * as React from 'react'
 import { ComparisonCopy, useExampleState } from './example-state'
+import { PlaceTitle, useTitleLevel } from './title-level'
 import { ITALIAN_WORDS, WordsProvider, type ApplyThemePresetOptions, type ThemePresetId, type ThemeScheme } from '../src/index'
 import { Badge, Button, Cluster, Heading, Icon, Separator, Spacer, Split, Switch, Text, Tooltip } from '../src/primitives'
 import { Disclosure, ItemList, ItemRow } from '../src/components'
@@ -54,6 +55,7 @@ function MapTools({ setDrawer, children }: { setDrawer: React.Dispatch<React.Set
   if (!menu && !children) return null
   return (
     <div className="flex flex-wrap items-center gap-1 rounded-lg bg-raised p-1 text-ink shadow-md">
+      {menu && <PlaceTitle>Atlante</PlaceTitle>}
       {menu && <Button variant="ghost" size="icon" aria-label="Menu" onAction={() => setDrawer('nav')}><img src={mark} width={28} height={28} alt="Atlante" /></Button>}
       {children}
     </div>
@@ -79,6 +81,7 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
   const [selected, setSelected] = useExampleState<Result | undefined>('selected', undefined)
   const [dots, setDots] = useExampleState('dots', true)
   const [graphite, setGraphite] = useExampleState('graphite', true)
+  const titleLevel = useTitleLevel()
   const dark = scheme === 'dark'
   const scan = job ?? report
   const cells = React.useMemo(() => samples(scan.query), [scan.query])
@@ -114,6 +117,11 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
   React.useEffect(() => {
     if (drawer && visible.includes(drawer)) setDrawer(null)
   }, [drawer, visible])
+  // An address that names another place opens its pane where there is no room to dock it.
+  const optionsDocked = visible.includes('options')
+  React.useEffect(() => {
+    if (place !== 'map' && !optionsDocked) setDrawer('options')
+  }, [place, optionsDocked])
   function load(scan: Scan) {
     if (job) return
     setReport(scan)
@@ -153,7 +161,7 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
       header={
         <div className="flex items-center gap-2 ps-(--row-pad)">
           <img src={mark} width={34} height={34} alt="" />
-          <Heading size="section" level={1}>Atlante</Heading>
+          <Heading size="section" level={titleLevel}>Atlante</Heading>
           {drawer === 'nav' && <Button variant="ghost" size="icon" className="ms-auto" aria-label="Chiudi menu" onAction={() => setDrawer(null)}><Icon name="close" /></Button>}
         </div>
       }

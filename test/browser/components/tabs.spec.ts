@@ -235,6 +235,15 @@ test('Tabs behavior, keyboard activation modes, sliding highlight, overflow scro
     await notesTab.focus()
     await page.keyboard.press('Tab')
     await expect(closeNotes).toBeFocused()
+    // Its ring is whole: on the side of the chosen tab it is drawn over it, not under it.
+    const ringOver = await closeNotes.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      const area = parseFloat(getComputedStyle(el).outlineOffset) + 1
+      const tab = el.parentElement!.querySelector<HTMLElement>('[data-slot="tabs-trigger"]')!
+      const over = (node: Element) => [getComputedStyle(node).position === 'static' ? -1 : Number(getComputedStyle(node).zIndex) || 0]
+      return { reaches: tab.getBoundingClientRect().right > box.left - area, chosen: tab.getAttribute('aria-selected'), above: over(el)[0]! > over(tab)[0]! }
+    })
+    expect(ringOver).toEqual({ reaches: true, chosen: 'true', above: true })
 
     await notesTab.focus()
     await page.keyboard.press('ArrowRight')
@@ -394,6 +403,8 @@ test('Tabs behavior, keyboard activation modes, sliding highlight, overflow scro
 
     await expect(scrollPrev.locator('svg')).toHaveClass(/-scale-x-100/)
     await expect(scrollNext.locator('svg')).toHaveClass(/-scale-x-100/)
+    // The strip turns its arrow by itself: the theme leaves it, or it would turn back.
+    await expect(scrollPrev.locator('[data-icon]')).toHaveCSS('scale', 'none')
     await expect(scrollPrev).toBeDisabled()
     await expect(scrollNext).toBeEnabled()
     await scrollNext.click()

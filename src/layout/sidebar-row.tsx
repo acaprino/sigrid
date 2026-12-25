@@ -9,6 +9,14 @@ import * as React from "react"
 import { cn } from "../lib/utils"
 
 /**
+ * Ghost buttons an app puts in the bar (a row's `end`, a group's actions, the account's end) read in the bar's own
+ * inks: on a sidebar of its own colours the page's ink is as dark as the bar. Where the bar shares the page's ground
+ * `sidebar-ink` is the page's `ink-soft`, so nothing changes there.
+ */
+export const SIDEBAR_GHOST_CLASS =
+  "[&_[data-slot=button][data-variant=ghost]]:text-sidebar-ink [&_[data-slot=button][data-variant=ghost]]:hover:bg-sidebar-ink/10 [&_[data-slot=button][data-variant=ghost]]:hover:text-sidebar-ink [&_[data-slot=button][data-variant=ghost]]:active:bg-sidebar-ink/14 [&_[data-slot=button][data-variant=ghost]]:active:text-sidebar-ink [&_[data-slot=button][data-variant=ghost]]:aria-pressed:bg-sidebar-selected [&_[data-slot=button][data-variant=ghost]]:aria-pressed:text-sidebar-selected-ink"
+
+/**
  * Said by a `Sidebar` to what is in its foot, and by a `Rail` to its own: the sidebar is shrunk to its rail, as wide as
  * an icon. A `SidebarRow` shows only its optional rail control, and a `SidebarAccount` is its avatar alone.
  */

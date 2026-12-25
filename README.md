@@ -28,7 +28,7 @@
   <img src="docs/images/showcase-canvas-light.png" alt="Sigrid Canvas comparing Today, Board and Settings in the Tasks example.">
 </picture>
 
-<sub>Tasks in Sigrid Canvas. Compare existing screens and share frame comments.</sub>
+<sub>Tasks in Sigrid Canvas. Compare existing screens and pin comments on them for an agent.</sub>
 
 Sigrid provides React 19 components, a responsive app frame, and tools that check how screens are built and rendered. Its design rules keep navigation predictable and limit each region to one solid primary action.
 
@@ -125,7 +125,9 @@ git clone https://github.com/acaprino/sigrid.git &&
 Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons and prototypes.
 [Sigrid Canvas](http://127.0.0.1:5180/canvas.html) compares screens of the [React examples](showcase/written/), the test and theme apps
 and the UX flows. Choose **Interact** to try a screen, or duplicate its frame to check another width, theme or scheme.
-The [canvas guide](docs/design-canvas.md) covers Antidraw layouts, frame comments and the local MCP server, which reads a selection and resolves a comment an agent acted on.
+Choose **Comment** to pin a note on an element, or **Inspect** to copy its description for an agent.
+The [canvas guide](docs/design-canvas.md) covers gestures and keys, pinned comments, Antidraw layouts and the local MCP server, which lets an agent read the open comments and answer them.
+Read [what the file reveals](docs/design-canvas.md#what-the-file-reveals) before sharing a selection.
 [For agents → Canvas](http://127.0.0.1:5180/?view=agents#agents-canvas) has a prompt for reviewing a selection.
 
 [Compare row actions and summaries](http://127.0.0.1:5180/?view=components#adaptive-details) on one editable report.
@@ -163,7 +165,7 @@ Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a 
 | [Tailwind CSS 4](agents/starter/src/app.css) | Build tool | Generates CSS from utility classes and Sigrid theme tokens. |
 | [Motion](docs/motion.md) | Runtime dependency | Animates components when enabled, respecting the system’s reduced motion setting. |
 | [React Flow](docs/design-canvas.md) | Runtime dependency | Handles panning, zooming, moving and resizing frames in Sigrid Canvas. |
-| [Antidraw](docs/component-provenance.md#sigrid-canvas) | Design reference | Inspired side-by-side screen comparisons in Sigrid Canvas, which can [import frame positions and sizes](docs/design-canvas.md#import-antidraw-positions-and-sizes) from Antidraw’s `canvas.json` v1. |
+| [Antidraw](docs/component-provenance.md#sigrid-canvas) | Adapted code | Sigrid Canvas adapts its canvas, frame editing, element inspector and pinned comments from Antidraw’s [MIT](THIRD_PARTY.md#antidraw) code. It can also [import frame positions and sizes](docs/design-canvas.md#import-antidraw-positions-and-sizes) from Antidraw’s `canvas.json` v1. |
 | [Thesys OpenUI](https://github.com/thesysdev/openui) | Design reference | Inspired Sigrid’s `sigrid-ui` language for generative UI. [`GenerativeSurface`](docs/ai-documents.md#stream-interactive-interfaces-acaprinosigridgenerative) renders Sigrid components as a model streams its response. |
 | [Streamdown](https://github.com/vercel/streamdown) | Markdown reader architecture | The design pairs a lazily loaded engine based on Streamdown’s [Apache-2.0](https://github.com/vercel/streamdown/blob/main/LICENSE) code with Sigrid’s own code blocks, link handling and Mermaid diagrams. |
 | [Zero Slop Design](THIRD_PARTY.md#zero-slop-design) | Bundled tool | Checks [`DESIGN.md`](DESIGN.md) and flags code that violates its design rules. |

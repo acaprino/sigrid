@@ -273,6 +273,23 @@ test('RichTextField, RichTextEditor and EmailComposer behavior, resizing, RTL an
     const footer = editorSection.locator('[data-slot="rich-text-editor-footer"]')
     const inlineToolbar = editorSection.locator('[data-slot="rich-text-editor-inline-toolbar"]')
 
+    // The names of the block formats are not equally long: the controls after the menu stay where they are.
+    await docBox.click()
+    const formatMenu = mainToolbar.getByRole('button', { name: /^Block format/ })
+    const boldBtn = mainToolbar.getByRole('button', { name: 'Bold', exact: true })
+    const toolPlaces = () => mainToolbar.getByRole('button').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().x)))
+    const pickFormat = async (name: string) => {
+      await formatMenu.click()
+      await page.getByRole('menuitemradio', { name, exact: true }).click()
+      await expect(formatMenu).toContainText(name)
+    }
+    await expect(formatMenu).toContainText('Paragraph')
+    await expect(boldBtn).toBeEnabled()
+    const placesBefore = await toolPlaces()
+    await pickFormat('Heading 1')
+    expect(await toolPlaces()).toEqual(placesBefore)
+    await pickFormat('Paragraph')
+
     // Real typing, select-all + Bold + Strikethrough + Uppercase -> HTML marks + '3 words' footer.
     await docBox.click()
     await page.keyboard.type('alpha beta alpha')
@@ -288,6 +305,10 @@ test('RichTextField, RichTextEditor and EmailComposer behavior, resizing, RTL an
     const wordsBox = await docBox.getByText('alpha beta alpha').boundingBox()
     const inlineBox = await inlineToolbar.boundingBox()
     expect(inlineBox!.y).toBeGreaterThanOrEqual(wordsBox!.y + wordsBox!.height)
+    // It floats over the text: without shadows (forced colours) it keeps a line around it.
+    await page.emulateMedia({ forcedColors: 'active' })
+    await expect(inlineToolbar).toHaveCSS('border-top-width', '1px')
+    await page.emulateMedia({ forcedColors: 'none' })
 
     await mainToolbar.getByRole('button', { name: 'Bold', exact: true }).click()
     await expect(mainToolbar.getByRole('button', { name: 'Bold', exact: true })).toHaveAttribute('aria-pressed', 'true')

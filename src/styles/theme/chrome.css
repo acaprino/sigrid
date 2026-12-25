@@ -2,19 +2,23 @@
    what it holds, so at the edge of a page its icon stands that much inside the margin and reads as out of line with
    the title over it and the rows under it. With `edge` the button moves out by that room: its padding on that side
    (3px less where an icon comes first or last, 2px at the smallest size: the optical padding of button.tsx), or, for
-   a button of an icon alone, half of what its box has more than the glyph. Outside the layers, as the theme's shape. */
+   a button of an icon alone, half of what its box has more than the glyph. Outside the layers, as the theme's shape.
+   It never moves out by more than the space of what holds it (`--edge-reach`, set by a `ScrollArea` with a small pad;
+   16px, the least of a dialog, a sheet and a card): past that its fill and its ring would be cut. */
 [data-slot="button"][data-edge] { --edge-room: var(--pad-md); --edge-icon: 0.1875rem; }
 [data-slot="button"][data-edge][data-size="sm"] { --edge-room: var(--pad-sm); }
 [data-slot="button"][data-edge][data-size="xs"] { --edge-room: var(--pad-xs); --edge-icon: 0.125rem; }
-[data-slot="button"][data-edge][data-size="lg"] { --edge-room: 1rem; --edge-icon: 0.25rem; }
+[data-slot="button"][data-edge][data-size="lg"] { --edge-room: var(--pad-md); --edge-icon: 0.25rem; }
 [data-slot="button"][data-edge][data-size="inline"] { --edge-room: 0px; --edge-icon: 0px; }
 [data-slot="button"][data-edge]:is([data-size="icon"], [data-size="icon-lg"]) { --edge-room: calc((var(--control-md) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
 [data-slot="button"][data-edge][data-size="icon-sm"] { --edge-room: calc((var(--control-sm) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
 [data-slot="button"][data-edge][data-size="icon-xs"] { --edge-room: calc((var(--control-xs) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
 [data-slot="button"][data-edge~="start"] { margin-inline-start: calc(var(--edge-room) * -1); }
 [data-slot="button"][data-edge~="end"] { margin-inline-end: calc(var(--edge-room) * -1); }
-[data-slot="button"][data-edge~="start"]:is([data-icon-side="start"], [data-icon-side="both"]) { margin-inline-start: calc((var(--edge-room) - var(--edge-icon)) * -1); }
-[data-slot="button"][data-edge~="end"]:is([data-icon-side="end"], [data-icon-side="both"]) { margin-inline-end: calc((var(--edge-room) - var(--edge-icon)) * -1); }
+[data-slot="button"][data-edge~="start"]:not([data-size^="icon"], [data-size="inline"], [data-expandable]) { --edge-out-start: min(var(--edge-room), var(--edge-reach, 1rem)); margin-inline-start: calc(var(--edge-out-start) * -1); padding-inline-start: var(--edge-out-start); }
+[data-slot="button"][data-edge~="end"]:not([data-size^="icon"], [data-size="inline"], [data-expandable]) { --edge-out-end: min(var(--edge-room), var(--edge-reach, 1rem)); margin-inline-end: calc(var(--edge-out-end) * -1); padding-inline-end: var(--edge-out-end); }
+[data-slot="button"][data-edge~="start"]:is([data-icon-side="start"], [data-icon-side="both"]):not([data-size^="icon"], [data-size="inline"], [data-expandable]) { --edge-out-start: min(calc(var(--edge-room) - var(--edge-icon)), var(--edge-reach, 1rem)); }
+[data-slot="button"][data-edge~="end"]:is([data-icon-side="end"], [data-icon-side="both"]):not([data-size^="icon"], [data-size="inline"], [data-expandable]) { --edge-out-end: min(calc(var(--edge-room) - var(--edge-icon)), var(--edge-reach, 1rem)); }
 
 
 [data-slot="title-bar"] {
@@ -343,8 +347,8 @@ svg[data-local-sec-tone="muted"] {
     stroke: var(--on-solid);
   }
 }
-/* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). Written with `[dir="rtl"]` rather than `:dir(rtl)` so LightningCSS never lowers it to `:lang(...)` and drops `<html dir="rtl" lang="en">`. */
-:is([dir="rtl"] [data-icon], [data-icon][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]):is(
+/* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; the scroll arrows of `Tabs` follow the direction of their own strip; `chevron` turns to open, so its call sites mirror it with `rtl:-scale-x-100`, never the names listed here). Written with `[dir="rtl"]` rather than `:dir(rtl)` so LightningCSS never lowers it to `:lang(...)` and drops `<html dir="rtl" lang="en">`. */
+:is([dir="rtl"] [data-icon], [data-icon][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"], [data-slot^="tabs-scroll-"] *):is(
   [data-icon="back"],
   [data-icon="forward"],
   [data-icon="reply"],
@@ -361,9 +365,6 @@ svg[data-local-sec-tone="muted"] {
 ) {
   scale: -1 1;
 }
-:is([dir="rtl"] [data-slot="tabs-overflow"] [data-icon], [data-slot="tabs-overflow"][dir="rtl"] [data-icon]) {
-  scale: revert-layer;
-}
 
 /* Solid and bordered buttons: the theme's l2 radius; icon buttons read --radius-icon-button (9999px under kinetic). */
 [data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"]) {
@@ -376,7 +377,7 @@ svg[data-local-sec-tone="muted"] {
   border-radius: 9999px;
 }
 [data-chrome="tactile"] {
-  & [data-slot="button"][data-variant="outline"]:where(:not([data-glass])) {
+  & [data-slot="button"][data-variant="outline"]:where(:not([data-glass], [data-morph])) {
     border-color: var(--color-input);
     background-color: var(--color-raised);
     box-shadow: none;
@@ -838,14 +839,26 @@ svg[data-local-sec-tone="muted"] {
     border: 3px solid transparent;
     background-image: linear-gradient(180deg, rgb(0 0 0 / 0.16), transparent 50%);
   }
-  & [data-slot="switch-control"][data-state="unchecked"] {
+  /* An invalid switch keeps the primitive's own error fills. */
+  & [data-slot="switch-control"][data-state="unchecked"]:where(:not([data-invalid])) {
     background-color: var(--surface-muted);
     outline: 1.5px solid var(--color-ink-mute);
     outline-offset: -1.5px;
   }
-  & [data-slot="switch-control"][data-state="checked"] {
+  /* The on track keeps an edge in the 3:1 mark: a light primary (Kinetic's amber, 1.8:1 on the page) would have none.
+     Where the primary is the mark itself the edge is the fill's own colour. */
+  & [data-slot="switch-control"][data-state="checked"]:where(:not([data-invalid])) {
     background-color: var(--color-primary);
-    outline: none;
+    outline: 1.5px solid var(--color-accent-mark);
+    outline-offset: -1.5px;
+  }
+  @media (hover: hover) {
+    & [data-slot="switch"]:hover [data-slot="switch-control"][data-state="checked"]:where(:not([data-invalid], [data-disabled])) {
+      background-color: var(--color-accent-hover);
+    }
+  }
+  & [data-slot="switch"]:active [data-slot="switch-control"][data-state="checked"]:where(:not([data-invalid], [data-disabled])) {
+    background-color: var(--color-accent-active);
   }
   /* The resting edge above is an outline too: the keyboard ring comes after it, so it is never hidden. */
   & [data-slot="switch-control"][data-focus-visible] {
@@ -859,6 +872,9 @@ svg[data-local-sec-tone="muted"] {
   }
   & [data-slot="switch-thumb"][data-state="checked"] {
     background-color: var(--color-primary-foreground);
+  }
+  & [data-slot="switch-thumb"][data-state="checked"][data-invalid] {
+    background-color: var(--color-destructive-foreground);
   }
 }
 
@@ -875,6 +891,15 @@ svg[data-local-sec-tone="muted"] {
     background-color: var(--color-raised);
     color: var(--color-ink);
   }
+  /* These rules are outside the layers and hide the parts' own state classes, so every state is said again here. */
+  @media (hover: hover) {
+    & [data-slot="chip-strip-item"][aria-pressed="false"]:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
+    }
+  }
+  & [data-slot="chip-strip-item"][aria-pressed="false"]:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised));
+  }
 /* Graphite selection holds even when a nested [data-scheme="dark"] container sits inside a tactile-chrome document. */
   & [data-slot="chip-strip-item"][aria-pressed="true"],
   & [data-scheme="dark"] [data-slot="chip-strip-item"][aria-pressed="true"] {
@@ -882,6 +907,14 @@ svg[data-local-sec-tone="muted"] {
     background-color: var(--color-ink);
     color: var(--color-paper);
     box-shadow: none;
+  }
+  @media (hover: hover) {
+    & [data-slot="chip-strip-item"][aria-pressed="true"]:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--color-ink) 88%, var(--color-paper));
+    }
+  }
+  & [data-slot="chip-strip-item"][aria-pressed="true"]:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-ink) 78%, var(--color-paper));
   }
   & [data-slot="toggle-group"] {
     border-radius: 9999px;
@@ -898,6 +931,28 @@ svg[data-local-sec-tone="muted"] {
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--color-ink-mute);
+  }
+  /* Stacked, the track turns its corners one inset (3px and its border) outside those of an item: a capsule as tall as
+     the stack would leave the chosen pill outside it. */
+  & [data-slot="toggle-group"][data-fit="stack"] {
+    border-radius: calc(0.875rem + 4px);
+  }
+  /* With a finger an item is a row: its 44px area would lie over the item above and take its presses. */
+  @media (pointer: coarse) {
+    & [data-slot="toggle-group"][data-fit="stack"] {
+      border-radius: calc(var(--touch-target) / 2 + 4px);
+    }
+    & [data-slot="toggle-group"][data-fit="stack"] > [data-slot="toggle-group-item"] {
+      min-height: var(--touch-target);
+    }
+  }
+  @media (hover: hover) {
+    & [data-slot="toggle-group-item"]:hover:not([data-state="on"], :disabled) {
+      color: var(--color-ink);
+    }
+  }
+  & [data-slot="toggle-group-item"]:active:not([data-state="on"], :disabled) {
+    color: var(--color-ink);
   }
   & [data-slot="toggle-group-item"][data-state="on"] {
     background-color: var(--color-ink);
@@ -929,6 +984,24 @@ svg[data-local-sec-tone="muted"] {
     background-color: var(--color-ink);
     color: var(--color-paper);
   }
+  /* The whole row answers, words included, as the primitive's own classes do. */
+  @media (hover: hover) {
+    & :is([data-slot="checkbox-label"], [data-slot="checkbox"]):hover [data-slot="checkbox-control"][data-state="unchecked"]:not([data-disabled]) {
+      border-color: var(--color-ink-soft);
+    }
+    & :is([data-slot="checkbox-label"], [data-slot="checkbox"]):hover [data-slot="checkbox-control"]:is([data-state="checked"], [data-state="indeterminate"]):not([data-disabled]) {
+      border-color: color-mix(in srgb, var(--color-ink) 88%, var(--color-paper));
+      background-color: color-mix(in srgb, var(--color-ink) 88%, var(--color-paper));
+    }
+  }
+  & :is([data-slot="checkbox-label"], [data-slot="checkbox"]):active [data-slot="checkbox-control"][data-state="unchecked"]:not([data-disabled]) {
+    border-color: var(--color-ink);
+    background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+  & :is([data-slot="checkbox-label"], [data-slot="checkbox"]):active [data-slot="checkbox-control"]:is([data-state="checked"], [data-state="indeterminate"]):not([data-disabled]) {
+    border-color: color-mix(in srgb, var(--color-ink) 78%, var(--color-paper));
+    background-color: color-mix(in srgb, var(--color-ink) 78%, var(--color-paper));
+  }
   & button[data-slot="setting-row"] {
     border-radius: 0;
   }
@@ -939,10 +1012,11 @@ svg[data-local-sec-tone="muted"] {
     display: none;
   }
   & :is([data-slot="nav-item"]:not([data-in-surface]), [data-slot="nav-item-surface"]) {
-    border-radius: 12px;
+    border-radius: var(--radius-md);
   }
   & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current]) {
-    background-color: var(--surface-muted);
+    /* In light the muted surface is the sidebar's own colour: a tint of the ink stays over the hover on any ground. */
+    background-color: var(--own-light, color-mix(in srgb, var(--color-ink) 9%, transparent)) var(--own-dark, var(--color-popover));
     color: var(--color-ink);
     font-weight: 600;
   }
@@ -1000,6 +1074,10 @@ svg[data-local-sec-tone="muted"] {
         background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
       }
     }
+    /* The press, one step under the pointer's tint: the hover rule above would otherwise hide the row's own. */
+    &:not([aria-current="true"], [data-current], [data-plain]):active {
+      background-color: color-mix(in srgb, var(--color-ink) 5.5%, transparent);
+    }
     &:is([aria-current="true"], [data-current]) {
       background-color: color-mix(in srgb, var(--color-ink) 5.5%, transparent);
       color: var(--color-ink);
@@ -1017,6 +1095,10 @@ svg[data-local-sec-tone="muted"] {
       background-color: transparent;
     }
   }
+  /* The press there is the row's own, over the shared tint under it: together they make the pressed step. */
+  & [data-hover-follow] [data-slot="item-row"]:not([aria-current="true"], [data-current], [data-plain]):active {
+    background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
+  }
   & [data-slot="item-list"] > [data-slot="hover-highlight"] {
     background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
   }
@@ -1029,7 +1111,7 @@ svg[data-local-sec-tone="muted"] {
     color: var(--color-sidebar-selected-ink);
     font-weight: 500;
   }
-  & [data-slot="button"][data-variant="outline"]:where(:not([data-glass])) {
+  & [data-slot="button"][data-variant="outline"]:where(:not([data-glass], [data-morph])) {
     background-color: var(--color-raised);
     border-color: var(--color-line);
   }
@@ -1049,10 +1131,11 @@ svg[data-local-sec-tone="muted"] {
     border-radius: var(--radius-sm);
     font-size: 0.8125rem;
     font-weight: 500;
+    /* In dark `raised` is the track's own shade (1.01:1): the chosen sheet is a step lighter there, with a hairline. */
     &[data-state="on"] {
-      background-color: var(--color-raised);
+      background-color: var(--own-light, var(--color-raised)) var(--own-dark, color-mix(in srgb, var(--color-ink) 12%, var(--color-raised)));
       color: var(--color-ink);
-      box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
+      box-shadow: var(--own-light, 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent)) var(--own-dark, inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent));
       &:has([data-slot="highlight"]) {
         background-color: transparent;
         box-shadow: none;
@@ -1060,8 +1143,8 @@ svg[data-local-sec-tone="muted"] {
     }
     & [data-slot="highlight"] {
       border-radius: var(--radius-sm);
-      background-color: var(--color-raised);
-      box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
+      background-color: var(--own-light, var(--color-raised)) var(--own-dark, color-mix(in srgb, var(--color-ink) 12%, var(--color-raised)));
+      box-shadow: var(--own-light, 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent)) var(--own-dark, inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent));
     }
   }
   & [data-slot="table-header"] {
@@ -1124,12 +1207,12 @@ svg[data-local-sec-tone="muted"] {
   & [data-slot="badge"] {
     border: 1px solid color-mix(in srgb, currentColor 32%, var(--color-line));
   }
-  & [data-slot="button"][data-variant="outline"]:where(:not([data-glass])) {
+  & [data-slot="button"][data-variant="outline"]:where(:not([data-glass], [data-morph])) {
     background-color: transparent;
     border-color: var(--color-input);
   }
   @media (hover: hover) {
-    & [data-slot="button"][data-variant="outline"]:where(:not([data-glass])):hover:not(:disabled, [data-disabled]) {
+    & [data-slot="button"][data-variant="outline"]:where(:not([data-glass], [data-morph])):hover:not(:disabled, [data-disabled], [aria-pressed="true"], [aria-invalid="true"]) {
       border-color: var(--color-accent-mark);
       color: var(--color-accent);
       background-color: color-mix(in srgb, var(--color-accent-mark) 10%, transparent);
@@ -1252,6 +1335,55 @@ svg[data-local-sec-tone="muted"] {
 [data-slot="button"][data-variant="outline"]:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
   box-shadow: none;
 }
+/* While a `morph` button is its disc, or its result, the capsule is all there is: the box around it casts nothing. */
+[data-slot="button"][data-morph]:not([data-morph-state="idle"]) {
+  box-shadow: none;
+}
+/* A chrome that repaints the resting outline button keeps its states (R5): the fill under the pointer, kept while the
+   layer it opened is open, the deeper one of a press and the chosen fill of a toggle (`aria-pressed`) with the same two
+   steps over it. Opaque, over the same raised sheet: the resting rules above are outside the layers and would otherwise
+   hide the Button's own state classes. */
+:is([data-chrome="tactile"], [data-chrome="quiet"]) [data-slot="button"][data-variant="outline"]:where(:not([data-glass], [data-morph])) {
+  &[aria-haspopup][aria-expanded="true"]:where(:not([aria-pressed="true"])) {
+    background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled, [data-disabled], [aria-pressed="true"]) {
+      background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
+    }
+  }
+  &:is(:active, [data-force~="active"]):not(:disabled, [data-disabled], [aria-pressed="true"]) {
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised));
+  }
+}
+:is([data-chrome="tactile"], [data-chrome="quiet"], [data-chrome="instrument"]) [data-slot="button"][data-variant="outline"][aria-pressed="true"]:where(:not([data-glass], [data-morph])) {
+  background-color: var(--color-selected);
+  @media (hover: hover) {
+    &:hover:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-selected));
+    }
+  }
+  &:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
+    background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-selected));
+  }
+}
+@media (hover: hover) {
+  [data-chrome="quiet"] [data-slot="button"][data-variant="outline"]:where(:not([data-glass], [data-morph])):hover:not(:disabled, [data-disabled], [aria-pressed="true"], [aria-invalid="true"]) {
+    border-color: color-mix(in srgb, var(--color-ink) 20%, var(--color-raised));
+  }
+}
+/* The red edge of an error outlasts the chrome's own edge. */
+:is([data-chrome="tactile"], [data-chrome="quiet"], [data-chrome="instrument"]) [data-slot="button"][data-variant="outline"][aria-invalid="true"]:where(:not([data-glass], [data-morph])) {
+  border-color: var(--color-destructive);
+}
+[data-chrome="instrument"] [data-slot="button"][data-variant="outline"]:where(:not([data-glass], [data-morph])) {
+  &[aria-haspopup][aria-expanded="true"]:where(:not([aria-pressed="true"])) {
+    background-color: color-mix(in srgb, var(--color-accent-mark) 10%, transparent);
+  }
+  &:is(:active, [data-force~="active"]):not(:disabled, [data-disabled], [aria-pressed="true"]) {
+    background-color: color-mix(in srgb, var(--color-accent-mark) 18%, transparent);
+  }
+}
 [data-slot="checkbox-control"] {
   border-radius: var(--radius-checkbox, var(--radius-sm));
 }
@@ -1264,8 +1396,9 @@ svg[data-local-sec-tone="muted"] {
 [data-slot="input-group"] > [data-slot="input"] {
   box-shadow: none;
 }
+/* The composer is a field: the field's own contact shadow, never a card's ring around its border (two edges). */
 [data-slot="prompt-input"]:not(:has(textarea:focus-visible)) {
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--surface-field);
 }
 @media (hover: hover) {
   [data-slot="card"][data-pressed]:hover {
@@ -1280,14 +1413,19 @@ svg[data-local-sec-tone="muted"] {
 :is([data-slot="slider-thumb"], [data-slot="switch-thumb"]:not([data-state="checked"])) {
   background-color: var(--own-light, var(--color-raised)) var(--own-dark, var(--color-ink));
 }
-[data-slot="badge"] {
+/* Off and invalid, the track is the soft error tint: a light thumb would vanish on it (1.1:1), so the thumb is the error colour. */
+[data-slot="switch-thumb"][data-invalid]:not([data-state="checked"]) {
+  background-color: var(--color-destructive);
+}
+[data-slot="badge"],
+[data-slot="metric-delta"] {
   border-radius: var(--radius-chip, 6px);
 }
 
 /* Nested concentric border radius (R_outer = R_inner + padding, DESIGN.md R7 / Shapes):
    Every padded surface computes its outer corner from `--radius-md` (or `--radius-sm`) plus its padding so arcs share
    one centre of curvature across all ThemeShape presets (`sharp`, `soft`, `round`) and custom radii.
-   Capped at `l3 + 6px` (12px `sharp`, 16px `soft`, 20px `round`; `l3` alone, so no corner, under `square`) so large padded containers stay cohesive with the
+   Capped at `l3 + min(6px, l3)` (12px `sharp`, 16px `soft`, 20px `round`; `l3` alone, so no corner, under `square`) so large padded containers stay cohesive with the
    controls inside them. */
 :where(
   [data-slot="preview-card"],
@@ -1317,7 +1455,8 @@ svg[data-local-sec-tone="muted"] {
   [data-slot="swipe-deck-back"],
   [data-slot="card-carousel-card"],
   [data-slot="date-field-content"],
-  [data-slot="dialog-content"]
+  [data-slot="dialog-content"],
+  [data-slot="ribbon"] > [data-slot="tabs"] > [data-slot="tabs-content"]
 ) {
   --surface-inner-radius: var(--radius-md, 6px);
   --surface-pad: 1rem;
@@ -1327,6 +1466,7 @@ svg[data-local-sec-tone="muted"] {
 [data-slot="field-group"][data-variant="raised"],
 [data-slot="item-group-rows"][data-variant="raised"] { --surface-pad: 0.25rem; }
 [data-slot="graph-view-bar"] { --surface-pad: 2px; }
+[data-slot="ribbon"] > [data-slot="tabs"] > [data-slot="tabs-content"] { --surface-pad: 0.25rem; }
 :is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"]) { --surface-pad: 0.25rem; }
 [data-slot="select-content"][data-layout="cards"] { --surface-pad: 0.5rem; }
 :is([data-slot="color-picker-content"], [data-slot="color-picker-inline"]) { --surface-pad: 0.75rem; }
@@ -1368,8 +1508,15 @@ svg[data-local-sec-tone="muted"] {
     background-color: var(--color-popover);
   }
 }
-/* A card nested inside another card, dialog or popover inherits l2 so `(l2 + pad) - pad = l2` stays concentric. */
-:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="card"] {
+/* A card nested inside another card, dialog or popover inherits l2 so `(l2 + pad) - pad = l2` stays concentric. The
+   padded surfaces a card holds (a note, a choice, an attachment, a drop area, a preview) do the same: outside a card
+   they keep their own concentric corner, inside one they are never rounder than the card around them. */
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="card"],
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="note"],
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="choice-card"],
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="attachment-item"],
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="file-drop"],
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="preview-card"] {
   border-radius: var(--radius-md, 6px);
 }
 /* A segment track holds its items half a spacing step inside its edge, so the chosen item lies in the track and never
@@ -1385,4 +1532,9 @@ svg[data-local-sec-tone="muted"] {
 [data-tabs="bold"] [data-slot="toggle-group"] {
   --segment-track-radius: min(var(--radius-md, 6px), calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
   border-radius: var(--segment-track-radius);
+}
+/* The pills of an InputGroup stay round under bold tabs: a 6px track around pill items read as two shapes. The quiet
+   chrome keeps its own l2 track and l1 items. */
+[data-tabs="bold"]:not([data-chrome="quiet"]) [data-slot="input-group"] [data-slot="toggle-group"] {
+  --segment-track-radius: 9999px;
 }

@@ -19,11 +19,28 @@ test('Dialog behavior, interaction, resizing and adaptivity', async ({ page }) =
 
   await test.step('modal dialog traps Tab focus, submits value, and returns focus to opener or restoreFocusTo', async () => {
     const opener = stage.getByRole('button', { name: 'Rename folder' })
+    const lockVariable = await page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--scrollbar-width'))
     await opener.click()
 
     const dialog = page.getByRole('dialog', { name: 'Rename the folder' })
     const name = dialog.getByRole('textbox', { name: 'Name' })
     await expect(name).toBeFocused()
+    // The cross stands on the line of the title, and its glyph ends where the content does.
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 })
+      await waitFrames(page, 2)
+      const [title, close, cross, foot] = await Promise.all([
+        dialog.getByRole('heading', { name: 'Rename the folder' }), dialog.getByRole('button', { name: 'Close' }),
+        dialog.getByRole('button', { name: 'Close' }).locator('svg'), name,
+      ].map(async (part) => (await part.boundingBox())!))
+      expect(Math.abs(title!.y + title!.height / 2 - (close!.y + close!.height / 2)), `${width}px: the cross on the title's line`).toBeLessThanOrEqual(1)
+      expect(Math.abs(cross!.x + cross!.width - (foot!.x + foot!.width)), `${width}px: the cross at the end of the content`).toBeLessThanOrEqual(1)
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
+    // The page is locked, and the lock's variable on the root still says what it said: a new value there would style
+    // every element of the page again at each opening.
+    await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden')
+    expect(await page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--scrollbar-width'))).toBe(lockVariable)
     await name.fill('Renamed contracts')
     await name.press('Tab')
     await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
@@ -265,6 +282,10 @@ async function checkDialogFootClear(page: Page, press: 'click' | 'tap') {
     await stage.getByRole('button', { name: 'Open receipt', exact: true })[press]()
     const dialog = page.getByRole('dialog', { name: 'Receipt' })
     await expect(dialog).toBeVisible()
+    // The overlay takes the theme's sidebar from the page, not the place of the frame's sidebar, which has the same name.
+    const themeSidebar = await page.locator('html').getAttribute('data-sidebar')
+    expect(themeSidebar).toMatch(/^(shared|own)$/)
+    await expect(page.locator('[data-sigrid-portal="overlay"]').filter({ has: dialog })).toHaveAttribute('data-sidebar', themeSidebar!)
     const close = dialog.locator('[data-slot="dialog-footer"]').getByRole('button', { name: 'Close', exact: true })
     await waitFrames(page, 2)
     const resting = await close.boundingBox()

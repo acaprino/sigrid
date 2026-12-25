@@ -8,7 +8,7 @@ import * as React from "react"
 import { cn } from "../lib/utils"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { NavContext, ToneContext } from "./nav-list"
-import { SidebarEdgeContext } from "./sidebar-row"
+import { SIDEBAR_GHOST_CLASS, SidebarEdgeContext } from "./sidebar-row"
 
 export type RailProps = {
   /** Name of the navigation for screen readers («Main»). */
@@ -35,7 +35,7 @@ function Rail({ "aria-label": label, header, footer, animated: _animated, tint, 
       data-slot="rail"
       {...tintAttrs(tint, { region: "sidebar" })}
       // design-check-ignore-next-line dimension-value: the rail is one row wide plus its own 8px of padding on each side
-      className={cn("flex h-full w-[calc(var(--row-height)_+_1rem)] shrink-0 flex-col items-center gap-2 bg-sidebar-paper p-2 text-sm text-sidebar-ink", className)}
+      className={cn("flex h-full w-[calc(var(--row-height)_+_1rem)] shrink-0 flex-col items-center gap-2 bg-sidebar-paper p-2 text-sm text-sidebar-ink", SIDEBAR_GHOST_CLASS, className)}
     >
       {header ? (
         <div data-slot="rail-header" className="flex shrink-0 flex-col items-center">

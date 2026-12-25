@@ -69,7 +69,8 @@ test('compact steps keep distinct marks, progress and current position without c
 
 test('ChangeSummary rows are still at first paint, a row added later fades in and a removed row goes at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  // The opacity of every row, sampled at each frame from the first paint on: a row that fades is seen below 1.
+  // The opacity of every row, sampled at each frame from the first paint on and when
+  // the page changes: a row that fades is seen below 1.
   await page.addInitScript(() => {
     const seen = new Set<string>()
     ;(window as unknown as { __rowFades: Set<string> }).__rowFades = seen
@@ -77,9 +78,14 @@ test('ChangeSummary rows are still at first paint, a row added later fades in an
       for (const row of document.querySelectorAll<HTMLElement>('[data-slot="change-summary-row"]')) {
         if (Number(getComputedStyle(row).opacity) < 0.99) seen.add(row.querySelector('[data-slot="change-summary-label"]')?.textContent ?? '')
       }
-      requestAnimationFrame(sample)
     }
-    requestAnimationFrame(sample)
+    const eachFrame = () => {
+      sample()
+      requestAnimationFrame(eachFrame)
+    }
+    requestAnimationFrame(eachFrame)
+    // Also when a row is added: on a slow machine its whole fade can pass between two frames.
+    new MutationObserver(sample).observe(document, { childList: true, subtree: true })
   })
   const { stage, assertNoErrors } = await openBench(page, 'feedback-status', { motion: 'premium' })
   const section = stage.getByTestId('permission-change-section')
@@ -530,6 +536,15 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await page.keyboard.press('Enter')
     await expect(calendar.getByRole('button', { name: 'Wednesday, May 27, 2026' })).toHaveAttribute('data-selected', '')
     await expect(telemetry).toContainText('cal:2026-05-27')
+
+    // The title opens the months from the keyboard, and a month brings the focus back to its days.
+    await rangeBtn.focus()
+    await page.keyboard.press('Enter')
+    const inView = () => calendar.evaluate((el) => (el.contains(document.activeElement) ? document.activeElement!.getAttribute('data-view') : 'outside'))
+    await expect(calendar.locator('[data-part="table-cell-trigger"][data-view="month"]:focus')).toHaveCount(1)
+    await page.keyboard.press('Enter')
+    await expect.poll(inView).toBe('day')
+    await expect(rangeBtn).toHaveText('May 2026')
 
     // Prev month -> April 2026: dates before `min` (`2026-04-10`) are disabled; April 15 is selectable.
     await prevMonthBtn.click()

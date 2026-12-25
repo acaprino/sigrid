@@ -39,6 +39,18 @@ export const FIELD_HEIGHT_SM = 'h-(--control-sm) pointer-coarse:min-h-11'
  */
 export const PICKER_QUIET = 'rounded-md border border-transparent bg-transparent not-aria-invalid:hover:bg-ink/6 aria-invalid:border-destructive'
 
+/**
+ * The press of a picker's button (`Select`, `SearchableSelect`, `DateField`, `ColorPicker`, `EmojiPicker`), by its
+ * surface: one step over that surface's hover, the steps of a `secondary` and a `ghost` `Button`. The second form has
+ * the weight of the hover it answers, the first serves an invalid field. A text field has no press, so this stays out
+ * of `FIELD_SOFT` and `PICKER_QUIET`.
+ */
+export const PICKER_PRESS: Record<FieldVariant, string> = {
+  outline: 'active:bg-ink/6',
+  soft: 'active:bg-ink/14 not-aria-invalid:active:bg-ink/14',
+  quiet: 'active:bg-ink/10 not-aria-invalid:active:bg-ink/10',
+}
+
 /** The same quiet surface for multi-part fields (`ChipsInput`) using `data-invalid` and `data-disabled`. */
 export const PICKER_QUIET_DATA = 'rounded-md border border-transparent bg-transparent not-data-invalid:not-data-disabled:hover:bg-ink/6 data-invalid:border-destructive'
 
@@ -59,6 +71,16 @@ export const FIELD_HOVER = 'not-aria-invalid:hover:border-ink/35 aria-invalid:bo
  * `data-disabled` (an off field does not answer the pointer).
  */
 export const FIELD_HOVER_DATA = 'not-data-invalid:not-data-disabled:hover:border-ink/35 data-invalid:border-destructive'
+
+/**
+ * A text field that cannot be written in (`readOnly`, or a `Textarea` that is off and still scrolls) keeps its resting
+ * look under the pointer, by its surface. The attribute, not `read-only:`, which matches a file or a range input too.
+ */
+export const FIELD_STILL: Record<FieldVariant, string> = {
+  outline: '[&:is([readonly],:disabled)]:not-aria-invalid:hover:border-input',
+  soft: '[&:is([readonly],:disabled)]:not-aria-invalid:hover:bg-ink/6',
+  quiet: '[&:is([readonly],:disabled)]:not-aria-invalid:hover:bg-transparent',
+}
 
 /** Off: half opacity, and no pointer (no hover, no press). For a native control that is `disabled`. */
 export const FIELD_OFF = 'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50'
@@ -87,11 +109,11 @@ export const FIELD_QUIET_RADIUS = 'rounded-full'
  *   of every field (`FOCUS_FIELD`), which follows its round ends.
  * - Under the pointer the light divider shows; invalid, the border is the destructive colour.
  */
-export const FIELD_QUIET = `${FIELD_QUIET_RADIUS} border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-raised focus:inset-shadow-none not-aria-invalid:hover:border-line`
+export const FIELD_QUIET = `${FIELD_QUIET_RADIUS} border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-raised focus:inset-shadow-none not-aria-invalid:hover:border-line [&:is([readonly],:disabled)]:not-aria-invalid:hover:border-transparent`
 
 /**
  * Modern inset toolbar well (`variant="inset"` on `SearchField` / `ToolbarSearch`): the same quiet sunken fill and
  * top hairline shadow as `FIELD_QUIET`, keeping the theme's `rounded-md` corners so it matches architectural
  * workspaces and lifts cleanly to `bg-raised` on focus.
  */
-export const FIELD_INSET = 'rounded-md border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-raised focus:inset-shadow-none not-aria-invalid:hover:border-line'
+export const FIELD_INSET = 'rounded-md border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-raised focus:inset-shadow-none not-aria-invalid:hover:border-line [&:is([readonly],:disabled)]:not-aria-invalid:hover:border-transparent'

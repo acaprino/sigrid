@@ -572,7 +572,7 @@ export function MotionCarouselNavigation({
         <Icon name="back" className="size-4" />
       </button>
       <button type="button" aria-label="Next slide" className={btnCls} disabled={index + 1 >= itemsCount} onClick={() => setIndex(index + 1)}>
-        <Icon name="chevron" className="size-4" />
+        <Icon name="chevron" className="size-4 rtl:-scale-x-100" />
       </button>
     </div>
   )

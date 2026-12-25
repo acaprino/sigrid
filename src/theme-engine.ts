@@ -771,9 +771,9 @@ function shapeOf(theme: ThemeDef, scheme: ThemeScheme): Record<string, string> {
   const sm = own?.sm ?? l1, md = own?.md ?? l2, lg = own?.lg ?? l3, xl = own?.xl ?? l3
   return {
     '--radius-sm': `${sm}px`, '--radius-md': `${md}px`, '--radius-lg': `${lg}px`, '--radius-xl': `${xl}px`,
-    // What a padded surface may add to l3 around its controls (theme.css, the concentric corner): nothing when the
-    // theme has no corner at all, so a dialog of a square theme is square too.
-    '--radius-nest': md === 0 && lg === 0 ? '0px' : '6px',
+    // What a padded surface may add to l3 around its controls (theme.css, the concentric corner): at most 6px and never
+    // more than l3 itself, so a dialog of a square theme is square and one of a tight theme (l3 2px or 4px) stays tight.
+    '--radius-nest': `${Math.min(6, lg)}px`,
     '--radius-button': `${own?.button ?? md}px`, '--radius-check': '9999px', '--radius-chip': `${own?.chip ?? md}px`,
     '--radius-checkbox': `${own?.checkbox ?? (theme.chrome === 'tactile' ? 9999 : sm)}px`,
     '--icon-stroke': '1.5', '--icon-cap': 'round', '--icon-join': 'round',

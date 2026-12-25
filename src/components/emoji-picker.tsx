@@ -18,7 +18,7 @@ import { PresentOverlayPortal } from '../internal/portal'
 import { FrameTintsContext } from '../internal/frame'
 import { tintAttrs, type ComponentTint } from '../internal/tint'
 import { EASE_COLOURS } from '../lib/ease'
-import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_PRESS, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { FOCUS_FIELD, FOCUS_RING_INSET, FOCUS_WITHIN_FIELD } from '../lib/focus'
 import { useMergedRef } from '../lib/refs'
 import { PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from '../lib/rows'
@@ -33,6 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '../primitives/dropdown-menu'
 import { Loading, Skeleton } from '../primitives/skeleton'
+import { Tooltip } from '../primitives/tooltip'
 import { useLocale, useWords, type Words } from '../words'
 import {
   EMOJI_PICKER_CATEGORIES,
@@ -1432,8 +1433,9 @@ function EmojiPickerTrigger({
       onPointerEnter={handleEnter}
       onFocus={handleFocus}
       className={cn(
-        'inline-flex min-w-0 items-center justify-between gap-2 touch-area active:bg-ink/6 outline-hidden',
+        'inline-flex min-w-0 items-center justify-between gap-2 touch-area outline-hidden',
         surface,
+        PICKER_PRESS[resolvedVariant],
         FIELD_TEXT,
         resolvedVariant === 'outline' && FIELD_HOVER,
         'not-aria-invalid:data-[state=open]:border-ring',
@@ -1913,33 +1915,33 @@ function EmojiPickerCategories({ className, ...props }: React.ComponentProps<'di
         {tabs.map((tab, index) => {
           const isActive = tab.id === currentTabId
           return (
-            <button
-              key={tab.id}
-              ref={(node) => {
-                if (node) tabRefs.current.set(tab.id, node)
-                else tabRefs.current.delete(tab.id)
-              }}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              aria-label={tab.label}
-              title={tab.label}
-              tabIndex={tab.id === focusableTabId ? 0 : -1}
-              data-slot="emoji-picker-category"
-              data-state={isActive ? 'active' : 'inactive'}
-              onClick={() => ctx.jumpToCategory(tab.id)}
-              onKeyDown={(event) => handleTabKeyDown(index, event)}
-              className={cn(
-                'inline-flex h-7 min-w-6 flex-1 items-center justify-center rounded-sm outline-hidden pointer-coarse:h-9 pointer-coarse:min-w-9',
-                EASE_COLOURS,
-                FOCUS_RING_INSET,
-                isActive
-                  ? 'bg-selected text-selected-ink'
-                  : 'text-ink-mute hover:bg-selected/60 hover:text-ink',
-              )}
-            >
-              {tab.iconNode ?? <Icon name={tab.icon ?? 'favorite'} className="size-4" />}
-            </button>
+            <Tooltip key={tab.id} label={tab.label}>
+              <button
+                ref={(node) => {
+                  if (node) tabRefs.current.set(tab.id, node)
+                  else tabRefs.current.delete(tab.id)
+                }}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={tab.label}
+                tabIndex={tab.id === focusableTabId ? 0 : -1}
+                data-slot="emoji-picker-category"
+                data-state={isActive ? 'active' : 'inactive'}
+                onClick={() => ctx.jumpToCategory(tab.id)}
+                onKeyDown={(event) => handleTabKeyDown(index, event)}
+                className={cn(
+                  'inline-flex h-7 min-w-6 flex-1 items-center justify-center rounded-sm outline-hidden pointer-coarse:h-9 pointer-coarse:min-w-9',
+                  EASE_COLOURS,
+                  FOCUS_RING_INSET,
+                  isActive
+                    ? 'bg-selected text-selected-ink'
+                    : 'text-ink-mute hover:bg-selected/60 hover:text-ink',
+                )}
+              >
+                {tab.iconNode ?? <Icon name={tab.icon ?? 'favorite'} className="size-4" />}
+              </button>
+            </Tooltip>
           )
         })}
       </div>

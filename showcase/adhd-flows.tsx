@@ -264,7 +264,7 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
             title="You jumped to Calendar mid-sentence"
             actions={
               <Button size="sm" onClick={() => switchTab('notes')}>
-                <Icon name="back" className="rtl:rotate-180" />
+                <Icon name="back" />
                 Return to notes
               </Button>
             }
@@ -470,7 +470,7 @@ function MultiStepTrailMockup({ animated }: { animated: boolean }) {
               <span />
               <Button size="sm" onClick={() => setStep(1)}>
                 Continue
-                <Icon name="moveRight" className="rtl:rotate-180" />
+                <Icon name="moveRight" />
               </Button>
             </Split>
           </Column>
@@ -484,12 +484,12 @@ function MultiStepTrailMockup({ animated }: { animated: boolean }) {
             </ToggleGroup>
             <Split>
               <Button size="sm" variant="outline" onClick={() => setStep(0)}>
-                <Icon name="moveLeft" className="rtl:rotate-180" />
+                <Icon name="moveLeft" />
                 Back
               </Button>
               <Button size="sm" onClick={() => setStep(2)}>
                 Review
-                <Icon name="moveRight" className="rtl:rotate-180" />
+                <Icon name="moveRight" />
               </Button>
             </Split>
           </Column>
@@ -501,11 +501,11 @@ function MultiStepTrailMockup({ animated }: { animated: boolean }) {
             </Text>
             <Split>
               <Button size="sm" variant="outline" onClick={() => setStep(1)}>
-                <Icon name="moveLeft" className="rtl:rotate-180" />
+                <Icon name="moveLeft" />
                 Back
               </Button>
               <Button size="sm" onClick={() => setBooked(true)}>
-                <Icon name="send" className="rtl:rotate-180" />
+                <Icon name="send" />
                 Send invite
               </Button>
             </Split>
@@ -1838,7 +1838,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
                   </FormField>
                   <Cluster gap="xs">
                     <Button type="submit" size="sm" variant="outline">
-                      <Icon name="send" className="rtl:rotate-180" />
+                      <Icon name="send" />
                       Send link
                     </Button>
                   </Cluster>

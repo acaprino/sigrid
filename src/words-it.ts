@@ -44,7 +44,7 @@ const COLOR_NAMES_IT_IN_ORDER = [
 ] as const satisfies { readonly length: (typeof COLORS)['length'] }
 
 /** The name of each colour of the palette, by its value, as `Words['colors']['names']` looks it up. */
-const COLOR_NAMES_IT: Readonly<Record<string, string>> = Object.fromEntries(COLORS.map((color, at) => [color, COLOR_NAMES_IT_IN_ORDER[at]!]))
+const COLOR_NAMES_IT: Readonly<Record<string, string>> = /* @__PURE__ */ Object.fromEntries(COLORS.map((color, at) => [color, COLOR_NAMES_IT_IN_ORDER[at]!]))
 
 /** The name of every movement of the registry (`MOVEMENTS`): all of them, so the registry's English label never shows. */
 const MOVEMENTS_IT: Readonly<Record<MovementName, string>> = {
@@ -113,6 +113,7 @@ const MOVEMENTS_IT: Readonly<Record<MovementName, string>> = {
 /** A decimal number as Italian writes it: «1,5». */
 const decimal = (value: number) => String(value).replace('.', ',')
 
+// A sentence that reads a table is made in a call marked pure: a bundler keeps a bare read, and with it all the words.
 /** The toolkit's own words, in Italian. */
 export const ITALIAN_WORDS: Words = {
   common: {
@@ -1102,7 +1103,7 @@ export const ITALIAN_WORDS: Words = {
     name: 'Nome',
     email: 'Email',
     password: 'Password',
-    show: 'Mostra',
+    show: 'Mostra la password',
     continueWith: (provider) => `Continua con ${provider}`,
     or: 'oppure',
     haveAccount: 'Hai già un account?',
@@ -1350,9 +1351,9 @@ export const ITALIAN_WORDS: Words = {
       label: 'Comportamenti',
       items: {
         bounce: { name: 'Rimbalzo', note: 'Ciò che si attiva o si completa oltrepassa appena il suo posto e si assesta.' },
-        stagger: { name: "Uno dopo l'altro", note: `Righe e chip aggiunti insieme arrivano a ${MOTION_TIMING.stagger.gap} ms di distanza.` },
+        stagger: { name: "Uno dopo l'altro", note: /* @__PURE__ */ (() => `Righe e chip aggiunti insieme arrivano a ${MOTION_TIMING.stagger.gap} ms di distanza.`)() },
         follow: { name: 'Assestamento', note: 'Ciò che sta in un cassetto, in una pagina o in una sezione si assesta un attimo dopo.' },
-        swing: { name: 'Rifiuto ampio', note: `Un'azione rifiutata oscilla di ${MOTION_TIMING.reject.lively}px invece che di ${MOTION_TIMING.reject.calm}.` },
+        swing: { name: 'Rifiuto ampio', note: /* @__PURE__ */ (() => `Un'azione rifiutata oscilla di ${MOTION_TIMING.reject.lively}px invece che di ${MOTION_TIMING.reject.calm}.`)() },
       },
     },
     causes: {

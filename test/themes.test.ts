@@ -205,6 +205,13 @@ test('every theme preset is pure declarative data over the base engine with zero
     'data-chrome': 'quiet',
   })
   expect(tokensFor(ashfall, 'light').shape['--radius-checkbox']).toBe('6px')
+  // What a padded surface adds to l3 is never more than l3: a tight theme keeps tight dialogs, a square one square ones.
+  const nest = (theme: Parameters<typeof themeSpec>[0]) => tokensFor(themeSpec(theme), 'light').shape['--radius-nest']
+  expect(nest({ theme: 'neotokyo' })).toBe('2px')
+  expect(nest('brera')).toBe('4px')
+  expect(nest('margin')).toBe('0px')
+  expect(nest('kinetic')).toBe('6px')
+  expect(tokensFor(ashfall, 'light').shape['--radius-nest']).toBe('6px')
   expect(themePresetById('ashfall').density.control.md).toBe(36)
   expect(themePresetById('ashfall').font).toBe('inter')
   expect(themePresetById('ashfall').iconPack).toBe('lucide')

@@ -2,7 +2,7 @@
 // padding.
 // Behaviour: Ark UI's Tooltip (`@ark-ui/react/tooltip`: Root, Trigger with `asChild`, Positioner, Content). Adapted to
 // icon-only buttons: the text is the button's accessible name (`label`, the same as its `aria-label`), not free
-// content; initial hover waits 500 ms (`TOOLTIP_DELAY_MS`) with a 300 ms close/warm-handoff grace window (`closeDelay`). With `animated` true (off by default, never with
+// content; initial hover waits `MOTION_TIMING.tooltip.open` (`TOOLTIP_DELAY_MS`), with `MOTION_TIMING.tooltip.close` as the close and warm-handoff grace window. With `animated` true (off by default, never with
 // prefers-reduced-motion) the card fades in a few pixels from its button using the tooltip timing.
 // The pointer can cross from the trigger onto the hint during the close delay. Esc closes the hint before its
 // containing overlay, and the card is `aria-hidden` so a screen reader hears the trigger's name once.
@@ -38,7 +38,7 @@ export type TooltipProps = {
   side?: "top" | "right" | "bottom" | "left" | undefined
   /** Distance from the button in px. */
   sideOffset?: number | undefined
-  /** Hover delay in ms. Default 500. */
+  /** Hover delay in ms. Default `TOOLTIP_DELAY_MS`. */
   delay?: number | undefined
   /** The card fades in quickly (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
@@ -130,7 +130,9 @@ function Tooltip({ label, feedback, icon, shortcut, children, side = "bottom", s
             aria-hidden="true"
             ref={enter}
             className={cn(
-              "pointer-events-auto inline-flex max-w-[min(--spacing(80),var(--available-width,100%))] items-center gap-2 rounded-md bg-ink px-3 py-1 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
+              // Zag writes `--x` once the hint has its place. Until then the hint lies in the window's corner, where a
+              // pointer at rest would enter it and close it by leaving: Zag's own inline `pointer-events: auto` waits.
+              "[:not([style*='--x:'])>&]:pointer-events-none! inline-flex max-w-[min(--spacing(80),var(--available-width,100%))] items-center gap-2 rounded-md bg-ink px-3 py-1 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
               className,
             )}
           >

@@ -28,7 +28,7 @@ import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { rowActionAttrs, GROUP_LABEL } from "../lib/rows"
 import { COARSE, NARROW, useMedia } from "../internal/media"
-import { useMotion, useMotionAllowed, useMotionState } from "../internal/motion"
+import { moveMs, useMotion, useMotionAllowed, useMotionState } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
 import { useWords } from "../words"
 import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellContext, useShellEffectiveMax } from "../internal/frame"
@@ -36,7 +36,7 @@ import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { AppShellContext } from "./app-shell"
 import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NAV_ROW_ON_SIDEBAR, NavContext, NavItem, ToneContext, type NavItemProps } from "./nav-list"
-import { SidebarEdgeContext } from "./sidebar-row"
+import { SIDEBAR_GHOST_CLASS, SidebarEdgeContext } from "./sidebar-row"
 import { SearchField } from "../components/search-field"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Tooltip } from "../primitives/tooltip"
@@ -59,7 +59,7 @@ export const SIDEBAR_HEADER_CLASS = cn(
 
 /** Calm, contrast-safe inset search styling on `sidebar-paper` across both light (`tenue`) and dark/solid (`piena`/`scura`) sidebars. */
 export const SIDEBAR_SEARCH_CLASS =
-  "shrink-0 [&_input]:bg-sidebar-ink/7 [&_input]:text-sidebar-ink [&_input]:placeholder:text-sidebar-mute [&_input]:not-aria-invalid:hover:border-sidebar-ink/18 [&_input]:focus:bg-sidebar-ink/11 [&_input]:focus-visible:border-sidebar-place-mark [&_input]:focus-visible:outline-sidebar-place-mark [&_[data-slot=search-field-clear]]:text-sidebar-mute [&_[data-slot=search-field-clear]]:hover:bg-sidebar-ink/10 [&_[data-slot=search-field-clear]]:hover:text-sidebar-ink [&_svg]:text-sidebar-mute"
+  "shrink-0 [&_input]:bg-sidebar-ink/7 [&_input]:text-sidebar-ink [&_input]:placeholder:text-sidebar-mute [&_input]:not-aria-invalid:hover:border-sidebar-ink/18 [&_input]:focus:bg-sidebar-ink/11 [&_input]:focus-visible:border-sidebar-accent [&_input]:focus-visible:outline-sidebar-accent [&_[data-slot=search-field-clear]]:text-sidebar-mute [&_[data-slot=search-field-clear]]:hover:bg-sidebar-ink/10 [&_[data-slot=search-field-clear]]:hover:text-sidebar-ink [&_svg]:text-sidebar-mute"
 
 export type SidebarProps = {
   /** Name of the navigation for screen readers («Main»); also the title of the drawer. */
@@ -437,6 +437,18 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
     laidOut.current = to
     shellResize.slideSidebar(el, from, to)
   }, [rail, slides, shellResize])
+  // The names ease in as the column widens. The mark is set in the render that widens it, before the slide lays it out.
+  const [railShown, setRailShown] = React.useState(rail)
+  const [expanding, setExpanding] = React.useState(false)
+  if (railShown !== rail) {
+    setRailShown(rail)
+    setExpanding(sidebarMotion && !rail && !narrow)
+  }
+  React.useEffect(() => {
+    if (!expanding) return
+    const timer = setTimeout(() => setExpanding(false), moveMs("sidebar"))
+    return () => clearTimeout(timer)
+  }, [expanding])
   const [typed, setTyped, memory] = useSidebarFilter(Boolean(search))
   const query = rail ? "" : typed.trim().toLowerCase()
   // One icon at the foot, at its end on the column and in the middle of the rail: the name is a hint and the button's name, not
@@ -472,12 +484,14 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       data-slot="sidebar"
       // "slide": the frame slides its work area and the width does not ease (theme/motion.css).
       data-sidebar-motion={sidebarMotion && !narrow && !sizing.dragging ? (slides ? "slide" : "") : undefined}
+      data-sidebar-expanding={expanding ? "" : undefined}
       data-collapsed={rail || undefined}
       // The mobile sheet paints the sidebar's surface once, behind this transparent body.
       {...(narrow ? {} : tintAttrs(tint, { region: "sidebar", style: widthStyle }))}
       // design-check-ignore-next-line dimension-value: the rail is one row wide (or wide enough to align with the macOS titlebar start cell when unified) and the sidebar's own 8px of padding on each side
       className={cn(
         "flex h-full shrink-0 flex-col text-sm text-sidebar-ink [--search-pad:var(--row-pad)]",
+        SIDEBAR_GHOST_CLASS,
         rail ? "gap-2 p-2" : "gap-(--sidebar-gap) p-(--sidebar-pad)",
         !narrow && "bg-sidebar-paper",
         rail ? (owned ? "w-[max(calc(var(--row-height)_+_1rem),calc(var(--titlebar-start,0px)_+_var(--control-xs)_+_1rem))]" : "w-[calc(var(--row-height)_+_1rem)]") : autoWidth ? "w-fit min-w-(--sidebar-min) max-w-(--sidebar-max)" : customWidth ? "w-(--sidebar-width)" : "w-64",
@@ -698,10 +712,10 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ra
           {collapsible && !query && !rows.results ? (
             <button type="button" data-slot="sidebar-group-heading" aria-expanded={shown} aria-controls={id} onClick={event => { if (event.detail) reveal.pressed(); setOpen(!shown) }} className={cn(CONTROL, current && GROUP_CURRENT)}>
               {heading}
-              {motion ? <motion.Turn key={reveal.changes} open={shown}>{arrow}</motion.Turn> : <span aria-hidden="true" className={cn("inline-flex", shown && "rotate-90")}>{arrow}</span>}
+              {motion ? <motion.Turn key={reveal.changes} open={shown}>{arrow}</motion.Turn> : <span aria-hidden="true" className={cn("inline-flex", shown ? "rotate-90" : "rtl:-scale-x-100")}>{arrow}</span>}
             </button>
           ) : (
-            <div data-slot="sidebar-group-heading" className={cn("flex min-h-6 min-w-0 flex-1 items-center gap-2 px-(--row-pad) pt-1 pb-0.5", rows.results ? "text-ink-mute" : "text-sidebar-mute", GROUP_LABEL)}>
+            <div data-slot="sidebar-group-heading" className={cn("flex min-h-(--control-xs) min-w-0 flex-1 items-center gap-2 px-(--row-pad) pointer-coarse:min-h-6", rows.results ? "text-ink-mute" : "text-sidebar-mute", GROUP_LABEL)}>
               {heading}
             </div>
           )}

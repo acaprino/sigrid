@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { applyThemePreset, IconProvider, MotionProvider, type ThemeScheme } from '../../src/index'
 import { REMIX_ICONS } from '../../src/icons-remix'
 import { MeridianDemo, MERIDIAN_PLACES } from '../meridian-demo'
+import { TitleLevel } from '../title-level'
 import '../full-window.css'
 
 const placeOf = () => MERIDIAN_PLACES.find(p => '#' + p.id === window.location.hash)?.id ?? 'map'
@@ -19,8 +20,10 @@ function Atlante() {
   return (
     <MotionProvider animated={new URLSearchParams(location.search).get('animated') !== '0'}>
       <IconProvider pack={REMIX_ICONS}>
-        <MeridianDemo scheme={scheme} onToggleScheme={() => setScheme(scheme === 'light' ? 'dark' : 'light')}
-          place={place} onPlaceChange={p => { window.location.hash = p }} themePreset="meridian" standalone />
+        <TitleLevel.Provider value={1}>
+          <MeridianDemo scheme={scheme} onToggleScheme={() => setScheme(scheme === 'light' ? 'dark' : 'light')}
+            place={place} onPlaceChange={p => { window.location.hash = p }} themePreset="meridian" standalone />
+        </TitleLevel.Provider>
       </IconProvider>
     </MotionProvider>
   )

@@ -14,9 +14,14 @@ that on a slow computer. The starter used to pay for five of them before its fir
 toolbar measuring itself and the frame.
 
 - **Write on the root only what changed.** A custom property, an attribute or a class set on `<html>` or `<body>`
-  invalidates the style of every element, also when the value is the one already there. Compare before writing
+  invalidates the style of every element. In Chromium 159 a custom property, an attribute or a class written again
+  unchanged restyled nothing, but Firefox was not measured: compare before writing all the same
   (`root.style.getPropertyValue(name) !== value`), and remove a property instead of writing its default when the
   stylesheet already has a fallback (`var(--toasts-room, 0px)`).
+- **Give the root the value a library is about to write.** The scroll lock of a modal layer writes `--scrollbar-width`
+  on `<html>`, which nothing of Sigrid reads. `:root` already says `0px` ([base.css](../src/styles/theme/base.css)),
+  so where scrollbars take no room the write changes nothing: opening a `Dialog` over 400 rows restyles the page once
+  and not twice, and its style time halves.
 - **Read first, write after.** In one function, take every measure (`offsetTop`, `innerHeight`,
   `getBoundingClientRect`, `getComputedStyle`) before the first write. A read after a write makes the browser style and
   lay out the page at once, and the next write does it again.
@@ -105,11 +110,18 @@ import; it cannot drop what Sigrid imports for it.
   `primitives`, `components`, `layout` or `assemblies`. `motion` stays in its lazy chunk (`test/layers.test.ts`).
 - Nothing at the top level of a module has an effect: no registration, no listener, no write to the DOM. A constant
   built by a call carries `/* @__PURE__ */`. `"sideEffects"` in `package.json` names the stylesheets and nothing else.
+- **A property read at the top level counts as an effect.** `export const X = ITALIAN_WORDS.motionChoice` kept the whole
+  Italian pack (40 KB, 15 KB compressed) in every app that imported anything from `/assemblies`. Read it in a call
+  marked pure: `/* @__PURE__ */ (() => ITALIAN_WORDS.motionChoice)()`. The same holds for a read in a template string
+  inside a pack, which esbuild keeps where the bundler of Vite does not.
 - Check individual imports after building the package. [The build](../scripts/build.mjs) bundles `GraphLegend` and
   `MotionDialogClose` separately and checks that the graph and animation engines stay out of their initial JavaScript.
   Keep the graph's shared line styles independent of the canvas. The [native dialog controls](../src/components/motion/dialog-parts.tsx)
   share the dialog context without importing the engine. Keep their direct re-exports in the build aligned with
   [the motion entry](../src/motion.ts). Check the shared JavaScript chunks too, stopping at dynamic imports.
+  The build also checks that `useCommand` alone brings neither the Italian words nor the sound bank, that
+  `applyKeptScheme`, which shares a chunk with those words, leaves them out too, and that `applyTheme` alone does not
+  bring the list of the theme's variables, which costs the computing of a theme.
 - Add no dependency for a few lines, and none that is not tree-shakeable. Look at what the starter's bundle gains
   before and after.
 - Utilities compiled into an app's stylesheet come from every class Sigrid's source names. Do not write a class in a
@@ -142,7 +154,9 @@ for the interaction and keep its timing in the [registry](../src/internal/motion
 - **Write a custom property on the element that reads it.** `--sidebar-width` was written on the frame's root for one
   cell of the title row to read, and each shrink, widen and step of a resize styled every element of the app again
   (4,000 elements, 40 ms). A property the element itself reads is also registered with `inherits: false`
-  (`--sidebar-slide-room`), so that writing it does not style what the element holds.
+  (`--sidebar-slide-room`), so that writing it does not style what the element holds. On `<html>` the registration
+  does not help: there each new value restyled the whole page 12 times of 12, registered or not, and on the frame's
+  root 0 times of 12 once registered (Chromium 159, 2,000 elements).
 
 ## Keep a render where the change is
 
@@ -166,6 +180,8 @@ by hand, whenever Sigrid's speed or weight is the subject.
   the same computer differs by more than most changes win.
 - Slow the CPU four times (`Emulation.setCPUThrottlingRate`), run at least nine times and take the median of script,
   style, layout and task time. Count the full-document recalculations in a trace: the count does not drift.
+- Read the metrics after the first paint. `load` waits for it and says `not painted` when none comes. Until 2026-12-24 it
+  stopped 600 ms after the load event, before the starter had drawn, so do not compare its numbers with older reports.
 - Read a bundle by source file through the sourcemaps, not by chunk. A chunk's size says that something grew, not what.
 - Check Firefox as well as Chromium for every change to a stylesheet or to a selector: the same computed styles on the
   same page in both.

@@ -10,6 +10,10 @@ Every new component, subpath or core system change in Sigrid MUST follow this fr
 
 Sigrid splits automated verification cleanly into four layers. Never duplicate browser layout or widget interaction assertions in jsdom when a Playwright E2E spec owns them, and never move fast pure-math contracts out of Vitest.
 
+The one exception is `showcase/canvas/antidraw`, code copied from Antidraw together with its jsdom tests. Keep both close
+to upstream, as [its README](../showcase/canvas/antidraw/README.md) says. What Sigrid Canvas does in a browser is tested in
+`test/browser/systems/design-canvas.spec.ts`.
+
 | Layer | Runner & Location | What belongs here | What does NOT belong here |
 |---|---|---|---|
 | **1. Pure unit & static contracts** | Vitest (`test/*.test.ts`, slim `test/*.test.tsx`) | Layer boundaries (`layers.test.ts`), token/palette/OKLCH contrast math, pure models/parsers/sanitizers/physics (`schedule-model`, `data-table-columns`, `widget-grid-engine`, `motion-primitives`, `rich-text` sanitizer, document/stream models), i18n word parity, CLI tools (`sigrid-audit`, `sigrid-catalog`, `sigrid-new`), export & release checks, and mocked host-boundary traps (fake-timer debounces, `QuotaExceededError`, rejected clipboard, `window.open` print popup, React `StrictMode` double-mount). | Real layout geometry, CSS tokens/RTL rendering, pointer/touch gestures, floating overlay positioning, keyboard focus choreography, visual audit rules. |
@@ -361,6 +365,15 @@ scenarios about a third slower, so its project gives a test 60 s instead of 30. 
 the suite about 20% slower, but without it two runs in two lost a key or measured a popup too early (the pitfalls
 below): the time it saves is not worth a red run. A spec that passes only under that load is a race all the same; fix
 it as the pitfalls say.
+
+**For long work, start on several machines (the owner's rule of 2026-12-24).** Nobody should have to ask for it:
+
+1. While you work, run only the specs of the parts you change on your own machine.
+2. As soon as the first group of changes passes the typechecks, commit it and open a draft pull request to `develop`.
+   Its eight browser jobs run the full suite in both engines at the same time, so do not run the full suite locally too.
+3. Split work that does not share files between separate machines or sessions, one branch each. Several agents on one
+   machine share its cores, and their browser tests slow each other down.
+4. Push in groups: a new push stops the run of the commit it replaces.
 
 ### Known Browser & CSS Pitfalls (Use These Patterns)
 

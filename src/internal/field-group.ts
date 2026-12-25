@@ -40,6 +40,23 @@ export function useFieldRow(): FieldContextValue | null {
   return React.useContext(FieldRowContext)
 }
 
+/** Ark gives the id of a group of choices to its parts under these names, never to an element as it is. */
+const GROUP_IDS = ['toggle-group', 'radio-group']
+
+/**
+ * What the visible label of a field points at: its control, or nothing for a group of choices (`ToggleGroup`,
+ * `RadioGroup`), which its `aria-label` names and no `for` can reach. A control that is not there yet keeps its label.
+ */
+export function useLabelTarget(controlId: string): { ref: React.RefObject<HTMLLabelElement | null>; htmlFor: string | undefined } {
+  const ref = React.useRef<HTMLLabelElement>(null)
+  const [group, setGroup] = React.useState(false)
+  React.useLayoutEffect(() => {
+    const doc = ref.current?.ownerDocument
+    setGroup(doc !== undefined && doc.getElementById(controlId) === null && GROUP_IDS.some((part) => doc.getElementById(`${part}:${controlId}`) !== null))
+  })
+  return { ref, htmlFor: group ? undefined : controlId }
+}
+
 /** Resolves a field's visual variant: explicit prop > enclosing context default > `quiet` inside `FieldRow` > `outline`. */
 export function resolveFieldVariant(explicit: FieldVariant | undefined, ctx: FieldContextValue | null): FieldVariant {
   return explicit ?? ctx?.variant ?? (ctx?.inRow ? 'quiet' : 'outline')

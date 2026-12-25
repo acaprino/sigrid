@@ -5,6 +5,7 @@ import {
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
   openBench,
+  pointerLooks,
   readArrivals,
   setBenchState,
   setStageWidth,
@@ -48,6 +49,22 @@ test('SearchableSelect behavior, interaction, resizing and adaptivity', async ({
     await expect(popup).toBeVisible()
     await expect(search).toBeFocused()
     await page.keyboard.press('Escape')
+    await expect(popup).toBeHidden()
+    await expect(trigger).toBeFocused()
+
+    // Tab leaves the open popup as it leaves a Select: the list closes, the value stays and focus goes on to the
+    // control after the trigger (never to the scrolling list or the end of the page). Shift+Tab goes back to the trigger.
+    await trigger.press('Enter')
+    await expect(search).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(popup).toBeHidden()
+    await expect(stage.getByRole('button', { name: 'Toggle disabled', exact: true })).toBeFocused()
+    await expect(telemetry).toContainText('office:milan')
+    await page.keyboard.press('Shift+Tab')
+    await expect(trigger).toBeFocused()
+    await trigger.press('Enter')
+    await expect(search).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
     await expect(popup).toBeHidden()
     await expect(trigger).toBeFocused()
   })
@@ -149,6 +166,10 @@ test('SearchableSelect behavior, interaction, resizing and adaptivity', async ({
     await expect(soft).toHaveAttribute('data-variant', 'soft')
     await expect(soft).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
     await expect(soft).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    for (const field of [soft, quiet]) {
+      const looks = await pointerLooks(field)
+      expect(looks.press.fill).not.toBe(looks.hover.fill)
+    }
 
     // Portal escapes overflow:hidden host without clipping.
     const clippedTrigger = stage.getByRole('button', { name: 'Clipped host office', exact: true })

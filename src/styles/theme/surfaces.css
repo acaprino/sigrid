@@ -267,6 +267,8 @@
   :where([data-slot="status-bar"], [data-slot="badge"], [data-slot="kbd"], [data-slot="metric-label"]) {
     font-family: var(--type-readout-family, revert-layer);
     letter-spacing: var(--type-readout-tracking, revert-layer);
+    /* The size utility of a badge, a key or a metric label sets its own spacing in a later layer, and reads this first. */
+    --tw-tracking: var(--type-readout-tracking);
     text-transform: var(--type-readout-case, revert-layer);
   }
   [data-type-scale="expressive"] {
@@ -371,7 +373,6 @@
     --data-gradient: linear-gradient(135deg, var(--data-gradient-start) 0%, var(--data-gradient-end) 100%);
   }
   [data-chrome="tactile"] {
-    --radius-nest: 0px;
     --radius-icon-button: 9999px;
     --ring-stroke-sm: 3px;
     --ring-stroke-md: 5px;
@@ -691,7 +692,21 @@
     --color-info: color-mix(in oklab, var(--_tl, #2b4a80) var(--_td, #9db8ea), var(--_t-ink-anchor) var(--tint-read-pct, 0%));
     --color-info-soft: var(--_tl, #e1e6ed) var(--_td, #2c3547);
     --line-subtle: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    /* As in base.css, by the polarity of the tint. */
+    --list-highlight: var(--_tl, color-mix(in srgb, var(--color-selected) 60%, transparent)) var(--_td, color-mix(in srgb, var(--color-ink) 6%, transparent));
+    --list-press: var(--_tl, var(--color-selected)) var(--_td, color-mix(in srgb, var(--color-ink) 10%, transparent));
     --glass-overlay-background: initial;
+  }
+}
+
+/* A bar of its own colours (`data-sidebar="own"`, a dark or solid column) draws the focus ring in its own accent: the
+   page's ring is solved for the page's grounds and can be as dark as the bar (1.2:1 on Brera's navy). R8 holds 3:1
+   there too (test/contrast.test.ts). In the layer: a tinted bar states its own ring above. */
+@layer theme {
+  :root[data-sidebar="own"] [data-slot="sidebar"],
+  :root[data-sidebar="own"] [data-slot="rail"],
+  :root[data-sidebar="own"] [data-slot="drawer"] {
+    --color-ring: var(--color-sidebar-accent);
   }
 }
 

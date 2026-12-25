@@ -57,7 +57,7 @@ export function useRange({ min, max, value, step = 1, formatValue = String, disa
     "aria-valuemin": min, "aria-valuemax": max, "aria-valuetext": formatValue(current),
     onKeyDown, onPointerDown(event: Pointer) {
       if (stop || event.button !== 0 || !event.isPrimary) return
-      event.currentTarget.focus({ preventScroll: true })
+      // The press focuses the control by itself (`tabIndex`): a scripted focus would draw the keyboard's ring.
       event.currentTarget.setPointerCapture(event.pointerId)
     },
   }
@@ -71,7 +71,7 @@ function RulerSlider({ divisions = 20, ...slider }: RulerSliderProps) {
       <div aria-hidden="true" className="flex flex-wrap justify-between gap-1 text-sm tabular-nums">
         <span>{slider["aria-label"]}</span><strong>{slider.formatValue?.(slider.value) ?? slider.value}</strong>
       </div>
-      <div aria-hidden="true" className="flex items-end justify-between px-2.5">
+      <div aria-hidden="true" data-slot="ruler-slider-ticks" className="flex items-end justify-between px-2.5">
         {Array.from({ length: count + 1 }, (_, i) =>
           <span key={i} className={cn("w-px bg-ink-mute", i % 5 === 0 || i === count ? "h-4" : "h-2")} />)}
       </div>
@@ -173,7 +173,7 @@ function WheelPicker({ options, value, onValueChange, disabled, "aria-label": la
   return (
     <div data-slot="wheel-picker" className="relative min-w-0">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/3 h-1/3 rounded-md bg-selected" />
-      <div role="listbox" aria-label={label} aria-disabled={range.stop} aria-activedescendant={index >= 0 ? id + index : undefined}
+      <div role="listbox" data-slot="wheel-picker-list" aria-label={label} aria-disabled={range.stop} aria-activedescendant={index >= 0 ? id + index : undefined}
         ref={list} tabIndex={range.stop ? -1 : 0} onKeyDown={range.props.onKeyDown}
         className={cn("relative h-[8.25rem] snap-y snap-mandatory overscroll-y-contain rounded-md py-11 text-center select-none", FOCUS_RING, range.stop ? "overflow-hidden opacity-50" : "overflow-y-auto")}
         onScroll={event => {
@@ -184,7 +184,7 @@ function WheelPicker({ options, value, onValueChange, disabled, "aria-label": la
           }, 120)
         }}>
         {options.map((option, i) => <button key={option.value} type="button" disabled={range.stop} tabIndex={-1} id={id + i} role="option" aria-selected={i === index}
-          className="block h-11 w-full cursor-pointer snap-center truncate px-3 text-center leading-[2.75rem] text-ink-soft aria-selected:font-semibold aria-selected:text-ink"
+          className="block h-11 w-full snap-center truncate rounded-md enabled:cursor-pointer enabled:active:bg-ink/9 disabled:cursor-not-allowed px-3 text-center leading-[2.75rem] text-ink-soft aria-selected:font-semibold aria-selected:text-ink"
           onClick={() => {
             clearTimeout(timer.current)
             list.current?.focus({ preventScroll: true })

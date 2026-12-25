@@ -5,9 +5,10 @@
 // 1.4.11), when on the accent mark. The thumb is a flat disc on it, with no shadow: on a full fill a
 // shadow reads as a smudge. Only a switch that is invalid has a line, the red one; under the pointer an off track's
 // edge sharpens, as a checkbox's does, and keeps its fill so the thumb stays 3:1 on it in dark. The hit area grows
-// with a pseudo-element, as the checkbox's: 28px on every pointer, 44px on a coarse one.
+// with a pseudo-element, as the checkbox's: 28px on every pointer, 44px on a coarse one, where a switch with its words is
+// a row 44px tall. The track answers the pointer wherever it is on that label (`group/switch`), words included.
 // Behaviour: Ark UI's Switch (a hidden checkbox with `role="switch"` inside a `<label>`; Space toggles). Without
-// `animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 100 ms, never with
+// `animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 140 ms (the `stamp` movement), never with
 // `prefers-reduced-motion`.
 import * as React from "react"
 import { ownColorAttrs } from "../internal/own-color"
@@ -71,7 +72,7 @@ function Switch({ checked, defaultChecked, onCheckedChange, feedback, disabled, 
       data-size={size !== "default" ? size : undefined}
       data-bouncy={bouncyOn ? "" : undefined}
       {...ownColorAttrs(color)}
-      className={cn("relative inline-flex items-center gap-3 align-middle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50", className)}
+      className={cn("group/switch relative inline-flex items-center gap-3 align-middle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50", children != null && "pointer-coarse:min-h-11", className)}
       {...(checked !== undefined ? { checked } : {})}
       {...(defaultChecked !== undefined ? { defaultChecked } : {})}
       {...(disabled !== undefined ? { disabled } : {})}
@@ -91,7 +92,7 @@ function Switch({ checked, defaultChecked, onCheckedChange, feedback, disabled, 
         data-size={size !== "default" ? size : undefined}
         data-bouncy={bouncyOn ? "" : undefined}
         className={cn(
-          "relative inline-flex shrink-0 items-center rounded-full bg-control-edge not-data-disabled:not-data-invalid:data-[state=unchecked]:hover:inset-ring not-data-disabled:not-data-invalid:data-[state=unchecked]:hover:inset-ring-ink-mute not-data-disabled:not-data-invalid:data-[state=unchecked]:active:inset-ring-2 not-data-disabled:not-data-invalid:data-[state=unchecked]:active:inset-ring-ink-mute not-data-disabled:data-[state=checked]:hover:bg-accent-mark-hover not-data-disabled:data-[state=checked]:active:bg-accent-mark-active outline-hidden after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3 data-[disabled]:cursor-not-allowed data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring data-[invalid]:bg-destructive-soft data-[invalid]:inset-ring data-[invalid]:inset-ring-destructive data-[state=checked]:bg-accent-mark data-[invalid]:data-[state=checked]:bg-destructive",
+          "relative inline-flex shrink-0 items-center rounded-full bg-control-edge not-data-disabled:not-data-invalid:data-[state=unchecked]:group-hover/switch:inset-ring not-data-disabled:not-data-invalid:data-[state=unchecked]:group-hover/switch:inset-ring-ink-mute not-data-disabled:not-data-invalid:data-[state=unchecked]:group-active/switch:inset-ring-2 not-data-disabled:not-data-invalid:data-[state=unchecked]:group-active/switch:inset-ring-ink-mute not-data-disabled:not-data-invalid:data-[state=checked]:group-hover/switch:bg-accent-mark-hover not-data-disabled:not-data-invalid:data-[state=checked]:group-active/switch:bg-accent-mark-active not-data-disabled:data-[invalid]:data-[state=unchecked]:group-hover/switch:bg-[color-mix(in_srgb,var(--color-destructive)_10%,var(--color-destructive-soft))] not-data-disabled:data-[invalid]:data-[state=unchecked]:group-active/switch:inset-ring-2 not-data-disabled:data-[invalid]:data-[state=checked]:group-hover/switch:bg-destructive-hover not-data-disabled:data-[invalid]:data-[state=checked]:group-active/switch:bg-destructive-active outline-hidden after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3 data-[disabled]:cursor-not-allowed data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring data-[invalid]:bg-destructive-soft data-[invalid]:inset-ring data-[invalid]:inset-ring-destructive data-[state=checked]:bg-accent-mark data-[invalid]:data-[state=checked]:bg-destructive",
           size === "lg" ? "h-7 w-13" : "h-5 w-10",
         )}
       >

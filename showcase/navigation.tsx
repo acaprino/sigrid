@@ -183,7 +183,7 @@ export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDe
       {before ? (
         <Button variant="outline" asChild className="max-w-full min-w-0">
           <a {...link(before.view, before.id)} rel="prev">
-            <Icon name="moveLeft" className="rtl:rotate-180" />
+            <Icon name="moveLeft" />
             <span className="truncate">{before.title}</span>
           </a>
         </Button>
@@ -192,7 +192,7 @@ export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDe
         <Button variant="outline" asChild className="max-w-full min-w-0">
           <a {...link(after.view, after.id)} rel="next">
             <span className="truncate">{after.title}</span>
-            <Icon name="moveRight" className="rtl:rotate-180" />
+            <Icon name="moveRight" />
           </a>
         </Button>
       ) : null}
@@ -329,61 +329,19 @@ export function ShowcaseCommands({
   onGo,
   onToggleAnimated,
   onOpenCanvas,
+  children,
 }: {
   route: Destination
   animated: boolean
   onGo: (view: ViewId, id?: string) => void
   onToggleAnimated: () => void
   onOpenCanvas: () => void
+  /** The commands of the page's look, declared right after the chapters. */
+  children?: React.ReactNode
 }) {
   const { view, id } = route
   const { before, after } = adjacentDemos(findDemo(id))
   const palette = useCommandPalette()
-
-  useCommand({
-    id: 'showcase.search.slash',
-    label: 'Search showcase',
-    group: 'Navigate',
-    keys: '/',
-    icon: <Icon name="search" />,
-    when: !palette.open,
-    run: () => palette.setOpen(true),
-  })
-  useCommand({
-    id: 'showcase.component.prev',
-    label: before ? `Previous demo (${before.title})` : 'Previous demo',
-    group: 'Navigate',
-    keys: '[',
-    icon: <Icon name="moveLeft" />,
-    when: Boolean(before),
-    run: () => { if (before) onGo(before.view, before.id) },
-  })
-  useCommand({
-    id: 'showcase.component.next',
-    label: after ? `Next demo (${after.title})` : 'Next demo',
-    keys: ']',
-    group: 'Navigate',
-    icon: <Icon name="moveRight" />,
-    when: Boolean(after),
-    run: () => { if (after) onGo(after.view, after.id) },
-  })
-  // Light, dark and the system's look are the toolkit's three commands (`useSchemeCommands` in the shell), kept.
-  useCommand({
-    id: 'showcase.look.animations',
-    label: animated ? 'Turn animations off' : 'Turn animations on',
-    group: 'Appearance',
-    icon: <Icon name="animations" />,
-    keywords: 'motion reduced',
-    run: onToggleAnimated,
-  })
-  useCommand({
-    id: 'showcase.tools.canvas',
-    label: 'Open Sigrid Canvas',
-    group: 'Tools',
-    icon: <Icon name="external" />,
-    keywords: 'antidraw review layout comments schermate confronto agent handoff MCP test app flow tema scheme',
-    run: onOpenCanvas,
-  })
 
   return (
     <>
@@ -399,6 +357,51 @@ export function ShowcaseCommands({
           run={() => onGo(entry.id)}
         />
       ))}
+      {/* After the chapters: places to go open the list, before the actions, some of them dimmed. */}
+      {children}
+      <CommandBinding
+        id="showcase.search.slash"
+        label="Search showcase"
+        group="Navigate"
+        keys="/"
+        icon={<Icon name="search" />}
+        when={!palette.open}
+        run={() => palette.setOpen(true)}
+      />
+      <CommandBinding
+        id="showcase.component.prev"
+        label={before ? `Previous demo (${before.title})` : 'Previous demo'}
+        group="Navigate"
+        keys="["
+        icon={<Icon name="moveLeft" />}
+        when={Boolean(before)}
+        run={() => { if (before) onGo(before.view, before.id) }}
+      />
+      <CommandBinding
+        id="showcase.component.next"
+        label={after ? `Next demo (${after.title})` : 'Next demo'}
+        keys="]"
+        group="Navigate"
+        icon={<Icon name="moveRight" />}
+        when={Boolean(after)}
+        run={() => { if (after) onGo(after.view, after.id) }}
+      />
+      <CommandBinding
+        id="showcase.look.animations"
+        label={animated ? 'Turn animations off' : 'Turn animations on'}
+        group="Appearance"
+        icon={<Icon name="animations" />}
+        keywords="motion reduced"
+        run={onToggleAnimated}
+      />
+      <CommandBinding
+        id="showcase.tools.canvas"
+        label="Open Sigrid Canvas"
+        group="Tools"
+        icon={<Icon name="external" />}
+        keywords="antidraw review layout comments schermate confronto agent handoff MCP test app flow tema scheme"
+        run={onOpenCanvas}
+      />
       {THEME_CHAPTERS.map((entry) => (
         <CommandBinding
           key={`app-${entry.id}`}

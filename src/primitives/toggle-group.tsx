@@ -93,7 +93,7 @@ function keepInSight(track: HTMLElement, item: HTMLElement) {
   if (by !== 0) track.scrollLeft += by
 }
 
-/** Single-choice group: a single tab stop, arrows to move, Space/Enter to choose. */
+/** Single-choice group: a single tab stop (Tab enters on the chosen item), arrows to move, Space/Enter to choose. */
 function ToggleGroup<Value extends string>({ value, onValueChange, className, children, animated, fill = false, ...props }: ToggleGroupProps<Value>) {
   const motion = useMotion(animated)
   const id = React.useId()
@@ -107,6 +107,13 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
     const chosen = el.querySelector<HTMLElement>(':scope > [data-slot="toggle-group-item"][data-state="on"]')
     if (chosen) keepInSight(el, chosen)
   }, [fit, value])
+  // With every item disabled the group has nothing to move to: out of the Tab order, or it is a stop with no ring.
+  const [reachable, setReachable] = React.useState(true)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- read after every render: an item's `disabled` changes with no prop of the group
+  React.useLayoutEffect(() => {
+    const el = track.current
+    if (el) setReachable(el.querySelector(':scope > [data-slot="toggle-group-item"]:not(:disabled)') !== null)
+  })
   // In an inline row of a form the group sits beside the label, on the same line as the other rows' values.
   const compact = row?.inRow === true && row.layout === "inline" && !fill
   const group = React.useMemo(() => ({ value, motion, id, fill, compact }), [value, motion, id, fill, compact])
@@ -127,6 +134,16 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
       swapping.current = false
     }
   }
+  // Ark enters on the first item. The group is single-choice, so Tab enters on the chosen one, as a radio group does:
+  // stopped in the capture phase, before Ark moves the focus itself. With none to enter on, Ark's own way holds.
+  const enter = (event: React.FocusEvent<HTMLDivElement>) => {
+    const root = event.currentTarget
+    if (event.target !== root || !root.matches(":focus-visible")) return
+    const chosen = root.querySelector<HTMLElement>(':scope > [data-slot="toggle-group-item"][data-state="on"]:not(:disabled)')
+    if (!chosen) return
+    event.stopPropagation()
+    chosen.focus({ preventScroll: true })
+  }
   return (
     <ToggleGroupPrimitive.Root
       ref={track}
@@ -137,6 +154,7 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
       // Stacked, the items are one under the other: the arrows that move between them are Up and Down.
       orientation={fit === "stack" ? "vertical" : "horizontal"}
       onKeyDownCapture={mirrored}
+      onFocusCapture={enter}
       value={[value]}
       onValueChange={(details) => {
         // A click on the already pressed item would turn it off: in a single-choice group that one stays.
@@ -151,6 +169,7 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
         fill ? "w-full" : "w-fit",
         className
       )}
+      {...(reachable ? {} : { tabIndex: -1 })}
       {...props}
     >
       <GroupContext.Provider value={group}>{children}</GroupContext.Provider>
@@ -177,6 +196,9 @@ const ITEM = cn(
   // The label stays on one line and the item never shrinks under it: a group too narrow for its items scrolls or stacks.
   "relative inline-flex h-(--segment-size) min-w-(--segment-size) shrink-0 items-center justify-center gap-2 rounded-(--segment-item-radius) px-(--pad-md) text-sm font-medium whitespace-nowrap text-ink-mute touch-area hover:text-ink active:bg-ink/6 active:text-ink data-[state=on]:hover:bg-raised data-[state=on]:active:bg-raised pointer-coarse:min-h-[max(var(--segment-size),var(--touch-control))] pointer-coarse:min-w-[max(var(--segment-size),var(--touch-target))]",
   FOCUS_RING,
+  // The ring of an item that is not the chosen one comes over the chosen sheet beside it, as a tab's does. The chosen
+  // item gets no stacking context: it hosts the sliding pill.
+  "not-data-[state=on]:focus-visible:z-10",
   // In a track that scrolls, the ring is drawn inside the item, where the track's edge does not cut it.
   "[[data-fit=scroll]>&]:focus-visible:-outline-offset-2",
   "data-[state=on]:bg-raised data-[state=on]:text-ink data-[state=on]:shadow-xs",
@@ -196,8 +218,9 @@ function ToggleGroupItem({ className, children, highlightClassName, ...props }: 
   const group = React.useContext(GroupContext)
   const motion = group?.motion ?? null
   // In a group that fills its place, the items share it: equal halves, with the side padding of a narrow item, never
-  // narrower than their label (the group stacks them where they do not fit), and each as tall as an item once stacked.
-  if (group?.fill) className = cn("min-w-fit flex-1 px-2 pointer-coarse:min-w-fit [[data-fit=stack]>&]:flex-none", className)
+  // narrower than their label (the group stacks them where they do not fit), and each as tall as an item once stacked,
+  // or as a row with a finger: there the 44px area of one would lie over the item above and take its presses.
+  if (group?.fill) className = cn("min-w-fit flex-1 px-2 pointer-coarse:min-w-fit [[data-fit=stack]>&]:flex-none [[data-fit=stack]>&]:pointer-coarse:min-h-(--touch-target)", className)
   // In a row of a form: the side padding of a field, so the group fits beside the row's label.
   else if (group?.compact) className = cn("px-(--pad-sm)", className)
   if (motion && group) {

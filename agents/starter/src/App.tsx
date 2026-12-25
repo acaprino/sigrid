@@ -2,13 +2,13 @@
 // commands and their palette, light and dark, motion, sound, the language of the toolkit's words, Undo in a notice).
 // The first screen is a placeholder: replace the `home` view with the app's own screens, add a place for each, and keep the rest.
 import { useEffect, useState, type ReactNode } from 'react'
-import { ActionDisplayProvider, IconProvider, InteractionSound, LOCALE_BY_LANGUAGE, MotionProvider, WORDS_BY_LANGUAGE, WordsProvider, useMedia, type SigridLanguage } from '@acaprino/sigrid'
+import { ActionDisplayProvider, IconProvider, InteractionSound, LOCALE_BY_LANGUAGE, MotionProvider, WORDS_BY_LANGUAGE, WordsProvider, focusContent, useMedia, type SigridLanguage } from '@acaprino/sigrid'
 import { LUCIDE_ICONS } from '@acaprino/sigrid/icons-lucide'
 import { Button, Card, Cluster, Column, Count, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
 import { Empty, ItemList, ItemRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
-import { AppShell, BottomTab, BottomTabs, NavItem, Places, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer } from '@acaprino/sigrid/layout'
+import { AppShell, BottomTab, BottomTabs, NavItem, Places, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer } from '@acaprino/sigrid/layout'
 import {
-  CommandPalette, CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, useActionDisplayCommands, useCommand, useInteractionUndo,
+  CommandPalette, CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, formatKeys, useActionDisplayCommands, useCommand, useCommandPalette, useInteractionUndo,
   useKeptActionDisplay, useKeptMotion, useKeptSound, useMotionCommands, useSchemeCommands,
 } from '@acaprino/sigrid/assemblies'
 import { TauriNative } from '@acaprino/sigrid/tauri'
@@ -70,6 +70,7 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
     return () => window.removeEventListener('hashchange', follow)
   }, [])
   const [menu, setMenu] = useState(false)
+  const palette = useCommandPalette()
   const [notices, setNotices] = useState<ToastItem[]>([])
   const [done, setDone] = useState<readonly string[]>([])
   // Under this width the frame is laid out as on a phone: the places are tabs at the foot.
@@ -105,7 +106,7 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
   useCommand({ id: 'go.home', label: 'Go to Start', group: 'Go to', keys: '1', icon: PLACES.home.icon, run: () => go('home') })
   useCommand({ id: 'go.settings', label: 'Go to Settings', group: 'Go to', keys: '2', icon: PLACES.settings.icon, run: () => go('settings') })
   // What can be taken back is done at once and offers Undo in a notice; Z takes the latest back.
-  useInteractionUndo({
+  const { undoLast } = useInteractionUndo({
     group: 'Steps',
     onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
     onConsumed: (entry) => dismiss(entry.id),
@@ -123,21 +124,42 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
     home: next ? (
       <Column gap="lg" pad="lg" width="page">
         <Card>
-          <Text as="p" variant="note">Next</Text>
+          <Text as="p" variant="note">{left.length === 1 ? 'Next · 1 step left' : `Next · ${left.length} steps left`}</Text>
           <Heading size="small">{next.title}</Heading>
           <Text as="p" variant="muted">{next.how}</Text>
           <Cluster>
             <Button command="step.done" icon={<Icon name="check" />}>Done</Button>
           </Cluster>
         </Card>
-        <ItemList aria-label="Steps left">
-          {left.map((step) => (
-            <ItemRow key={step.id} title={step.title} description={step.how} current={step.id === next.id} />
-          ))}
-        </ItemList>
+        {left.length > 1 && (
+          <ItemList aria-label="Steps after this one">
+            {left.slice(1).map((step) => (
+              <ItemRow key={step.id} title={step.title} description={step.how} />
+            ))}
+          </ItemList>
+        )}
       </Column>
     ) : (
-      <Empty fill icon={<Icon name="check" />} title="Nothing left to do" description="Every step is done. Z takes the last one back." />
+      <Empty
+        fill
+        icon={<Icon name="check" />}
+        title="Nothing left to do"
+        description="Every step is done."
+        // The notice with Undo leaves after a while, and a phone has no Z key.
+        action={
+          <Button
+            variant="outline"
+            onAction={() => {
+              // Its own Undo, so that the notice still in sight and Z do not offer the same step again.
+              if (!undoLast()) setDone((list) => list.slice(0, -1))
+              // This button goes with the screen it is on.
+              focusContent()
+            }}
+          >
+            Take the last step back
+          </Button>
+        }
+      />
     ),
     settings: <Settings language={language} onLanguage={onLanguage} />,
   }
@@ -159,6 +181,7 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
             <Toolbar aria-label={APP.name}>
               <ToolbarBrand name={APP.name} page={PLACES[place].label} />
               <ToolbarSpacer />
+              <ToolbarButton label="Commands" icon={<Icon name="terminal" />} shortcut={formatKeys('Ctrl+K')} onClick={() => palette.setOpen(true)} />
             </Toolbar>
           </TitleBar>
         }

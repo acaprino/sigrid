@@ -10,12 +10,15 @@ import tailwind from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { sigrid } from '../bin/css-optimize.mjs'
+import { tagSource } from './canvas/antidraw/plugin-runtime/tag-source.mjs'
 
 export default defineConfig({
   // Each HTML entry is a separate page. Unknown routes must not serve the showcase shell.
   appType: 'mpa',
   root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [
+    // Dev server only: Sigrid Canvas tells an agent the file and line of the element a comment is on.
+    tagSource({ root: fileURLToPath(new URL('..', import.meta.url)) }),
     react(),
     tailwind(),
     // The showcase is built as an app is: its browser tests then run on the stylesheet the plugin leaves. It shows
@@ -25,6 +28,8 @@ export default defineConfig({
   // The example apps written by hand (showcase/written) import the package as an app does: here its entries are the source.
   resolve: {
     alias: [
+      // The code copied from Antidraw (showcase/canvas/antidraw) keeps its own import paths.
+      { find: /^@\//, replacement: fileURLToPath(new URL('./canvas/antidraw/', import.meta.url)) },
       ...['primitives', 'components', 'layout', 'assemblies', 'reorder', 'widget-grid', 'shaders', 'chart', 'motion', 'generative/core', 'generative'].map((entry) => ({ find: `@acaprino/sigrid/${entry}`, replacement: fileURLToPath(new URL(`../src/${entry}.ts`, import.meta.url)) })),
       { find: /^@acaprino\/sigrid\/(icons-[\w-]+)$/, replacement: fileURLToPath(new URL('../src/$1.ts', import.meta.url)) },
       { find: '@acaprino/sigrid/tauri', replacement: fileURLToPath(new URL('../tauri/index.ts', import.meta.url)) },
@@ -32,6 +37,8 @@ export default defineConfig({
       { find: /^@acaprino\/sigrid$/, replacement: fileURLToPath(new URL('../src/index.ts', import.meta.url)) },
     ],
   },
+  // Found late, it would make the dev server bundle React a second time.
+  optimizeDeps: { include: ['zustand'] },
   server: {
     port: 5180,
     host: '127.0.0.1',

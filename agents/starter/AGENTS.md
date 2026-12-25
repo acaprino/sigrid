@@ -36,7 +36,8 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 - For AI agent chats, Chain of Thought, live steering and human-in-the-loop pauses, compose `Chat` (with
   `thoughtSteps`, `steer`, `onQueue`, `onSteer`, `inquiries` and `permissions`), `ChainOfThought`, `Inquiry`,
   `PermissionRequest`, `AgentTrail` and `AgentSteering` (`composer={false}` beside `Chat`) rather than custom
-  accordions or inline form cards (`docs/ai-documents.md`).
+  accordions or inline form cards (`docs/ai-documents.md`). When the chat fills a page, keep its title in the
+  column of the messages (“A chat as wide as the page”).
 - Read “Feedback and overlays” in `docs/screen-rules.md`. Start in place. Name icons with `Tooltip`,
   open local options in `Popover`, report results through the starter's `Toasts` and keep problems in
   `Note`. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for short phone tasks and `Dialog` for focused work.
@@ -72,7 +73,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 |---|---|
 | Choose the theme, brand seed and storage keys | `src/look.ts`. Preview a seed with `npm exec --no -- sigrid-colors '#00857a'`. |
 | Apply saved scheme, motion and action display before paint | `src/main.tsx` calls `applyKeptMotion(MOTION)` and `applyKeptActionDisplay(ACTION_DISPLAY)` with the same options as `useKeptMotion` / `useKeptActionDisplay` in `src/App.tsx`. |
-| Replace the sample steps and add a destination | `src/App.tsx`. Keep the routes, commands, palette, Undo and providers. Add the new URL to `sigrid-look.config.json`. |
+| Replace the sample steps and add a destination | `src/App.tsx`. Keep the routes, commands, palette with its button in the bar, Undo and providers. Add the new URL to `sigrid-look.config.json`. |
 | Change the base theme | Check the explicit `AppShell` layout and `IconProvider` import in `src/App.tsx` too. The starter uses Ashfall with Lucide. |
 | Edit action display, motion, sound and language preferences | `src/Settings.tsx`. Keep the same keys as the root. Pass `icon={<Icon name="…" />}` on action buttons (and optional per-button `actionDisplay`) so they follow the user's choice. |
 | Change the build | `vite.config.ts`. Keep `sigrid()` after Tailwind's plugin: it leaves in the build only the CSS and the icon pack this app uses. |

@@ -127,7 +127,13 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await expect(bodyNoticePortal.getByText('Draft saved 1')).toBeVisible()
 
     // Close button dismisses its notice immediately.
-    await bodyNoticePortal.getByRole('button', { name: 'Close the notice: Draft saved 1' }).click()
+    // The cross is the icon pack's, in a square button: never a typed character that changes with the font.
+    const closeDraft = bodyNoticePortal.getByRole('button', { name: 'Close the notice: Draft saved 1' })
+    await expect(closeDraft.locator('svg')).toHaveCount(1)
+    await expect(closeDraft).toHaveText('')
+    const closeDraftBox = (await closeDraft.boundingBox())!
+    expect(Math.abs(closeDraftBox.width - closeDraftBox.height)).toBeLessThanOrEqual(0.5)
+    await closeDraft.click()
     await expect(bodyNoticePortal.getByText('Draft saved 1')).toBeHidden()
     await expect(telemetry).toContainText('dismissed:plain-1')
 
@@ -309,6 +315,20 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await expect(bodyNoticePortal).toHaveCSS('direction', 'rtl')
 
     await setBenchState(page, { dir: 'ltr' })
+    await stage.getByRole('button', { name: 'Clear all' }).click()
+
+    // A column taller than the window scrolls to its oldest notice. Closing one from the keyboard keeps the focus in it.
+    for (let i = 0; i < 10; i++) await stage.getByRole('button', { name: 'Add error' }).click()
+    await page.setViewportSize({ width: 390, height: 400 })
+    const closers = bodyNoticePortal.getByRole('button', { name: /^Close the notice/ })
+    await expect(closers).toHaveCount(10)
+    await closers.last().scrollIntoViewIfNeeded()
+    await expect(closers.last()).toBeInViewport({ ratio: 1 })
+    await closers.last().focus()
+    await page.keyboard.press('Enter')
+    await expect(closers).toHaveCount(9)
+    await expect(bodyNoticePortal).toBeFocused()
+    await page.setViewportSize({ width: 1440, height: 900 })
     await stage.getByRole('button', { name: 'Clear all' }).click()
 
     await expectResponsiveSweep(page, stage, {

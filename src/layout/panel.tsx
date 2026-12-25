@@ -76,7 +76,7 @@ function Panel({ title, subtitle, actions, contextualActions, tools, details, fo
           {tools}
         </div>
       ) : null}
-      <div data-slot="panel-body" className="relative min-h-0 flex-1 overflow-y-auto overscroll-held">
+      <div data-slot="panel-body" className="relative min-h-0 flex-1 overflow-y-auto overscroll-held scroll-py-1">
         {details ? <OptionalDetails details={details} className="px-(--panel-pad) pb-2" /> : null}
         {children}
       </div>

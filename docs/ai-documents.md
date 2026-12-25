@@ -1,6 +1,7 @@
 # AI tools and document review
 
-Start with [Document desk](../agents/examples/document-desk.tsx) for a working four-screen app.
+Start with [Document desk](../agents/examples/document-desk.tsx) for a working five-screen app. Its
+**Assistant** screen is a [chat as wide as the page](#a-chat-as-wide-as-the-page).
 In the showcase, open **Components → AI and documents** for parts such as `PromptInput`, `Conversation`, `Inquiry` and `ChainOfThought`.
 Open **Assemblies → AI and documents** for `Chat`, `ResponseStream`, `GenerativeSurface`, `PromptTemplate`, `AgentSteering`, `AgentTrail` and document reviews.
 Use **Assemblies → Workflows and communication** for `DecisionInbox`. In Sigrid Canvas choose **Document desk** and use **Interact** to try a screen.
@@ -114,6 +115,28 @@ For a streamed response, use [ResponseStream](reference.md#a-conversation-with-a
 
 Wire `onAnswerInquiry`, `onAllowPermission` and `onDenyPermission` for the decisions the app supports.
 Missing handlers disable their controls. A single-choice inquiry keeps only the first valid default.
+
+### A chat as wide as the page
+
+`Chat` keeps the messages, the suggestions and the field in one centred column, so their edges line up in a wide window
+and in a narrow pane. Give the title of the screen the same column with `Column width="page" pad="lg"`, or it stands at
+the edge of the page, away from the conversation. With `PageHead`, which has its own padding, use `Column width="page"` alone.
+
+```tsx
+<Column fill gap="xs">
+  <Column width="page" pad="lg" gap="xs">
+    <Heading size="page">Ask about the launch</Heading>
+    <Text variant="muted">Reads the print brief and the delivery note.</Text>
+  </Column>
+  <Chat messages={messages} onSend={ask} placeholder="Ask, or say what to change" />
+  <Column pad="sm" align="center">
+    <Text variant="caption">Nothing changes until you allow it.</Text>
+  </Column>
+</Column>
+```
+
+The caption also keeps the field off the foot of the window. An app that puts `Conversation` and `PromptInput` together
+itself holds the field, and the suggestions above it, in `Column width="page" pad="lg"` too.
 
 ## Feedback in generated interfaces
 

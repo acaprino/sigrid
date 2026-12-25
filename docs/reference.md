@@ -681,9 +681,9 @@ default, a 4px step under `large` (40/36/32px).
 
 | | control heights (md/sm/xs) | side padding (md/sm/xs) | row height | row padding |
 |---|---|---|---|---|
-| `compact` | 32 / 28 / 24px | 10 / 8 / 6px | 32px | 4px |
-| `normal` | 36 / 32 / 28px | 12 / 10 / 8px | 40px | 8px |
-| `large` | 40 / 36 / 32px | 14 / 12 / 10px | 48px | 12px |
+| `compact` | 32 / 28 / 24px | 12 / 10 / 8px | 32px | 8px |
+| `normal` | 36 / 32 / 28px | 16 / 12 / 10px | 40px | 10px |
+| `large` | 40 / 36 / 32px | 18 / 14 / 12px | 48px | 12px |
 
 - `applyDensity(root, density)` takes a preset id or a `DensityDef` (an app's own, or a preset with some measures
   changed: `densityWith('compact', { row: { height: 28 } })`). It writes the measures on the element as `--density-*`
@@ -1317,7 +1317,9 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 
 - `Conversation` scrolls: it stays at the latest message while the reader is at the end, so an answer being written
   is followed, and stops following when the reader goes up; a button then leads back. It is a log for screen readers,
-  which wait while `busy` and read the answer once, whole. For a thread of thousands of turns use
+  which wait while `busy` and read the answer once, whole. Its turns keep to a centred column, the one of
+  `Column width="page" pad="lg"`: hold the field and the title of the screen in it, so their edges line up
+  ([a chat as wide as the page](ai-documents.md#a-chat-as-wide-as-the-page)). For a thread of thousands of turns use
   `VirtualConversation` (`@acaprino/sigrid/virtual`), which draws only the turns in sight.
 - `Message` with `from="user"` is a quiet block at the end of the row; `from="assistant"` is plain text on the page,
   Markdown when it is a string. Under it, only the actions asked for: `copyText`, `onRetry`, `onVote` (with `vote`),
@@ -1334,7 +1336,8 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   the words as they are written, each on the soft ground of its colour (a tint's name, a colour of `COLORS`, any
   `#rrggbb`, or the accent's when none); a mark that no longer fits the text is skipped. Give a list, even an empty
   one, while the field may have marks. `readOnly` shows a text that is not changed nor sent, and `describedBy` is the
-  field's `aria-describedby`.
+  field's `aria-describedby`. With `maxLength` the count shows beside the button over the last fifth of the
+  characters. A line parts the row of the button from the text only when the app puts `tools` in it.
 - `Suggestions` are quiet chips: `onSelect` usually puts the text in the field, for the user to send or change.
 - `Reasoning` and `ChainOfThought` (`/components`) are open while being written (`busy`) and close when done, unless
   the reader toggled them (resetting automatically if a retry starts a fresh run). `Reasoning` holds prose thinking
@@ -1480,7 +1483,7 @@ const [time, setTime] = useState(0)
 ```
 
 ```tsx
-<Column fill gap="md">
+<Column fill gap="xs">
   <Conversation label="Chat with the assistant" busy={busy} empty={<Empty title="Ask about your tasks" />}>
     {turns.map((turn) => (
       <Message key={turn.id} from={turn.from} copyText={turn.from === 'assistant' ? turn.text : undefined}>
@@ -1489,8 +1492,10 @@ const [time, setTime] = useState(0)
     ))}
     {busy ? <Reasoning busy>{thinking}</Reasoning> : null}
   </Conversation>
-  <Suggestions items={ideas} onSelect={(idea) => setDraft(idea.label)} />
-  <PromptInput value={draft} onValueChange={setDraft} onSubmit={send} busy={busy} onStop={stop} placeholder="Ask about your tasks" />
+  <Column width="page" pad="lg" gap="md">
+    <Suggestions items={ideas} onSelect={(idea) => setDraft(idea.label)} />
+    <PromptInput value={draft} onValueChange={setDraft} onSubmit={send} busy={busy} onStop={stop} placeholder="Ask about your tasks" />
+  </Column>
 </Column>
 ```
 
@@ -1520,11 +1525,16 @@ Parts for common flows across apps.
   with `busy` it waits and the window stays. For routine reversible actions, offer Undo after success. See [feedback and overlays](screen-rules.md#feedback-and-overlays).
 - `Wizard` (`/assemblies`) is a path of steps taken one at a time: the path above (`Steps`), one question on the
   screen, «Back» and the one solid button at its foot. The app holds `current` and the answers; a step with
-  `canContinue: false` keeps the person there; a step already done is a button of the path.
+  `canContinue: false` keeps the person there; a step already done is a button of the path. Going back keeps the way
+  made: the steps done stay done, and the path leads forward to the step reached, up to one left without an answer.
+  When the app itself sets `current` back, or the list of steps changes, the path starts again from there.
+- `DecisionInbox` (`/assemblies`) is a queue of open decisions with two answers each. To offer Undo, take an answered
+  decision out of `decisions` and pass it again: it opens again with both answers.
 - `AuthForm` (`/assemblies`) is the form to sign in or up, in three `mode`s: `signIn`, `signUp` (with `askName`, a
   name too) and `link` (an address alone; with `sentTo` it says where to look). `providers` are the accounts kept
-  elsewhere, above the fields. What is wrong is said under its field; a refusal of the server is `error`. It gives
-  the app what was written (`onSubmit(values, mode)`) and knows no server.
+  elsewhere, above the fields. Signing up, the least length of the password (`passwordMin`) is said under its field.
+  What is wrong is said under its field. While `busy` the fields are read-only and keep the focus; a refusal of the
+  server is `error`. It gives the app what was written (`onSubmit(values, mode)`) and knows no server.
 - `ContactForm` (`/assemblies`) collects a name, reply address and message. It focuses the first invalid field and
   calls the app's `onSubmit` with the trimmed values. The callback can return a promise. Returning `false` or
   rejecting keeps the draft available for retry. On success, the form focuses the confirmation and offers a fresh
@@ -2402,9 +2412,11 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   instructions, or `?view=agents#agents-checks` for the verification commands. The showcase is a development
   tool in the repository.
 - [Sigrid Canvas](design-canvas.md) at `/canvas.html` compares the screens of the React examples, the test and theme
-  apps and the UX flows. Duplicate a frame to compare two widths, themes or schemes, import Antidraw positions and sizes, or download a frame
-  selection for review. An agent that made and checked a requested change can resolve its comment, and Canvas reads
-  the reply back. Each preview runs the example in its own viewport.
+  apps and the UX flows. Duplicate a frame to compare two widths, themes or schemes, inspect an element, pin a comment on it, import
+  Antidraw positions and sizes, or download a frame selection for review. An agent that made and checked a requested
+  change can resolve its comment, or dismiss one you agreed needs no change, and Canvas reads the reply back. Each
+  preview runs the example in its own viewport. A pinned comment carries markup and field values into the file: see
+  [what the file reveals](design-canvas.md#what-the-file-reveals).
 - `npm run design:check` checks the toolkit sources against the design rules using `design-check.config.json`
   and `design-check.known.json`. The CI job also runs the type checks, Vitest and Playwright.
 

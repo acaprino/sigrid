@@ -97,7 +97,7 @@ export function ThemeTryout({ scheme, animated, onScheme }: {
         <Button asChild variant="outline" size="sm">
           <a {...link(themeViewOf(chosen.theme), undefined, { id: chosen.theme, device, place: chosen.place })}>
             Open {chapter.label}
-            <Icon name="moveRight" className="rtl:rotate-180" />
+            <Icon name="moveRight" />
           </a>
         </Button>
       </Cluster>

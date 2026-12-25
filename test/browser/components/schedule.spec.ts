@@ -155,6 +155,22 @@ test('Schedule navigation, unscheduled tray, done checkbox, HTML5 DnD, weekStart
     expect(navLog.dateChanges).toEqual([])
     await expect(schedule.getByRole('heading', { name: 'December 2026', level: 2, exact: true })).toBeVisible()
 
+    // A day answers the pointer and the press, today and a day of another month as the others do.
+    for (const day of ['[aria-current="date"]', '.text-ink-mute', '.font-medium']) {
+      const button = schedule.locator(`[data-slot="schedule-month"] button.rounded-full${day}`).first()
+      const fill = () => button.evaluate((el) => getComputedStyle(el).backgroundColor)
+      const rest = await fill()
+      await button.hover()
+      const hover = await fill()
+      await page.mouse.down()
+      const press = await fill()
+      await page.mouse.move(0, 0)
+      await page.mouse.up()
+      expect(new Set([rest, hover, press]).size, `${day}: rest, hover and press`).toBe(3)
+    }
+    // What can be dragged shows the hand (a schedule only to read keeps the arrow).
+    await expect(schedule.locator('[draggable="true"]').first()).toHaveCSS('cursor', 'grab')
+
     // Unscheduled tray under the view lists Draft budget.
     const tray = schedule.getByRole('group', { name: 'No date', exact: true })
     await expect(tray.getByRole('button', { name: 'Draft budget', exact: true })).toBeVisible()

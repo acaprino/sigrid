@@ -5,6 +5,7 @@
 // overflow/live updates, resizing [720, 360, 240], RTL, and mobile touch adaptivity).
 import { expect, test, type Locator } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -58,9 +59,31 @@ async function trackSelection(nav: Locator, chosen: Locator, left: Locator) {
 
 test('Sidebar follows the resize handle directly and restores the rail transition after release', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    const eased: string[] = []
+    ;(window as unknown as { __eased: string[] }).__eased = eased
+    document.addEventListener('transitionrun', (event) => {
+      const el = event.target as HTMLElement
+      if (event.propertyName === 'opacity' && el.matches('[data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"]')) eased.push(el.dataset['slot']!)
+    })
+  })
+  const eased = async () => { await waitFrames(page, 3); return page.evaluate(() => (window as unknown as { __eased: string[] }).__eased.splice(0)) }
   const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer', { motion: 'premium' })
   const host = stage.getByTestId('sidebar-host')
   const sidebar = host.locator('[data-slot="sidebar"]')
+  // The names are in place on first paint and when a search brings them back. They ease in only as the column widens.
+  expect(await eased(), 'first paint').toEqual([])
+  const search = sidebar.getByRole('searchbox')
+  await search.fill('zz')
+  await search.fill('')
+  await expect(sidebar.getByRole('button', { name: /^Tasks\b/ })).toBeVisible()
+  expect(await eased(), 'a search cleared').toEqual([])
+  await sidebar.getByRole('button', { name: 'Collapse the sidebar' }).click()
+  await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+  await eased()
+  await sidebar.getByRole('button', { name: 'Expand the sidebar' }).click()
+  await expect.poll(eased).toContain('nav-item-label')
+  await expect(sidebar).not.toHaveAttribute('data-sidebar-expanding')
   const handle = host.getByRole('separator', { name: 'Resize the sidebar' })
   await expect(sidebar).toHaveCSS('transition-property', 'width')
   await handle.scrollIntoViewIfNeeded()
@@ -97,7 +120,7 @@ test('Sidebar navigation paints hover, press and selection in one frame across b
   await expect(nav.locator('[data-slot="hover-highlight"]')).toHaveCount(0)
   await expect(nav.locator('[data-slot="highlight"]')).toHaveCount(0)
 
-  for (const theme of ['base', 'ashfall'] as const) {
+  for (const theme of ['base', 'kinetic', 'lume', 'ashfall'] as const) {
     await setBenchState(page, { theme, motion: 'premium' })
     const selectedFill = await inboxItem.evaluate(rowFill)
     expect(selectedFill).not.toBe('rgba(0, 0, 0, 0)')
@@ -108,7 +131,14 @@ test('Sidebar navigation paints hover, press and selection in one frame across b
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
       const hoverFill = await hovered.evaluate(rowFill)
       expect(hoverFill, `${theme}: hovered row paints its own tint at once`).not.toBe('rgba(0, 0, 0, 0)')
-      expect(hoverFill, `${theme}: hovered tint stays lighter than selection`).not.toBe(selectedFill)
+      const ground = await sidebar.evaluate((el) => {
+        for (let at: Element | null = el; at; at = at.parentElement) {
+          const color = getComputedStyle(at).backgroundColor
+          if (!/(?:, 0\)|\/ 0\)|transparent)$/.test(color)) return color
+        }
+        return 'white'
+      })
+      expect(await contrastOf(page, selectedFill, ground), `${theme}: hovered tint stays lighter than selection`).toBeGreaterThan(await contrastOf(page, hoverFill, ground))
       expect(await resting.evaluate(rowFill), `${theme}: unhovered row stays clear`).toBe('rgba(0, 0, 0, 0)')
       await expect(nav.locator('[data-slot="hover-highlight"]')).toHaveCount(0)
     }
@@ -279,6 +309,12 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     // Header SidebarRow renders label and independent trailing action button.
     const headerRow = sidebar.locator('[data-slot="sidebar-header"] [data-slot="sidebar-row"]')
     await expect(headerRow).toContainText('Studio Venti')
+    // The headings of two groups have one height, whether or not the group folds.
+    const headings = await sidebar.locator('[data-slot="sidebar-group-heading"]').evaluateAll((all) => all.map((el) => [el.tagName, el.getBoundingClientRect().height]))
+    expect(new Set(headings.map(([tag]) => tag))).toEqual(new Set(['DIV', 'BUTTON']))
+    expect(new Set(headings.map(([, height]) => height)).size).toBe(1)
+    // A name cut by a narrow column shows the whole of it under the pointer.
+    await expect(sidebar.getByRole('button', { name: /^Inbox\b/ }).locator('[data-slot="nav-item-label"]')).toHaveAttribute('title', 'Inbox')
     await headerRow.getByRole('button', { name: 'New workspace item', exact: true }).click()
     await expect(telemetry).toContainText('rowActions:1')
 
@@ -297,6 +333,16 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     const accountAvatarBox = await requireBox(sidebar.locator('[data-slot="sidebar-account"] [data-slot="avatar"]'))
     expect(Math.abs(headerIconBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
     expect(Math.abs(searchMagBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
+    // The words typed start where the names of the rows do.
+    const typedAt = await sidebar.getByRole('searchbox', { name: 'Search the menu' }).evaluate((el) =>
+      el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).borderLeftWidth) + parseFloat(getComputedStyle(el).paddingLeft))
+    const inboxNameAt = await inboxItem.evaluate((el) => {
+      const range = document.createRange()
+      const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (node) => (node.textContent === 'Inbox' ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)).nextNode()!
+      range.selectNodeContents(text)
+      return range.getBoundingClientRect().left
+    })
+    expect(Math.abs(typedAt - inboxNameAt)).toBeLessThanOrEqual(0.5)
     expect(Math.abs(groupIconBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
     expect(Math.abs(accountAvatarBox.x - inboxIconBox.x)).toBeLessThanOrEqual(0.5)
     expect(inboxIconBox.x - inboxRowBox.x).toBeCloseTo(10, 0)
@@ -582,6 +628,11 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await failingToggle.focus()
     await expect(panelActions).toHaveCSS('opacity', '1')
     await panel.getByRole('button', { name: 'Build source' }).press('Enter')
+    // First in the body that scrolls, the row keeps its whole focus ring inside it.
+    expect(await panel.getByRole('button', { name: 'Build source' }).evaluate((el) => {
+      const { outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(el)
+      return outlineStyle === 'solid' && el.getBoundingClientRect().top - parseFloat(outlineOffset) - parseFloat(outlineWidth) >= el.closest('[data-slot="panel-body"]')!.getBoundingClientRect().top
+    })).toBe(true)
     await expect(panel.getByText('Main branch')).toBeVisible()
     await expect(panelActions).toHaveCSS('opacity', '0')
     await expect(failingToggle).toHaveAttribute('aria-pressed', 'false')
@@ -616,6 +667,13 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(syncProgressBar).toHaveAttribute('aria-valuetext', '40%')
 
     const syncBtn = statusBar.getByRole('button', { name: 'Sync', exact: true })
+    // The bar clips above and below: a control of a cell draws its 2px ring inside itself, whole.
+    await syncBtn.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(syncBtn).toBeFocused()
+    await expect(syncBtn).toHaveCSS('outline-style', 'solid')
+    await expect(syncBtn).toHaveCSS('outline-offset', '-2px')
     await syncBtn.click()
     await expect(liveStatus).toHaveText('Syncing')
     await expect(syncProgressBar).toHaveAttribute('aria-valuenow', '70')
@@ -679,6 +737,55 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
         await expect(telemetry).toContainText('statusSyncs:2')
       },
     })
+  })
+
+  await test.step('A bar of its own colours (brera, light) keeps its ghost buttons and its focus ring 3:1 on the bar', async () => {
+    await setBenchState(page, { theme: 'brera', scheme: 'light', dir: 'ltr' })
+    await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'own')
+    for (const host of ['sidebar', 'rail']) {
+      const bar = stage.locator(`[data-slot="${host}"]`).first()
+      const ground = await bar.evaluate((el) => getComputedStyle(el).backgroundColor)
+      const ghosts = bar.locator('[data-slot="button"][data-variant="ghost"]')
+      expect(await ghosts.count()).toBeGreaterThan(0)
+      for (const ghost of await ghosts.all()) {
+        if (!(await ghost.isVisible())) continue
+        const ink = await ghost.evaluate((el) => getComputedStyle(el).color)
+        expect(await contrastOf(page, ink, ground), await ghost.getAttribute('aria-label') ?? host).toBeGreaterThanOrEqual(3)
+        await ghost.hover()
+        const hovered = await ghost.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor])
+        // The hover fill is a wash of the bar's ink over the bar: the glyph is read over that wash.
+        const washOverBar = await contrastOf(page, hovered[1]!, ground)
+        expect(await contrastOf(page, hovered[0]!, ground) / washOverBar, 'hovered ghost').toBeGreaterThanOrEqual(3)
+      }
+      await page.mouse.move(0, 0)
+      // Keyboard focus on a row of the bar: the ring is the bar's own accent, 3:1 on the bar and on the current row.
+      const row = bar.locator('[data-slot="nav-item"]').first()
+      await row.focus()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+      const ring = await bar.evaluate((el) => {
+        const focused = el.contains(document.activeElement) ? document.activeElement! : el
+        return { color: getComputedStyle(focused).outlineColor, style: getComputedStyle(focused).outlineStyle }
+      })
+      expect(ring.style).toBe('solid')
+      expect(await contrastOf(page, ring.color, ground), `${host} ring`).toBeGreaterThanOrEqual(3)
+    }
+    // The search field of the bar focuses with a text-grade ring on its own focused fill (Margin's amber was 2.96:1).
+    await setBenchState(page, { theme: 'margin', scheme: 'light' })
+    const search = stage.locator('[data-slot="sidebar"] input[type="search"]').first()
+    await search.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    const field = await search.evaluate((el) => {
+      let ground = 'rgb(255, 255, 255)'
+      for (let node: Element | null = el.closest('[data-slot="sidebar"]'); node; node = node.parentElement) {
+        const color = getComputedStyle(node).backgroundColor
+        if (!/(?:, 0\)|\/ 0\)|transparent)$/.test(color)) { ground = color; break }
+      }
+      return { ring: getComputedStyle(el).outlineColor, fill: getComputedStyle(el).backgroundColor, ground, focused: el === document.activeElement }
+    })
+    if (field.focused) expect(await contrastOf(page, field.ring, field.ground)).toBeGreaterThanOrEqual(3)
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
   })
 
   assertNoErrors()

@@ -4,6 +4,7 @@ import * as React from 'react'
 import { Menu } from '@ark-ui/react/menu'
 import { Icon, type IconName } from '../icons'
 import { tintAttrs, type ComponentTint } from '../internal/tint'
+import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { buttonVariants } from '../primitives/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../primitives/dropdown-menu'
@@ -100,7 +101,11 @@ export function useMenubarVariant(): 'buttons' | 'flush' {
   return React.useContext(MenubarVariantContext)
 }
 
-const FLUSH_TRIGGER = 'inline-flex shrink-0 cursor-default items-center gap-1.5 self-stretch px-2.5 text-sm text-ink-soft outline-hidden select-none hover:bg-ink/6 hover:text-ink focus-visible:bg-ink/6 focus-visible:text-ink data-[disabled]:opacity-50 data-[state=open]:bg-selected data-[state=open]:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4'
+// The ring sits inside: the trigger fills the height of its bar, whose edge would clip a ring outside it (R8).
+const FLUSH_TRIGGER = cn(
+  'inline-flex shrink-0 cursor-default items-center gap-1.5 self-stretch px-2.5 text-sm text-ink-soft select-none hover:bg-ink/6 hover:text-ink focus-visible:bg-ink/6 focus-visible:text-ink data-[disabled]:opacity-50 data-[state=open]:bg-selected data-[state=open]:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4',
+  FOCUS_RING_INSET,
+)
 
 /** F10, or Alt alone, moves the focus into the bar and back; Escape with no menu open gives it back too. */
 function useWindowKeys(on: boolean, bar: React.RefObject<HTMLDivElement | null>, firstTrigger: () => HTMLElement | undefined, menuOpen: boolean) {

@@ -1,6 +1,7 @@
 // Per-component Playwright E2E suite for `Combobox` (behavior, interaction, resizing & adaptivity).
-import { expect, test } from 'playwright/test'
+import { expect, test, type Locator } from 'playwright/test'
 import {
+  contrastOf,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -9,6 +10,8 @@ import {
   setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
+
+const selectedText = (box: Locator) => box.evaluate((el: HTMLInputElement) => el.value.slice(el.selectionStart!, el.selectionEnd!))
 
 test('Combobox behavior, interaction, resizing and adaptivity', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'combobox')
@@ -20,9 +23,13 @@ test('Combobox behavior, interaction, resizing and adaptivity', async ({ page })
     await box.click()
     await box.fill('grace')
 
-    const listbox = page.getByRole('listbox')
+    // The list has the name of its box. An option cut by the width of the list says its whole text on hover.
+    const listbox = page.getByRole('listbox', { name: 'Assignee', exact: true })
     await expect(listbox).toBeVisible()
+    await expect(listbox).not.toHaveAttribute('aria-labelledby')
     await expect(listbox.getByRole('option')).toHaveCount(1)
+    await expect(listbox.getByTitle('Grace Hopper', { exact: true })).toBeVisible()
+    await expect(listbox.getByTitle('grace@compiler.navy', { exact: true })).toBeVisible()
     await box.press('ArrowDown')
     await box.press('Enter')
 
@@ -43,6 +50,32 @@ test('Combobox behavior, interaction, resizing and adaptivity', async ({ page })
     await expect(stage.getByRole('status').filter({ hasText: 'No people match' })).toHaveCount(1)
     await stage.getByRole('heading', { name: 'Combobox bench' }).click()
     await expect(box).toHaveValue('Grace Hopper')
+    await expect(telemetry).toContainText('assignee:grace')
+  })
+
+  await test.step('opening the list selects the chosen text, so typing searches instead of adding to it', async () => {
+    const open = {
+      click: () => box.click(),
+      button: () => stage.getByRole('button', { name: 'Show the options' }).first().click(),
+      arrow: () => box.press('ArrowDown'),
+    }
+    for (const [how, act] of Object.entries(open)) {
+      await act()
+      await expect.poll(() => selectedText(box), how).toBe('Grace Hopper')
+      await page.keyboard.type('kath')
+      await expect(box).toHaveValue('kath')
+      await expect(page.getByRole('option')).toHaveCount(1)
+      await page.keyboard.press('Escape')
+      await stage.getByRole('heading', { name: 'Combobox bench' }).click()
+      await expect(box).toHaveValue('Grace Hopper')
+      await box.focus()
+    }
+    // A letter that opens the list is not selected: the next one would replace it.
+    await box.fill('')
+    await page.keyboard.type('ka', { delay: 60 })
+    await expect(box).toHaveValue('ka')
+    await page.keyboard.press('Escape')
+    await stage.getByRole('heading', { name: 'Combobox bench' }).click()
     await expect(telemetry).toContainText('assignee:grace')
   })
 
@@ -70,6 +103,20 @@ test('Combobox behavior, interaction, resizing and adaptivity', async ({ page })
     await expect(box).toBeDisabled()
     await stage.getByRole('button', { name: 'Toggle disabled' }).click()
     await expect(box).toBeEnabled()
+
+    // The option the arrows reached is seen on the dark card.
+    await setBenchState(page, { scheme: 'dark' })
+    for (const theme of ['base', 'ashfall']) {
+      await setBenchState(page, { theme })
+      await box.click()
+      await box.press('ArrowDown')
+      const reached = page.locator('[role="option"][data-highlighted]')
+      await expect(reached).toHaveCount(1)
+      const [fill, card] = await reached.evaluate((el) => [el, el.closest('[role="listbox"]')!].map((node) => getComputedStyle(node).backgroundColor))
+      expect(await contrastOf(page, fill!, card!), `${theme}: the option reached on its card`).toBeGreaterThan(1.12)
+      await page.keyboard.press('Escape')
+    }
+    await setBenchState(page, { scheme: 'light', theme: 'base' })
 
     // Compact sm quiet variant renders smaller height than default and transparent border.
     const quiet = stage.getByRole('combobox', { name: 'Quiet compact assignee' })
@@ -114,6 +161,8 @@ test('Combobox behavior, interaction, resizing and adaptivity', async ({ page })
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(telemetry).toContainText('dialogClosed:1')
+    // A dialog opened by state alone, without a trigger, gives the focus back to the button that opened it.
+    await expect(stage.getByRole('button', { name: 'Open combobox in dialog' })).toBeFocused()
 
     // Inside Popover
     await stage.getByRole('button', { name: 'Open combobox in popover' }).click()
@@ -155,7 +204,8 @@ test('Combobox behavior, interaction, resizing and adaptivity', async ({ page })
     await edge.scrollIntoViewIfNeeded()
     await edge.click()
     await edge.fill('a')
-    const edgeList = page.getByRole('listbox')
+    // In a field the list has the name of the visible label.
+    const edgeList = page.getByRole('listbox', { name: 'Edge assignee', exact: true })
     await expect(edgeList).toBeVisible()
     const edgeRect = (await edgeList.boundingBox())!
     expect(edgeRect.y).toBeGreaterThanOrEqual(0)
@@ -180,7 +230,9 @@ test.describe('Combobox on touch mobile', () => {
     const { stage, assertNoErrors } = await openBench(page, 'combobox')
     const box = stage.getByRole('combobox', { name: 'Assignee', exact: true })
     await box.tap()
-    await box.fill('katherine')
+    // The list opens a frame later and selects the text: what is typed takes its place.
+    await expect.poll(() => selectedText(box)).toBe('Ada Lovelace')
+    await page.keyboard.type('katherine')
     const option = page.getByRole('option', { name: /Katherine Johnson/ })
     await expect(option).toBeVisible()
     await option.tap()

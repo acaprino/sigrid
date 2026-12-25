@@ -421,7 +421,7 @@ function Notice({ id }: { id: string }) {
                 ) : null}
                 <Button
                   variant="ghost"
-                  size="xs"
+                  size="icon-xs"
                   aria-label={words.common.closeNotice(item.text)}
                   className={cn(TOAST_GHOST, ON_TOAST_FOCUS)}
                   disabled={out}
@@ -430,7 +430,8 @@ function Notice({ id }: { id: string }) {
                     column.close?.(id)
                   }}
                 >
-                  <span aria-hidden="true">×</span>
+                  {/* The cross of the app's icon pack, as every other close of the toolkit: never a typed character. */}
+                  <Icon name="close" aria-hidden="true" className="size-3.5" />
                 </Button>
               </>
             ) : null}
@@ -600,15 +601,15 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
       restoreDisclosureFocus.current = false
       if (frontId !== undefined && el.ownerDocument.activeElement === el.ownerDocument.body) el.focus({ preventScroll: true })
     }
-    if (!stacked || focusedNotice === null || restoreDisclosureFocus.current) return
+    if (focusedNotice === null || restoreDisclosureFocus.current) return
     const active = el.ownerDocument.activeElement
     if (!focusedNoticeIsShown && frontId !== undefined && (active === el.ownerDocument.body || el.contains(active))) {
-      // Dismissing a focused card leaves the next disclosure, or the remaining region, within keyboard reach.
+      // Dismissing a focused notice leaves the next disclosure, or the region (always, in a column), within keyboard reach.
       if (hasOlder && !disclosureButton.current) restoreDisclosureFocus.current = true
       else (disclosureButton.current ?? el).focus()
     }
     if (!restoreDisclosureFocus.current && (el === el.ownerDocument.activeElement || !el.contains(el.ownerDocument.activeElement))) releaseFocus()
-  }, [stacked, frontId, hasOlder, focusedNotice, focusedNoticeIsShown, releaseFocus])
+  }, [frontId, hasOlder, focusedNotice, focusedNoticeIsShown, releaseFocus])
   useEffect(() => {
     const view = region.current?.ownerDocument.defaultView
     if (!expanded || !view) return
@@ -798,13 +799,12 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
         else if (e.relatedTarget === e.currentTarget) setFocusedNotice(null)
       }}
       style={{ ...NO_ARK_PLACEMENT, height: tall, '--toast-stack-step': `${GAP}px`, '--toast-stack-peek': `${peek}px` } as CSSProperties}
-      // The fixed column centers above the bottom bar on narrow screens and sits at the bottom right from md up.
       className={cn(
         'pointer-events-auto max-w-96 rounded-lg',
         FOCUS_RING,
         inlineFrame && 'absolute inset-x-0 bottom-0 mx-auto w-full',
         inline && !inlineFrame && 'relative mx-auto my-4 w-full',
-        !inline && (stacked ? 'relative w-full' : cn('fixed bottom-[calc(1rem+var(--toasts-foot,var(--bottom-bar-room,0px)))] left-1/2 w-[calc(100%-2rem)] -translate-x-1/2 md:right-4 md:left-auto md:translate-x-0', TOASTS_LAYER)),
+        !inline && 'relative w-full',
       )}
     >
       {(toast) => <Notice id={toast.id ?? ''} />}
@@ -817,10 +817,11 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
     // Previews reserve the expanded height so hovering never moves the front notice away from the pointer.
     <div className="relative my-4 w-full" style={{ height: Math.max(tall, fullHeight) }}>{column}</div>
   ) : column
-  const floating = stacked ? (
-    // Reverse flow anchors the newest card at the foot and lets a tall stack scroll toward the older cards.
+  const floating = inline ? null : (
+    // Centred above the bottom bar on narrow screens, at the bottom right from md up. Reverse flow anchors the newest
+    // notice at the foot and lets a column or a stack taller than the window scroll toward the older ones.
     <div className={cn(
-      'pointer-events-none fixed bottom-[var(--toasts-foot,var(--bottom-bar-room,0px))] left-1/2 flex max-h-[calc(100%-var(--toasts-foot,var(--bottom-bar-room,0px)))] w-full max-w-[26rem] -translate-x-1/2 flex-col-reverse overflow-y-auto md:right-0 md:left-auto md:translate-x-0',
+      'pointer-events-none fixed bottom-[var(--toasts-foot,var(--bottom-bar-room,0px))] left-1/2 flex max-h-[calc(100%-var(--toasts-foot,var(--bottom-bar-room,0px)))] w-full max-w-[26rem] -translate-x-1/2 flex-col-reverse overflow-x-hidden overflow-y-auto md:right-0 md:left-auto md:translate-x-0',
       !collapsed && 'overscroll-contain',
       TOASTS_LAYER,
     )}>
@@ -829,7 +830,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
         {column}
       </div>
     </div>
-  ) : column
+  )
   const placed = inline ? inPage : <OverlayPortal kind="notice">{floating}</OverlayPortal>
   return <ColumnContext.Provider value={state}>{motion ? <motion.Notices>{placed}</motion.Notices> : placed}</ColumnContext.Provider>
 }

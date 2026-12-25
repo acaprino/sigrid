@@ -2,13 +2,13 @@
 // A whole app in the toolkit's frame, written by hand (showcase/written/tasks.tsx) and run in the showcase. It is `src/App.tsx`
 // of a project; where it runs and its window come from `@acaprino/sigrid/tauri`.
 import { useState, type ReactNode } from 'react'
-import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
+import { focusContent, useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import {
   Avatar, Button, Card, Cluster, Column, Count, Grid, Heading, Icon, Input, Switch, Text, Textarea,
   ToggleGroup, ToggleGroupItem,
 } from '@acaprino/sigrid/primitives'
 import {
-  DateField, FormField, ItemList, ItemRow, SettingRow, Toasts, type ToastItem,
+  DateField, Empty, FormField, ItemList, ItemRow, SettingRow, Toasts, type ToastItem,
 } from '@acaprino/sigrid/components'
 import {
   AppShell, BottomTab, BottomTabs, Inspector, NavItem, Places, Sidebar, SidebarGroup, SidebarRow, TitleBar,
@@ -22,6 +22,21 @@ export const SCREENS: Record<Screen, string> = { today: 'Today', board: 'Board',
 // Where the app runs: a Tauri window of its own on a computer, or a browser (or a phone, where the system draws the window).
 const HOST = readHost()
 
+type Task = { id: string; title: string; project: string; due: string | null; notes: string; priority: string; unread: boolean; done: boolean }
+// A date as `DateField` holds it («2026-12-24»), so many days from today: Swedish writes dates that way.
+const dayFrom = (days: number) => {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date.toLocaleDateString('sv')
+}
+const dueLabel = (due: string | null) =>
+  !due ? undefined : due === dayFrom(0) ? 'Today' : new Date(`${due}T00:00`).toLocaleDateString('en', { weekday: 'short', day: 'numeric' })
+const FIRST_TASKS: Task[] = [
+  { id: 'contract', title: 'Read the terms of the new contract', project: 'Electricity contract', due: dayFrom(0), notes: 'Check the notice period.', priority: 'p1', unread: true, done: false },
+  { id: 'carpenter', title: 'Ask the carpenter for a quote', project: 'Kitchen renovation', due: dayFrom(0), notes: '', priority: 'p2', unread: false, done: false },
+  { id: 'pass', title: 'Renew the transit pass', project: 'No project', due: dayFrom(3), notes: '', priority: 'none', unread: false, done: false },
+]
+
 export function App({ initialScreen = 'today' }: { initialScreen?: Screen }) {
   const [screen, setScreen] = useState<Screen>(initialScreen)
   const [menu, setMenu] = useState(false)
@@ -29,9 +44,8 @@ export function App({ initialScreen = 'today' }: { initialScreen?: Screen }) {
   const [details, setDetails] = useState(() => window.matchMedia('(min-width: 1000px)').matches)
   const [notices, setNotices] = useState<ToastItem[]>([])
   const [search, setSearch] = useState('')
-  const [row, setRow] = useState(0)
-  const [day, setDay] = useState<string | null>(null)
-  const [choice, setChoice] = useState('p1')
+  const [tasks, setTasks] = useState(FIRST_TASKS)
+  const [selected, setSelected] = useState('contract')
   // Under this width the frame is laid out as on a phone: the sidebar is a drawer, the tabs are at the foot.
   const narrow = useMedia('(width < 620px)')
   // A window of its own on a computer: the app draws the window's bar, and takes the browser's own keys away.
@@ -43,56 +57,65 @@ export function App({ initialScreen = 'today' }: { initialScreen?: Screen }) {
     setScreen(next)
     setMenu(false)
   }
-  const say = (text: string) => setNotices((list) => [...list, { id: crypto.randomUUID(), text }])
+  const say = (text: string, undo?: () => void) => {
+    const id = crypto.randomUUID()
+    const dismiss = () => setNotices((list) => list.filter((notice) => notice.id !== id))
+    setNotices((list) => [...list, undo ? { id, text, undo: { onClick: () => { undo(); dismiss() } } } : { id, text }])
+  }
+  // The list, the card and the details read the same tasks: a change in one place is seen in the others.
+  const open = tasks.filter((task) => !task.done)
+  const now = open[0]
+  const current = open.find((task) => task.id === selected) ?? now
+  const change = (id: string, values: Partial<Task>) => setTasks((list) => list.map((task) => (task.id === id ? { ...task, ...values } : task)))
+  const show = (id: string) => {
+    change(id, { unread: false })
+    setSelected(id)
+    setDetails(true)
+  }
+  const add = () => {
+    const task: Task = { id: crypto.randomUUID(), title: '', project: 'No project', due: dayFrom(0), notes: '', priority: 'none', unread: false, done: false }
+    setTasks((list) => [...list, task])
+    setSelected(task.id)
+    setDetails(true)
+    if (!now) focusContent()
+    go('today')
+    say('Added to Today', () => setTasks((list) => list.filter((entry) => entry.id !== task.id)))
+  }
+  const complete = (id: string) => {
+    change(id, { done: true })
+    // The button leaves with the last task.
+    if (open.length === 1) focusContent()
+    say('Completed', () => change(id, { done: false }))
+  }
 
   const content: Record<Screen, ReactNode> = {
-    today: (
+    today: now ? (
       <Column gap="lg" pad="lg" width="page">
         <Card>
           <Text as="p" variant="note">Now</Text>
-          <Heading size="small">Read the terms of the new contract</Heading>
+          <Heading size="small">{now.title || 'Untitled task'}</Heading>
           <Cluster>
-            <Button onClick={() => say('Completed')}>Complete</Button>
+            <Button onClick={() => complete(now.id)}>Complete</Button>
             <Button variant="outline">Focus</Button>
             <Button variant="ghost">Postpone</Button>
           </Cluster>
         </Card>
-        <ItemList aria-label="Tasks for today">
-          <ItemRow
-            title="Read the terms of the new contract"
-            description="Electricity contract"
-            meta="Today"
-            unread
-            current={row === 0}
-            onClick={() => {
-              setRow(0)
-              setDetails(true)
-            }}
-          />
-          <ItemRow
-            title="Ask the carpenter for a quote"
-            description="Kitchen renovation"
-            meta="Today"
-            unread={false}
-            current={row === 1}
-            onClick={() => {
-              setRow(1)
-              setDetails(true)
-            }}
-          />
-          <ItemRow
-            title="Renew the transit pass"
-            description="No project"
-            meta="Fri"
-            unread={false}
-            current={row === 2}
-            onClick={() => {
-              setRow(2)
-              setDetails(true)
-            }}
-          />
+        <ItemList aria-label="Tasks to do">
+          {open.map((task) => (
+            <ItemRow
+              key={task.id}
+              title={task.title || 'Untitled task'}
+              description={task.project}
+              meta={dueLabel(task.due)}
+              unread={task.unread}
+              current={task === current}
+              onClick={() => show(task.id)}
+            />
+          ))}
         </ItemList>
       </Column>
+    ) : (
+      <Empty fill title="Nothing left to do" action={<Button variant="outline" onClick={add}>New task</Button>} />
     ),
     board: (
       <Column gap="lg" pad="lg">
@@ -134,15 +157,17 @@ export function App({ initialScreen = 'today' }: { initialScreen?: Screen }) {
     ),
   }
   const inspector: Partial<Record<Screen, ReactNode>> = {
-    today: (
+    today: current && (
       <Inspector title="Task" open={details} onOpenChange={setDetails}>
         <Column gap="lg">
           <FormField label="Title">
-            <Input placeholder="Read the terms of the new contract" autoComplete="off" />
+            <Input value={current.title} placeholder="What needs doing" autoComplete="off" onChange={(event) => change(current.id, { title: event.target.value })} />
           </FormField>
-          <FormField label="Notes"><Textarea placeholder="What there is to know" /></FormField>
-          <FormField label="Due date"><DateField value={day} onChange={setDay} /></FormField>
-          <ToggleGroup aria-label="Priority" value={choice} onValueChange={setChoice}>
+          <FormField label="Notes">
+            <Textarea value={current.notes} placeholder="What there is to know" onChange={(event) => change(current.id, { notes: event.target.value })} />
+          </FormField>
+          <FormField label="Due date"><DateField value={current.due} onChange={(due) => change(current.id, { due })} /></FormField>
+          <ToggleGroup aria-label="Priority" value={current.priority} onValueChange={(priority) => change(current.id, { priority })}>
             <ToggleGroupItem value="p1">P1</ToggleGroupItem>
             <ToggleGroupItem value="p2">P2</ToggleGroupItem>
             <ToggleGroupItem value="p3">P3</ToggleGroupItem>
@@ -171,7 +196,7 @@ export function App({ initialScreen = 'today' }: { initialScreen?: Screen }) {
                 label="New task"
                 icon={<Icon name="plus" />}
                 variant="outline"
-                onClick={() => say('Added to Today')}
+                onClick={add}
               >
                 New task
               </ToolbarButton>
@@ -194,7 +219,7 @@ export function App({ initialScreen = 'today' }: { initialScreen?: Screen }) {
                 <NavItem
                   current={screen === 'today'}
                   icon={<Icon name="now" />}
-                  end={<Count value={3} label="items" reserve />}
+                  end={<Count value={open.length} label="items" reserve />}
                   onClick={() => go('today')}
                 >
                   Today
@@ -222,7 +247,7 @@ export function App({ initialScreen = 'today' }: { initialScreen?: Screen }) {
           !narrow ? (
             <>
               <Text>Saved</Text>
-              <Text>3 for today</Text>
+              <Text>{open.length} to do</Text>
               <ToolbarSpacer />
               <KeyHints ids={[{ keys: '/', label: 'search' }]} />
               <KeyHints ids={[{ keys: 'Z', label: 'undo' }]} />

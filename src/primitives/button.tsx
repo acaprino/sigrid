@@ -8,7 +8,10 @@
 // square; `inline` is a link in a line of text or in a cell, with no padding and no height of its own. Colors come from
 // the theme engine's tokens. Focus: the toolkit's ring (`lib/focus.ts`, R8).
 // A button that is a switch (Details open or not, in a panel's header) says so with `aria-pressed`: on, it has the selection tint and
-// its ink, as the toolbar's switch has. A button that is not one says nothing and looks as before.
+// its ink, as the toolbar's switch has, and deepens it by the same two steps under the pointer and while pressed. A
+// button that is not one says nothing and looks as before.
+// A button that opens a layer (`aria-haspopup` with `aria-expanded`, from its menu or popover) keeps the fill of the
+// pointer while that layer is open, so the person sees what it belongs to.
 // Motion, only with `animated` true and without prefers-reduced-motion: the button goes down a little while pressed
 // (`tapScale`) and, if asked, grows under the pointer (`hoverScale`). The gestures are attached to the `<button>` that is
 // already there (`pressable` in `motion-impl`), so the element is the same with animations on or off and nothing
@@ -31,14 +34,14 @@ import { ownColorAttrs } from "../internal/own-color"
 import { clsx, type ClassValue } from "clsx"
 import { ark } from "@ark-ui/react/factory"
 import { cn, isEmptyNode } from "../lib/utils"
-import { FOCUS_RING } from "../lib/focus"
+import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { resolveActionDisplay, useActionDisplay } from "../internal/action-display"
 import type { ActionDisplay } from "../theme-catalog"
-import { moves, useMotionSettings, useMotionState } from "../internal/motion"
+import { useMotionSettings, useMotionState } from "../internal/motion"
 import { MOTION_TIMING, movementPlays } from "../internal/motion-registry"
 import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCommandId, type SigridCueId } from "../internal/interaction"
 import { useMergedRef } from "../lib/refs"
-import { SwapLabel } from "../internal/swap-label"
+import { SwapLabel, type SwapLabelProps } from "../internal/swap-label"
 import { trackPrimary } from "../internal/primary-actions"
 import { Icon } from "../icons"
 import { Kbd, Shortcut } from "./kbd"
@@ -63,15 +66,14 @@ const NOOP = () => {}
 const SERVER_VERSION = () => 0
 
 /**
- * Whether a waiting button says so yet, in words. A short wait would only flash
- * "Saving…", so with motion on the words wait `MOTION_TIMING.busy.showAfter` and, once shown, stay at least `holdFor`;
- * the button is `aria-busy` and ignores clicks from the first moment either way. With motion off the words are at once.
+ * Whether a waiting button says so yet, in words or with the ring of `morph`. A short wait would only flash them, so
+ * they wait `MOTION_TIMING.busy.showAfter` and, once shown, stay at least `holdFor`. It is a rule of time, not a
+ * movement: the same with motion on or off. The button is `aria-busy` and ignores clicks from the first moment.
  */
-function useBusyWord(busy: boolean, timed: boolean): boolean {
+function useBusyWord(busy: boolean): boolean {
   const [shown, setShown] = React.useState(false)
   const since = React.useRef(0)
   React.useEffect(() => {
-    if (!timed) return
     if (busy) {
       if (shown) return
       const timer = setTimeout(() => {
@@ -83,8 +85,8 @@ function useBusyWord(busy: boolean, timed: boolean): boolean {
     if (!shown) return
     const timer = setTimeout(() => setShown(false), Math.max(0, MOTION_TIMING.busy.holdFor - (Date.now() - since.current)))
     return () => clearTimeout(timer)
-  }, [busy, shown, timed])
-  return timed ? shown : busy
+  }, [busy, shown])
+  return shown
 }
 
 function resolveHoldMs(hold: boolean | number | undefined): number {
@@ -104,21 +106,23 @@ function resolveMagneticPx(magnetic: boolean | number | undefined): number {
 }
 
 const BUTTON_BASE = clsx(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:hover:[&:where(:not([data-disabled]))]:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-selected))] aria-pressed:active:[&:where(:not([data-disabled]))]:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-selected))] aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
   FOCUS_RING,
 )
 
 const BUTTON_VARIANT = {
   // Solid primary fill, with contrast-verified opaque hover and touchdown tokens from the theme engine.
-  default: "bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active",
+  default: "bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active [&:where([aria-haspopup][aria-expanded=true])]:bg-accent-hover",
   // Solid red fill: a destructive action is a filled red button with opaque hover and touchdown tokens.
-  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active",
-  // Machined tactile outline keycap on a raised surface; sharpens edge on hover.
-  outline: "border border-line bg-raised text-ink hover:bg-ink/4 hover:border-ink/20 active:bg-ink/8 [:where([data-controls=strong])_&]:border-input",
+  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active [&:where([aria-haspopup][aria-expanded=true])]:bg-destructive-hover",
+  // Machined tactile outline keycap on a raised surface; sharpens edge on hover. The two steps of ink are opaque, over
+  // its own sheet: a translucent fill would show the page through it, and in dark hardly change it.
+  outline: "border border-line bg-raised text-ink hover:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-raised))] hover:border-ink/20 active:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-raised))] [&:where([aria-haspopup][aria-expanded=true])]:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-raised))] [:where([data-controls=strong])_&]:border-input [:where([data-controls=strong])_&]:not-aria-invalid:hover:border-ink-mute",
   // Subtle matte fill with faint etched inset hairline for crisp edge definition.
-  secondary: "bg-ink/6 text-ink inset-ring inset-ring-ink/6 hover:bg-ink/10 hover:inset-ring-ink/10 active:bg-ink/14",
+  secondary: "bg-ink/6 text-ink inset-ring inset-ring-ink/6 hover:bg-ink/10 hover:inset-ring-ink/10 active:bg-ink/14 [&:where([aria-haspopup][aria-expanded=true])]:bg-ink/10",
   // Plain: text only; a quiet fill under the pointer and deeper wash on touchdown.
-  ghost: "text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10 active:text-ink",
+  // Open, the fill is of its own ink, which is not the page's in a bar of its own colours.
+  ghost: "text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10 active:text-ink [&:where([aria-haspopup][aria-expanded=true])]:bg-current/6",
   // A link is underlined at rest, as a link in a text is (`md-link`): without the line it reads as plain text
   // until the pointer finds it. The line is muted, and takes the text colour under the pointer.
   link: "text-ink underline decoration-ink-mute underline-offset-2 hover:decoration-current active:text-ink-soft active:decoration-current",
@@ -126,13 +130,13 @@ const BUTTON_VARIANT = {
 
 const BUTTON_SIZE = {
   // A control is 36px tall, with a finger too: what is pressed is 44px around it (`touch-area`, from the base classes). The heights and the side padding are the
-  // density tokens (`src/density.ts`): 36/32/28px and 12/10/8px at `normal`.
+  // density tokens (`src/density.ts`): 36/32/28px and 16/12/10px at `normal`.
   default: "h-(--control-md) min-w-(--control-md) px-(--pad-md)",
   // Compact xs and sm controls: only inside a dense row.
   xs: "h-(--control-xs) min-w-(--control-xs) px-(--pad-xs)",
   sm: "h-(--control-sm) min-w-(--control-sm) px-(--pad-sm)",
   // R7 caps a control at the default height: `lg` keeps its name for compatibility and differs from `default` only by its 16px label.
-  lg: "h-(--control-md) min-w-(--control-md) px-4 [--type-button-size:var(--text-base)] [--type-button-leading:var(--text-base--line-height)]",
+  lg: "h-(--control-md) min-w-(--control-md) px-(--pad-md) [--type-button-size:var(--text-base)] [--type-button-leading:var(--text-base--line-height)]",
   icon: "size-(--control-md) [&_svg]:opacity-100",
   "icon-xs": "size-(--control-xs) [&_svg]:opacity-100",
   "icon-sm": "size-(--control-sm) [&_svg]:opacity-100",
@@ -161,6 +165,14 @@ function buttonVariants(options?: ButtonVariantOptions): string {
 }
 
 /**
+ * The classes of a button that is off but keeps the pointer (`disabledReason`, `data-disabled`): without its answers to
+ * the pointer. Taken out, not guarded with a variant: a guard would outrank a caller's own `hover:` classes.
+ */
+function withoutPointerStates(classes: string): string {
+  return classes.split(" ").filter((name) => !name.startsWith("hover:") && !name.startsWith("active:")).join(" ")
+}
+
+/**
  * The padding on the side of an icon that sits before the words, by size: 4px under the size's own (2px for the
  * smallest, which never goes under the 6px an icon alone has around it there).
  */
@@ -168,14 +180,14 @@ const LEAD: Partial<Record<string, string>> = {
   default: "ps-[calc(var(--pad-md)-0.1875rem)]",
   sm: "ps-[calc(var(--pad-sm)-0.1875rem)]",
   xs: "ps-[calc(var(--pad-xs)-0.125rem)]",
-  lg: "ps-3",
+  lg: "ps-[calc(var(--pad-md)-0.25rem)]",
 }
 /** The same on the side of an icon that sits after the words. */
 const TRAIL: Partial<Record<string, string>> = {
   default: "pe-[calc(var(--pad-md)-0.1875rem)]",
   sm: "pe-[calc(var(--pad-sm)-0.1875rem)]",
   xs: "pe-[calc(var(--pad-xs)-0.125rem)]",
-  lg: "pe-3",
+  lg: "pe-[calc(var(--pad-md)-0.25rem)]",
 }
 
 const isIcon = (node: unknown): boolean => React.isValidElement(node) && (node.type === Icon || node.type === MorphIcon || isGlyph(node.type))
@@ -212,6 +224,12 @@ function extractActionLabel(node: React.ReactNode): { label: string; shortcut?: 
       return
     }
     if (isIcon(item)) return
+    // Two texts in one cell (`ConfirmButton`): the one shown names the button.
+    if (item.type === SwapLabel) {
+      const { first, second, showSecond } = item.props as SwapLabelProps
+      walk(showSecond ? second : first)
+      return
+    }
     walk(item.props.children)
   }
   walk(node)
@@ -629,7 +647,7 @@ function Button({
   }, [motion, el, hoverScale, tapScale])
 
   const isBusy = loading || actionBusy || (snapshot?.busy ?? false)
-  const busyWord = useBusyWord(isBusy, motionAllowed && moves("busy"))
+  const busyWord = useBusyWord(isBusy)
   const pressed = props["aria-pressed"] ?? (snapshot?.checked !== undefined ? snapshot.checked : undefined)
   const pressedOn = pressed === true || pressed === "true"
   const prevPressed = React.useRef(pressedOn)
@@ -657,7 +675,7 @@ function Button({
   const effectiveSize = iconOnlyAction && size ? (ICON_SIZE_OF[size] ?? size) : size
   const extractedAction = iconOnlyAction ? extractActionLabel(content) : null
   const morphActive = morph && !asChild && !hasExpandLabel
-  const morphState: "idle" | "busy" | "done" = isBusy ? "busy" : confirmed ? "done" : "idle"
+  const morphState: "idle" | "busy" | "done" = busyWord ? "busy" : confirmed && !isBusy ? "done" : "idle"
   const morphMotion = morphActive && motionAllowed && movementPlays("button-morph", motionSettings)
   const popMotion = pop && !asChild && motionAllowed && movementPlays("pop-burst", motionSettings)
   const glassAttr = glass === true ? "" : glass || undefined
@@ -711,6 +729,7 @@ function Button({
   }, [magneticOn, motion, el, magneticPx])
 
   const { style: colorStyle, ...colorData } = ownColorAttrs(color)
+  const look = buttonVariants({ variant, size: effectiveSize })
   const own = {
     ...colorData,
     "data-slot": "button",
@@ -738,10 +757,12 @@ function Button({
     "data-interaction": feedback ?? undefined,
     "data-interaction-motion": feedback && motionAllowed ? "" : undefined,
     className: cn(
-      buttonVariants({ variant, size: effectiveSize }),
+      explained || (props as Record<string, unknown>)["data-disabled"] !== undefined ? withoutPointerStates(look) : look,
       edges.lead && LEAD[effectiveSize ?? "default"],
       edges.trail && TRAIL[effectiveSize ?? "default"],
       hasExpandLabel && (EXPAND_PAD[effectiveSize ?? "default"] ?? "w-auto gap-0 px-2.5"),
+      // Out by its padding it meets the edge of a sheet or a scrolling area, which would cut a ring around it.
+      edge && variant === "ghost" && FOCUS_RING_INSET,
       className,
       (holdMs > 0 || morphActive || (pop && !asChild)) && "relative",
       morphActive && "isolate",
@@ -1104,7 +1125,8 @@ function Button({
   const body = morphActive ? (
     <>
       <span aria-hidden="true" data-slot="button-morph-surface"><span /><span /></span>
-      <span aria-hidden={morphState !== "idle" || undefined} data-slot="button-morph-idle" className="inline-flex items-center justify-center gap-2">
+      {/* Never hidden from assistive tech: it is the button's name while the wait and the done mark cover it. */}
+      <span data-slot="button-morph-idle" className="inline-flex items-center justify-center gap-2">
         {label}
       </span>
       <span aria-hidden={morphState !== "busy" || undefined} data-slot="button-morph-spinner">

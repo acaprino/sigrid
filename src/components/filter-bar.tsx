@@ -131,7 +131,7 @@ function QuickFilters({ summary, children }: { summary: string; children: React.
       <Button variant="outline" aria-controls={id} aria-expanded={open} className="min-w-0 max-w-full @[40rem]/filter-bar:hidden"
         onClick={() => setOpen(!open)}>
         <span className="truncate">{summary}</span>
-        <Icon name="chevron" className={cn("size-3.5", open && "rotate-90")} />
+        <Icon name="chevron" className={cn("size-3.5", open ? "rotate-90" : "rtl:-scale-x-100")} />
       </Button>
       <div id={id} data-slot="filter-quick" className={cn("min-w-0 flex-wrap items-center gap-2 @[40rem]/filter-bar:contents", open ? "flex" : "hidden")}>
         {children}

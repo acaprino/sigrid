@@ -39,7 +39,10 @@ const PRESS = "text-start outline-hidden before:absolute before:inset-0 before:r
 // description 12px on two lines at most. With a finger the card's text keeps these sizes (theme.css, `data-head`).
 // Those sizes, and the room inside a card when the caller names none, follow the active theme's room dial (`--card-*`
 // in theme.css): 16px inside and a 16px title by default, more room and an 18px title in an airy theme.
-const TITLE = "min-w-0 flex-1 type-card text-ink"
+// The title keeps room for a word (8 characters, or the whole head where that is narrower): an `end` wider than the
+// head goes to a line of its own under it, and the title is never squeezed to one letter per line.
+// design-check-ignore-next-line dimension-value: the least a title is read at, in its own characters
+const TITLE = "min-w-[min(100%,8ch)] flex-1 type-card text-ink"
 
 export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
   /**
@@ -63,7 +66,10 @@ export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
   level?: 2 | 3 | 4 | undefined
   /** The quiet line under the title: what the thing is, in a line or two. */
   description?: React.ReactNode
-  /** At the end of the title's line, before the built-in chevron on cards that open: a `Badge`, an amount, a time. */
+  /**
+   * At the end of the title's line, before the built-in chevron on cards that open: a `Badge`, an amount, a time.
+   * Where it does not fit beside the title it moves to a line of its own under it.
+   */
   end?: React.ReactNode
   /** The whole card is a link to this address. It needs a `title`, which is the link. */
   href?: string | undefined
@@ -160,6 +166,8 @@ function Card({
   } = props as LayoutAttributes & { className?: unknown; style?: unknown }
 
   const Title = `h${level}` as "h2" | "h3" | "h4"
+  // Text at the end sits on the title's line of writing; a badge, a button or the chevron alone is centred on it.
+  const textEnd = typeof end === "string" || typeof end === "number"
   const pressed = !hasExpandable && title != null && (href !== undefined || onClick !== undefined)
   const toggleExpanded: React.MouseEventHandler<HTMLButtonElement> = (event) => {
     onClick?.(event)
@@ -173,7 +181,7 @@ function Card({
   const head =
     title != null || description != null || end != null || hasExpandable ? (
       <div data-slot="card-head" className={cn("flex min-w-0 flex-col gap-0.5", hasExpandable && "relative")}>
-        <div className="flex min-w-0 items-center gap-2">
+        <div className={cn("flex min-w-0 flex-wrap gap-2", textEnd ? "items-baseline" : "items-center")}>
           {title != null ? (
             <Title ref={watchHeading} id={titleId} data-slot="card-title" className={TITLE}>
               {hasExpandable ? (
@@ -197,7 +205,7 @@ function Card({
             </Title>
           ) : null}
           {end != null || hasExpandable || pressed ? (
-            <div data-slot="card-end" className="ms-auto flex shrink-0 items-center gap-2 text-xs text-ink-mute">
+            <div data-slot="card-end" className="ms-auto flex max-w-full shrink-0 items-center gap-2 text-xs text-ink-mute">
               {end}
               {hasExpandable || pressed ? (
                 <span aria-hidden="true" data-slot="card-chevron" data-expanded={isExpanded ? "" : undefined} className={cn("pointer-events-none inline-flex size-4 shrink-0 items-center justify-center text-ink-mute", !isExpanded && "rtl:rotate-180")}>
@@ -234,7 +242,7 @@ function Card({
   const surface = raised
     ? cn("min-w-0 rounded-lg bg-raised shadow-xs [--ground-here:var(--color-raised)]", (pressed || spotlightOn) && "relative", isExpanded && "shadow-sm")
     : cn("min-w-0 rounded-none border-t border-line bg-transparent shadow-none", (pressed || spotlightOn) && "relative")
-  const paddingClass = pad ? PAD[pad] : raised ? "p-(--card-pad)" : "px-0.5 pt-4 pb-0"
+  const paddingClass = pad ? PAD[pad] : raised ? "p-(--card-pad)" : "px-0 pt-4 pb-0"
   const gapClass = gap ? GAP[gap] : "gap-(--card-gap)"
   const tintProps = tintAttrs(tint ?? (raised ? frameTints?.card : undefined), { region: raised ? "card" : undefined })
   const sharedAttrs = {

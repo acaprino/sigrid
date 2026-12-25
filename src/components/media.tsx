@@ -26,6 +26,9 @@ export type MediaCardProps = Omit<PictureProps, "size" | "eager"> & {
   done?: boolean | undefined
 }
 
+// The edge `Picture` draws on itself: here the picture fills a host that has none, so the host draws it.
+const IMAGE_EDGE = "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:outline-1 after:-outline-offset-1 after:outline-(--image-outline)"
+
 function MediaCard({ title, description, href, onClick, row, captionAt = "over", done = false, ratio = "tall", alt, src, fit, focus }: MediaCardProps) {
   const words = useWords().progress
   const below = captionAt === "below" && !row
@@ -40,14 +43,14 @@ function MediaCard({ title, description, href, onClick, row, captionAt = "over",
     <Tag data-slot="media-card" data-caption-at={below ? "below" : undefined} href={href} type={Tag === "button" ? "button" : undefined} onClick={onClick}
       className={cn("relative flex w-full min-w-0 overflow-hidden rounded-md text-start", FOCUS_RING_INSET,
         "focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:rounded-[inherit] focus-visible:after:border-2 focus-visible:after:border-ring focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-paper",
-        row ? "items-center gap-3 bg-paper text-ink" : below ? "flex-col gap-2 text-ink" : "items-end bg-paper-2 text-white", !row && !below && PICTURE_RATIO[ratio],
+        row ? "items-center gap-3 bg-paper text-ink" : below ? "flex-col gap-2 text-ink" : cn("items-end bg-paper-2 text-picture-ink-light focus-visible:after:outline-0", IMAGE_EDGE), !row && !below && PICTURE_RATIO[ratio],
         (href || onClick) && "cursor-pointer hover:underline underline-offset-2")}>
       <CardMediaContext.Provider value={row || below ? null : "start"}>
         {below ? <span className="relative block w-full"><Picture src={src} alt={alt} ratio={ratio} fit={fit} focus={focus} />{mark}</span>
           : <Picture src={src} alt={alt} size={row ? "md" : undefined} fit={fit} focus={focus} />}
       </CardMediaContext.Provider>
       {below ? null : mark}
-      <span className={cn("relative flex w-full min-w-0 flex-col gap-1 wrap-anywhere", !row && !below && "bg-black/75 p-3")}>
+      <span className={cn("relative flex w-full min-w-0 flex-col gap-1 wrap-anywhere", !row && !below && "bg-picture-ink-dark/75 p-3")}>
         <span className="text-sm leading-5 font-semibold">{title}</span>
         {description && <span className={cn("text-xs leading-4", (row || below) && "text-ink-soft")}>{description}</span>}
       </span>
@@ -181,12 +184,12 @@ export type MediaStageProps = (Omit<PictureProps, "size" | "ratio" | "eager"> | 
 function MediaStage({ src, alt, fit, focus, media, tools, title, children, fill }: MediaStageProps) {
   return (
     <div role={title ? "group" : undefined} aria-label={title} data-slot="media-stage" className={cn("relative isolate flex min-h-64 min-w-0 flex-col overflow-hidden rounded-lg bg-paper-2", fill ? "h-full overflow-y-auto" : "w-full min-h-[min(70svh,32rem)]")}>
-      {!media && <div className="absolute inset-0 -z-10">
+      {!media && <div className={cn("absolute inset-0 -z-10 rounded-[inherit]", IMAGE_EDGE)}>
         <CardMediaContext.Provider value="start"><Picture src={src} alt={alt ?? ""} fit={fit} focus={focus} /></CardMediaContext.Provider>
       </div>}
-      {tools && <div className="flex flex-wrap items-center justify-between gap-2 bg-black/75 p-3 text-white">{tools}</div>}
+      {tools && <div className="flex flex-wrap items-center justify-between gap-2 bg-picture-ink-dark/75 p-3 text-picture-ink-light">{tools}</div>}
       {media ? <div className="relative min-h-24 flex-1">{media}</div> : <div className="pointer-events-none min-h-24 flex-1" />}
-      {(title || children) && <div className="flex flex-wrap items-center justify-between gap-3 bg-black/75 p-4 text-white">
+      {(title || children) && <div className="flex flex-wrap items-center justify-between gap-3 bg-picture-ink-dark/75 p-4 text-picture-ink-light">
         {title && <span className="type-heading wrap-anywhere">{title}</span>}{children}
       </div>}
     </div>

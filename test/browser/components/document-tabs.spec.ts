@@ -106,6 +106,10 @@ test('DocumentTabs pill/attached looks, fillets, onReselect, close handling, ids
     await expect(lisbonTab).toHaveAttribute('aria-controls', 'draft-panel-a')
     await expect(panel).toHaveAttribute('id', 'draft-panel-a')
     await expect(panel).toHaveAccessibleName('Trip to Lisbon')
+    await lisbonTab.focus()
+    for (let i = 0; i < 6 && !(await panel.evaluate((node) => node === document.activeElement)); i += 1) await page.keyboard.press('Tab')
+    await expect(panel).toBeFocused()
+    await expect(panel).toHaveCSS('outline', /2px solid/)
 
     // Without `onReselect`, clicking the already-chosen tab reaches the caller's own `onClick` and does not call `onValueChange`.
     await lisbonTab.click()
@@ -313,6 +317,10 @@ test('DocumentTabs pill/attached looks, fillets, onReselect, close handling, ids
     expect(dotInfo.prevLabel).toBe('Quote')
     expect(dotInfo.innerClass).toContain('truncate')
     await expect(replyTab.locator('[data-slot="dot"]')).toHaveCount(0)
+
+    // The × is out of the Tab order: a tab that closes says the key, one that cannot does not.
+    await expect(quoteTab).toHaveAttribute('aria-keyshortcuts', 'Delete')
+    await expect(replyTab).not.toHaveAttribute('aria-keyshortcuts')
 
     // `closeDisabled`: × button stays present and disabled, and Delete + middle-click `auxclick` are ignored.
     const replyCross = statusSection.getByRole('button', { name: 'Close Reply', exact: true })

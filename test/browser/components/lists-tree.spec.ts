@@ -156,6 +156,18 @@ test('A moving ItemList brings added rows in one after the other, holds a remove
       return colour
     })
     expect(await ground(onPage)).toBe(paper)
+    // Only the swipe acts on these rows: a press does nothing, so the pointer over one and a press on it show nothing.
+    const still = list.locator('[data-slot="item-row"]').first()
+    const box = await requireBox(still)
+    const rest = await ground(still)
+    await page.mouse.move(box.x + 40, box.y + box.height / 2)
+    await waitFrames(page, 2)
+    expect(await ground(still)).toBe(rest)
+    await page.mouse.down()
+    await waitFrames(page, 2)
+    expect(await ground(still)).toBe(rest)
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
   })
 
   await test.step('a removed row leaves inert, holds its empty room, then closes up', async () => {
@@ -328,6 +340,21 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(groupToggle).toHaveAttribute('aria-expanded', 'true')
     await expect(itemGroup.locator('[data-slot="item-group-heading"] [data-slot="count"]')).toContainText('3')
     await expect(invoiceRow).toHaveAttribute('aria-current', 'true')
+
+    // Under the quiet chrome a row that is not the current one answers a held press with a deeper fill than the
+    // pointer's (the chrome's hover rule hid the row's own pressed step).
+    await setBenchState(page, { theme: 'ashfall', scheme: 'light' })
+    const rowFill = () => briefRow.evaluate((el) => getComputedStyle(el.closest('[data-slot="item-row"]')!).backgroundColor)
+    const briefBox = (await briefRow.boundingBox())!
+    await page.mouse.move(briefBox.x + 24, briefBox.y + briefBox.height / 2)
+    await waitFrames(page, 2)
+    const rowHover = await rowFill()
+    await page.mouse.down()
+    await expect.poll(rowFill).not.toBe(rowHover)
+    await page.mouse.move(0, 0)
+    await page.mouse.up()
+    await setBenchState(page, { theme: 'base', scheme: 'light' })
+    await expect(invoiceRow).toHaveAttribute('aria-current', 'true')
     await expect(invoiceRow.locator('[data-slot="item-row-ledger-start"]')).toHaveText('09:30')
     await expect(invoiceRow.locator('[data-slot="item-row-ledger-text"]')).toContainText('Finance')
     await expect(invoiceRow.locator('[data-slot="item-row-figure-value"]')).toHaveText('480')
@@ -359,6 +386,10 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(next.locator(cue)).toHaveCount(0)
     await expect(history.getByRole('button', { name: /Next sync|Sync log/ })).toHaveCount(0)
     expect(await next.evaluate((el: HTMLElement) => [el.tagName, el.tabIndex])).toEqual(['DIV', -1])
+    // A muted Text given as the meta of the chosen row takes the row's ink: the row dims it once, not twice.
+    const metaText = history.getByTestId('current-meta-text')
+    const inks = await metaText.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el.closest('[data-slot="item-row"]')!).color])
+    expect(inks[0]).toBe(inks[1])
     const log = history.getByRole('button', { name: 'Open log', exact: true })
     const actions = history.locator('[data-slot="item-row-actions"]').filter({ hasText: 'Open log' })
     await page.mouse.move(0, 0)
@@ -826,6 +857,8 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     const gammaHandle = reorderList.getByRole('button', { name: 'Move Gamma', exact: true })
 
     await expect(handles).toHaveCount(4)
+    // A handle that is only dragged says so under the pointer, as a Board card and a widget's grip do.
+    await expect(handles.first()).toHaveCSS('cursor', 'grab')
     await expect(handles.first()).toHaveAccessibleName('Move Alpha')
     await expect(telemetry).toContainText('order:alpha,beta,gamma,delta')
 
