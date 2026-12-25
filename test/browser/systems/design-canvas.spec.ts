@@ -33,6 +33,8 @@ function board(page: Page) {
       await page.getByRole('option', { name }).click()
       // Another frame brings its own comment field: what is typed before it is there goes to the last one.
       await expect(list).toContainText(name)
+      // The focus goes back to the list a frame after it closes, and would take what is typed in another field.
+      await expect(list).toBeFocused()
     },
     pick: async (name: RegExp) => {
       await page.getByRole('combobox', { name: 'Example, app or flow' }).fill(name.source)
