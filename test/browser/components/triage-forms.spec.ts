@@ -767,6 +767,7 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     await expect(form.locator('button[type="submit"]')).toHaveAttribute('aria-busy', 'true')
     await expect(passField).toBeFocused()
     await page.keyboard.type('zz')
+    await page.evaluate(() => window.dispatchEvent(new Event('auth-refuse')))
     await expect(form.getByRole('alert')).toContainText('That address and password do not match')
     await expect(passField).toBeFocused()
     await expect(passField).toHaveValue('strongpass123')

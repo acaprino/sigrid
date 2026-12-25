@@ -375,10 +375,11 @@ export default function TriageFormsBench() {
     setAuthError(undefined)
     if (mode === 'signIn' && values.email.startsWith('wrong')) {
       setAuthBusy(true)
-      setTimeout(() => {
+      // The spec says when the refusal comes: what it does while the form is busy takes longer on a slow machine.
+      window.addEventListener('auth-refuse', () => {
         setAuthBusy(false)
         setAuthError('That address and password do not match')
-      }, 300)
+      }, { once: true })
       return
     }
     setAuthSubmits((n) => n + 1)
