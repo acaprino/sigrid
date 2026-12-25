@@ -318,4 +318,34 @@ describe('NavPages and MultiPane', () => {
     expect(nested.container.querySelectorAll('[data-slot="tree-chevron"]').length).toBe(3)
     cleanup()
   })
+
+  test('SidebarGroup respects controlled open and notifies onOpenChange when toggled', () => {
+    const onOpenChange = vi.fn()
+    const view = render(
+      <Sidebar aria-label="Navigation">
+        <SidebarGroup label="Projects" collapsible open={false} onOpenChange={onOpenChange}>
+          <NavItem onClick={() => {}}>Kitchen</NavItem>
+        </SidebarGroup>
+      </Sidebar>,
+    )
+    const toggle = screen.getByRole('button', { name: 'Projects', expanded: false })
+    expect(screen.queryByRole('button', { name: 'Kitchen' })).toBeNull()
+    fireEvent.click(toggle)
+    expect(onOpenChange).toHaveBeenLastCalledWith(true)
+    // Controlled open=false keeps the list hidden until the parent updates open.
+    expect(screen.queryByRole('button', { name: 'Kitchen' })).toBeNull()
+
+    view.rerender(
+      <Sidebar aria-label="Navigation">
+        <SidebarGroup label="Projects" collapsible open={true} onOpenChange={onOpenChange}>
+          <NavItem onClick={() => {}}>Kitchen</NavItem>
+        </SidebarGroup>
+      </Sidebar>,
+    )
+    expect(screen.getByRole('button', { name: 'Projects', expanded: true })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Kitchen' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Projects', expanded: true }))
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+    cleanup()
+  })
 })

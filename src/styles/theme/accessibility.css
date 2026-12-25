@@ -144,6 +144,8 @@
     [data-slot="app-shell-skip"],
     [data-slot="focus-card"][data-tone="soft"],
     [data-slot="pill-bar-track"],
+    [data-slot="pill-bar-primary"],
+    [data-slot="pill-bar-menu-item"],
     [data-slot="command-palette"],
     [data-slot="widget-surface"],
     [data-slot="response-stream-chip"],

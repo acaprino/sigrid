@@ -617,8 +617,11 @@ export type SidebarGroupProps = {
   rail?: "items" | "menu" | undefined
   /** When folded, show the current NavItem with true or supply a custom name. Rail menus infer it by default. Pass false to hide it. */
   currentLabel?: string | boolean | undefined
-  /** A group that opens and closes: open at first (the default) or closed. */
+  /** A group that opens and closes: open at first (the default) or closed, when the group keeps its own state. */
   defaultOpen?: boolean | undefined
+  /** Open or closed, when the app keeps it. */
+  open?: boolean | undefined
+  onOpenChange?: ((open: boolean) => void) | undefined
   /**
    * What is done to the whole group (a button that adds a place to it, a menu), at the end of its heading and outside
    * the button that opens and closes it. Not on the rail.
@@ -646,10 +649,15 @@ function currentPlace(children: React.ReactNode): string | undefined {
 }
 
 /** A group of places. Search temporarily opens the matching groups without changing saved expansion. */
-function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, rail: railMode, currentLabel = railMode === "menu", actions, contextualActions, tint, className, children }: SidebarGroupProps) {
+function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, open: held, onOpenChange, rail: railMode, currentLabel = railMode === "menu", actions, contextualActions, tint, className, children }: SidebarGroupProps) {
   const { rail, query, animated } = React.useContext(SidebarContext)
   const { motion, allowed } = useMotionState(collapsible ? animated : false)
-  const [open, setOpen] = React.useState(defaultOpen)
+  const [own, setOwn] = React.useState(defaultOpen)
+  const open = held ?? own
+  const setOpen = (next: boolean) => {
+    if (held === undefined) setOwn(next)
+    onOpenChange?.(next)
+  }
   const rows = React.useContext(NavContext)
   const folded = rail && railMode === "menu" && !!label
   const shown = !label || !collapsible || open || rail || query !== "" || !!rows.results

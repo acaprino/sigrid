@@ -1197,7 +1197,7 @@
      `document-tab`, `choice-card`) answer press with their surface wash instead of `scale`, so FLIP measurement never
      inflates the pill and CSS `scale` never creates a stacking context over sibling labels. */
   :where(:root[data-motion]) {
-    & [data-slot="sheet-pile-head"], & [data-slot="pill-bar-action"] {
+    & [data-slot="sheet-pile-head"], & [data-slot="pill-bar-action"], & [data-slot="pill-bar-primary"] {
       transition-property: background-color, border-color, color, scale;
       transition-duration: var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-press);
       transition-timing-function: var(--motion-ease-move);
@@ -1205,7 +1205,8 @@
     & [data-slot="sheet-pile-head"]:active:not(:disabled, [data-disabled], [data-no-press-scale]) {
       scale: var(--motion-scale-press-wide);
     }
-    & [data-slot="pill-bar-action"]:active:not(:disabled, [data-disabled], [data-no-press-scale]) {
+    & [data-slot="pill-bar-action"]:active:not(:disabled, [data-disabled], [data-no-press-scale]),
+    & [data-slot="pill-bar-primary"]:active:not(:disabled, [data-disabled], [data-no-press-scale]) {
       scale: var(--motion-scale-press);
     }
 

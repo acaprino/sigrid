@@ -16,7 +16,7 @@ export { NAV_PAGES_SWIPE, NavPages, type NavPage, type NavPagesProps } from './l
 export { Panel, type PanelProps } from './layout/panel'
 export { Places, type PlacesProps } from './layout/places'
 export { ReadingLayout, type ReadingLayoutProps } from './layout/reading-layout'
-export { PillBar, type PillBarAction, type PillBarItem, type PillBarProps } from './layout/pill-bar'
+export { PillBar, type PillBarAction, type PillBarItem, type PillBarMenuItem, type PillBarPrimaryAction, type PillBarProps } from './layout/pill-bar'
 export { Rail, type RailProps } from './layout/rail'
 export { SheetPile, type SheetPileItem, type SheetPileProps, type SheetPileTone } from './layout/sheet-pile'
 export { NavItem, NavList, type NavItemProps, type NavListProps } from './layout/nav-list'
