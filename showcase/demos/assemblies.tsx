@@ -2,14 +2,14 @@
 import * as React from 'react'
 import { WordsProvider } from '../../src/index'
 import {
-  Button, Cluster, Heading, Input, RadioGroup, RadioGroupItem, Text, Thumbnail, ToggleGroup, ToggleGroupItem,
+  Button, Card, Cluster, Column, Heading, Input, RadioGroup, RadioGroupItem, Text, Thumbnail, ToggleGroup, ToggleGroupItem,
 } from '../../src/primitives'
 import {
   DescriptionList, Empty, formatInquiryAnswer, FormField, Toasts, ToolCall, type InquiryAnswer, type ToastItem,
 } from '../../src/components'
 import {
-  AgentSteering, AttachmentsSection, AttachmentViewer, AuthForm, Chat, ContactForm, SwipeDeck, type AttachmentView,
-  type AuthMode, type ChatInquiry, type ChatMessage, type ChatPermission, type ResponseSteer, type SteeringNote, type SteeringStep, type SwipeDeckLayout, Wizard,
+  AgentSteering, AttachmentsSection, AttachmentViewer, AuthForm, Chat, ContactForm, defineChatCard, SwipeDeck, type AttachmentView,
+  type AuthMode, type ChatCardProps, type ChatCards, type ChatInquiry, type ChatMessage, type ChatPart, type ChatPermission, type ResponseSteer, type SteeringNote, type SteeringStep, type SwipeDeckLayout, Wizard,
 } from '../../src/assemblies'
 import { Cell, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
@@ -462,11 +462,102 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
   )
 }
 
+type Offers = { chosen: string; locked: boolean }
+const SUPPLIERS: Readonly<Record<string, { price: string; days: string }>> = {
+  Northwind: { price: '€ 400', days: '3 days' },
+  Contoso: { price: '€ 360', days: '9 days' },
+}
+const ChooseOffer = React.createContext<(supplier: string) => void>(() => {})
+/** A card of the app: it draws the app's own data and calls the app's own function, taken from a context. */
+function OffersCard({ data, animated }: ChatCardProps<Offers>) {
+  const choose = React.useContext(ChooseOffer)
+  return (
+    <Card title="Offers for 200 boxes" level={4}>
+      <Column gap="md">
+        <ToggleGroup aria-label="Supplier" value={data.chosen} onValueChange={(next) => typeof next === 'string' && next !== '' && choose(next)} animated={animated}>
+          {Object.keys(SUPPLIERS).map((name) => <ToggleGroupItem key={name} value={name} disabled={data.locked}>{name}</ToggleGroupItem>)}
+        </ToggleGroup>
+        <DescriptionList items={[{ name: 'Price', value: SUPPLIERS[data.chosen]!.price }, { name: 'Delivery', value: SUPPLIERS[data.chosen]!.days }]} />
+      </Column>
+    </Card>
+  )
+}
+const CHAT_CARDS: ChatCards = {
+  offers: defineChatCard<Offers>({ label: 'Offers', component: OffersCard, copyText: ({ chosen }) => `${chosen}: ${SUPPLIERS[chosen]!.price}, ${SUPPLIERS[chosen]!.days}` }),
+}
+const orderFor = (supplier: string): ChatPermission => ({
+  id: `order-${supplier}`,
+  icon: 'shoppingBag',
+  title: `Order 200 boxes from ${supplier}?`,
+  items: [{ id: 'order', label: 'Order', facts: [{ name: 'Price', value: SUPPLIERS[supplier]!.price }, { name: 'Delivery', value: SUPPLIERS[supplier]!.days }] }],
+  allowLabel: 'Place the order',
+  denyLabel: 'Not now',
+  expiresAt: Date.now() + 10 * 60_000,
+})
+const orderTurns = (): ChatMessage[] => [
+  { id: 'b1', from: 'user', text: 'Order 200 boxes for the fair.' },
+  {
+    id: 'b2', from: 'assistant', text: '',
+    parts: [
+      { type: 'text', id: 'found', text: 'Two suppliers have them. Compare, then approve the order.' },
+      { type: 'card', id: 'offers', card: 'offers', data: { chosen: 'Northwind', locked: false } satisfies Offers },
+      { type: 'permission', ...orderFor('Northwind') },
+      { type: 'text', id: 'after', text: 'I will tell the warehouse once it is placed.' },
+    ],
+  },
+]
+/** Text, a card and an approval in one turn, in an order that does not change when the person answers. */
+function ChatWithCards({ animated }: { animated?: boolean | undefined }) {
+  const [messages, setMessages] = React.useState<readonly ChatMessage[]>(orderTurns)
+  const [outcome, setOutcome] = React.useState('done')
+  const patch = (next: (part: ChatPart) => ChatPart) => setMessages((all) => all.map((message) => (message.parts ? { ...message, parts: message.parts.map(next) } : message)))
+  // Another supplier is another request: the one before is not answered in its place.
+  const choose = React.useCallback((supplier: string) => {
+    patch((part) => (part.type === 'card' ? { ...part, data: { chosen: supplier, locked: false } satisfies Offers } : part.type === 'permission' ? { type: 'permission', ...orderFor(supplier) } : part))
+  }, [])
+  const settle = (id: string, decision: NonNullable<ChatPermission['decision']>) =>
+    patch((part) => (part.type === 'permission' && part.id === id ? { ...part, decision: { ...decision, at: Date.now(), by: 'You' } } : part.type === 'card' ? { ...part, data: { ...(part.data as Offers), locked: true } } : part))
+  return (
+    <ChooseOffer value={choose}>
+      <Column gap="sm">
+        <Cluster gap="sm" wrap>
+          <ToggleGroup aria-label="How the order goes" value={outcome} onValueChange={(next) => typeof next === 'string' && next !== '' && setOutcome(next)} animated={animated}>
+            <ToggleGroupItem value="done">Goes through</ToggleGroupItem>
+            <ToggleGroupItem value="refused">Refused</ToggleGroupItem>
+            <ToggleGroupItem value="lost">Gets lost</ToggleGroupItem>
+          </ToggleGroup>
+          <Button variant="ghost" size="sm" animated={animated} onClick={() => setMessages(orderTurns())}>Start again</Button>
+        </Cluster>
+        <div className="flex h-152 w-full flex-col">
+          <Chat
+            label="Chat about the order"
+            messages={messages}
+            cards={CHAT_CARDS}
+            animated={animated}
+            onSend={(text) => setMessages((all) => [...all, { id: `b${all.length + 1}`, from: 'user', text }])}
+            onAllowPermission={async (_message, permission) => {
+              await new Promise((resolve) => setTimeout(resolve, 900))
+              if (outcome === 'lost') throw new Error('No answer')
+              if (outcome === 'refused') return { problem: 'The supplier is closed today. Nothing was ordered.' }
+              settle(permission.id, { allowed: true, status: 'done', text: 'Order placed' })
+            }}
+            onDenyPermission={(_message, permission) => settle(permission.id, { allowed: false, text: 'Nothing was ordered' })}
+            onRenewPermission={(_message, permission) => patch((part) => (part.type === 'permission' && part.id === permission.id ? { ...part, expiresAt: Date.now() + 10 * 60_000 } : part))}
+          />
+        </div>
+      </Column>
+    </ChooseOffer>
+  )
+}
+
 export function ChatParts({ animated }: { animated?: boolean | undefined }) {
   return (
     <Section id="chat" collapsible title="Chat and AI" note="A complete human-in-the-loop AI agent chat built by composing Sigrid's parts (`Conversation`, `Message`, `Reasoning`, `ChainOfThought`, `AgentTrail`, `ToolCall`, `Inquiry`, `PermissionRequest`, `Suggestions`, and `PromptInput` with live `steer`/`onQueue`/`onSteer`). Answer the open human-in-the-loop text inquiry below, trigger choice or permission pauses, or type while a reply is running to queue (`Enter`) or steer immediately (`Ctrl+Enter` / «Now») while `Stop` stays anchored in place (R14).">
       <Row label="human-in-the-loop AI chat with thinking, ChainOfThought, live steering and Inquiry pauses">
         <WholeChat animated={animated} />
+      </Row>
+      <Row label="cards of the app and an approval in one turn, in an order that stays (`parts`, `cards`)">
+        <ChatWithCards animated={animated} />
       </Row>
       <Row label="a tool's call, its four states">
         <div className="flex w-full max-w-xl flex-col gap-1">

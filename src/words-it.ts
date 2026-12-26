@@ -144,7 +144,20 @@ export const ITALIAN_WORDS: Words = {
     shade: (name, position, total) => `${name}, tonalità ${position} di ${total}`,
     emptyFan: 'Nessun colore disponibile',
   },
+  snapshot: {
+    read: time => `Letto alle ${time}`,
+    yesterday: time => `Letto ieri alle ${time}`,
+    dated: (day, time) => `Letto il ${day} alle ${time}`,
+    refresh: title => `Aggiorna ${title}`,
+    loading: title => `Caricamento di ${title}`,
+    refreshing: 'Aggiornamento in corso…',
+    failed: 'Impossibile aggiornare i dati. Riprova.',
+    unavailable: 'Non disponibile',
+    offer: 'Offerta',
+  },
   date: {
+    stay: 'Scegli almeno una notte. Puoi partire il primo giorno non disponibile.',
+    span: 'Scegli giorni consecutivi. Il periodo non può includere date non disponibili.',
     noDate: 'Nessuna data',
     noDateTime: 'Nessuna data e ora',
     noRange: 'Nessun periodo',
@@ -775,6 +788,10 @@ export const ITALIAN_WORDS: Words = {
     inquiryPlaceholder: 'La tua risposta…',
     inquiryChoose: 'Scegli un’opzione',
     queue: 'In coda',
+    needsAnswer: (labels) => (labels.length === 1 ? `Serve la tua risposta: ${labels[0]}` : `${labels.length} richieste aspettano la tua risposta`),
+    waiting: (count) => (count === 1 ? '1 richiesta aspetta' : `${count} richieste aspettano`),
+    cardFailed: (label) => `${label}: impossibile mostrare il contenuto`,
+    cardUnknown: 'Questo contenuto non si può mostrare qui',
   },
   aiDocuments: {
     unique: 'Ogni elemento richiede un identificativo univoco.',
@@ -864,6 +881,7 @@ export const ITALIAN_WORDS: Words = {
     announceDone: 'Risposta completata',
   },
   changeSummary: {
+    openItem: (name) => `Apri ${name}`,
     defaultTitle: 'Cosa è cambiato',
     up: 'In aumento',
     down: 'In calo',
@@ -871,6 +889,8 @@ export const ITALIAN_WORDS: Words = {
     attention: 'Attenzione',
   },
   decisionInbox: {
+    open: 'Apri',
+    openItem: (name) => `Apri ${name}`,
     label: 'Decisioni',
     needsInput: (count, raw) => `${count} ${raw === 1 ? 'richiede' : 'richiedono'} la tua scelta`,
     allCaughtUp: 'Tutto deciso',
@@ -878,6 +898,8 @@ export const ITALIAN_WORDS: Words = {
     expand: (title) => `Apri decisione: ${title}`,
     decided: (title, answer) => `${title}: ${answer}`,
     answerFailed: 'Impossibile salvare la risposta. Riprova.',
+    warning: 'Richiede attenzione',
+    danger: 'Rischiosa',
   },
   toolCall: {
     usedTools: (count, raw) => (raw === 1 ? `Usato ${count} strumento` : `Usati ${count} strumenti`),
@@ -992,6 +1014,29 @@ export const ITALIAN_WORDS: Words = {
     change: 'Modifica',
     scope: 'Per quanto tempo vale la risposta',
     asks: 'Che cosa chiede',
+    news: (title, text) => `${title}: ${text}`,
+    failed: 'Non è andata a buon fine. Riprova.',
+    uncertain: 'Da controllare: non è arrivata conferma',
+    expiresIn: (count, unit, time) => `Scade tra ${count} ${unit === 'minute' ? 'min' : unit === 'hour' ? 'h' : 'giorni'} (${time})`,
+    expiresNow: (time) => `Scade tra meno di un minuto (${time})`,
+    expiresAt: (time) => `Scade: ${time}`,
+    renew: 'Rinnova',
+    hold: 'Tieni premuto il pulsante per confermare.',
+    holding: 'Continua a tenere premuto…',
+    status: {
+      queued: 'In coda',
+      running: 'In corso',
+      done: 'Fatto',
+      partial: 'Fatto in parte',
+      failed: 'Non riuscito',
+      unknown: 'Da controllare',
+      expired: 'Scaduta',
+      replaced: 'Sostituita',
+      withdrawn: 'Ritirata',
+    },
+    receipt: 'Che cosa è stato chiesto',
+    answeredBy: 'Risposta di',
+    answeredAt: 'Risposta data',
   },
   steering: {
     plan: 'Piano',
@@ -1167,7 +1212,20 @@ export const ITALIAN_WORDS: Words = {
     cardRoleDescription: 'diapositiva',
   },
   onThisPage: { label: 'In questa pagina', progress: 'Avanzamento della lettura' },
-  diagram: { label: 'Diagramma', failed: 'Non è stato possibile disegnare questo diagramma' },
+  diagram: {
+    remove: 'Rimuovi messaggio',
+    label: 'Diagramma', failed: 'Non è stato possibile disegnare questo diagramma',
+    reset: 'Ripristina zoom',
+    notation: 'Mostra diagramma',
+    explore: 'Esplora grafo',
+    edit: 'Modifica grafo',
+    duplicate: 'Assegna un ID univoco a ogni nodo e a ogni collegamento identificato.',
+    endpoint: 'Ogni collegamento deve unire due nodi esistenti.',
+    cycle: 'Un DAG non può contenere cicli.',
+    undirected: 'Un DAG richiede collegamenti orientati.',
+    timing: 'Indica gli stati in ordine cronologico per ogni traccia e lascia vuoti i collegamenti.',
+    position: 'Usa coordinate finite per i nodi e i punti dei collegamenti.',
+  },
   markdownDocument: {
     label: 'Documento',
     tools: 'Strumenti del documento',
@@ -1257,10 +1315,28 @@ export const ITALIAN_WORDS: Words = {
     scrollPrev: 'Scorri le schede indietro',
   },
   schedule: {
+    occupied: (row, date) => `${row} non è disponibile il ${date}.`,
+    available: 'Disponibile',
+    cancelled: 'Selezione annullata',
+    selectedRange: (row, start, end) => start === end ? `${row}, ${start}` : `${row}, ${start} – ${end}`,
+    departure: date => `Partenza il ${date}`,
     today: 'Oggi',
     previous: 'Periodo precedente',
     next: 'Periodo successivo',
+    previousOf: (view) =>
+      view === 'year' ? 'Anno precedente'
+        : view === 'month' ? 'Mese precedente'
+          : view === 'week' ? 'Settimana precedente'
+            : view === 'day' ? 'Giorno precedente'
+              : 'Periodo precedente',
+    nextOf: (view) =>
+      view === 'year' ? 'Anno successivo'
+        : view === 'month' ? 'Mese successivo'
+          : view === 'week' ? 'Settimana successiva'
+            : view === 'day' ? 'Giorno successivo'
+              : 'Periodo successivo',
     views: 'Vista del calendario',
+    year: 'Anno',
     month: 'Mese',
     week: 'Settimana',
     day: 'Giorno',
@@ -1276,6 +1352,12 @@ export const ITALIAN_WORDS: Words = {
     unscheduled: 'Senza data',
     complete: (title) => `Completa ${title}`,
     titleWithMeta: (title, meta) => `${title}, ${meta}`,
+    participants: 'Partecipanti',
+    join: 'Partecipa',
+    joinOn: (tool) => `Partecipa su ${tool}`,
+    dayDetails: 'Dettagli del giorno',
+    upcoming: 'In arrivo',
+    dayEvents: (dayLabel, count) => `${dayLabel}, ${plural(count, 'evento', 'eventi')}`,
   },
   soundSettings: {
     enabled: { label: "Suoni dell'interfaccia", hint: 'Riproduce un breve suono per le azioni e i cambi di stato supportati.' },

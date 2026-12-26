@@ -87,7 +87,20 @@ export interface Words {
     readonly shade: (name: string, position: number, total: number) => string
     readonly emptyFan: string
   }
+  readonly snapshot: {
+    readonly read: (time: string) => string
+    readonly yesterday: (time: string) => string
+    readonly dated: (day: string, time: string) => string
+    readonly refresh: (title: string) => string
+    readonly loading: (title: string) => string
+    readonly refreshing: string
+    readonly failed: string
+    readonly unavailable: string
+    readonly offer: string
+  }
   readonly date: {
+    readonly stay: string
+    readonly span: string
     readonly noDate: string
     readonly noDateTime: string
     /** The button text of a range field without a value. */
@@ -896,6 +909,12 @@ export interface Words {
     readonly inquiryPlaceholder: string
     readonly inquiryChoose: string
     readonly queue: string
+    /** Requests of the thread that wait for the person: said once when they come, and the button that leads to those out of sight. */
+    readonly needsAnswer: (labels: readonly string[]) => string
+    readonly waiting: (count: number) => string
+    /** In the place of a card of the app that could not be drawn. */
+    readonly cardFailed: (label: string) => string
+    readonly cardUnknown: string
   }
   readonly aiDocuments: {
     readonly unique: string
@@ -1001,6 +1020,7 @@ export interface Words {
   }
   /** What `ChangeSummary` says by itself. */
   readonly changeSummary: {
+    readonly openItem: (name: string) => string
     readonly defaultTitle: string
     readonly up: string
     readonly down: string
@@ -1009,6 +1029,8 @@ export interface Words {
   }
   /** What `DecisionInbox` says by itself. */
   readonly decisionInbox: {
+    readonly open: string
+    readonly openItem: (name: string) => string
     readonly label: string
     readonly needsInput: (count: string, raw: number) => string
     readonly allCaughtUp: string
@@ -1016,6 +1038,9 @@ export interface Words {
     readonly expand: (title: string) => string
     readonly decided: (title: string, answer: string) => string
     readonly answerFailed: string
+    /** The `tone` of a decision, in words. */
+    readonly warning: string
+    readonly danger: string
   }
   /** What `ToolCallCard` and `ToolCallGroup` say by itself. */
   readonly toolCall: {
@@ -1145,6 +1170,25 @@ export interface Words {
     /** The names of the choice of how long the answer holds, and of the list of what is asked. */
     readonly scope: string
     readonly asks: string
+    /** Something that happened to a request, with its title before it, for screen readers. */
+    readonly news: (title: string, text: string) => string
+    /** An answer that did not go through and can be given again, and a yes with no word back. */
+    readonly failed: string
+    readonly uncertain: string
+    /** When it expires: the time that is left, the last minute, and the hour alone. */
+    readonly expiresIn: (count: number, unit: 'minute' | 'hour' | 'day', time: string) => string
+    readonly expiresNow: (time: string) => string
+    readonly expiresAt: (time: string) => string
+    readonly renew: string
+    /** How to give an answer that must be held, and what the button says meanwhile. */
+    readonly hold: string
+    readonly holding: string
+    /** How it went, in a word. */
+    readonly status: Readonly<Record<'queued' | 'running' | 'done' | 'partial' | 'failed' | 'unknown' | 'expired' | 'replaced' | 'withdrawn', string>>
+    /** The receipt: the button that opens it, and the names of who answered and when. */
+    readonly receipt: string
+    readonly answeredBy: string
+    readonly answeredAt: string
   }
   /** What `AgentSteering` says: an agent at work, steered with notes while it runs. */
   readonly steering: {
@@ -1491,8 +1535,19 @@ export interface Words {
     readonly trackerSlot: (label: string, status: string, detail?: string) => string
     readonly categoryMarker: (value: string, label?: string) => string
   }
-  /** What a `MermaidDiagram` says by itself. */
+  /** What Diagram and MermaidDiagram say by themselves. */
   readonly diagram: {
+    readonly remove: string
+    readonly reset: string
+    readonly notation: string
+    readonly explore: string
+    readonly edit: string
+    readonly duplicate: string
+    readonly endpoint: string
+    readonly cycle: string
+    readonly undirected: string
+    readonly timing: string
+    readonly position: string
     /** The name of a diagram for screen readers when the app gives none. */
     readonly label: string
     /** Said over the source of a diagram that could not be drawn. */
@@ -1556,9 +1611,14 @@ export interface Words {
   }
   /** What a full-screen `Schedule` says by itself. */
   readonly schedule: {
+    readonly occupied: (row: string, date: string) => string
+    readonly available: string
+    readonly cancelled: string
+    readonly selectedRange: (row: string, start: string, end: string) => string
+    readonly departure: (date: string) => string
     /** The button that returns the view to today. */
     readonly today: string
-    /** Navigation arrow labels. */
+    /** Fallback navigation arrow labels. */
     readonly previous: string
     readonly next: string
     /** View switcher labels. */
@@ -1576,7 +1636,7 @@ export interface Words {
     readonly more: (count: number) => string
     /** Day progress label for a multi-day event («Day 2 of 4»). */
     readonly dayOf: (position: number, total: number) => string
-    /** Shown in Agenda view or compact mobile day list when no events fall in range. */
+    /** Shown in Agenda view, Day details panel or compact mobile day list when no events fall in range. */
     readonly empty: string
     /** Accessible name for the resize handle on the bottom edge of a timed event. */
     readonly resize: (title: string) => string
@@ -1588,6 +1648,23 @@ export interface Words {
     readonly complete: (title: string) => string
     /** Accessible name of a Timeline bar that shows a detail after its title («Design critique, Figma room»). */
     readonly titleWithMeta: (title: string, meta: string) => string
+    /** Label of the 12-month Year view in the switcher. */
+    readonly year?: string | undefined
+    /** View-specific navigation arrow labels («Previous month», «Next year»). */
+    readonly previousOf?: ((view: 'year' | 'month' | 'week' | 'day' | 'agenda' | 'timeline') => string) | undefined
+    readonly nextOf?: ((view: 'year' | 'month' | 'week' | 'day' | 'agenda' | 'timeline') => string) | undefined
+    /** Accessible label of a participant avatar stack or heading in the Day details panel. */
+    readonly participants?: string | undefined
+    /** Short join action label on narrow event blocks («Join»). */
+    readonly join?: string | undefined
+    /** Full join action label naming the meeting tool («Join on Google Meet»). */
+    readonly joinOn?: ((tool: string) => string) | undefined
+    /** Accessible name of the companion side panel in Day view («Day details»). */
+    readonly dayDetails?: string | undefined
+    /** Short badge marking the current or next upcoming event on today in the Day details panel («Up next»). */
+    readonly upcoming?: string | undefined
+    /** Accessible label for a day cell in Year or Month view announcing its scheduled event count. */
+    readonly dayEvents?: ((dayLabel: string, count: number) => string) | undefined
   }
   /** What `SoundSettings` says: the preferences, the built-in library and the sound of each event. Its `text` prop, where given, wins. */
   readonly soundSettings: {
@@ -1760,7 +1837,20 @@ export const DEFAULT_WORDS: Words = {
     shade: (name, position, total) => `${name}, shade ${position} of ${total}`,
     emptyFan: 'No colours available',
   },
+  snapshot: {
+    read: time => `Read at ${time}`,
+    yesterday: time => `Read yesterday at ${time}`,
+    dated: (day, time) => `Read on ${day} at ${time}`,
+    refresh: title => `Refresh ${title}`,
+    loading: title => `Loading ${title}`,
+    refreshing: 'Refreshing…',
+    failed: 'Could not refresh the data. Try again.',
+    unavailable: 'Not available',
+    offer: 'Offer',
+  },
   date: {
+    stay: 'Select at least one night. You can leave on the first unavailable day.',
+    span: 'Choose consecutive days. A range cannot include unavailable dates.',
     noDate: 'No date',
     noDateTime: 'No date and time',
     noRange: 'No dates',
@@ -2384,6 +2474,10 @@ export const DEFAULT_WORDS: Words = {
     inquiryPlaceholder: 'Your answer…',
     inquiryChoose: 'Choose an option',
     queue: 'Queue',
+    needsAnswer: (labels) => (labels.length === 1 ? `Your answer is needed: ${labels[0]}` : `${labels.length} requests need your answer`),
+    waiting: (count) => (count === 1 ? '1 request is waiting' : `${count} requests are waiting`),
+    cardFailed: (label) => `${label} could not be shown`,
+    cardUnknown: 'This content cannot be shown here',
   },
   aiDocuments: {
     unique: 'Each item needs a unique identifier.',
@@ -2473,6 +2567,7 @@ export const DEFAULT_WORDS: Words = {
     announceDone: 'Answer finished',
   },
   changeSummary: {
+    openItem: (name) => `Open ${name}`,
     defaultTitle: "What's changed",
     up: 'Increased',
     down: 'Decreased',
@@ -2480,6 +2575,8 @@ export const DEFAULT_WORDS: Words = {
     attention: 'Attention',
   },
   decisionInbox: {
+    open: 'Open',
+    openItem: (name) => `Open ${name}`,
     label: 'Decisions',
     needsInput: (count, raw) => `${count} ${raw === 1 ? 'needs' : 'need'} your input`,
     allCaughtUp: 'All caught up',
@@ -2487,6 +2584,8 @@ export const DEFAULT_WORDS: Words = {
     expand: (title) => `Open decision: ${title}`,
     decided: (title, answer) => `${title}: ${answer}`,
     answerFailed: 'The answer could not be saved. Try again.',
+    warning: 'Needs care',
+    danger: 'Risky',
   },
   toolCall: {
     usedTools: (count, raw) => `Used ${count} ${raw === 1 ? 'tool' : 'tools'}`,
@@ -2601,6 +2700,29 @@ export const DEFAULT_WORDS: Words = {
     change: 'Change',
     scope: 'How long the answer holds',
     asks: 'What it asks',
+    news: (title, text) => `${title}: ${text}`,
+    failed: 'That did not go through. Try again.',
+    uncertain: 'To check: no confirmation came back',
+    expiresIn: (count, unit, time) => `Expires in ${count} ${unit === 'minute' ? 'min' : unit === 'hour' ? 'h' : 'days'} (${time})`,
+    expiresNow: (time) => `Expires in less than a minute (${time})`,
+    expiresAt: (time) => `Expires: ${time}`,
+    renew: 'Renew',
+    hold: 'Press and hold the button to confirm.',
+    holding: 'Keep holding…',
+    status: {
+      queued: 'Queued',
+      running: 'In progress',
+      done: 'Done',
+      partial: 'Partly done',
+      failed: 'Not done',
+      unknown: 'To check',
+      expired: 'Expired',
+      replaced: 'Replaced',
+      withdrawn: 'Withdrawn',
+    },
+    receipt: 'What was asked',
+    answeredBy: 'Answered by',
+    answeredAt: 'Answered',
   },
   steering: {
     plan: 'Plan',
@@ -2776,7 +2898,20 @@ export const DEFAULT_WORDS: Words = {
     cardRoleDescription: 'slide',
   },
   onThisPage: { label: 'On this page', progress: 'Reading progress' },
-  diagram: { label: 'Diagram', failed: 'This diagram could not be drawn' },
+  diagram: {
+    remove: 'Remove message',
+    label: 'Diagram', failed: 'This diagram could not be drawn',
+    reset: 'Reset zoom',
+    notation: 'Show notation',
+    explore: 'Explore graph',
+    edit: 'Edit graph',
+    duplicate: 'Use a unique ID for each node and each named edge.',
+    endpoint: 'Each edge must connect two existing nodes.',
+    cycle: 'A DAG cannot contain a cycle.',
+    undirected: 'A DAG needs directed edges.',
+    timing: 'Supply states in increasing time order for each track and leave edges empty.',
+    position: 'Use finite coordinates for all nodes and route points.',
+  },
   markdownDocument: {
     label: 'Document',
     tools: 'Document tools',
@@ -2866,10 +3001,28 @@ export const DEFAULT_WORDS: Words = {
     scrollPrev: 'Scroll tabs backward',
   },
   schedule: {
+    occupied: (row, date) => `${row} is unavailable on ${date}.`,
+    available: 'Available',
+    cancelled: 'Selection cleared',
+    selectedRange: (row, start, end) => start === end ? `${row}, ${start}` : `${row}, ${start} – ${end}`,
+    departure: date => `Check out on ${date}`,
     today: 'Today',
     previous: 'Previous period',
     next: 'Next period',
+    previousOf: (view) =>
+      view === 'year' ? 'Previous year'
+        : view === 'month' ? 'Previous month'
+          : view === 'week' ? 'Previous week'
+            : view === 'day' ? 'Previous day'
+              : 'Previous period',
+    nextOf: (view) =>
+      view === 'year' ? 'Next year'
+        : view === 'month' ? 'Next month'
+          : view === 'week' ? 'Next week'
+            : view === 'day' ? 'Next day'
+              : 'Next period',
     views: 'Calendar view',
+    year: 'Year',
     month: 'Month',
     week: 'Week',
     day: 'Day',
@@ -2885,6 +3038,12 @@ export const DEFAULT_WORDS: Words = {
     unscheduled: 'No date',
     complete: (title) => `Complete ${title}`,
     titleWithMeta: (title, meta) => `${title}, ${meta}`,
+    participants: 'Participants',
+    join: 'Join',
+    joinOn: (tool) => `Join on ${tool}`,
+    dayDetails: 'Day details',
+    upcoming: 'Up next',
+    dayEvents: (dayLabel, count) => `${dayLabel}, ${plural(count, 'event', 'events')}`,
   },
   soundSettings: {
     enabled: { label: 'Interaction sounds', hint: 'Play a short sound for supported actions and state changes.' },

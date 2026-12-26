@@ -1,5 +1,6 @@
 // The main Sigrid showcase shell: invariant neutral gray (light) and anthracite (dark) outer frame with zero Look
 // inspector column; every theme, palette, brand colour, harmony, sound pack, and layout demo runs in an isolated stage.
+import { Offers } from './demos/offers'
 import * as React from 'react'
 import { flushSync } from 'react-dom'
 import {
@@ -88,6 +89,7 @@ import {
   ToolbarPagerSample,
   ToolbarTabsSample,
 } from './nav-components'
+import { Diagrams } from './diagrams'
 import { DataTables, Graphs, LongLists, Reorders, RichTexts, Tables } from './data'
 import { RichTextEditors } from './rich-text-editor'
 import { AvatarExample, SaveExample } from './editing-examples'
@@ -705,6 +707,8 @@ function ShowcaseShellBody({
       case 'treemap': return <Treemaps />
       case 'heatmap': return <Heatmaps />
       case 'permission-request': return <Permissions />
+      case 'snapshot-card': return <Offers snapshot />
+      case 'comparison-list': return <Offers />
       case 'change-summary': return <ChangeSummaryShowcase animated={animated} />
       case 'decision-inbox': return <DecisionInboxShowcase animated={animated} />
       case 'tool-call-card': return <ToolCallCardShowcase animated={animated} />
@@ -746,6 +750,7 @@ function ShowcaseShellBody({
       case 'schedule': return <Schedules animated={animated} />
       case 'rich-text': return <RichTexts />
       case 'rich-text-editor': return <RichTextEditors />
+      case 'diagram': return <Diagrams />
       case 'graph': return <Graphs />
       case 'dock': return <Docks animated={animated} />
       case 'overview-strip': return <Terminals overview />

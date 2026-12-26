@@ -7,6 +7,7 @@
 // A table is drawn with quiet lines under its rows and scrolls sideways in a narrow place. `onLink` makes the links
 // real anchors that hand their address to the app; without it a link is shown and not followed.
 // `plugins` draw a fenced block of their language in place of the code box (a diagram, a formula): see `MarkdownPlugin`.
+// One that throws leaves its source in its place, and the rest of the text stays.
 // A callout («> [!NOTE]», «> [!WARNING]»…) is a `Note` in the tone of its kind, its title its own words or the kind's
 // name, its body the blocks under it; it is a part of the text, so it is never announced as an alert. A quote holds
 // blocks too (a list, a quote in a quote). A list holds the lists indented under its items, and starts at its first number.
@@ -25,6 +26,7 @@ import { useWords } from '../words'
 import { InlineMarkdown, MarkdownImage, MarkdownImageContext, MarkdownLinkContext, headingAnchors, parseBlocks, plainText, soleImage, type MarkdownBlock, type MarkdownCalloutKind, type MarkdownList, type MarkdownPlugin } from '../internal/markdown'
 import { highlightDiffLines, syntaxClassFor, useHighlightedLines } from '../internal/code-highlight'
 import { isDiffLanguage, resolveCodeLanguage } from '../internal/code-languages'
+import { CardBoundary } from './card-boundary'
 import { CopyButton } from './copy-button'
 import { Note, type NoteTone } from './note'
 import { Prose } from './prose'
@@ -168,6 +170,13 @@ function MarkdownCodeBlock({ lang, text }: { lang: string; text: string }) {
   )
 }
 
+type PluginBlock = Parameters<MarkdownPlugin['render']>[0]
+
+/** A block drawn by a plugin. The plugin runs inside its own part, so an error in it stays in its boundary. */
+function PluginDrawing({ plugin, block }: { plugin: MarkdownPlugin; block: PluginBlock }) {
+  return plugin.render(block)
+}
+
 /** The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, callouts, images, rules and fenced code; `article` for a page of reading. */
 export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, plugins, streaming, animated, resolveImage, className }: MarkdownBlocksProps) {
   // A paragraph or a title that opens with a quotation mark hangs it by half its width (internal/hang.ts); the
@@ -243,8 +252,11 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, pl
   }
 
   // The blocks of the text, or of a quote or a callout (`nested`: its headings are bold lines, never anchors of the page).
-  const draw = (items: MarkdownBlock[], nested: boolean, prefix: string): React.ReactNode[] =>
-    items.map((b, n) => {
+  const draw = (items: MarkdownBlock[], nested: boolean, prefix: string): React.ReactNode[] => {
+    // A plugin's block may hold state (a form, a zoom): its key is its language and its turn among the blocks of that
+    // language, so a paragraph that comes before it takes nothing away.
+    const drawn = new Map<string, number>()
+    return items.map((b, n) => {
       const i = `${prefix}${n}`
       switch (b.kind) {
         case 'p': {
@@ -294,9 +306,14 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, pl
           const lang = b.lang.toLowerCase()
           const plugin = lang ? plugins?.find((each) => each.languages.some((name) => name.toLowerCase() === lang)) : undefined
           if (!plugin) return <MarkdownCodeBlock key={i} lang={b.lang} text={b.text} />
+          const turn = drawn.get(lang) ?? 0
+          drawn.set(lang, turn + 1)
+          const source = <MarkdownCodeBlock lang={b.lang} text={b.text} />
           return (
-            <div key={i} data-slot="md-plugin" data-lang={b.lang}>
-              {plugin.render({ code: b.text, lang: b.lang, open: b.open, streaming, source: <MarkdownCodeBlock lang={b.lang} text={b.text} /> })}
+            <div key={`${prefix}${lang}:${turn}`} data-slot="md-plugin" data-lang={b.lang}>
+              <CardBoundary resetKey={b.text} fallback={() => source}>
+                <PluginDrawing plugin={plugin} block={{ code: b.text, lang: b.lang, open: b.open, streaming, source }} />
+              </CardBoundary>
             </div>
           )
         }
@@ -335,6 +352,7 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, pl
           return list(b, i)
       }
     })
+  }
 
   const children = draw(blocks, false, '')
   const body = article ? (

@@ -17,6 +17,8 @@ npm exec --no -- sigrid-catalog --search "bottom sheet"
 npm exec --no -- sigrid-catalog --search "Airbnb prenotazione" --json
 npm exec --no -- sigrid-catalog --search "Stripe data console pagamento fallito" --json
 npm exec --no -- sigrid-catalog --search "numero di persone"
+npm exec --no -- sigrid-catalog --search "diagramma sequenza"
+npm exec --no -- sigrid-catalog Diagram diagramPlugin validateDiagram
 ```
 
 Describe a need in a few words to find a part for it, then compare the result with

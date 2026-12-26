@@ -80,6 +80,10 @@ const PROMPT_SCREEN = `${PROJECT_RULES}
 Add <describe the screen and main action> using existing Sigrid parts.
 Keep shared controls in place. Follow one item across the change and build the app.`
 
+const DIAGRAM_PROMPT = `Use sigrid-diagrams to document this repository. Follow one real feature from its entry point.
+Draw the C4 context, containers, components of one container and code of one component in separate sigrid-diagram blocks.
+Cite the file and symbol behind each connection. List gaps separately. Keep the repository unchanged.`
+
 const APP_CHECKS = 'npm exec --no -- sigrid-audit --url http://localhost:5173/ --json'
 
 const LOOKUP = [
@@ -106,6 +110,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['docs/screen-rules.md', <>Choose feedback by what needs attention. <See view="guidelines" id="guidelines-feedback">Compare eight patterns</See></>],
   ['docs/patterns.md', <>Compare <See view="components" id="adaptive-details">theme defaults and overrides</See> and try <See view="components" id="pickers">responsive details</See>. Test keyboard focus, touch and validation.</>],
   ['docs/design-canvas.md', <>Compare examples, test apps and UX flows in <a href="canvas.html" className="text-accent underline" target="_blank" rel="noreferrer">Sigrid Canvas</a> at several sizes, themes and schemes, inspect an element, pin a comment on it, import Antidraw positions, review a selected frame over local MCP, and let an agent answer a comment. Lists what the file reveals.</>],
+  ['docs/diagrams.md', <>Choose a notation and model for <See view="assemblies" id="diagram">Diagram</See> or a JSON block in Markdown.</>],
   ['docs/ai-documents.md', 'Agent Chat (ChainOfThought, live steering, HIL Inquiry & PermissionRequest), cited document review, standalone panels, fenced Chat prompts, allowed actions and host validation. Use /generative/core for the parser alone.'],
   ['docs/reference.md', 'Setup, public entries and theme options. Follow the links in the installed AGENTS.md for screen rules and checks.'],
 ]
@@ -114,6 +119,7 @@ const SKILLS: readonly (readonly [string, React.ReactNode])[] = [
   ['sigrid-new-app', 'Start a project or mockup in a new or empty folder.'],
   ['sigrid', 'Build or change screens using the installed catalogue and examples.'],
   ['sigrid-canvas', 'Match Antidraw layouts, compare frames of examples, apps and flows, and read and answer comments with a file or local MCP.'],
+  ['sigrid-diagrams', 'Trace code and configuration, draw C4 or UML views and check the sources behind each connection.'],
   ['sigrid-theme', 'Choose colours, density, typography, row actions, summaries, icons, motion, sound and language.'],
   ['sigrid-native', 'Wrap the app in Tauri: the window, the system bars, the menus and the share sheet of each system.'],
   ['sigrid-review', 'Review a task at phone and desktop widths and rank usability findings.'],
@@ -144,7 +150,7 @@ type AgentsTab = 'start' | 'canvas' | 'cli' | 'reference'
 function agentsTabForHash(hash: string): AgentsTab {
   if (hash === 'agents-canvas') return 'canvas'
   if (hash === 'agents-lookup' || hash === 'agents-checks') return 'cli'
-  if (hash === 'agents-others' || hash === 'agents-look') return 'reference'
+  if (hash === 'agents-others' || hash === 'agents-diagrams' || hash === 'agents-look') return 'reference'
   return 'start'
 }
 
@@ -264,6 +270,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
                 <div className="max-w-3xl">
                   <Column gap="md">
                     <Snippet label="In the app's folder" text={LOOKUP} />
+                    <Text as="p" variant="soft">Document a checkout with <See view="assemblies" id="diagram">21 diagram examples</See>. Choose a question and open <strong>Use this example</strong> for Markdown, React or a Codex prompt.</Text>
                     <Text as="p" variant="soft">Search icons by meaning in English or Italian, or browse them visually in the <See view="icons">Icons navigator</See>.</Text>
                   </Column>
                 </div>
@@ -293,11 +300,20 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
         <TabsContent value="reference" className="space-y-4">
           {tab === 'reference' ? (
             <>
-              <Section id="agents-others" icon="terminal" title="Plugin skills and package files" note="This checkout provides seven plugin skills. The app’s installed Sigrid package contains the files listed below them.">
+              <Section id="agents-others" icon="terminal" title="Plugin skills and package files" note="The optional plugin supplies the skills. Your installed version of Sigrid supplies the package files and guides.">
                 <Column gap="lg">
                   <Terms items={SKILLS} />
                   <Terms items={READS} />
                 </Column>
+              </Section>
+              <Section id="agents-diagrams" icon="structure" title="Document a repository"
+                note="Start with a user action, then follow it through the implementation. Use the same feature at each level of detail.">
+                <div className="max-w-3xl">
+                  <Column gap="md">
+                    <Snippet label="Four C4 views with source references" text={DIAGRAM_PROMPT} />
+                    <Text as="p" variant="soft">Use the <Code>sigrid-diagrams</Code> skill when available. Compare the result with the <See view="assemblies" id="diagram">21 example diagrams</See> and check each cited call in the code.</Text>
+                  </Column>
+                </div>
               </Section>
               <Section id="agents-look" icon="appearance" title="The look is set by functions" note="Start with src/look.ts in the starter. Check the icon provider and frame when switching themes.">
                 <Terms items={LOOK} />

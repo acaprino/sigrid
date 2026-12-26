@@ -744,6 +744,9 @@ light runs once down the lines that become the path's, so the eye follows where 
 
 #### A diagram read at a glance
 
+For UML or C4 notation, directed acyclic graphs and data flows, use [Diagram](diagrams.md).
+It can open the same connections in `GraphCanvas` and export the complete notation.
+
 An architecture, a map of services or a pipeline is read by its kinds and its flows before its names. On such a
 `GraphCanvas` (`model="graph"`):
 
@@ -921,9 +924,9 @@ and it holds only the written kinds, never a control. Text kept as Markdown is a
 its headings are real (`h2`, `h3`…) and anchored, and `markdownHeadings` reads from the same source the sections an
 `OnThisPage` is given. A Markdown file the person also searches or edits (a handbook, a note, a README) is a
 `MarkdownDocument` (`@acaprino/sigrid/markdown`): the same drawn text and index, one search for the text and its
-source, and the source editor with its marks, in one part. A diagram in such a text is a «```mermaid» fence drawn by
-`mermaidPlugin` (`@acaprino/sigrid/mermaid`, given to `plugins`); any other kind of fence an app wants drawn is a
-`MarkdownPlugin` of its own. A remark the reader must not miss (a warning, a tip) is a callout of the text
+source, and the source editor with its marks, in one part. For diagrams give `plugins` the
+`mermaidPlugin` from `@acaprino/sigrid/mermaid` for Mermaid source or [diagramPlugin](diagrams.md#markdown-and-coding-agents)
+from `@acaprino/sigrid/graph` for JSON in `sigrid-diagram` fences. An app can add its own `MarkdownPlugin`. A remark the reader must not miss (a warning, a tip) is a callout of the text
 («> [!WARNING]»), drawn as a `Note`, not a `Note` the app sets beside it; an image kept by the app (one the person
 uploaded, a file of the project) is written by its address and drawn through `resolveImage`, and the person puts one in
 the text by pasting it, dropping it or choosing it with the Image tool (`onUploadImage`). The page scrolls as one (`Page`, never `fit`); the actions on the page (edit, history, share)
@@ -1266,8 +1269,11 @@ Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458
 - For a job of unknown size, `ProgressRing value={null}` shows a clock unless the app supplies its own
   centre. Use a numeric value as soon as the amount is known. Zero means the work has yet to advance.
 - Something asks for a right it does not have yet (a host outside, a command, a write): a `PermissionRequest` for
-  each request, one under the other where they wait (the inspector, a drawer). What cannot be taken back and is the
-  person's own action stays a `ConfirmDialog`.
+  each request, one under the other where they wait (the inspector, a drawer, the turn of a `Chat` that asks). When what
+  it allows cannot be taken back, `holdToAllow`. What cannot be taken back and is the person's own action stays a
+  `ConfirmDialog`.
+- A conversation shows data or controls of the app (a quote, a calendar, a recap): a `card` part of `Chat`, drawn by the
+  app's component ([which way for which content](ai-documents.md#cards-of-the-app-in-a-conversation)).
 - The weight of the parts of a whole, many and of very different size (the languages of a repository, its files by
   folder): `Treemap` or `FileMap` (`/chart`). A few parts are a `PieChart` or a `BarChart`.
 - The state of each file of a repository (read or not, with problems or without), where the eye must find the

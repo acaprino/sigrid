@@ -1,4 +1,4 @@
-// Month, Week/Day time-grid and Agenda view implementations for `Schedule`.
+// Month, Year, Week/Day time-grid (with optional Day details side panel) and Agenda view implementations for `Schedule`.
 // Each view is pure over `schedule-model` placements, preserves ARIA grid and keyboard semantics,
 // uses logical sides only, and adapts cleanly down to 390px viewports.
 // With `onEventDoneChange` the rows and bars these views draw carry the done checkbox of their event primitive: Month
@@ -6,19 +6,29 @@
 // Day. The hourly blocks of Week and Day do not: a block can be a quarter hour tall and a share of a day column wide.
 import * as React from 'react'
 import { Icon } from '../icons'
+import type { WeekDay } from '../internal/week-start'
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
+import { Avatar } from '../primitives/avatar'
 import { Button } from '../primitives/button'
 import { Dot } from '../primitives/dot'
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '../primitives/popover'
+import { AvatarGroup } from '../components/avatar-group'
 import { Empty } from '../components/empty'
 import type { Words } from '../words'
 import {
+  addDays,
+  addMonths,
   buildAgendaDays,
+  dayOfWeek,
+  diffDays,
+  formatISODate,
   formatMinutes,
   layoutDayTimedEvents,
   layoutMonthWeek,
   layoutWeekSpans,
+  monthWeeks,
+  normalizeScheduleEvent,
   parseScheduleDate,
   type ScheduleEvent,
   type ScheduleNormalizedEvent,
@@ -28,11 +38,13 @@ import {
 import {
   SCHEDULE_EVENT_TYPE,
   ScheduleEventItem,
+  ScheduleJoinControl,
   ScheduleSpanBar,
   ScheduleTimeBlock,
   dateToLocalDate,
   hasScheduleDragType,
   renderCustomOrDefault,
+  safeScheduleHref,
   startScheduleDrag,
   type ScheduleFormatters,
   type ScheduleRenderContext,
@@ -276,7 +288,7 @@ export function MonthView<T extends ScheduleEvent>({
                     onClick={onSlotSelect ? () => onSlotSelect({ date: bucket.date, allDay: true }) : undefined}
                     className={cn(
                       'pointer-events-auto border-e border-line last:border-e-0',
-                      outside && 'bg-paper-2/60',
+                      outside ? 'bg-paper-2/60' : fmt.weekend.has(dayOfWeek(bucket.date)) && 'bg-paper-2/35',
                       isDropTarget && 'bg-selected/60',
                     )}
                   />
@@ -290,7 +302,10 @@ export function MonthView<T extends ScheduleEvent>({
                 const parts = parseScheduleDate(bucket.date)
                 const outside = parts?.month !== anchorMonth
                 const isToday = bucket.date === today
-                const dayLabel = fmt.fullDay.format(dateToLocalDate(bucket.date))
+                const isFirstOfMonth = parts?.day === 1
+                const dayLabel = bucket.allEvents.length > 0 && words.dayEvents
+                  ? words.dayEvents(fmt.fullDay.format(dateToLocalDate(bucket.date)), bucket.allEvents.length)
+                  : fmt.fullDay.format(dateToLocalDate(bucket.date))
                 return (
                   <div key={bucket.date} className="group/day flex items-center justify-between gap-1 px-2 py-1">
                     <button
@@ -302,7 +317,8 @@ export function MonthView<T extends ScheduleEvent>({
                         onDayPress(bucket.date)
                       }}
                       className={cn(
-                        'pointer-events-auto inline-flex size-6 touch-manipulation items-center justify-center rounded-full text-xs tabular-nums',
+                        'pointer-events-auto inline-flex touch-manipulation items-center justify-center rounded-full text-xs tabular-nums',
+                        isFirstOfMonth ? 'h-6 min-w-6 px-2 whitespace-nowrap' : 'size-6',
                         isToday
                           ? 'bg-spot font-semibold text-spot-foreground hover:bg-spot-hover active:bg-spot-active'
                           : outside
@@ -311,7 +327,7 @@ export function MonthView<T extends ScheduleEvent>({
                         FOCUS_RING,
                       )}
                     >
-                      {parts?.day}
+                      {isFirstOfMonth ? fmt.monthDay.format(dateToLocalDate(bucket.date)) : parts?.day}
                     </button>
                     {onSlotSelect ? (
                       <button
@@ -597,6 +613,388 @@ function DayOverflowPopover<T extends ScheduleEvent>({
   )
 }
 
+/* ———— Year View ———— */
+
+export type YearViewProps<T extends ScheduleEvent> = {
+  anchor: string
+  today: string
+  weekStart: WeekDay
+  events: readonly T[]
+  fmt: ScheduleFormatters
+  words: Words['schedule']
+  onMonthPress: (firstOfMonth: string) => void
+  onDayPress: (date: string) => void
+}
+
+export function YearView<T extends ScheduleEvent>({
+  anchor,
+  today,
+  weekStart,
+  events,
+  fmt,
+  words,
+  onMonthPress,
+  onDayPress,
+}: YearViewProps<T>) {
+  const year = parseScheduleDate(anchor)?.year ?? 2026
+  const todayParts = parseScheduleDate(today)
+  const yearStart = formatISODate(year, 1, 1)
+  const yearEnd = formatISODate(year, 12, 31)
+
+  const countsByDate = React.useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const raw of events) {
+      const item = normalizeScheduleEvent(raw)
+      if (!item || item.endDate < yearStart || item.startDate > yearEnd) continue
+      const from = item.startDate < yearStart ? yearStart : item.startDate
+      const to = item.endDate > yearEnd ? yearEnd : item.endDate
+      const days = diffDays(from, to) + 1
+      for (let i = 0; i < days; i++) {
+        const d = addDays(from, i)
+        counts.set(d, (counts.get(d) ?? 0) + 1)
+      }
+    }
+    return counts
+  }, [events, yearStart, yearEnd])
+
+  const months = React.useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, idx) => {
+        const month = idx + 1
+        const firstIso = formatISODate(year, month, 1)
+        return { month, firstIso, weeks: monthWeeks(firstIso, weekStart) }
+      }),
+    [year, weekStart],
+  )
+
+  return (
+    <div data-slot="schedule-year" className="min-h-0 flex-1 overflow-y-auto overscroll-held bg-paper p-2 @[40rem]/schedule:p-4">
+      <div className="grid grid-cols-1 gap-3 @[34rem]/schedule:grid-cols-2 @[52rem]/schedule:grid-cols-3 @[68rem]/schedule:grid-cols-4 pointer-coarse:grid-cols-1 @[44rem]/schedule:pointer-coarse:grid-cols-2">
+        {months.map(({ month, firstIso, weeks }) => {
+          const isCurrentMonth = todayParts?.year === year && todayParts.month === month
+          const monthDate = dateToLocalDate(firstIso)
+          const monthName = fmt.monthOnly.format(monthDate)
+          const monthLabel = fmt.monthYear.format(monthDate)
+          const headerDays = weeks[0] ?? []
+          return (
+            <section
+              key={month}
+              data-slot="schedule-year-month"
+              data-month={month}
+              aria-label={monthLabel}
+              className="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-paper p-2 @[40rem]/schedule:p-3"
+            >
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  data-slot="schedule-year-month-trigger"
+                  onClick={() => onMonthPress(firstIso)}
+                  className={cn(
+                    '-ms-2 inline-flex min-h-7 touch-manipulation items-center rounded-md px-2 text-xs font-semibold hover:bg-ink/6 active:bg-ink/10 pointer-coarse:min-h-11',
+                    isCurrentMonth ? 'text-spot-ink' : 'text-ink',
+                    FOCUS_RING,
+                  )}
+                >
+                  {monthName}
+                </button>
+              </div>
+              <div aria-hidden="true" className="grid grid-cols-7 text-center text-2xs font-medium text-ink-mute">
+                {headerDays.map((d) => (
+                  <span key={d} className="py-0.5">
+                    {fmt.weekdayNarrow.format(dateToLocalDate(d))}
+                  </span>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-0.5 pointer-coarse:gap-0">
+                {weeks.flatMap((week) =>
+                  week.map((date) => {
+                    const parts = parseScheduleDate(date)
+                    if (!parts || parts.month !== month) {
+                      return <span key={date} aria-hidden="true" className="min-h-7 pointer-coarse:min-h-11" />
+                    }
+                    const count = countsByDate.get(date) ?? 0
+                    const isToday = date === today
+                    const isSelected = date === anchor
+                    const isWeekend = fmt.weekend.has(dayOfWeek(date))
+                    const fullLabel = fmt.fullDay.format(dateToLocalDate(date))
+                    const ariaLabel = count > 0 && words.dayEvents ? words.dayEvents(fullLabel, count) : fullLabel
+                    return (
+                      <button
+                        key={date}
+                        type="button"
+                        data-slot="schedule-year-day"
+                        data-date={date}
+                        data-today={isToday || undefined}
+                        aria-label={ariaLabel}
+                        aria-current={isToday ? 'date' : undefined}
+                        aria-pressed={isSelected}
+                        onClick={() => onDayPress(date)}
+                        className={cn(
+                          'flex min-h-7 w-full touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md py-0.5 text-2xs tabular-nums pointer-coarse:min-h-11',
+                          isToday
+                            ? 'bg-spot font-semibold text-spot-foreground hover:bg-spot-hover active:bg-spot-active'
+                            : isSelected
+                              ? 'bg-selected font-semibold text-selected-ink'
+                              : cn(isWeekend ? 'text-ink-soft' : 'text-ink', 'hover:bg-ink/6 active:bg-ink/10'),
+                          FOCUS_RING_INSET,
+                        )}
+                      >
+                        <span className="leading-none">{parts.day}</span>
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'size-1 rounded-full',
+                            count > 0 ? (isToday ? 'bg-spot-foreground' : 'bg-accent-mark') : 'bg-transparent',
+                          )}
+                        />
+                      </button>
+                    )
+                  }),
+                )}
+              </div>
+            </section>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/* ———— Day Details Companion Panel ———— */
+
+function DayDetailsPanel<T extends ScheduleEvent>({
+  anchor,
+  today,
+  nowMinutes,
+  weekStart,
+  events,
+  selectedEventId,
+  compact,
+  fmt,
+  words,
+  onDayPress,
+  onEventJoin,
+}: {
+  anchor: string
+  today: string
+  nowMinutes: number
+  weekStart: WeekDay
+  events: readonly T[]
+  selectedEventId: string | null | undefined
+  compact: boolean
+  fmt: ScheduleFormatters
+  words: Words['schedule']
+  onDayPress: (date: string) => void
+  onEventJoin?: ((event: T) => void) | undefined
+}) {
+  const [miniState, setMiniState] = React.useState<{ base: string; offset: number }>({ base: anchor, offset: 0 })
+  const miniOffset = miniState.base === anchor ? miniState.offset : 0
+  if (miniState.base !== anchor) setMiniState({ base: anchor, offset: 0 })
+
+  const miniAnchor = React.useMemo(() => addMonths(anchor, miniOffset), [anchor, miniOffset])
+  const miniParts = parseScheduleDate(miniAnchor)
+  const miniWeeks = React.useMemo(() => monthWeeks(miniAnchor, weekStart), [miniAnchor, weekStart])
+  const headerDays = miniWeeks[0] ?? []
+
+  const normalized = React.useMemo(
+    () => events.map(normalizeScheduleEvent).filter((n): n is ScheduleNormalizedEvent<T> => n !== null),
+    [events],
+  )
+  const datesWithEvents = React.useMemo(() => {
+    const set = new Set<string>()
+    for (const week of miniWeeks) {
+      for (const d of week) {
+        if (normalized.some((item) => item.startDate <= d && item.endDate >= d)) set.add(d)
+      }
+    }
+    return set
+  }, [miniWeeks, normalized])
+
+  const dayItems = React.useMemo(
+    () =>
+      normalized
+        .filter((item) => item.startDate <= anchor && item.endDate >= anchor)
+        .sort((a, b) => {
+          if (a.span !== b.span) return a.span ? -1 : 1
+          return (a.startMinutes ?? 0) - (b.startMinutes ?? 0) || a.event.title.localeCompare(b.event.title)
+        }),
+    [normalized, anchor],
+  )
+
+  const defaultPicked = React.useMemo(() => {
+    if (dayItems.length === 0) return null
+    if (selectedEventId) {
+      const explicit = dayItems.find((item) => item.event.id === selectedEventId)
+      if (explicit) return explicit
+    }
+    if (anchor === today) {
+      const upcoming = dayItems.find((item) => !item.span && (item.endMinutes ?? 0) >= nowMinutes)
+      if (upcoming) return upcoming
+    }
+    return dayItems[0]!
+  }, [dayItems, selectedEventId, anchor, today, nowMinutes])
+
+  const isUpcoming = Boolean(
+    defaultPicked &&
+    anchor === today &&
+    !defaultPicked.span &&
+    (defaultPicked.startMinutes ?? 0) > nowMinutes,
+  )
+
+  const prevMonthLabel = words.previousOf ? words.previousOf('month') : words.previous
+  const nextMonthLabel = words.nextOf ? words.nextOf('month') : words.next
+
+  return (
+    <aside
+      aria-label={words.dayDetails ?? 'Day details'}
+      data-slot="schedule-day-panel"
+      className={cn(
+        'flex shrink-0 flex-col gap-3 border-line bg-paper',
+        compact ? 'w-full border-t p-2 @[40rem]/schedule:p-3' : 'w-64 overflow-y-auto overscroll-held border-s p-3 pointer-coarse:w-84',
+      )}
+    >
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-1">
+          <span className="truncate text-xs font-semibold text-ink">
+            {fmt.monthYear.format(dateToLocalDate(miniAnchor))}
+          </span>
+          <div className="inline-flex shrink-0 items-center">
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label={prevMonthLabel}
+              className="pointer-coarse:min-h-(--touch-target) pointer-coarse:min-w-(--touch-target)"
+              onClick={() => setMiniState({ base: anchor, offset: miniOffset - 1 })}
+            >
+              <Icon name="back" className="size-3.5" />
+            </Button>
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label={nextMonthLabel}
+              className="pointer-coarse:min-h-(--touch-target) pointer-coarse:min-w-(--touch-target)"
+              onClick={() => setMiniState({ base: anchor, offset: miniOffset + 1 })}
+            >
+              <Icon name="chevron" className="size-3.5 rtl:-scale-x-100" />
+            </Button>
+          </div>
+        </div>
+        <div aria-hidden="true" className="grid grid-cols-7 text-center text-2xs font-medium text-ink-mute">
+          {headerDays.map((d) => (
+            <span key={d}>{fmt.weekdayNarrow.format(dateToLocalDate(d))}</span>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-0.5 pointer-coarse:gap-0">
+          {miniWeeks.flatMap((week) =>
+            week.map((d) => {
+              const p = parseScheduleDate(d)
+              const outside = p?.month !== miniParts?.month
+              const isToday = d === today
+              const isSelected = d === anchor
+              const hasEvents = datesWithEvents.has(d)
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  data-slot="schedule-mini-day"
+                  data-date={d}
+                  aria-label={fmt.fullDay.format(dateToLocalDate(d))}
+                  aria-current={isToday ? 'date' : undefined}
+                  aria-pressed={isSelected}
+                  onClick={() => onDayPress(d)}
+                  className={cn(
+                    'flex min-h-7 w-full touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md py-0.5 text-2xs tabular-nums pointer-coarse:min-h-11',
+                    isSelected && isToday
+                      ? 'bg-spot font-semibold text-spot-foreground'
+                      : isSelected
+                        ? 'bg-selected font-semibold text-selected-ink'
+                        : outside
+                          ? 'text-ink-mute hover:bg-ink/6 hover:text-ink'
+                          : cn(isToday ? 'font-semibold text-spot-ink' : 'text-ink', 'hover:bg-ink/6 active:bg-ink/10'),
+                    FOCUS_RING_INSET,
+                  )}
+                >
+                  <span className="leading-none">{p?.day}</span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'size-1 rounded-full',
+                      hasEvents ? (isSelected && isToday ? 'bg-spot-foreground' : isToday ? 'bg-spot-mark' : 'bg-ink-mute') : 'bg-transparent',
+                    )}
+                  />
+                </button>
+              )
+            }),
+          )}
+        </div>
+      </div>
+
+      <div data-slot="schedule-day-detail" aria-live="polite" className="flex min-w-0 flex-col gap-3 border-t border-line pt-3">
+        {!defaultPicked ? (
+          <Empty title={words.empty} className="py-4" />
+        ) : (
+          <>
+            <div className="flex min-w-0 flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2 text-2xs text-ink-mute">
+                <Dot color={defaultPicked.event.color} tone={defaultPicked.event.tone ?? 'accent'} />
+                <span className="tabular-nums">
+                  {defaultPicked.span
+                    ? words.allDay
+                    : fmt.formatTimeRange(
+                        defaultPicked.startMinutes ?? 0,
+                        defaultPicked.endMinutes ?? (defaultPicked.startMinutes ?? 0) + 60,
+                      )}
+                </span>
+                {isUpcoming ? (
+                  <span className="ms-auto rounded-sm bg-paper-2 px-2 py-0.5 text-2xs font-medium text-ink">
+                    {words.upcoming ?? 'Up next'}
+                  </span>
+                ) : null}
+              </div>
+              <h3 className="text-sm font-semibold wrap-break-word text-ink">{defaultPicked.event.title}</h3>
+              {defaultPicked.event.meta ? (
+                <p className="truncate text-xs text-ink-mute">{defaultPicked.event.meta}</p>
+              ) : null}
+            </div>
+
+            {defaultPicked.event.people && defaultPicked.event.people.length > 0 ? (
+              <div className="flex min-w-0 flex-col gap-2 border-t border-line pt-2">
+                <span className="text-2xs font-medium text-ink-mute">
+                  {words.participants ?? 'Participants'} ({defaultPicked.event.people.length})
+                </span>
+                <ul className="flex flex-col gap-2">
+                  {defaultPicked.event.people.slice(0, 4).map((person, index) => (
+                    <li key={`${person.name}-${index}`} className="flex min-w-0 items-center gap-2 text-xs text-ink">
+                      <Avatar name={person.name} src={person.src} color={person.color} size="xs" decorative />
+                      <span className="truncate">{person.name}</span>
+                    </li>
+                  ))}
+                  {defaultPicked.event.people.length > 4 ? (
+                    <li className="ps-8 text-2xs text-ink-mute">
+                      {words.more(defaultPicked.event.people.length - 4)}
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+            ) : null}
+
+            {defaultPicked.event.join && (safeScheduleHref(defaultPicked.event.join.href) || onEventJoin) ? (
+              <div className="border-t border-line pt-2">
+                <ScheduleJoinControl
+                  join={defaultPicked.event.join}
+                  onJoin={onEventJoin ? () => onEventJoin(defaultPicked.event) : undefined}
+                  words={words}
+                  mode="panel"
+                />
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
+    </aside>
+  )
+}
+
 /* ———— Week & Day Time Grid View ———— */
 
 export type TimeGridViewProps<T extends ScheduleEvent> = {
@@ -625,6 +1023,9 @@ export type TimeGridViewProps<T extends ScheduleEvent> = {
   onResizeCommit?: ((event: T, endMinutes: number) => void) | undefined
   /** Ticks an event done from the bars of the all-day band; the hourly blocks draw no checkbox. */
   onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
+  onEventJoin?: ((event: T) => void) | undefined
+  weekStart: WeekDay
+  dayPanel?: boolean | undefined
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
   /** The row of the days' heads over the hours. Absent in Day view when the app's own head says the day. */
   dayHeader?: boolean | undefined
@@ -655,6 +1056,9 @@ export function TimeGridView<T extends ScheduleEvent>({
   onDropAllDay,
   onResizeCommit,
   onEventDoneChange,
+  onEventJoin,
+  weekStart,
+  dayPanel = false,
   renderEvent,
   dayHeader = true,
 }: TimeGridViewProps<T>) {
@@ -773,13 +1177,14 @@ export function TimeGridView<T extends ScheduleEvent>({
   // Narrow, the chosen day is said once: by the strip in Week view, by the header's title in Day view.
   const strip = compact && view === 'week'
   const showDayHeader = dayHeader && !compact
+  const showDayPanel = view === 'day' && dayPanel
 
-  return (
+  const gridNode = (
     <div
       data-slot={view === 'week' ? 'schedule-week' : 'schedule-day'}
       data-compact={compact || undefined}
       // Narrow, the view is never pressed under the least height of its hours: the calendar around it scrolls instead.
-      className={cn('flex flex-1 flex-col', !compact && 'min-h-0 overflow-hidden')}
+      className={cn('flex min-w-0 flex-1 flex-col', !compact && 'min-h-0 overflow-hidden')}
     >
       {/* Compact mobile week strip when Week view is on a narrow screen. */}
       {strip ? (
@@ -820,13 +1225,17 @@ export function TimeGridView<T extends ScheduleEvent>({
           {dates.map((date) => {
             const parts = parseScheduleDate(date)
             const isToday = date === today
+            const isWeekend = fmt.weekend.has(dayOfWeek(date))
             return (
               <div
                 key={date}
                 data-slot="schedule-day-header"
                 data-date={date}
                 data-today={isToday || undefined}
-                className="flex min-w-0 flex-col items-center justify-center gap-1 border-e border-line py-2 last:border-e-0"
+                className={cn(
+                  'flex min-w-0 flex-col items-center justify-center gap-1 border-e border-line py-2 last:border-e-0',
+                  isWeekend && 'bg-paper-2/35',
+                )}
               >
                 <span className={cn('text-2xs font-medium uppercase tracking-wide', isToday ? 'text-spot-ink' : 'text-ink-mute')}>
                   {fmt.weekdayShort.format(dateToLocalDate(date))}
@@ -1018,7 +1427,10 @@ export function TimeGridView<T extends ScheduleEvent>({
                     e.preventDefault()
                     onDropTimed(id, date, minutes)
                   }}
-                  className="relative min-w-0 border-e border-line last:border-e-0"
+                  className={cn(
+                    'relative min-w-0 border-e border-line last:border-e-0',
+                    fmt.weekend.has(dayOfWeek(date)) && 'bg-paper-2/25',
+                  )}
                 >
                   {hours.map((hour, index) => {
                     const startTime = formatMinutes(hour * 60)
@@ -1097,6 +1509,9 @@ export function TimeGridView<T extends ScheduleEvent>({
                         color={placement.event.color}
                         tone={placement.event.tone}
                         meta={placement.event.meta}
+                        people={liveMinutes >= 75 ? placement.event.people : undefined}
+                        join={liveMinutes >= 60 ? placement.event.join : undefined}
+                        onJoin={onEventJoin ? () => onEventJoin(placement.event) : undefined}
                         done={placement.event.done}
                         selected={selected}
                         compact={blockLines === 1}
@@ -1151,6 +1566,29 @@ export function TimeGridView<T extends ScheduleEvent>({
       </div>
     </div>
   )
+
+  if (!showDayPanel) return gridNode
+  return (
+    <div
+      data-slot="schedule-day-split"
+      className={cn('flex min-w-0 flex-1', compact ? 'flex-col' : 'min-h-0 flex-row overflow-hidden')}
+    >
+      {gridNode}
+      <DayDetailsPanel
+        anchor={anchor}
+        today={today}
+        nowMinutes={nowMinutes}
+        weekStart={weekStart}
+        events={events}
+        selectedEventId={selectedEventId}
+        compact={compact}
+        fmt={fmt}
+        words={words}
+        onDayPress={onDayPress}
+        onEventJoin={onEventJoin}
+      />
+    </div>
+  )
 }
 
 /* ———— Agenda View ———— */
@@ -1166,6 +1604,7 @@ export type AgendaViewProps<T extends ScheduleEvent> = {
   onEventSelect?: ((event: T) => void) | undefined
   onDayPress: (date: string) => void
   onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
+  onEventJoin?: ((event: T) => void) | undefined
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
 }
 
@@ -1180,6 +1619,7 @@ export function AgendaView<T extends ScheduleEvent>({
   onEventSelect,
   onDayPress,
   onEventDoneChange,
+  onEventJoin,
   renderEvent,
 }: AgendaViewProps<T>) {
   const days = React.useMemo(() => buildAgendaDays(anchor, agendaDays, events), [anchor, agendaDays, events])
@@ -1274,19 +1714,44 @@ export function AgendaView<T extends ScheduleEvent>({
                   const timeRange = item.startMinutes !== null
                     ? fmt.formatTimeRange(item.startMinutes, item.endMinutes ?? item.startMinutes + 60)
                     : undefined
+                  const hasPeople = Boolean(item.event.people && item.event.people.length > 0)
+                  const hasJoin = Boolean(item.event.join && (safeScheduleHref(item.event.join.href) || onEventJoin))
                   const defaultNode = (
-                    <ScheduleEventItem
-                      title={item.event.title}
-                      time={timeRange}
-                      color={item.event.color}
-                      tone={item.event.tone}
-                      meta={item.event.meta}
-                      done={item.event.done}
-                      selected={selected}
-                      size="comfortable"
-                      onDoneChange={doneChangeOf(onEventDoneChange, item.event)}
-                      onClick={() => onEventSelect?.(item.event)}
-                    />
+                    <div className="flex min-w-0 items-center gap-2">
+                      <div className="min-w-0 flex-1">
+                        <ScheduleEventItem
+                          title={item.event.title}
+                          time={timeRange}
+                          color={item.event.color}
+                          tone={item.event.tone}
+                          meta={item.event.meta}
+                          trailing={
+                            hasPeople ? (
+                              <AvatarGroup
+                                items={item.event.people!}
+                                max={3}
+                                size="xs"
+                                surface={selected ? 'quiet' : 'paper'}
+                                label={words.participants ?? 'Participants'}
+                              />
+                            ) : undefined
+                          }
+                          done={item.event.done}
+                          selected={selected}
+                          size="comfortable"
+                          onDoneChange={doneChangeOf(onEventDoneChange, item.event)}
+                          onClick={() => onEventSelect?.(item.event)}
+                        />
+                      </div>
+                      {hasJoin ? (
+                        <ScheduleJoinControl
+                          join={item.event.join!}
+                          onJoin={onEventJoin ? () => onEventJoin(item.event) : undefined}
+                          words={words}
+                          mode="row"
+                        />
+                      ) : null}
+                    </div>
                   )
                   return (
                     <React.Fragment key={`${day.date}-${item.event.id}`}>

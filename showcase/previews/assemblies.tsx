@@ -1,6 +1,7 @@
 // Compact visual examples for the assemblies in the showcase catalog.
 import { edits, fields, original, passages, template } from '../demos/document-data'
 import { avatarSeed, GeneratedAvatar } from '../../src/avatar-picker'
+import { Diagram } from '../../src/graph'
 import { GenerativeSurface } from '../../src/generative'
 import { FileChangesReview } from '../../src/code'
 import { fileChanges } from '../demos/file-changes'
@@ -29,10 +30,11 @@ export const assemblyPreviews = {
   'avatar-picker': <div className="size-16"><GeneratedAvatar seed={avatarSeed('Robin Vale', 0)} label="Robin Vale" /></div>,
   'decision-inbox': (
     <DecisionInbox
+      onOpen={() => {}}
       animated={false}
       decisions={[
         { id: 'p-1', title: 'Replace legacy hook?', tags: ['muro'], primary: 'Replace', secondary: 'Keep' },
-        { id: 'p-2', title: 'Remove shadowed copy', primary: 'Remove', secondary: 'Skip', collapsed: true },
+        { id: 'p-2', title: 'Review shadowed copy', collapsed: true },
       ]}
     />
   ),
@@ -260,6 +262,9 @@ export const assemblyPreviews = {
       <ScheduleEventItem title="Design critique" time="10:00" tone="spot" selected />
       <ScheduleEventItem title="API schema sync" time="11:30" tone="neutral" />
     </Column>
+  ),
+  diagram: (
+    <Diagram aria-label="Order class" type="class" nodes={[{ id: 'order', label: 'Order', members: ['+ id: UUID'], operations: ['+ submit()'] }]} edges={[]} />
   ),
   graph: (
     <Column gap="sm">

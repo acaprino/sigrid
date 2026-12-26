@@ -7,7 +7,7 @@
     {
       "name": "sigrid",
       "source": "./plugins/sigrid",
-      "description": "Seven skills for @acaprino/sigrid apps. Scaffold, build, theme, integrate Tauri, work with Sigrid Canvas and Antidraw layouts, review usability and audit results."
+      "description": "Eight skills for @acaprino/sigrid apps. Scaffold, build, theme, integrate Tauri, document architecture with C4 and UML, work with Sigrid Canvas and Antidraw layouts, review usability and audit results."
     }
   ]
 }

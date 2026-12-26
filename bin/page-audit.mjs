@@ -192,6 +192,7 @@ export function auditPage(options) {
     // day) is a control like any other, and is measured: so the cell is not one of these.
     'schedule-span-bar': { small: true },
     'schedule-time-block-trigger': { small: true, beneath: true },
+    'schedule-event-join': { small: true, beneath: true },
     'schedule-hour-slot': { beneath: true },
     'prompt-input-body': { mirrored: true },
     'lines-composer-body': { mirrored: true },

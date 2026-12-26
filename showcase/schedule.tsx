@@ -1,6 +1,7 @@
-// Live Schedule showcase demonstrating Month, Week, Day, Agenda and Timeline views with single-day, all-day,
-// multi-day spanning events, rows by date, drag-to-move, bottom-edge resize and standalone event components, a tray
-// of events without a date (dragged onto the calendar and back) and a checkbox that marks an event done.
+// Live Schedule showcase demonstrating Month, Week (7-day and 5-day workweek), Day (with optional companion Day details
+// side panel), Year, Agenda and Timeline views with single-day, all-day, multi-day spanning events, participant avatar
+// stacks, sibling meeting join actions, rows by date, drag-to-move, bottom-edge resize, standalone event components, a
+// tray of events without a date (dragged onto the calendar and back) and a checkbox that marks an event done.
 import { useState } from 'react'
 import { COLORS, useLocale, useWords } from '../src'
 import {
@@ -11,8 +12,9 @@ import {
   type ScheduleEvent,
   type ScheduleRow,
   type ScheduleSlot,
+  type ScheduleWeekDays,
 } from '../src/assemblies'
-import { Button, Card, Cluster, Column, Icon, Text } from '../src/primitives'
+import { Button, Card, Cluster, Column, Icon, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Code, Row, Section } from './parts'
 
 const ANCHOR = '2026-12-03'
@@ -28,11 +30,45 @@ const INITIAL_EVENTS: readonly ScheduleEvent[] = [
   { id: 'offsite', title: 'Product planning offsite', start: '2026-12-02', end: '2026-12-04', allDay: true, color: COLORS[4], row: 'product' },
   { id: 'release', title: 'v2.4 release window', start: '2026-12-05', end: '2026-12-08', allDay: true, color: COLORS[1], row: 'engineering' },
   { id: 'standup', title: 'Daily standup', start: '2026-12-03T09:00', end: '2026-12-03T09:30', color: COLORS[5], meta: 'Studio B', row: 'engineering' },
-  { id: 'design', title: 'Design critique', start: '2026-12-03T10:00', end: '2026-12-03T11:30', color: COLORS[3], meta: 'Figma room', row: 'design' },
-  { id: 'sync', title: 'API schema sync', start: '2026-12-03T10:30', end: '2026-12-03T11:30', color: COLORS[6], meta: 'Call', row: 'engineering' },
+  {
+    id: 'design',
+    title: 'Design critique',
+    start: '2026-12-03T10:00',
+    end: '2026-12-03T11:30',
+    color: COLORS[3],
+    meta: 'Figma room',
+    row: 'design',
+    people: [
+      { name: 'Elena Rossi' },
+      { name: 'Marco Bianchi' },
+      { name: 'Sara Conti' },
+      { name: 'Luca Ferri' },
+    ],
+    join: { label: 'Google Meet', href: 'https://meet.google.com' },
+  },
+  {
+    id: 'sync',
+    title: 'API schema sync',
+    start: '2026-12-03T10:30',
+    end: '2026-12-03T11:30',
+    color: COLORS[6],
+    meta: 'Call',
+    row: 'engineering',
+    people: [{ name: 'Nadia Okafor' }, { name: 'Tomas Lindqvist' }],
+    join: { label: 'Zoom', href: 'https://zoom.us' },
+  },
   { id: 'lunch', title: 'Team lunch', start: '2026-12-03T12:30', end: '2026-12-03T13:30', color: COLORS[2] },
   { id: 'review', title: 'Accessibility pass', start: '2026-12-04T14:00', end: '2026-12-04T15:30', color: COLORS[0], done: true, row: 'design' },
-  { id: 'retro', title: 'Sprint retrospective', start: '2026-12-04T16:00', end: '2026-12-04T17:00', color: COLORS[5], row: 'product' },
+  {
+    id: 'retro',
+    title: 'Sprint retrospective',
+    start: '2026-12-04T16:00',
+    end: '2026-12-04T17:00',
+    color: COLORS[5],
+    row: 'product',
+    people: [{ name: 'Elena Rossi' }, { name: 'Nadia Okafor' }, { name: 'Sara Conti' }],
+    join: { label: 'Google Meet', href: 'https://meet.google.com' },
+  },
 ]
 
 // Events without a date yet: they wait in the tray under the view until one is dragged onto a day or an hour.
@@ -78,6 +114,8 @@ export function ScheduleExample({ animated }: { animated: boolean }) {
   const [events, setEvents] = useState<readonly ScheduleEvent[]>(INITIAL_EVENTS)
   const [unscheduled, setUnscheduled] = useState<readonly ScheduleEvent[]>(INITIAL_UNSCHEDULED)
   const [selectedId, setSelectedId] = useState<string | null>('design')
+  const [weekDaysCount, setWeekDaysCount] = useState<ScheduleWeekDays>(7)
+  const [dayPanel, setDayPanel] = useState(true)
   const [counter, setCounter] = useState(1)
   const words = useWords().schedule
   const locale = useLocale()
@@ -132,6 +170,25 @@ export function ScheduleExample({ animated }: { animated: boolean }) {
 
   return (
     <Column gap="md">
+      <Cluster gap="sm" wrap>
+        <ToggleGroup
+          aria-label="Week columns"
+          value={String(weekDaysCount)}
+          onValueChange={(next) => setWeekDaysCount(next === '5' ? 5 : 7)}
+          animated={animated}
+        >
+          <ToggleGroupItem value="7">7-day week</ToggleGroupItem>
+          <ToggleGroupItem value="5">5-day workweek</ToggleGroupItem>
+        </ToggleGroup>
+        <Button
+          size="sm"
+          variant="outline"
+          aria-pressed={dayPanel}
+          onClick={() => setDayPanel((cur) => !cur)}
+        >
+          Day details panel
+        </Button>
+      </Cluster>
       <div className="h-[36rem] overflow-hidden rounded-lg border border-line">
         <Schedule
           aria-label="Team schedule"
@@ -139,9 +196,11 @@ export function ScheduleExample({ animated }: { animated: boolean }) {
           rows={TEAMS}
           rowsLabel="Team"
           defaultView="week"
+          weekDays={weekDaysCount}
+          dayPanel={dayPanel}
           defaultDate={ANCHOR}
           today={ANCHOR}
-          nowMinutes={10 * 60 + 45}
+          nowMinutes={9 * 60 + 45}
           startHour={8}
           endHour={19}
           scrollToHour={8}
@@ -208,12 +267,20 @@ export function Schedules({ animated }: { animated: boolean }) {
       title="Schedule"
       icon="date"
       unframed
-      note={<>Import <Code>Schedule</Code>, <Code>ScheduleEventItem</Code>, <Code>ScheduleSpanBar</Code> and <Code>ScheduleTimeBlock</Code> from <Code>@acaprino/sigrid/assemblies</Code>. Switch between Month, Week, Day and Agenda views, drag events between days or hours via <Code>onEventMove</Code>, and resize timed blocks via <Code>onEventResize</Code> (pointer or ArrowUp/ArrowDown). Events without a date wait in the tray of <Code>unscheduled</Code> under the view: drag one onto a day or an hour, or a dated one onto the tray (<Code>onEventUnschedule</Code>). With <Code>onEventDoneChange</Code> each event has a checkbox that marks it done; with <Code>onNavigate</Code> the arrows and Today ask the app for the period instead of moving the date. With <Code>rows</Code> the Timeline view lays the same events on one row for each value of an axis the app chooses (a team, a calendar, a room) against one column for each date.</>}
+      note={<>Import <Code>Schedule</Code>, <Code>ScheduleEventItem</Code>, <Code>ScheduleSpanBar</Code> and <Code>ScheduleTimeBlock</Code> from <Code>@acaprino/sigrid/assemblies</Code>. Switch between Month, Week (<Code>weekDays</Code> <Code>7</Code> or <Code>5</Code>), Day (with optional <Code>dayPanel</Code> mini-calendar and upcoming-event inspector), Year and Agenda views, attach <Code>people</Code> avatar stacks and sibling <Code>join</Code> links (<Code>onEventJoin</Code>), drag events between days or hours via <Code>onEventMove</Code>, and resize timed blocks via <Code>onEventResize</Code> (pointer or ArrowUp/ArrowDown). Events without a date wait in the tray of <Code>unscheduled</Code> under the view: drag one onto a day or an hour, or a dated one onto the tray (<Code>onEventUnschedule</Code>). With <Code>onEventDoneChange</Code> each event has a checkbox that marks it done; with <Code>onNavigate</Code> the arrows and Today ask the app for the period instead of moving the date. With <Code>rows</Code> the Timeline view lays the same events on one row for each value of an axis the app chooses (a team, a calendar, a room) against one column for each date.</>}
     >
       <ScheduleExample animated={animated} />
       <Row label="Timeline alone: rows in groups, fourteen dates">
         <div className="w-full min-w-0">
           <ScheduleTimelineExample />
+        </div>
+      </Row>
+      <Row label="Choose nights with two presses. The occupied night cannot be crossed.">
+        <div className="h-80 w-full min-w-0">
+          <Schedule aria-label="Choose a stay" views={['timeline']} defaultView="timeline"
+            defaultDate="2026-11-11" today="2026-11-11" timelineDays={7} rows={[{ id: 'arno', label: 'Arno' }]}
+            events={[{ id: 'guest', title: 'Booked', row: 'arno', start: '2026-11-14' }]}
+            rangeUnit="nights" isUnavailable={date => date === '2026-11-14'} onRangeSelect={() => {}} />
         </div>
       </Row>
       <Row label="Composable event primitives">
@@ -223,8 +290,17 @@ export function Schedules({ animated }: { animated: boolean }) {
         <div className="w-64">
           <ScheduleSpanBar title="Product planning offsite" detail="Day 2 of 3" color={COLORS[4]} continuesBefore continuesAfter />
         </div>
-        <div className="h-20 w-64">
-          <ScheduleTimeBlock title="API schema sync" startTime="10:30" timeRange="10:30 – 11:30" color={COLORS[6]} meta="Call" selected />
+        <div className="h-24 w-64">
+          <ScheduleTimeBlock
+            title="API schema sync"
+            startTime="10:30"
+            timeRange="10:30 – 11:30"
+            color={COLORS[6]}
+            meta="Call"
+            people={[{ name: 'Nadia Okafor' }, { name: 'Tomas Lindqvist' }]}
+            join={{ label: 'Zoom', href: 'https://zoom.us' }}
+            selected
+          />
         </div>
       </Row>
     </Section>

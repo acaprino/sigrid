@@ -10,10 +10,29 @@ Install it in the agent host. Install the toolkit in the app. A project can also
 | Start in an empty folder | [`sigrid-new-app`](skills/sigrid-new-app/SKILL.md) | Create a Sigrid app for tracking invoices with a list and a detail screen. |
 | Change an existing screen | [`sigrid`](skills/sigrid/SKILL.md) | Add an Archive command and offer Undo from the notice. |
 | Compare frames or review an Antidraw layout | [`sigrid-canvas`](skills/sigrid-canvas/SKILL.md) | Compare the phone and tablet frames and summarize the selected comments. |
+| Document a repository | [`sigrid-diagrams`](skills/sigrid-diagrams/SKILL.md) | Trace one feature through the four C4 levels and cite each dependency. |
 | Change appearance or preferences | [`sigrid-theme`](skills/sigrid-theme/SKILL.md) | Apply Ashfall and preview the brand colour in light and dark. |
 | Run as a native app in Tauri | [`sigrid-native`](skills/sigrid-native/SKILL.md) | Wrap the app for macOS and Android, with the system's menus, bars and share sheet. |
 | Review usability | [`sigrid-review`](skills/sigrid-review/SKILL.md) | Review the payment flow at phone and desktop widths without editing it. |
 | Report measured coverage | [`sigrid-audit`](skills/sigrid-audit/SKILL.md) | Audit the configured pages and list any skipped checks. |
+
+## From a repository to a diagram
+
+Try “Use sigrid-diagrams to document the order flow. Show the four C4 views and the sequence of calls.
+Verify each dependency in the source and flag missing evidence.” The agent can inspect repositories
+in any language. The optional generator checks source locations and builds Markdown without executing
+the target project. The agent checks what each reference establishes.
+
+To try the bundled example in a Sigrid toolkit checkout, run the following from the repository root.
+
+```sh
+skill=plugins/sigrid/skills/sigrid-diagrams
+node "$skill/scripts/c4.mjs" < "$skill/examples/catalog.json"
+```
+
+Read the [skill](skills/sigrid-diagrams/SKILL.md) for the input format. The output shows how
+`sigrid-catalog --search` gets from a command to word matching. In a Sigrid app pass the result
+to a Markdown reader with `diagramPlugin` from `@acaprino/sigrid/graph` when that export is available.
 
 ## From a Sigrid Canvas selection
 
@@ -45,11 +64,12 @@ npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker
 npm exec --no -- sigrid-catalog Chat Inquiry ChainOfThought AgentSteering
 npm exec --no -- sigrid-catalog GenerativeSurface generativePlugin SIGRID_GENERATIVE
 npm exec --no -- sigrid-catalog MaterialSurface GraphCanvas
+npm exec --no -- sigrid-catalog Diagram diagramPlugin validateDiagram
 npm exec --no -- sigrid-catalog --search-icons "scontrino"
 npm exec --no -- sigrid-audit --help
 ```
 
-All seven skills use “How to apply the rules” in the installed `DESIGN.md`. Start there for shared
+For interface work, the skills use “How to apply the rules” in the installed `DESIGN.md`. Start there for shared
 behaviour, theme defaults and the role of each guide. Follow the installed APIs for that version.
 
 For collapsible details and secondary actions, use “Summaries and secondary actions” in
@@ -70,7 +90,11 @@ frame. Use the import printed by the installed catalogue, including dedicated en
 
 For an app header, try “Use the Node pulse background if my installed version supports it and
 check the still view.” The theme skill uses `MaterialSurface` and the installed `docs/motion.md`.
-Use `GraphCanvas` for data that people need to navigate. For an architecture diagram, try “Draw our services
+For a codebase with checkout, try “Trace an order from the UI to persistence. Give me a C4 container
+diagram and a sequence diagram in separate sigrid-diagram fences. Cite the file and symbol for each hop.
+List gaps separately.” Use the installed `docs/diagrams.md` and `agents/diagrams.md` when available.
+
+Use `GraphCanvas` for a map that people navigate. Try “Draw our services
 as a diagram with kinds in colour, the trust boundary as an area and the request as a running flow.”
 
 Follow [the audit skill](skills/sigrid-audit/SKILL.md) and the installed `docs/checks.md` when available.

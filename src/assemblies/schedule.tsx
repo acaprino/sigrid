@@ -1,13 +1,18 @@
-// A full-screen event calendar in the style of Google Calendar: month, week, day, agenda and timeline views with
+// A full-screen event calendar in the style of Google Calendar: month, week, day, year, agenda and timeline views with
 // single-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,
 // `ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build
 // companion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and
 // the current time (R2), and single-action toolbar hygiene (R3).
-// - Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists
-//   single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).
-// - Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves
-//   overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and
-//   supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).
+// - Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, labels month
+//   boundaries (`Dec 1`), lists single-day timed events underneath per column, and opens a `Popover` for overflowing
+//   days (`+N more`).
+// - Year view lays out all twelve months in a container-responsive grid (`4×3` → `3×4` → `2×6` → `1×12`) with month
+//   headers that drill into Month view, day cells that drill into Day view, and event presence marks.
+// - Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid (supporting both
+//   7-day weeks and 5-day workweeks via `weekDays={5}`), resolve overlapping timed events into side-by-side columns,
+//   show optional participant avatar stacks and sibling join controls on roomy blocks, draw a spot-coloured
+//   current-time indicator on today, offer an optional `dayPanel` inspector in Day view, and support desktop
+//   drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).
 // - Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app
 //   chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or
 //   `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).
@@ -36,6 +41,7 @@ import { Select } from '../primitives/select'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group'
 import { useLocale, useWords } from '../words'
 import {
+  dayOfWeek,
   monthWeeks,
   normalizeScheduleEvent,
   placeAtTime,
@@ -47,7 +53,9 @@ import {
   weekDays,
   type ScheduleEvent,
   type ScheduleRow,
+  type ScheduleRangeOptions,
   type ScheduleView,
+  type ScheduleWeekDays,
 } from './schedule-model'
 import {
   SCHEDULE_EVENT_TYPE,
@@ -62,31 +70,43 @@ import {
   type ScheduleTimeBlockProps,
 } from './schedule-events'
 import { TimelineView } from './schedule-timeline'
-import { AgendaView, MonthView, TimeGridView, UnscheduledTray } from './schedule-views'
+import { AgendaView, MonthView, TimeGridView, UnscheduledTray, YearView } from './schedule-views'
 
 /** A step of the Today button and the two arrows of the header, for `Schedule.onNavigate`. */
 export type ScheduleStep = 'previous' | 'today' | 'next'
 
-const DEFAULT_VIEWS: readonly ScheduleView[] = ['month', 'week', 'day', 'agenda']
+const DEFAULT_VIEWS: readonly ScheduleView[] = ['month', 'week', 'day', 'year', 'agenda']
 const DEFAULT_VIEWS_WITH_ROWS: readonly ScheduleView[] = [...DEFAULT_VIEWS, 'timeline']
 const NO_ROWS: readonly ScheduleRow[] = []
 const COMPACT_SCHEDULE_WIDTH = 640
 // On a narrow frame, more views than this are offered in a menu instead of a row of segments.
 const COMPACT_VIEW_SEGMENTS = 3
 
-export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
+export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = ScheduleRangeOptions & {
   /** Accessible name of the calendar region («Team schedule»). */
   'aria-label': string
   /** All events to display (single-day timed, all-day and multi-day). */
   events: readonly T[]
-  /** Controlled active view (`month`, `week`, `day`, `agenda`, `timeline`). */
+  /** Controlled active view (`month`, `week`, `day`, `year`, `agenda`, `timeline`). */
   view?: ScheduleView | undefined
   /** Initial view when uncontrolled. Default `week`. */
   defaultView?: ScheduleView | undefined
   /** Called when the user switches view. */
   onViewChange?: ((view: ScheduleView) => void) | undefined
-  /** Views offered in the view switcher. Default `['month', 'week', 'day', 'agenda']`, and `timeline` after them when `rows` is given. */
+  /** Views offered in the view switcher. Default `['month', 'week', 'day', 'year', 'agenda']`, and `timeline` after them when `rows` is given. */
   views?: readonly ScheduleView[] | undefined
+  /**
+   * Number of days shown per week in Week view: `7` for the full week (default) or `5` for the workweek (skipping
+   * locale weekend days, or taking the first five days from `weekStart` when the locale defines more or fewer than two).
+   */
+  weekDays?: ScheduleWeekDays | undefined
+  /**
+   * When `true`, Day view pairs its hourly column with a companion `Day details` side panel containing a mini month
+   * navigator and the active event's details (auto-selecting the current or next upcoming event on `today`, or the
+   * first event on other dates), participants list and join action. Leave `false` (default) when the screen already
+   * mounts an `AppShell inspector`.
+   */
+  dayPanel?: boolean | undefined
   /**
    * The rows of Timeline view, in order: the values of the axis the app chose (calendars, rooms, people, projects).
    * Events that name none of them go on one trailing row («Unassigned»).
@@ -159,6 +179,8 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
   onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
   /** Called when a timed event's bottom edge is dragged or resized with ArrowUp/ArrowDown. */
   onEventResize?: ((event: T, next: { start: string; end: string }) => void) | undefined
+  /** Called when an event's sibling join action (`event.join`) is activated. */
+  onEventJoin?: ((event: T) => void) | undefined
   /** Optional custom event renderer receiving the default Sigrid event component and layout context. */
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
   /** Optional trailing toolbar actions (for example, the screen's single solid `+ New event` button, R3). */
@@ -214,7 +236,7 @@ function useLiveMinutes(override: number | undefined): number {
   return override ?? minutes
 }
 
-/** Full-screen Google Calendar-style schedule with Month, Week, Day and Agenda views, and a Timeline of rows by date. */
+/** Full-screen Google Calendar-style schedule with Month, Week, Day, Year and Agenda views, and a Timeline of rows by date. */
 function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   'aria-label': ariaLabel,
   events,
@@ -222,10 +244,13 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   defaultView = 'week',
   onViewChange,
   views: viewsProp,
+  weekDays: weekDaysCount = 7,
+  dayPanel = false,
   rows,
   rowOf,
   rowsLabel,
   timelineDays,
+  range, onRangeSelect, onRangeCancel, isUnavailable, rangeUnit,
   date: dateProp,
   defaultDate,
   onDateChange,
@@ -238,6 +263,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   onSlotSelect,
   onEventMove,
   onEventResize,
+  onEventJoin,
   unscheduled,
   unscheduledLabel,
   onEventUnschedule,
@@ -312,12 +338,37 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   }
 
   const fmt = React.useMemo(() => makeScheduleFormatters(locale), [locale])
+  const weeks = React.useMemo(() => monthWeeks(anchor, weekStart), [anchor, weekStart])
+  const currentWeekDates = React.useMemo(() => weekDays(anchor, weekStart), [anchor, weekStart])
+  const activeWeekDates = React.useMemo(() => {
+    if (weekDaysCount !== 5) return currentWeekDates
+    const workdays = currentWeekDates.filter((d) => !fmt.weekend.has(dayOfWeek(d)))
+    return workdays.length === 5 ? workdays : currentWeekDates.slice(0, 5)
+  }, [currentWeekDates, weekDaysCount, fmt])
+  const visibleTimeDates = view === 'day' || compact ? [anchor] : activeWeekDates
+  const timelineRange = React.useMemo(() => timelineDates(anchor, timelineDays), [anchor, timelineDays])
+
   const title = React.useMemo(
-    () => fmt.formatPeriodTitle(anchor, view, weekStart, agendaDays, timelineDays, compact),
-    [anchor, view, weekStart, agendaDays, timelineDays, fmt, compact],
+    () => fmt.formatPeriodTitle(anchor, view, weekStart, agendaDays, timelineDays, compact, activeWeekDates),
+    [anchor, view, weekStart, agendaDays, timelineDays, fmt, compact, activeWeekDates],
   )
   // On a narrow frame more views than fit beside the actions are a menu, so the header keeps one row for them.
   const viewMenu = compact && activeViews.length > COMPACT_VIEW_SEGMENTS
+  const prevLabel = words.previousOf ? words.previousOf(view) : words.previous
+  const nextLabel = words.nextOf ? words.nextOf(view) : words.next
+  const todayDisabled = !onNavigate && (
+    compact || view === 'day' || view === 'agenda'
+      ? anchor === today
+      : view === 'week'
+        ? visibleTimeDates.includes(today)
+        : view === 'month'
+          ? anchor.slice(0, 7) === today.slice(0, 7)
+          : view === 'year'
+            ? anchor.slice(0, 4) === today.slice(0, 4)
+            : timelineDays === undefined
+              ? anchor.slice(0, 7) === today.slice(0, 7)
+              : anchor === today
+  )
 
   const eventById = React.useMemo(() => new Map(events.map((e) => [e.id, e])), [events])
   // The events without a date, looked up first by every drop: they have no start to shift.
@@ -343,6 +394,20 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
       setView('day')
     }
   }, [onDaySelect, setDate, setView])
+
+  const handleYearMonthPress = React.useCallback((firstOfMonth: string) => {
+    setDate(firstOfMonth)
+    if (activeViews.includes('month')) setView('month')
+  }, [setDate, activeViews, setView])
+
+  const handleYearDayPress = React.useCallback((clickedDate: string) => {
+    setDate(clickedDate)
+    if (onDaySelect) {
+      onDaySelect(clickedDate)
+    } else if (activeViews.includes('day')) {
+      setView('day')
+    }
+  }, [setDate, onDaySelect, activeViews, setView])
 
   const handleDropOnRow = React.useCallback((eventId: string, targetDate: string, row: string | null) => {
     if (!onEventMove) return
@@ -425,14 +490,10 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
     month: words.month,
     week: words.week,
     day: words.day,
+    year: words.year ?? 'Year',
     agenda: words.agenda,
     timeline: words.timeline,
   }
-
-  const weeks = React.useMemo(() => monthWeeks(anchor, weekStart), [anchor, weekStart])
-  const currentWeekDates = React.useMemo(() => weekDays(anchor, weekStart), [anchor, weekStart])
-  const visibleTimeDates = view === 'day' || compact ? [anchor] : currentWeekDates
-  const timelineRange = React.useMemo(() => timelineDates(anchor, timelineDays), [anchor, timelineDays])
 
   return (
     <section
@@ -454,14 +515,20 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
       >
         <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
           <div className="flex max-w-full flex-wrap items-center gap-2">
-            <Button size="sm" variant="outline" className="h-auto min-h-(--control-sm) max-w-full whitespace-normal wrap-anywhere" onClick={() => navigate('today')}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={todayDisabled}
+              className="h-auto min-h-(--control-sm) max-w-full whitespace-normal wrap-anywhere"
+              onClick={() => navigate('today')}
+            >
               {words.today}
             </Button>
             <div className="inline-flex items-center">
               <Button
                 size="icon-sm"
                 variant="ghost"
-                aria-label={words.previous}
+                aria-label={prevLabel}
                 className="pointer-coarse:min-w-(--touch-target)"
                 onClick={() => navigate('previous')}
               >
@@ -470,7 +537,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
               <Button
                 size="icon-sm"
                 variant="ghost"
-                aria-label={words.next}
+                aria-label={nextLabel}
                 className="pointer-coarse:min-w-(--touch-target)"
                 onClick={() => navigate('next')}
               >
@@ -545,6 +612,19 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
         />
       ) : null}
 
+      {view === 'year' ? (
+        <YearView
+          anchor={anchor}
+          today={today}
+          weekStart={weekStart}
+          events={events}
+          fmt={fmt}
+          words={words}
+          onMonthPress={handleYearMonthPress}
+          onDayPress={handleYearDayPress}
+        />
+      ) : null}
+
       {view === 'week' || view === 'day' ? (
         <TimeGridView
           view={view}
@@ -552,7 +632,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           today={today}
           nowMinutes={nowMinutes}
           dates={visibleTimeDates}
-          allWeekDates={currentWeekDates}
+          allWeekDates={activeWeekDates}
           events={events}
           selectedEventId={selectedEventId}
           startHour={startHour}
@@ -571,6 +651,9 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           onDropAllDay={handleDropAllDay}
           onResizeCommit={onEventResize ? handleResizeCommit : undefined}
           onEventDoneChange={onEventDoneChange}
+          onEventJoin={onEventJoin}
+          weekStart={weekStart}
+          dayPanel={dayPanel}
           dayHeader={header || view !== 'day'}
           renderEvent={renderEvent}
         />
@@ -588,6 +671,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           onEventSelect={onEventSelect}
           onDayPress={handleDayPress}
           onEventDoneChange={onEventDoneChange}
+          onEventJoin={onEventJoin}
           renderEvent={renderEvent}
         />
       ) : null}
@@ -598,6 +682,11 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           today={today}
           nowMinutes={nowMinutes}
           dates={timelineRange}
+          range={range}
+          onRangeSelect={onRangeSelect}
+          onRangeCancel={onRangeCancel}
+          isUnavailable={isUnavailable}
+          rangeUnit={rangeUnit}
           rows={rows ?? NO_ROWS}
           rowOf={rowOf}
           rowsLabel={rowsLabel}
@@ -605,7 +694,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           selectedEventId={selectedEventId}
           compact={compact}
           touch={coarse}
-          canDrag={canDrag}
+          canDrag={canDrag && !onRangeSelect}
           fmt={fmt}
           words={words}
           onEventSelect={onEventSelect}

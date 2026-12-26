@@ -4,6 +4,11 @@
 
 Paths in code examples start at the repository or installed package root.
 
+## Rates and availability
+
+See [offers and dates](chat-offers-and-ranges.md) for `SnapshotCard`, `ComparisonList`, blocked dates,
+quick choices and the two conventions for the end of a stay.
+
 ## Cover type and instruments
 
 Use `Heading size="display"` once for a cover. Choose its semantic level independently. A large figure still
@@ -1173,7 +1178,8 @@ underlined and not followed, with its address as a hint; `onLink(href)` makes th
 address to the app (http(s), mailto, and the places of the same documents: `#anchor`, `/path`, `./page.md`; any other
 scheme stays text). `plugins` (a list of `MarkdownPlugin`: `languages` and `render({ code, lang, source, open })`) draw a
 fenced block of their language in place of the code box: `mermaidPlugin` (`@acaprino/sigrid/mermaid`) draws a
-«```mermaid» fence as a diagram, `generativePlugin` (`@acaprino/sigrid/generative`) draws a «```sigrid-ui» fence as a
+«```mermaid» fence as a diagram, [diagramPlugin](diagrams.md#markdown-and-coding-agents) draws `sigrid-diagram`
+fences from JSON, `generativePlugin` (`@acaprino/sigrid/generative`) draws a «```sigrid-ui» fence as a
 live streaming `GenerativeSurface`, and an app writes its own the same way, out of the toolkit's parts (a «```metric»
 fence drawn with `Metric`); `open` is true while the closing fence has not arrived yet, and `source` is the block as code, for a plugin that cannot draw the text it was given.
 
@@ -1328,7 +1334,7 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   `VirtualConversation` (`@acaprino/sigrid/virtual`), which draws only the turns in sight.
 - `Message` with `from="user"` is a quiet block at the end of the row; `from="assistant"` is plain text on the page,
   Markdown when it is a string. Under it, only the actions asked for: `copyText`, `onRetry`, `onVote` (with `vote`),
-  and the app's own (`actions`).
+  and the app's own (`actions`). `below` holds what a user's message has besides its words, under the bubble.
 - `PromptInput` grows with the text up to eight lines. Enter sends, Shift+Enter makes a new line (with a finger Enter
   makes a new line and the button sends). Its one button sends; while `busy` it stops the answer (`onStop`), in the
   same place (R14). While `busy`, supplying `onQueue` lets Enter (or «Queue») queue a follow-up for the next turn, and
@@ -1362,7 +1368,10 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   `Reasoning`, `ChainOfThought` (`thoughtSteps`), `AgentTrail` (`trail`, flush `plain`), `ToolCall` (`tools`),
   mid-turn steer chips and inline bends (`steer`, `steers`, `onQueue`, `onSteer`, `onRemoveSteer`), `PermissionRequest`
   (`permissions`) and `Inquiry` (`inquiries`: settled receipts sit above the final prose alongside completed tools,
-  while unresolved cards wait at the foot of the turn).
+  while unresolved cards wait at the foot of the turn). With `parts` a turn is an ordered list (`ChatPart`) that also holds
+  the app's own components (`cards`, `defineChatCard`) and keeps its order after an answer. `ref.reveal(id)` brings a part
+  into view and `pendingRequests` lists what waits for the person. See
+  [Cards of the app in a conversation](ai-documents.md#cards-of-the-app-in-a-conversation).
 - `ResponseStream` (`/assemblies`) draws one controlled agent answer through its four states (`status`: `streaming`,
   `stopped`, `failed`, `done`): keep appending to `text` while it writes (a trailing partial word waits until whole;
   triple-or-more backtick fences become copyable, horizontally scrollable code blocks). `steer` renders mid-stream
@@ -1379,7 +1388,9 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 - `PermissionRequest` (`/components`) is a request for one right that waits for the person's answer (a tool that
   wants to reach a host outside, a command someone proposes): the `title` says who asks and what, `items` exactly
   what would happen, `scopes` how long the answer may hold, and `onAllow(scope)` / `onDeny(scope)` take the answer.
-  One card for one request; with a `decision` it is one line, with «Change» when `onChange` is given.
+  One card for one request; with a `decision` it is one line, with «Change» when `onChange` is given, that opens on what
+  was asked. The handlers may return a promise. `expiresAt` with `onRenew`, `holdToAllow`, the nine `decision.status` and
+  `decision.followUp` are in [Approvals, from the question to the receipt](ai-documents.md#approvals-from-the-question-to-the-receipt).
 - `LineChart`, `BarChart`, `ComboChart`, `PieChart` and `RadialGauge` (`/chart`) take an accessible chart name and use Sigrid's
   palette. When the first series has no `hue`, it follows the accent. Other automatic hues avoid it. Legends follow the supplied
   order. `LineChart` and `BarChart` measure the labels on the Y axis. Use `formatAxis` for numeric ticks and
@@ -1852,6 +1863,11 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     Source panes start with literal text. In split view the tool follows the last pane focused. Markdown source
     and `MarkdownDocument` can convert clipboard HTML to Markdown. Image files retain their normal upload path.
 
+  - `./graph` exports [Diagram](diagrams.md), `DIAGRAM_TYPES`, `validateDiagram` and `diagramPlugin`.
+    Use `Diagram` for UML, C4, DAG, DFD and generic graph notation from nodes and edges. Its graph view uses
+    the same stylesheet and controls as `GraphCanvas`. Its handle exports SVG and PNG.
+    For Markdown alone, import `diagramPlugin` and omit the canvas stylesheet. See
+    [21 valid examples](../agents/diagrams.md) and [input limits](diagrams.md#markdown-and-coding-agents).
   - `./graph` (with the stylesheet `./graph.css`): `GraphCanvas`, on React Flow for the canvas and dagre for the
     places. A graph of things and what joins them, laid out by itself in ranks (`direction="right"` or `"down"`) or
     drawn where the app laid it out (below), to
@@ -2458,6 +2474,7 @@ for commands, report fields and [release differences](checks.md#release-differen
 The [installation guide](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) covers Claude Code,
 Antigravity, Codex, OpenCode, Pi, DeepSeek Harness and Hermes Agent. Use `sigrid-new-app` for scaffolding,
 `sigrid` for screens, `sigrid-canvas` for [Antidraw layouts and agent handoffs](design-canvas.md),
+`sigrid-diagrams` for [repository diagrams with source references](diagrams.md#trace-a-repository),
 `sigrid-theme` for appearance, `sigrid-native` for a Tauri window or phone,
 `sigrid-review` for a design review and `sigrid-audit` for a report of measured findings and remaining manual checks. The showcase's **For agents** page has
 copyable prompts and host-specific commands. The generated apps also work with agents that read project
@@ -2473,7 +2490,7 @@ Every merge of `develop` into `main` publishes a [GitHub Release](https://github
   `agents/`, `docs/`, `tools/zero-slop-design/`, `AGENTS.md`, `DESIGN.md`, `llms.txt`, `LICENSE`, `THIRD_PARTY.md`,
   `README.md` and `provenance.json`, with `package.json` itself.
 - `sigrid-plugin-<version>.zip`: the self-contained agent plugin bundle (`plugins/sigrid/`), with its
-  host adapters, seven skills and manifests aligned to `<version>`.
+  host adapters, eight skills and manifests aligned to `<version>`.
 - `manifest.json`: `{ "version", "packages": [{ "name", "file", "sha256" }], "plugin": { "name", "file", "sha256" } }`,
   the SHA-256 of the package and of the plugin bundle.
 - `SHA256SUMS`: `<sha256>  <file>` for every other file of the release.

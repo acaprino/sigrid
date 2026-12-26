@@ -1,0 +1,47 @@
+[
+  {
+    "type": "c4-context",
+    "nodes": [
+      { "id": "developer", "label": "Developer", "role": "person", "refs": [["bin/sigrid-catalog.mjs", "sigrid-catalog --search QUERY"]] },
+      { "id": "catalog", "label": "Sigrid catalogue", "refs": [["package.json", "\"sigrid-catalog\": \"./bin/sigrid-catalog.mjs\""]] }
+    ],
+    "edges": [
+      { "from": "developer", "to": "catalog", "label": "Searches by task", "refs": [["bin/sigrid-catalog.mjs", "const searching = flags.includes('--search')"]] }
+    ]
+  },
+  {
+    "type": "c4-container",
+    "parent": "catalog",
+    "nodes": [
+      { "id": "cli", "label": "sigrid-catalog", "detail": "Node.js", "refs": [["bin/sigrid-catalog.mjs", "#!/usr/bin/env node"]] },
+      { "id": "index", "label": "Showcase index", "role": "database", "detail": "Local JSON file", "refs": [["scripts/agents.mjs", "path: 'agents/discovery.json'"]] }
+    ],
+    "edges": [
+      { "from": "cli", "to": "index", "label": "Reads discovery.json", "refs": [["bin/sigrid-catalog.mjs", "searching ? '../agents/discovery.json'"]] }
+    ]
+  },
+  {
+    "type": "c4-component",
+    "parent": "cli",
+    "nodes": [
+      { "id": "search", "label": "Search command", "refs": [["bin/sigrid-catalog.mjs", "if (searching) {"]] },
+      { "id": "match", "label": "Word matching", "refs": [["bin/discovery.mjs", "export function searchMatcher("]] },
+      { "id": "score", "label": "Partial ranking", "refs": [["bin/discovery.mjs", "export function needScore("]] }
+    ],
+    "edges": [
+      { "from": "search", "to": "match", "label": "Matches all words", "refs": [["bin/sigrid-catalog.mjs", "const matches = searchMatcher(query)"], ["bin/sigrid-catalog.mjs", "rows.filter(row => matches("]] },
+      { "from": "search", "to": "score", "label": "Ranks demos if no exact hit", "refs": [["bin/sigrid-catalog.mjs", "const near = exact.length ? []"], ["bin/sigrid-catalog.mjs", "score: needScore(query,"]] }
+    ]
+  },
+  {
+    "type": "c4-code",
+    "parent": "match",
+    "nodes": [
+      { "id": "matcher", "label": "searchMatcher(query)", "operations": ["words.every(word => text.includes(word))"], "refs": [["bin/discovery.mjs", "return text => words.every("]] },
+      { "id": "normalize", "label": "searchText(value)", "refs": [["bin/discovery.mjs", "export function searchText("]] }
+    ],
+    "edges": [
+      { "from": "matcher", "to": "normalize", "label": "Normalizes the query", "relation": "dependency", "refs": [["bin/discovery.mjs", "const words = searchText(query).split("]] }
+    ]
+  }
+]

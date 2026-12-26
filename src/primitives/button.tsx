@@ -62,6 +62,7 @@ const HOLD_DEFAULT_MS = MOTION_TIMING.hold
 const HOLD_MIN_MS = 250
 const HOLD_MAX_MS = 5000
 const HOLD_SLOP_PX = 12
+const HOLD_LIFT_MS = 400
 const NOOP = () => {}
 const SERVER_VERSION = () => 0
 
@@ -368,6 +369,12 @@ export type ButtonProps = React.ComponentProps<"button"> & {
      */
     hold?: boolean | number | undefined
     /**
+     * With `hold`: the button was pressed and the hold did not reach its end. That is a plain click, a short key press
+     * and the one press a screen reader or a voice command can send. Offer the same action another way (a
+     * `ConfirmDialog`). Moving the pointer away on purpose is not one.
+     */
+    onHoldMissed?: (() => void) | undefined
+    /**
      * Optional label swapped into the button's fixed-width cell while a `hold` gesture is in progress
      * (e.g. `"Keep holding…"`). Reserves width via `SwapLabel` so the button never shifts.
      */
@@ -440,6 +447,7 @@ function Button({
   confirmText,
   hold,
   holdText,
+  onHoldMissed,
   morph = false,
   pop = false,
   glass,
@@ -487,6 +495,8 @@ function Button({
     reason: ReturnType<typeof setTimeout> | null
   }>({ feedback: null, confirm: null, hold: null, pop: null, reason: null })
   const holdingInput = React.useRef<{ pointerId: number; captured: boolean } | { key: string } | null>(null)
+  // The click a finger leaves behind when it lifts after a hold that ended well: not a missed one.
+  const heldUntil = React.useRef(0)
   const completedHold = React.useRef<{ event: MouseEvent; source: "pointer" | "keyboard" } | null>(null)
   const confirmConfig = React.useRef({ hasConfirm: confirmText !== undefined || morph, morph })
   React.useLayoutEffect(() => {
@@ -844,7 +854,8 @@ function Button({
   }
 
   const startHold = (target: HTMLButtonElement, input: { pointerId: number; captured: boolean } | { key: string }) => {
-    if (holdMs === 0 || isBusy || isDisabled || timers.current.hold !== null) return
+    // `data-disabled`: off but still in reach of the focus, as the parts that hold a button for a while mark it.
+    if (holdMs === 0 || isBusy || isDisabled || (props as Record<string, unknown>)["data-disabled"] !== undefined || timers.current.hold !== null) return
     if ("pointerId" in input) {
       try {
         target.setPointerCapture?.(input.pointerId)
@@ -867,6 +878,7 @@ function Button({
         }
       }
       holdingInput.current = null
+      if (doneInput && "pointerId" in doneInput) heldUntil.current = Infinity
       if (!mountedRef.current || !target.isConnected) return
       setHolding(false)
       const origin = target.getBoundingClientRect()
@@ -944,16 +956,19 @@ function Button({
                   event.clientY > rect.bottom + HOLD_SLOP_PX)
               ) {
                 cancelPointerHold(event.pointerId)
+                heldUntil.current = Infinity
               }
             }
           },
           onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerDown?.(event)
             if (event.defaultPrevented || event.button !== 0) return
+            heldUntil.current = 0
             startHold(event.currentTarget, { pointerId: event.pointerId, captured: false })
           },
           onPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerUp?.(event)
+            if (heldUntil.current === Infinity) heldUntil.current = Date.now() + HOLD_LIFT_MS
             cancelPointerHold(event.pointerId)
           },
           onLostPointerCapture: (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -971,7 +986,10 @@ function Button({
           onKeyUp: (event: React.KeyboardEvent<HTMLButtonElement>) => {
             onKeyUp?.(event)
             const input = holdingInput.current
-            if (input && "key" in input && input.key === event.key) cancelHold()
+            if (input && "key" in input && input.key === event.key) {
+              cancelHold()
+              if (!isBusy) onHoldMissed?.()
+            }
           },
           onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerLeave?.(event)
@@ -980,6 +998,7 @@ function Button({
           },
           onPointerCancel: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerCancel?.(event)
+            heldUntil.current = 0
             cancelPointerHold(event.pointerId)
           },
         }
@@ -1038,6 +1057,7 @@ function Button({
         if (completedHold.current?.event !== event.nativeEvent) {
           event.preventDefault()
           event.stopPropagation()
+          if (!isBusy && Date.now() >= heldUntil.current) onHoldMissed?.()
         } else props.onClickCapture?.(event)
       },
     } : {}),

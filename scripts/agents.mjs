@@ -3,7 +3,7 @@
 //   it exports and, for each, the props the toolkit itself declares, with their comments. The props a component only
 //   passes on (those of a `<button>`, of an Ark or Base UI part) are not listed: `passesOn` says there are some.
 //   The object types a prop is made of (a column of the table, a notice, an option) are listed too, with their fields.
-// - `agents/discovery.json`: the showcase search index.
+// - `agents/discovery.json`: the showcase search index. `agents/diagrams.md`: the same JSON examples as the live demo.
 // - `agents/examples/*.tsx`: the React apps maintained in showcase/written.
 // `node scripts/agents.mjs` writes them; with `--check` it leaves `agents/` as it is and fails if a file is not what
 // it would write (test/agents.test.ts runs it so). Run it after a change to a component's props or comments.
@@ -327,8 +327,11 @@ async function discoveryIndex() {
     outExtension: { '.js': '.mjs' },
     logLevel: 'silent',
   })
-  const { searchEntries } = await import(`${pathToFileURL(`${out}discovery.mjs`).href}?${Date.now()}`)
-  return { path: 'agents/discovery.json', text: '[\n' + searchEntries.map(entry => JSON.stringify(entry)).join(',\n') + '\n]\n' }
+  const { searchEntries, diagramExamples } = await import(`${pathToFileURL(`${out}discovery.mjs`).href}?${Date.now()}`)
+  return [
+    { path: 'agents/discovery.json', text: '[\n' + searchEntries.map(entry => JSON.stringify(entry)).join(',\n') + '\n]\n' },
+    { path: 'agents/diagrams.md', text: diagramExamples },
+  ]
 }
 
 // Keep examples directly usable as an App.tsx, with a pointer to the source file.
@@ -344,7 +347,7 @@ function written() {
   })
 }
 
-const files = [{ path: 'agents/catalog.json', text: `${JSON.stringify(catalog(), null, 1)}\n` }, await discoveryIndex(), ...written()]
+const files = [{ path: 'agents/catalog.json', text: `${JSON.stringify(catalog(), null, 1)}\n` }, ...await discoveryIndex(), ...written()]
 const stale = files.filter((file) => !existsSync(`${root}${file.path}`) || readFileSync(`${root}${file.path}`, 'utf8').replace(/\r\n/g, '\n') !== file.text)
 const kept = new Set(files.map((file) => file.path))
 const gone = existsSync(`${root}agents/examples`) ? readdirSync(`${root}agents/examples`).map((name) => `agents/examples/${name}`).filter((path) => !kept.has(path)) : []

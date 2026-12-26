@@ -8,7 +8,7 @@ import { ToolbarPager } from '../../src/layout'
 import { Heatmap, LineChart, Treemap } from '../../src/chart'
 import {
   ArticleHeader, AttachmentMarks, AvatarGroup, BarList, CardCarousel, CategoryBar, ChainOfThought, ChangeSummary, ChipsInput, CitedAnswer, ColorFan, ColorPicker,
-  CopyButton, DateField, DateRangeField, DescriptionList, Disclosure, DocumentSearch, DurationField, EmojiPicker, Empty, ExtractionField, FileDrop,
+  ComparisonList, SnapshotCard, CopyButton, DateField, DateRangeField, DescriptionList, Disclosure, DocumentSearch, DurationField, EmojiPicker, Empty, ExtractionField, FileDrop,
   FilterBar, FormField, HtmlFileViewer, HubGrid, Inquiry, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
   OverflowList, PermissionRequest, RedactionPreview, ResponseBranches, SaveStatus, SearchField, SettingRow,
   SpeedDial, Steps, SwipePager, TextDiff, Toasts, TokenAlternatives, ToolCallCard, ToolCallGroup, Tracker, Tree,
@@ -390,6 +390,10 @@ export const componentPreviews = {
       onDeny={noop}
     />
   ),
+  'snapshot-card': <SnapshotCard title="Room inventory" missing="Annex unavailable"><Text>Three rooms</Text></SnapshotCard>,
+  'comparison-list': <ComparisonList label="Rates" sides={['Guest', 'Hotel']} rows={[
+    { id: 'a', label: 'Direct', values: ['€140', '€140'] }, { id: 'b', label: 'Agency', values: ['€150', '€127.50'] },
+  ]} />,
   'change-summary': (
     <ChangeSummary
       title="Scan summary"
@@ -397,7 +401,7 @@ export const componentPreviews = {
       animated={false}
       changes={[
         { label: 'Discovered installs', change: '14 copies (+3)', tone: 'good', direction: 'up' },
-        { label: 'PATH conflicts', change: '2 shadowed', tone: 'warning' },
+        { label: 'PATH conflicts', change: '2 shadowed', tone: 'warning', onOpen: noop },
       ]}
     />
   ),

@@ -1,11 +1,32 @@
 // Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day
-// spanning events across month, week, day, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD` and
-// `YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.
+// spanning events across month, week, day, year, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD`
+// and `YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.
+import { firstUnavailable, type RangeUnit } from '../internal/available-dates'
 import type { WeekDay } from '../internal/week-start'
 
-export type ScheduleView = 'month' | 'week' | 'day' | 'agenda' | 'timeline'
+export type ScheduleView = 'month' | 'week' | 'day' | 'year' | 'agenda' | 'timeline'
+
+export type ScheduleWeekDays = 5 | 7
 
 export type ScheduleEventTone = 'neutral' | 'accent' | 'spot' | 'success' | 'warning' | 'danger'
+
+/** A participant shown on a `Schedule` event (`AvatarGroup` on roomy blocks and full list in the Day details panel). */
+export type SchedulePerson = {
+  /** Full display name (used for initials fallback and accessible label). */
+  readonly name: string
+  /** Optional avatar image URL. */
+  readonly src?: string | undefined
+  /** Optional identity hex colour (`#rrggbb`). Absent: Sigrid's neutral avatar tile (R10). */
+  readonly color?: string | undefined
+}
+
+/** Direct online meeting or action link rendered as a sibling control on roomy `Schedule` events and in Day details. */
+export type ScheduleJoinLink = {
+  /** Destination URL opened when the join control is activated (`http:`, `https:` or `mailto:`), or omit when handling `onEventJoin` in the app. */
+  readonly href?: string | undefined
+  /** Short tool or destination name («Google Meet», «Zoom»): renders «Join on Google Meet» where wide and «Join» where narrow. */
+  readonly label?: string | undefined
+}
 
 /** One event shown in `Schedule` or in its standalone event components. */
 export type ScheduleEvent = {
@@ -32,6 +53,10 @@ export type ScheduleEvent = {
   done?: boolean | undefined
   /** Id of the `ScheduleRow` the event is drawn on in Timeline view (`Schedule.rowOf` reads another field). */
   row?: string | undefined
+  /** Optional participants shown as a compact `AvatarGroup` on roomy blocks (`>= 60 min`) and listed in the Day details panel. */
+  people?: readonly SchedulePerson[] | undefined
+  /** Optional meeting join link or action shown as a sibling control (never nested inside `<button>`) on roomy blocks and in Day details. */
+  join?: ScheduleJoinLink | undefined
 }
 
 /** One row of Timeline view: a value of the axis the app chose (a calendar, a room, a person, a project). */
@@ -265,6 +290,11 @@ export function addMonths(isoDate: string, months: number): string {
   return formatISODate(year, month, Math.min(parts.day, lastDay))
 }
 
+/** Adds `years` (positive or negative) to an ISO date, clamping February 29 to February 28 on non-leap years. */
+export function addYears(isoDate: string, years: number): string {
+  return addMonths(isoDate, years * 12)
+}
+
 /** Signed day difference `endIso - startIso` (`0` for the same day). */
 export function diffDays(startIso: string, endIso: string): number {
   const a = toUTCEpoch(startIso)
@@ -332,6 +362,7 @@ export function shiftDateByView(
   agendaDays = 14,
   timelineDays?: number | undefined,
 ): string {
+  if (view === 'year') return addYears(isoDate, direction)
   if (view === 'month') return addMonths(isoDate, direction)
   if (view === 'week') return addDays(isoDate, direction * 7)
   if (view === 'day') return addDays(isoDate, direction)
@@ -842,4 +873,32 @@ export function resizeEventEnd(
     start: `${norm.startDate}T${formatMinutes(norm.startMinutes)}`,
     end: `${norm.startDate}T${formatMinutes(clampedEnd)}`,
   }
+}
+
+/** A timeline always reports included dates. For nights, checkout is the day after end. */
+export type ScheduleRange = { row: string | null; start: string; end: string }
+
+export type ScheduleRangeOptions = {
+  /** Controlled selection in the timeline. Omit for local selection. */
+  range?: ScheduleRange | null
+  /** Takes over timeline cells, including the area behind event bars. */
+  onRangeSelect?: (range: ScheduleRange) => void
+  /** Clear a controlled selection on Escape. */
+  onRangeCancel?: () => void
+  /** Return true for a day or night which cannot be included on this row. */
+  isUnavailable?: (date: string, row: string | null) => boolean
+  /** With nights, announce checkout on the day after the last selected night. */
+  rangeUnit?: RangeUnit
+}
+
+/** A second press finishes a range, or starts again on another row or beyond a barrier. */
+export function chooseTimelineRange(anchor: ScheduleRange | null, row: string | null, date: string,
+  unavailable?: ScheduleRangeOptions['isUnavailable']) {
+  if (unavailable?.(date, row)) return { blocked: date, range: null, complete: false }
+  const single = { row, start: date, end: date }
+  if (!anchor || anchor.row !== row) return { range: single, complete: false }
+  const start = date < anchor.start ? date : anchor.start
+  const end = date > anchor.start ? date : anchor.start
+  const blocked = firstUnavailable(start, end, unavailable && (day => unavailable(day, row)))
+  return blocked ? { range: single, blocked, complete: false } : { range: { row, start, end }, complete: true }
 }

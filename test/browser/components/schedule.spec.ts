@@ -24,6 +24,7 @@ type ScheduleBenchLog = {
   unschedules: string[]
   slots: { date: string; allDay: boolean; row?: string | null; startTime?: string; endTime?: string }[]
   resizes: { id: string; start: string; end: string }[]
+  joins: string[]
 }
 
 async function readLog(stage: Locator): Promise<ScheduleBenchLog> {
@@ -146,9 +147,12 @@ test('Schedule navigation, unscheduled tray, done checkbox, HTML5 DnD, weekStart
     await expect(schedule.getByRole('heading', { name: 'December 2026', level: 2, exact: true })).toBeVisible()
 
     // Header arrows and Today report navigation intent without changing controlled date or calling onDateChange.
-    await schedule.getByRole('button', { name: 'Previous period', exact: true }).click()
-    await schedule.getByRole('button', { name: 'Next period', exact: true }).click()
+    await schedule.getByRole('button', { name: 'Previous month', exact: true }).click()
+    await schedule.getByRole('button', { name: 'Next month', exact: true }).click()
     await schedule.getByRole('button', { name: 'Today', exact: true }).click()
+    await expect(
+      schedule.locator('[data-slot="schedule-month"]').getByRole('button', { name: 'Tuesday, December 1, 2026', exact: true }),
+    ).toHaveText('Dec 1')
 
     const navLog = await readLog(stage)
     expect(navLog.nav).toEqual(['previous', 'next', 'today'])
@@ -249,6 +253,27 @@ test('Schedule navigation, unscheduled tray, done checkbox, HTML5 DnD, weekStart
     await expect(firstColumn).toHaveAttribute('data-date', '2026-11-30')
     await mondayBtn.click()
     await expect(firstColumn).toHaveAttribute('data-date', '2026-11-29')
+
+    // Workweek 5d filters Week view to the 5 Mon–Fri columns (2026-11-30 .. 2026-12-04).
+    const workweekBtn = stage.getByRole('button', { name: 'Workweek 5d', exact: true })
+    await workweekBtn.click()
+    await expect(schedule.locator('[data-slot="schedule-day-column"]')).toHaveCount(5)
+    await expect(schedule.locator('[data-slot="schedule-day-column"]').first()).toHaveAttribute('data-date', '2026-11-30')
+    await expect(schedule.locator('[data-slot="schedule-day-column"]').last()).toHaveAttribute('data-date', '2026-12-04')
+    await workweekBtn.click()
+    await expect(schedule.locator('[data-slot="schedule-day-column"]')).toHaveCount(7)
+
+    // Year view renders 12 mini-months and drills month header -> Month view and day cell -> Day view.
+    await viewsGroup.getByRole('button', { name: 'Year', exact: true }).click()
+    await expect(schedule).toHaveAttribute('data-view', 'year')
+    await expect(schedule.locator('[data-slot="schedule-year-month"]')).toHaveCount(12)
+    await expect(schedule.getByRole('button', { name: 'Previous year', exact: true })).toBeVisible()
+    await expect(schedule.getByRole('button', { name: 'Next year', exact: true })).toBeVisible()
+    await schedule.locator('[data-slot="schedule-year-month-trigger"]', { hasText: 'December' }).click()
+    await expect(schedule).toHaveAttribute('data-view', 'month')
+    await viewsGroup.getByRole('button', { name: 'Year', exact: true }).click()
+    await schedule.locator('[data-slot="schedule-year-day"][data-date="2026-12-03"]').click()
+    await expect(schedule).toHaveAttribute('data-view', 'day')
   })
 
   await test.step('Timeline view renders bar meta, roving keyboard onSlotSelect (including RTL arrow reversal), and tray drop onto row cell', async () => {
@@ -339,6 +364,9 @@ test('Schedule navigation, unscheduled tray, done checkbox, HTML5 DnD, weekStart
     const timedBtn = stage.getByRole('button', { name: 'Timed day', exact: true })
     await timedBtn.click()
     await expect(schedule).toHaveAttribute('data-view', 'day')
+    await expect(schedule.getByRole('button', { name: 'Today', exact: true })).toBeDisabled()
+    await expect(schedule.getByRole('button', { name: 'Previous day', exact: true })).toBeVisible()
+    await expect(schedule.getByRole('button', { name: 'Next day', exact: true })).toBeVisible()
 
     const blocks = schedule.locator('[data-slot="schedule-time-block"]')
     await expect(blocks).toHaveCount(4)
@@ -351,6 +379,23 @@ test('Schedule navigation, unscheduled tray, done checkbox, HTML5 DnD, weekStart
     await expect(blocks.nth(1)).toContainText('Room 2')
     await expect(blocks.nth(2)).toContainText('Lab A')
     await expect(blocks.nth(3)).toContainText('Quiet')
+    await expect(blocks.nth(3).locator('[data-slot="avatar-group"]')).toBeVisible()
+    await blocks.nth(3).locator('[data-slot="schedule-event-join"]').click()
+    expect((await readLog(stage)).joins).toEqual(['t90'])
+
+    // Opt-in Day panel inspects the upcoming event (Deep work at 13:00 when nowMinutes=12:30) with participants & join.
+    const dayPanelBtn = stage.getByRole('button', { name: 'Day panel', exact: true })
+    await dayPanelBtn.click()
+    const panel = schedule.locator('[data-slot="schedule-day-panel"]')
+    await expect(panel).toBeVisible()
+    await expect(panel).toContainText('Up next')
+    await expect(panel).toContainText('Deep work')
+    await expect(panel).toContainText('Participants (2)')
+    await expect(panel).toContainText('Ada Lovelace')
+    await panel.locator('[data-slot="schedule-event-join"]').click()
+    expect((await readLog(stage)).joins).toEqual(['t90', 't90'])
+    await dayPanelBtn.click()
+    await expect(panel).toBeHidden()
 
     const handle = blocks.nth(0).getByRole('separator')
     await expect(handle).toHaveAttribute('aria-valuenow', '30')

@@ -227,6 +227,11 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
   })
   expect(devConflicts).toEqual({ primary: 0, surface: 0 })
 
+  await test.step('DecisionInbox says a risk with a word, in the language in use', async () => {
+    const said = stage.locator('[data-slot="decision-inbox"]').getByText(/^(Needs care|Risky|Richiede attenzione|Rischiosa)$/)
+    expect(await said.count()).toBeGreaterThan(0)
+  })
+
   await test.step('DecisionInbox handles collapsed open focus, pending guard, async reject retry + alert, foldDelayMs=0 auto-advance, empty state and Italian WordsProvider', async () => {
     const inbox = inboxSection.getByRole('region', { name: 'Decisions', exact: true })
     await expect(inbox).toContainText('2 need your input')

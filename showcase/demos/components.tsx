@@ -688,7 +688,7 @@ export function Permissions() {
     }, 700)
   }
   return (
-    <Section id="permission-request" title="PermissionRequest" note="A request for one right, waiting for the person's answer: who asks and what, on what, why, exactly what would happen, how long the answer holds, and the two answers. One card for one request, so several can wait one under the other. Allow is outline and Deny is ghost, never solid: a request is not the screen's primary action (R3). How long the answer holds is one choice that goes with either answer: allow always, or deny always. A request that needs care says why in a warning note. Once answered the card is one line, with Change when the app can take the answer back. It has no keys of its own.">
+    <Section id="permission-request" title="PermissionRequest" note="A request for one right, waiting for the person's answer: who asks and what, on what, why, exactly what would happen, how long the answer holds, and the two answers. Use fields for corrections before approval. Try the editable guest list in DecisionInbox. One card for one request, so several can wait one under the other. Allow is outline and Deny is ghost, never solid: a request is not the screen's primary action (R3). How long the answer holds is one choice that goes with either answer: allow always, or deny always. A request that needs care says why in a warning note. Once answered the card is one line, with Change when the app can take the answer back. It has no keys of its own.">
       <Row label="a tool asks to reach hosts outside">
         <div className="flex w-full max-w-sm flex-col gap-3">
           <PermissionRequest
@@ -713,6 +713,21 @@ export function Permissions() {
       <Row label="the shortest request, and the two answers once given">
         <div className="flex w-full max-w-sm flex-col gap-3">
           <PermissionRequest title="The assistant wants to run the tests" icon="terminal" onAllow={() => {}} onDeny={() => {}} />
+          <PermissionRequest
+            title="Delete the 2024 archive?"
+            icon="delete"
+            caution={{ title: 'It cannot be undone', text: '1,204 files leave the server.' }}
+            holdToAllow
+            allowLabel="Delete the archive"
+            onAllow={() => {}}
+            onDeny={() => {}}
+          />
+          <PermissionRequest
+            title="Send the newsletter"
+            reason="The spring issue is ready."
+            decision={{ allowed: true, status: 'partial', text: '212 of 240 sent', detail: '28 addresses did not answer.', followUp: { id: 'retry', label: 'Send the other 28' } }}
+            onFollowUp={() => {}}
+          />
           <PermissionRequest title="pip wants to reach 1 host" decision={{ allowed: true, text: 'Allowed for this analysis' }} onAllow={() => {}} onDeny={() => {}} onChange={() => {}} />
           <PermissionRequest title="cargo wants to reach 3 hosts" decision={{ allowed: false, text: 'Denied always for the project' }} onAllow={() => {}} onDeny={() => {}} />
         </div>
@@ -800,6 +815,7 @@ export function Dates({ animated }: { animated: boolean }) {
   const [reminder, setReminder] = React.useState<string | null>('2026-11-21T09:30')
   const [none, setNone] = React.useState<string | null>(null)
   const [quick, setQuick] = React.useState<string | null>(null)
+  const [booking, setBooking] = React.useState<DateRange | null>({ start: '2026-11-12', end: '2026-11-14' })
   const [stay, setStay] = React.useState<DateRange | null>({ start: '2026-11-20', end: '2026-11-24' })
   // The quick choices are counted from the device's own day, once.
   const [days] = React.useState(() => dayPicks())
@@ -846,6 +862,12 @@ export function Dates({ animated }: { animated: boolean }) {
       </Row>
       {/* A range across the end of a month is chosen in one view: two months side by side on a wide screen, one on a
           phone (the field falls back by itself). */}
+      <Row label="Stay with an unavailable night">
+        <Cell label="November 14 is booked. Checkout that day is possible.">
+          <DateRangeField aria-label="Hotel stay" value={booking} onChange={setBooking} rangeUnit="nights"
+            isUnavailable={day => day === '2026-11-14'} animated={animated} />
+        </Cell>
+      </Row>
       <Row label="two months">
         <Cell label="DateRangeField, months={2}">
           <div className="w-64" data-open-target="range-months">
@@ -2242,14 +2264,26 @@ const SIX_REGIONS = [
 export function InquiryParts({ animated }: { animated: boolean }) {
   const [textDecision, setTextDecision] = React.useState<InquiryDecision | null>(null)
   const [multiDecision, setMultiDecision] = React.useState<InquiryDecision | null>(null)
+  const [delivery, setDelivery] = React.useState<InquiryDecision | null>(null)
   const [regionDecision, setRegionDecision] = React.useState<InquiryDecision | null>(null)
 
   return (
     <Section
       id="inquiry"
       title="Inquiry"
-      note="An inline human-in-the-loop question when an agent pauses mid-turn for missing context. Omit `options` for an open-ended text prompt (with optional quick-fill `suggestions` or `multiline`), or pass `options` for single choice (`RadioGroup`, compacting above five choices into `Select`), `multiple` (`Checkbox`), and `allowCustom` («Other…»). Once answered or skipped, the card settles into one quiet status line with optional «Change»."
+      note="An inline human-in-the-loop question when an agent pauses mid-turn for missing context. Use `fields` for editable facts. Omit both `fields` and `options` for an open-ended text prompt (with optional quick-fill `suggestions` or `multiline`), or pass `options` for single choice (`RadioGroup`, compacting above five choices into `Select`), `multiple` (`Checkbox`), and `allowCustom` («Other…»). Once answered or skipped, the card settles into one quiet status line with optional «Change»."
     >
+      <Row label="Correct the delivery details">
+        <Inquiry question="Where should the report go?" fields={[
+          { type: 'text', id: 'team', label: 'Team', value: 'Design' },
+          { type: 'switch', id: 'draft', label: 'Include the draft', value: false },
+        ]} decision={delivery} animated={animated} onChange={() => setDelivery(null)}
+          onSubmit={async (_answer, values) => {
+            const team = typeof values?.team === 'string' ? values.team.trim() : ''
+            if (!team) return { problem: 'Check the delivery.', fields: { team: 'Name a team.' } }
+            setDelivery({ answered: true, text: team + (values?.draft ? ' with the draft' : ' without the draft') })
+          }} />
+      </Row>
       <Row label="open-ended free-text inquiry (with suggestions, Skip and Change)">
         <div className="w-full max-w-xl">
           <Inquiry

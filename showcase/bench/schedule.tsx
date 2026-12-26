@@ -1,7 +1,8 @@
-// Isolated fullscreen bench for `Schedule` (Month/Week/Day/Agenda/Timeline views, controlled `onNavigate` vs
-// `onDateChange`, unscheduled tray bidirectional HTML5 DnD, event completion checkbox without selecting,
-// locale-default vs explicit `weekStart`, Timeline meta & roving keyboard `onSlotSelect`, Day timed block line
-// budgets & pointer resize cancel/Escape/commit, `WordsProvider` Italian locale, `headingLevel={3}`, and mobile).
+// Isolated fullscreen bench for `Schedule` (Month/Week/Day/Year/Agenda/Timeline views, `weekDays={5}` workweek,
+// opt-in `dayPanel` companion inspector, `people` avatars & sibling `join` controls, controlled `onNavigate` vs
+// `onDateChange` & smart disabled `Today`, unscheduled tray bidirectional HTML5 DnD, event completion checkbox without
+// selecting, locale-default vs explicit `weekStart`, Timeline meta & roving keyboard `onSlotSelect`, Day timed block
+// line budgets & pointer resize cancel/Escape/commit, `WordsProvider` Italian locale, `headingLevel={3}`, and mobile).
 import * as React from 'react'
 import { WordsProvider, type WeekDay } from '../../src/index'
 import {
@@ -31,7 +32,15 @@ const TIMED_EVENTS: readonly ScheduleEvent[] = [
   { id: 't30', title: 'Stand-up', start: '2026-12-03T09:00', end: '2026-12-03T09:30', meta: 'Zoom' },
   { id: 't45', title: 'Interview', start: '2026-12-03T10:00', end: '2026-12-03T10:45', meta: 'Room 2' },
   { id: 't60', title: 'Critique', start: '2026-12-03T11:00', end: '2026-12-03T12:00', meta: 'Lab A' },
-  { id: 't90', title: 'Deep work', start: '2026-12-03T13:00', end: '2026-12-03T14:30', meta: 'Quiet' },
+  {
+    id: 't90',
+    title: 'Deep work',
+    start: '2026-12-03T13:00',
+    end: '2026-12-03T14:30',
+    meta: 'Quiet',
+    people: [{ name: 'Ada Lovelace' }, { name: 'Grace Hopper' }],
+    join: { label: 'Google Meet', href: 'https://meet.google.com' },
+  },
 ]
 
 type MoveEntry = {
@@ -57,6 +66,7 @@ type ScheduleBenchLog = {
   readonly unschedules: readonly string[]
   readonly slots: readonly ScheduleSlot[]
   readonly resizes: readonly ResizeEntry[]
+  readonly joins: readonly string[]
 }
 
 const EMPTY_LOG: ScheduleBenchLog = {
@@ -68,6 +78,7 @@ const EMPTY_LOG: ScheduleBenchLog = {
   unschedules: [],
   slots: [],
   resizes: [],
+  joins: [],
 }
 
 export default function ScheduleBench() {
@@ -77,6 +88,8 @@ export default function ScheduleBench() {
   const [planEvents, setPlanEvents] = React.useState<ScheduleEvent[]>(() => [...PLAN_EVENTS])
   const [timedEvents, setTimedEvents] = React.useState<ScheduleEvent[]>(() => [...TIMED_EVENTS])
   const [weekStart, setWeekStart] = React.useState<WeekDay | undefined>(undefined)
+  const [workweek, setWorkweek] = React.useState(false)
+  const [dayPanel, setDayPanel] = React.useState(false)
   const [italianProvider, setItalianProvider] = React.useState(false)
   const [headingLevel, setHeadingLevel] = React.useState<2 | 3>(2)
   const [log, setLog] = React.useState<ScheduleBenchLog>(EMPTY_LOG)
@@ -88,6 +101,8 @@ export default function ScheduleBench() {
     setPlanEvents([...PLAN_EVENTS])
     setTimedEvents([...TIMED_EVENTS])
     setWeekStart(undefined)
+    setWorkweek(false)
+    setDayPanel(false)
     setItalianProvider(false)
     setHeadingLevel(2)
     setLog(EMPTY_LOG)
@@ -103,10 +118,15 @@ export default function ScheduleBench() {
         aria-label="Day"
         locale="en-GB"
         today={ANCHOR}
+        nowMinutes={12 * 60 + 30}
         date={ANCHOR}
         view="day"
+        dayPanel={dayPanel}
         events={timedEvents}
         headingLevel={headingLevel}
+        onEventJoin={(event) => {
+          setLog((current) => ({ ...current, joins: [...current.joins, event.id] }))
+        }}
         onEventResize={(event, next) => {
           setTimedEvents((current) =>
             current.map((item) => (item.id === event.id ? { ...item, start: next.start, end: next.end } : item)),
@@ -126,6 +146,8 @@ export default function ScheduleBench() {
         view={view}
         onViewChange={setView}
         weekStart={weekStart}
+        weekDays={workweek ? 5 : 7}
+        dayPanel={dayPanel}
         headingLevel={headingLevel}
         events={planEvents}
         unscheduled={PLAN_UNSCHEDULED}
@@ -139,6 +161,9 @@ export default function ScheduleBench() {
         }}
         onEventSelect={(event) => {
           setLog((current) => ({ ...current, selected: [...current.selected, event.id] }))
+        }}
+        onEventJoin={(event) => {
+          setLog((current) => ({ ...current, joins: [...current.joins, event.id] }))
         }}
         onEventDoneChange={(event, done) => {
           setPlanEvents((current) => current.map((item) => (item.id === event.id ? { ...item, done } : item)))
@@ -172,7 +197,7 @@ export default function ScheduleBench() {
       <Column gap="xs">
         <Heading level={1}>Schedule bench</Heading>
         <Text variant="muted" data-testid="schedule-telemetry">
-          {`mode:${mode} view:${mode === 'timed' ? 'day' : view} nav:${log.nav.length} moves:${log.moves.length} unsched:${log.unschedules.length} done:${log.done.length} sel:${log.selected.length} slots:${log.slots.length} resizes:${log.resizes.length}`}
+          {`mode:${mode} view:${mode === 'timed' ? 'day' : view} nav:${log.nav.length} moves:${log.moves.length} unsched:${log.unschedules.length} done:${log.done.length} sel:${log.selected.length} slots:${log.slots.length} resizes:${log.resizes.length} joins:${log.joins.length}`}
         </Text>
       </Column>
 
@@ -185,6 +210,22 @@ export default function ScheduleBench() {
           onClick={() => setWeekStart((current) => (current === 1 ? undefined : 1))}
         >
           Monday start
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-pressed={workweek}
+          onClick={() => setWorkweek((value) => !value)}
+        >
+          Workweek 5d
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-pressed={dayPanel}
+          onClick={() => setDayPanel((value) => !value)}
+        >
+          Day panel
         </Button>
         <Button
           variant="outline"

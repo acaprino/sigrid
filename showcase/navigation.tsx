@@ -395,6 +395,14 @@ export function ShowcaseCommands({
         run={onToggleAnimated}
       />
       <CommandBinding
+        id="showcase.tools.diagrams"
+        label="Document a repository with sigrid-diagrams"
+        group="Tools"
+        icon={<Icon name="structure" />}
+        keywords="Codex C4 UML diagrams architecture source dependencies diagrammi architettura dipendenze sorgenti"
+        run={() => onGo('agents', 'agents-diagrams')}
+      />
+      <CommandBinding
         id="showcase.tools.canvas"
         label="Open Sigrid Canvas"
         group="Tools"
