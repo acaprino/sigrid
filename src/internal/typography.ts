@@ -34,7 +34,8 @@ export function watchHeading(node: HTMLElement | null) {
 }
 
 // A control owns its label, focus and press. Never insert a second stop inside it.
-const CONTROL = 'button,a[href],label,summary,input,select,textarea,[contenteditable]:not([contenteditable=false]),[role=button],[role=link],[role=menuitem],[role=option],[role=tab],[role=treeitem],[role=checkbox],[role=switch],[role=radio],[role=menuitemcheckbox],[role=menuitemradio]'
+// A `Slider` is pressed anywhere on its control, not only on the thumb that has the role.
+export const CONTROL = 'button,a[href],label,summary,input,select,textarea,[contenteditable]:not([contenteditable=false]),[role=button],[role=link],[role=menuitem],[role=option],[role=tab],[role=treeitem],[role=checkbox],[role=switch],[role=radio],[role=menuitemcheckbox],[role=menuitemradio],[role=slider],[data-slot=slider-control]'
 
 // A document shares one resize observer and one font listener across long lists.
 // Keep the original tabindex only while we have supplied a Tab stop ourselves.

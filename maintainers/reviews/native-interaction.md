@@ -27,7 +27,7 @@ and reduced. Regenerate `docs/tokens.css` with `npm run tokens` and verify it wi
 
 Use the showcase in a wide viewport and at 390px. Check touch targets, nested light and dark previews, focus and scroll recovery, and drag cancellation. Repeat the native checks on Android WebView and iOS WKWebView before treating simulator or desktop results as device coverage. Include hardware or predictive Back, keyboard opening and closing, pinch zoom, multi-touch and a scrolled bottom sheet.
 
-Each neighboring touch control needs its own 44 × 44px press area. At narrow widths and under zoom, keep the focus indicator below fixed bars and above the keyboard. Check increased text spacing for clipped labels and controls. Move the pointer from the tooltip trigger onto the hint and press Escape inside a dialog. The hint should stay open during the crossing, then close before the dialog.
+Each neighboring touch control needs its own 44 × 44px press area. At narrow widths and under zoom, keep the focus indicator below fixed bars and above the keyboard. Check increased text spacing for clipped labels and controls. Move the pointer from the tooltip trigger onto the hint and press Escape inside a dialog. The hint should stay open during the crossing, then close before the dialog. Where it lies over another control, it should close as soon as the pointer comes onto it.
 
 - [WCAG 2.2 Target Size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum)
 - [WCAG 2.2 Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing)

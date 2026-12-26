@@ -294,7 +294,7 @@ cards, bounce lifts the selected card and pressing a shade pauses a moving hinge
 
 - **Purpose**: the name of an icon-only button, on hover (after `TOOLTIP_DELAY_MS`) and focus.
 - **Tokens**: `ink` (card), `paper` (text), `shadow-sm`, `radius-md`, `text-2xs` semibold, px 8 py 6, max 256px, z 45.
-- **Accessibility**: the card is `aria-hidden` and the button keeps its accessible name. The pointer can cross from the trigger to the hint. Escape dismisses the hint and leaves the containing overlay open.
+- **Accessibility**: the card is `aria-hidden` and the button keeps its accessible name. The pointer can cross from the trigger to the hint, unless another control lies under it: there the hint closes. Escape dismisses the hint and leaves the containing overlay open.
 - **Ark parity**: trigger/positioner/content; no arrow (approved). **Park parity**: l2, sm shadow, xs semibold, px 8 py 6, max xs — same.
 - **Do**: repeat the button's name. **Don't**: put new information only in a tooltip.
 
