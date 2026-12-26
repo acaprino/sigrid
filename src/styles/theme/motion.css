@@ -629,7 +629,8 @@
     }
   }
   /* A map of tiles (`Treemap`, `FileMap`): the colour of a tile eases under the pointer; when the parts change the
-     tiles and the frames go to their new places and sizes, following the data (never when the box changes width). */
+     tiles and the frames go to their new places and sizes, following the data (never when the box changes width), and
+     so does the disc of an actor that goes to another part. */
   :where(:root[data-motion]) {
     & [data-slot="treemap-tile"] > :is(button, div) {
       transition:
