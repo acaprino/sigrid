@@ -269,7 +269,7 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    `danger`, `info`) draws a status as a label with a 6px dot. The option `tabs: 'bold'` marks the
    chosen view of a bar and the chosen item of a segment by weight 700 and the accent (a square line that grows from
    its middle; a track whose chosen item has an accent tint and border), `statusStrip: 'tall'` makes the status strip
-   of `AppShell` 40px, `attention: 'laser'` draws the one pass of light of `Attention` as a thin incandescent line
+   of `AppShell` 40px (44px with a finger, 32px at compact density), `attention: 'laser'` draws the one pass of light of `Attention` as a thin incandescent line
    with a tight glow in place of the soft sheen (`data-attention="laser"`, Neo-Tokyo's), and `applyFont(el, 'system')` sets the system's own font (Segoe UI on Windows, with its 700 and
    the system's monospace). A curated palette can also state
    its muted text (`surfaces.<scheme>.mute`, held at 4.5:1 by the engine), and a `ToolbarButton variant="quiet"` is
@@ -465,7 +465,7 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
-| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
+| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 12px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `COOLICONS` (sharp), `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Sports nutrition and wellness | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 11px buttons, pill chips, 18px cards | 16px inside, 17px title | Nunito text and titles, Figtree figures, `expressive` scale, `PHOSPHOR_ICONS`, `chrono` |
@@ -695,6 +695,10 @@ default, a 4px step under `large` (40/36/32px).
   than 24px), and with a coarse pointer the row height is at least `--touch-target`, 44px, and every control height at least
   `--touch-control`, 36px, with an area of `--touch-target` to press laid around a control (`.touch-area`); a text field
   is 44px tall (`FIELD_HEIGHT`). A density that asks for more gets more on touch too.
+- At `compact` a row also takes less room inside: 4px over and under its lines in place of 8px (`--row-lines-pad`) and 8px
+  between its parts in place of 12px (`--row-gap`). Its floors hide the rest with a finger, so there `compact` tightens
+  the room around what is pressed: the title bar, the tall status strip, the actions at the foot and the head of a
+  `Panel` ([heights on a phone](mobile.md#the-toolkit-does-it)). Rows, fields and press areas keep their 44px.
 - `DensityChoice` is the settings control, of the same family as the other look settings; the app stores the choice.
 
 ## Motion

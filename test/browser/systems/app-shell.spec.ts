@@ -389,4 +389,31 @@ test.describe('ThemeShell on touch mobile', () => {
 
     assertNoErrors()
   })
+  test('compact density tightens the bars and the rows with a finger and keeps what is pressed at 44px', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
+    const measured = (density: 'normal' | 'compact') =>
+      page.evaluate((id) => {
+        const el = document.createElement('div')
+        el.dataset['density'] = id
+        el.innerHTML = '<i style="display:block;height:var(--titlebar-height)"></i><i style="display:block;height:var(--strip-touch)"></i><i style="display:block;height:var(--row-height)"></i><i style="display:block;height:var(--row-lines-pad)"></i>'
+        document.body.append(el)
+        const heights = [...el.children].map((part) => part.getBoundingClientRect().height)
+        el.remove()
+        return heights
+      }, density)
+    expect(await measured('normal')).toEqual([52, 44, 44, 8])
+    expect(await measured('compact')).toEqual([44, 32, 44, 4])
+
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('data-density', 'compact')
+      document.documentElement.setAttribute('data-status-strip', 'tall')
+    })
+    await waitFrames(page, 2)
+    for (const row of await stage.locator('[data-slot="item-row"]').all()) {
+      if (await row.isVisible()) expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    }
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+    assertNoErrors()
+  })
 })

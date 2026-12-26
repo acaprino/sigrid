@@ -88,13 +88,13 @@ const TOUCH_CONTROL = 36
 /**
  * What a finger gets from a density (the owner, 2026-11-28): every row at least the touch target (44px), every other
  * control drawn at least 36px, with an area of 44px to press laid around it. theme.css does this by itself with a
- * coarse pointer; here it is written on the frame, so a wide window with a mouse draws the same heights. A text field
+ * coarse pointer (and tightens the bars where the id is `compact`, so the id stays); here it is written on the frame, so a wide window with a mouse draws the same heights. A text field
  * rises to 44px with a coarse pointer only (`pointer-coarse:min-h-11`), so under a mouse it keeps the control's height.
  */
 export function touchDensity(density: Density): DensityDef {
   const d = densityOf(density)
   const control = (px: number) => Math.max(TOUCH_CONTROL, px)
-  return densityWith(d, { id: `${d.id}-touch`, control: { md: control(d.control.md), sm: control(d.control.sm), xs: control(d.control.xs) }, row: { height: Math.max(TOUCH_TARGET, d.row.height) } })
+  return densityWith(d, { control: { md: control(d.control.md), sm: control(d.control.sm), xs: control(d.control.xs) }, row: { height: Math.max(TOUCH_TARGET, d.row.height) } })
 }
 
 /** When a task is due: today is one of the accent's places (R2). */

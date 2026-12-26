@@ -377,7 +377,7 @@ function FactMark({ children }: { children: React.ReactNode }) {
   return <span data-slot="item-row-fact-mark" className="inline-flex shrink-0 items-center [&_svg]:size-3.5">{children}</span>
 }
 
-const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-3 rounded-md px-3 py-2 text-start text-sm text-ink-soft pointer-coarse:min-h-11"
+const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-(--row-gap) rounded-md px-3 py-(--row-lines-pad) text-start text-sm text-ink-soft pointer-coarse:min-h-11"
 const ROW_STATES = cn(ROW_CHOSEN, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
 // The one look of a row of things, shared with `Tree` (`lib/rows.ts`).
 const ROW = cn(ROW_SHAPE, ROW_HOVER, ROW_STATES)
@@ -393,7 +393,7 @@ const ROW_BOX_CHOSEN =
   "data-current:bg-selected data-current:text-selected-ink data-current:before:absolute data-current:before:top-1/2 data-current:before:start-0 data-current:before:h-4 data-current:before:w-0.75 data-current:before:-translate-y-1/2 data-current:before:rounded-full data-current:before:bg-accent-mark data-current:before:content-['']"
 const ROW_BOX = cn(ROW_BOX_SHAPE, ROW_HOVER, ROW_BOX_CHOSEN)
 const ROW_BOX_FOLLOWED = cn(ROW_BOX_SHAPE, ROW_HOVER_FOLLOWED, ROW_BOX_CHOSEN)
-const ROW_BODY = "flex min-w-0 flex-1 cursor-default items-center gap-3 rounded-md px-3 py-2 text-start"
+const ROW_BODY = "flex min-w-0 flex-1 cursor-default items-center gap-(--row-gap) rounded-md px-3 py-(--row-lines-pad) text-start"
 const ROW_BUTTON = cn(ROW_BODY, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
 // A row with nothing to do when pressed: the row's shape and its chosen look, without the hover of what can be pressed
 // (the ring is for the focus it keeps when its press goes away while the keys are on it).

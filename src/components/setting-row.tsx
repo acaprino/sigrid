@@ -25,7 +25,7 @@ export type SettingRowProps = {
 }
 
 // 48px: room for a name and the line under it. (Taller than the 44px a finger needs, so no rule for a finger.)
-const ROW = "flex min-h-12 w-full min-w-0 items-center justify-between gap-4 border-b border-line py-2 text-start text-sm text-ink"
+const ROW = "flex min-h-12 w-full min-w-0 items-center justify-between gap-4 border-b border-line py-(--row-lines-pad) text-start text-sm text-ink"
 // A row with a control wraps: where the words and the control do not fit side by side (a narrow window, a wide control: a
 // group of radios, a badge and a button), the control goes under the words instead of running into them. The words keep
 // at least 10rem before it does.

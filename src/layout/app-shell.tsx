@@ -143,7 +143,7 @@ const nowhere = (doc: Document) => doc.activeElement === null || doc.activeEleme
 // The actions at the foot of a frame as narrow as a phone: the buttons share its width, so each is as wide as a thumb
 // and the solid one, last, is under it (docs/mobile.md, «Read at the head, act at the foot»). What is not a button
 // (a count, a word) keeps its width.
-const FOOT_OF_A_PHONE = "py-3 [&>[data-slot=button]]:min-w-0 [&>[data-slot=button]]:flex-1"
+const FOOT_OF_A_PHONE = "py-(--foot-pad) [&>[data-slot=button]]:min-w-0 [&>[data-slot=button]]:flex-1"
 
 export const APP_SHELL_STEPS = { inspector: 1000, sidebar: 850, rail: 620 } as const
 
@@ -274,8 +274,8 @@ export type AppShellProps = {
 
 const STRIP = "flex shrink-0 items-center gap-3 px-4 text-2xs text-ink-mute"
 // Under a theme that asks for a tall status strip (`ThemeDef.statusStrip: 'tall'`, `data-status-strip="tall"` on the
-// root): 40px, so a 20px badge sits in its middle with room around it; 44px with a finger, as every dense control.
-const STATUS_TALL = "[[data-status-strip=tall]_&]:min-h-10 [[data-status-strip=tall]_&]:pointer-coarse:min-h-11"
+// root): 40px, so a 20px badge sits in its middle with room around it; with a finger 44px, or 32px at compact density.
+const STATUS_TALL = "[[data-status-strip=tall]_&]:min-h-10 [[data-status-strip=tall]_&]:pointer-coarse:min-h-(--strip-touch)"
 // Under the same choice the strip speaks at the size of the body (14px) in place of a label's 12px. The footer has the
 // strip's text style (`STRIP`), so it takes the same size; its height stays its own.
 const STRIP_BODY_TEXT = "[[data-status-strip=tall]_&]:text-sm"
