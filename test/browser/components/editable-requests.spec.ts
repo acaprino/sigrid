@@ -71,6 +71,17 @@ test.describe('A narrow inbox', () => {
     const { stage, assertNoErrors } = await openBench(page, 'editable-requests')
     await setStageWidth(page, 320)
     await setBenchState(page, { dir: 'rtl', scheme: 'dark' })
+    const numbers = stage.locator('[data-slot="request-fields"] [data-slot="number-field"]')
+    await expect(numbers).toHaveCount(2)
+    for (const number of await numbers.all()) {
+      await expectNoHorizontalOverflow(number)
+      const fits = await number.evaluate(control => {
+        const field = control.closest('[data-slot="request-fields"]')!.getBoundingClientRect()
+        const box = control.getBoundingClientRect()
+        return box.left >= field.left - 1 && box.right <= field.right + 1
+      })
+      expect(fits).toBe(true)
+    }
     const item = stage.locator('[data-decision-id="only"]')
     await expect(item.locator('button')).toHaveCount(2)
     await item.getByRole('button', { name: 'Open Check contract' }).tap()

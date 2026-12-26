@@ -31,7 +31,7 @@ function control(field: RequestField, value: RequestField['value'], change: (val
     case 'text':
       return <Input disabled={disabled} value={String(value)} onChange={event => change(event.target.value)} />
     case 'number':
-      return <NumberField disabled={disabled} value={Number(value)} onValueChange={change}
+      return <NumberField className="max-w-full" disabled={disabled} value={Number(value)} onValueChange={change}
         min={field.min} max={field.max ?? Number.MAX_SAFE_INTEGER} step={field.step} />
     case 'switch':
       return <Switch disabled={disabled} checked={Boolean(value)} onCheckedChange={change} />
