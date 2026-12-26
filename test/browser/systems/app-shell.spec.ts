@@ -389,20 +389,20 @@ test.describe('ThemeShell on touch mobile', () => {
 
     assertNoErrors()
   })
-  test('compact density tightens the bars and the rows with a finger and keeps what is pressed at 44px', async ({ page }) => {
+  test('compact density tightens the rows and the foot with a finger and keeps the bars and what is pressed', async ({ page }) => {
     const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
     const measured = (density: 'normal' | 'compact') =>
       page.evaluate((id) => {
         const el = document.createElement('div')
         el.dataset['density'] = id
-        el.innerHTML = '<i style="display:block;height:var(--titlebar-height)"></i><i style="display:block;height:var(--strip-touch)"></i><i style="display:block;height:var(--row-height)"></i><i style="display:block;height:var(--row-lines-pad)"></i>'
+        el.innerHTML = '<i style="display:block;height:var(--titlebar-height)"></i><i style="display:block;height:var(--foot-pad)"></i><i style="display:block;height:var(--row-height)"></i><i style="display:block;height:var(--row-lines-pad)"></i>'
         document.body.append(el)
         const heights = [...el.children].map((part) => part.getBoundingClientRect().height)
         el.remove()
         return heights
       }, density)
-    expect(await measured('normal')).toEqual([52, 44, 44, 8])
-    expect(await measured('compact')).toEqual([44, 32, 44, 4])
+    expect(await measured('normal')).toEqual([52, 12, 44, 8])
+    expect(await measured('compact')).toEqual([52, 8, 44, 4])
 
     await page.evaluate(() => {
       document.documentElement.setAttribute('data-density', 'compact')

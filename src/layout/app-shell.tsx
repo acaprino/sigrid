@@ -274,8 +274,8 @@ export type AppShellProps = {
 
 const STRIP = "flex shrink-0 items-center gap-3 px-4 text-2xs text-ink-mute"
 // Under a theme that asks for a tall status strip (`ThemeDef.statusStrip: 'tall'`, `data-status-strip="tall"` on the
-// root): 40px, so a 20px badge sits in its middle with room around it; with a finger 44px, or 32px at compact density.
-const STATUS_TALL = "[[data-status-strip=tall]_&]:min-h-10 [[data-status-strip=tall]_&]:pointer-coarse:min-h-(--strip-touch)"
+// root): 40px, so a 20px badge sits in its middle with room around it; 44px with a finger, as every dense control.
+const STATUS_TALL = "[[data-status-strip=tall]_&]:min-h-10 [[data-status-strip=tall]_&]:pointer-coarse:min-h-11"
 // Under the same choice the strip speaks at the size of the body (14px) in place of a label's 12px. The footer has the
 // strip's text style (`STRIP`), so it takes the same size; its height stays its own.
 const STRIP_BODY_TEXT = "[[data-status-strip=tall]_&]:text-sm"

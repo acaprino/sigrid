@@ -269,7 +269,7 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    `danger`, `info`) draws a status as a label with a 6px dot. The option `tabs: 'bold'` marks the
    chosen view of a bar and the chosen item of a segment by weight 700 and the accent (a square line that grows from
    its middle; a track whose chosen item has an accent tint and border), `statusStrip: 'tall'` makes the status strip
-   of `AppShell` 40px (44px with a finger, 32px at compact density), `attention: 'laser'` draws the one pass of light of `Attention` as a thin incandescent line
+   of `AppShell` 40px, `attention: 'laser'` draws the one pass of light of `Attention` as a thin incandescent line
    with a tight glow in place of the soft sheen (`data-attention="laser"`, Neo-Tokyo's), and `applyFont(el, 'system')` sets the system's own font (Segoe UI on Windows, with its 700 and
    the system's monospace). A curated palette can also state
    its muted text (`surfaces.<scheme>.mute`, held at 4.5:1 by the engine), and a `ToolbarButton variant="quiet"` is
@@ -696,9 +696,9 @@ default, a 4px step under `large` (40/36/32px).
   `--touch-control`, 36px, with an area of `--touch-target` to press laid around a control (`.touch-area`); a text field
   is 44px tall (`FIELD_HEIGHT`). A density that asks for more gets more on touch too.
 - At `compact` a row also takes less room inside: 4px over and under its lines in place of 8px (`--row-lines-pad`) and 8px
-  between its parts in place of 12px (`--row-gap`). Its floors hide the rest with a finger, so there `compact` tightens
-  the room around what is pressed: the title bar, the tall status strip, the actions at the foot and the head of a
-  `Panel` ([heights on a phone](mobile.md#the-toolkit-does-it)). Rows, fields and press areas keep their 44px.
+  between its parts in place of 12px (`--row-gap`). With a finger the actions at the foot also have 8px around them
+  in place of 12px. The title bar, the status strip and the head of a `Panel` keep their height, and rows, fields and
+  press areas their 44px ([heights on a phone](mobile.md#the-toolkit-does-it)).
 - `DensityChoice` is the settings control, of the same family as the other look settings; the app stores the choice.
 
 ## Motion
@@ -1389,7 +1389,9 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   and lines in the same plot: each series says how it is drawn (`as: 'bar' | 'line' | 'area'`, bars by default), and
   a series with `axis: 'end'` is read on a second value axis on the right, with `formatEndAxis` for its ticks;
   a reference line or band takes `axis: 'end'` to be read there too. Donuts and radial gauges take `centerValue` and
-  `centerLabel`.
+  `centerLabel`. The plot takes the `height` it is given: in a frame of 28rem or more the legend of a donut or a gauge
+  stands beside the ring, and under it in a narrower one. Room over the plot is kept only for the name of a target, a
+  point or a band.
 - `Treemap` and `FileMap` (`/chart`) draw a whole and the weight of its parts as a map of tiles: `Treemap` from
   `items` (a `label`, a `value`, and when needed a `kind` that gives the tint and a `group` that frames the parts of
   one folder together), `FileMap` from `files` (a `path`, a `size`, a `kind` such as the language). The tints are
