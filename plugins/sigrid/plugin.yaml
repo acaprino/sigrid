@@ -1,6 +1,6 @@
 {
   "name": "sigrid",
-  "version": "0.0.76",
+  "version": "0.0.77",
   "description": "Eight skills for @acaprino/sigrid apps. Scaffold, build, theme, integrate Tauri, document architecture with C4 and UML, work with Sigrid Canvas and Antidraw layouts, review usability and audit results.",
   "author": "acaprino"
 }

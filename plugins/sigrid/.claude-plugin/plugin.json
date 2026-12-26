@@ -1,6 +1,6 @@
 {
   "name": "sigrid",
-  "version": "0.0.76",
+  "version": "0.0.77",
   "optionalDependencies": [{ "name": "tauri-app-builder", "marketplace": "tauri-app-builder" }],
   "description": "Eight skills for @acaprino/sigrid apps. Scaffold, build, theme, integrate Tauri, document architecture with C4 and UML, work with Sigrid Canvas and Antidraw layouts, review usability and audit results.",
   "icon": "./assets/icon.png",
