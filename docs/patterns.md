@@ -1265,6 +1265,7 @@ Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458
   the trace of an agent, use `TraceWaterfall`.
 - For a job of unknown size, `ProgressRing value={null}` shows a clock unless the app supplies its own
   centre. Use a numeric value as soon as the amount is known. Zero means the work has yet to advance.
+- Use `ChatMessage.parts` and `Chat.cards` for [app cards](ai-documents.md#application-cards) with trusted data. Only the host creates `inquiry` and `permission` parts.
 - Something asks for a right it does not have yet (a host outside, a command, a write): a `PermissionRequest` for
   each request, one under the other where they wait (the inspector, a drawer). What cannot be taken back and is the
   person's own action stays a `ConfirmDialog`.

@@ -150,6 +150,7 @@ installed package and check the installed props first: `colored` with a palette 
 (running or represented), `details` for a short card on the chosen thing and a `GraphLegend` that says every colour
 in words. Keep long details in the `Inspector`.
 
+Use `ChatMessage.parts` and `Chat.cards` for app cards with trusted data. Only the host creates `inquiry` and `permission` parts.
 For AI agent chats, step-by-step reasoning, live steering and human-in-the-loop pauses, look up `Chat`,
 `ChainOfThought`, `Reasoning`, `Inquiry`, `PermissionRequest`, `AgentTrail`, `AgentSteering` and
 `ResponseStream` (`docs/ai-documents.md`). Wire `onQueue` (`Enter`) and `onSteer` (`Ctrl/Cmd+Enter` or «Now»)

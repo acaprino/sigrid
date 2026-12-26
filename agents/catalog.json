@@ -18027,6 +18027,11 @@
          "doc": "The text. A string is read as Markdown in an answer and kept as written (with its line breaks) in a user's message; anything else is drawn as it is (a `Card`, a table, `Reasoning` and `ToolCall` above the text)."
         },
         {
+         "name": "attachments",
+         "type": "React.ReactNode",
+         "doc": "App content below the user bubble."
+        },
+        {
          "name": "time",
          "type": "React.ReactNode",
          "doc": "When it was sent, already written out («10:42»): 12px, muted, at the start of the row of actions."
@@ -26652,13 +26657,347 @@
      }
     },
     {
+     "file": "src/assemblies/chat-model.ts",
+     "about": "The app owns the data. A message has one ordered representation regardless of how it arrived.",
+     "functions": [
+      {
+       "name": "defineChatCard",
+       "call": "<Data>(definition: ChatCardDefinition<Data>) => ChatCardDefinition",
+       "doc": "Check the app's two consumers against the same payload before storing unlike cards together."
+      },
+      {
+       "name": "partsOf",
+       "call": "(message: ChatMessage) => readonly ChatPart[]",
+       "doc": "Preserve the published order for turns without explicit parts, including the place of receipts."
+      }
+     ],
+     "types": [
+      {
+       "name": "ChatCardDefinition",
+       "parameters": [
+        "Data = unknown"
+       ],
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "component",
+         "type": "ComponentType<ChatCardProps<Data>>",
+         "required": true
+        },
+        {
+         "name": "copyText",
+         "type": "((data: Data) => string)"
+        }
+       ]
+      },
+      {
+       "name": "ChatCardPart",
+       "fields": [
+        {
+         "name": "type",
+         "type": "\"card\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "card",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "data",
+         "type": "unknown",
+         "required": true
+        },
+        {
+         "name": "waiting",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "ChatPart",
+       "fields": [
+        {
+         "name": "type",
+         "type": "\"text\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string"
+        },
+        {
+         "name": "seconds",
+         "type": "number"
+        },
+        {
+         "name": "steps",
+         "type": "readonly ThoughtStep[]"
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "doc": "The tool's name, as the app calls it."
+        },
+        {
+         "name": "status",
+         "type": "ToolCallStatus",
+         "doc": "Where the call is. `success` by default."
+        },
+        {
+         "name": "summary",
+         "type": "string",
+         "doc": "A few words on what it did."
+        },
+        {
+         "name": "input",
+         "type": "string",
+         "doc": "What it was given and what it gave back, shown as written."
+        },
+        {
+         "name": "output",
+         "type": "string"
+        },
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"labels\" | \"delete\" | \"undo\" | \"split\" | \"code\" | \"data\" | \"link\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyb…",
+         "doc": "Leading semantic icon. `'help'` by default."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "doc": "Controlled text value for a free-text inquiry."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "busy",
+         "type": "boolean",
+         "doc": "True while the app is sending the answer to resume the agent loop."
+        },
+        {
+         "name": "defaultValue",
+         "type": "string",
+         "doc": "Initial text value for an uncontrolled free-text inquiry."
+        },
+        {
+         "name": "multiple",
+         "type": "boolean",
+         "doc": "Allow picking more than one option when `options` are provided."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder for a free-text inquiry."
+        },
+        {
+         "name": "onValueChange",
+         "type": "((value: string) => void)"
+        },
+        {
+         "name": "decision",
+         "type": "InquiryDecision | null",
+         "doc": "Once answered or skipped, collapses the card into a single settled status row."
+        },
+        {
+         "name": "question",
+         "type": "string",
+         "doc": "The question asked by the agent."
+        },
+        {
+         "name": "context",
+         "type": "string",
+         "doc": "Optional background context explaining why the agent needs this input."
+        },
+        {
+         "name": "options",
+         "type": "readonly InquiryOption[]",
+         "doc": "Structured options. Omit (or pass empty) for an open-ended free-text inquiry."
+        },
+        {
+         "name": "selected",
+         "type": "readonly string[]",
+         "doc": "Controlled selected option values for a choice inquiry (persisting draft selections across visits)."
+        },
+        {
+         "name": "defaultSelected",
+         "type": "readonly string[]",
+         "doc": "Initial selected option values for an uncontrolled choice inquiry."
+        },
+        {
+         "name": "onSelectedChange",
+         "type": "((selected: string[]) => void)"
+        },
+        {
+         "name": "allowCustom",
+         "type": "boolean",
+         "doc": "Offer an «Other…» choice that reveals a free-text input."
+        },
+        {
+         "name": "customLabel",
+         "type": "string",
+         "doc": "Custom label for the «Other…» option."
+        },
+        {
+         "name": "customPlaceholder",
+         "type": "string",
+         "doc": "Placeholder for the «Other…» free-text input."
+        },
+        {
+         "name": "customValue",
+         "type": "string",
+         "doc": "Controlled text for the «Other…» custom input."
+        },
+        {
+         "name": "defaultCustomValue",
+         "type": "string",
+         "doc": "Initial text for an uncontrolled «Other…» custom input."
+        },
+        {
+         "name": "onCustomValueChange",
+         "type": "((value: string) => void)"
+        },
+        {
+         "name": "multiline",
+         "type": "boolean",
+         "doc": "Use a growing multi-line `Textarea` (Ctrl/Cmd+Enter submits) instead of a single-line `Input` (Enter submits)."
+        },
+        {
+         "name": "suggestions",
+         "type": "readonly (string | Suggestion)[]",
+         "doc": "Quick-fill suggestion chips above a free-text input: clicking one fills and focuses the field."
+        },
+        {
+         "name": "submitLabel",
+         "type": "string",
+         "doc": "Override the submit button label («Continue» by default)."
+        },
+        {
+         "name": "skipLabel",
+         "type": "string",
+         "doc": "Override the skip button label («Skip» by default)."
+        },
+        {
+         "name": "skippable",
+         "type": "boolean",
+         "doc": "Show «Skip» when `onSkipInquiry` is supplied on `Chat`."
+        },
+        {
+         "name": "changeable",
+         "type": "boolean",
+         "doc": "Show «Change» on a settled answer when `onChangeInquiry` is supplied on `Chat`."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Who asks and what, whole, in the app's words («npm wants to reach 2 hosts»): the name of the card."
+        },
+        {
+         "name": "target",
+         "type": "string",
+         "doc": "On what, under the title («Project Daodan», «Stripe, live mode»)."
+        },
+        {
+         "name": "note",
+         "type": "string",
+         "doc": "A line under the things («The connection waits for your answer»)."
+        },
+        {
+         "name": "scope",
+         "type": "string",
+         "doc": "The chosen scope, when the app keeps it."
+        },
+        {
+         "name": "items",
+         "type": "readonly PermissionItem[]",
+         "doc": "Exactly what would happen: the things asked for, each with its facts."
+        },
+        {
+         "name": "reason",
+         "type": "string",
+         "doc": "Why it asks, in the asker's own words."
+        },
+        {
+         "name": "caution",
+         "type": "{ title: string; text?: string | undefined; }",
+         "doc": "The request needs care: what the person should know before answering, in a warning note."
+        },
+        {
+         "name": "scopes",
+         "type": "readonly PermissionScope[]",
+         "doc": "How long the answer may hold, as a choice above the answers. One, or none: no choice is shown."
+        },
+        {
+         "name": "defaultScope",
+         "type": "string",
+         "doc": "The scope chosen at first, for a card that keeps its own. Absent: the first."
+        },
+        {
+         "name": "onScopeChange",
+         "type": "((scope: string) => void)"
+        },
+        {
+         "name": "allowLabel",
+         "type": "string",
+         "doc": "The words of the two buttons, when «Allow» and «Deny» are not exact enough."
+        },
+        {
+         "name": "denyLabel",
+         "type": "string"
+        },
+        {
+         "name": "card",
+         "type": "string"
+        },
+        {
+         "name": "data",
+         "type": "unknown"
+        },
+        {
+         "name": "waiting",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ChatCardProps",
+      "ChatCards"
+     ]
+    },
+    {
      "file": "src/assemblies/chat.tsx",
-     "about": "A whole chat with an assistant, ready to wire to a model or an agent loop: the thread, what the assistant thought\n(`Reasoning`) and worked through step by step (`ChainOfThought`), its execution phases (`AgentTrail`), the tools it\ncalled (`ToolCall`), mid-turn human-in-the-loop pauses (`Inquiry` for free text or choices, `PermissionRequest` for\nrights and approvals), live steering and queued follow-ups while busy (`ResponseStreamChips` + `PromptInput`), the\nready-made requests (`Suggestions`) and the composer (`PromptInput`).\nIt composes Sigrid's existing parts and nothing more: an app whose chat needs another arrangement composes those\nitself. What it decides, so every app's chat behaves alike: an answer still being written (`busy`, the last message)\nshows no vote/copy/retry actions yet, and its reasoning or chain of thought stays open until prose starts or a human\ninput card pauses the loop; «try again» is offered on the last answer only; a failed answer is a `Note` with\n`tone=\"error\"` in the thread, with «Try again»; a suggestion fills the field and gives it the focus; while `busy`,\n`Stop` stays fixed at the end of `PromptInput` (R14) while `onQueue` (Enter) and `onSteer` (Ctrl/Cmd+Enter or «Now»)\nlet the person queue the next turn or redirect the active turn in flight. The suggestions, the chips and the field\nstand in the column of the thread, so on a wide page their edges are those of the messages.",
+     "about": "Ordered turns with registered app components. The app supplies trusted data and decides when a\nquestion becomes a receipt. A paused answer keeps the composer in queue/steer mode while busy.",
      "components": [
       {
        "name": "Chat",
        "doc": "A whole chat with an assistant: the thread, thinking/CoT, tool calls, HIL inquiries, live steering and the field.",
        "props": [
+        {
+         "name": "cards",
+         "type": "Readonly<Record<string, ChatCardDefinition<unknown>>>",
+         "doc": "Stable registry of application components, indexed by card name."
+        },
+        {
+         "name": "onCardError",
+         "type": "((error: unknown, info: { messageId: string; id: string; card: string; }) => void)"
+        },
         {
          "name": "messages",
          "type": "readonly ChatMessage[]",
@@ -26825,6 +27164,11 @@
          "name": "from",
          "type": "\"user\" | \"assistant\"",
          "required": true
+        },
+        {
+         "name": "parts",
+         "type": "readonly ChatPart[]",
+         "doc": "Ordered content. When supplied, text is the copy fallback and legacy blocks are ignored."
         },
         {
          "name": "text",
@@ -32323,6 +32667,8 @@
     "AuthMode",
     "BoardCardProps",
     "BoardProps",
+    "ChatCardProps",
+    "ChatCards",
     "ChatInquiry",
     "ChatPermission",
     "ChatProps",

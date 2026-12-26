@@ -344,3 +344,84 @@ use `{ answered: false, text: '' }` to get the localised label.
 
 Each Markdown plugin has its own error fallback and retry. A fence keeps its place among fences of
 the same language when surrounding prose changes. Use this for diagrams and formulae.
+
+## Application cards
+
+| Content | Host choice |
+|---|---|
+| A price, calendar, attachment or interactive record | An app component registered in `Chat.cards` |
+| A question or approval | A host-created `inquiry` or `permission` part |
+| A model-composed panel | `generativePlugin` with allowlisted actions |
+| A formula or diagram in prose | A Markdown plugin |
+
+A model may suggest a lookup. Build the card from validated application data and recheck all
+side effects on the server. Never parse an approval, destination or component name from Markdown.
+The app supplies the surface and uses outline or ghost actions. Only the composer has a solid button.
+
+```tsx
+import { createContext, useContext, useState } from 'react'
+import { Button, Card } from '@acaprino/sigrid/primitives'
+import { Note } from '@acaprino/sigrid/components'
+import { Chat, defineChatCard, type ChatMessage } from '@acaprino/sigrid/assemblies'
+
+type Quote = { room: string, price: string }
+const Prepare = createContext<((id: string) => Promise<void>) | null>(null)
+const cards = {
+  quote: defineChatCard<Quote>({
+    label: 'Quote',
+    copyText: q => q.room + ' · ' + q.price,
+    component: function QuoteCard({ id, data }) {
+      const prepare = useContext(Prepare)
+      const [error, setError] = useState('')
+      return <Card title={data.room} description={data.price}>
+        {error && <Note tone="error" title={error} />}
+        <Button variant="outline" disabled={!prepare} onAction={async () => {
+          setError('')
+          try { await prepare!(id) }
+          catch { setError('Could not load the offer. Check availability again.'); return false }
+        }}>Prepare booking</Button>
+      </Card>
+    },
+  }),
+}
+
+const messages: ChatMessage[] = [{
+  from: 'assistant', id: 'm1', text: '', parts: [
+    { type: 'text', id: 'intro', text: 'Available on Friday' },
+    { type: 'card', id: 'q1', card: 'quote', data: { room: 'Arno', price: '€140' } },
+  ],
+}]
+
+export function Offers({ prepare, send }: { prepare: (id: string) => Promise<void>, send: (text: string) => void }) {
+  return <Prepare.Provider value={prepare}>
+    <Chat cards={cards} messages={messages} onSend={send} />
+  </Prepare.Provider>
+}
+```
+
+Return the promise to `Button.onAction`. With several actions lock them together. A card that
+throws while rendering gets a retry and calls `onCardError(error, { messageId, id, card })`.
+New data also retries it. Missing components show a short note. Neither case exposes the payload.
+A broken waiting card still needs the host to resolve it. Suspended content gets a skeleton.
+
+With `parts`, the required `text` is the clipboard version. Leave it empty to concatenate prose
+and successful card summaries. Other legacy content fields are ignored. User attachments follow
+the bubble. Assign globally unique IDs to cards, inquiries and permissions, and stable per-type
+IDs within the turn to other parts. A tool can share its permission's ID. Preserve each ID when
+updating an answer. The final part alone streams. An open request keeps time, Copy and feedback
+available. Retry is withheld during a pause and after approval. Without `parts`, `partsOf` preserves
+the published order including settled receipts before prose.
+
+Register cards and plugins outside render. Cache conversions by immutable source identity so
+typing in the composer can reuse unchanged turns. Replace the source object for any changed turn.
+
+```ts
+function memoiseTurn<T extends object>(convert: (source: T) => ChatMessage) {
+  const turns = new WeakMap<T, ChatMessage>()
+  return (source: T) => {
+    const message = turns.get(source) ?? convert(source)
+    turns.set(source, message)
+    return message
+  }
+}
+```

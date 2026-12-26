@@ -24,6 +24,8 @@ export type MessageProps = {
   avatar?: React.ReactNode
   /** The text. A string is read as Markdown in an answer and kept as written (with its line breaks) in a user's message; anything else is drawn as it is (a `Card`, a table, `Reasoning` and `ToolCall` above the text). */
   children?: React.ReactNode
+  /** App content below the user bubble. */
+  attachments?: React.ReactNode
   /** When it was sent, already written out («10:42»): 12px, muted, at the start of the row of actions. */
   time?: React.ReactNode
   /** The text the copy button puts on the clipboard. Absent: no copy button. */
@@ -72,13 +74,14 @@ export function ResponseFeedback({ value: vote, onValueChange: onVote, animated 
 }
 
 /** One turn of a conversation. */
-function Message({ from, name, avatar, children, time, copyText, onRetry, vote, onVote, actions, contextualActions, animated, className }: MessageProps) {
+function Message({ from, name, avatar, children, attachments, time, copyText, onRetry, vote, onVote, actions, contextualActions, animated, className }: MessageProps) {
   const words = useWords().chat
   const motion = useMotion(animated)
   const bodyRef = React.useRef<HTMLDivElement>(null)
   const footRef = React.useRef<HTMLDivElement>(null)
   const playArrival = useArrivalChildren(bodyRef, motion, "block")
   const user = from === "user"
+  const attached = user && !isEmptyNode(attachments)
   const who = name ?? (user ? words.user : words.assistant)
   const votes = !user && onVote !== undefined
   const hasFoot = !isEmptyNode(time) || copyText !== undefined || onRetry !== undefined || votes || !isEmptyNode(actions)
@@ -104,15 +107,16 @@ function Message({ from, name, avatar, children, time, copyText, onRetry, vote, 
           {avatar}
         </span>
       ) : null}
-      <div className={cn("flex min-w-0 flex-col gap-1", user ? "max-w-4/5 items-end" : "flex-1")}>
+      <div className={cn("flex min-w-0 flex-col gap-1", user ? (attached ? "w-full items-end" : "max-w-4/5 items-end") : "flex-1")}>
         <div
           ref={bodyRef}
           data-slot="message-body"
-          className={cn("min-w-0 text-sm text-ink wrap-anywhere", user ? "rounded-lg bg-ink/6 px-(--pad-md) py-2" : "flex flex-col gap-3")}
+          className={cn("min-w-0 text-sm text-ink wrap-anywhere", user ? "rounded-lg bg-ink/6 px-(--pad-md) py-2" : "flex flex-col gap-3", attached && "max-w-4/5", attached && !children && "sr-only")}
         >
           <span className="sr-only">{who}: </span>
           {body}
         </div>
+        {attached && attachments}
         {hasFoot ? (
           <div ref={footRef} data-slot="message-actions" className={cn("flex min-h-(--control-sm) items-center gap-1", !user && "-ms-(--pad-xs)")}>
             {isEmptyNode(time) ? null : (

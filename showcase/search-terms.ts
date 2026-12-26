@@ -108,7 +108,7 @@ export const patterns: Record<DemoId, string> = {
   'attachment-marks': 'markup annotazioni allegati',
   'code-box': 'code snippet copy copia codice',
   'overview-strip': 'KPI metrics dashboard indicatori riepilogo',
-  chat: 'messaging AI assistant conversazione messaggi assistente prompt suggestions quick replies ready made requests spunti suggerimenti richieste pronte',
+  chat: 'parts cards defineChatCard interactive cards schede interattive approvazioni ricevute messaging AI assistant conversazione messaggi assistente prompt suggestions quick replies ready made requests spunti suggerimenti richieste pronte',
   'prompt-template': 'reusable prompt modello richiesta',
   'response-stream': 'streaming generation risposta progressiva',
   'generative-ui': 'dynamic interface interfaccia generata',

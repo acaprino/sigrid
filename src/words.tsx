@@ -891,6 +891,7 @@ export interface Words {
     readonly inquirySubmit: string
     readonly inquirySkip: string
     readonly unconfirmed: string
+    readonly missingCard: string
     readonly blockFailed: string
     readonly inquirySkipped: string
     readonly inquiryOther: string
@@ -2383,6 +2384,7 @@ export const DEFAULT_WORDS: Words = {
     inquirySubmit: 'Continue',
     inquirySkip: 'Skip',
     unconfirmed: 'Needs checking. No confirmation received.',
+    missingCard: 'Card unavailable.',
     blockFailed: 'Could not display this content.',
     inquirySkipped: 'Skipped',
     inquiryOther: 'Other…',

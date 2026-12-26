@@ -819,6 +819,31 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     await expect(itArea.getByRole('status')).toHaveText('Saltato')
   })
 
+  await test.step('App cards, clipboard, stable turns and receipts stay in order', async () => {
+    const bench = stage.getByTestId('parts-bench')
+    const body = bench.locator('[data-slot="message-body"]')
+    const order = () => body.locator(':scope > :not(.sr-only)').evaluateAll(nodes =>
+      nodes.map(node => node.getAttribute('data-request-id') ?? node.textContent))
+    const expected = ['Offer', '2', 'Includes delivery', '4', '5']
+    await expect.poll(order).toEqual(expected)
+    await expect(bench).toContainText('ordered/5')
+    await expect(bench).not.toContainText('private value')
+    await expect(bench.getByRole('button', { name: 'Try again' })).toHaveCount(0)
+    await clearClipboardWrites(page)
+    await bench.getByRole('button', { name: 'Copy', exact: true }).click()
+    await expect.poll(() => getClipboardWrites(page)).toEqual(['Offer\n\nTotal 25\n\nIncludes delivery'])
+    const estimate = bench.getByRole('group', { name: 'Estimate' })
+    const before = await estimate.innerText()
+    await estimate.getByLabel('Reference').fill('retain')
+    await bench.getByRole('textbox', { name: 'Message' }).fill('today')
+    await expect(estimate).toHaveText(before)
+    await bench.getByRole('button', { name: 'Allow', exact: true }).click()
+    await expect(body).toContainText('Sent today')
+    await expect.poll(order).toEqual(expected)
+    await expect(estimate.getByLabel('Reference')).toHaveValue('retain')
+    await expect(bench.getByRole('button', { name: 'Try again' })).toHaveCount(0)
+  })
+
   await test.step('An earlier paragraph preserves plugin state and a pending inquiry keeps its focus', async () => {
     const bench = stage.getByTestId('extension-bench')
     const draft = bench.getByLabel('Draft')

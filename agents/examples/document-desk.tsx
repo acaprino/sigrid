@@ -4,18 +4,26 @@
 // text and ask an assistant that acts only when the person allows it, in a chat as wide as the page.
 import { useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
-import { Column, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
+import { Card, Column, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
 import {
   AppShell, BottomTab, BottomTabs, Places, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab,
   ToolbarTabs, WindowControls,
 } from '@acaprino/sigrid/layout'
 import {
-  Chat, DocumentAssistant, ExtractionReview, RedactionReview, RevisionReview, type ChatMessage,
+  Chat, defineChatCard, DocumentAssistant, ExtractionReview, RedactionReview, RevisionReview, type ChatMessage,
 } from '@acaprino/sigrid/assemblies'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
 type Screen = 'sources' | 'fields' | 'revisions' | 'privacy' | 'assistant'
 export const SCREENS: Record<Screen, string> = { sources: 'Sources', fields: 'Fields', revisions: 'Revisions', privacy: 'Privacy', assistant: 'Assistant' }
+
+const CARDS = {
+  brief: defineChatCard<string>({
+    label: 'Print brief',
+    component: ({ data }) => <Card title="Print brief" description={data} />,
+    copyText: date => 'Print brief · ' + date,
+  }),
+}
 
 // A turn of the assistant that waits for an answer: what would change is said before, and nothing changes by itself.
 const FIRST_TURNS: readonly ChatMessage[] = [
@@ -23,9 +31,13 @@ const FIRST_TURNS: readonly ChatMessage[] = [
   {
     id: 'move',
     from: 'assistant',
-    text: 'The printer delivers on 14 May, so the new date works. I will send it once you allow it.',
-    permissions: [{
-      id: 'move-date',
+    text: '',
+    parts: [
+      { type: 'text', id: 'delivery', text: 'The printer delivers on 14 May, so the new date works.' },
+      { type: 'card', id: 'brief', card: 'brief', data: 'Night Atlas · Delivery on 14 May' },
+      { type: 'text', id: 'next', text: 'I will send it once you allow it.' },
+      {
+      type: 'permission', id: 'move-date',
       icon: 'date',
       title: 'Move the Night Atlas launch?',
       target: 'Print brief, page 1',
@@ -52,7 +64,7 @@ export function App({ initialScreen = 'sources' }: { initialScreen?: Screen }) {
   const settle = (turn: ChatMessage, permission: string, allowed: boolean) =>
     setTurns((all) => all.map((one) => one.id !== turn.id ? one : {
       ...one,
-      permissions: one.permissions?.map((asked) => asked.id !== permission ? asked : {
+      parts: one.parts?.map((asked) => asked.type !== 'permission' || asked.id !== permission ? asked : {
         ...asked, decision: { allowed, text: allowed ? 'Launch moved to 16 May' : 'Launch stays on 14 May' },
       }),
     }))
@@ -127,6 +139,7 @@ export function App({ initialScreen = 'sources' }: { initialScreen?: Screen }) {
         </Column>
         <Chat
           label="Launch assistant"
+          cards={CARDS}
           messages={turns}
           draft={message}
           onDraftChange={setMessage}

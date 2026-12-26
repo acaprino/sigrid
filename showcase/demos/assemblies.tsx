@@ -2,13 +2,13 @@
 import * as React from 'react'
 import { WordsProvider } from '../../src/index'
 import {
-  Button, Cluster, Heading, Input, RadioGroup, RadioGroupItem, Text, Thumbnail, ToggleGroup, ToggleGroupItem,
+  Button, Card, Cluster, Heading, Input, RadioGroup, RadioGroupItem, Text, Thumbnail, ToggleGroup, ToggleGroupItem,
 } from '../../src/primitives'
 import {
   DescriptionList, Empty, formatInquiryAnswer, FormField, Toasts, ToolCall, type InquiryAnswer, type ToastItem,
 } from '../../src/components'
 import {
-  AgentSteering, AttachmentsSection, AttachmentViewer, AuthForm, Chat, ContactForm, SwipeDeck, type AttachmentView,
+  AgentSteering, AttachmentsSection, AttachmentViewer, AuthForm, Chat, defineChatCard, ContactForm, SwipeDeck, type AttachmentView,
   type AuthMode, type ChatInquiry, type ChatMessage, type ChatPermission, type ResponseSteer, type SteeringNote, type SteeringStep, type SwipeDeckLayout, Wizard,
 } from '../../src/assemblies'
 import { Cell, Row, Section, See } from '../parts'
@@ -16,8 +16,19 @@ import { isOpenDemo } from '../look-state'
 import { ATTACHMENTS, PICTURES, PIXEL } from './shared'
 import { SETUP_STEPS } from './components'
 
+const INVOICE_CARDS = {
+  invoice: defineChatCard<string>({
+    label: 'Invoice',
+    component: ({ data }) => <Card title="Open invoice" description={data} />,
+    copyText: data => data,
+  }),
+}
+
 const FIRST_TURNS: ChatMessage[] = [
-  { id: 'm1', from: 'user', text: 'Audit open Q4 invoices and prepare a collection plan.' },
+  { id: 'm1', from: 'user', text: 'Audit open Q4 invoices and prepare a collection plan.', parts: [
+    { type: 'text', id: 'ask', text: 'Audit open Q4 invoices and prepare a collection plan.' },
+    { type: 'card', id: 'invoice-104', card: 'invoice', data: '#104 · Acme · €4,800' },
+  ] },
   {
     id: 'm2',
     from: 'assistant',
@@ -404,6 +415,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
         <div className={showPlan ? 'flex h-152 min-w-0 flex-col lg:col-span-3' : 'flex h-152 w-full flex-col'}>
           <Chat
             key={resetCount}
+            cards={INVOICE_CARDS}
             label="Chat about the invoices"
             assistantName="Atlas"
             messages={messages}

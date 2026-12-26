@@ -770,6 +770,7 @@ export const ITALIAN_WORDS: Words = {
     inquirySubmit: 'Continua',
     inquirySkip: 'Salta',
     unconfirmed: 'Da controllare. Non ho ricevuto conferma.',
+    missingCard: 'Scheda non disponibile.',
     blockFailed: 'Impossibile mostrare questo contenuto.',
     inquirySkipped: 'Saltato',
     inquiryOther: 'Altro…',

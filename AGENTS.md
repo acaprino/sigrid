@@ -265,6 +265,7 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
    `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`, `/chart`, `/motion`, `/generative`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; `/geo-map` (`GeoMap`, a map with a pin and a radius in metres) needs `npm install maplibre-gl@6.23.0`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
+   Use `ChatMessage.parts` and `Chat.cards` for [app cards](docs/ai-documents.md#application-cards) with trusted data. Only the host creates `inquiry` and `permission` parts.
    For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
    Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
    `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.

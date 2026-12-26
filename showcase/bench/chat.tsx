@@ -42,6 +42,7 @@ import {
 } from '../../src/components'
 import {
   Chat,
+  defineChatCard,
   PromptTemplate,
   ResponseStream,
   type ChatMessage,
@@ -249,6 +250,38 @@ const SIX_REGIONS = [
   { value: 'us-w', label: 'US West' },
   { value: 'ap-n', label: 'AP North' },
 ] as const
+
+const CARDS = {
+  quote: defineChatCard<number>({
+    label: 'Estimate',
+    copyText: amount => 'Total ' + amount,
+    component: function Quote({ data }) {
+      const draws = React.useRef(0)
+      return <Column><Text>Total {data} · render {++draws.current}</Text><Input aria-label="Reference" /></Column>
+    },
+  }),
+}
+
+function PartsBench() {
+  const [draft, setDraft] = React.useState('')
+  const [result, setResult] = React.useState('')
+  const [error, setError] = React.useState('')
+  const messages = React.useMemo<ChatMessage[]>(() => [{
+    id: 'ordered', from: 'assistant', text: '', time: '12:00', parts: [
+      { type: 'text', id: '1', text: 'Offer' },
+      { type: 'card', card: 'quote', id: '2', data: 25 },
+      { type: 'text', id: '3', text: 'Includes delivery' },
+      { type: 'permission', id: '4', title: 'Confirm estimate?', decision: result ? { allowed: true, text: result } : null },
+      { type: 'card', card: 'constructor', id: '5', data: 'private value' },
+    ],
+  }], [result])
+  return <Column data-primary-region="" data-testid="parts-bench">
+    <Chat cards={CARDS} messages={messages} draft={draft} onDraftChange={setDraft} onSend={() => {}}
+      onRetry={() => {}} onVote={() => {}} onAllowPermission={() => setResult('Sent ' + draft)}
+      onCardError={(_, info) => setError(info.messageId + '/' + info.id)} className="h-128" />
+    <Text>{error}</Text>
+  </Column>
+}
 
 function ExtensionBench() {
   const [before, setBefore] = React.useState(false)
@@ -935,6 +968,7 @@ export default function ChatBench() {
           </ScrollArea>
         </Column>
 
+        <PartsBench />
         <ExtensionBench />
         <Column gap="sm" data-testid="hil-standalone-choices">
           <Heading level={3}>Choice and custom inquiries</Heading>

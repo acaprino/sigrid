@@ -22,6 +22,7 @@ export { Dictation, type DictationFact, type DictationItem, type DictationLevels
 export { useDictation, type DictationState, type UseDictationOptions } from './assemblies/use-dictation'
 export { VoiceRecorder, type VoiceRecorderLayout, type VoiceRecorderMode, type VoiceRecorderProps, type VoiceTake } from './assemblies/voice-recorder'
 export { useVoiceRecorder, type RecordedVoiceTake, type UseVoiceRecorderOptions, type VoiceRecorderState } from './assemblies/use-voice-recorder'
+export { defineChatCard, partsOf, type ChatCardDefinition, type ChatCardPart, type ChatCardProps, type ChatCards, type ChatPart } from './assemblies/chat-model'
 export { Chat, type ChatInquiry, type ChatMessage, type ChatPermission, type ChatProps, type ChatSteerNote, type ChatTool } from './assemblies/chat'
 export { CommandPalette, filterCommands, fuzzyMatch, useCommandKey, type Command, type CommandPaletteOpenness, type CommandPaletteProps, type FuzzyMatch } from './assemblies/command-palette'
 export { CommandMenubar, CommandToolbarItems, type CommandMenu, type CommandMenuNode, type CommandMenubarProps, type CommandToolbarItemsProps, type CommandToolbarNode } from './assemblies/command-menus'

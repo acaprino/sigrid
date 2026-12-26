@@ -1,16 +1,8 @@
-// A whole chat with an assistant, ready to wire to a model or an agent loop: the thread, what the assistant thought
-// (`Reasoning`) and worked through step by step (`ChainOfThought`), its execution phases (`AgentTrail`), the tools it
-// called (`ToolCall`), mid-turn human-in-the-loop pauses (`Inquiry` for free text or choices, `PermissionRequest` for
-// rights and approvals), live steering and queued follow-ups while busy (`ResponseStreamChips` + `PromptInput`), the
-// ready-made requests (`Suggestions`) and the composer (`PromptInput`).
-// It composes Sigrid's existing parts and nothing more: an app whose chat needs another arrangement composes those
-// itself. What it decides, so every app's chat behaves alike: an answer still being written (`busy`, the last message)
-// shows no vote/copy/retry actions yet, and its reasoning or chain of thought stays open until prose starts or a human
-// input card pauses the loop; «try again» is offered on the last answer only; a failed answer is a `Note` with
-// `tone="error"` in the thread, with «Try again»; a suggestion fills the field and gives it the focus; while `busy`,
-// `Stop` stays fixed at the end of `PromptInput` (R14) while `onQueue` (Enter) and `onSteer` (Ctrl/Cmd+Enter or «Now»)
-// let the person queue the next turn or redirect the active turn in flight. The suggestions, the chips and the field
-// stand in the column of the thread, so on a wide page their edges are those of the messages.
+// Ordered turns with registered app components. The app supplies trusted data and decides when a
+// question becomes a receipt. A paused answer keeps the composer in queue/steer mode while busy.
+import { FOCUS_TARGET } from '../internal/focus-target'
+import { CardBoundary } from '../components/card-boundary'
+import { partsOf, registered, copyOf, type ChatPart, type ChatCards, type ChatCardPart } from './chat-model'
 import * as React from 'react'
 import { Icon } from '../icons'
 import { useMotionState } from '../internal/motion'
@@ -71,6 +63,8 @@ export type ChatPermission = Omit<PermissionRequestProps, 'onAllow' | 'onDeny' |
 export type ChatMessage = {
   id: string
   from: 'user' | 'assistant'
+  /** Ordered content. When supplied, text is the copy fallback and legacy blocks are ignored. */
+  parts?: readonly ChatPart[]
   /** The text: Markdown in an answer, as written in a user's message. Empty while an answer has not started. */
   text: string
   /** When it was sent, already written out («10:42»). */
@@ -97,6 +91,9 @@ export type ChatMessage = {
 }
 
 export type ChatProps = {
+  /** Stable registry of application components, indexed by card name. */
+  cards?: ChatCards
+  onCardError?: (error: unknown, info: { messageId: string; id: string; card: string }) => void
   /** The turns, oldest first. */
   messages: readonly ChatMessage[]
   /** The user sent a message: the app adds it to `messages` and asks its model. */
@@ -156,9 +153,153 @@ export type ChatProps = {
   className?: string | undefined
 }
 
+// Functions may close over the draft. Keep a stable identity while a handler is present, and call
+// the most recently committed function (including its return value) when the person acts.
+function useHandler<A extends unknown[]>(fn?: (...args: A) => void) {
+  const latest = React.useRef(fn)
+  React.useLayoutEffect(() => { latest.current = fn }, [fn])
+  const invoke = React.useCallback((...args: A) => latest.current?.(...args), [])
+  return fn ? invoke : undefined
+}
+
+type TurnProps = Pick<ChatProps,
+  'cards' | 'onCardError' | 'plugins' | 'animated' | 'assistantName' | 'onRetry' | 'onVote' |
+  'onAllowPermission' | 'onDenyPermission' | 'onChangePermission' | 'onAnswerInquiry' | 'onSkipInquiry' |
+  'onChangeInquiry' | 'onApproveTrailStep' | 'onDeclineTrailStep'
+> & { message: ChatMessage; last: boolean; writing: boolean }
+
+function MissingCard({ report }: { report: (error: Error) => void }) {
+  const words = useWords().chat
+  React.useEffect(() => { report(new Error('Unregistered chat card')) }, [report])
+  return <Note tone="error" announce={false} title={words.missingCard} />
+}
+
+function AppCard({ part, cards, message, writing, animated, onCardError }: Pick<TurnProps,
+  'cards' | 'message' | 'writing' | 'animated' | 'onCardError'> & { part: ChatCardPart }) {
+  const words = useWords().chat
+  const { card, data, id } = part
+  const messageId = message.id
+  const report = React.useCallback((error: unknown) => onCardError?.(error, { messageId, id, card }),
+    [messageId, id, card, onCardError])
+  const definition = registered(cards, card)
+  const Component = definition?.component
+  return (
+    <div data-slot="chat-card" data-request-id={id} role="group" aria-label={definition?.label ?? words.missingCard}
+      aria-live="off" tabIndex={-1} className={cn('min-w-0 w-full', FOCUS_TARGET)}>
+      {Component ? (
+        <CardBoundary key={card} data={data} onError={report}>
+          <Component id={id} data={data} message={message} writing={writing} animated={animated} />
+        </CardBoundary>
+      ) : <MissingCard report={report} />}
+    </div>
+  )
+}
+
+const Turn = React.memo(function Turn({
+  message, last, writing, cards, onCardError, animated, assistantName, plugins, onVote, onRetry,
+  onAllowPermission, onDenyPermission, onChangePermission, onAnswerInquiry, onSkipInquiry, onChangeInquiry,
+  onApproveTrailStep, onDeclineTrailStep,
+}: TurnProps) {
+  const words = useWords()
+  const parts = partsOf(message)
+  const explicit = message.parts !== undefined
+  const failed = message.error !== undefined
+  const waiting = parts.some(part =>
+    (part.type === 'permission' || part.type === 'inquiry') ? !part.decision :
+    part.type === 'card' ? part.waiting : part.type === 'trail' && part.steps.some(step => step.state === 'waiting'))
+  const streaming = writing && !waiting && !failed
+  const actions = explicit ? !streaming : !writing && !failed && !waiting
+  const approved = parts.some(part => part.type === 'permission' && part.decision?.allowed)
+  const retry = onRetry && (!explicit || (!waiting && !approved && !streaming)) ? () => onRetry(message) : undefined
+  const copy = actions ? copyOf(message, cards) : ''
+  const card = (part: ChatCardPart) => (
+    <AppCard key={`card:${part.id}`} part={part} cards={cards} message={message} writing={writing}
+      animated={animated} onCardError={onCardError} />
+  )
+
+  if (message.from === 'user') {
+    const attachments = parts.filter(part => part.type === 'card').map(card)
+    const prose = parts.filter(part => part.type === 'text').map(part => part.text).join('\n\n')
+    return (
+      <Message from="user" time={message.time} animated={animated}
+        attachments={attachments.length ? attachments : undefined}>
+        {prose}
+      </Message>
+    )
+  }
+
+  const blocks = parts.map((part, index) => {
+    const key = `${part.type}:${part.id}`
+    const unfinished = streaming && index === parts.length - 1
+    switch (part.type) {
+      case 'card': return card(part)
+      case 'text': return <MarkdownBlocks key={key} text={part.text} plugins={plugins} streaming={unfinished} animated={animated} />
+      case 'reasoning': return (
+        <Reasoning key={key} seconds={part.seconds} animated={animated}
+          busy={explicit ? unfinished : streaming && !message.thoughtSteps?.length && !message.text}>
+          {part.text}
+        </Reasoning>
+      )
+      case 'steps': return <ChainOfThought key={key} steps={part.steps} seconds={part.seconds} animated={animated}
+        busy={explicit ? unfinished : streaming && !message.text} />
+      case 'tool': return <ToolCall key={key} name={part.name} status={part.status} summary={part.summary}
+        input={part.input} output={part.output} animated={animated} />
+      case 'trail': return (
+        <AgentTrail key={key} variant="plain" steps={part.steps} animated={animated}
+          onApprove={onApproveTrailStep ? step => onApproveTrailStep(message, step) : undefined}
+          onDecline={onDeclineTrailStep ? step => onDeclineTrailStep(message, step) : undefined} />
+      )
+      case 'steer': return (
+        <div key={key} data-slot="response-stream-bend" role="separator" aria-label={words.responseStream.bendLabel(part.text)}
+          className="flex min-w-0 items-center gap-2 text-2xs text-ink-mute">
+          <Icon name="forward" aria-hidden="true" className="size-3.5 shrink-0" />
+          <span dir="auto" title={part.text} className="min-w-0 truncate">{words.responseStream.steered(part.text)}</span>
+        </div>
+      )
+      case 'permission': {
+        const { type, id, changeable, ...props } = part
+        const request = message.parts ? part : message.permissions?.find(p => p.id === id) ?? part
+        return (
+          <div key={key} data-request-id={id} aria-live="off">
+            <PermissionRequest {...props} animated={animated}
+              onAllow={onAllowPermission ? scope => onAllowPermission(message, request, scope) : undefined}
+              onDeny={onDenyPermission ? scope => onDenyPermission(message, request, scope) : undefined}
+              onChange={changeable && onChangePermission ? () => onChangePermission(message, request) : undefined} />
+          </div>
+        )
+      }
+      case 'inquiry': {
+        const { type, id, skippable, changeable, ...props } = part
+        const request = message.parts ? part : message.inquiries?.find(p => p.id === id) ?? part
+        return (
+          <div key={key} data-request-id={id} aria-live="off">
+            <Inquiry {...props} animated={animated}
+              onSubmit={onAnswerInquiry ? answer => onAnswerInquiry(message, request, answer) : undefined}
+              onSkip={skippable && onSkipInquiry ? () => onSkipInquiry(message, request) : undefined}
+              onChange={changeable && onChangeInquiry ? () => onChangeInquiry(message, request) : undefined} />
+          </div>
+        )
+      }
+    }
+  })
+  if (failed) blocks.push(
+    <Note key="error" tone="error" title={message.error}
+      actions={retry ? <Button variant="outline" onClick={retry}>{words.chat.retry}</Button> : undefined} />,
+  )
+  return (
+    <Message from="assistant" name={assistantName} time={actions ? message.time : undefined}
+      copyText={copy || undefined} onRetry={actions && last && !failed ? retry : undefined}
+      vote={message.vote} animated={animated} onVote={actions && onVote ? vote => onVote(message, vote) : undefined}>
+      {blocks}
+    </Message>
+  )
+})
+
 /** A whole chat with an assistant: the thread, thinking/CoT, tool calls, HIL inquiries, live steering and the field. */
 function Chat({
   messages,
+  cards,
+  onCardError,
   onSend,
   busy = false,
   onStop,
@@ -190,7 +331,6 @@ function Chat({
   className,
 }: ChatProps) {
   const allWords = useWords()
-  const words = allWords.chat
   const { allowed: motionAllowed, motion } = useMotionState(animated)
   const [shown, setShown] = React.useState(false)
   React.useEffect(() => setShown(true), [])
@@ -251,6 +391,19 @@ function Chat({
     }
   }, [lastUserId])
 
+  const handlers = {
+    onCardError: useHandler(onCardError),
+    onVote: useHandler(onVote),
+    onRetry: useHandler(onRetry),
+    onAllowPermission: useHandler(onAllowPermission),
+    onDenyPermission: useHandler(onDenyPermission),
+    onChangePermission: useHandler(onChangePermission),
+    onAnswerInquiry: useHandler(onAnswerInquiry),
+    onSkipInquiry: useHandler(onSkipInquiry),
+    onChangeInquiry: useHandler(onChangeInquiry),
+    onApproveTrailStep: useHandler(onApproveTrailStep),
+    onDeclineTrailStep: useHandler(onDeclineTrailStep),
+  }
   const last = messages[messages.length - 1]
   return (
     <div
@@ -260,164 +413,10 @@ function Chat({
       className={cn('flex min-h-0 min-w-0 flex-1 flex-col gap-3', className)}
     >
       <Conversation ref={conversation} label={label} busy={busy} empty={empty} animated={animated}>
-        {messages.map((message) => {
-          if (message.from === 'user') {
-            return (
-              <Message key={message.id} from="user" time={message.time} animated={animated}>
-                {message.text}
-              </Message>
-            )
-          }
-          const writing = busy && message === last
-          const failed = message.error !== undefined
-          const permissions = message.permissions ?? []
-          const inquiries = message.inquiries ?? []
-          const settledPermissions = permissions.filter((item) => Boolean(item.decision))
-          const pendingPermissions = permissions.filter((item) => !item.decision)
-          const settledInquiries = inquiries.filter((item) => Boolean(item.decision))
-          const pendingInquiries = inquiries.filter((item) => !item.decision)
-          const waitingOnHuman =
-            pendingInquiries.length > 0 ||
-            pendingPermissions.length > 0 ||
-            (message.trail ?? []).some((step) => step.state === 'waiting')
-          const done = !writing && !failed && !waitingOnHuman
-          const hasThoughtSteps = message.thoughtSteps !== undefined && message.thoughtSteps.length > 0
-
-          const renderPermission = (permission: ChatPermission) => {
-            const { id: permissionId, changeable, ...props } = permission
-            return (
-              <PermissionRequest
-                key={`perm:${permissionId}`}
-                {...props}
-                animated={animated}
-                onAllow={onAllowPermission ? (scope) => onAllowPermission(message, permission, scope) : undefined}
-                onDeny={onDenyPermission ? (scope) => onDenyPermission(message, permission, scope) : undefined}
-                onChange={changeable && onChangePermission ? () => onChangePermission(message, permission) : undefined}
-              />
-            )
-          }
-          const renderInquiry = (inquiry: ChatInquiry) => {
-            const { id: inquiryId, skippable, changeable, ...inquiryProps } = inquiry
-            return (
-              <Inquiry
-                key={`inq:${inquiryId}`}
-                {...inquiryProps}
-                animated={animated}
-                onSubmit={onAnswerInquiry ? (answer) => onAnswerInquiry(message, inquiry, answer) : undefined}
-                onSkip={skippable && onSkipInquiry ? () => onSkipInquiry(message, inquiry) : undefined}
-                onChange={changeable && onChangeInquiry ? () => onChangeInquiry(message, inquiry) : undefined}
-              />
-            )
-          }
-
-          // One flat keyed list so moving a settled Inquiry/PermissionRequest receipt above `__prose__` (or back below
-          // `__prose__` on «Change») preserves the component Fiber, uncontrolled draft inputs, and keyboard focus recovery.
-          const blocks: React.ReactNode[] = []
-          if (message.reasoning !== undefined) {
-            blocks.push(
-              <Reasoning
-                key="__reasoning__"
-                busy={writing && !waitingOnHuman && !hasThoughtSteps && message.text === ''}
-                seconds={message.reasoningSeconds}
-                animated={animated}
-              >
-                {message.reasoning}
-              </Reasoning>,
-            )
-          }
-          if (hasThoughtSteps) {
-            blocks.push(
-              <ChainOfThought
-                key="__cot__"
-                steps={message.thoughtSteps!}
-                busy={writing && !waitingOnHuman && message.text === ''}
-                seconds={message.reasoningSeconds}
-                animated={animated}
-              />,
-            )
-          }
-          if (message.trail && message.trail.length > 0) {
-            blocks.push(
-              <AgentTrail
-                key="__trail__"
-                variant="plain"
-                steps={message.trail}
-                animated={animated}
-                onApprove={onApproveTrailStep ? (step) => onApproveTrailStep(message, step) : undefined}
-                onDecline={onDeclineTrailStep ? (step) => onDeclineTrailStep(message, step) : undefined}
-              />,
-            )
-          }
-          for (const tool of message.tools ?? []) {
-            blocks.push(
-              <ToolCall
-                key={`tool:${tool.id}`}
-                name={tool.name}
-                status={tool.status}
-                summary={tool.summary}
-                input={tool.input}
-                output={tool.output}
-                animated={animated}
-              />,
-            )
-          }
-          for (const item of settledPermissions) blocks.push(renderPermission(item))
-          for (const item of settledInquiries) blocks.push(renderInquiry(item))
-          for (const note of message.steers ?? []) {
-            const steerLabel = allWords.responseStream.steered(note.text)
-            blocks.push(
-              <div
-                key={`steer:${note.id}`}
-                data-slot="response-stream-bend"
-                role="separator"
-                aria-label={allWords.responseStream.bendLabel(note.text)}
-                className="flex min-w-0 items-center gap-2 text-2xs text-ink-mute"
-              >
-                <Icon name="forward" aria-hidden="true" className="size-3.5 shrink-0" />
-                <span dir="auto" title={note.text} className="min-w-0 truncate">
-                  {steerLabel}
-                </span>
-              </div>,
-            )
-          }
-          if (message.text !== '') {
-            blocks.push(<MarkdownBlocks key="__prose__" text={message.text} plugins={plugins} streaming={writing && !failed} animated={animated} />)
-          }
-          for (const item of pendingPermissions) blocks.push(renderPermission(item))
-          for (const item of pendingInquiries) blocks.push(renderInquiry(item))
-          if (failed) {
-            blocks.push(
-              <Note
-                key="__error__"
-                tone="error"
-                title={message.error}
-                actions={
-                  onRetry ? (
-                    <Button variant="outline" onClick={() => onRetry(message)}>
-                      {words.retry}
-                    </Button>
-                  ) : undefined
-                }
-              />,
-            )
-          }
-
-          return (
-            <Message
-              key={message.id}
-              from="assistant"
-              name={assistantName}
-              time={done ? message.time : undefined}
-              copyText={done && message.text !== '' ? message.text : undefined}
-              onRetry={done && message === last && onRetry ? () => onRetry(message) : undefined}
-              vote={message.vote}
-              animated={animated}
-              onVote={done && onVote ? (vote) => onVote(message, vote) : undefined}
-            >
-              {blocks}
-            </Message>
-          )
-        })}
+        {messages.map(message => (
+          <Turn key={message.id} message={message} last={message === last} writing={busy && message === last}
+            cards={cards} animated={animated} plugins={plugins} assistantName={assistantName} {...handlers} />
+        ))}
       </Conversation>
       <div ref={footRef} data-slot="chat-foot" className={cn(CONVERSATION_COLUMN, 'flex shrink-0 flex-col gap-3')}>
         {suggestions && suggestions.length > 0 ? (

@@ -77,6 +77,7 @@ export const assemblyPreviews = {
           animated={false}
           steps={[{ id: 'p1', label: 'Check Q3 targets' }, { id: 'p2', label: 'Ask for audience' }]}
         />
+        <Card title="Q3 brief" description="Draft · 3 pages" />
         <Inquiry question="Who is the primary audience?" placeholder="e.g. Executive team" onSubmit={noAction} animated={false} />
       </Message>
     </Column>

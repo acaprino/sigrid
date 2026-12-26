@@ -33,6 +33,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 - For decorative backgrounds, check the installed `MaterialSurface` textures in `docs/motion.md`.
   `node-pulse` draws a fixed network. Use `GraphCanvas` for real nodes and edges, and `docs/patterns.md`
   (A diagram read at a glance) for an architecture with kinds in colour, areas and flows.
+- Use `ChatMessage.parts` and `Chat.cards` for app cards with trusted data. Only the host creates `inquiry` and `permission` parts.
 - For AI agent chats, Chain of Thought, live steering and human-in-the-loop pauses, compose `Chat` (with
   `thoughtSteps`, `steer`, `onQueue`, `onSteer`, `inquiries` and `permissions`), `ChainOfThought`, `Inquiry`,
   `PermissionRequest`, `AgentTrail` and `AgentSteering` (`composer={false}` beside `Chat`) rather than custom

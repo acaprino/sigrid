@@ -1306,7 +1306,7 @@ shows the four document assemblies together. All use the shared English and Ital
 `Chat` (from `/assemblies`) is the whole of it, drawn from data: the app holds the messages (`ChatMessage`: who it
 is from, its text, and for an answer its `reasoning`, its `tools`, an `error`, a `vote`) and talks to its model; the
 chat tells it what the user did (`onSend`, `onStop`, `onRetry`, `onVote`). It decides what every app's chat does
-alike: an answer still being written has no actions and its reasoning is open until the text starts, «try again» is
+alike: an answer still streaming has no actions and its reasoning is open until the text starts, «try again» is
 on the last answer only, a failed answer is an error note with «Try again», a suggestion fills the field.
 
 ```tsx
@@ -1315,7 +1315,9 @@ on the last answer only, a failed answer is an error note with «Try again», a 
   placeholder="Ask about your tasks" />
 ```
 
-An app whose chat needs another arrangement composes the parts itself. The parts of a chat, the same in every app: `Conversation` (the thread), `Message` (one turn), `ResponseStream` (a live streamed agent answer across every state), `PromptInput` (the
+For [ordered app cards](ai-documents.md#application-cards) use `ChatMessage.parts` and
+`defineChatCard` from `/assemblies`. With parts, a receipt stays in place and the message text gives Copy
+its plain version. Without parts, the original field order below applies. The parts of a chat, the same in every app: `Conversation` (the thread), `Message` (one turn), `ResponseStream` (a live streamed agent answer across every state), `PromptInput` (the
 field a message is written in), `Suggestions` (ready-made requests), and, for what an assistant did on the way to its
 answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its model; the parts only draw.
 
