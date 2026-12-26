@@ -6053,13 +6053,13 @@
         },
         {
          "name": "changeSummary",
-         "type": "{ readonly defaultTitle: string; readonly up: string; readonly down: string; readonly unchanged: string; readonly attention: string; }",
+         "type": "{ readonly openItem: (name: string) => string; readonly defaultTitle: string; readonly up: string; readonly down: string; readonly unchanged: string; readonly attention: string; }",
          "required": true,
          "doc": "What `ChangeSummary` says by itself."
         },
         {
          "name": "decisionInbox",
-         "type": "{ readonly label: string; readonly needsInput: (count: string, raw: number) => string; readonly allCaughtUp: string; readonly empty: string; readonly expand: (title: string) => string; readonly decid…",
+         "type": "{ readonly open: string; readonly openItem: (name: string) => string; readonly label: string; readonly needsInput: (count: string, raw: number) => string; readonly allCaughtUp: string; readonly empty…",
          "required": true,
          "doc": "What `DecisionInbox` says by itself."
         },
@@ -6507,12 +6507,12 @@
         },
         {
          "name": "changeSummary",
-         "type": "Partial<{ readonly defaultTitle: string; readonly up: string; readonly down: string; readonly unchanged: string; readonly attention: string; }>",
+         "type": "Partial<{ readonly openItem: (name: string) => string; readonly defaultTitle: string; readonly up: string; readonly down: string; readonly unchanged: string; readonly attention: string; }>",
          "doc": "What `ChangeSummary` says by itself."
         },
         {
          "name": "decisionInbox",
-         "type": "Partial<{ readonly label: string; readonly needsInput: (count: string, raw: number) => string; readonly allCaughtUp: string; readonly empty: string; readonly expand: (title: string) => string; readon…",
+         "type": "Partial<{ readonly open: string; readonly openItem: (name: string) => string; readonly label: string; readonly needsInput: (count: string, raw: number) => string; readonly allCaughtUp: string; readon…",
          "doc": "What `DecisionInbox` says by itself."
         },
         {
@@ -12266,6 +12266,11 @@
          "doc": "Optional stable identifier. Falls back to label + index."
         },
         {
+         "name": "onOpen",
+         "type": "(() => void)",
+         "doc": "Open the detail from the whole row. Omit for a plain fact."
+        },
+        {
          "name": "label",
          "type": "string",
          "required": true,
@@ -16922,6 +16927,11 @@
        "doc": "Inline human-in-the-loop question card for open-ended text or single/multiple-choice agent inquiries.",
        "props": [
         {
+         "name": "fields",
+         "type": "readonly RequestField[]",
+         "doc": "Corrections sent after the answer. Without options they replace the free-text input."
+        },
+        {
          "name": "question",
          "type": "string",
          "required": true,
@@ -17021,7 +17031,7 @@
         },
         {
          "name": "onSubmit",
-         "type": "AnswerHandler<[answer: InquiryAnswer]>",
+         "type": "AnswerHandler<[answer: InquiryAnswer, values?: Readonly<Record<string, string | number | boolean | DateRange | null>> | undefined]>",
          "doc": "Called with the structured answer on submit. Omit for a read-only question. Return the promise of the send: the card waits for it, and shows a `{ problem }` or a failure in words."
         },
         {
@@ -18498,6 +18508,11 @@
        "doc": "A request for one right, waiting for the person's answer: who asks, what would happen, how long, allow or deny.",
        "props": [
         {
+         "name": "fields",
+         "type": "readonly RequestField[]",
+         "doc": "Editable facts. Only Allow sends the complete values, after the scope."
+        },
+        {
          "name": "title",
          "type": "string",
          "required": true,
@@ -18554,7 +18569,7 @@
         },
         {
          "name": "onAllow",
-         "type": "AnswerHandler<[scope: string | undefined]>",
+         "type": "AnswerHandler<[scope: string | undefined, values?: Readonly<Record<string, string | number | boolean | DateRange | null>> | undefined]>",
          "doc": "The person allowed it, for the chosen scope (its `id`; `undefined` when the card has no scopes). Return the promise of the send: the card waits for it. Write `decision` before it settles, `queued` when the outcome comes another way."
         },
         {
@@ -19216,6 +19231,18 @@
      "also": [
       "RedactionPreviewProps"
      ]
+    },
+    {
+     "file": "src/components/request-fields.tsx",
+     "about": "A flat set of corrections for a single question. Values travel only with an affirmative answer.",
+     "also": [
+      "RequestField",
+      "RequestValues"
+     ],
+     "alsoDocs": {
+      "RequestField": "One editable fact. Give each field a stable ID unique within this question. Dates are local YYYY-MM-DD.",
+      "RequestValues": "All fields, including unchanged values. A choice carries the option value. Validate the entire set on the server."
+     }
     },
     {
      "file": "src/components/response-branches.tsx",
@@ -20690,6 +20717,11 @@
         {
          "name": "problem",
          "type": "string"
+        },
+        {
+         "name": "fields",
+         "type": "Readonly<Record<string, string>>",
+         "doc": "Corrections by field ID, shown beside the corresponding controls."
         }
        ]
       }
@@ -20812,6 +20844,8 @@
     "PullQuoteProps",
     "ReasoningProps",
     "RedactionPreviewProps",
+    "RequestField",
+    "RequestValues",
     "ResponseBranchesProps",
     "ResponseFeedbackProps",
     "SaveStatusProps",
@@ -27039,6 +27073,11 @@
          "doc": "Once answered or skipped, collapses the card into a single settled status row."
         },
         {
+         "name": "fields",
+         "type": "readonly RequestField[]",
+         "doc": "Corrections sent after the answer. Without options they replace the free-text input."
+        },
+        {
          "name": "question",
          "type": "string",
          "doc": "The question asked by the agent."
@@ -27370,7 +27409,7 @@
         },
         {
          "name": "onAnswerInquiry",
-         "type": "AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer]>",
+         "type": "AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer, values?: Readonly<Record<string, string | number | boolean | DateRange | null>> | undefined]>",
          "doc": "Called when the person answers an inline `Inquiry` inside an assistant turn. As every answer below, return the promise of the send: the request stays locked until it settles, and a failure is said beside its buttons."
         },
         {
@@ -27385,7 +27424,7 @@
         },
         {
          "name": "onAllowPermission",
-         "type": "AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined]>",
+         "type": "AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined, values?: Readonly<Record<string, string | number | boolean | DateRange | null>> | undefined]>",
          "doc": "Called when the person allows an inline `PermissionRequest`."
         },
         {
@@ -28337,17 +28376,22 @@
     },
     {
      "file": "src/assemblies/decision-inbox.tsx",
-     "about": "Open decisions waiting for human input, in one raised card: a live count header at the top, hairline-separated\ndecision rows below, optional metadata/tags for scope (e.g. plugin and harness), and two quick answers per row.\nAnswering confirms the choice briefly in place, folds the row away and opens the next folded decision while keeping\nkeyboard focus anchored inside the card. Follows R3 (never renders multiple solid primary buttons in an inbox: main\nanswer is `outline`, alternative is `ghost`), R4 (one raised surface with hairlines, no nested cards), RTL logical\nproperties, coarse-pointer 44px hit areas, forced-colors borders and English/Italian words.\nA `tone` is a mark and a word beside the title, open or folded, never a colour alone. What happens is said once, by\none live region: the answer given. How many are left is in the head, for who looks for it.",
+     "about": "Open decisions waiting for human input, in one raised card: a live count header at the top, hairline-separated\ndecision rows below, optional metadata/tags for scope (e.g. plugin and harness), a link to the request and up to two quick answers per row.\nAnswering confirms the choice briefly in place, folds the row away and opens the next folded decision while keeping\nkeyboard focus anchored inside the card. Follows R3 (never renders multiple solid primary buttons in an inbox: main\nanswer is `outline`, alternative is `ghost`), R4 (one raised surface with hairlines, no nested cards), RTL logical\nproperties, coarse-pointer 44px hit areas, forced-colors borders and English/Italian words.\nA `tone` is a mark and a word beside the title, open or folded, never a colour alone. What happens is said once, by\none live region: the answer given. How many are left is in the head, for who looks for it.",
      "components": [
       {
        "name": "DecisionInbox",
-       "doc": "Triage inbox for open decisions with two quick answers each: confirms in place, folds away, and unfolds the next item.",
+       "doc": "Triage inbox for open decisions with optional quick answers: confirms in place, folds away, and unfolds the next item.",
        "props": [
         {
          "name": "decisions",
          "type": "readonly DecisionItem[]",
          "required": true,
          "doc": "Decisions in priority order. One that was answered, left the list and is passed again opens again: the app's Undo."
+        },
+        {
+         "name": "onOpen",
+         "type": "((decision: DecisionItem) => void)",
+         "doc": "Open the request without answering or folding it. Works with or without quick answers."
         },
         {
          "name": "onDecide",
@@ -28415,13 +28459,11 @@
         {
          "name": "primary",
          "type": "string",
-         "required": true,
          "doc": "Main recommended answer label (`outline` button)."
         },
         {
          "name": "secondary",
          "type": "string",
-         "required": true,
          "doc": "Alternative answer label (`ghost` button)."
         },
         {

@@ -688,7 +688,7 @@ export function Permissions() {
     }, 700)
   }
   return (
-    <Section id="permission-request" title="PermissionRequest" note="A request for one right, waiting for the person's answer: who asks and what, on what, why, exactly what would happen, how long the answer holds, and the two answers. One card for one request, so several can wait one under the other. Allow is outline and Deny is ghost, never solid: a request is not the screen's primary action (R3). How long the answer holds is one choice that goes with either answer: allow always, or deny always. A request that needs care says why in a warning note. Once answered the card is one line, with Change when the app can take the answer back. It has no keys of its own.">
+    <Section id="permission-request" title="PermissionRequest" note="A request for one right, waiting for the person's answer: who asks and what, on what, why, exactly what would happen, how long the answer holds, and the two answers. Use fields for corrections before approval. Try the editable guest list in DecisionInbox. One card for one request, so several can wait one under the other. Allow is outline and Deny is ghost, never solid: a request is not the screen's primary action (R3). How long the answer holds is one choice that goes with either answer: allow always, or deny always. A request that needs care says why in a warning note. Once answered the card is one line, with Change when the app can take the answer back. It has no keys of its own.">
       <Row label="a tool asks to reach hosts outside">
         <div className="flex w-full max-w-sm flex-col gap-3">
           <PermissionRequest
@@ -2257,14 +2257,26 @@ const SIX_REGIONS = [
 export function InquiryParts({ animated }: { animated: boolean }) {
   const [textDecision, setTextDecision] = React.useState<InquiryDecision | null>(null)
   const [multiDecision, setMultiDecision] = React.useState<InquiryDecision | null>(null)
+  const [delivery, setDelivery] = React.useState<InquiryDecision | null>(null)
   const [regionDecision, setRegionDecision] = React.useState<InquiryDecision | null>(null)
 
   return (
     <Section
       id="inquiry"
       title="Inquiry"
-      note="An inline human-in-the-loop question when an agent pauses mid-turn for missing context. Omit `options` for an open-ended text prompt (with optional quick-fill `suggestions` or `multiline`), or pass `options` for single choice (`RadioGroup`, compacting above five choices into `Select`), `multiple` (`Checkbox`), and `allowCustom` («Other…»). Once answered or skipped, the card settles into one quiet status line with optional «Change»."
+      note="An inline human-in-the-loop question when an agent pauses mid-turn for missing context. Use `fields` for editable facts. Omit both `fields` and `options` for an open-ended text prompt (with optional quick-fill `suggestions` or `multiline`), or pass `options` for single choice (`RadioGroup`, compacting above five choices into `Select`), `multiple` (`Checkbox`), and `allowCustom` («Other…»). Once answered or skipped, the card settles into one quiet status line with optional «Change»."
     >
+      <Row label="Correct the delivery details">
+        <Inquiry question="Where should the report go?" fields={[
+          { type: 'text', id: 'team', label: 'Team', value: 'Design' },
+          { type: 'switch', id: 'draft', label: 'Include the draft', value: false },
+        ]} decision={delivery} animated={animated} onChange={() => setDelivery(null)}
+          onSubmit={async (_answer, values) => {
+            const team = typeof values?.team === 'string' ? values.team.trim() : ''
+            if (!team) return { problem: 'Check the delivery.', fields: { team: 'Name a team.' } }
+            setDelivery({ answered: true, text: team + (values?.draft ? ' with the draft' : ' without the draft') })
+          }} />
+      </Row>
       <Row label="open-ended free-text inquiry (with suggestions, Skip and Change)">
         <div className="w-full max-w-xl">
           <Inquiry

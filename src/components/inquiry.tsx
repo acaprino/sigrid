@@ -11,6 +11,7 @@
 // One press sends one answer: a promise from `onSubmit` or `onSkip` holds the card until it settles, and a `{ problem }`
 // or a failure is written on the card with what was typed still there. While it is sent every control stays where the
 // focus can be (`aria-disabled`, `readOnly`), so the keyboard never falls out of the card.
+import { useRequestFields, type RequestField, type RequestValues } from "./request-fields"
 import * as React from "react"
 import { Icon, type IconName } from "../icons"
 import { FOCUS_TARGET } from "../internal/focus-target"
@@ -59,6 +60,8 @@ export type InquiryDecision = {
 }
 
 export type InquiryProps = {
+  /** Corrections sent after the answer. Without options they replace the free-text input. */
+  fields?: readonly RequestField[] | undefined
   /** The question asked by the agent. */
   question: string
   /** Optional background context explaining why the agent needs this input. */
@@ -100,7 +103,7 @@ export type InquiryProps = {
    * Called with the structured answer on submit. Omit for a read-only question. Return the promise of the send: the
    * card waits for it, and shows a `{ problem }` or a failure in words.
    */
-  onSubmit?: AnswerHandler<[answer: InquiryAnswer]> | undefined
+  onSubmit?: AnswerHandler<[answer: InquiryAnswer, values?: RequestValues]> | undefined
   /** Optional handler allowing the person to skip the question without answering. It may return a promise, as `onSubmit`. */
   onSkip?: AnswerHandler<[]> | undefined
   /** Override the submit button label («Continue» by default). */
@@ -135,6 +138,7 @@ function Inquiry({
   onSelectedChange,
   allowCustom = false,
   customLabel,
+  fields,
   customPlaceholder,
   customValue,
   defaultCustomValue = "",
@@ -251,22 +255,23 @@ function Inquiry({
 
   const customSelected = allowCustom && validOptionValues.includes(customToken)
   const disabled = !onSubmit
+  const { editor, values } = useRequestFields(fields, decided, disabled || sending, problem?.fields, animated)
   // While the answer is sent the choices stay as they are, and stay in reach of the focus.
   const held = sending ? ({ "aria-disabled": true } as const) : null
   const ready = !disabled && (
     isChoice
       ? validOptionValues.length > 0 && (!customSelected || trimmedCustom !== "")
-      : trimmedText !== ""
+      : Boolean(values) || trimmedText !== ""
   )
 
   const handleSubmit = () => {
     if (!ready || sending || !onSubmit) return
     const answer = readAnswer()
-    run("submit", () => onSubmit(answer))
+    run("submit", () => values ? onSubmit(answer, values) : onSubmit(answer))
   }
 
   const readAnswer = (): InquiryAnswer => {
-    if (!isChoice) return { kind: "text", text: trimmedText }
+    if (!isChoice) return { kind: "text", text: values ? "" : trimmedText }
     const chosenValues: string[] = []
     const chosenLabels: string[] = []
     for (const option of allOptions) {
@@ -461,7 +466,7 @@ function Inquiry({
             />
           ) : null}
         </div>
-      ) : (
+      ) : values ? null : (
         <div data-slot="inquiry-field" className="flex min-w-0 flex-col gap-2">
           {suggestionItems.length > 0 ? (
             <Suggestions
@@ -516,6 +521,7 @@ function Inquiry({
         </div>
       )}
 
+      {editor}
       {problemText ? <Note tone="error" announce={false} title={problemText} /> : null}
       <div data-slot="inquiry-actions" className="flex flex-wrap items-center gap-2">
         <Button

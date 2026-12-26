@@ -1007,6 +1007,7 @@ export interface Words {
   }
   /** What `ChangeSummary` says by itself. */
   readonly changeSummary: {
+    readonly openItem: (name: string) => string
     readonly defaultTitle: string
     readonly up: string
     readonly down: string
@@ -1015,6 +1016,8 @@ export interface Words {
   }
   /** What `DecisionInbox` says by itself. */
   readonly decisionInbox: {
+    readonly open: string
+    readonly openItem: (name: string) => string
     readonly label: string
     readonly needsInput: (count: string, raw: number) => string
     readonly allCaughtUp: string
@@ -2505,6 +2508,7 @@ export const DEFAULT_WORDS: Words = {
     announceDone: 'Answer finished',
   },
   changeSummary: {
+    openItem: (name) => `Open ${name}`,
     defaultTitle: "What's changed",
     up: 'Increased',
     down: 'Decreased',
@@ -2512,6 +2516,8 @@ export const DEFAULT_WORDS: Words = {
     attention: 'Attention',
   },
   decisionInbox: {
+    open: 'Open',
+    openItem: (name) => `Open ${name}`,
     label: 'Decisions',
     needsInput: (count, raw) => `${count} ${raw === 1 ? 'needs' : 'need'} your input`,
     allCaughtUp: 'All caught up',

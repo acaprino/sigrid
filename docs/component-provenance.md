@@ -4,6 +4,12 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Returning to a chat
+
+The [return summary](../showcase/demos/return-summary.tsx) uses the idea of showing waiting decisions
+before recent changes from AffectUI’s public Away Summary description. The implementation uses
+Sigrid’s existing inbox, change list and chat. No code from the paid component was used.
+
 ## Sigrid Canvas
 
 Sigrid Canvas contains code copied from [Antidraw](https://github.com/AntidrawHQ/antidraw/tree/3619a557c49ec19fd0ca041d4b0f1cfd2a0f43a4) 0.0.27-alpha (commit `3619a557`, MIT).

@@ -29,10 +29,11 @@ export const assemblyPreviews = {
   'avatar-picker': <div className="size-16"><GeneratedAvatar seed={avatarSeed('Robin Vale', 0)} label="Robin Vale" /></div>,
   'decision-inbox': (
     <DecisionInbox
+      onOpen={() => {}}
       animated={false}
       decisions={[
         { id: 'p-1', title: 'Replace legacy hook?', tags: ['muro'], primary: 'Replace', secondary: 'Keep' },
-        { id: 'p-2', title: 'Remove shadowed copy', primary: 'Remove', secondary: 'Skip', collapsed: true },
+        { id: 'p-2', title: 'Review shadowed copy', collapsed: true },
       ]}
     />
   ),

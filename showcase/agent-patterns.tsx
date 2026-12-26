@@ -1,5 +1,6 @@
 // Live interactive showcase demos for the six agent-workflow patterns: `ChangeSummary`, `DecisionInbox`,
 // `ToolCallCard` / `ToolCallGroup`, `AgentTrail`, `AgentHandoff` and `TraceWaterfall`.
+import { ReturnSummary } from './demos/return-summary'
 import * as React from 'react'
 import { Button, Cluster, Column, Icon, Text } from '../src/primitives'
 import {
@@ -117,7 +118,7 @@ export function DecisionInboxShowcase({ animated }: { animated: boolean }) {
       title="DecisionInbox"
       note={
         <>
-          Prioritized queue of open decisions imported from <Code>@acaprino/sigrid/components</Code>. Answering confirms
+          Use <Code>@acaprino/sigrid/assemblies</Code>. Open a request for review or offer quick answers. Answering confirms
           inline, folds the row away, and opens the next folded decision while keeping R3 action weight calm.
         </>
       }
@@ -151,6 +152,9 @@ export function DecisionInboxShowcase({ animated }: { animated: boolean }) {
             </Cluster>
           </Column>
         </div>
+      </Row>
+      <Row label="While you were away · open a request, correct it or jump to the report">
+        <ReturnSummary animated={animated} />
       </Row>
     </Section>
   )

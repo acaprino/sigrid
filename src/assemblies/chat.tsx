@@ -17,6 +17,7 @@
 // What waits for the person: the log is no longer busy, one region outside it says what is asked, once, without
 // moving the focus, and a button over the end of the thread leads to the requests out of sight. `reveal` leads to one
 // part from elsewhere in the app.
+import type { RequestValues } from '../components/request-fields'
 import * as React from 'react'
 import { Icon } from '../icons'
 import { useClock } from '../internal/approval-time'
@@ -91,13 +92,13 @@ export type ChatProps = {
    * Called when the person answers an inline `Inquiry` inside an assistant turn. As every answer below, return the
    * promise of the send: the request stays locked until it settles, and a failure is said beside its buttons.
    */
-  onAnswerInquiry?: AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer]> | undefined
+  onAnswerInquiry?: AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer, values?: RequestValues]> | undefined
   /** Called when the person skips a `skippable` inline `Inquiry`. */
   onSkipInquiry?: AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry]> | undefined
   /** Called when the person presses «Change» on a settled `changeable` `Inquiry`. */
   onChangeInquiry?: ((message: ChatMessage, inquiry: ChatInquiry) => void) | undefined
   /** Called when the person allows an inline `PermissionRequest`. */
-  onAllowPermission?: AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined]> | undefined
+  onAllowPermission?: AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined, values?: RequestValues]> | undefined
   /** Called when the person denies an inline `PermissionRequest`. */
   onDenyPermission?: AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined]> | undefined
   /** Asks for more time for a permission that expires (`expiresAt`): the app gives it a new `expiresAt`. Absent: no button. */
@@ -333,7 +334,7 @@ const Turn = /* @__PURE__ */ React.memo(function Turn({ message, writing, waitin
             <PermissionRequest
               {...props}
               animated={animated}
-              onAllow={on.onAllowPermission && ((scope) => on.onAllowPermission?.(message, permission, scope))}
+              onAllow={on.onAllowPermission && ((...args) => on.onAllowPermission?.(message, permission, ...args))}
               onDeny={on.onDenyPermission && ((scope) => on.onDenyPermission?.(message, permission, scope))}
               onRenew={on.onRenewPermission && (() => on.onRenewPermission?.(message, permission))}
               onFollowUp={on.onFollowUpPermission && ((followUp) => on.onFollowUpPermission?.(message, permission, followUp))}
@@ -350,7 +351,7 @@ const Turn = /* @__PURE__ */ React.memo(function Turn({ message, writing, waitin
             <Inquiry
               {...props}
               animated={animated}
-              onSubmit={on.onAnswerInquiry && ((answer) => on.onAnswerInquiry?.(message, inquiry, answer))}
+              onSubmit={on.onAnswerInquiry && ((...args) => on.onAnswerInquiry?.(message, inquiry, ...args))}
               onSkip={skippable && on.onSkipInquiry ? () => on.onSkipInquiry?.(message, inquiry) : undefined}
               onChange={changeable && on.onChangeInquiry ? () => on.onChangeInquiry?.(message, inquiry) : undefined}
             />

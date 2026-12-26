@@ -397,7 +397,7 @@ export const componentPreviews = {
       animated={false}
       changes={[
         { label: 'Discovered installs', change: '14 copies (+3)', tone: 'good', direction: 'up' },
-        { label: 'PATH conflicts', change: '2 shadowed', tone: 'warning' },
+        { label: 'PATH conflicts', change: '2 shadowed', tone: 'warning', onOpen: noop },
       ]}
     />
   ),
