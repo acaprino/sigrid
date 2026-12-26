@@ -7,6 +7,9 @@
     forced-color-adjust: none;
   }
   [data-slot="color-fan-card"] { border-color: CanvasText; }
+  /* An actor's disc on a treemap has no tint here: full where it edits, a ring where it reads, in the system's ink. */
+  [data-slot="treemap-actor-mark"] > span { border: 2px solid CanvasText; }
+  [data-slot="treemap-actor-mark"][data-action="edit"] > span { background-color: CanvasText; }
   [data-slot="color-fan"] [data-slot="radio-group-item"][data-focus-visible] { outline-color: Highlight; }
   /* Divided list hairline: box-shadow vanishes under forced colors, so fall back to a 1px CanvasText border. */
   [data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {

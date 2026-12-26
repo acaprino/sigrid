@@ -27,7 +27,7 @@
 // only reads has a dashed edge, and a part has its changes in place of its share («+64 −12»). Each actor is a disc of
 // its tint on the part it is at, and goes to the next part in the time of a progress; when it comes to edit a part one
 // light passes over it (`Attention`), once. Two actors editing one part are a conflict: a still warning tile with its
-// mark, never a blink. The legend is then the actors, each a toggle with the parts it touched: pressed, the other parts
+// mark, which no light passes over. The legend is then the actors, each a toggle with the parts it touched: pressed, the other parts
 // fade and the line under the map says what it is doing. A screen reader hears each move, politely.
 import * as React from 'react'
 import { HUE_NAMES, hueScale, type HueName } from '../hues'
@@ -329,7 +329,8 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
   }
   // The line under the map: the part under the pointer, else what the chosen actor is doing and where, else the chosen part.
   const said = about(looked) ?? (focused ? [doing(focused), focused.task, where(focused)].filter(Boolean).join(' · ') : about(selected))
-  // Where each disc sits: the end corner at the foot of its tile, one beside the other, never outside the tile.
+  // Where each disc sits: the end corner at the foot of its tile, one beside the other; on a tile smaller than a disc it
+  // stays inside the map.
   const spots = new Map<string, Box>()
   // A move, said once to a screen reader: who went where. Nothing at the first paint.
   const [news, setNews] = React.useState('')
@@ -339,8 +340,8 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
     const was = before.current
     before.current = now
     if (was === null) return
-    const moved = crew.filter((actor) => actor.at !== undefined && was.get(actor.id) !== now.get(actor.id))
-    if (moved.length > 0) setNews(moved.map((actor) => `${doing(actor)}: ${where(actor) ?? actor.at}`).join('. '))
+    const moved = crew.filter((actor) => actor.tile !== null && was.get(actor.id) !== now.get(actor.id))
+    if (moved.length > 0) setNews(moved.map((actor) => `${doing(actor)}: ${where(actor)}`).join('. '))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `placed` is the actors' places as one value; the rest is read as it is then
   }, [placed])
 
@@ -383,7 +384,7 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
                 )
                 // What answers the pointer and the choice: the tint's own steps, the ink's on a neutral tile, the warning's ring on a conflict.
                 const answers = conflict
-                  ? 'aria-pressed:ring-2 aria-pressed:ring-warning aria-pressed:ring-inset'
+                  ? 'ring-warning ring-inset hover:ring-1 active:ring-2 aria-pressed:ring-2'
                   : steps === null
                     ? 'hover:bg-ink/9 active:bg-ink/12 aria-pressed:bg-ink/12 aria-pressed:ring-2 aria-pressed:ring-ink-mute aria-pressed:ring-inset'
                     : 'hover:bg-(--tile-over) active:bg-(--tile-on) aria-pressed:bg-(--tile-on) aria-pressed:ring-2 aria-pressed:ring-(--tile-line) aria-pressed:ring-inset'
@@ -398,7 +399,7 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
                     <span className="sr-only">{read(part)}</span>
                     {conflict && named ? <Icon name="alert" className="absolute end-1 top-1 size-3.5" /> : null}
                     {reader ? <span aria-hidden="true" data-slot="treemap-reading" className="pointer-events-none absolute inset-0 rounded-[inherit] border border-dashed border-(--tile-reader)" /> : null}
-                    {actors ? <Attention trigger={at.filter((actor) => actor.edits).map((actor) => actor.id).join(' ') || null} /> : null}
+                    {actors && !conflict ? <Attention trigger={at.filter((actor) => actor.edits).map((actor) => actor.id).join(' ') || null} /> : null}
                   </>
                 )
                 return (
@@ -448,12 +449,13 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
               if (!box) return null
               // Its place among the discs on the same tile, the first nearest the corner.
               const nth = crew.filter((other) => other.tile === actor.tile).indexOf(actor)
-              const x = Math.max(box.x, box.x + box.w - MARK_GAP - MARK - nth * (MARK + MARK_GAP))
-              const y = Math.max(box.y, box.y + box.h - MARK_GAP - MARK)
-              // Drawn over the tiles and deaf to the pointer: a full disc where it edits, a ring where it reads.
+              const x = Math.max(0, Math.min(width - MARK, Math.max(box.x, box.x + box.w - MARK_GAP - MARK - nth * (MARK + MARK_GAP))))
+              const y = Math.max(0, Math.min(height - MARK, Math.max(box.y, box.y + box.h - MARK_GAP - MARK)))
+              // Drawn over the tiles and deaf to the pointer: a full disc where it edits, a ring where it reads (in the
+              // system's ink under forced colours, where a tint is not drawn).
               return (
-                <li key={OTHER + actor.id} role="presentation" aria-hidden="true" data-slot="treemap-actor-mark" data-action={actor.edits ? 'edit' : 'read'} className={cn('pointer-events-none absolute z-10', focused !== undefined && focused !== actor && 'opacity-45')} style={{ insetInlineStart: x, top: y, width: MARK, height: MARK }}>
-                  <span className={cn('block size-full rounded-full ring-2 ring-paper', !actor.edits && 'border-2 bg-paper')} style={actor.edits ? { backgroundColor: colour } : { borderColor: colour }} />
+                <li key={actor.id} role="presentation" aria-hidden="true" data-slot="treemap-actor-mark" data-action={actor.edits ? 'edit' : 'read'} className={cn('pointer-events-none absolute z-10', focused !== undefined && focused !== actor && 'opacity-45')} style={{ insetInlineStart: x, top: y, width: MARK, height: MARK, '--mark': colour } as React.CSSProperties}>
+                  <span className={cn('block size-full rounded-full ring-2 ring-paper', actor.edits ? 'bg-(--mark)' : 'border-2 border-(--mark) bg-paper')} />
                 </li>
               )
             })}
@@ -488,7 +490,10 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
                     >
                       <span aria-hidden="true" className="size-2 shrink-0 rounded-full ring-1 ring-ink/10 ring-inset" style={{ backgroundColor: scale(actor.id)?.[8] }} />
                       <span className="wrap-break-word">{actor.name}</span>
-                      <span className="text-ink-mute tabular-nums">{actor.touched.size}</span>
+                      <span aria-hidden="true" className="text-ink-mute tabular-nums">
+                        {actor.touched.size}
+                      </span>
+                      <span className="sr-only">{words.actorParts(actor.touched.size)}</span>
                     </button>
                   </li>
                 )

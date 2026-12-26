@@ -1399,7 +1399,9 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   the part it is `at` (in a `FileMap`, the file's path), full where it edits and a ring where it reads; a part is in
   the tint of who edits it or changed it last and the others are neutral, two editors on one part are a still warning
   tile that says «conflict», and the legend is the actors, each a toggle that keeps its parts and fades the others.
-  A screen reader hears each move in a polite live region. The app gives the data and moves nothing itself.
+  A screen reader hears each move in a polite live region, and under forced colours a disc is in the system's ink
+  (still full or a ring). An actor `at` a part the map does not hold has no disc. The app gives the data and moves
+  nothing itself.
 - `AgentSteering` (`/assemblies`) is an agent steered while it runs: its plan as `Steps`, the notes that wait for its
   next step, and the field a note is written in (pass `composer={false}` when paired beside `Chat`, whose own
   `PromptInput` already owns the screen's single composer, R3). Enter or the field's button queues a note (`onQueue`); Ctrl+Enter or
