@@ -61,16 +61,20 @@ function ToolbarMenuButton({
   align = 'start',
   triggerClassName,
   triggerChildren,
+  value,
   children,
 }: {
   label: string
   disabled?: boolean | undefined
   align?: 'start' | 'end' | undefined
   triggerClassName?: string | undefined
-  triggerChildren: React.ReactNode
+  triggerChildren?: React.ReactNode
+  /** The choice in use, shown on the button in place of `triggerChildren` and said after the button's name. */
+  value?: string | undefined
   children: React.ReactNode
 }) {
   const [open, setOpen] = React.useState(false)
+  const valueId = React.useId()
   return (
     <DropdownMenu
       open={disabled ? false : open}
@@ -86,6 +90,7 @@ function ToolbarMenuButton({
             data-toolbar-nav=""
             data-disabled={disabled ? '' : undefined}
             aria-label={label}
+            aria-describedby={value === undefined ? undefined : valueId}
             aria-disabled={disabled ? true : undefined}
             tabIndex={-1}
             onClick={disabled ? (e) => e.preventDefault() : undefined}
@@ -95,7 +100,12 @@ function ToolbarMenuButton({
               triggerClassName,
             )}
           >
-            {triggerChildren}
+            {value === undefined ? triggerChildren : (
+              <>
+                <span id={valueId} className="truncate">{value}</span>
+                <ChevronDown aria-hidden="true" className="size-3 shrink-0 text-ink-mute" />
+              </>
+            )}
           </button>
         </DropdownMenuTrigger>
       </Tooltip>
@@ -273,12 +283,7 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
             label={ed.fontName}
             disabled={disabled}
             triggerClassName="w-28 justify-between gap-1 px-2 text-xs font-normal"
-            triggerChildren={
-              <>
-                <span className="truncate">{activeFont?.label ?? ed.defaultFont}</span>
-                <ChevronDown aria-hidden="true" className="size-3 shrink-0 text-ink-mute" />
-              </>
-            }
+            value={activeFont?.label ?? ed.defaultFont}
           >
             <DropdownMenuRadioGroup
               value={activeFont?.id ?? ''}
@@ -304,12 +309,7 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
             label={ed.fontSize}
             disabled={disabled}
             triggerClassName="w-25 justify-between gap-1 px-2 text-xs font-normal tabular-nums"
-            triggerChildren={
-              <>
-                <span className="truncate">{activeSizeLabel}</span>
-                <ChevronDown aria-hidden="true" className="size-3 shrink-0 text-ink-mute" />
-              </>
-            }
+            value={activeSizeLabel}
           >
             <DropdownMenuRadioGroup
               value={state.fontSize}
@@ -376,12 +376,7 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
             label={ed.formats}
             disabled={disabled}
             triggerClassName="w-28 justify-between gap-1 px-2 text-xs font-normal"
-            triggerChildren={
-              <>
-                <span className="truncate">{formatLabels[state.blockFormat] ?? ed.paragraph}</span>
-                <ChevronDown aria-hidden="true" className="size-3 shrink-0 text-ink-mute" />
-              </>
-            }
+            value={formatLabels[state.blockFormat] ?? ed.paragraph}
           >
             <DropdownMenuRadioGroup value={state.blockFormat} onValueChange={applyFormat}>
               <DropdownMenuRadioItem value="p">{ed.paragraph}</DropdownMenuRadioItem>

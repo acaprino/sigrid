@@ -10,7 +10,7 @@ import type { IconCategory } from '../icon-categories'
 import { ChevronDown, Search } from '../internal/chrome-glyphs'
 import { warnDevOnce } from '../internal/dev-warn'
 import { resolveEmojiAsset, useEmojiPack, type EmojiPack } from '../internal/emoji-pack'
-import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
+import { resolveFieldVariant, useFieldRow, usePickerWords } from '../internal/field-group'
 import { useInteraction } from '../internal/interaction'
 import { useMotionAllowed } from '../internal/motion'
 import { inFloatingOverlay, inToasts } from '../internal/overlay'
@@ -1292,6 +1292,8 @@ function EmojiPicker({
   const fallbackAriaLabel =
     ariaLabel ??
     (mode === 'icon' ? i18n.chooseIcon : mode === 'both' ? i18n.chooseAny : i18n.choose)
+  // The `<label>` of a field names the button: the picker's own words would replace it.
+  const { labelId } = usePickerWords(triggerRef, { id, named: true })
 
   const defaultBody = inline ? (
     <EmojiPickerPanel aria-label={ariaLabelledBy ? undefined : fallbackAriaLabel} aria-labelledby={ariaLabelledBy} className={className} />
@@ -1302,7 +1304,7 @@ function EmojiPicker({
         size={triggerSize}
         variant={variant}
         placeholder={placeholder}
-        aria-label={ariaLabelledBy ? undefined : fallbackAriaLabel}
+        aria-label={ariaLabelledBy || (labelId && !ariaLabel) ? undefined : fallbackAriaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
         className={className}
@@ -1392,6 +1394,17 @@ function EmojiPickerTrigger({
   const resolvedVariant = resolveFieldVariant(variant, row)
   const surface = resolvedVariant === 'quiet' ? PICKER_QUIET : resolvedVariant === 'soft' ? FIELD_SOFT : FIELD_SURFACE
   const mergedRef = useMergedRef(ctx.triggerRef, ref)
+  const chosenItem = ctx.value ? findPickerItem(ctx.allItems, ctx.value) : undefined
+  const emptyPrompt =
+    placeholder ??
+    (ctx.mode === 'icon' ? ctx.i18n.chooseIcon : ctx.mode === 'both' ? ctx.i18n.chooseAny : ctx.i18n.choose)
+  const text = chosenItem?.label ?? ctx.value ?? emptyPrompt
+  const spoken = usePickerWords(ctx.triggerRef, {
+    id: props.id,
+    // Empty, a picker without a label is named by the very words it shows.
+    named: Boolean(props['aria-labelledby'] || (props['aria-label'] && props['aria-label'] !== text)),
+    notes: [props['aria-describedby']],
+  })
 
   const handleEnter: React.PointerEventHandler<HTMLButtonElement> = (event) => {
     ctx.prefetch()
@@ -1417,11 +1430,6 @@ function EmojiPickerTrigger({
     )
   }
 
-  const chosenItem = ctx.value ? findPickerItem(ctx.allItems, ctx.value) : undefined
-  const emptyPrompt =
-    placeholder ??
-    (ctx.mode === 'icon' ? ctx.i18n.chooseIcon : ctx.mode === 'both' ? ctx.i18n.chooseAny : ctx.i18n.choose)
-
   return (
     <PopoverPrimitive.Trigger
       ref={mergedRef}
@@ -1445,6 +1453,7 @@ function EmojiPickerTrigger({
         className,
       )}
       {...props}
+      aria-describedby={children == null ? spoken.describedBy : props['aria-describedby']}
     >
       {children ?? (
         <>
@@ -1454,8 +1463,8 @@ function EmojiPickerTrigger({
             ) : (
               <Icon name={ctx.mode === 'icon' ? 'changeIcon' : 'smile'} className="size-4 text-ink-mute" />
             )}
-            <span className={cn('truncate text-sm', ctx.value ? 'font-medium text-ink' : 'text-ink-mute')}>
-              {chosenItem?.label ?? (ctx.value ?? emptyPrompt)}
+            <span id={spoken.valueId} className={cn('truncate text-sm', ctx.value ? 'font-medium text-ink' : 'text-ink-mute')}>
+              {text}
             </span>
           </span>
           {size === 'default' ? <ChevronDown className="size-4 shrink-0 text-ink-mute" /> : null}
@@ -2492,6 +2501,7 @@ function EmojiPickerColor({
         >
           <span
             aria-hidden="true"
+            data-color-sample=""
             className="size-4 rounded-full border border-(--line-subtle)"
             style={{ backgroundColor: ctx.iconColor ?? 'var(--color-ink)' }}
           />
@@ -2505,7 +2515,7 @@ function EmojiPickerColor({
         >
           <DropdownMenuRadioItem value="default">
             <span className="inline-flex items-center gap-2">
-              <span aria-hidden="true" className="size-3.5 rounded-full bg-ink" />
+              <span aria-hidden="true" data-color-sample="" className="size-3.5 rounded-full bg-ink" />
               <span>{ctx.i18n.iconColorDefault}</span>
             </span>
           </DropdownMenuRadioItem>
@@ -2516,6 +2526,7 @@ function EmojiPickerColor({
                 <span className="inline-flex items-center gap-2">
                   <span
                     aria-hidden="true"
+                    data-color-sample=""
                     className="size-3.5 rounded-full outline-1 -outline-offset-1 outline-(--image-outline)"
                     style={{ backgroundColor: normalized }}
                   />

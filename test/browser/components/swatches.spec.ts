@@ -6,6 +6,7 @@ import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectSamplesKeepColor,
   expectThreeLooks,
   openBench,
   pointerLooks,
@@ -249,6 +250,15 @@ test('Swatches pointer click, keyboard navigation, focus outline clearance, resi
       expect(chosen.press).toEqual(chosen.rest)
     }
     await setBenchState(page, { theme: 'base', scheme: 'light' })
+  })
+
+  await test.step('in the high contrast colours of the system every swatch keeps its colour, and only the chosen one has the ring', async () => {
+    const all = fullGroup.locator('[data-slot="radio-group-item"]')
+    await expectSamplesKeepColor(all)
+    await page.emulateMedia({ forcedColors: 'active' })
+    const rings = await all.evaluateAll((els) => els.map((el) => ({ chosen: el.dataset.state === 'checked', ring: getComputedStyle(el).boxShadow !== 'none' })))
+    expect(rings.filter(({ ring }) => ring)).toEqual([{ chosen: true, ring: true }])
+    await page.emulateMedia({ forcedColors: 'none' })
   })
 
   await test.step('keyboard ArrowRight, ArrowLeft, wrap-around, End and Home keep the full focus outline inside the scroll viewport', async () => {

@@ -236,7 +236,7 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
       await expect(drawerDialog.locator('[data-slot="drawer"]')).toBeVisible()
       // Behind the modal, the menu lines settle immediately. The visible toggle still morphs elsewhere.
       await expect(drawerMorph.locator('[data-line="top"]')).toHaveCSS('transition-duration', '0s')
-      await expect(drawerDialog.locator('[data-slot="sidebar-row"]')).toContainText('Workspace menu')
+      await expect(drawerDialog.locator('[data-slot="drawer-header"] [data-slot="sidebar-row"]')).toContainText('Workspace menu')
       await expect(drawerDialog.locator('[data-slot="sidebar-account-name"]')).toHaveText('Elena Rossi')
       await expect(drawerDialog.getByRole('button', { name: /Inbox/ })).toHaveAttribute('aria-current', 'page')
 
@@ -263,6 +263,24 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
       await drawerSearch.fill('no-such-destination')
       await expect(drawerDialog.locator('[data-slot="drawer-empty"]')).toHaveAttribute('role', 'status')
       await expect(drawerDialog.locator('[data-slot="drawer-empty"]')).toContainText('No results')
+
+      // Words that do not fit their SidebarRow open in place to be read, and fold when the focus leaves them.
+      const words = 'No network: what you write waits here until the connection is back.'
+      const status = drawerDialog.locator('[data-slot="drawer-footer"] [data-slot="sidebar-row-body"]')
+      const fits = () => status.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)
+      await expect(status).toHaveText(words)
+      await expect(status).toHaveAttribute('title', words)
+      expect(await fits(), 'cut at rest').toBe(false)
+      await expect(status).toHaveAttribute('tabindex', '0')
+      const oneLine = (await requireBox(status)).height
+      await status.focus()
+      expect(await fits(), 'read whole').toBe(true)
+      expect((await requireBox(status)).height).toBeGreaterThan(oneLine * 1.5)
+      await page.keyboard.press('Tab')
+      await expect(status).toHaveCSS('white-space', 'nowrap')
+      expect((await requireBox(status)).height).toBe(oneLine)
+      // Words that fit add no Tab stop.
+      await expect(drawerDialog.locator('[data-slot="drawer-header"] [data-slot="sidebar-row-body"]')).not.toHaveAttribute('tabindex')
 
       // Move focus off the search input so Escape tests Drawer's own close & search-reset behavior (not native input clear).
       await drawerDialog.getByRole('button', { name: 'Elena Rossi', exact: true }).focus()
@@ -817,6 +835,14 @@ test.describe('Sidebar, Rail, Drawer, Panel and StatusBar on touch mobile', () =
     await expect(drawerDialog).toBeInViewport({ ratio: 0.99 })
     await expectNoHorizontalOverflow(drawerDialog)
     await expectTouchTargets(drawerDialog, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    // A tap on words that are cut opens them in place.
+    const status = drawerDialog.locator('[data-slot="drawer-footer"] [data-slot="sidebar-row-body"]')
+    expect(await status.evaluate((el) => el.scrollWidth > el.clientWidth), 'cut at rest').toBe(true)
+    await status.tap()
+    await expect.poll(() => status.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight), { message: 'read whole' }).toBe(true)
+    await expectNoHorizontalOverflow(drawerDialog)
     await expectCleanAudit(page, { touch: true })
 
     await drawerDialog.getByRole('button', { name: /^Today\b/ }).tap()

@@ -6,7 +6,7 @@ import { ColorPicker as ColorPickerPrimitive, parseColor, type Color } from "@ar
 import { COLORS, COLOR_NAMES } from "../colors"
 import { Icon } from "../icons"
 import { ChevronDown } from "../internal/chrome-glyphs"
-import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
+import { resolveFieldVariant, useFieldRow, usePickerWords } from "../internal/field-group"
 import { useMotionAllowed } from "../internal/motion"
 import { PresentOverlayPortal } from "../internal/portal"
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_PRESS, PICKER_QUIET, type FieldVariant } from "../lib/field"
@@ -183,6 +183,7 @@ function PickerPanel({
           )}
         >
           <ColorPickerPrimitive.ValueSwatch
+            data-color-sample=""
             aria-hidden="true"
             className="size-5 shrink-0 rounded-sm outline-1 -outline-offset-1 outline-(--image-outline) pointer-coarse:size-6"
           />
@@ -236,6 +237,7 @@ function PickerPanel({
             {harmonyPreview.map((hex, index) => (
               <span
                 key={`${harmony}-${index}`}
+                data-color-sample=""
                 title={hex}
                 style={{ backgroundColor: hex }}
                 className="size-3.5 rounded-full outline-1 -outline-offset-1 outline-(--image-outline)"
@@ -270,6 +272,7 @@ function PickerPanel({
                 )}
               >
                 <ColorPickerPrimitive.Swatch
+                  data-color-sample=""
                   value={normalized}
                   className={cn(
                     "block size-full rounded-full outline-1 -outline-offset-1 outline-(--image-outline)",
@@ -328,6 +331,15 @@ function ColorPicker({
 
   const motion = useMotionAllowed(animated)
   const label = aria["aria-label"] ?? words.colors.choose ?? "Choose colour"
+  // The button always has a name of its own, so its colour is always in the description. The `<label>` of a field, where
+  // there is one and no `aria-label`, takes the place of the picker's own.
+  const trigger = React.useRef<HTMLButtonElement>(null)
+  const spoken = usePickerWords(trigger, { id, named: true, notes: [aria["aria-describedby"]] })
+  const fieldLabel = aria["aria-label"] ? undefined : spoken.labelId
+  const ids = React.useMemo(
+    () => (id || fieldLabel ? { ...(id ? { trigger: id } : {}), ...(fieldLabel ? { label: fieldLabel } : {}) } : undefined),
+    [id, fieldLabel],
+  )
 
   const handleChange = (details: { value: Color }) => {
     const hsba = details.value.toFormat("hsba")
@@ -347,14 +359,14 @@ function ColorPicker({
       disabled={disabled}
       invalid={invalid || undefined}
       name={name}
-      ids={id ? { trigger: id } : undefined}
+      ids={ids}
       positioning={POSITIONING}
       lazyMount={!inline}
       unmountOnExit={!inline}
       onValueChange={handleChange}
       className={cn("min-w-0", inline ? "w-full" : size === "sm" ? "inline-flex" : "w-full", className)}
     >
-      <ColorPickerPrimitive.Label className="sr-only">{label}</ColorPickerPrimitive.Label>
+      {fieldLabel ? null : <ColorPickerPrimitive.Label className="sr-only">{label}</ColorPickerPrimitive.Label>}
       <ColorPickerPrimitive.HiddenInput />
 
       {inline ? (
@@ -371,9 +383,10 @@ function ColorPicker({
         <>
           <ColorPickerPrimitive.Control className="flex w-full min-w-0">
             <ColorPickerPrimitive.Trigger
+              ref={trigger}
               aria-label={aria["aria-label"]}
               aria-labelledby={aria["aria-labelledby"]}
-              aria-describedby={aria["aria-describedby"]}
+              aria-describedby={spoken.describedBy}
               aria-invalid={invalid || undefined}
               data-slot="color-picker-trigger"
               data-variant={resolvedVariant !== "outline" ? resolvedVariant : undefined}
@@ -392,15 +405,18 @@ function ColorPicker({
             >
               <span className="flex min-w-0 items-center gap-2">
                 <ColorPickerPrimitive.ValueSwatch
+                  data-color-sample=""
                   aria-hidden="true"
                   className="size-4 shrink-0 rounded-sm outline-1 -outline-offset-1 outline-(--image-outline)"
                 />
                 <span
+                  id={triggerLabel ? undefined : spoken.valueId}
                   data-slot="color-picker-value"
                   className={cn("truncate", triggerLabel ? "text-sm font-medium" : "font-mono text-xs tabular-nums uppercase")}
                 >
                   {triggerLabel ?? safeHex}
                 </span>
+                {triggerLabel ? <span id={spoken.valueId} hidden>{safeHex}</span> : null}
               </span>
               {size === "default" ? <ChevronDown className="size-4 shrink-0 text-ink-mute" /> : null}
             </ColorPickerPrimitive.Trigger>
@@ -413,7 +429,8 @@ function ColorPicker({
                 data-anchor-side="bottom"
                 data-surface-motion={motion ? "popup" : undefined}
                 data-picker-surface=""
-                aria-label={label}
+                aria-label={fieldLabel ? undefined : label}
+                aria-labelledby={fieldLabel}
                 onKeyDown={(e) => {
                   if (e.key === "Escape") e.stopPropagation()
                 }}

@@ -25,6 +25,8 @@ test('SearchableSelect behavior, interaction, resizing and adaptivity', async ({
 
   await test.step('opens via click, Enter and ArrowDown with auto-focused search input, and Escape closes returning focus', async () => {
     await expect(trigger).toContainText('Milan')
+    // Its label names the button, so the office chosen is said in its description.
+    await expect(trigger).toHaveAccessibleDescription('Milan')
     await expect(telemetry).toContainText('office:milan')
 
     // Click open -> 14 options rendered, search input auto-focused, Escape restores focus to trigger.

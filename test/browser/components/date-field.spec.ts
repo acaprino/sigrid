@@ -45,6 +45,19 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
   const reminderTrigger = stage.getByRole('button', { name: 'Reminder', exact: true })
   const rangeTrigger = stage.getByRole('button', { name: 'Stay dates', exact: true })
 
+  await test.step('the button says its label and the chosen date, whatever gives the label, and no value twice', async () => {
+    // A label replaces the button's own text: the date is then its description, before the requirement and the help.
+    await expect(dueTrigger).toHaveAccessibleDescription('November 20, 2026 Required The day the client expects it')
+    await expect(reminderTrigger).toHaveAccessibleDescription('November 21, 2026, 09:30')
+    await expect(rangeTrigger).toHaveAccessibleDescription(await rangeTrigger.innerText())
+    await expect(stage.getByRole('button', { name: 'Due', exact: true })).toHaveAccessibleDescription('December 3, 2026')
+    await expect(stage.getByRole('button', { name: 'Review day', exact: true })).toHaveAccessibleDescription('December 10, 2026')
+    // Without a label the date is the button's name, and it is not said again.
+    const unlabelled = stage.getByTestId('italian-date-section').getByRole('button')
+    await expect(unlabelled).toHaveAccessibleName('Nessuna data')
+    await expect(unlabelled).toHaveAccessibleDescription('')
+  })
+
   await test.step('controlled DateField supports quick picks, keyboard selection, Escape dismissal and clearing', async () => {
     await expect(dueTrigger).toContainText('November 20, 2026')
     await expect(dueTrigger).toHaveAttribute('data-slot', 'date-field')
@@ -70,6 +83,7 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
     await expect(calendar).toBeHidden()
     await expect(dueTrigger).toBeFocused()
     await expect(dueTrigger).toContainText('November 18, 2026')
+    await expect(dueTrigger).toHaveAccessibleDescription(/^November 18, 2026/)
     await expect(telemetry).toContainText('due:2026-11-18')
 
     // Keyboard arrow + Enter selects next day.
@@ -255,6 +269,19 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
     await page.evaluate(() => { document.documentElement.style.fontSize = '' })
     await page.setViewportSize({ width: 1440, height: 900 })
     await waitFrames(page, 2)
+  })
+
+  await test.step('«today» and the first month are those of the time zone a field is given', async () => {
+    const zones = [['Earliest day', 'Pacific/Kiritimati'], ['Latest day', 'Etc/GMT+12'], ['Latest stay', 'Etc/GMT+12']] as const
+    for (const [label, timeZone] of zones) {
+      const trigger = stage.getByRole('button', { name: label, exact: true })
+      await trigger.click()
+      const today = popupCalendar(page).locator('[data-today]:not([data-outside-range])')
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone, dateStyle: 'short' }).format()
+      await expect(today).toHaveAttribute('data-value', day)
+      await page.keyboard.press('Escape')
+      await expect(trigger).toBeFocused()
+    }
   })
 
   await test.step('WordsProvider Italian section renders localized placeholder and calendar controls', async () => {

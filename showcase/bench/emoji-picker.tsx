@@ -12,6 +12,7 @@ import {
   EmojiPickerValue,
   createEmojiSet,
   createIconSet,
+  FormField,
   type EmojiPickerItem,
 } from '../../src/components'
 
@@ -165,6 +166,9 @@ export default function EmojiPickerBench() {
           recentStorageKey="sigrid-bench-emoji-recent"
           skinToneStorageKey="sigrid-bench-emoji-skin"
         />
+        <FormField label="Folder mark">
+          <EmojiPicker value={clippedVal} onValueChange={(next) => setClippedVal(next)} recentStorageKey={null} skinToneStorageKey={null} />
+        </FormField>
         <Cluster gap="sm" wrap>
           <Button variant="outline" size="sm" aria-pressed={disabled} onClick={() => setDisabled((v) => !v)}>
             Toggle disabled

@@ -284,6 +284,7 @@ test('RichTextField, RichTextEditor and EmailComposer behavior, resizing, RTL an
       await expect(formatMenu).toContainText(name)
     }
     await expect(formatMenu).toContainText('Paragraph')
+    await expect(formatMenu).toHaveAccessibleDescription('Paragraph')
     await expect(boldBtn).toBeEnabled()
     const placesBefore = await toolPlaces()
     await pickFormat('Heading 1')

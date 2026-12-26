@@ -34,6 +34,7 @@ function Dot({ color, tone = "neutral" }: DotProps) {
     <span
       aria-hidden="true"
       data-slot="dot"
+      data-color-sample=""
       data-own-color={role ?? undefined ? "role" : undefined}
       data-own-role={role ?? undefined}
       data-mark-hue={hue !== null ? String(hue) : undefined}

@@ -267,6 +267,7 @@ function RadioGroupItem({
             <RadioGroupPrimitive.ItemControl
               data-slot="radio-group-item"
               data-variant={variant}
+              data-color-sample={variant === "swatch" ? "" : undefined}
               style={style}
               {...controlData}
               className={cn(ITEM_CLASSES[variant], "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50", className)}

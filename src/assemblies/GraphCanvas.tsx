@@ -1398,7 +1398,7 @@ function Face({ node, tinted, compact, words, dim = false, worn = false }: { nod
       <Icon name={node.icon} />
     </span>
   ) : node.color ? (
-    <span {...markHueAttrs(node.color)} data-mark-dot="" aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', dim ? 'ring-1 ring-(--mark-dot) ring-inset' : 'bg-(--mark-dot)')} />
+    <span {...markHueAttrs(node.color)} data-mark-dot="" data-color-sample="" aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', dim ? 'ring-1 ring-(--mark-dot) ring-inset' : 'bg-(--mark-dot)')} />
   ) : null
   return (
     <>

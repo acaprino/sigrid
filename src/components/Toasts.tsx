@@ -802,6 +802,8 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
       className={cn(
         'pointer-events-auto max-w-96 rounded-lg',
         FOCUS_RING,
+        // Not a control: in forced colours its resting outline would draw a line at the foot of a page without notices.
+        'outline-none',
         inlineFrame && 'absolute inset-x-0 bottom-0 mx-auto w-full',
         inline && !inlineFrame && 'relative mx-auto my-4 w-full',
         !inline && 'relative w-full',
