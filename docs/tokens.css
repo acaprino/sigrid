@@ -445,12 +445,12 @@
   --pad-xs: var(--density-pad-xs, 10px);
   --row-height: var(--density-row-height, 40px);
   --row-pad: var(--density-row-pad, 10px);
-  --row-lines-pad: 0.5rem;
+  --row-lines-pad: var(--row-pad);
   --row-gap: 0.75rem;
   --foot-pad: 0.75rem;
 }
 [data-density="compact"] {
-  --row-lines-pad: 0.25rem;
+  --row-lines-pad: min(0.25rem, var(--row-pad));
   --row-gap: 0.5rem;
 }
 @media (pointer: coarse) {

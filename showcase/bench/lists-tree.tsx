@@ -356,6 +356,12 @@ export default function ListsTreeBench() {
         <ItemGroup title="Archive" level={3}>
           <ItemList aria-label="Archive">
             <ItemRow title="Old backup" meta="Mon" actions={<Button variant="ghost" size="sm">Restore backup</Button>} />
+            {/* A fact that is pressed has a line of its own, at the foot of the row. */}
+            <ItemRow
+              title="Old receipts"
+              facts={[{ text: 'Household', label: 'Filter by Household', onClick: () => setRowActionCount((n) => n + 1) }]}
+              onClick={() => setRowActionCount((n) => n + 1)}
+            />
           </ItemList>
         </ItemGroup>
 

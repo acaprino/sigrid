@@ -590,6 +590,7 @@ pinned in `package.json`; read-only snippet highlighting loads `@lezer/highlight
 | `src/assemblies/RichTextField.tsx` | `@tiptap/react`, `@tiptap/starter-kit` | `./rich-text` |
 | `src/assemblies/RichTextEditor.tsx` | `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit` | `./rich-text` |
 | `src/assemblies/rich-text-extensions.tsx` | `@tiptap/pm`, `@tiptap/react` | `./rich-text` |
+| `src/assemblies/rich-text-html.ts` | `@tiptap/pm`, `@tiptap/react` | `./rich-text` |
 | `src/assemblies/rich-text-paste.tsx` | `@tiptap/pm`, `@tiptap/react` | `./rich-text` |
 | `src/assemblies/rich-text-toolbars.tsx` | `@tiptap/react` | `./rich-text` |
 | `src/assemblies/selection-review.tsx` | `@tiptap/pm`, `@tiptap/react` | `./rich-text` |

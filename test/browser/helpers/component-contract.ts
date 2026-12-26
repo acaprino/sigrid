@@ -3,6 +3,7 @@
 // live viewport & container resizing, touch targets, RTL, light/dark schemes, and Sigrid's `auditPage`.
 import { expect, type Locator, type Page } from 'playwright/test'
 import { auditPage, type AuditOptions } from '../../../bin/page-audit.mjs'
+import { densityVariables, type DensityId } from '../../../src/density'
 import { RESIZE_OBSERVER_LOOP } from './engines'
 
 export type BenchScheme = 'light' | 'dark'
@@ -469,6 +470,16 @@ export async function setBenchState(
     if (patch.theme) ctrl.setTheme(patch.theme)
     if (patch.sound) ctrl.setSound(patch.sound)
   }, next)
+  await waitFrames(page, 2)
+}
+
+/** Puts a density on the page as `applyDensity` does, its measures and its id. A bench opens at `normal`. */
+export async function setDensity(page: Page, density: DensityId): Promise<void> {
+  await page.evaluate(({ id, measures }) => {
+    const root = document.documentElement
+    for (const [name, value] of Object.entries(measures)) root.style.setProperty(name, value)
+    root.setAttribute('data-density', id)
+  }, { id: density, measures: densityVariables(density) })
   await waitFrames(page, 2)
 }
 

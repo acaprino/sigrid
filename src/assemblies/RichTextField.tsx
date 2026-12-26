@@ -18,6 +18,7 @@
 import * as React from 'react'
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import { editorHtml } from './rich-text-html'
 import { useRichPaste } from './rich-text-paste'
 import { SelectionReview } from './selection-review'
 import { Icon, type IconName } from '../icons'
@@ -129,7 +130,7 @@ function RichTextField({ value, onChange, suggestReplacement, id, required = fal
     // The buttons read what they need below (`useEditorState`): the field itself is not drawn again at every key.
     shouldRerenderOnTransaction: false,
     onUpdate: ({ editor: now }) => {
-      const html = now.getHTML()
+      const html = editorHtml(now)
       sent.current.push(html)
       if (sent.current.length > REMEMBERED) sent.current.shift()
       latest.current(html)
@@ -163,7 +164,7 @@ function RichTextField({ value, onChange, suggestReplacement, id, required = fal
     }
     sent.current = []
     // Not a step of the undo: Ctrl+Z after a draft is opened must not bring the draft before it back.
-    if (value !== editor.getHTML()) editor.chain().setMeta('addToHistory', false).setContent(value, { emitUpdate: false }).run()
+    if (value !== editorHtml(editor)) editor.chain().setMeta('addToHistory', false).setContent(value, { emitUpdate: false }).run()
   }, [editor, value])
   return (
     <div data-slot="rich-text" data-disabled={disabled ? '' : undefined} data-invalid={aria['aria-invalid'] === true || aria['aria-invalid'] === 'true' ? '' : undefined} className={cn('flex flex-col', FIELD_SURFACE, FIELD_HOVER_DATA, 'data-disabled:opacity-50', FOCUS_WITHIN_FIELD, className)}>

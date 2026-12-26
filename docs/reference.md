@@ -695,10 +695,11 @@ default, a 4px step under `large` (40/36/32px).
   than 24px), and with a coarse pointer the row height is at least `--touch-target`, 44px, and every control height at least
   `--touch-control`, 36px, with an area of `--touch-target` to press laid around a control (`.touch-area`); a text field
   is 44px tall (`FIELD_HEIGHT`). A density that asks for more gets more on touch too.
-- At `compact` a row also takes less room inside: 4px over and under its lines in place of 8px (`--row-lines-pad`) and 8px
-  between its parts in place of 12px (`--row-gap`). With a finger the actions at the foot also have 8px around them
-  in place of 12px. The title bar, the status strip and the head of a `Panel` keep their height, and rows, fields and
-  press areas their 44px ([heights on a phone](mobile.md#the-toolkit-does-it)).
+- The room over and under the lines of a row of a list or of settings (`--row-lines-pad`) is the row padding, so a row of
+  two lines grows with the density as a row of one does. At `compact` a row takes less room inside: 4px over and under
+  its lines, or its padding where that is less, and 8px between its parts in place of 12px (`--row-gap`). With a finger
+  the actions at the foot also have 8px around them in place of 12px. The title bar, the status strip and the head of a
+  `Panel` keep their height, and rows, fields and press areas their 44px ([heights on a phone](mobile.md#the-toolkit-does-it)).
 - `DensityChoice` is the settings control, of the same family as the other look settings; the app stores the choice.
 
 ## Motion
@@ -1834,13 +1835,16 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   - `RichTextField suggestReplacement` previews a plain-text correction to a selection within a paragraph.
     Accept applies it as one undoable edit. Editing the document or closing the review cancels a pending proposal.
   - `./rich-text`: `RichTextField`, on TipTap: bold, italic, underline, two kinds of list, a quote, undo and redo,
-    with the toolkit's `Toolbar` above the text. The value is HTML; it sits in a `FormField` as any control. A value
-    that comes from outside (another draft) takes the place of the text and is not a step of the undo; a value of
-    its own that the app hands back late (a store, a round trip to a native side) is known as its own, so the app
-    may keep the value wherever it likes.
-  - `RichTextEditor` edits HTML or Markdown visually. For a message body, use
+    with the toolkit's `Toolbar` above the text. The value is HTML, in which a run of spaces is written with
+    non-breaking ones, as HTML would squeeze it; it sits in a `FormField` as any control. A value that comes from
+    outside (another draft) takes the place of the text and is not a step of the undo; a value of its own that the
+    app hands back late (a store, a round trip to a native side) is known as its own, so the app may keep the value
+    wherever it likes.
+  - `RichTextEditor` edits HTML or Markdown visually. Its HTML writes a run of spaces the same way.
+    For a message body, use
     `<RichTextEditor aria-label="Message body" toolbarItems={EMAIL_EDITOR_TOOLBAR} toolbarViewMode="multiRow" hideInlineToolbar />`.
     Both exports come from `@acaprino/sigrid/rich-text`. The app still owns the draft and sends the message.
+    Subscript and superscript also have keys (Ctrl+=, Ctrl+Shift+=), which work only where the toolbar offers the tool.
     The **Paste format** tool (`'pasteFormat'` in a custom toolbar) sets how subsequent pastes work in this editor.
     Keep the original formatting, clean visual styles while preserving structure, insert only text, or ask on
     each formatted paste. Escape cancels the choice. A fixed `pasteFormat` prop replaces this choice in the visual

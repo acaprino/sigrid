@@ -511,7 +511,10 @@ test.describe('WidgetGrid springs follow the motion shell', () => {
       const sample = active.length >= 4 ? active : frames
       const late = sample.slice(Math.floor(sample.length / 2))
       const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
-      const ratio = mean(late.map((f) => f.tilt)) / mean(late.map((f) => former.get(f)!))
+      // The cell is two frames behind: its spring starts a frame after the lean moves, and a frame is read here before
+      // Motion draws it. Against its own frame it seems to lean further whenever a busy runner slows the moves.
+      const shown = (f: TileFrame) => former.get(frames[Math.max(0, frames.indexOf(f) - 2)]!)!
+      const ratio = mean(late.map((f) => f.tilt)) / mean(late.map(shown))
       expect(ratio).toBeGreaterThan(0.85)
       expect(ratio).toBeLessThan(1.15)
       await page.waitForTimeout(700)

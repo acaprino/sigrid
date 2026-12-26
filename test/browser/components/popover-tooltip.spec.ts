@@ -229,6 +229,27 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     await shareBtn.evaluate((el: HTMLElement) => el.focus())
     await expect(shareBtn).toBeFocused()
     await expect(tooltip).toBeHidden()
+
+    // The hint of a button lies over the one below it. A pointer that goes down is after that one: the hint gives way,
+    // and the press is the button's.
+    const lower = stage.getByRole('button', { name: 'Copy the number', exact: true })
+    const upperHint = tooltip.filter({ hasText: 'Copy the address' })
+    await stage.getByRole('button', { name: 'Copy the address', exact: true }).hover()
+    await expect(upperHint).toBeVisible()
+    const covered = (await lower.boundingBox())!
+    const goal = { x: covered.x + covered.width / 2, y: covered.y + covered.height / 2 }
+    // The hint is visible one step before it has its place.
+    await expect.poll(async () => {
+      const over = await upperHint.boundingBox()
+      return over !== null && over.y < goal.y && over.y + over.height > goal.y
+    }).toBe(true)
+    const before = Number(/actions:(\d+)/.exec(await telemetry.innerText())![1])
+    await page.mouse.move(goal.x, goal.y, { steps: 8 })
+    await expect(upperHint).toHaveCount(0)
+    await page.mouse.click(goal.x, goal.y)
+    await expect(telemetry).toContainText(`actions:${before + 1}`)
+    await page.mouse.move(0, 0)
+    await expect(tooltip).toHaveCount(0)
   })
 
   await test.step('deeply nested (22 levels) portaled overlays sync scoped dark theme, numeric font stretch, icon stroke and RTL direction', async () => {

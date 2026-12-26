@@ -73,6 +73,8 @@ test('RichTextEditor sanitizes HTML (DOM and SSR), blocks protocol-relative URLs
     expect(ssrSafe).not.toContain('//evil.example')
     expect(ssrSafe).toContain('href="https://sigrid.dev"')
     expect(ssrSafe).toContain('rel="noopener noreferrer"')
+    // The non-breaking spaces the editors write stay spaces. The same letters typed as text stay text.
+    expect(sanitizeEditorHtml('<p>Size&nbsp; 40, typed &amp;nbsp;</p>')).toBe('<p>Size\u00a0 40, typed &amp;nbsp;</p>')
   } finally {
     vi.stubGlobal('DOMParser', savedDomParser)
   }
@@ -110,6 +112,26 @@ test('RichTextEditor sanitizes HTML (DOM and SSR), blocks protocol-relative URLs
   expect(roundTrip).toContain('  - Child')
   expect(roundTrip).toContain('*Ridge caption*')
   expect(roundTrip).toContain('| Ada | Lead |')
+})
+
+test('RichTextEditor writes a run of spaces so that it is still there when the HTML is opened again', async () => {
+  const ref = React.createRef<RichTextEditorHandle>()
+  const onChange = vi.fn()
+  const { rerender } = render(<RichTextEditor key="written" ref={ref} aria-label="Spec" onChange={onChange} />)
+  await screen.findByRole('textbox', { name: 'Spec' })
+  act(() => ref.current?.insertHTML('<p>Size  40  cm</p><p>a   b</p><p> a</p><p>a <strong> b</strong></p><p>a<br> b</p><p>one two</p><pre><code>a  b</code></pre>'))
+  const saved = ref.current!.getHTML()
+  // What an app is given (`onChange`) and what it asks for (`getHTML`) are written the same way.
+  for (const html of [onChange.mock.lastCall?.[0], saved]) {
+    for (const kept of [
+      '<p>Size&nbsp; 40&nbsp; cm</p>', '<p>a &nbsp; b</p>', '<p>&nbsp;a</p>', '<p>a <strong>&nbsp;b</strong></p>', '<p>a<br>&nbsp;b</p>',
+      '<p>one two</p>', '<pre><code>a  b</code></pre>',
+    ]) expect(html).toContain(kept)
+  }
+  rerender(<RichTextEditor key="reopened" ref={ref} aria-label="Spec" defaultValue={saved} />)
+  const box = await screen.findByRole('textbox', { name: 'Spec' })
+  expect(box.querySelector('p')?.textContent).toBe('Size\u00a0 40\u00a0 cm')
+  expect(ref.current!.getHTML()).toBe(saved)
 })
 
 test('RichTextEditor sanitizes print popups even when sanitized={false} and closes on afterprint', async () => {
