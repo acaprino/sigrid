@@ -397,6 +397,14 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await expect(calories).not.toHaveAttribute('data-last-roll')
   })
 
+  await test.step('a meal of the diary has the room of its density over its words, and no more', async () => {
+    await page.goto('/theme-bench.html?theme=kinetic&app=kinetic&device=phone&place=diario')
+    const meal = page.getByRole('list', { name: 'Pasti del diario' }).locator('[data-slot="item-row"]').first()
+    await expect(meal).toBeVisible()
+    const room = await meal.evaluate((row) => row.querySelector('[data-slot="item-row-title"]')!.getBoundingClientRect().top - row.getBoundingClientRect().top)
+    expect(Math.round(room)).toBe(14)
+  })
+
   await test.step('the examples agents copy keep the details, the counts and the claims on the same data', async () => {
     await page.goto('/canvas.html?source=tasks&screen=today')
     const tasks = page.getByRole('list', { name: 'Tasks to do' })

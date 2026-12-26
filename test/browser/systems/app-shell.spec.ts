@@ -469,7 +469,7 @@ test.describe('ThemeShell on touch mobile', () => {
         el.remove()
         return heights
       }, density)
-    expect(await measured('normal')).toEqual([52, 12, 44, 8])
+    expect(await measured('normal')).toEqual([52, 12, 44, 10])
     expect(await measured('compact')).toEqual([52, 8, 44, 4])
 
     await page.evaluate(() => {

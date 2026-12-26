@@ -8,6 +8,7 @@ import * as React from 'react'
 import { Badge, Button, Cluster, Column, Heading, Icon, Separator, Text } from '../../src/primitives'
 import { FormField } from '../../src/components'
 import {
+  EMAIL_EDITOR_TOOLBAR,
   EMPTY_EMAIL,
   EmailComposer,
   RichTextEditor,
@@ -185,7 +186,8 @@ export default function RichTextBench() {
 
       <Separator decorative />
 
-      {/* 2b. Autosave with a long interval: closing the editor before the timer must still write the draft. */}
+      {/* 2b. Autosave with a long interval: closing the editor before the timer must still write the draft. Its toolbar
+          is a message's, without subscript and superscript. */}
       <Column as="section" gap="md" data-testid="rich-text-autosave-section">
         <Heading level={2}>Autosave on close</Heading>
         <Cluster gap="sm" wrap>
@@ -194,7 +196,7 @@ export default function RichTextBench() {
           </Button>
         </Cluster>
         {showNotes ? (
-          <RichTextEditor aria-label="Autosave notes" autoSave autoSaveKey="bench-autosave-notes" autoSaveIntervalMs={60_000} placeholder="Notes…" />
+          <RichTextEditor aria-label="Autosave notes" toolbarItems={EMAIL_EDITOR_TOOLBAR} autoSave autoSaveKey="bench-autosave-notes" autoSaveIntervalMs={60_000} placeholder="Notes…" />
         ) : null}
       </Column>
 

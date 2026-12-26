@@ -15,6 +15,7 @@ import {
   expectTouchTargets,
   openBench,
   setBenchState,
+  setDensity,
   setStageWidth,
   touchSwipe,
   waitFrames,
@@ -368,6 +369,26 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
       return Math.abs(icon.top + icon.height / 2 - (words.top + words.height / 2))
     })
     expect(offLine).toBeLessThanOrEqual(1)
+
+    // The room over and under the words of a row is the density's, and 4px at `compact`: in a row that is a button, and
+    // in one with an action or a control beside it.
+    const room = (row: Locator) => row.evaluate((el) => {
+      const box = el.closest('[data-slot="item-row"]')!.getBoundingClientRect()
+      const words = el.querySelector('[data-slot="item-row-title"]')!.parentElement!.getBoundingClientRect()
+      return [Math.round(words.top - box.top), Math.round(box.bottom - words.bottom)]
+    })
+    for (const [density, px] of [['compact', 4], ['large', 12], ['normal', 10]] as const) {
+      await setDensity(page, density)
+      for (const row of [invoiceRow, briefRow, releaseRow]) expect(await room(row), density).toEqual([px, px])
+    }
+    // A compact theme whose rows have less than that keeps its own (`margin`, 2px).
+    await setBenchState(page, { theme: 'margin' })
+    expect(await room(invoiceRow), 'margin').toEqual([2, 2])
+    // Under a fact that is pressed there are at least 8px all the same: the area it is pressed on goes past its line.
+    const underFact = await itemSection.getByRole('button', { name: 'Filter by Household', exact: true }).evaluate((el) =>
+      el.closest('[data-slot="item-row"]')!.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom)
+    expect(Math.round(underFact), 'margin').toBeGreaterThanOrEqual(8)
+    await setBenchState(page, { theme: 'base' })
 
     // Only the main action carries an opening cue, including alongside a menu, checkbox or amount.
     const cue = '[data-slot="item-row-chevron"]'

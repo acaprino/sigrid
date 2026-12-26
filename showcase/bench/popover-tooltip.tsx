@@ -277,6 +277,16 @@ export default function PopoverTooltipBench() {
             </Button>
           </Tooltip>
         </Cluster>
+        {/* One above the other: the hint of the first lies over the second. */}
+        <Column gap="sm" align="start">
+          {['Copy the address', 'Copy the number'].map((name) => (
+            <Tooltip key={name} label={name}>
+              <Button variant="outline" size="icon" aria-label={name} onClick={() => setActionCount((n) => n + 1)}>
+                <Icon name="copy" />
+              </Button>
+            </Tooltip>
+          ))}
+        </Column>
       </Column>
 
       <Separator decorative />

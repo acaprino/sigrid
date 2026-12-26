@@ -10,6 +10,7 @@ import {
   expectTouchTargets,
   openBench,
   setBenchState,
+  setDensity,
   setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
@@ -542,9 +543,13 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     const leadTitle = lead.locator('[data-slot="item-row-title"]')
     const [leadSize, cardTitleSize] = await Promise.all([leadTitle, focusCard.locator('[data-slot="focus-card-title"]')].map((title) => title.evaluate((el) => getComputedStyle(el).fontSize)))
     expect(leadSize).toBe(cardTitleSize)
-    const [tick, words] = await Promise.all([requireBox(lead.locator('[data-slot="item-row-control"] [data-slot="checkbox"]')), requireBox(leadTitle)])
     const line = await leadTitle.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
-    expect(Math.abs(tick.y + tick.height / 2 - (words.y + line / 2))).toBeLessThanOrEqual(3)
+    // At every density: the room over the words of a lead row stays 8px, or its control would leave their first line.
+    for (const density of ['compact', 'large', 'normal'] as const) {
+      await setDensity(page, density)
+      const [tick, words] = await Promise.all([requireBox(lead.locator('[data-slot="item-row-control"] [data-slot="checkbox"]')), requireBox(leadTitle)])
+      expect(Math.abs(tick.y + tick.height / 2 - (words.y + line / 2)), density).toBeLessThanOrEqual(3)
+    }
     // An action drawn as its icon alone keeps its name.
     const timer = lead.getByRole('button', { name: 'Start the timer', exact: true })
     await expect(timer).toHaveText('')

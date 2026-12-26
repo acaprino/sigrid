@@ -583,6 +583,22 @@ test('MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Card
     await recordPlayer.locator('[data-slot="audio-player-rate"]').click()
     await expect(recordPlayer.locator('[data-slot="audio-player-rate"]')).toHaveAttribute('aria-label', 'Speed 1.25×')
 
+    // The hint of the play button lies over the foot of the record, which is pressed anywhere on it. A pointer that goes
+    // up there is after the record: the hint gives way.
+    await recordPlayer.locator('[data-slot="audio-player-button"]').hover()
+    const playHint = page.locator('[data-slot="tooltip-content"]').filter({ hasText: 'Play' })
+    await expect(playHint).toBeVisible()
+    const recordBox = await requireBox(recordTrack)
+    const foot = { x: recordBox.x + recordBox.width / 2, y: recordBox.y + recordBox.height - 8 }
+    // The hint is visible one step before it has its place.
+    await expect.poll(async () => {
+      const over = await playHint.boundingBox()
+      return over !== null && over.y < foot.y && over.y + over.height > foot.y
+    }).toBe(true)
+    await page.mouse.move(foot.x, foot.y, { steps: 8 })
+    await expect(playHint).toHaveCount(0)
+    await page.mouse.move(0, 0)
+
     // Narrow container widths [720, 360, 240] resize the waveform cleanly without clipping controls.
     const waveSvg = player.locator('[data-slot="waveform"]')
     const widths: number[] = []
