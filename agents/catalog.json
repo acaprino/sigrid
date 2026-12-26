@@ -30623,6 +30623,21 @@
          "doc": "Optional secondary detail (room, location)."
         },
         {
+         "name": "people",
+         "type": "readonly SchedulePerson[]",
+         "doc": "Optional participants shown as a compact `AvatarGroup` on roomy blocks (`lines` >= 2)."
+        },
+        {
+         "name": "join",
+         "type": "ScheduleJoinLink",
+         "doc": "Optional online meeting link or action rendered as a sibling control outside the block's selection button."
+        },
+        {
+         "name": "onJoin",
+         "type": "(() => void)",
+         "doc": "Called when the block's join control is activated."
+        },
+        {
          "name": "done",
          "type": "boolean",
          "doc": "Completed or cancelled state."
@@ -30798,7 +30813,7 @@
     },
     {
      "file": "src/assemblies/schedule-model.ts",
-     "about": "Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day\nspanning events across month, week, day, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD` and\n`YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.",
+     "about": "Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day\nspanning events across month, week, day, year, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD`\nand `YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.",
      "functions": [
       {
        "name": "addDays",
@@ -30809,6 +30824,11 @@
        "name": "addMonths",
        "call": "(isoDate: string, months: number) => string",
        "doc": "Adds `months` (positive or negative) to an ISO date, clamping day to the target month's length."
+      },
+      {
+       "name": "addYears",
+       "call": "(isoDate: string, years: number) => string",
+       "doc": "Adds `years` (positive or negative) to an ISO date, clamping February 29 to February 28 on non-leap years."
       },
       {
        "name": "buildAgendaDays",
@@ -31063,6 +31083,32 @@
          "name": "row",
          "type": "string",
          "doc": "Id of the `ScheduleRow` the event is drawn on in Timeline view (`Schedule.rowOf` reads another field)."
+        },
+        {
+         "name": "people",
+         "type": "readonly SchedulePerson[]",
+         "doc": "Optional participants shown as a compact `AvatarGroup` on roomy blocks (`>= 60 min`) and listed in the Day details panel."
+        },
+        {
+         "name": "join",
+         "type": "ScheduleJoinLink",
+         "doc": "Optional meeting join link or action shown as a sibling control (never nested inside `<button>`) on roomy blocks and in Day details."
+        }
+       ]
+      },
+      {
+       "name": "ScheduleJoinLink",
+       "doc": "Direct online meeting or action link rendered as a sibling control on roomy `Schedule` events and in Day details.",
+       "fields": [
+        {
+         "name": "href",
+         "type": "string",
+         "doc": "Destination URL opened when the join control is activated (`http:`, `https:` or `mailto:`), or omit when handling `onEventJoin` in the app."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Short tool or destination name («Google Meet», «Zoom»): renders «Join on Google Meet» where wide and «Join» where narrow."
         }
        ]
       },
@@ -31181,6 +31227,28 @@
          "name": "span",
          "type": "boolean",
          "required": true
+        }
+       ]
+      },
+      {
+       "name": "SchedulePerson",
+       "doc": "A participant shown on a `Schedule` event (`AvatarGroup` on roomy blocks and full list in the Day details panel).",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true,
+         "doc": "Full display name (used for initials fallback and accessible label)."
+        },
+        {
+         "name": "src",
+         "type": "string",
+         "doc": "Optional avatar image URL."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Optional identity hex colour (`#rrggbb`). Absent: Sigrid's neutral avatar tile (R10)."
         }
        ]
       },
@@ -31465,16 +31533,17 @@
      ],
      "also": [
       "ScheduleEventTone",
-      "ScheduleView"
+      "ScheduleView",
+      "ScheduleWeekDays"
      ]
     },
     {
      "file": "src/assemblies/schedule.tsx",
-     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline. The chosen day is said\n  once (by the strip, or by the title in Day view, which is short there), more than three views are a menu, the tray\n  of events without a date is folded under its name and count, and the hours or the day's list keep a least height:\n  where the frame is shorter than that, the whole calendar scrolls instead.\n- With `onNavigate` the Today button and the two arrows tell the app which way to go and leave the date to it: for\n  an app whose periods and events come from a server, page by page, and which answers with the date it loaded.\n- With `unscheduled` a tray under the view, in every view, holds the events that have no date yet. They are dragged\n  onto a date or an hourly slot (`onEventMove`), and with `onEventUnschedule` a dated event dropped on the tray\n  loses its date.\n- With `onEventDoneChange` the events have a checkbox that marks them done, beside their button and never inside\n  it: in Month, Agenda, Timeline, the compact day list, the all-day band of Week and Day, and the tray. The hourly\n  blocks of Week and Day have none.\n- Timeline bars show the event's `meta` after its title, as Month's lists and Agenda do, and say it in their name.",
+     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, year, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, labels month\n  boundaries (`Dec 1`), lists single-day timed events underneath per column, and opens a `Popover` for overflowing\n  days (`+N more`).\n- Year view lays out all twelve months in a container-responsive grid (`4×3` → `3×4` → `2×6` → `1×12`) with month\n  headers that drill into Month view, day cells that drill into Day view, and event presence marks.\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid (supporting both\n  7-day weeks and 5-day workweeks via `weekDays={5}`), resolve overlapping timed events into side-by-side columns,\n  show optional participant avatar stacks and sibling join controls on roomy blocks, draw a spot-coloured\n  current-time indicator on today, offer an optional `dayPanel` inspector in Day view, and support desktop\n  drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline. The chosen day is said\n  once (by the strip, or by the title in Day view, which is short there), more than three views are a menu, the tray\n  of events without a date is folded under its name and count, and the hours or the day's list keep a least height:\n  where the frame is shorter than that, the whole calendar scrolls instead.\n- With `onNavigate` the Today button and the two arrows tell the app which way to go and leave the date to it: for\n  an app whose periods and events come from a server, page by page, and which answers with the date it loaded.\n- With `unscheduled` a tray under the view, in every view, holds the events that have no date yet. They are dragged\n  onto a date or an hourly slot (`onEventMove`), and with `onEventUnschedule` a dated event dropped on the tray\n  loses its date.\n- With `onEventDoneChange` the events have a checkbox that marks them done, beside their button and never inside\n  it: in Month, Agenda, Timeline, the compact day list, the all-day band of Week and Day, and the tray. The hourly\n  blocks of Week and Day have none.\n- Timeline bars show the event's `meta` after its title, as Month's lists and Agenda do, and say it in their name.",
      "components": [
       {
        "name": "Schedule",
-       "doc": "Full-screen Google Calendar-style schedule with Month, Week, Day and Agenda views, and a Timeline of rows by date.",
+       "doc": "Full-screen Google Calendar-style schedule with Month, Week, Day, Year and Agenda views, and a Timeline of rows by date.",
        "props": [
         {
          "name": "range",
@@ -31516,7 +31585,7 @@
         {
          "name": "view",
          "type": "ScheduleView",
-         "doc": "Controlled active view (`month`, `week`, `day`, `agenda`, `timeline`)."
+         "doc": "Controlled active view (`month`, `week`, `day`, `year`, `agenda`, `timeline`)."
         },
         {
          "name": "defaultView",
@@ -31531,7 +31600,17 @@
         {
          "name": "views",
          "type": "readonly ScheduleView[]",
-         "doc": "Views offered in the view switcher. Default `['month', 'week', 'day', 'agenda']`, and `timeline` after them when `rows` is given."
+         "doc": "Views offered in the view switcher. Default `['month', 'week', 'day', 'year', 'agenda']`, and `timeline` after them when `rows` is given."
+        },
+        {
+         "name": "weekDays",
+         "type": "ScheduleWeekDays",
+         "doc": "Number of days shown per week in Week view: `7` for the full week (default) or `5` for the workweek (skipping locale weekend days, or taking the first five days from `weekStart` when the locale defines more or fewer than two)."
+        },
+        {
+         "name": "dayPanel",
+         "type": "boolean",
+         "doc": "When `true`, Day view pairs its hourly column with a companion `Day details` side panel containing a mini month navigator and the active event's details (auto-selecting the current or next upcoming event on `today`, or the first event on other dates), participants list and join action. Leave `false` (default) when the screen already mounts an `AppShell inspector`."
         },
         {
          "name": "rows",
@@ -31632,6 +31711,11 @@
          "name": "onEventResize",
          "type": "((event: T, next: { start: string; end: string; }) => void)",
          "doc": "Called when a timed event's bottom edge is dragged or resized with ArrowUp/ArrowDown."
+        },
+        {
+         "name": "onEventJoin",
+         "type": "((event: T) => void)",
+         "doc": "Called when an event's sibling join action (`event.join`) is activated."
         },
         {
          "name": "renderEvent",
@@ -33174,6 +33258,7 @@
     "ScheduleStep",
     "ScheduleTimeBlockProps",
     "ScheduleView",
+    "ScheduleWeekDays",
     "SchemeChoice",
     "SchemeCommandsOptions",
     "SoundSettingsProps",

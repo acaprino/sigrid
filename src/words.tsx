@@ -1607,7 +1607,7 @@ export interface Words {
     readonly departure: (date: string) => string
     /** The button that returns the view to today. */
     readonly today: string
-    /** Navigation arrow labels. */
+    /** Fallback navigation arrow labels. */
     readonly previous: string
     readonly next: string
     /** View switcher labels. */
@@ -1625,7 +1625,7 @@ export interface Words {
     readonly more: (count: number) => string
     /** Day progress label for a multi-day event («Day 2 of 4»). */
     readonly dayOf: (position: number, total: number) => string
-    /** Shown in Agenda view or compact mobile day list when no events fall in range. */
+    /** Shown in Agenda view, Day details panel or compact mobile day list when no events fall in range. */
     readonly empty: string
     /** Accessible name for the resize handle on the bottom edge of a timed event. */
     readonly resize: (title: string) => string
@@ -1637,6 +1637,23 @@ export interface Words {
     readonly complete: (title: string) => string
     /** Accessible name of a Timeline bar that shows a detail after its title («Design critique, Figma room»). */
     readonly titleWithMeta: (title: string, meta: string) => string
+    /** Label of the 12-month Year view in the switcher. */
+    readonly year?: string | undefined
+    /** View-specific navigation arrow labels («Previous month», «Next year»). */
+    readonly previousOf?: ((view: 'year' | 'month' | 'week' | 'day' | 'agenda' | 'timeline') => string) | undefined
+    readonly nextOf?: ((view: 'year' | 'month' | 'week' | 'day' | 'agenda' | 'timeline') => string) | undefined
+    /** Accessible label of a participant avatar stack or heading in the Day details panel. */
+    readonly participants?: string | undefined
+    /** Short join action label on narrow event blocks («Join»). */
+    readonly join?: string | undefined
+    /** Full join action label naming the meeting tool («Join on Google Meet»). */
+    readonly joinOn?: ((tool: string) => string) | undefined
+    /** Accessible name of the companion side panel in Day view («Day details»). */
+    readonly dayDetails?: string | undefined
+    /** Short badge marking the current or next upcoming event on today in the Day details panel («Up next»). */
+    readonly upcoming?: string | undefined
+    /** Accessible label for a day cell in Year or Month view announcing its scheduled event count. */
+    readonly dayEvents?: ((dayLabel: string, count: number) => string) | undefined
   }
   /** What `SoundSettings` says: the preferences, the built-in library and the sound of each event. Its `text` prop, where given, wins. */
   readonly soundSettings: {
@@ -2968,7 +2985,20 @@ export const DEFAULT_WORDS: Words = {
     today: 'Today',
     previous: 'Previous period',
     next: 'Next period',
+    previousOf: (view) =>
+      view === 'year' ? 'Previous year'
+        : view === 'month' ? 'Previous month'
+          : view === 'week' ? 'Previous week'
+            : view === 'day' ? 'Previous day'
+              : 'Previous period',
+    nextOf: (view) =>
+      view === 'year' ? 'Next year'
+        : view === 'month' ? 'Next month'
+          : view === 'week' ? 'Next week'
+            : view === 'day' ? 'Next day'
+              : 'Next period',
     views: 'Calendar view',
+    year: 'Year',
     month: 'Month',
     week: 'Week',
     day: 'Day',
@@ -2984,6 +3014,12 @@ export const DEFAULT_WORDS: Words = {
     unscheduled: 'No date',
     complete: (title) => `Complete ${title}`,
     titleWithMeta: (title, meta) => `${title}, ${meta}`,
+    participants: 'Participants',
+    join: 'Join',
+    joinOn: (tool) => `Join on ${tool}`,
+    dayDetails: 'Day details',
+    upcoming: 'Up next',
+    dayEvents: (dayLabel, count) => `${dayLabel}, ${plural(count, 'event', 'events')}`,
   },
   soundSettings: {
     enabled: { label: 'Interaction sounds', hint: 'Play a short sound for supported actions and state changes.' },

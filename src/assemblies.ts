@@ -53,6 +53,7 @@ export { applyKeptScheme, useSchemeCommands, type SchemeChoice, type SchemeComma
 export {
   addDays,
   addMonths,
+  addYears,
   buildAgendaDays,
   dayOfWeek,
   diffDays,
@@ -80,9 +81,11 @@ export {
   type ScheduleDateParts,
   type ScheduleEvent,
   type ScheduleEventTone,
+  type ScheduleJoinLink,
   type ScheduleMonthDayBucket,
   type ScheduleMonthWeekLayout,
   type ScheduleNormalizedEvent,
+  type SchedulePerson,
   type ScheduleRow,
   type ScheduleRange,
   type ScheduleSpanPlacement,
@@ -90,6 +93,7 @@ export {
   type ScheduleTimelinePlacement,
   type ScheduleTimelineRow,
   type ScheduleView,
+  type ScheduleWeekDays,
 } from './assemblies/schedule-model'
 export {
   SCHEDULE_EVENT_TYPE,

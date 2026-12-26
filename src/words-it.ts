@@ -1310,7 +1310,20 @@ export const ITALIAN_WORDS: Words = {
     today: 'Oggi',
     previous: 'Periodo precedente',
     next: 'Periodo successivo',
+    previousOf: (view) =>
+      view === 'year' ? 'Anno precedente'
+        : view === 'month' ? 'Mese precedente'
+          : view === 'week' ? 'Settimana precedente'
+            : view === 'day' ? 'Giorno precedente'
+              : 'Periodo precedente',
+    nextOf: (view) =>
+      view === 'year' ? 'Anno successivo'
+        : view === 'month' ? 'Mese successivo'
+          : view === 'week' ? 'Settimana successiva'
+            : view === 'day' ? 'Giorno successivo'
+              : 'Periodo successivo',
     views: 'Vista del calendario',
+    year: 'Anno',
     month: 'Mese',
     week: 'Settimana',
     day: 'Giorno',
@@ -1326,6 +1339,12 @@ export const ITALIAN_WORDS: Words = {
     unscheduled: 'Senza data',
     complete: (title) => `Completa ${title}`,
     titleWithMeta: (title, meta) => `${title}, ${meta}`,
+    participants: 'Partecipanti',
+    join: 'Partecipa',
+    joinOn: (tool) => `Partecipa su ${tool}`,
+    dayDetails: 'Dettagli del giorno',
+    upcoming: 'In arrivo',
+    dayEvents: (dayLabel, count) => `${dayLabel}, ${plural(count, 'evento', 'eventi')}`,
   },
   soundSettings: {
     enabled: { label: "Suoni dell'interfaccia", hint: 'Riproduce un breve suono per le azioni e i cambi di stato supportati.' },

@@ -12,7 +12,8 @@ import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { Checkbox } from '../primitives/checkbox'
 import { Dot } from '../primitives/dot'
-import { useWords } from '../words'
+import { AvatarGroup } from '../components/avatar-group'
+import { useWords, type Words } from '../words'
 import type { WeekDay } from '../internal/week-start'
 import {
   addDays,
@@ -21,6 +22,8 @@ import {
   weekDays,
   type ScheduleEvent,
   type ScheduleEventTone,
+  type ScheduleJoinLink,
+  type SchedulePerson,
   type ScheduleView,
 } from './schedule-model'
 
@@ -359,6 +362,89 @@ export function ScheduleSpanBar({
   )
 }
 
+const SAFE_JOIN_HREF = /^(?:https?:\/\/|mailto:|\/|#)/i
+
+/** Validates an event join URL so untrusted schemes (`javascript:`, `data:`) are never rendered in `href`. */
+export function safeScheduleHref(href: string | undefined): string | null {
+  if (!href) return null
+  const trimmed = href.trim()
+  return SAFE_JOIN_HREF.test(trimmed) ? trimmed : null
+}
+
+/** Sibling online-meeting join control shared across timed blocks, Agenda rows and the Day details panel. */
+export function ScheduleJoinControl({
+  join,
+  onJoin,
+  words,
+  mode,
+}: {
+  join: ScheduleJoinLink
+  onJoin?: (() => void) | undefined
+  words: Words['schedule']
+  mode: 'block' | 'row' | 'panel'
+}) {
+  const href = safeScheduleHref(join.href)
+  if (!href && !onJoin) return null
+  const shortLabel = words.join ?? 'Join'
+  const fullLabel = join.label
+    ? (words.joinOn ? words.joinOn(join.label) : `${shortLabel} · ${join.label}`)
+    : shortLabel
+  const className = mode === 'block'
+    ? cn(
+        'pointer-coarse:hidden ms-auto inline-flex h-5 max-w-full min-w-0 items-center gap-1 overflow-hidden rounded-sm border border-line bg-paper px-2 text-2xs font-medium text-ink hover:bg-paper-2 active:bg-selected',
+        FOCUS_RING_INSET,
+      )
+    : cn(
+        'inline-flex min-h-(--control-sm) max-w-full min-w-0 touch-manipulation items-center justify-center gap-2 overflow-hidden rounded-md border border-line bg-paper px-3 text-xs font-medium text-ink hover:bg-paper-2 active:bg-selected pointer-coarse:min-h-(--touch-target)',
+        mode === 'panel' ? 'w-full' : 'shrink-0',
+        FOCUS_RING_INSET,
+      )
+  const content = mode === 'block' ? (
+    <>
+      <Icon name="video" className="size-3.5 shrink-0" />
+      <span className="hidden truncate @[6.5rem]/time-block:inline @[16rem]/time-block:hidden">{shortLabel}</span>
+      <span className="hidden truncate @[16rem]/time-block:inline">{fullLabel}</span>
+    </>
+  ) : (
+    <>
+      <Icon name="video" className="size-4 shrink-0" />
+      <span className="truncate">{mode === 'panel' ? fullLabel : shortLabel}</span>
+    </>
+  )
+  if (href && !onJoin) {
+    const external = !href.startsWith('#')
+    return (
+      <a
+        href={href}
+        data-slot="schedule-event-join"
+        aria-label={fullLabel}
+        title={fullLabel}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noopener noreferrer' : undefined}
+        onClick={(e) => e.stopPropagation()}
+        className={className}
+      >
+        {content}
+      </a>
+    )
+  }
+  return (
+    <button
+      type="button"
+      data-slot="schedule-event-join"
+      aria-label={fullLabel}
+      title={fullLabel}
+      onClick={(e) => {
+        e.stopPropagation()
+        onJoin?.()
+      }}
+      className={className}
+    >
+      {content}
+    </button>
+  )
+}
+
 export type ScheduleTimeBlockProps = {
   /** Event title. */
   title: React.ReactNode
@@ -372,6 +458,12 @@ export type ScheduleTimeBlockProps = {
   tone?: ScheduleEventTone | undefined
   /** Optional secondary detail (room, location). */
   meta?: React.ReactNode
+  /** Optional participants shown as a compact `AvatarGroup` on roomy blocks (`lines` >= 2). */
+  people?: readonly SchedulePerson[] | undefined
+  /** Optional online meeting link or action rendered as a sibling control outside the block's selection button. */
+  join?: ScheduleJoinLink | undefined
+  /** Called when the block's join control is activated. */
+  onJoin?: (() => void) | undefined
   /** Completed or cancelled state. */
   done?: boolean | undefined
   /** Selected state (R1). */
@@ -415,6 +507,9 @@ export function ScheduleTimeBlock({
   color,
   tone = 'accent',
   meta,
+  people,
+  join,
+  onJoin,
   done = false,
   selected = false,
   compact = false,
@@ -431,21 +526,30 @@ export function ScheduleTimeBlock({
   'aria-label': ariaLabel,
   className,
 }: ScheduleTimeBlockProps) {
+  const words = useWords().schedule
   const showResize = Boolean(onResizeStart || onResizeStep)
   const layout: 1 | 2 | 3 = compact ? 1 : (lines ?? 3)
+  const showPeople = layout === 3 && Boolean(people && people.length > 0)
+  const showJoin = layout >= 2 && Boolean(join && (safeScheduleHref(join.href) || onJoin))
+  const hasFooter = showPeople || showJoin
+  const textLayout: 1 | 2 | 3 = hasFooter ? (layout === 3 ? 2 : 1) : layout
   // A block narrower than 8rem (a share of a day column) shows its title alone, at the top: the time and the detail
   // go first (still said to a screen reader), so the title has the whole line, and a block laid over the lower part
   // of this one hides no text of it.
   const secondary = '@max-[8rem]/time-block:sr-only'
   // There, alone, it may take a second line (`titleLines`), its dot by the first.
-  const titleWraps = titleLines === 2 && layout > 1 ? '@max-[8rem]/time-block:line-clamp-2 @max-[8rem]/time-block:whitespace-normal @max-[8rem]/time-block:wrap-break-word' : undefined
+  const titleWraps = titleLines === 2 && textLayout > 1 ? '@max-[8rem]/time-block:line-clamp-2 @max-[8rem]/time-block:whitespace-normal @max-[8rem]/time-block:wrap-break-word' : undefined
   return (
     <div
       data-slot="schedule-time-block"
       data-selected={selected || undefined}
       data-compact={layout === 1 || undefined}
       data-lines={layout}
-      className={cn('@container/time-block relative flex h-full w-full flex-col overflow-hidden rounded-md', className)}
+      className={cn(
+        '@container/time-block relative flex h-full w-full flex-col overflow-hidden rounded-md',
+        hasFooter && (selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs'),
+        className,
+      )}
     >
       <button
         type="button"
@@ -458,14 +562,19 @@ export function ScheduleTimeBlock({
         onDragEnd={onDragEnd}
         onClick={onClick}
         className={cn(
-          'flex h-full w-full min-w-0 touch-manipulation select-none flex-col items-stretch overflow-hidden rounded-md text-start',
-          layout === 1 ? 'justify-center px-2 py-0' : layout === 2 ? 'justify-center gap-0.5 px-2 py-0.5 @max-[8rem]/time-block:justify-start' : 'gap-0.5 px-2 py-2',
+          'flex w-full min-w-0 touch-manipulation select-none flex-col items-stretch overflow-hidden text-start',
+          hasFooter
+            ? 'min-h-0 flex-1 justify-start gap-0.5 rounded-t-md px-2 pt-1 pb-0.5 hover:bg-ink/4 active:bg-ink/8'
+            : cn(
+                'h-full rounded-md',
+                textLayout === 1 ? 'justify-center px-2 py-0' : textLayout === 2 ? 'justify-center gap-0.5 px-2 py-0.5 @max-[8rem]/time-block:justify-start' : 'gap-0.5 px-2 py-2',
+                selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
+              ),
           draggable && 'cursor-grab active:cursor-grabbing',
-          selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
           FOCUS_RING_INSET,
         )}
       >
-        {layout === 1 ? (
+        {textLayout === 1 ? (
           <span className="flex min-w-0 shrink-0 items-center gap-2 text-2xs leading-4">
             <Dot color={color} tone={tone} />
             <span title={typeof title === 'string' ? title : undefined} className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
@@ -474,7 +583,7 @@ export function ScheduleTimeBlock({
               {startTime ?? timeRange}
             </span>
           </span>
-        ) : layout === 2 ? (
+        ) : textLayout === 2 ? (
           <>
             <span className="flex min-w-0 shrink-0 items-start gap-2 text-xs leading-4">
               <span className="flex h-4 shrink-0 items-center">
@@ -505,6 +614,24 @@ export function ScheduleTimeBlock({
           </>
         )}
       </button>
+      {hasFooter ? (
+        <div
+          data-slot="schedule-time-block-footer"
+          className="flex min-w-0 shrink-0 items-center justify-between gap-1 overflow-hidden px-2 pb-1"
+        >
+          {showPeople ? (
+            <AvatarGroup
+              items={people!}
+              max={3}
+              size="xs"
+              surface={selected ? 'quiet' : 'raised'}
+              label={words.participants ?? 'Participants'}
+              className="hidden shrink-0 @[11.5rem]/time-block:inline-flex"
+            />
+          ) : null}
+          {showJoin ? <ScheduleJoinControl join={join!} onJoin={onJoin} words={words} mode="block" /> : null}
+        </div>
+      ) : null}
       {showResize ? (
         <div
           role={duration ? 'separator' : 'group'}
@@ -581,6 +708,8 @@ function weekendDays(locale: string | undefined): ReadonlySet<number> {
 }
 
 export function makeScheduleFormatters(locale: string | undefined) {
+  const yearFmt = new Intl.DateTimeFormat(locale, { year: 'numeric' })
+  const monthOnly = new Intl.DateTimeFormat(locale, { month: 'long' })
   const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
   const monthShort = new Intl.DateTimeFormat(locale, { month: 'short' })
   const monthDay = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' })
@@ -611,11 +740,14 @@ export function makeScheduleFormatters(locale: string | undefined) {
     timelineDays?: number | undefined,
     /** A narrow frame: the day of Day view in short words, so it fits beside the header's buttons. */
     compact = false,
+    /** Active week dates when Week view shows a subset such as a 5-day workweek. */
+    visibleWeekDates?: readonly string[] | undefined,
   ): string => {
+    if (view === 'year') return yearFmt.format(dateToLocalDate(anchor))
     if (view === 'month' || (view === 'timeline' && timelineDays === undefined)) return monthYear.format(dateToLocalDate(anchor))
     if (view === 'day') return (compact ? shortDay : fullDay).format(dateToLocalDate(anchor))
     const dates = view === 'week'
-      ? weekDays(anchor, weekStart)
+      ? (visibleWeekDates && visibleWeekDates.length > 0 ? visibleWeekDates : weekDays(anchor, weekStart))
       : view === 'timeline'
         ? timelineDates(anchor, timelineDays)
         : [anchor, addDays(anchor, Math.max(1, agendaDays) - 1)]
@@ -627,6 +759,8 @@ export function makeScheduleFormatters(locale: string | undefined) {
   }
 
   return {
+    yearFmt,
+    monthOnly,
     monthYear,
     rangeFmt,
     monthShort,
