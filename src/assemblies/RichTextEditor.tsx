@@ -116,7 +116,10 @@ export type RichTextEditorProps = {
   /** Initial view mode when uncontrolled. Default `'visual'`. */
   defaultViewMode?: RichTextEditorViewMode | undefined
   onViewModeChange?: ((mode: RichTextEditorViewMode) => void) | undefined
-  /** Ordered toolbar items and `'\|'` separators. Defaults to the full Smart UI-aligned set. */
+  /**
+   * Ordered toolbar items and `'\|'` separators. Defaults to the full Smart UI-aligned set. Subscript and superscript
+   * also have keys (Ctrl+=, Ctrl+Shift+=), which work only where the toolbar offers the tool.
+   */
   toolbarItems?: readonly RichTextEditorToolbarItem[] | undefined
   /** `'menu'` (default) or `'ribbon'` single-line strip. */
   toolbarMode?: RichTextEditorToolbarMode | undefined
@@ -354,10 +357,13 @@ function RichTextEditor({
   const canvasRef = React.useRef<HTMLDivElement | null>(null)
   const latestOnChange = React.useRef(onChange)
   const latestMode = React.useRef({ editMode, sanitized, viewMode })
+  // The tools on offer, read when a key is pressed: an open editor does not take its extensions again.
+  const latestTools = React.useRef(toolbarItems)
   React.useLayoutEffect(() => {
     latestOnChange.current = onChange
     latestMode.current = { editMode, sanitized, viewMode }
-  }, [onChange, editMode, sanitized, viewMode])
+    latestTools.current = hideToolbar ? [] : toolbarItems
+  }, [onChange, editMode, sanitized, viewMode, hideToolbar, toolbarItems])
 
   const sent = React.useRef<string[]>([])
   const prevEditModeRef = React.useRef<RichTextEditorMode>(editMode)
@@ -378,8 +384,8 @@ function RichTextEditor({
         },
       }),
       EditorTextStyle,
-      EditorSubscript,
-      EditorSuperscript,
+      EditorSubscript.configure({ offered: () => latestTools.current.includes('subscript') }),
+      EditorSuperscript.configure({ offered: () => latestTools.current.includes('superscript') }),
       EditorTextAlign,
       EditorIndent,
       EditorTable,

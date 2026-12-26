@@ -1843,6 +1843,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     For a message body, use
     `<RichTextEditor aria-label="Message body" toolbarItems={EMAIL_EDITOR_TOOLBAR} toolbarViewMode="multiRow" hideInlineToolbar />`.
     Both exports come from `@acaprino/sigrid/rich-text`. The app still owns the draft and sends the message.
+    Subscript and superscript also have keys (Ctrl+=, Ctrl+Shift+=), which work only where the toolbar offers the tool.
     The **Paste format** tool (`'pasteFormat'` in a custom toolbar) sets how subsequent pastes work in this editor.
     Keep the original formatting, clean visual styles while preserving structure, insert only text, or ask on
     each formatted paste. Escape cancels the choice. A fixed `pasteFormat` prop replaces this choice in the visual
