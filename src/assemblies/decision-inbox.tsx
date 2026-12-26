@@ -5,7 +5,7 @@
 // answer is `outline`, alternative is `ghost`), R4 (one raised surface with hairlines, no nested cards), RTL logical
 // properties, coarse-pointer 44px hit areas, forced-colors borders and English/Italian words.
 // A `tone` is a mark and a word beside the title, open or folded, never a colour alone. What happens is said once, by
-// one live region: the answer given and how many are left.
+// one live region: the answer given. How many are left is in the head, for who looks for it.
 'use client'
 
 import * as React from 'react'
@@ -154,9 +154,7 @@ function DecisionInbox({
       if (nextFolded) next[nextFolded.id] = { open: true, revealed: true }
       return next
     })
-    const left = decisions.filter((item) => item.id !== decision.id && !stateOf(item).answered).length
-    const rest = left === 0 ? words.allCaughtUp : words.needsInput(new Intl.NumberFormat(locale).format(left), left)
-    setAnnouncement(`${words.decided(decision.title, chosenText)}. ${rest}`)
+    setAnnouncement(words.decided(decision.title, chosenText))
 
     const existingTimer = timersRef.current.get(decision.id)
     if (existingTimer !== undefined) clearTimeout(existingTimer)

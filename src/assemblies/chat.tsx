@@ -201,7 +201,7 @@ type TurnProps = {
 }
 
 /** One turn: its parts in order. Memoised, so a word added to the last answer draws only that answer. */
-const Turn = React.memo(function Turn({ message, writing, waiting, last, on, announce, onShowPart, cards, plugins, assistantName, animated }: TurnProps) {
+const Turn = /* @__PURE__ */ React.memo(function Turn({ message, writing, waiting, last, on, announce, onShowPart, cards, plugins, assistantName, animated }: TurnProps) {
   const allWords = useWords()
   const words = allWords.chat
   const user = message.from === 'user'

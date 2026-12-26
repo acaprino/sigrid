@@ -21,7 +21,7 @@ export const SCREENS: Record<Screen, string> = { sources: 'Sources', fields: 'Fi
 type Delivery = { copies: number; printer: string; arrives: string }
 function DeliveryCard({ data }: ChatCardProps<Delivery>) {
   return (
-    <Card title="Delivery note" level={2}>
+    <Card title="Delivery of the copies" level={2}>
       <DescriptionList items={[
         { name: 'Copies', value: String(data.copies) },
         { name: 'Printer', value: data.printer },
@@ -33,7 +33,7 @@ function DeliveryCard({ data }: ChatCardProps<Delivery>) {
 // The cards a turn can hold, by name. Copy takes the words of `copyText`.
 const CARDS: ChatCards = {
   delivery: defineChatCard<Delivery>({
-    label: 'Delivery note',
+    label: 'Delivery of the copies',
     component: DeliveryCard,
     copyText: (note) => `${note.copies} copies from ${note.printer}, ${note.arrives}`,
   }),
