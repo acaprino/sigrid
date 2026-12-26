@@ -1109,6 +1109,33 @@ export interface Words {
     readonly announceDone: string
     readonly announceFailed: string
   }
+  /** What a `RunTimeline` says by itself: the steps of a run on a time scale. */
+  readonly runTimeline: {
+    /** The heading when the app gives none, and the head of the column of the lanes. */
+    readonly defaultTitle: string
+    readonly lane: string
+    /** The name of the present on the scale. */
+    readonly now: string
+    /** The state of the whole run, and of one step or part. */
+    readonly states: { readonly idle: string; readonly live: string; readonly done: string; readonly partial: string; readonly failed: string; readonly stopped: string }
+    readonly statuses: { readonly done: string; readonly running: string; readonly failed: string; readonly pending: string; readonly skipped: string }
+    /** Where a run at work is («Step 5 of 9»), and where the time of a finished one went («92% of the time in Calls and Tests»). */
+    readonly stepOf: (step: number, total: number) => string
+    readonly timeIn: (share: string, names: readonly string[]) => string
+    /** The share of the time one span took, for a screen reader («51% of the time»). */
+    readonly shareOf: (share: string) => string
+    /** The key under the lanes: the full tint, the outline of what waits and of what was not run, and how to see the parts. */
+    readonly heaviest: string
+    readonly toDo: string
+    readonly notRun: string
+    readonly hint: string
+    /** The names of the two facts in the details of a span. */
+    readonly start: string
+    readonly duration: string
+    readonly announceLive: string
+    readonly announceDone: string
+    readonly announceFailed: string
+  }
   /** What a `PermissionRequest` says by itself. */
   readonly permission: {
     /** The two answers, and the button that takes an answer back. */
@@ -2542,6 +2569,25 @@ export const DEFAULT_WORDS: Words = {
     announceLive: 'Trace running',
     announceDone: 'Trace finished',
     announceFailed: 'Trace failed',
+  },
+  runTimeline: {
+    defaultTitle: 'Run',
+    lane: 'Step',
+    now: 'now',
+    states: { idle: 'Not started', live: 'Running', done: 'Completed', partial: 'Completed in part', failed: 'Failed', stopped: 'Stopped' },
+    statuses: { done: 'Done', running: 'Running', failed: 'Failed', pending: 'Waiting', skipped: 'Skipped' },
+    stepOf: (step, total) => `Step ${step} of ${total}`,
+    timeIn: (share, names) => `${share} of the time in ${names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`}`,
+    shareOf: (share) => `${share} of the time`,
+    heaviest: 'Where the time goes',
+    toDo: 'To do',
+    notRun: 'Not run',
+    hint: 'Open a step to see its parts',
+    start: 'Start',
+    duration: 'Duration',
+    announceLive: 'Run in progress',
+    announceDone: 'Run finished',
+    announceFailed: 'Run failed',
   },
   permission: {
     allow: 'Allow',

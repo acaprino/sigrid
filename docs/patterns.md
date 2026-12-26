@@ -1251,6 +1251,14 @@ Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458
   has to say of a step. In a narrow row, a check means done, a clock means running, a dash means skipped,
   an X means failed and an empty circle marks an upcoming step. The current step keeps its name below the
   row. Use `progress` when the running stage has a measured percentage, including in compact layouts.
+- The same run read by its time (where it is now, what is still to do, which steps the time went to): `RunTimeline`
+  (`/assemblies`). Give the steps in the order they run, each with its `status` and its `start` and `end` in ms from
+  the start of the run, and the parts of a step as its `children`. Pass `now` or `startedAt` while a step runs. A step
+  that waits has no times: it stands as an outline after the present, and is not on the scale. The steps that hold
+  most of the time take the full tint and their share. The scale fits the width, so on a phone a lane keeps its mark
+  and the name goes in the span or beside it. `Steps` stays the way to each part of the screen; the timeline is where
+  the time is read. The steps run one after another: for nested or overlapping calls with costs and tokens, such as
+  the trace of an agent, use `TraceWaterfall`.
 - For a job of unknown size, `ProgressRing value={null}` shows a clock unless the app supplies its own
   centre. Use a numeric value as soon as the amount is known. Zero means the work has yet to advance.
 - Something asks for a right it does not have yet (a host outside, a command, a write): a `PermissionRequest` for

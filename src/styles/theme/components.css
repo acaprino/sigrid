@@ -438,6 +438,279 @@
   }
 }
 
+/* RunTimeline: one lane per step on a measured time scale. The part writes every inline position in px (`--rt-x`,
+   `--rt-w`, `--rt-edge`, `--rt-max`, `--rt-link-x`, `--rt-link-w`) and the count of the rows of parts under a step
+   (`--rt-parts`); the heights are here, so the line from a step reaches the next one without a measure. */
+[data-slot="run-timeline"] {
+  --rt-side: 3.25rem;
+  --rt-row: var(--row-height);
+  --rt-sub: calc(var(--row-height) - 8px);
+  --rt-chip: 1.625rem;
+}
+[data-slot="run-timeline"][data-wide] {
+  --rt-side: 11.5rem;
+}
+@media (pointer: coarse) {
+  [data-slot="run-timeline"] {
+    --rt-sub: var(--row-height);
+  }
+}
+[data-slot="run-timeline-axis"],
+[data-slot="run-timeline-row"] {
+  display: grid;
+  grid-template-columns: var(--rt-side) minmax(0, 1fr);
+}
+[data-slot="run-timeline-axis"] {
+  block-size: 1.75rem;
+  align-items: center;
+}
+[data-slot="run-timeline-axis-head"],
+[data-slot="run-timeline-lane"] {
+  padding-inline: 1rem 0.25rem;
+}
+[data-slot="run-timeline-scale"] {
+  position: relative;
+  align-self: stretch;
+}
+[data-slot="run-timeline-tick"],
+[data-slot="run-timeline-end"] {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+[data-slot="run-timeline-tick"] {
+  inset-inline-start: calc(var(--rt-x, 0px) + 4px);
+}
+/* The end of a finished run is named before its line; the present is named over it, from a box without width. */
+[data-slot="run-timeline-end"] {
+  inset-inline-end: calc(100% - var(--rt-x, 0px) + 6px);
+}
+[data-slot="run-timeline-end"][data-live] {
+  inset-inline: var(--rt-x, 0px) auto;
+  inline-size: 0;
+  justify-content: center;
+}
+[data-slot="run-timeline-lanes"] {
+  position: relative;
+  isolation: isolate;
+}
+[data-slot="run-timeline-grid"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--rt-side) 0;
+  pointer-events: none;
+}
+[data-slot="run-timeline-rule"],
+[data-slot="run-timeline-now"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--rt-x, 0px);
+  inline-size: 1px;
+  background-color: var(--color-line);
+}
+[data-slot="run-timeline-now"] {
+  inset-block-start: -6px;
+  inline-size: 2px;
+  margin-inline-start: -1px;
+  background-color: var(--color-ink-soft);
+}
+[data-slot="run-timeline-now"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-start: -2px;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background-color: inherit;
+}
+[data-slot="run-timeline-now"][data-live] {
+  background-color: var(--color-spot-mark);
+}
+[data-slot="run-timeline-row"] {
+  --rt-base: var(--color-raised);
+  --rt-ground: var(--rt-base);
+  box-sizing: border-box;
+  block-size: var(--rt-row);
+  border-block-start: 1px solid var(--color-line);
+  background-color: var(--rt-ground);
+}
+[data-slot="run-timeline-row"][data-level="2"] {
+  --rt-base: var(--color-paper-2);
+  block-size: var(--rt-sub);
+  border-block-start-width: 0;
+}
+@media (hover: hover) {
+  [data-slot="run-timeline-row"]:hover {
+    --rt-ground: color-mix(in oklab, var(--color-ink) 4%, var(--rt-base));
+  }
+}
+[data-slot="run-timeline-row"]:active {
+  --rt-ground: color-mix(in oklab, var(--color-ink) 9%, var(--rt-base));
+}
+[data-slot="run-timeline-lane"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+[data-slot="run-timeline"]:not([data-wide]) [data-slot="run-timeline-lane"] {
+  gap: 0.25rem;
+}
+[data-slot="run-timeline-track"] {
+  position: relative;
+  min-inline-size: 0;
+}
+[data-slot="run-timeline-bar"] {
+  --rt-tone: var(--color-accent);
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  inset-inline-start: var(--rt-x, 0px);
+  box-sizing: border-box;
+  inline-size: var(--rt-w, 0px);
+  block-size: var(--rt-chip);
+  margin-block: auto;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  background-color: color-mix(in oklab, var(--rt-tone) 10%, var(--color-raised));
+  border-color: color-mix(in oklab, var(--rt-tone) 34%, var(--color-raised));
+  color: color-mix(in oklab, var(--rt-tone) 62%, var(--color-ink));
+}
+[data-slot="run-timeline-bar"][data-heavy] {
+  background-color: color-mix(in oklab, var(--rt-tone) 30%, var(--color-raised));
+  border-color: color-mix(in oklab, var(--rt-tone) 70%, var(--color-raised));
+}
+[data-slot="run-timeline-bar"][data-level="2"] {
+  --rt-tone: var(--color-info);
+  block-size: calc(var(--rt-chip) - 0.25rem);
+  border-radius: var(--radius-sm);
+}
+[data-slot="run-timeline-bar"][data-status="failed"] {
+  --rt-tone: var(--color-destructive);
+  background-color: color-mix(in oklab, var(--rt-tone) 16%, var(--color-raised));
+  border-color: color-mix(in oklab, var(--rt-tone) 60%, var(--color-raised));
+}
+[data-slot="run-timeline-bar"][data-outline] {
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--color-ink-mute) 60%, transparent);
+  background-color: transparent;
+}
+/* A span at work has no end yet: it stops open on the line of the present. */
+[data-slot="run-timeline-bar"][data-status="running"] {
+  border-inline-end-width: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+[data-slot="run-timeline-words"],
+[data-slot="run-timeline-label-text"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  font-size: var(--text-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+[data-slot="run-timeline-words"] {
+  padding-inline: 0.5rem;
+}
+[data-slot="run-timeline-port"] {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(50% - 4px);
+  inset-inline-start: calc(var(--rt-x, 0px) + var(--rt-w, 0px) - 4px);
+  box-sizing: border-box;
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1.5px solid var(--color-ink-soft);
+  border-radius: 50%;
+  background-color: var(--color-raised);
+}
+/* The words beside a span stand on the ground of their row, so a moment of the scale never crosses them. */
+[data-slot="run-timeline-label"] {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  max-inline-size: var(--rt-max, 0px);
+}
+[data-slot="run-timeline-label"][data-side="end"] {
+  inset-inline-start: var(--rt-edge, 0px);
+}
+[data-slot="run-timeline-label"][data-side="start"] {
+  inset-inline-end: calc(100% - var(--rt-edge, 0px));
+}
+[data-slot="run-timeline-label-text"] {
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--rt-ground);
+}
+/* The line to the next step: across from the end of this one, round the corner and down onto the next, however many
+   rows of parts lie between them. */
+[data-slot="run-timeline-link"] {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  inset-inline-start: var(--rt-link-x, 0px);
+  box-sizing: border-box;
+  inline-size: var(--rt-link-w, 0px);
+  block-size: calc(var(--rt-row) / 2 + var(--rt-parts, 0) * var(--rt-sub) + (var(--rt-row) - var(--rt-chip)) / 2 - 2px);
+  border: 0 solid var(--color-ink-soft);
+  border-block-start-width: 1.5px;
+  border-inline-end-width: 1.5px;
+  border-start-end-radius: 6px;
+  color: var(--color-ink-soft);
+  pointer-events: none;
+}
+[data-slot="run-timeline-link"][data-straight] {
+  inset-block-start: calc(50% + var(--rt-chip) / 2 + 2px);
+  block-size: calc(var(--rt-row) / 2 + var(--rt-parts, 0) * var(--rt-sub) + (var(--rt-row) - var(--rt-chip)) / 2 - var(--rt-chip) / 2 - 4px);
+  border-block-start-width: 0;
+  border-start-end-radius: 0;
+}
+[data-slot="run-timeline-link"][data-quiet] {
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--color-ink-mute) 70%, transparent);
+  color: var(--color-ink-mute);
+}
+[data-slot="run-timeline-arrow"] {
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline-end: -4.25px;
+  inline-size: 7px;
+  block-size: 5px;
+}
+[data-slot="run-timeline-key"] {
+  box-sizing: border-box;
+  inline-size: 1rem;
+  block-size: 0.625rem;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 70%, var(--color-raised));
+  border-radius: var(--radius-sm);
+  background-color: color-mix(in oklab, var(--color-accent) 30%, var(--color-raised));
+}
+[data-slot="run-timeline-key"][data-kind="outline"] {
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--color-ink-mute) 60%, transparent);
+  background-color: transparent;
+}
+[data-slot="run-timeline-ruler"] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  inline-size: max-content;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* TurntablePlayer: vinyl platter, grooves, centre label, pivoting tonearm, rolling odometer digits and responsive deck layout. */
 [data-slot="turntable-player-grid"] {
   display: grid;
