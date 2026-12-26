@@ -3,16 +3,21 @@
 // show a dashed approval ring until reached, then an inline «Needs you» approval panel with Approve / Decline and Esc
 // focus return. Uses Sigrid tokens, icons across all packs, tabular figures, logical RTL alignment, coarse-pointer
 // hit targets, non-looping state marks, forced-colors borders and English/Italian words.
+// One press answers a gate once: a promise from `onApprove` or `onDecline` holds it until it settles, a problem is
+// written under the step, and an approval that fails without a word stays closed until the step changes state.
+// A gate whose approval is a request elsewhere (`approvalId`) does not ask twice: its button leads there.
 'use client'
 
 import * as React from 'react'
 import { Icon, isIconName, type IconName } from '../icons'
 import { formatTrailDuration, windowSubsteps, type TrailStepState, type TrailSubstepState } from '../internal/agent-trail-model'
 import { useMotionAllowed } from '../internal/motion'
+import { useDecision, type AnswerHandler } from '../internal/use-decision'
 import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { FOCUS_TARGET } from '../internal/focus-target'
+import { Note } from '../components/note'
 import { Button } from '../primitives/button'
 import { Dot } from '../primitives/dot'
 import { useWords } from '../words'
@@ -61,7 +66,12 @@ export type TrailStep = {
   readonly substeps?: readonly TrailSubstep[] | undefined
   /** Prompt shown above Approve / Decline when `state === 'waiting'`. */
   readonly ask?: string | undefined
+  /** The id of the `PermissionRequest` that asks for this step: the step points to it and does not ask by itself. */
+  readonly approvalId?: string | undefined
 }
+
+/** Only an approval lets the work go on: when it fails without a word, it may have been taken. */
+const APPROVES = (kind: `${'yes' | 'no'}:${string}`) => kind.startsWith('yes')
 
 /** Optional word overrides for `AgentTrail`. Absent entries fall back to `WordsProvider`. */
 export type AgentTrailLabels = Partial<{
@@ -92,10 +102,12 @@ export type AgentTrailProps = {
   /** Controlled ids of expanded steps. Absent: running step opens automatically, others toggle on press. */
   expanded?: readonly string[] | undefined
   onExpandedChange?: ((ids: string[]) => void) | undefined
-  /** Called when the person approves a `waiting` step. Enables the inline «Needs you» approval panel. */
-  onApprove?: ((step: TrailStep) => void) | undefined
+  /** Called when the person approves a `waiting` step. Enables the inline «Needs you» approval panel. Return the promise of the send. */
+  onApprove?: AnswerHandler<[step: TrailStep]> | undefined
   /** Called when the person declines a `waiting` step. Enables the inline «Needs you» approval panel. */
-  onDecline?: ((step: TrailStep) => void) | undefined
+  onDecline?: AnswerHandler<[step: TrailStep]> | undefined
+  /** Leads to the request a `waiting` step points to with `approvalId`. */
+  onShowApproval?: ((approvalId: string, step: TrailStep) => void) | undefined
   /** Override any built-in label. */
   labels?: AgentTrailLabels | undefined
   /** Surface weight: `'raised'` (default standalone card) or `'plain'` (flush inside a card or message). */
@@ -138,12 +150,14 @@ function AgentTrail({
   onExpandedChange,
   onApprove,
   onDecline,
+  onShowApproval,
   labels,
   variant = 'raised',
   animated,
   className,
 }: AgentTrailProps) {
-  const baseWords = useWords().agentTrail
+  const allWords = useWords()
+  const baseWords = allWords.agentTrail
   const words = {
     title: labels?.title ?? baseWords.defaultTitle,
     running: labels?.running ?? baseWords.running,
@@ -170,6 +184,29 @@ function AgentTrail({
   // A pointer press reveals the answers in place; from the keyboard they are there at once.
   const [approvalPressed, setApprovalPressed] = React.useState(false)
   const [announcement, setAnnouncement] = React.useState('')
+
+  // The gate answered last, until its step changes state: then the next answer is a new question.
+  const [answered, setAnswered] = React.useState<string | null>(null)
+  const [settled, setSettled] = React.useState(0)
+  const decision = useDecision(settled, APPROVES)
+  React.useEffect(() => {
+    if (answered === null || steps.some((step) => step.id === answered && step.state === 'waiting')) return
+    setAnswered(null)
+    setSettled((count) => count + 1)
+  }, [answered, steps])
+  const answer = (step: TrailStep, kind: 'yes' | 'no', send: AnswerHandler<[step: TrailStep]>) => {
+    closeApproval(step.id, false)
+    decision.run(`${kind}:${step.id}`, () => {
+      setAnswered(step.id)
+      return send(step)
+    })
+  }
+  const gateProblem = decision.uncertain ? allWords.permission.uncertain : decision.problem ? decision.problem.text || allWords.permission.failed : null
+  React.useEffect(() => {
+    const step = gateProblem === null ? undefined : steps.find((item) => item.id === answered)
+    if (step && gateProblem !== null) setAnnouncement(allWords.permission.news(step.title, gateProblem))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- said once, when the problem comes
+  }, [gateProblem])
 
   const firstAnswerRef = React.useRef<HTMLButtonElement>(null)
   const trailRef = React.useRef<HTMLElement>(null)
@@ -478,7 +515,11 @@ function AgentTrail({
                         ) : null}
 
                         {step.state === 'waiting' ? (
-                          canDecide ? (
+                          step.approvalId !== undefined && onShowApproval ? (
+                            <Button data-slot="agent-trail-needs-you" variant="outline" size="xs" animated={animated} onClick={() => onShowApproval(step.approvalId!, step)}>
+                              {words.waiting}
+                            </Button>
+                          ) : canDecide && step.approvalId === undefined ? (
                             <Button
                               ref={(node) => {
                                 if (node) triggerRefs.current.set(step.id, node)
@@ -489,7 +530,10 @@ function AgentTrail({
                               size="xs"
                               animated={animated}
                               aria-expanded={isApprovalOpen}
+                              loading={answered === step.id && decision.pending !== null}
+                              {...(answered === step.id && decision.uncertain ? { 'aria-disabled': true, 'data-disabled': '' } : null)}
                               onClick={(event) => {
+                                if (answered === step.id && decision.uncertain) return
                                 setApprovalPressed(motionAllowed && event.detail > 0)
                                 setOpenApprovalId((curr) => (curr === step.id ? null : step.id))
                               }}
@@ -510,6 +554,12 @@ function AgentTrail({
                         ) : null}
                       </div>
                     </div>
+
+                    {isWaiting && answered === step.id && gateProblem !== null ? (
+                      <div className="pt-1">
+                        <Note tone={decision.uncertain ? 'warning' : 'error'} announce={false} title={gateProblem} />
+                      </div>
+                    ) : null}
 
                     {/* Inline approval panel for waiting gate steps */}
                     {isApprovalOpen && canDecide ? (
@@ -537,10 +587,7 @@ function AgentTrail({
                               variant="outline"
                               size="xs"
                               animated={animated}
-                              onClick={() => {
-                                closeApproval(step.id, false)
-                                onApprove(step)
-                              }}
+                              onClick={() => answer(step, 'yes', onApprove)}
                             >
                               <Icon name="check" />
                               {words.approve}
@@ -553,10 +600,7 @@ function AgentTrail({
                               variant="ghost"
                               size="xs"
                               animated={animated}
-                              onClick={() => {
-                                closeApproval(step.id, false)
-                                onDecline(step)
-                              }}
+                              onClick={() => answer(step, 'no', onDecline)}
                             >
                               <Icon name="close" />
                               {words.decline}
