@@ -72,6 +72,7 @@ const DETAIL_SUMMARIES: Record<string, string> = {
   schedule: 'Browse Month, Week, Day, Agenda, and Timeline views with multi-day events.',
   'rich-text': 'Write and format structured messages in the rich text editor.',
   'rich-text-editor': 'Author rich HTML or Markdown documents with tables, images, links, search & replace, and split view.',
+  diagram: 'Follow one order through 21 diagrams. Choose a question or step through the checkout.',
   graph: 'Explore auto-laid-out node graphs with keyboard tree navigation.',
   layout: 'Arrange screens with Column, Cluster, Split, Grid, Cell, and ScrollArea.',
   terminal: 'Type commands in the live terminal while keeping app shortcuts intact.',

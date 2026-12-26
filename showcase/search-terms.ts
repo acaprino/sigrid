@@ -137,6 +137,7 @@ export const patterns: Record<DemoId, string> = {
   'widget-grid': 'dashboard widgets cruscotto personalizza griglia',
   kanban: 'project board task management progetto bacheca attività',
   schedule: 'booking scheduling calendar agenda prenotazione calendario appuntamento',
+  diagram: 'diagrammi diagramma UML architettura C4 contesto contenitori codice classi oggetti componenti struttura composita pacchetti distribuzione profili casi di uso attività macchina a stati sequenza comunicazione interazioni tempo flusso dati grafo DAG DFD Codex esempio Markdown React checkout ordini',
   graph: 'node editor graph canvas grafo nodi connessioni architecture diagram diagramma architettura flussi colori aree gruppi dettaglio',
   attachments: 'file upload allegati carica file',
   'attachment-viewer': 'preview PDF zoom anteprima documento allegato',

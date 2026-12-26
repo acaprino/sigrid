@@ -56,6 +56,10 @@ await build({
     // Let esbuild separate the canvas, the legend and their shared line styles.
     // Otherwise importing the legend retains dagre, which has no sideEffects declaration.
     'chunks/graph-canvas': `${root}src/assemblies/GraphCanvas.tsx`,
+    // A JSON reader needs the notation without React Flow. The model alone needs neither layout engine.
+    'chunks/diagram-markdown': `${root}src/assemblies/diagram-markdown.tsx`,
+    'chunks/diagram-model': `${root}src/assemblies/diagram-model.ts`,
+    'chunks/diagram': `${root}src/assemblies/Diagram.tsx`,
     'chunks/graph-legend': `${root}src/assemblies/GraphLegend.tsx`,
     'chunks/motion': `${root}src/motion.ts`,
     'chunks/dialog-parts': `${root}src/components/motion/dialog-parts.tsx`,
@@ -95,6 +99,9 @@ export { MotionDialogClose, MotionDialogDescription, MotionDialogHeader, MotionD
 // Check the compiled entries as a consumer would. Bundling from source alone can
 // skip entire files and miss calls that survive flattening into the same module.
 for (const [entry, name, engine] of [
+  ['graph', 'DIAGRAM_TYPES', /@xyflow\/|@dagrejs\//],
+  ['graph', 'validateDiagram', /@xyflow\/|@dagrejs\//],
+  ['graph', 'diagramPlugin', /@xyflow\//],
   ['graph', 'GraphLegend', /@xyflow\/|@dagrejs\//],
   ['motion', 'MotionDialogClose', /(?:framer-motion|motion-dom)\//],
 ]) {

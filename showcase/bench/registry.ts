@@ -66,6 +66,7 @@ export const BENCH_PARTS = {
   'widget-grid': () => import('./widget-grid'),
   schedule: () => import('./schedule'),
   dock: () => import('./dock'),
+  diagram: () => import('./diagram'),
   'graph-canvas': () => import('./graph-canvas'),
   'geo-map': () => import('./geo-map'),
   'rich-text': () => import('./rich-text'),

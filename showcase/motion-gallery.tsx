@@ -108,6 +108,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'data-table': ['table-sort', 'row-exit', 'row-close', 'stamp', 'press', 'colour'],
   tree: ['reveal', 'hover-follow'],
   reorder: ['reorder'],
+  diagram: ['graph'],
   graph: ['graph'],
   attachments: ['row-enter', 'row-exit', 'row-close'],
   'attachment-viewer': ['drawer', 'result-arrival'],

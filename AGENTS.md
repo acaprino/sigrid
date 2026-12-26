@@ -62,6 +62,7 @@ A drawing that belongs to one product [stays in that app](#what-belongs-to-one-p
 | Task | Read in the installed package |
 |---|---|
 | Compare screens, import an Antidraw layout or review a Sigrid Canvas selection | [Design canvas and MCP handoff](docs/design-canvas.md) |
+| Document a repository or verify dependencies with `sigrid-diagrams` | [Trace a repository](docs/diagrams.md#trace-a-repository) for C4 levels, source evidence and the optional local generator |
 | Pick an app example by task | [Example index](llms.txt) and [starter](agents/starter/src/App.tsx) |
 | Build an AI interface, cite sources or review extracted text | [AI tools and document review](docs/ai-documents.md) and [Document desk](agents/examples/document-desk.tsx) |
 | Compose screens, lists and navigation | [Patterns](docs/patterns.md), [phone layouts](docs/mobile.md) and [interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
@@ -71,7 +72,8 @@ A drawing that belongs to one product [stays in that app](#what-belongs-to-one-p
 | Select a range, read a slider while dragging or keep a result over a workspace | [Direct manipulation](docs/patterns.md#direct-manipulation) and the installed catalogue for `DataSelection`, `Slider` and `MultiPaneColumn` |
 | Choose a place on a geographic map, with a pin and a radius in metres | The `./geo-map` entry in the [technical reference](docs/reference.md) and the installed catalogue for `GeoMap` |
 | Show how far a task is, or the steps of a run with their times | [Progress of a task](docs/patterns.md#progress-of-a-task) and the installed catalogue for `Steps` and `RunTimeline` |
-| Draw an architecture, a map of services or a pipeline | [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance) and the installed catalogue for `GraphCanvas` and `GraphLegend` |
+| Show UML, C4 levels, a DAG or data flows, or export SVG and PNG | [Diagram and Markdown data](docs/diagrams.md) and the catalogue for `Diagram` and `diagramPlugin` |
+| Explore a service map with groups, running paths and a legend | [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance) and the installed catalogue for `GraphCanvas` and `GraphLegend` |
 | Show a change in state, location or data | [Motion by component](docs/motion.md#transitions-by-component) and [saved preferences](agents/starter/src/Settings.tsx) |
 | Review an interface | [Design rules R1–R15](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
 
@@ -213,9 +215,13 @@ available from `/chart`. Older imports can remain valid through compatibility ex
 Use the catalogue path in new code, examples and generated code. See [screen rules](docs/screen-rules.md#choosing-parts).
 
 For an app or website background, check the installed `MaterialSurface` textures in the
-[motion guide](docs/motion.md#media-state-changes-and-feedback). `node-pulse` is decorative. For a graph
-people read or navigate, use `GraphCanvas` from `/graph` with the app’s nodes, edges and accessible label.
-For an architecture or a map of services follow [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance):
+[motion guide](docs/motion.md#media-state-changes-and-feedback). `node-pulse` is decorative.
+
+For software diagrams, start with the question in [21 worked examples](agents/diagrams.md).
+Use [Diagram](docs/diagrams.md) for a named notation and `diagramPlugin` for JSON in Markdown.
+For a repository, cite the files and symbols behind each connection outside the fence. Leave unsupported
+connections out. Use `MermaidDiagram` for Mermaid source. To explore a service map with groups and
+running paths, use `GraphCanvas` with an accessible name. Follow [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance):
 kinds in colour (`colored`), areas, coloured lines, a `flow` on the lines of a process or route it shows (running or
 represented), `details` and a `GraphLegend`.
 
@@ -269,7 +275,7 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
-   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`, `/chart`, `/motion`, `/generative`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
+   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`, `/chart`, `/motion`, `/generative`; the graph canvas needs `@import "@acaprino/sigrid/graph.css"` (static notation and `diagramPlugin` can omit it); the terminal brings
    xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; `/geo-map` (`GeoMap`, a map with a pin and a radius in metres) needs `npm install maplibre-gl@6.23.0`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
    Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
@@ -417,7 +423,7 @@ and studies. Define each original scenario's task, Italian title, area, visual f
 exercise its outcome in `test/browser/scenarios.spec.ts`. App names and sources come from the studies.
 Run `npm run agents` to refresh the packaged search index.
 Keep the showcase's copyable commands compatible with the release they install. Maintain the starter instructions
-in `agents/starter/AGENTS.md`. The app examples live in `showcase/written/`. Regenerate the catalogue
+in `agents/starter/AGENTS.md`. The app examples live in `showcase/written/`. The diagram examples in `agents/diagrams.md` come from `showcase/diagram-examples.ts` and `showcase/diagram-guide.ts`. Regenerate the catalogue
 and examples with `npm run agents` and verify with `npm run agents:check`.
 
 ### Change toolkit code

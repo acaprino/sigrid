@@ -1,6 +1,6 @@
 ---
 name: sigrid
-description: Build or change a React screen in an existing @acaprino/sigrid app. Choose parts and layouts, wire navigation, forms and feedback. Use sigrid-canvas for design selections and Antidraw layouts.
+description: Build or change a React screen in an existing @acaprino/sigrid app. Choose parts and layouts, wire navigation, forms and feedback, or document code with UML, C4 and data flow diagrams. Use sigrid-canvas for design selections and Antidraw layouts.
 ---
 
 # Build a screen with Sigrid
@@ -19,6 +19,9 @@ use the project's install procedure. Rely on the installed APIs when the plugin 
 Use `sigrid-new-app` for an empty project, `sigrid-theme` for appearance, `sigrid-native` for Tauri, `sigrid-review` for a usability
 review and `sigrid-audit` for a measured report. For desktop apps using `@acaprino/sigrid/shell`, look up `defineApp`, `startApp`
 and `AppWindow` via `sigrid-catalog`.
+
+Use `sigrid-diagrams` to trace dependencies, document a repository or derive a C4, UML or data flow
+view from source. For displaying a model in an app, look up `Diagram` in the installed catalogue.
 
 ## Look up the parts
 
@@ -137,13 +140,30 @@ For generated UI check the installed library's `prompt()`. Keep warnings visible
 `Popover(label, body)` opens optional text on demand. Leave outcomes and Undo to the app. In an agent turn,
 use `Inquiry` for missing input and `PermissionRequest` for access. Keep both in the conversation.
 
+## Document a system or code path
+
+Run `npm exec --no -- sigrid-catalog Diagram diagramPlugin validateDiagram`. If available, read
+`docs/diagrams.md` and pick a question in `agents/diagrams.md` from the installed package.
+For an existing repository, trace a single feature through source and configuration first.
+Keep file paths and symbols beside the diagram. State gaps separately and leave secrets and real records out.
+
+- Choose `c4-context` for systems and people, `c4-container` for applications and stores, `c4-component`
+  inside one application and `c4-code` for its implementation. Use `sequence` for ordered calls, `dag` for
+  prerequisites, `dfd` for data crossing boundaries. Preserve Mermaid source with `MermaidDiagram`.
+- In React, import `Diagram` from `@acaprino/sigrid/graph`. Give it a meaningful `aria-label`, `type`,
+  `nodes` and `edges`. Include `@acaprino/sigrid/graph.css` when offering the graph view.
+- In Markdown, use `diagramPlugin` with a closed `sigrid-diagram` fence containing JSON. No generated HTML.
+  Give each node a stable `id` and a `label`. Each `from` and `to` must name a node. Check the model with
+  `validateDiagram` and test it through the reader. A visible source block can indicate an invalid model.
+- In the showcase, open **Assemblies → Diagram → Use this example** for the exact React, Markdown and prompt.
+
 ## Choose a background or a graph
 
 For a decorative network, run `npm exec --no -- sigrid-catalog MaterialSurface GraphCanvas`.
 If the installed texture list includes `node-pulse`, use `<MaterialSurface texture="node-pulse" shader />`
 from `@acaprino/sigrid/primitives`. Inherit the app’s motion preference. Omit `shader` for the static version.
 Use the installed `docs/motion.md` for other textures. Keep gallery controls out of app props.
-For data people read or explore, use `GraphCanvas` with labelled nodes, edges and an accessible name.
+For a free-form map people navigate, use `GraphCanvas` with labelled nodes, edges and an accessible name.
 For an architecture, a map of services or a pipeline, read `docs/patterns.md` (A diagram read at a glance) in the
 installed package and check the installed props first: `colored` with a palette `color` per kind, open groups as areas
 (`frame: 'dashed'` for a boundary), `color` on lines, `flow` on the lines of a process or route the diagram shows

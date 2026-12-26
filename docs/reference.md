@@ -1178,7 +1178,8 @@ underlined and not followed, with its address as a hint; `onLink(href)` makes th
 address to the app (http(s), mailto, and the places of the same documents: `#anchor`, `/path`, `./page.md`; any other
 scheme stays text). `plugins` (a list of `MarkdownPlugin`: `languages` and `render({ code, lang, source, open })`) draw a
 fenced block of their language in place of the code box: `mermaidPlugin` (`@acaprino/sigrid/mermaid`) draws a
-«```mermaid» fence as a diagram, `generativePlugin` (`@acaprino/sigrid/generative`) draws a «```sigrid-ui» fence as a
+«```mermaid» fence as a diagram, [diagramPlugin](diagrams.md#markdown-and-coding-agents) draws `sigrid-diagram`
+fences from JSON, `generativePlugin` (`@acaprino/sigrid/generative`) draws a «```sigrid-ui» fence as a
 live streaming `GenerativeSurface`, and an app writes its own the same way, out of the toolkit's parts (a «```metric»
 fence drawn with `Metric`); `open` is true while the closing fence has not arrived yet, and `source` is the block as code, for a plugin that cannot draw the text it was given.
 
@@ -1862,6 +1863,11 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     Source panes start with literal text. In split view the tool follows the last pane focused. Markdown source
     and `MarkdownDocument` can convert clipboard HTML to Markdown. Image files retain their normal upload path.
 
+  - `./graph` exports [Diagram](diagrams.md), `DIAGRAM_TYPES`, `validateDiagram` and `diagramPlugin`.
+    Use `Diagram` for UML, C4, DAG, DFD and generic graph notation from nodes and edges. Its graph view uses
+    the same stylesheet and controls as `GraphCanvas`. Its handle exports SVG and PNG.
+    For Markdown alone, import `diagramPlugin` and omit the canvas stylesheet. See
+    [21 valid examples](../agents/diagrams.md) and [input limits](diagrams.md#markdown-and-coding-agents).
   - `./graph` (with the stylesheet `./graph.css`): `GraphCanvas`, on React Flow for the canvas and dagre for the
     places. A graph of things and what joins them, laid out by itself in ranks (`direction="right"` or `"down"`) or
     drawn where the app laid it out (below), to
@@ -2468,6 +2474,7 @@ for commands, report fields and [release differences](checks.md#release-differen
 The [installation guide](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) covers Claude Code,
 Antigravity, Codex, OpenCode, Pi, DeepSeek Harness and Hermes Agent. Use `sigrid-new-app` for scaffolding,
 `sigrid` for screens, `sigrid-canvas` for [Antidraw layouts and agent handoffs](design-canvas.md),
+`sigrid-diagrams` for [repository diagrams with source references](diagrams.md#trace-a-repository),
 `sigrid-theme` for appearance, `sigrid-native` for a Tauri window or phone,
 `sigrid-review` for a design review and `sigrid-audit` for a report of measured findings and remaining manual checks. The showcase's **For agents** page has
 copyable prompts and host-specific commands. The generated apps also work with agents that read project
@@ -2483,7 +2490,7 @@ Every merge of `develop` into `main` publishes a [GitHub Release](https://github
   `agents/`, `docs/`, `tools/zero-slop-design/`, `AGENTS.md`, `DESIGN.md`, `llms.txt`, `LICENSE`, `THIRD_PARTY.md`,
   `README.md` and `provenance.json`, with `package.json` itself.
 - `sigrid-plugin-<version>.zip`: the self-contained agent plugin bundle (`plugins/sigrid/`), with its
-  host adapters, seven skills and manifests aligned to `<version>`.
+  host adapters, eight skills and manifests aligned to `<version>`.
 - `manifest.json`: `{ "version", "packages": [{ "name", "file", "sha256" }], "plugin": { "name", "file", "sha256" } }`,
   the SHA-256 of the package and of the plugin bundle.
 - `SHA256SUMS`: `<sha256>  <file>` for every other file of the release.

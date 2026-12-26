@@ -15,6 +15,14 @@ Switching tabs preserves them. Reloading the app discards changes made while it 
 For a reading with a timestamp, a comparison or a stay, see [offers and dates](chat-offers-and-ranges.md).
 Use the same components in an app card and elsewhere in the app.
 
+## Explain a code path with a diagram
+
+For an architecture answer, use a [closed JSON fence](diagrams.md#markdown-and-coding-agents)
+and give `diagramPlugin` to the Markdown reader. Start with a [sequence of calls](../agents/diagrams.md#sequence)
+when order matters. Ask for the file and symbol behind each message below the drawing.
+Keep the source as text while it streams. The reader draws it once the block closes and validates.
+Use the [repository walkthrough](diagrams.md#document-a-repository-with-codex) to check the answer.
+
 ## Search and verify
 
 Supply one `DocumentSource` per passage with a unique, stable ID. A title names the document and an optional location names the page or heading. Keep the text short enough to inspect alongside the answer.

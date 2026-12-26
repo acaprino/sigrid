@@ -103,6 +103,7 @@ to find a starting point, then look up its imports and icons.
 
 ```bash
 npm exec --no -- sigrid-catalog Button useCommand ToastItem
+npm exec --no -- sigrid-catalog Diagram diagramPlugin validateDiagram
 npm exec --no -- sigrid-catalog --search "Spotify coda"
 npm exec --no -- sigrid-catalog --search "Stripe pagamento fallito" --json
 npm exec --no -- sigrid-catalog --search-icons "scontrino"
@@ -114,6 +115,16 @@ Use [the verification guide](docs/checks.md) for build, audit and browser comman
 The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) includes skills for creating, building, theming, wrapping in Tauri, reviewing and auditing apps.
 This checkout also includes [`sigrid-canvas`](docs/design-canvas.md#agent-handoff) for design handoffs. The package includes the [agent instructions](AGENTS.md)
 and [example index](llms.txt) independently of the plugin.
+
+## Document a checkout
+
+Open **Assemblies → Diagram** in the showcase. Start with **C4 · Context** to see who charges the
+customer. Step into **C4 · Container** to find the database, then choose **Sequence** to see when the
+customer gets confirmation. **Use this example** gives you the Markdown, a React component and a prompt
+for Codex. The diagram and the copied code use the same model.
+
+See the [guide](docs/diagrams.md) and [21 worked examples](agents/diagrams.md). The set covers 14 UML
+notations, four C4 levels, a DAG, a data flow diagram and a generic graph.
 
 ## Run the showcase
 
@@ -170,11 +181,18 @@ Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a 
 | [Streamdown](https://github.com/vercel/streamdown) | Markdown reader architecture | The design pairs a lazily loaded engine based on Streamdown’s [Apache-2.0](https://github.com/vercel/streamdown/blob/main/LICENSE) code with Sigrid’s own code blocks, link handling and Mermaid diagrams. |
 | [Zero Slop Design](THIRD_PARTY.md#zero-slop-design) | Bundled tool | Checks [`DESIGN.md`](DESIGN.md) and flags code that violates its design rules. |
 
+## Architecture diagrams for coding agents
+
+Use the optional `sigrid-diagrams` skill to trace the implementation of a feature across a repository.
+Ask for “the four C4 levels with source references, then the sequence of calls for one request.”
+See [the worked example](docs/diagrams.md#trace-a-repository) or **For agents → Reference** in the showcase.
+
 ## Documentation
 
 | Task | Guide |
 | --- | --- |
 | Apply R1–R15 across apps, agents and generated UI | [How to apply the rules](DESIGN.md#how-to-apply-the-rules) · [Typographic roles](docs/reference.md#typographic-roles-and-type-scales) |
+| Document an architecture, interaction or pipeline | [Diagram guide](docs/diagrams.md) · [21 examples](agents/diagrams.md) |
 | Look up a component, prop, or import | [Component catalogue](agents/catalog.json) · [Examples](agents/examples) |
 | Compose desktop and mobile layouts | [Layout patterns](docs/patterns.md) · [Mobile layouts](docs/mobile.md) |
 | Choose optional details, summaries and row actions | [Component examples](docs/patterns.md#summaries-and-secondary-actions) · [Theme defaults and overrides](docs/reference.md#row-actions-and-summaries) |

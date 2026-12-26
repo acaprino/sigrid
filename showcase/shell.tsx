@@ -89,6 +89,7 @@ import {
   ToolbarPagerSample,
   ToolbarTabsSample,
 } from './nav-components'
+import { Diagrams } from './diagrams'
 import { DataTables, Graphs, LongLists, Reorders, RichTexts, Tables } from './data'
 import { RichTextEditors } from './rich-text-editor'
 import { AvatarExample, SaveExample } from './editing-examples'
@@ -749,6 +750,7 @@ function ShowcaseShellBody({
       case 'schedule': return <Schedules animated={animated} />
       case 'rich-text': return <RichTexts />
       case 'rich-text-editor': return <RichTextEditors />
+      case 'diagram': return <Diagrams />
       case 'graph': return <Graphs />
       case 'dock': return <Docks animated={animated} />
       case 'overview-strip': return <Terminals overview />

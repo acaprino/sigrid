@@ -1535,8 +1535,19 @@ export interface Words {
     readonly trackerSlot: (label: string, status: string, detail?: string) => string
     readonly categoryMarker: (value: string, label?: string) => string
   }
-  /** What a `MermaidDiagram` says by itself. */
+  /** What Diagram and MermaidDiagram say by themselves. */
   readonly diagram: {
+    readonly remove: string
+    readonly reset: string
+    readonly notation: string
+    readonly explore: string
+    readonly edit: string
+    readonly duplicate: string
+    readonly endpoint: string
+    readonly cycle: string
+    readonly undirected: string
+    readonly timing: string
+    readonly position: string
     /** The name of a diagram for screen readers when the app gives none. */
     readonly label: string
     /** Said over the source of a diagram that could not be drawn. */
@@ -2887,7 +2898,20 @@ export const DEFAULT_WORDS: Words = {
     cardRoleDescription: 'slide',
   },
   onThisPage: { label: 'On this page', progress: 'Reading progress' },
-  diagram: { label: 'Diagram', failed: 'This diagram could not be drawn' },
+  diagram: {
+    remove: 'Remove message',
+    label: 'Diagram', failed: 'This diagram could not be drawn',
+    reset: 'Reset zoom',
+    notation: 'Show notation',
+    explore: 'Explore graph',
+    edit: 'Edit graph',
+    duplicate: 'Use a unique ID for each node and each named edge.',
+    endpoint: 'Each edge must connect two existing nodes.',
+    cycle: 'A DAG cannot contain a cycle.',
+    undirected: 'A DAG needs directed edges.',
+    timing: 'Supply states in increasing time order for each track and leave edges empty.',
+    position: 'Use finite coordinates for all nodes and route points.',
+  },
   markdownDocument: {
     label: 'Document',
     tools: 'Document tools',

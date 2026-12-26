@@ -84,6 +84,9 @@ describe('multi-platform plugin release', () => {
     )
     expect(entries['package.json']?.toString('utf8')).toBe(readFileSync(join(pluginRoot, 'package.json'), 'utf8'))
     expect(entries['skills/sigrid/SKILL.md']).toBeDefined()
+    expect(entries['skills/sigrid-diagrams/SKILL.md']).toBeDefined()
+    expect(entries['skills/sigrid-diagrams/scripts/c4.mjs']).toBeDefined()
+    expect(entries['skills/sigrid-diagrams/examples/catalog.json']).toBeDefined()
 
     // Stray node_modules and OS metadata are skipped.
     const scratch = temp()
@@ -126,7 +129,7 @@ describe('multi-platform plugin release', () => {
     const claudeManifest = JSON.parse(readFileSync(join(root, 'plugins', 'sigrid', '.claude-plugin', 'plugin.json'), 'utf8'))
     expect(existsSync(join(root, 'plugins', 'sigrid', claudeManifest.icon))).toBe(true)
 
-    // OpenCode v2 plugin registers all seven skills and yields to any pre-existing skill id.
+    // OpenCode v2 plugin registers the bundled skills and yields to any pre-existing skill id.
     const registered = new Map<string, { id: string; description?: string; content: string; path: string }>()
     registered.set('sigrid-theme', { id: 'sigrid-theme', content: 'project override', path: '/override' })
     await opencodePlugin.setup({
@@ -141,7 +144,8 @@ describe('multi-platform plugin release', () => {
         },
       },
     })
-    expect([...registered.keys()].sort()).toEqual(['sigrid', 'sigrid-audit', 'sigrid-canvas', 'sigrid-native', 'sigrid-new-app', 'sigrid-review', 'sigrid-theme'])
+    expect([...registered.keys()].sort()).toEqual(['sigrid', 'sigrid-audit', 'sigrid-canvas', 'sigrid-diagrams', 'sigrid-native', 'sigrid-new-app', 'sigrid-review', 'sigrid-theme'])
+    expect(registered.get('sigrid-diagrams')?.path).toBe(join(root, 'plugins/sigrid/skills/sigrid-diagrams/SKILL.md'))
     expect(registered.get('sigrid-theme')?.content).toBe('project override')
     expect(registered.get('sigrid')?.description).toContain('@acaprino/sigrid')
     expect(registered.get('sigrid')?.content).not.toMatch(/^---/)

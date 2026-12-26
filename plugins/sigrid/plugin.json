@@ -3,12 +3,12 @@
   "name": "sigrid",
   "displayName": "Sigrid UI",
   "version": "0.0.76",
-  "description": "Seven skills for @acaprino/sigrid apps. Scaffold, build, theme, integrate Tauri, work with Sigrid Canvas and Antidraw layouts, review usability and audit results.",
+  "description": "Eight skills for @acaprino/sigrid apps. Scaffold, build, theme, integrate Tauri, document architecture with C4 and UML, work with Sigrid Canvas and Antidraw layouts, review usability and audit results.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Start a new app with Sigrid UI",
     "Review my Sigrid Canvas frame and suggest checks at phone width",
-    "Audit this app's adherence to Sigrid design, OKLCH colour and ADHD principles"
+    "Trace a feature through this repository with four C4 views and source references"
   ],
   "author": {
     "name": "acaprino",
@@ -21,6 +21,9 @@
     "sigrid",
     "react",
     "ui",
+    "c4",
+    "uml",
+    "architecture",
     "design-system",
     "generative-ui",
     "tauri"
@@ -30,7 +33,7 @@
       "interface": {
         "displayName": "Sigrid UI",
         "shortDescription": "Build and review React apps with @acaprino/sigrid",
-        "longDescription": "Choose primitives, components, assemblies and layouts by what they do. Use the installed Sigrid catalogue to build screens, configure a theme, review Sigrid Canvas handoffs, test interactions and audit source and rendered pages.",
+        "longDescription": "Choose primitives, components, assemblies and layouts by what they do. Use the installed Sigrid catalogue to build screens, configure a theme, document code with C4 and UML, review Sigrid Canvas handoffs, test interactions and audit source and rendered pages.",
         "developerName": "acaprino",
         "category": "Developer Tools",
         "capabilities": [
@@ -41,7 +44,7 @@
         "defaultPrompt": [
           "Start a new app with Sigrid UI",
           "Review my Sigrid Canvas frame and suggest checks at phone width",
-          "Run a Sigrid design check and review on this app"
+          "Trace a feature through this repository with four C4 views and source references"
         ],
         "brandColor": "#202522",
         "composerIcon": "./assets/icon.png",
