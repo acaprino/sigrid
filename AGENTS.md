@@ -272,6 +272,8 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    Keep essential facts in view with `Note`. Use `Popover(label, body)` for optional text on request.
    The host reports real outcomes and offers Undo. For agent questions use `Inquiry` and for access use
    `PermissionRequest` in the conversation. These are host components outside the generated program.
+   For data and controls of the app inside a conversation use `card` parts with `Chat cards` and `defineChatCard`
+   ([Cards of the app in a conversation](docs/ai-documents.md#cards-of-the-app-in-a-conversation)), never Markdown or a model's text.
    Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.

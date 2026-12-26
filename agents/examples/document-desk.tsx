@@ -4,27 +4,62 @@
 // text and ask an assistant that acts only when the person allows it, in a chat as wide as the page.
 import { useState, type ReactNode } from 'react'
 import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
-import { Column, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
+import { Card, Column, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
+import { DescriptionList } from '@acaprino/sigrid/components'
 import {
   AppShell, BottomTab, BottomTabs, Places, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab,
   ToolbarTabs, WindowControls,
 } from '@acaprino/sigrid/layout'
 import {
-  Chat, DocumentAssistant, ExtractionReview, RedactionReview, RevisionReview, type ChatMessage,
+  Chat, defineChatCard, DocumentAssistant, ExtractionReview, RedactionReview, RevisionReview, type ChatCardProps,
+  type ChatCards, type ChatMessage,
 } from '@acaprino/sigrid/assemblies'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
 type Screen = 'sources' | 'fields' | 'revisions' | 'privacy' | 'assistant'
 export const SCREENS: Record<Screen, string> = { sources: 'Sources', fields: 'Fields', revisions: 'Revisions', privacy: 'Privacy', assistant: 'Assistant' }
 
+// A card of this app inside the conversation: it draws the app's own data, never what a model wrote.
+type Delivery = { copies: number; printer: string; arrives: string }
+function DeliveryCard({ data }: ChatCardProps<Delivery>) {
+  return (
+    <Card title="Delivery note" level={2}>
+      <DescriptionList items={[
+        { name: 'Copies', value: String(data.copies) },
+        { name: 'Printer', value: data.printer },
+        { name: 'Arrives', value: data.arrives },
+      ]} />
+    </Card>
+  )
+}
+// The cards a turn can hold, by name. Copy takes the words of `copyText`.
+const CARDS: ChatCards = {
+  delivery: defineChatCard<Delivery>({
+    label: 'Delivery note',
+    component: DeliveryCard,
+    copyText: (note) => `${note.copies} copies from ${note.printer}, ${note.arrives}`,
+  }),
+}
+
 // A turn of the assistant that waits for an answer: what would change is said before, and nothing changes by itself.
+// Its parts stay in this order once it is answered.
 const FIRST_TURNS: readonly ChatMessage[] = [
   { id: 'ask', from: 'user', text: 'Move the launch to 16 May' },
   {
     id: 'move',
     from: 'assistant',
-    text: 'The printer delivers on 14 May, so the new date works. I will send it once you allow it.',
-    permissions: [{
+    text: '',
+    parts: [{
+      type: 'text',
+      id: 'found',
+      text: 'The printer delivers before the new date, so it works.',
+    }, {
+      type: 'card',
+      id: 'delivery',
+      card: 'delivery',
+      data: { copies: 800, printer: 'Northwind Press', arrives: '14 May' } satisfies Delivery,
+    }, {
+      type: 'permission',
       id: 'move-date',
       icon: 'date',
       title: 'Move the Night Atlas launch?',
@@ -52,8 +87,8 @@ export function App({ initialScreen = 'sources' }: { initialScreen?: Screen }) {
   const settle = (turn: ChatMessage, permission: string, allowed: boolean) =>
     setTurns((all) => all.map((one) => one.id !== turn.id ? one : {
       ...one,
-      permissions: one.permissions?.map((asked) => asked.id !== permission ? asked : {
-        ...asked, decision: { allowed, text: allowed ? 'Launch moved to 16 May' : 'Launch stays on 14 May' },
+      parts: one.parts?.map((part) => part.type !== 'permission' || part.id !== permission ? part : {
+        ...part, decision: { allowed, text: allowed ? 'Launch moved to 16 May' : 'Launch stays on 14 May' },
       }),
     }))
   // Under this width the frame is laid out as on a phone: the sidebar is a drawer, the tabs are at the foot.
@@ -128,6 +163,7 @@ export function App({ initialScreen = 'sources' }: { initialScreen?: Screen }) {
         <Chat
           label="Launch assistant"
           messages={turns}
+          cards={CARDS}
           draft={message}
           onDraftChange={setMessage}
           // An app sends the text to its model here; this example has none, and says so.

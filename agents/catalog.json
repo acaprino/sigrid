@@ -6095,7 +6095,7 @@
         },
         {
          "name": "permission",
-         "type": "{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }",
+         "type": "{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; readonly news: (title: string, text: string) => string; readonly failed: strin…",
          "required": true,
          "doc": "What a `PermissionRequest` says by itself."
         },
@@ -6542,7 +6542,7 @@
         },
         {
          "name": "permission",
-         "type": "Partial<{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }>",
+         "type": "Partial<{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; readonly news: (title: string, text: string) => string; readonly faile…",
          "doc": "What a `PermissionRequest` says by itself."
         },
         {
@@ -7147,6 +7147,11 @@
          "name": "hold",
          "type": "number | boolean",
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
+        },
+        {
+         "name": "onHoldMissed",
+         "type": "(() => void)",
+         "doc": "With `hold`: the button was pressed and the hold did not reach its end. That is a plain click, a short key press and the one press a screen reader or a voice command can send. Offer the same action another way (a `ConfirmDialog`). Moving the pointer away on purpose is not one."
         },
         {
          "name": "holdText",
@@ -12938,6 +12943,11 @@
          "doc": "Optional label swapped into the button's fixed-width cell while a `hold` gesture is in progress (e.g. `\"Keep holding…\"`). Reserves width via `SwapLabel` so the button never shifts."
         },
         {
+         "name": "onHoldMissed",
+         "type": "(() => void)",
+         "doc": "With `hold`: the button was pressed and the hold did not reach its end. That is a plain click, a short key press and the one press a screen reader or a voice command can send. Offer the same action another way (a `ConfirmDialog`). Moving the pointer away on purpose is not one."
+        },
+        {
          "name": "morph",
          "type": "boolean",
          "doc": "Opt-in async morphing feedback: smoothly compresses the button's visual capsule into a centered circle with a progress arc while `loading` or `onAction` is pending, then transitions to a success checkmark (and optional `confirmText`) without changing the button's outer layout box (R14). Static under reduced motion."
@@ -13211,7 +13221,7 @@
     },
     {
      "file": "src/components/conversation.tsx",
-     "about": "The thread of a conversation with an assistant (or with a person): the column that scrolls. It stays at the last\nmessage while the reader is there, so an answer being written is followed, and it stops following as soon as the\nreader moves up, by however little; a button then leads back to the latest message. What is in it are the turns\n(`Message`), and what an assistant did on the way (`Reasoning`, `ToolCall`); the field under it is `PromptInput`.\nScreen readers meet the thread as a log: while an answer is being written (`busy`) the log waits, so the answer is\nread once, whole, and not word by word.\nNothing moves by itself: no typing dots, no shimmer. That an answer is on its way is said by the stop button of\n`PromptInput` and by the row of `Reasoning`. Following the answer and going back to its end are done at once, never\nas a glide: a long way across the screen is not a movement of this toolkit. The button back, which the reader's own\nscroll brings up, enters as a hint does when motion is on.",
+     "about": "The thread of a conversation with an assistant (or with a person): the column that scrolls. It stays at the last\nmessage while the reader is there, so an answer being written is followed, and it stops following as soon as the\nreader moves up, by however little; a button then leads back to the latest message. What is in it are the turns\n(`Message`), and what an assistant did on the way (`Reasoning`, `ToolCall`); the field under it is `PromptInput`.\nScreen readers meet the thread as a log: while an answer is being written (`busy`) the log waits, so the answer is\nread once, whole, and not word by word.\nNothing moves by itself: no typing dots, no shimmer. That an answer is on its way is said by the stop button of\n`PromptInput` and by the row of `Reasoning`. Following the answer and going back to its end are done at once, never\nas a glide: a long way across the screen is not a movement of this toolkit. The button back, which the reader's own\nscroll brings up, enters as a hint does when motion is on.\nA new request that waits for the reader and is taller than the thread stops the following at its top, so what is\nasked is read before its buttons.",
      "components": [
       {
        "name": "Conversation",
@@ -13231,6 +13241,16 @@
          "name": "empty",
          "type": "React.ReactNode",
          "doc": "What is shown in place of the thread while it has no message: a greeting, an `Empty`, a `Suggestions`."
+        },
+        {
+         "name": "waiting",
+         "type": "number",
+         "doc": "How many requests out of sight wait for the reader. Above zero, a button over the end of the thread says it and calls `onShowWaiting`."
+        },
+        {
+         "name": "onShowWaiting",
+         "type": "(() => void)",
+         "doc": "Leads to the next of the `waiting` requests."
         },
         {
          "name": "animated",
@@ -13256,12 +13276,18 @@
      "types": [
       {
        "name": "ConversationHandle",
-       "doc": "Imperative handle for scrolling a `Conversation` back to its latest turn.",
+       "doc": "Imperative handle for scrolling a `Conversation`: back to its latest turn, or to an element inside it.",
        "fields": [
         {
          "name": "scrollToEnd",
          "type": "() => void",
          "required": true
+        },
+        {
+         "name": "reveal",
+         "type": "(element: HTMLElement) => void",
+         "required": true,
+         "doc": "Brings an element of the thread into view, from its top, when it is not all there already."
         }
        ]
       }
@@ -13378,6 +13404,11 @@
          "name": "holdText",
          "type": "React.ReactNode",
          "doc": "Optional label swapped into the button's fixed-width cell while a `hold` gesture is in progress (e.g. `\"Keep holding…\"`). Reserves width via `SwapLabel` so the button never shifts."
+        },
+        {
+         "name": "onHoldMissed",
+         "type": "(() => void)",
+         "doc": "With `hold`: the button was pressed and the hold did not reach its end. That is a plain click, a short key press and the one press a screen reader or a voice command can send. Offer the same action another way (a `ConfirmDialog`). Moving the pointer away on purpose is not one."
         },
         {
          "name": "morph",
@@ -16884,7 +16915,7 @@
     },
     {
      "file": "src/components/inquiry.tsx",
-     "about": "An inline human-in-the-loop question inside a conversation (`Inquiry`): an agent pauses mid-turn to ask the person\nan open-ended question (free text, with optional quick-fill suggestions) or a structured choice (single or multiple,\ncompacting >5 single choices into `Select` and optionally offering an «Other…» text input) before resuming its loop.\nBuilt exclusively from Sigrid's existing controls (`Input`, `Textarea`, `RadioGroup`, `Checkbox`, `Select`,\n`Suggestions`, `Button`) and matching `PermissionRequest`'s surface and settled-receipt choreography:\n- while asking (`decision` absent): one raised card (`bg-raised p-4 shadow-xs`, R4), with `outline` Continue and\n  `ghost` Skip so the screen's single solid button stays `PromptInput`'s (R3);\n- once answered or skipped (`decision` present): one quiet recessed line (`bg-paper-2 p-3`) announced via\n  `role=\"status\"`, with optional «Change» (`onChange`) and automatic keyboard focus recovery (`FOCUS_TARGET`).",
+     "about": "An inline human-in-the-loop question inside a conversation (`Inquiry`): an agent pauses mid-turn to ask the person\nan open-ended question (free text, with optional quick-fill suggestions) or a structured choice (single or multiple,\ncompacting >5 single choices into `Select` and optionally offering an «Other…» text input) before resuming its loop.\nBuilt exclusively from Sigrid's existing controls (`Input`, `Textarea`, `RadioGroup`, `Checkbox`, `Select`,\n`Suggestions`, `Button`) and matching `PermissionRequest`'s surface and settled-receipt choreography:\n- while asking (`decision` absent): one raised card (`bg-raised p-4 shadow-xs`, R4), with `outline` Continue and\n  `ghost` Skip so the screen's single solid button stays `PromptInput`'s (R3);\n- once answered or skipped (`decision` present): one quiet recessed line (`bg-paper-2 p-3`) announced via\n  the card's live region (the chat's, inside a `Chat`), with optional «Change» (`onChange`) and automatic keyboard\n  focus recovery (`FOCUS_TARGET`).\nOne press sends one answer: a promise from `onSubmit` or `onSkip` holds the card until it settles, and a `{ problem }`\nor a failure is written on the card with what was typed still there. While it is sent every control stays where the\nfocus can be (`aria-disabled`, `readOnly`), so the keyboard never falls out of the card.",
      "components": [
       {
        "name": "Inquiry",
@@ -16990,13 +17021,13 @@
         },
         {
          "name": "onSubmit",
-         "type": "((answer: InquiryAnswer) => void)",
-         "doc": "Called with the structured answer on submit. Omit for a read-only question."
+         "type": "AnswerHandler<[answer: InquiryAnswer]>",
+         "doc": "Called with the structured answer on submit. Omit for a read-only question. Return the promise of the send: the card waits for it, and shows a `{ problem }` or a failure in words."
         },
         {
          "name": "onSkip",
-         "type": "(() => void)",
-         "doc": "Optional handler allowing the person to skip the question without answering."
+         "type": "AnswerHandler<[]>",
+         "doc": "Optional handler allowing the person to skip the question without answering. It may return a promise, as `onSubmit`."
         },
         {
          "name": "submitLabel",
@@ -17081,7 +17112,8 @@
         {
          "name": "text",
          "type": "string",
-         "required": true
+         "required": true,
+         "doc": "What was answered, or why it was not («Expired»). Empty for a question that was skipped: the card says «Skipped»."
         }
        ]
       },
@@ -17684,7 +17716,7 @@
     },
     {
      "file": "src/components/markdown-blocks.tsx",
-     "about": "The notes and the answers as Markdown blocks: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and\nfenced blocks of code, with the inline marks inside (`InlineMarkdown`). It draws what `parseBlocks` reads\n(`src/internal/markdown.tsx`): React elements only, never HTML, so a `<script>` written in a note stays text.\nTwo renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold\nline; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each\nwith the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.\nA table is drawn with quiet lines under its rows and scrolls sideways in a narrow place. `onLink` makes the links\nreal anchors that hand their address to the app; without it a link is shown and not followed.\n`plugins` draw a fenced block of their language in place of the code box (a diagram, a formula): see `MarkdownPlugin`.\nA callout («> [!NOTE]», «> [!WARNING]»…) is a `Note` in the tone of its kind, its title its own words or the kind's\nname, its body the blocks under it; it is a part of the text, so it is never announced as an alert. A quote holds\nblocks too (a list, a quote in a quote). A list holds the lists indented under its items, and starts at its first number.\nAn image is drawn lazily, never wider than its place; alone in its paragraph it is a figure, its title the caption.\nWhere it is drawn from is the app's when it says (`resolveImage`, for an image it keeps: one uploaded, a file of the\nproject), and one that may not be drawn or does not load is its words beside the mark of an image.\nA fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always\nthere (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic\ncolours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll\nsideways and the box is a Tab stop so the keyboard can scroll it.",
+     "about": "The notes and the answers as Markdown blocks: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and\nfenced blocks of code, with the inline marks inside (`InlineMarkdown`). It draws what `parseBlocks` reads\n(`src/internal/markdown.tsx`): React elements only, never HTML, so a `<script>` written in a note stays text.\nTwo renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold\nline; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each\nwith the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.\nA table is drawn with quiet lines under its rows and scrolls sideways in a narrow place. `onLink` makes the links\nreal anchors that hand their address to the app; without it a link is shown and not followed.\n`plugins` draw a fenced block of their language in place of the code box (a diagram, a formula): see `MarkdownPlugin`.\nOne that throws leaves its source in its place, and the rest of the text stays.\nA callout («> [!NOTE]», «> [!WARNING]»…) is a `Note` in the tone of its kind, its title its own words or the kind's\nname, its body the blocks under it; it is a part of the text, so it is never announced as an alert. A quote holds\nblocks too (a list, a quote in a quote). A list holds the lists indented under its items, and starts at its first number.\nAn image is drawn lazily, never wider than its place; alone in its paragraph it is a figure, its title the caption.\nWhere it is drawn from is the app's when it says (`resolveImage`, for an image it keeps: one uploaded, a file of the\nproject), and one that may not be drawn or does not load is its words beside the mark of an image.\nA fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always\nthere (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic\ncolours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll\nsideways and the box is a Tab stop so the keyboard can scroll it.",
      "components": [
       {
        "name": "MarkdownBlocks",
@@ -18025,6 +18057,11 @@
          "name": "children",
          "type": "React.ReactNode",
          "doc": "The text. A string is read as Markdown in an answer and kept as written (with its line breaks) in a user's message; anything else is drawn as it is (a `Card`, a table, `Reasoning` and `ToolCall` above the text)."
+        },
+        {
+         "name": "below",
+         "type": "React.ReactNode",
+         "doc": "What a user's message holds besides its words, under the bubble and as wide as a message can be: a `Card`, a picture. With no `children` there is no bubble."
         },
         {
          "name": "time",
@@ -18454,7 +18491,7 @@
     },
     {
      "file": "src/components/permission-request.tsx",
-     "about": "A request for one right, waiting for the person's answer: who asks and what («npm wants to reach 2 hosts»), on what,\nwhy, exactly what would happen (each thing with its facts), how long the answer holds, and the two answers. It is\nwhat an app shows when a tool, an agent or a file wants to do something it may not do yet: reach a host outside,\nrun a command, write somewhere, spend something.\nOne card for one request, so several can wait one under the other (a drawer, an inspector) and each is answered by\nitself. What it decides, so every app asks alike:\n- the answers are two, in one place: «Allow» (`outline`) and «Deny» (`ghost`), never a solid button, since a\n  request is not the screen's primary action and several may be in sight (R3); neither moves (R14);\n- how long the answer holds is one choice above them (`scopes`: «This time», «Always»), which goes with either\n  answer: allow always, or deny always. One scope, or none, shows no choice;\n- a request that needs care says why in words, in a warning note (`caution`), never by colour alone;\n- while the app sends the answer (`busy`) that button waits and the other is off;\n- once answered (`decision`) the card is one line that says what was decided, read by screen readers as a status,\n  with «Change» when the app can take the answer back.\nThe answer takes the pressed button away: the focus then goes to the card itself, so the keyboard stays where the\nperson was. With motion on the card arrives as a note does, and once decided its line arrives and its mark is\nstamped, once (theme.css).\nIt has no keys of its own: Enter and Escape stay the page's, so no request is answered by a key meant for\nsomething else.",
+     "about": "A request for one right, waiting for the person's answer: who asks and what («npm wants to reach 2 hosts»), on what,\nwhy, exactly what would happen (each thing with its facts), how long the answer holds, and the two answers. It is\nwhat an app shows when a tool, an agent or a file wants to do something it may not do yet: reach a host outside,\nrun a command, write somewhere, spend something.\nOne card for one request, so several can wait one under the other (a drawer, an inspector) and each is answered by\nitself. What it decides, so every app asks alike:\n- the answers are two, in one place: «Allow» (`outline`) and «Deny» (`ghost`), never a solid button, since a\n  request is not the screen's primary action and several may be in sight (R3); neither moves (R14);\n- how long the answer holds is one choice above them (`scopes`: «This time», «Always»), which goes with either\n  answer: allow always, or deny always. One scope, or none, shows no choice;\n- a request that needs care says why in words, in a warning note (`caution`), never by colour alone;\n- while the app sends the answer (`busy`) that button waits and the other is off;\n- one press sends one answer. A promise from the handler holds the card until it settles: a `{ problem }` is written\n  on the card and the answers come back. A yes that fails without a word is uncertain («To check»), so the answers\n  stay closed until the app writes how it went. A no that fails can be sent again;\n- a request may expire (`expiresAt`): it says when, warns once before, then closes by itself. «Renew» (`onRenew`) is a\n  third button with its own place, so it never comes under a finger that was on «Allow»;\n- what cannot be undone is held (`holdToAllow`), and a press that is not held opens a `ConfirmDialog` instead: one\n  gate for each answer, reachable with every way of pressing;\n- once answered (`decision`) the card is one line, its receipt, that says what was decided and how it went\n  (`status`), with «Change» when the app can take the answer back. An answer is not an outcome: the check mark\n  is for what is done. The receipt opens on what was asked, so what was approved can be read again.\nWhat happens to it (a problem, the warning, the outcome) is said once by its own live region, or by the chat's when\nit is a part of a `Chat`. While it waits its buttons keep the focus (`aria-disabled`).\nThe answer takes the pressed button away: the focus then goes to the card itself, so the keyboard stays where the\nperson was. With motion on the card arrives as a note does, and once decided its line arrives and its mark is\nstamped, once (theme.css).\nIt has no keys of its own: Enter and Escape stay the page's, so no request is answered by a key meant for\nsomething else.",
      "components": [
       {
        "name": "PermissionRequest",
@@ -18517,13 +18554,13 @@
         },
         {
          "name": "onAllow",
-         "type": "((scope: string | undefined) => void)",
-         "doc": "The person allowed it, for the chosen scope (its `id`; `undefined` when the card has no scopes)."
+         "type": "AnswerHandler<[scope: string | undefined]>",
+         "doc": "The person allowed it, for the chosen scope (its `id`; `undefined` when the card has no scopes). Return the promise of the send: the card waits for it. Write `decision` before it settles, `queued` when the outcome comes another way."
         },
         {
          "name": "onDeny",
-         "type": "((scope: string | undefined) => void)",
-         "doc": "The person denied it, for the chosen scope."
+         "type": "AnswerHandler<[scope: string | undefined]>",
+         "doc": "The person denied it, for the chosen scope. It may return a promise, as `onAllow`."
         },
         {
          "name": "allowLabel",
@@ -18540,9 +18577,29 @@
          "doc": "The app is sending that answer: its button waits and the other is off."
         },
         {
+         "name": "expiresAt",
+         "type": "number",
+         "doc": "When it can no longer be answered, in epoch ms of this device's clock (convert the time left the server gives). Absent: it does not expire."
+        },
+        {
+         "name": "onRenew",
+         "type": "AnswerHandler<[]>",
+         "doc": "Ask for more time, before the end or after it: the app reads the facts again and passes a new `expiresAt`. A short expiry needs it."
+        },
+        {
+         "name": "holdToAllow",
+         "type": "boolean",
+         "doc": "The answer that allows must be held, for what cannot be undone, costs money or reaches other people. Pair it with `caution` and an `allowLabel` of a verb and its object. It holds once: `scopes` are not shown."
+        },
+        {
          "name": "decision",
-         "type": "{ allowed: boolean; text: string; } | null",
-         "doc": "The answer given: the card is one line that says it (`text`: «Allowed for this analysis»). `null` or absent: it still asks."
+         "type": "PermissionDecision | null",
+         "doc": "The answer given: the card is one line that says it. `null` or absent: it still asks."
+        },
+        {
+         "name": "onFollowUp",
+         "type": "AnswerHandler<[id: string]>",
+         "doc": "The person pressed the `followUp` of the decision. The app must accept the same press twice."
         },
         {
          "name": "onChange",
@@ -18558,6 +18615,48 @@
       }
      ],
      "types": [
+      {
+       "name": "PermissionDecision",
+       "doc": "The answer given to a request, and how it went.",
+       "fields": [
+        {
+         "name": "allowed",
+         "type": "boolean",
+         "required": true,
+         "doc": "What the person answered. `false` for a request that expired, was replaced or was withdrawn."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true,
+         "doc": "The short detail, in the app's words («Allowed for this analysis»). With a `status` it follows the status's own word; empty, it is left out."
+        },
+        {
+         "name": "status",
+         "type": "PermissionStatus",
+         "doc": "How it went: the card writes the word, in the language in use. A yes that is still under way is `queued` or `running`."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "The whole outcome, as Markdown: what changed, what did not, what to do. In sight at once for `partial`, `failed` and `unknown`."
+        },
+        {
+         "name": "at",
+         "type": "number",
+         "doc": "When it was answered, in epoch ms, and by whom."
+        },
+        {
+         "name": "by",
+         "type": "string"
+        },
+        {
+         "name": "followUp",
+         "type": "{ id: string; label: string; }",
+         "doc": "One thing to do after («Check», «Undo»): its `id` goes to `onFollowUp`."
+        }
+       ]
+      },
       {
        "name": "PermissionItem",
        "doc": "One thing a request would do, or reach.",
@@ -18604,8 +18703,12 @@
       }
      ],
      "also": [
-      "PermissionRequestProps"
-     ]
+      "PermissionRequestProps",
+      "PermissionStatus"
+     ],
+     "alsoDocs": {
+      "PermissionStatus": "How an answered request went. Absent, the receipt says only the app's own `text`."
+     }
     },
     {
      "file": "src/components/preview-card.tsx",
@@ -19234,7 +19337,7 @@
        "props": [
         {
          "name": "state",
-         "type": "\"unsaved\" | \"saving\" | \"saved\" | \"failed\"",
+         "type": "\"failed\" | \"unsaved\" | \"saving\" | \"saved\"",
          "required": true
         },
         {
@@ -20575,9 +20678,32 @@
        ]
       }
      ]
+    },
+    {
+     "file": "src/internal/use-decision.ts",
+     "about": "One answer for one press, for the parts that ask a person to decide (`PermissionRequest`, `Inquiry`, the gates of\n`AgentTrail`). The lock closes at the press, before React draws, so a second press in the same instant does nothing.\n- A handler that returns a promise holds the lock until it settles. A `{ problem }` is shown and the answer can be\n  given again. A promise that ends with nothing said leaves the question as it was.\n- A failure after a yes is uncertain: the work may have been done, so the question stays locked until the app writes\n  how it went. After any other press nothing was started, so the press can be repeated.\n- A handler that returns nothing holds the lock for the time of a double press. After that the app's own `busy` rules.\nA question that is settled (or asked again) drops what was still in flight: a late result says nothing.",
+     "types": [
+      {
+       "name": "AnswerResult",
+       "doc": "What the one who receives an answer can say back: nothing, or a problem the person can solve, in words.",
+       "fields": [
+        {
+         "name": "problem",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AnswerHandler"
+     ],
+     "alsoDocs": {
+      "AnswerHandler": "A handler of an answer. It may return anything, as an event handler does; a promise is waited for."
+     }
     }
    ],
    "typeOnly": [
+    "AnswerHandler",
     "ArticleHeaderProps",
     "AudioPlayerProps",
     "AvatarGroupProps",
@@ -20678,6 +20804,7 @@
     "OverflowListProps",
     "PageTurnProps",
     "PermissionRequestProps",
+    "PermissionStatus",
     "PickerItemKind",
     "PreviewCardProps",
     "PromptInputProps",
@@ -25623,7 +25750,7 @@
     },
     {
      "file": "src/assemblies/agent-trail.tsx",
-     "about": "The steps an agent works through, as one quiet vertical trail: done steps with their duration, the current running\nstep branching into expandable live substeps (folding >6 rows to 5 around the active one), and gated steps that\nshow a dashed approval ring until reached, then an inline «Needs you» approval panel with Approve / Decline and Esc\nfocus return. Uses Sigrid tokens, icons across all packs, tabular figures, logical RTL alignment, coarse-pointer\nhit targets, non-looping state marks, forced-colors borders and English/Italian words.",
+     "about": "The steps an agent works through, as one quiet vertical trail: done steps with their duration, the current running\nstep branching into expandable live substeps (folding >6 rows to 5 around the active one), and gated steps that\nshow a dashed approval ring until reached, then an inline «Needs you» approval panel with Approve / Decline and Esc\nfocus return. Uses Sigrid tokens, icons across all packs, tabular figures, logical RTL alignment, coarse-pointer\nhit targets, non-looping state marks, forced-colors borders and English/Italian words.\nOne press answers a gate once: a promise from `onApprove` or `onDecline` holds it until it settles, a problem is\nwritten under the step, and an approval that fails without a word stays closed until the step changes state.\nA gate whose approval is a request elsewhere (`approvalId`) does not ask twice: its button leads there.",
      "components": [
       {
        "name": "AgentTrail",
@@ -25656,13 +25783,18 @@
         },
         {
          "name": "onApprove",
-         "type": "((step: TrailStep) => void)",
-         "doc": "Called when the person approves a `waiting` step. Enables the inline «Needs you» approval panel."
+         "type": "AnswerHandler<[step: TrailStep]>",
+         "doc": "Called when the person approves a `waiting` step. Enables the inline «Needs you» approval panel. Return the promise of the send."
         },
         {
          "name": "onDecline",
-         "type": "((step: TrailStep) => void)",
+         "type": "AnswerHandler<[step: TrailStep]>",
          "doc": "Called when the person declines a `waiting` step. Enables the inline «Needs you» approval panel."
+        },
+        {
+         "name": "onShowApproval",
+         "type": "((approvalId: string, step: TrailStep) => void)",
+         "doc": "Leads to the request a `waiting` step points to with `approvalId`."
         },
         {
          "name": "labels",
@@ -25820,6 +25952,11 @@
          "name": "ask",
          "type": "string",
          "doc": "Prompt shown above Approve / Decline when `state === 'waiting'`."
+        },
+        {
+         "name": "approvalId",
+         "type": "string",
+         "doc": "The id of the `PermissionRequest` that asks for this step: the step points to it and does not ask by itself."
         }
        ]
       },
@@ -26652,8 +26789,528 @@
      }
     },
     {
+     "file": "src/assemblies/chat-model.ts",
+     "about": "The model of a `Chat`: what a turn holds, as data, and what can be read from it without drawing. A turn is an\nordered list of parts (`parts`), and the order of the list is the order on the page. The fields a turn had before\n(`reasoning`, `tools`, `permissions`…) are read as parts too, in the order they always had (`partsOf`), so there is\none way to draw. Pure functions: an app can call `pendingRequests` for a count in its menu or in another page.",
+     "functions": [
+      {
+       "name": "defineChatCard",
+       "call": "<Data>(card: { label: string; component: React.ComponentType<ChatCardProps<Data>>; copyText?: ((data: Data) => string) | undefined; }) => ChatCardDefinition",
+       "doc": "Registers a component of the app as a card a turn can hold. `copyText` is what Copy takes of it; absent, nothing."
+      },
+      {
+       "name": "partsOf",
+       "call": "(message: ChatMessage) => readonly ChatPart[]",
+       "doc": "The parts of a turn, in the order they are drawn."
+      },
+      {
+       "name": "pendingRequests",
+       "call": "(messages: readonly ChatMessage[], options: { now: number; cards?: ChatCards | undefined; }) => readonly PendingRequest[]",
+       "doc": "What waits for the person in a conversation, from the oldest. Requests that have expired at `now` are left out. `cards` gives the cards their names."
+      }
+     ],
+     "types": [
+      {
+       "name": "ChatCardDefinition",
+       "doc": "An entry of `Chat.cards`, as `defineChatCard` gives it.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the card for screen readers and for the notices («Quote»)."
+        },
+        {
+         "name": "component",
+         "type": "React.ComponentType<ChatCardProps<unknown>>",
+         "required": true
+        },
+        {
+         "name": "copyText",
+         "type": "((data: unknown) => string)"
+        }
+       ]
+      },
+      {
+       "name": "ChatCardPart",
+       "doc": "A component of the app inside a turn, drawn by the entry of `Chat.cards` it names.",
+       "fields": [
+        {
+         "name": "type",
+         "type": "\"card\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Unique in the conversation: with the same id the card keeps its focus and its state while its data changes."
+        },
+        {
+         "name": "card",
+         "type": "string",
+         "required": true,
+         "doc": "The name it has in `Chat.cards`."
+        },
+        {
+         "name": "data",
+         "type": "unknown",
+         "required": true,
+         "doc": "The app's own data. Never what a model wrote: check it first."
+        },
+        {
+         "name": "waiting",
+         "type": "boolean",
+         "doc": "The turn waits for the person to use this card."
+        }
+       ]
+      },
+      {
+       "name": "ChatMessage",
+       "doc": "One turn of a chat, as data. Replace the object when something in it changes: a turn is drawn again only then.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "from",
+         "type": "\"user\" | \"assistant\"",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true,
+         "doc": "The text: Markdown in an answer, as written in a user's message. Empty while an answer has not started. With `parts` it is not drawn: it is the turn in words alone, for Copy (empty: the texts of the parts and the cards)."
+        },
+        {
+         "name": "parts",
+         "type": "readonly ChatPart[]",
+         "doc": "What the turn holds, in the order it is shown: text, cards of the app, questions, approvals. With it, `reasoning`, `thoughtSteps`, `trail`, `tools`, `steers`, `inquiries` and `permissions` are not read."
+        },
+        {
+         "name": "time",
+         "type": "string",
+         "doc": "When it was sent, already written out («10:42»)."
+        },
+        {
+         "name": "reasoning",
+         "type": "string",
+         "doc": "What the assistant thought before answering, as Markdown, and how many seconds it took."
+        },
+        {
+         "name": "reasoningSeconds",
+         "type": "number"
+        },
+        {
+         "name": "thoughtSteps",
+         "type": "readonly ThoughtStep[]",
+         "doc": "Structured step-by-step chain of thought (`ChainOfThought`)."
+        },
+        {
+         "name": "trail",
+         "type": "readonly TrailStep[]",
+         "doc": "Multi-phase execution trail with substeps and optional approval gates (`AgentTrail` in `plain` variant)."
+        },
+        {
+         "name": "tools",
+         "type": "readonly ChatTool[]",
+         "doc": "The tools it used, in order."
+        },
+        {
+         "name": "steers",
+         "type": "readonly ChatSteerNote[]",
+         "doc": "Mid-turn steer notes absorbed by this assistant turn."
+        },
+        {
+         "name": "inquiries",
+         "type": "readonly ChatInquiry[]",
+         "doc": "Inline human-in-the-loop inquiries (`Inquiry`: open-ended text or single/multiple choice)."
+        },
+        {
+         "name": "permissions",
+         "type": "readonly ChatPermission[]",
+         "doc": "Inline permission or tool-approval cards (`PermissionRequest`)."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "The answer failed: what happened, in a few words. Shown as an error note, with «Try again» when the app can."
+        },
+        {
+         "name": "vote",
+         "type": "MessageVote | null",
+         "doc": "What the reader said of the answer."
+        }
+       ]
+      },
+      {
+       "name": "ChatPart",
+       "doc": "One part of a turn. Parts are drawn in the order of their list and stay where they are once answered.",
+       "fields": [
+        {
+         "name": "type",
+         "type": "\"text\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string"
+        },
+        {
+         "name": "seconds",
+         "type": "number"
+        },
+        {
+         "name": "steps",
+         "type": "readonly ThoughtStep[]"
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "doc": "The tool's name, as the app calls it."
+        },
+        {
+         "name": "status",
+         "type": "ToolCallStatus",
+         "doc": "Where the call is. `success` by default."
+        },
+        {
+         "name": "summary",
+         "type": "string",
+         "doc": "A few words on what it did."
+        },
+        {
+         "name": "input",
+         "type": "string",
+         "doc": "What it was given and what it gave back, shown as written."
+        },
+        {
+         "name": "output",
+         "type": "string"
+        },
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"labels\" | \"delete\" | \"undo\" | \"split\" | \"code\" | \"data\" | \"link\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyb…",
+         "doc": "Leading semantic icon. `'help'` by default."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "doc": "Controlled text value for a free-text inquiry."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "busy",
+         "type": "boolean",
+         "doc": "True while the app is sending the answer to resume the agent loop."
+        },
+        {
+         "name": "defaultValue",
+         "type": "string",
+         "doc": "Initial text value for an uncontrolled free-text inquiry."
+        },
+        {
+         "name": "multiple",
+         "type": "boolean",
+         "doc": "Allow picking more than one option when `options` are provided."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder for a free-text inquiry."
+        },
+        {
+         "name": "onValueChange",
+         "type": "((value: string) => void)"
+        },
+        {
+         "name": "decision",
+         "type": "InquiryDecision | null",
+         "doc": "Once answered or skipped, collapses the card into a single settled status row."
+        },
+        {
+         "name": "question",
+         "type": "string",
+         "doc": "The question asked by the agent."
+        },
+        {
+         "name": "context",
+         "type": "string",
+         "doc": "Optional background context explaining why the agent needs this input."
+        },
+        {
+         "name": "options",
+         "type": "readonly InquiryOption[]",
+         "doc": "Structured options. Omit (or pass empty) for an open-ended free-text inquiry."
+        },
+        {
+         "name": "selected",
+         "type": "readonly string[]",
+         "doc": "Controlled selected option values for a choice inquiry (persisting draft selections across visits)."
+        },
+        {
+         "name": "defaultSelected",
+         "type": "readonly string[]",
+         "doc": "Initial selected option values for an uncontrolled choice inquiry."
+        },
+        {
+         "name": "onSelectedChange",
+         "type": "((selected: string[]) => void)"
+        },
+        {
+         "name": "allowCustom",
+         "type": "boolean",
+         "doc": "Offer an «Other…» choice that reveals a free-text input."
+        },
+        {
+         "name": "customLabel",
+         "type": "string",
+         "doc": "Custom label for the «Other…» option."
+        },
+        {
+         "name": "customPlaceholder",
+         "type": "string",
+         "doc": "Placeholder for the «Other…» free-text input."
+        },
+        {
+         "name": "customValue",
+         "type": "string",
+         "doc": "Controlled text for the «Other…» custom input."
+        },
+        {
+         "name": "defaultCustomValue",
+         "type": "string",
+         "doc": "Initial text for an uncontrolled «Other…» custom input."
+        },
+        {
+         "name": "onCustomValueChange",
+         "type": "((value: string) => void)"
+        },
+        {
+         "name": "multiline",
+         "type": "boolean",
+         "doc": "Use a growing multi-line `Textarea` (Ctrl/Cmd+Enter submits) instead of a single-line `Input` (Enter submits)."
+        },
+        {
+         "name": "suggestions",
+         "type": "readonly (string | Suggestion)[]",
+         "doc": "Quick-fill suggestion chips above a free-text input: clicking one fills and focuses the field."
+        },
+        {
+         "name": "submitLabel",
+         "type": "string",
+         "doc": "Override the submit button label («Continue» by default)."
+        },
+        {
+         "name": "skipLabel",
+         "type": "string",
+         "doc": "Override the skip button label («Skip» by default)."
+        },
+        {
+         "name": "skippable",
+         "type": "boolean",
+         "doc": "Show «Skip» when `onSkipInquiry` is supplied on `Chat`."
+        },
+        {
+         "name": "changeable",
+         "type": "boolean",
+         "doc": "Show «Change» on a settled answer when `onChangeInquiry` is supplied on `Chat`."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Who asks and what, whole, in the app's words («npm wants to reach 2 hosts»): the name of the card."
+        },
+        {
+         "name": "target",
+         "type": "string",
+         "doc": "On what, under the title («Project Daodan», «Stripe, live mode»)."
+        },
+        {
+         "name": "note",
+         "type": "string",
+         "doc": "A line under the things («The connection waits for your answer»)."
+        },
+        {
+         "name": "scope",
+         "type": "string",
+         "doc": "The chosen scope, when the app keeps it."
+        },
+        {
+         "name": "items",
+         "type": "readonly PermissionItem[]",
+         "doc": "Exactly what would happen: the things asked for, each with its facts."
+        },
+        {
+         "name": "reason",
+         "type": "string",
+         "doc": "Why it asks, in the asker's own words."
+        },
+        {
+         "name": "caution",
+         "type": "{ title: string; text?: string | undefined; }",
+         "doc": "The request needs care: what the person should know before answering, in a warning note."
+        },
+        {
+         "name": "scopes",
+         "type": "readonly PermissionScope[]",
+         "doc": "How long the answer may hold, as a choice above the answers. One, or none: no choice is shown."
+        },
+        {
+         "name": "defaultScope",
+         "type": "string",
+         "doc": "The scope chosen at first, for a card that keeps its own. Absent: the first."
+        },
+        {
+         "name": "onScopeChange",
+         "type": "((scope: string) => void)"
+        },
+        {
+         "name": "allowLabel",
+         "type": "string",
+         "doc": "The words of the two buttons, when «Allow» and «Deny» are not exact enough."
+        },
+        {
+         "name": "denyLabel",
+         "type": "string"
+        },
+        {
+         "name": "expiresAt",
+         "type": "number",
+         "doc": "When it can no longer be answered, in epoch ms of this device's clock (convert the time left the server gives). Absent: it does not expire."
+        },
+        {
+         "name": "holdToAllow",
+         "type": "boolean",
+         "doc": "The answer that allows must be held, for what cannot be undone, costs money or reaches other people. Pair it with `caution` and an `allowLabel` of a verb and its object. It holds once: `scopes` are not shown."
+        },
+        {
+         "name": "card",
+         "type": "string",
+         "doc": "The name it has in `Chat.cards`."
+        },
+        {
+         "name": "data",
+         "type": "unknown",
+         "doc": "The app's own data. Never what a model wrote: check it first."
+        },
+        {
+         "name": "waiting",
+         "type": "boolean",
+         "doc": "The turn waits for the person to use this card."
+        }
+       ]
+      },
+      {
+       "name": "ChatSteerNote",
+       "doc": "A mid-turn steer instruction that redirected an assistant turn.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ChatTool",
+       "doc": "A tool an assistant used on the way to an answer.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true,
+         "doc": "The tool's name, as the app calls it."
+        },
+        {
+         "name": "status",
+         "type": "ToolCallStatus",
+         "doc": "Where the call is. `success` by default."
+        },
+        {
+         "name": "summary",
+         "type": "string",
+         "doc": "A few words on what it did."
+        },
+        {
+         "name": "input",
+         "type": "string",
+         "doc": "What it was given and what it gave back, shown as written."
+        },
+        {
+         "name": "output",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "PendingRequest",
+       "doc": "Something in the conversation that waits for the person.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "messageId",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "type",
+         "type": "\"card\" | \"permission\" | \"inquiry\" | \"trail\"",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "What it asks, or the name of the card."
+        },
+        {
+         "name": "expiresAt",
+         "type": "number"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ChatCardProps",
+      "ChatCards",
+      "ChatInquiry",
+      "ChatPermission"
+     ],
+     "alsoDocs": {
+      "ChatCardProps": "What a card of the app is given. It calls the app's own functions, from a context or a store.",
+      "ChatCards": "The app's cards by name: a constant, made once outside the render.",
+      "ChatInquiry": "An inline human-in-the-loop question inside an assistant turn (`Inquiry`).",
+      "ChatPermission": "An inline permission or tool-approval request inside an assistant turn (`PermissionRequest`)."
+     }
+    },
+    {
      "file": "src/assemblies/chat.tsx",
-     "about": "A whole chat with an assistant, ready to wire to a model or an agent loop: the thread, what the assistant thought\n(`Reasoning`) and worked through step by step (`ChainOfThought`), its execution phases (`AgentTrail`), the tools it\ncalled (`ToolCall`), mid-turn human-in-the-loop pauses (`Inquiry` for free text or choices, `PermissionRequest` for\nrights and approvals), live steering and queued follow-ups while busy (`ResponseStreamChips` + `PromptInput`), the\nready-made requests (`Suggestions`) and the composer (`PromptInput`).\nIt composes Sigrid's existing parts and nothing more: an app whose chat needs another arrangement composes those\nitself. What it decides, so every app's chat behaves alike: an answer still being written (`busy`, the last message)\nshows no vote/copy/retry actions yet, and its reasoning or chain of thought stays open until prose starts or a human\ninput card pauses the loop; «try again» is offered on the last answer only; a failed answer is a `Note` with\n`tone=\"error\"` in the thread, with «Try again»; a suggestion fills the field and gives it the focus; while `busy`,\n`Stop` stays fixed at the end of `PromptInput` (R14) while `onQueue` (Enter) and `onSteer` (Ctrl/Cmd+Enter or «Now»)\nlet the person queue the next turn or redirect the active turn in flight. The suggestions, the chips and the field\nstand in the column of the thread, so on a wide page their edges are those of the messages.",
+     "about": "A whole chat with an assistant, ready to wire to a model or an agent loop: the thread, what the assistant thought\n(`Reasoning`) and worked through step by step (`ChainOfThought`), its execution phases (`AgentTrail`), the tools it\ncalled (`ToolCall`), mid-turn human-in-the-loop pauses (`Inquiry` for free text or choices, `PermissionRequest` for\nrights and approvals), live steering and queued follow-ups while busy (`ResponseStreamChips` + `PromptInput`), the\nready-made requests (`Suggestions`) and the composer (`PromptInput`).\nIt composes Sigrid's existing parts and nothing more: an app whose chat needs another arrangement composes those\nitself. What it decides, so every app's chat behaves alike: an answer still being written (`busy`, the last message)\nshows no vote/copy/retry actions yet, and its reasoning or chain of thought stays open until prose starts or a human\ninput card pauses the loop; «try again» is offered on the last answer only; a failed answer is a `Note` with\n`tone=\"error\"` in the thread, with «Try again»; a suggestion fills the field and gives it the focus; while `busy`,\n`Stop` stays fixed at the end of `PromptInput` (R14) while `onQueue` (Enter) and `onSteer` (Ctrl/Cmd+Enter or «Now»)\nlet the person queue the next turn or redirect the active turn in flight. The suggestions, the chips and the field\nstand in the column of the thread, so on a wide page their edges are those of the messages.\nWhat a turn holds is an ordered list of parts (`parts`, in `chat-model.ts`): text, cards of the app (`cards`),\nquestions and approvals stay in the order they came, before and after they are answered. A turn is drawn again only\nwhen its message object changes. A card that throws shows a note in its place and the chat goes on.\nWhat waits for the person: the log is no longer busy, one region outside it says what is asked, once, without\nmoving the focus, and a button over the end of the thread leads to the requests out of sight. `reveal` leads to one\npart from elsewhere in the app.",
      "components": [
       {
        "name": "Chat",
@@ -26702,13 +27359,23 @@
          "doc": "Remove a steer or queued chip above the composer."
         },
         {
+         "name": "cards",
+         "type": "Readonly<Record<string, ChatCardDefinition>>",
+         "doc": "The app's components a turn can hold as `card` parts, by name (`defineChatCard`): a constant outside the render."
+        },
+        {
+         "name": "onCardError",
+         "type": "((error: unknown, where: { messageId: string; id: string; card: string; }) => void)",
+         "doc": "A card threw while drawing, or no card has that name: the app reports it. The chat shows a note in its place."
+        },
+        {
          "name": "onAnswerInquiry",
-         "type": "((message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer) => void)",
-         "doc": "Called when the person answers an inline `Inquiry` inside an assistant turn."
+         "type": "AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer]>",
+         "doc": "Called when the person answers an inline `Inquiry` inside an assistant turn. As every answer below, return the promise of the send: the request stays locked until it settles, and a failure is said beside its buttons."
         },
         {
          "name": "onSkipInquiry",
-         "type": "((message: ChatMessage, inquiry: ChatInquiry) => void)",
+         "type": "AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry]>",
          "doc": "Called when the person skips a `skippable` inline `Inquiry`."
         },
         {
@@ -26718,13 +27385,23 @@
         },
         {
          "name": "onAllowPermission",
-         "type": "((message: ChatMessage, permission: ChatPermission, scope: string | undefined) => void)",
+         "type": "AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined]>",
          "doc": "Called when the person allows an inline `PermissionRequest`."
         },
         {
          "name": "onDenyPermission",
-         "type": "((message: ChatMessage, permission: ChatPermission, scope: string | undefined) => void)",
+         "type": "AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined]>",
          "doc": "Called when the person denies an inline `PermissionRequest`."
+        },
+        {
+         "name": "onRenewPermission",
+         "type": "AnswerHandler<[message: ChatMessage, permission: ChatPermission]>",
+         "doc": "Asks for more time for a permission that expires (`expiresAt`): the app gives it a new `expiresAt`. Absent: no button."
+        },
+        {
+         "name": "onFollowUpPermission",
+         "type": "AnswerHandler<[message: ChatMessage, permission: ChatPermission, id: string]>",
+         "doc": "The one thing to do after a permission was settled (`decision.followUp`), by its id."
         },
         {
          "name": "onChangePermission",
@@ -26733,12 +27410,12 @@
         },
         {
          "name": "onApproveTrailStep",
-         "type": "((message: ChatMessage, step: TrailStep) => void)",
+         "type": "AnswerHandler<[message: ChatMessage, step: TrailStep]>",
          "doc": "Called when the person approves or declines a `waiting` gate step inside a message's `trail`."
         },
         {
          "name": "onDeclineTrailStep",
-         "type": "((message: ChatMessage, step: TrailStep) => void)"
+         "type": "AnswerHandler<[message: ChatMessage, step: TrailStep]>"
         },
         {
          "name": "onRetry",
@@ -26805,6 +27482,10 @@
          "doc": "Its buttons answer the press and its hints enter with a movement. Absent: as `MotionProvider` says."
         },
         {
+         "name": "ref",
+         "type": "React.Ref<ChatHandle>"
+        },
+        {
          "name": "className",
          "type": "string"
         }
@@ -26813,143 +27494,21 @@
      ],
      "types": [
       {
-       "name": "ChatMessage",
-       "doc": "One turn of a chat, as data.",
+       "name": "ChatHandle",
+       "doc": "What an app can ask of a `Chat` (`ref`).",
        "fields": [
         {
-         "name": "id",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "from",
-         "type": "\"user\" | \"assistant\"",
-         "required": true
-        },
-        {
-         "name": "text",
-         "type": "string",
+         "name": "reveal",
+         "type": "(id: string, options?: { focus?: boolean | undefined; }) => boolean",
          "required": true,
-         "doc": "The text: Markdown in an answer, as written in a user's message. Empty while an answer has not started."
-        },
-        {
-         "name": "time",
-         "type": "string",
-         "doc": "When it was sent, already written out («10:42»)."
-        },
-        {
-         "name": "reasoning",
-         "type": "string",
-         "doc": "What the assistant thought before answering, as Markdown, and how many seconds it took."
-        },
-        {
-         "name": "reasoningSeconds",
-         "type": "number"
-        },
-        {
-         "name": "thoughtSteps",
-         "type": "readonly ThoughtStep[]",
-         "doc": "Structured step-by-step chain of thought (`ChainOfThought`)."
-        },
-        {
-         "name": "trail",
-         "type": "readonly TrailStep[]",
-         "doc": "Multi-phase execution trail with substeps and optional approval gates (`AgentTrail` in `plain` variant)."
-        },
-        {
-         "name": "tools",
-         "type": "readonly ChatTool[]",
-         "doc": "The tools it used, in order."
-        },
-        {
-         "name": "steers",
-         "type": "readonly ChatSteerNote[]",
-         "doc": "Mid-turn steer notes absorbed by this assistant turn."
-        },
-        {
-         "name": "inquiries",
-         "type": "readonly ChatInquiry[]",
-         "doc": "Inline human-in-the-loop inquiries (`Inquiry`: open-ended text or single/multiple choice)."
-        },
-        {
-         "name": "permissions",
-         "type": "readonly ChatPermission[]",
-         "doc": "Inline permission or tool-approval cards (`PermissionRequest`)."
-        },
-        {
-         "name": "error",
-         "type": "string",
-         "doc": "The answer failed: what happened, in a few words. Shown as an error note, with «Try again» when the app can."
-        },
-        {
-         "name": "vote",
-         "type": "MessageVote | null",
-         "doc": "What the reader said of the answer."
-        }
-       ]
-      },
-      {
-       "name": "ChatSteerNote",
-       "doc": "A mid-turn steer instruction that redirected an assistant turn.",
-       "fields": [
-        {
-         "name": "id",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "text",
-         "type": "string",
-         "required": true
-        }
-       ]
-      },
-      {
-       "name": "ChatTool",
-       "doc": "A tool an assistant used on the way to an answer.",
-       "fields": [
-        {
-         "name": "id",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "name",
-         "type": "string",
-         "required": true,
-         "doc": "The tool's name, as the app calls it."
-        },
-        {
-         "name": "status",
-         "type": "ToolCallStatus",
-         "doc": "Where the call is. `success` by default."
-        },
-        {
-         "name": "summary",
-         "type": "string",
-         "doc": "A few words on what it did."
-        },
-        {
-         "name": "input",
-         "type": "string",
-         "doc": "What it was given and what it gave back, shown as written."
-        },
-        {
-         "name": "output",
-         "type": "string"
+         "doc": "Brings a part into view by its `id` (a card, a request, a waiting step of a trail) and with `focus` puts the focus on it. `false` when the thread has no such part."
         }
        ]
       }
      ],
      "also": [
-      "ChatInquiry",
-      "ChatPermission",
       "ChatProps"
-     ],
-     "alsoDocs": {
-      "ChatInquiry": "An inline human-in-the-loop question inside an assistant turn (`Inquiry`).",
-      "ChatPermission": "An inline permission or tool-approval request inside an assistant turn (`PermissionRequest`)."
-     }
+     ]
     },
     {
      "file": "src/assemblies/ColorMatch.tsx",
@@ -27778,7 +28337,7 @@
     },
     {
      "file": "src/assemblies/decision-inbox.tsx",
-     "about": "Open decisions waiting for human input, in one raised card: a live count header at the top, hairline-separated\ndecision rows below, optional metadata/tags for scope (e.g. plugin and harness), and two quick answers per row.\nAnswering confirms the choice briefly in place, folds the row away and opens the next folded decision while keeping\nkeyboard focus anchored inside the card. Follows R3 (never renders multiple solid primary buttons in an inbox: main\nanswer is `outline`, alternative is `ghost`), R4 (one raised surface with hairlines, no nested cards), RTL logical\nproperties, coarse-pointer 44px hit areas, forced-colors borders and English/Italian words.",
+     "about": "Open decisions waiting for human input, in one raised card: a live count header at the top, hairline-separated\ndecision rows below, optional metadata/tags for scope (e.g. plugin and harness), and two quick answers per row.\nAnswering confirms the choice briefly in place, folds the row away and opens the next folded decision while keeping\nkeyboard focus anchored inside the card. Follows R3 (never renders multiple solid primary buttons in an inbox: main\nanswer is `outline`, alternative is `ghost`), R4 (one raised surface with hairlines, no nested cards), RTL logical\nproperties, coarse-pointer 44px hit areas, forced-colors borders and English/Italian words.\nA `tone` is a mark and a word beside the title, open or folded, never a colour alone. What happens is said once, by\none live region: the answer given and how many are left.",
      "components": [
       {
        "name": "DecisionInbox",
@@ -27851,7 +28410,7 @@
         {
          "name": "tone",
          "type": "\"default\" | \"warning\" | \"danger\"",
-         "doc": "Visual cue when the decision involves a warning or removal."
+         "doc": "The decision needs care, or takes something away: a mark and a word beside the title («Needs care», «Risky»)."
         },
         {
          "name": "primary",
@@ -32323,6 +32882,8 @@
     "AuthMode",
     "BoardCardProps",
     "BoardProps",
+    "ChatCardProps",
+    "ChatCards",
     "ChatInquiry",
     "ChatPermission",
     "ChatProps",
