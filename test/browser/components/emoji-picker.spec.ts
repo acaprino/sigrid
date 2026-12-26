@@ -23,6 +23,12 @@ test('EmojiPicker behavior, flexible emoji/icon sets, keyboard, sound, resizing 
   const trigger = stage.getByRole('button', { name: 'Symbol mark', exact: true })
   const popup = page.locator('[data-slot="emoji-picker-content"]')
 
+  await test.step('the button says its label and the mark chosen, whatever gives the label', async () => {
+    await expect(trigger).toHaveAccessibleDescription('Rocket')
+    const folder = stage.getByRole('button', { name: 'Folder mark', exact: true })
+    await expect(folder).toHaveAccessibleDescription('Choose an emoji')
+  })
+
   await test.step('opens popover, auto-focuses search, filters bilingual terms, handles empty state, and commits via keyboard', async () => {
     await trigger.click()
     await expect(popup).toBeVisible()

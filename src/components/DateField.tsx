@@ -2,8 +2,9 @@
 // button (control height, l2 corners, side padding) that opens Sigrid's `Calendar` in a raised card (l3 corners, lg
 // elevation). Two variants (a form can use both), with the same contract as the native fields they
 // replace: `DateField` gives and receives `YYYY-MM-DD` (or null), `DateTimeField` `YYYY-MM-DDTHH:mm` in local time
-// (or null; the time is switched on with its pill and chosen on two wheels, otherwise 09:00). Only formatting of local dates: no time
-// zones, no «tomorrow». The button takes the `id` of the field's `<label>` (accessible name «Due date», «Reminder»).
+// (or null; the time is switched on with its pill and chosen on two wheels, otherwise 09:00). Only formatting of local dates: nothing
+// is converted between time zones (`timeZone` only says which day is today), no «tomorrow». The button takes the `id` of the field's `<label>` (accessible name «Due date», «Reminder») and
+// says the value it shows in its description (`usePickerWords`).
 // Ark gives: the open state and its dismissal (Esc or a click outside close without choosing, and focus returns to the
 // button), the position of the card, focus on the chosen day when it opens, the grid (see `components/calendar.tsx`).
 // The card mounts into `OverlayPortal` (as `Select` and `Popover` do) so ancestors with `@container`, `overflow` or
@@ -23,7 +24,7 @@ import { DEFAULT_WORDS, useLocale, useWords, type Words } from '../words'
 import { Button } from '../primitives/button'
 import { WheelPicker } from '../primitives/instruments'
 import { useMotionAllowed } from '../internal/motion'
-import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
+import { resolveFieldVariant, useFieldRow, usePickerWords } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
 import { useProxyTabFocus } from '../internal/overlay'
 import { NARROW, useMedia } from '../internal/media'
@@ -118,13 +119,15 @@ type FieldShellProps = DateTriggerProps & {
   locale?: string | undefined
   /** The first day of the calendar's weeks. Absent: the locale's (`weekStartOf`), Monday where none is known. */
   weekStart?: WeekDay | undefined
+  /** See `DateFieldProps`. */
+  timeZone?: string | undefined
   size?: 'sm' | 'default' | undefined
   variant?: FieldVariant | undefined
   hideIcon?: boolean | undefined
   children: React.ReactNode
 }
 
-function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange, picks, months = 1, closeOnSelect, onOpen, onPressSelected, animated, min, max, disabled, locale: given, weekStart, size = 'default', variant, hideIcon, children, required, 'aria-describedby': describedBy, ...aria }: FieldShellProps) {
+function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange, picks, months = 1, closeOnSelect, onOpen, onPressSelected, animated, min, max, disabled, locale: given, weekStart, timeZone, size = 'default', variant, hideIcon, children, required, 'aria-describedby': describedBy, ...aria }: FieldShellProps) {
   const locale = given ?? DEFAULT_LOCALE
   const row = useFieldRow()
   const resolvedVariant = resolveFieldVariant(variant, row)
@@ -139,7 +142,6 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
   const latest = parseDay(max)
   const allowedPicks = picks?.filter(({ days }) => days.every((day) => (!earliest || day.compare(earliest) >= 0) && (!latest || day.compare(latest) <= 0)))
   const requirement = React.useId()
-  const description = required ? [describedBy, requirement].filter(Boolean).join(' ') : describedBy
   const ranged = onRange !== undefined
   const key = ranged ? (range ? `${range[0].toString()}/${range[1].toString()}` : '') : (selected?.toString() ?? '')
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -153,6 +155,11 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
   // Tab reads the open card as if it stood right after the button (see the head of this file).
   const button = React.useRef<HTMLButtonElement>(null)
   const card = React.useRef<HTMLDivElement>(null)
+  const spoken = usePickerWords(button, {
+    id,
+    named: Boolean(aria['aria-label'] || aria['aria-labelledby']),
+    notes: [required ? requirement : undefined, describedBy],
+  })
   const [open, setOpen] = React.useState(false)
   // Tab out of the card closes it, as a press outside does (on a touch screen Zag does not hear the focus leave).
   const close = React.useRef<(() => void) | null>(null)
@@ -186,7 +193,7 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
       {...(earliest ? { min: earliest } : {})}
       {...(latest ? { max: latest } : {})}
       {...(disabled ? { disabled: true } : {})}
-      timeZone={getLocalTimeZone()}
+      timeZone={timeZone ?? getLocalTimeZone()}
       startOfWeek={weekStart ?? weekStartOf(given)}
       // Six weeks always: the card keeps its height from month to month, and the grid keeps its buttons (see `Calendar`).
       fixedWeeks
@@ -211,11 +218,11 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
             resolvedVariant === 'outline' && FIELD_HOVER,
             size === 'sm' ? cn(FIELD_HEIGHT_SM, 'w-auto') : FIELD_HEIGHT,
           )}
-          aria-describedby={description}
+          aria-describedby={spoken.describedBy}
           {...aria}
         >
           {showIcon ? <Icon name="date" className="size-4 shrink-0 text-ink-soft" /> : null}
-          <span className={cn('truncate', text ? undefined : 'text-ink-mute')}>{text ?? placeholder}</span>
+          <span id={spoken.valueId} className={cn('truncate', text ? undefined : 'text-ink-mute')}>{text ?? placeholder}</span>
           {/* In a row whose `end` holds an accessory (the way back to no date), that accessory stands where the chevron would. */}
           {inlineRow && !showIcon && !row?.hasEnd ? <Icon name="chevronDown" aria-hidden="true" className="size-4 shrink-0 text-ink-mute" /> : null}
         </DatePicker.Trigger>
@@ -326,7 +333,8 @@ const later = (a: CalendarDate, b: CalendarDate) => (a.compare(b) >= 0 ? a : b)
 
 /**
  * The usual quick choices of a date field: today, tomorrow, this weekend (its Saturday, or today once the weekend is
- * on) and the Monday after. `now` is the device's own date; the names are the toolkit's words unless an app passes its own.
+ * on) and the Monday after. `now` is the device's own date (with a `timeZone` on the field, pass a date on that zone's
+ * day); the names are the toolkit's words unless an app passes its own.
  */
 export function dayPicks(words: Words['date'] = DEFAULT_WORDS.date, now: Date = new Date()): DatePick[] {
   const today = dayOf(now)
@@ -407,6 +415,8 @@ export type DateFieldProps = DateTriggerProps & {
   locale?: string | undefined
   /** The first day of the calendar's weeks, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say. */
   weekStart?: WeekDay | undefined
+  /** The time zone whose «today» the calendar marks and opens on without a value (an IANA name, `Europe/Rome`): the person's, when the app keeps one. Absent: the device's. The dates of the field never change with it. */
+  timeZone?: string | undefined
   /** The words of the reminder's foot, for this field only: otherwise the toolkit's words (`WordsProvider`). */
   words?: { time?: string | undefined; timeOfDay?: string | undefined; done?: string | undefined } | undefined
   /** Quick choices in a row under the calendar: `dayPicks()` gives today, tomorrow, this weekend and next Monday. */
@@ -422,12 +432,12 @@ export type DateFieldProps = DateTriggerProps & {
 /** A local date (a due date, a birthday): a click or Enter on a day chooses it and closes. */
 // The card has no button that removes the date (the owner's decision of 2026-11-22: a calendar is there to give a
 // date). A form whose date may be empty offers that beside the field, and calls `onChange(null)` itself.
-export function DateField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, weekStart, picks, size, variant, hideIcon, words: _words, ...trigger }: DateFieldProps) {
+export function DateField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, weekStart, timeZone, picks, size, variant, hideIcon, words: _words, ...trigger }: DateFieldProps) {
   const toolkit = useWords()
   const locale = useLocale(ownLocale)
   const selected = parseDay(value)
   return (
-    <FieldShell {...trigger} id={id} text={selected ? dayText(selected, locale) : null} placeholder={placeholder ?? toolkit.date.noDate} selected={selected} onSelect={(day) => onChange(day.toString())} picks={shellPicks(picks)} closeOnSelect animated={animated} min={min} max={max} disabled={disabled} locale={locale} weekStart={weekStart} size={size} variant={variant} hideIcon={hideIcon}>
+    <FieldShell {...trigger} id={id} text={selected ? dayText(selected, locale) : null} placeholder={placeholder ?? toolkit.date.noDate} selected={selected} onSelect={(day) => onChange(day.toString())} picks={shellPicks(picks)} closeOnSelect animated={animated} min={min} max={max} disabled={disabled} locale={locale} weekStart={weekStart} timeZone={timeZone} size={size} variant={variant} hideIcon={hideIcon}>
       {null}
     </FieldShell>
   )
@@ -461,7 +471,7 @@ function rangeText(first: CalendarDate, last: CalendarDate, locale: string = DEF
  * the days between take the selection tint. The two clicks may come in either order, and on the same day for a range
  * of one day. The caller hears of a range only when it has both ends.
  */
-export function DateRangeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, weekStart, picks, months = 1, size, variant, hideIcon, ...trigger }: DateRangeFieldProps) {
+export function DateRangeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, weekStart, timeZone, picks, months = 1, size, variant, hideIcon, ...trigger }: DateRangeFieldProps) {
   const toolkit = useWords()
   const locale = useLocale(ownLocale)
   const start = parseDay(value?.start)
@@ -486,6 +496,7 @@ export function DateRangeField({ id, value, onChange, animated, placeholder, min
       disabled={disabled}
       locale={locale}
       weekStart={weekStart}
+      timeZone={timeZone}
       size={size}
       variant={variant}
       hideIcon={hideIcon}
@@ -518,7 +529,7 @@ export type DateTimeFieldProps = DateFieldProps
  * minutes by fives, in the card; the cross beside it turns it off again, and when off it is 09:00. With a date already
  * set the time starts on if it is not the default one. «Done» or Esc closes.
  */
-export function DateTimeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, weekStart, words, picks, size, variant, hideIcon, ...trigger }: DateTimeFieldProps) {
+export function DateTimeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, weekStart, timeZone, words, picks, size, variant, hideIcon, ...trigger }: DateTimeFieldProps) {
   const toolkit = useWords()
   const locale = useLocale(ownLocale)
   const current = splitDateTime(value)
@@ -563,6 +574,7 @@ export function DateTimeField({ id, value, onChange, animated, placeholder, min,
       disabled={disabled}
       locale={locale}
       weekStart={weekStart}
+      timeZone={timeZone}
       size={size}
       variant={variant}
       hideIcon={hideIcon}
