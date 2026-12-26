@@ -764,12 +764,6 @@ svg[data-local-sec-tone="muted"] {
 [data-slot="item-row-figure-total"] {
   font-size: var(--type-row-figure-total-size, revert-layer);
 }
-/* Airy figure rows inside flat hairline sections under tactile chrome / expressive type. */
-[data-chrome="tactile"] {
-  & [data-slot="card"][data-variant="section"] [data-slot="item-row"] {
-    padding-block: 0.625rem;
-  }
-}
 /* The title of a row with a figure, in a section (`--type-row-figure-title-*`). `[data-slot]` twice: as specific as the
    rule of the current row above, so its weight still wins there. */
 [data-slot="card"][data-variant="section"] [data-slot="item-row"]:has([data-slot="item-row-figure"]) [data-slot="item-row-title"][data-slot] {

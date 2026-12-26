@@ -695,10 +695,11 @@ default, a 4px step under `large` (40/36/32px).
   than 24px), and with a coarse pointer the row height is at least `--touch-target`, 44px, and every control height at least
   `--touch-control`, 36px, with an area of `--touch-target` to press laid around a control (`.touch-area`); a text field
   is 44px tall (`FIELD_HEIGHT`). A density that asks for more gets more on touch too.
-- At `compact` a row also takes less room inside: 4px over and under its lines in place of 8px (`--row-lines-pad`) and 8px
-  between its parts in place of 12px (`--row-gap`). With a finger the actions at the foot also have 8px around them
-  in place of 12px. The title bar, the status strip and the head of a `Panel` keep their height, and rows, fields and
-  press areas their 44px ([heights on a phone](mobile.md#the-toolkit-does-it)).
+- The room over and under the lines of a row of a list or of settings (`--row-lines-pad`) is the row padding, so a row of
+  two lines grows with the density as a row of one does. At `compact` a row takes less room inside: 4px over and under
+  its lines, or its padding where that is less, and 8px between its parts in place of 12px (`--row-gap`). With a finger
+  the actions at the foot also have 8px around them in place of 12px. The title bar, the status strip and the head of a
+  `Panel` keep their height, and rows, fields and press areas their 44px ([heights on a phone](mobile.md#the-toolkit-does-it)).
 - `DensityChoice` is the settings control, of the same family as the other look settings; the app stores the choice.
 
 ## Motion

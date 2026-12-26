@@ -448,13 +448,14 @@
     --pad-xs: var(--density-pad-xs, 10px);
     --row-height: var(--density-row-height, 40px);
     --row-pad: var(--density-row-pad, 10px);
-    --row-lines-pad: 0.5rem;
+    --row-lines-pad: var(--row-pad);
     --row-gap: 0.75rem;
     --foot-pad: 0.75rem;
   }
-  /* What compact density also takes from the inside of a row: the room over and under its lines, and between its parts. */
+  /* What compact density also takes from the inside of a row: the room over and under its lines (4px, or its padding
+     where that is less) and between its parts. */
   [data-density="compact"] {
-    --row-lines-pad: 0.25rem;
+    --row-lines-pad: min(0.25rem, var(--row-pad));
     --row-gap: 0.5rem;
   }
   @media (pointer: coarse) {

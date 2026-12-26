@@ -6,7 +6,8 @@
 //   the pointer a row takes a share of that tint;
 // - a row not read yet has a dot in the theme's spot colour (the accent itself, in a theme with no second colour) before its title and the title in semibold (R2: unread is one of the
 //   accent's places); the dot's slot stays when empty, so the titles line up;
-// - a row is one line as tall as the density's row, or two lines; with a finger it is at least 44px.
+// - a row is one line as tall as the density's row, or two lines with the density's room above and below; with a finger
+//   it is at least 44px.
 // With `animated` the share of the tint under the pointer is one background for the whole list, which follows the
 // pointer from row to row (`HoverFollow`); the chosen row keeps its own tint over it, and the keyboard's focus ring
 // is the row's own, as without it.
@@ -836,16 +837,19 @@ function ItemRow({ title, wrapTitle = false, lead = false, wrapDescription = fal
   const currentAttr = current ? ("true" as const) : undefined
   if (hasControl || hasActions || pressed.length > 0) {
     const start = controlSide === "start"
+    // The control of a `lead` row is centred on the first line of its title by a box of 48px (`held`), so the room over
+    // those words is 8px at every density.
+    const room = lead && hasControl && "py-2"
     const pressable = reads ? (
-      <span data-slot="item-row-body" aria-current={currentAttr} className={ROW_BODY}>
+      <span data-slot="item-row-body" aria-current={currentAttr} className={cn(ROW_BODY, room)}>
         {body}
       </span>
     ) : href !== undefined && !disabled ? (
-        <a ref={keep} data-slot="item-row-button" aria-current={currentAttr} href={href} onClick={onClick} className={ROW_BUTTON}>
+        <a ref={keep} data-slot="item-row-button" aria-current={currentAttr} href={href} onClick={onClick} className={cn(ROW_BUTTON, room)}>
           {body}
         </a>
       ) : (
-        <button ref={keep} data-slot="item-row-button" type="button" aria-current={currentAttr} disabled={disabled} onClick={onClick} className={ROW_BUTTON}>
+        <button ref={keep} data-slot="item-row-button" type="button" aria-current={currentAttr} disabled={disabled} onClick={onClick} className={cn(ROW_BUTTON, room)}>
           {body}
         </button>
       )
@@ -856,12 +860,13 @@ function ItemRow({ title, wrapTitle = false, lead = false, wrapDescription = fal
       </span>
     ) : null
     // With facts that are controls the button and their line are one column: the line sits under the button, in line
-    // with the title (the button's own 12px, and past what leads it there is nothing to line up with).
+    // with the title (the button's own 12px, and past what leads it there is nothing to line up with). Under it is the
+    // whole padding of a row, also at `compact`, and at least 8px: the area a fact is pressed on goes past its line.
     const main =
       pressed.length > 0 ? (
         <span data-slot="item-row-main" className="flex min-w-0 flex-1 flex-col">
           {pressable}
-          <span data-slot="item-row-fact-controls" className="flex min-w-0 flex-wrap items-center gap-x-2 px-3 pb-2 text-xs">
+          <span data-slot="item-row-fact-controls" className="flex min-w-0 flex-wrap items-center gap-x-2 px-3 pb-[max(0.5rem,var(--row-pad))] text-xs">
             {pressed.map((fact, at) => (
               <button key={at} type="button" data-slot="item-row-fact" aria-label={fact.label} disabled={disabled} onClick={fact.onClick} className={cn(FACT_CONTROL, fact.numeric && "tabular-nums", fact.tone === "strong" && "font-medium")}>
                 {fact.color ? <Dot color={fact.color} /> : null}
