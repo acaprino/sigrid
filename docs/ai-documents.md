@@ -111,10 +111,132 @@ For a streamed response, use [ResponseStream](reference.md#a-conversation-with-a
 | Phased trail & gates | `AgentTrail` (`/assemblies`) | Embedded flush (`variant="plain"`) via `ChatMessage.trail` with expandable substeps and inline approval gates. |
 | Live steering & queue | `PromptInput` (`/components`), `ResponseStream`, `AgentSteering` (`/assemblies`) | While `busy`, `Stop` stays anchored at the end of `PromptInput` (R14) while `onQueue` (`Enter`) queues follow-ups and `onSteer` (`Ctrl/Cmd+Enter` or «Now») redirects the active turn in flight (`Chat.steer` chips and `ChatMessage.steers` bend markers). Pair with `<AgentSteering composer={false} />` when displaying a dedicated plan and waiting-queue panel beside `Chat` without adding a second composer (R3). |
 | HIL text & choices | `Inquiry` (`/components`) | Pauses a turn (`ChatMessage.inquiries`) for free-text answers (controlled `value` / `onValueChange`, optional quick-fill `suggestions` or `multiline`) or single/multiple choices (controlled `selected` / `onSelectedChange`, compacting >5 single choices into `Select` and supporting `allowCustom` «Other…»), settling into a single status row above the resumed prose with optional «Change». |
-| HIL rights & scopes | `PermissionRequest` (`/components`) | Pauses a turn (`ChatMessage.permissions`) for scoped Allow / Deny decisions, settling into a compact receipt. |
+| HIL rights & scopes | `PermissionRequest` (`/components`) | Pauses a turn (`ChatMessage.permissions`) for scoped Allow / Deny decisions, settling into a compact receipt. It can [expire, be renewed, fail or get lost](#approvals-from-the-question-to-the-receipt). |
+| Components of the app | `Chat.cards` with `defineChatCard` (`/assemblies`) | A `card` part draws the app's own component inside a turn, between its texts and its requests. See [Cards of the app in a conversation](#cards-of-the-app-in-a-conversation). |
 
 Wire `onAnswerInquiry`, `onAllowPermission` and `onDenyPermission` for the decisions the app supports.
 Missing handlers disable their controls. A single-choice inquiry keeps only the first valid default.
+
+### Cards of the app in a conversation
+
+An answer that holds more than text is an ordered list of `parts`. They are drawn in the order of the list and stay
+where they are when the person answers. With `parts`, the fields `reasoning`, `thoughtSteps`, `trail`, `tools`, `steers`,
+`inquiries` and `permissions` of that message are not read. Messages without `parts` work as before.
+
+Choose the way by who writes the content:
+
+| What the turn shows | Use |
+| --- | --- |
+| Data and controls of the app (a quote, a calendar, a recap) | A `card` part, drawn by a component in `Chat.cards` |
+| A question the assistant needs answered | An `inquiry` part |
+| A right, a payment, a message to send: anything that needs a yes | A `permission` part |
+| An interface the model composes from allowed parts | [`generativePlugin`](#stream-interactive-interfaces-acaprinosigridgenerative) in `Chat.plugins` |
+| A special block inside Markdown (a diagram) | A Markdown plugin in `Chat.plugins` |
+
+```tsx
+import { Card } from '@acaprino/sigrid/primitives'
+import { DescriptionList } from '@acaprino/sigrid/components'
+import { Chat, defineChatCard, type ChatCardProps, type ChatCards, type ChatMessage } from '@acaprino/sigrid/assemblies'
+
+type Quote = { supplier: string; amount: string }
+
+function QuoteCard({ data }: ChatCardProps<Quote>) {
+  return (
+    <Card title={data.supplier} level={3}>
+      <DescriptionList items={[{ name: 'Amount', value: data.amount }]} />
+    </Card>
+  )
+}
+
+// A constant outside the render: a new object would draw every turn again.
+const CARDS: ChatCards = {
+  quote: defineChatCard<Quote>({
+    label: 'Quote',
+    component: QuoteCard,
+    copyText: (quote) => `${quote.supplier}: ${quote.amount}`,
+  }),
+}
+
+const answer: ChatMessage = {
+  id: 'answer-1',
+  from: 'assistant',
+  text: '',
+  parts: [
+    { type: 'text', id: 'found', text: 'This is the best offer.' },
+    { type: 'card', id: 'quote-12', card: 'quote', data: { supplier: 'Northwind', amount: '€400' } satisfies Quote },
+    { type: 'permission', id: 'pay-12', title: 'Pay Northwind?', allowLabel: 'Pay €400' },
+  ],
+}
+
+<Chat messages={[answer]} cards={CARDS} onCardError={report} onSend={send} onAllowPermission={pay} />
+```
+
+- **Ids** are unique in the conversation and never change. A part with the same `type` and `id` keeps its focus, what was
+  typed in it and its open rows while its data changes.
+- **Replace the message object** when something in it changes. A turn is drawn again only for a new object.
+- **Data** is the app's. Check what comes from a server or a model before it becomes `data`: the chat does not.
+- **Actions** go from the card to the app's own functions, taken from a context or a store. Set `waiting: true` while the
+  turn needs the person to use the card. A card never has a solid button (R3): the field of the chat has it.
+- **Room**: the card draws its own surface, usually one `Card`. It is as wide as the column, so check it at 390px.
+- **Failure**: a card that throws shows a note with «Try again» in its place and tells `onCardError`. The rest of the chat
+  stays. An unknown name shows a short note and never the data. New `data` also gives the card another chance.
+- **Copy** takes `text` when the message has one. Otherwise it joins the text parts and what each `copyText` returns.
+- **A card of the person** goes in the `parts` of a `user` message, under the bubble.
+- **A heavy card** can be a `React.lazy` component: a still shape keeps its place.
+
+### Approvals, from the question to the receipt
+
+Every answer handler of `Chat`, `PermissionRequest`, `Inquiry` and `AgentTrail` may return the promise of the send.
+The request stays locked until it settles, so one press sends one answer.
+
+| What happens | What the app does | What the person sees |
+| --- | --- | --- |
+| The send went through | Writes `decision` before the promise settles, `status: 'queued'` if the outcome comes later | A receipt in the same place |
+| It was refused | Resolves with `{ problem: 'The bank is closed' }` | The problem beside the buttons, which work again |
+| A no failed without a word | Rejects or throws | «That did not go through. Try again.» |
+| A yes failed without a word | Rejects or throws, then finds out what happened and writes `decision` | «To check». The yes is not sent again |
+
+`decision.status` says how it went: `queued`, `running`, `done`, `partial`, `failed`, `unknown`, `expired`, `replaced` or
+`withdrawn`. The card writes the word in the language in use, and `text` adds the app's detail. Use `detail` for what
+changed and what did not, `followUp` for one thing to do next (`onFollowUpPermission`), `by` and `at` for who answered and
+when. The receipt opens again on the rows that were asked.
+
+- **Expiry.** `expiresAt` is in the clock of the device: convert the time left that the server gives. The card says when it
+  expires, warns once and then closes. Pass `onRenewPermission` whenever the time is short, because some people need more
+  (WCAG 2.2.1). To renew, read the facts again and give a new `expiresAt`. The server must check the expiry too.
+- **What cannot be undone.** `holdToAllow` asks for a hold. A click, a short key press or a screen reader opens a
+  `ConfirmDialog` instead. Pair it with `caution` and an `allowLabel` that says the verb and its object.
+- **What waits.** The chat says a new request once, without moving the focus. When requests are out of sight, a button over
+  the end of the thread leads to each, from the oldest. `pendingRequests(messages, { now, cards })` gives the same list to a
+  count in the menu. `ref.reveal(id, { focus: true })` leads to a part from elsewhere.
+- **A gate of a trail.** Give the step the `approvalId` of the permission: it points there, asks nothing by itself and is
+  counted once.
+- **Changing the values before a yes** is a new request. Mark the old one `replaced`.
+- **Try again** is not offered on an answer of `parts` while it waits, or once something in it was approved.
+
+### Build the parts from your source
+
+Sigrid imports no transport. These are the rules for a conversion, tried in `test/chat-model.test.ts` of the repository
+with one turn from AI SDK 7, AG-UI 1.0 and plain JSON that gives the same parts. Its functions are in
+`test/fixtures/chat-conversions.ts`.
+
+| Part | AI SDK 7 | AG-UI 1.0 | Plain JSON |
+| --- | --- | --- | --- |
+| `text` | A `text` part. Its place in the list is the id | `content` of the assistant message | Your text block |
+| `card` | A `tool-NAME` part: `input` and `output` become `data`, `toolCallId` the id | An entry of `toolCalls`: parse `arguments`, its `id` is the id | Your block with its id |
+| `permission` | A tool part with `approval` and without `isAutomatic`, in every state. The id is `approval.id` | An interrupt of `RUN_FINISHED` with the same `toolCallId`. Its `id` is the id, `expiresAt` is an ISO date | Your approval id |
+| `inquiry` | A tool without `execute` that asks a question | An interrupt with `reason: "input_required"` | Your question |
+
+1. Put the permission before the card of the same tool, and keep it in the list after the answer. AG-UI sends only the
+   open interrupts, so the app keeps the ones already answered.
+2. Draw nothing from a tool whose input is still arriving. Check the input with your schema.
+3. Write `title`, `items` and `expiresAt` in the app, from the checked values. Never take the words of a request from the model.
+4. In AI SDK, `approval.approved === false` is a no. After a yes, `approval-responded` is `queued`, `output-available` is
+   `done` (`running` while `preliminary`) and `output-error` is `failed`.
+5. Both wait for all the open answers before they go on. Until then show the first as `queued`, with a text such as «Starts
+   when you answer the others too». Send what expired, was replaced or was withdrawn as abandoned with the rest:
+   `cancelled` in AG-UI, a no with a reason in AI SDK.
+6. New text sent while a request waits closes it in both. Mark it `withdrawn`, or keep the text until the person answers.
 
 ### A chat as wide as the page
 

@@ -4,6 +4,8 @@
 // keyboard focus anchored inside the card. Follows R3 (never renders multiple solid primary buttons in an inbox: main
 // answer is `outline`, alternative is `ghost`), R4 (one raised surface with hairlines, no nested cards), RTL logical
 // properties, coarse-pointer 44px hit areas, forced-colors borders and English/Italian words.
+// A `tone` is a mark and a word beside the title, open or folded, never a colour alone. What happens is said once, by
+// one live region: the answer given. How many are left is in the head, for who looks for it.
 'use client'
 
 import * as React from 'react'
@@ -29,7 +31,7 @@ export type DecisionItem = {
   readonly detail?: string | undefined
   /** Quiet context tags shown beside or under the title (plugin, harness, target). */
   readonly tags?: readonly string[] | undefined
-  /** Visual cue when the decision involves a warning or removal. */
+  /** The decision needs care, or takes something away: a mark and a word beside the title («Needs care», «Risky»). */
   readonly tone?: 'default' | 'warning' | 'danger' | undefined
   /** Main recommended answer label (`outline` button). */
   readonly primary: string
@@ -204,7 +206,6 @@ function DecisionInbox({
     >
       <header
         data-slot="decision-inbox-head"
-        aria-live="polite"
         className="flex min-h-11 items-center gap-2 border-b border-line px-4 py-2 text-sm font-medium text-ink"
       >
         {allClear ? (
@@ -225,6 +226,7 @@ function DecisionInbox({
           const row = stateOf(decision)
           const isOpen = row.open
           const isGone = row.gone === true
+          const tone = decision.tone === 'warning' || decision.tone === 'danger' ? decision.tone : null
           return (
             <div
               key={decision.id}
@@ -247,13 +249,18 @@ function DecisionInbox({
                       <p data-slot="decision-inbox-title" dir="auto" className="min-w-0 text-start text-sm font-medium text-ink wrap-anywhere">
                         {decision.title}
                       </p>
+                      {tone ? (
+                        <Badge data-slot="decision-inbox-tone" variant="secondary" tone={tone}>
+                          <Icon name="alert" aria-hidden="true" />
+                          {words[tone]}
+                        </Badge>
+                      ) : null}
                       {decision.tags && decision.tags.length > 0 ? (
                         <div data-slot="decision-inbox-tags" className="flex flex-wrap items-center gap-1">
                           {decision.tags.map((tag) => (
                             <Badge
                               key={tag}
                               variant="secondary"
-                              tone={decision.tone === 'danger' ? 'danger' : decision.tone === 'warning' ? 'warning' : undefined}
                             >
                               {tag}
                             </Badge>
@@ -267,7 +274,7 @@ function DecisionInbox({
                       data-slot="decision-inbox-folded"
                       dir="auto"
                       title={decision.title}
-                      aria-label={words.expand(decision.title)}
+                      aria-label={tone ? `${words.expand(decision.title)}, ${words[tone]}` : words.expand(decision.title)}
                       onClick={(event) => expandRow(decision.id, event.currentTarget, event.detail > 0)}
                       className={cn(
                         'flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm text-ink-mute hover:bg-ink/4 hover:text-ink active:bg-ink/9',
@@ -276,6 +283,12 @@ function DecisionInbox({
                       )}
                     >
                       <span className="min-w-0 flex-1 truncate">{decision.title}</span>
+                      {tone ? (
+                        <span className={cn('inline-flex shrink-0 items-center gap-1 text-2xs', tone === 'danger' ? 'text-destructive' : 'text-warning')}>
+                          <Icon name="alert" aria-hidden="true" className="size-3.5" />
+                          {words[tone]}
+                        </span>
+                      ) : null}
                       {decision.tags && decision.tags.length > 0 ? (
                         <span className="max-w-2/5 min-w-0 shrink truncate text-2xs text-ink-mute">{decision.tags.join(' · ')}</span>
                       ) : null}
@@ -296,7 +309,6 @@ function DecisionInbox({
                         {row.answered ? (
                           <span
                             data-slot="decision-inbox-done"
-                            role="status"
                             className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-md bg-success-soft px-3 py-1 text-xs font-medium text-success"
                           >
                             <Icon name="checkCircle" aria-hidden="true" className="size-3.5 shrink-0" />

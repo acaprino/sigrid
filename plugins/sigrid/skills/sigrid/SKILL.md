@@ -156,6 +156,9 @@ For AI agent chats, step-by-step reasoning, live steering and human-in-the-loop 
 on `Chat` or `PromptInput` so `Stop` stays anchored at inline-end while `busy` (R14), pass `composer={false}`
 on a companion `AgentSteering` panel beside `Chat` so `PromptInput` remains the single composer (R3), and use
 `Inquiry` for inline free-text or single/multiple-choice pauses rather than custom chat cards.
+When the installed catalogue lists `defineChatCard`, show the app's own data and controls inside a turn as `card` parts
+(“Cards of the app in a conversation” in `docs/ai-documents.md`). Return the promise of the send from each answer handler
+and give a request that expires `onRenewPermission`.
 For a chat that fills a page, follow “A chat as wide as the page” in `docs/ai-documents.md` and keep the title
 in the column of the messages.
 

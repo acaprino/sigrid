@@ -713,6 +713,21 @@ export function Permissions() {
       <Row label="the shortest request, and the two answers once given">
         <div className="flex w-full max-w-sm flex-col gap-3">
           <PermissionRequest title="The assistant wants to run the tests" icon="terminal" onAllow={() => {}} onDeny={() => {}} />
+          <PermissionRequest
+            title="Delete the 2024 archive?"
+            icon="delete"
+            caution={{ title: 'It cannot be undone', text: '1,204 files leave the server.' }}
+            holdToAllow
+            allowLabel="Delete the archive"
+            onAllow={() => {}}
+            onDeny={() => {}}
+          />
+          <PermissionRequest
+            title="Send the newsletter"
+            reason="The spring issue is ready."
+            decision={{ allowed: true, status: 'partial', text: '212 of 240 sent', detail: '28 addresses did not answer.', followUp: { id: 'retry', label: 'Send the other 28' } }}
+            onFollowUp={() => {}}
+          />
           <PermissionRequest title="pip wants to reach 1 host" decision={{ allowed: true, text: 'Allowed for this analysis' }} onAllow={() => {}} onDeny={() => {}} onChange={() => {}} />
           <PermissionRequest title="cargo wants to reach 3 hosts" decision={{ allowed: false, text: 'Denied always for the project' }} onAllow={() => {}} onDeny={() => {}} />
         </div>

@@ -896,6 +896,12 @@ export interface Words {
     readonly inquiryPlaceholder: string
     readonly inquiryChoose: string
     readonly queue: string
+    /** Requests of the thread that wait for the person: said once when they come, and the button that leads to those out of sight. */
+    readonly needsAnswer: (labels: readonly string[]) => string
+    readonly waiting: (count: number) => string
+    /** In the place of a card of the app that could not be drawn. */
+    readonly cardFailed: (label: string) => string
+    readonly cardUnknown: string
   }
   readonly aiDocuments: {
     readonly unique: string
@@ -1016,6 +1022,9 @@ export interface Words {
     readonly expand: (title: string) => string
     readonly decided: (title: string, answer: string) => string
     readonly answerFailed: string
+    /** The `tone` of a decision, in words. */
+    readonly warning: string
+    readonly danger: string
   }
   /** What `ToolCallCard` and `ToolCallGroup` say by itself. */
   readonly toolCall: {
@@ -1145,6 +1154,25 @@ export interface Words {
     /** The names of the choice of how long the answer holds, and of the list of what is asked. */
     readonly scope: string
     readonly asks: string
+    /** Something that happened to a request, with its title before it, for screen readers. */
+    readonly news: (title: string, text: string) => string
+    /** An answer that did not go through and can be given again, and a yes with no word back. */
+    readonly failed: string
+    readonly uncertain: string
+    /** When it expires: the time that is left, the last minute, and the hour alone. */
+    readonly expiresIn: (count: number, unit: 'minute' | 'hour' | 'day', time: string) => string
+    readonly expiresNow: (time: string) => string
+    readonly expiresAt: (time: string) => string
+    readonly renew: string
+    /** How to give an answer that must be held, and what the button says meanwhile. */
+    readonly hold: string
+    readonly holding: string
+    /** How it went, in a word. */
+    readonly status: Readonly<Record<'queued' | 'running' | 'done' | 'partial' | 'failed' | 'unknown' | 'expired' | 'replaced' | 'withdrawn', string>>
+    /** The receipt: the button that opens it, and the names of who answered and when. */
+    readonly receipt: string
+    readonly answeredBy: string
+    readonly answeredAt: string
   }
   /** What `AgentSteering` says: an agent at work, steered with notes while it runs. */
   readonly steering: {
@@ -2384,6 +2412,10 @@ export const DEFAULT_WORDS: Words = {
     inquiryPlaceholder: 'Your answer…',
     inquiryChoose: 'Choose an option',
     queue: 'Queue',
+    needsAnswer: (labels) => (labels.length === 1 ? `Your answer is needed: ${labels[0]}` : `${labels.length} requests need your answer`),
+    waiting: (count) => (count === 1 ? '1 request is waiting' : `${count} requests are waiting`),
+    cardFailed: (label) => `${label} could not be shown`,
+    cardUnknown: 'This content cannot be shown here',
   },
   aiDocuments: {
     unique: 'Each item needs a unique identifier.',
@@ -2487,6 +2519,8 @@ export const DEFAULT_WORDS: Words = {
     expand: (title) => `Open decision: ${title}`,
     decided: (title, answer) => `${title}: ${answer}`,
     answerFailed: 'The answer could not be saved. Try again.',
+    warning: 'Needs care',
+    danger: 'Risky',
   },
   toolCall: {
     usedTools: (count, raw) => `Used ${count} ${raw === 1 ? 'tool' : 'tools'}`,
@@ -2601,6 +2635,29 @@ export const DEFAULT_WORDS: Words = {
     change: 'Change',
     scope: 'How long the answer holds',
     asks: 'What it asks',
+    news: (title, text) => `${title}: ${text}`,
+    failed: 'That did not go through. Try again.',
+    uncertain: 'To check: no confirmation came back',
+    expiresIn: (count, unit, time) => `Expires in ${count} ${unit === 'minute' ? 'min' : unit === 'hour' ? 'h' : 'days'} (${time})`,
+    expiresNow: (time) => `Expires in less than a minute (${time})`,
+    expiresAt: (time) => `Expires: ${time}`,
+    renew: 'Renew',
+    hold: 'Press and hold the button to confirm.',
+    holding: 'Keep holding…',
+    status: {
+      queued: 'Queued',
+      running: 'In progress',
+      done: 'Done',
+      partial: 'Partly done',
+      failed: 'Not done',
+      unknown: 'To check',
+      expired: 'Expired',
+      replaced: 'Replaced',
+      withdrawn: 'Withdrawn',
+    },
+    receipt: 'What was asked',
+    answeredBy: 'Answered by',
+    answeredAt: 'Answered',
   },
   steering: {
     plan: 'Plan',

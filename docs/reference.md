@@ -1328,7 +1328,7 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   `VirtualConversation` (`@acaprino/sigrid/virtual`), which draws only the turns in sight.
 - `Message` with `from="user"` is a quiet block at the end of the row; `from="assistant"` is plain text on the page,
   Markdown when it is a string. Under it, only the actions asked for: `copyText`, `onRetry`, `onVote` (with `vote`),
-  and the app's own (`actions`).
+  and the app's own (`actions`). `below` holds what a user's message has besides its words, under the bubble.
 - `PromptInput` grows with the text up to eight lines. Enter sends, Shift+Enter makes a new line (with a finger Enter
   makes a new line and the button sends). Its one button sends; while `busy` it stops the answer (`onStop`), in the
   same place (R14). While `busy`, supplying `onQueue` lets Enter (or «Queue») queue a follow-up for the next turn, and
@@ -1362,7 +1362,10 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   `Reasoning`, `ChainOfThought` (`thoughtSteps`), `AgentTrail` (`trail`, flush `plain`), `ToolCall` (`tools`),
   mid-turn steer chips and inline bends (`steer`, `steers`, `onQueue`, `onSteer`, `onRemoveSteer`), `PermissionRequest`
   (`permissions`) and `Inquiry` (`inquiries`: settled receipts sit above the final prose alongside completed tools,
-  while unresolved cards wait at the foot of the turn).
+  while unresolved cards wait at the foot of the turn). With `parts` a turn is an ordered list (`ChatPart`) that also holds
+  the app's own components (`cards`, `defineChatCard`) and keeps its order after an answer. `ref.reveal(id)` brings a part
+  into view and `pendingRequests` lists what waits for the person. See
+  [Cards of the app in a conversation](ai-documents.md#cards-of-the-app-in-a-conversation).
 - `ResponseStream` (`/assemblies`) draws one controlled agent answer through its four states (`status`: `streaming`,
   `stopped`, `failed`, `done`): keep appending to `text` while it writes (a trailing partial word waits until whole;
   triple-or-more backtick fences become copyable, horizontally scrollable code blocks). `steer` renders mid-stream
@@ -1379,7 +1382,9 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 - `PermissionRequest` (`/components`) is a request for one right that waits for the person's answer (a tool that
   wants to reach a host outside, a command someone proposes): the `title` says who asks and what, `items` exactly
   what would happen, `scopes` how long the answer may hold, and `onAllow(scope)` / `onDeny(scope)` take the answer.
-  One card for one request; with a `decision` it is one line, with «Change» when `onChange` is given.
+  One card for one request; with a `decision` it is one line, with «Change» when `onChange` is given, that opens on what
+  was asked. The handlers may return a promise. `expiresAt` with `onRenew`, `holdToAllow`, the nine `decision.status` and
+  `decision.followUp` are in [Approvals, from the question to the receipt](ai-documents.md#approvals-from-the-question-to-the-receipt).
 - `LineChart`, `BarChart`, `ComboChart`, `PieChart` and `RadialGauge` (`/chart`) take an accessible chart name and use Sigrid's
   palette. When the first series has no `hue`, it follows the accent. Other automatic hues avoid it. Legends follow the supplied
   order. `LineChart` and `BarChart` measure the labels on the Y axis. Use `formatAxis` for numeric ticks and
