@@ -715,7 +715,8 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     const svgBox = await requireBox(svg)
     expect(svgBox.width).toBeGreaterThan(80)
     expect(svgBox.height).toBeGreaterThan(30)
-    expect(await page.evaluate(() => document.querySelectorAll('body > [id^="dsigrid-diagram"]').length)).toBe(0)
+    // Mermaid measures in the body and takes it away at the end. A change of look draws again: wait for that one too.
+    await expect(page.locator('body > [id^="dsigrid-diagram"]')).toHaveCount(0)
 
     // Toggle to source view and back to drawn diagram.
     await mermaidSection.getByRole('button', { name: 'Show source', exact: true }).click()
