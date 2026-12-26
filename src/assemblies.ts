@@ -84,6 +84,7 @@ export {
   type ScheduleMonthWeekLayout,
   type ScheduleNormalizedEvent,
   type ScheduleRow,
+  type ScheduleRange,
   type ScheduleSpanPlacement,
   type ScheduleTimedPlacement,
   type ScheduleTimelinePlacement,

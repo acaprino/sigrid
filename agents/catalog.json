@@ -5800,8 +5800,13 @@
          "required": true
         },
         {
+         "name": "snapshot",
+         "type": "{ readonly read: (time: string) => string; readonly yesterday: (time: string) => string; readonly dated: (day: string, time: string) => string; readonly refresh: (title: string) => string; readonly l…",
+         "required": true
+        },
+        {
          "name": "date",
-         "type": "{ readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: string; readonly nextMonday: string; readonly ne…",
+         "type": "{ readonly stay: string; readonly span: string; readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: st…",
          "required": true
         },
         {
@@ -6258,7 +6263,7 @@
         },
         {
          "name": "schedule",
-         "type": "{ readonly today: string; readonly previous: string; readonly next: string; readonly views: string; readonly month: string; readonly week: string; readonly day: string; readonly agenda: string; reado…",
+         "type": "{ readonly occupied: (row: string, date: string) => string; readonly available: string; readonly cancelled: string; readonly selectedRange: (row: string, start: string, end: string) => string; readon…",
          "required": true,
          "doc": "What a full-screen `Schedule` says by itself."
         },
@@ -6301,8 +6306,12 @@
          "type": "Partial<{ readonly group: string; readonly names: Readonly<Record<string, string>>; readonly numbered: (position: number) => string; readonly choose?: string | undefined; readonly hex?: string | unde…"
         },
         {
+         "name": "snapshot",
+         "type": "Partial<{ readonly read: (time: string) => string; readonly yesterday: (time: string) => string; readonly dated: (day: string, time: string) => string; readonly refresh: (title: string) => string; re…"
+        },
+        {
          "name": "date",
-         "type": "Partial<{ readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly weekend: string; readonly nextMonday: string; rea…"
+         "type": "Partial<{ readonly stay: string; readonly span: string; readonly noDate: string; readonly noDateTime: string; readonly noRange: string; readonly today: string; readonly tomorrow: string; readonly wee…"
         },
         {
          "name": "duration",
@@ -6676,7 +6685,7 @@
         },
         {
          "name": "schedule",
-         "type": "Partial<{ readonly today: string; readonly previous: string; readonly next: string; readonly views: string; readonly month: string; readonly week: string; readonly day: string; readonly agenda: strin…",
+         "type": "Partial<{ readonly occupied: (row: string, date: string) => string; readonly available: string; readonly cancelled: string; readonly selectedRange: (row: string, start: string, end: string) => string…",
          "doc": "What a full-screen `Schedule` says by itself."
         },
         {
@@ -11977,9 +11986,13 @@
          "doc": "Ease a changed month or year label in place. Inherits MotionProvider."
         },
         {
-         "name": "onPressSelected",
-         "type": "(() => void)",
+         "name": "syncRangeFocus",
+         "type": "boolean",
          "doc": "A click, Enter or Space on the day that is already chosen calls this instead of choosing it again (the reminder uses it to remove the day)."
+        },
+        {
+         "name": "onPressSelected",
+         "type": "(() => void)"
         },
         {
          "name": "className",
@@ -12823,6 +12836,70 @@
      ]
     },
     {
+     "file": "src/components/comparison-list.tsx",
+     "about": "One table of offers. On a narrow container each value keeps its column name beside it.",
+     "components": [
+      {
+       "name": "ComparisonList",
+       "doc": "Compare offers within the available width. The list supplies no surrounding surface.",
+       "props": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the comparison."
+        },
+        {
+         "name": "sides",
+         "type": "readonly string[]",
+         "required": true,
+         "doc": "Two or three column names."
+        },
+        {
+         "name": "rows",
+         "type": "readonly ComparisonRow[]",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ComparisonRow",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "detail",
+         "type": "string"
+        },
+        {
+         "name": "values",
+         "type": "readonly (string | null)[]",
+         "required": true,
+         "doc": "One value per side, in order. A null value is explicitly unavailable."
+        },
+        {
+         "name": "difference",
+         "type": "{ text: string; tone?: ChangeTone; }",
+         "doc": "A complete phrase. Tone alone never has to express the difference."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ComparisonListProps"
+     ]
+    },
+    {
      "file": "src/components/confirm-button.tsx",
      "about": "A button for what cannot be taken back, confirmed in place: the first press arms it (its word becomes the question,\nin the solid red), a second press does it. It suits a dense panel where a dialog for every row would be too much; a\nloss that needs words to be understood is a `ConfirmDialog`.\n- Armed, it waits `timeout` ms (3000) and then goes back; Escape, or the focus leaving it, takes it back at once.\n- A second press that comes with the first (a double click) is not a confirmation: nothing is done in the 400ms\n  after it is armed.\n- Both words keep their room, so it is as wide armed as at rest: a second press at the same point lands on it, and\n  the controls beside it do not move (R14). An `icon` shown alone (`ActionDisplay` `'icons'`) keeps no room for the\n  question, which appears beside it once armed.\n- The change of its word is said to screen readers (a polite status beside the button, as `CopyButton` does: a\n  status inside a button takes its name away), so the question is heard, not only seen.",
      "components": [
@@ -13487,6 +13564,11 @@
          "doc": "Announce that the field is required."
         },
         {
+         "name": "isUnavailable",
+         "type": "((date: string) => boolean)",
+         "doc": "Local dates (YYYY-MM-DD) the app excludes from calendar and quick choices."
+        },
+        {
          "name": "id",
          "type": "string"
         },
@@ -13569,7 +13651,7 @@
       },
       {
        "name": "DateRangeField",
-       "doc": "A range of local days (a stay, a leave, a filter): a click chooses the first day, a second one the last and closes; the days between take the selection tint. The two clicks may come in either order, and on the same day for a range of one day. The caller hears of a range only when it has both ends.",
+       "doc": "A range of local days (a stay, a leave, a filter): a click chooses the first day, a second one the last and closes; the days between take the selection tint. The two clicks may come in either order, and on the same day for a range of one day in days mode. Nights require a later checkout. The caller hears of a range only when it has both ends.",
        "props": [
         {
          "name": "id",
@@ -13624,6 +13706,11 @@
          "doc": "The time zone whose «today» the calendar marks and opens on without a value (an IANA name, `Europe/Rome`): the person's, when the app keeps one. Absent: the device's. The dates of the field never change with it."
         },
         {
+         "name": "isUnavailable",
+         "type": "((date: string) => boolean)",
+         "doc": "Local dates (YYYY-MM-DD) the app excludes from calendar and quick choices."
+        },
+        {
          "name": "weekStart",
          "type": "WeekDay",
          "doc": "The first day of the calendar's weeks, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say."
@@ -13632,6 +13719,11 @@
          "name": "hideIcon",
          "type": "boolean",
          "doc": "Hide the leading calendar icon inside the button (automatic when a surrounding `FieldRow` already shows an icon)."
+        },
+        {
+         "name": "rangeUnit",
+         "type": "RangeUnit",
+         "doc": "Days include both dates. Nights end on checkout, at least one day after arrival."
         },
         {
          "name": "value",
@@ -13665,6 +13757,11 @@
          "name": "required",
          "type": "boolean",
          "doc": "Announce that the field is required."
+        },
+        {
+         "name": "isUnavailable",
+         "type": "((date: string) => boolean)",
+         "doc": "Local dates (YYYY-MM-DD) the app excludes from calendar and quick choices."
         },
         {
          "name": "id",
@@ -19538,6 +19635,64 @@
      ]
     },
     {
+     "file": "src/components/snapshot-card.tsx",
+     "about": "One reading on a Card. The host owns the data and its timestamp, even when a refresh fails.",
+     "components": [
+      {
+       "name": "SnapshotCard",
+       "doc": "Keep the last reading visible while asking for another. Use loading only before the first result.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "readAt",
+         "type": "number",
+         "doc": "When the displayed values were read, in epoch milliseconds."
+        },
+        {
+         "name": "onRefresh",
+         "type": "(() => void | Promise<void>)",
+         "doc": "Fetch fresh values. Return the promise to guard repeated presses."
+        },
+        {
+         "name": "refreshing",
+         "type": "boolean",
+         "doc": "A refresh started outside the card, for example after a change of dates."
+        },
+        {
+         "name": "loading",
+         "type": "boolean",
+         "doc": "The first read, before there are values to show."
+        },
+        {
+         "name": "missing",
+         "type": "string",
+         "doc": "Which values could not be obtained."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "The most recent read failed. The previous children and time remain."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "SnapshotCardProps"
+     ]
+    },
+    {
      "file": "src/components/speed-dial.tsx",
      "about": "An expandable plus action menu (`SpeedDial`): one round trigger whose `+` icon rotates 45° into `×` (`MorphIcon`)\nwhile fanning 2–5 labelled pill actions vertically with staggered spring motion (`speed-dial` movement). Keeps\nprimary screens uncluttered while exposing secondary creation modes on demand, with full keyboard menu navigation,\nEscape focus return, optional backdrop scrim, and inline or floating placement. Closing, the pills and the scrim\nfade together and faster than they came (the toolkit's shortest time), inert meanwhile; without motion they go at once.\nThe movement is the motion chunk's `fan` (Motion's AnimatePresence and variants), drawn only with motion on.",
      "components": [
@@ -20609,6 +20764,13 @@
      ]
     },
     {
+     "file": "src/internal/available-dates.ts",
+     "about": "Local ISO dates have no time zone. Iterate in UTC so a clock change cannot add or lose a day.",
+     "also": [
+      "RangeUnit"
+     ]
+    },
+    {
      "file": "src/internal/markdown.tsx",
      "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint. Where the app says how a link is followed\n(`MarkdownLinkContext`, `MarkdownBlocks onLink`) a link is a real anchor that hands its address to the app.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url) and\n![words for the image](address \"caption\"). The address of a link is http(s), mailto, or a place of the same set of\ndocuments: «#anchor», «/path», «./page.md», «../page.md», «page.md». Any other scheme («javascript:») leaves the\nmarks as text. The address of an image is kept as written: what it is drawn from is decided where it is drawn\n(`MarkdownImageContext`, the app's resolver for an image it keeps, such as one uploaded), and only from the web, an\nimage in the text itself (`data:image/…`), a file the page holds (`blob:`) or a path of the same documents.\nIn blocks (notes only): lines starting with «- », «* », «+ » or «1. » (lists; indented by two spaces or more under an\nitem, a list of that item; an indented line goes on with the item; the first number is where the count starts), «- [ ] »\nand «- [x] » (checkboxes, read-only), «# » (heading), «> » (quote, holding blocks of its own), «> [!NOTE]» and the\nother kinds of GitHub (`TIP`, `IMPORTANT`, `WARNING`, `CAUTION`, and the names other editors give them: a callout,\nits own words after the mark as its title), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to\nthe end, so a text still arriving shows as code from its first line), a table («| a | b |» over «| --- | :-: |», then\nits rows; a colon in the second line sets the side of a column); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
      "components": [
@@ -20723,6 +20885,7 @@
     "CitedAnswerProps",
     "ColorFanProps",
     "ColorPickerProps",
+    "ComparisonListProps",
     "ConfirmButtonProps",
     "ConfirmDialogProps",
     "ContextMenuProps",
@@ -20810,6 +20973,7 @@
     "PromptInputProps",
     "ProseProps",
     "PullQuoteProps",
+    "RangeUnit",
     "ReasoningProps",
     "RedactionPreviewProps",
     "ResponseBranchesProps",
@@ -20818,6 +20982,7 @@
     "SearchableSelectProps",
     "SearchFieldProps",
     "SettingRowProps",
+    "SnapshotCardProps",
     "SourceExcerptProps",
     "SourceListProps",
     "SpeedDialProps",
@@ -30978,6 +31143,27 @@
        ]
       },
       {
+       "name": "ScheduleRange",
+       "doc": "A timeline always reports included dates. For nights, checkout is the day after end.",
+       "fields": [
+        {
+         "name": "row",
+         "type": "string | null",
+         "required": true
+        },
+        {
+         "name": "start",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "end",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
        "name": "ScheduleRow",
        "doc": "One row of Timeline view: a value of the axis the app chose (a calendar, a room, a person, a project).",
        "fields": [
@@ -31248,6 +31434,31 @@
        "name": "Schedule",
        "doc": "Full-screen Google Calendar-style schedule with Month, Week, Day and Agenda views, and a Timeline of rows by date.",
        "props": [
+        {
+         "name": "range",
+         "type": "ScheduleRange | null",
+         "doc": "Controlled selection in the timeline. Omit for local selection."
+        },
+        {
+         "name": "onRangeSelect",
+         "type": "((range: ScheduleRange) => void)",
+         "doc": "Takes over timeline cells, including the area behind event bars."
+        },
+        {
+         "name": "onRangeCancel",
+         "type": "(() => void)",
+         "doc": "Clear a controlled selection on Escape."
+        },
+        {
+         "name": "isUnavailable",
+         "type": "((date: string, row: string | null) => boolean)",
+         "doc": "Return true for a day or night which cannot be included on this row."
+        },
+        {
+         "name": "rangeUnit",
+         "type": "RangeUnit",
+         "doc": "With nights, announce checkout on the day after the last selected night."
+        },
         {
          "name": "aria-label",
          "type": "string",

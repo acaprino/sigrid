@@ -47,6 +47,7 @@ import {
   weekDays,
   type ScheduleEvent,
   type ScheduleRow,
+  type ScheduleRangeOptions,
   type ScheduleView,
 } from './schedule-model'
 import {
@@ -74,7 +75,7 @@ const COMPACT_SCHEDULE_WIDTH = 640
 // On a narrow frame, more views than this are offered in a menu instead of a row of segments.
 const COMPACT_VIEW_SEGMENTS = 3
 
-export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
+export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = ScheduleRangeOptions & {
   /** Accessible name of the calendar region («Team schedule»). */
   'aria-label': string
   /** All events to display (single-day timed, all-day and multi-day). */
@@ -226,6 +227,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   rowOf,
   rowsLabel,
   timelineDays,
+  range, onRangeSelect, onRangeCancel, isUnavailable, rangeUnit,
   date: dateProp,
   defaultDate,
   onDateChange,
@@ -598,6 +600,11 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           today={today}
           nowMinutes={nowMinutes}
           dates={timelineRange}
+          range={range}
+          onRangeSelect={onRangeSelect}
+          onRangeCancel={onRangeCancel}
+          isUnavailable={isUnavailable}
+          rangeUnit={rangeUnit}
           rows={rows ?? NO_ROWS}
           rowOf={rowOf}
           rowsLabel={rowsLabel}
@@ -605,7 +612,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           selectedEventId={selectedEventId}
           compact={compact}
           touch={coarse}
-          canDrag={canDrag}
+          canDrag={canDrag && !onRangeSelect}
           fmt={fmt}
           words={words}
           onEventSelect={onEventSelect}

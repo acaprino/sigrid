@@ -1,6 +1,7 @@
 // Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day
 // spanning events across month, week, day, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD` and
 // `YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.
+import { firstUnavailable, type RangeUnit } from '../internal/available-dates'
 import type { WeekDay } from '../internal/week-start'
 
 export type ScheduleView = 'month' | 'week' | 'day' | 'agenda' | 'timeline'
@@ -842,4 +843,32 @@ export function resizeEventEnd(
     start: `${norm.startDate}T${formatMinutes(norm.startMinutes)}`,
     end: `${norm.startDate}T${formatMinutes(clampedEnd)}`,
   }
+}
+
+/** A timeline always reports included dates. For nights, checkout is the day after end. */
+export type ScheduleRange = { row: string | null; start: string; end: string }
+
+export type ScheduleRangeOptions = {
+  /** Controlled selection in the timeline. Omit for local selection. */
+  range?: ScheduleRange | null
+  /** Takes over timeline cells, including the area behind event bars. */
+  onRangeSelect?: (range: ScheduleRange) => void
+  /** Clear a controlled selection on Escape. */
+  onRangeCancel?: () => void
+  /** Return true for a day or night which cannot be included on this row. */
+  isUnavailable?: (date: string, row: string | null) => boolean
+  /** With nights, announce checkout on the day after the last selected night. */
+  rangeUnit?: RangeUnit
+}
+
+/** A second press finishes a range, or starts again on another row or beyond a barrier. */
+export function chooseTimelineRange(anchor: ScheduleRange | null, row: string | null, date: string,
+  unavailable?: ScheduleRangeOptions['isUnavailable']) {
+  if (unavailable?.(date, row)) return { blocked: date, range: null, complete: false }
+  const single = { row, start: date, end: date }
+  if (!anchor || anchor.row !== row) return { range: single, complete: false }
+  const start = date < anchor.start ? date : anchor.start
+  const end = date > anchor.start ? date : anchor.start
+  const blocked = firstUnavailable(start, end, unavailable && (day => unavailable(day, row)))
+  return blocked ? { range: single, blocked, complete: false } : { range: { row, start, end }, complete: true }
 }

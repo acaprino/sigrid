@@ -18,6 +18,7 @@
 import * as React from 'react'
 import { DatePicker, useDatePickerContext } from '@ark-ui/react/date-picker'
 import { CalendarDate, getDayOfWeek, getLocalTimeZone, parseDate } from '@internationalized/date'
+import { firstUnavailable, unavailableFrom, type RangeUnit } from '../internal/available-dates'
 import { Icon } from '../icons'
 import { Calendar, calendarWords } from './calendar'
 import { DEFAULT_WORDS, useLocale, useWords, type Words } from '../words'
@@ -91,6 +92,8 @@ type DateTriggerProps = Pick<React.AriaAttributes, 'aria-label' | 'aria-labelled
 }
 
 type FieldShellProps = DateTriggerProps & {
+  isUnavailable?: (date: string) => boolean
+  rangeUnit?: RangeUnit
   id?: string | undefined
   text: string | null
   placeholder: string
@@ -127,7 +130,7 @@ type FieldShellProps = DateTriggerProps & {
   children: React.ReactNode
 }
 
-function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange, picks, months = 1, closeOnSelect, onOpen, onPressSelected, animated, min, max, disabled, locale: given, weekStart, timeZone, size = 'default', variant, hideIcon, children, required, 'aria-describedby': describedBy, ...aria }: FieldShellProps) {
+function FieldShell({ id, isUnavailable, rangeUnit = 'days', text, placeholder, selected, onSelect, range, onRange, picks, months = 1, closeOnSelect, onOpen, onPressSelected, animated, min, max, disabled, locale: given, weekStart, timeZone, size = 'default', variant, hideIcon, children, required, 'aria-describedby': describedBy, ...aria }: FieldShellProps) {
   const locale = given ?? DEFAULT_LOCALE
   const row = useFieldRow()
   const resolvedVariant = resolveFieldVariant(variant, row)
@@ -140,7 +143,11 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
   const translations = React.useMemo(() => ({ ...calendarWords(toolkit), trigger: NO_TRIGGER_NAME }), [toolkit])
   const earliest = parseDay(min)
   const latest = parseDay(max)
-  const allowedPicks = picks?.filter(({ days }) => days.every((day) => (!earliest || day.compare(earliest) >= 0) && (!latest || day.compare(latest) <= 0)))
+  const valid = (a: CalendarDate, b: CalendarDate = a) =>
+    (!earliest || a.compare(earliest) >= 0) && (!latest || b.compare(latest) <= 0)
+    && (rangeUnit !== 'nights' || a.compare(b) < 0)
+    && !firstUnavailable(a.toString(), b.toString(), isUnavailable, rangeUnit)
+  const allowedPicks = picks?.filter(({ days }) => days[0] && valid(days[0], days[1]))
   const requirement = React.useId()
   const ranged = onRange !== undefined
   const key = ranged ? (range ? `${range[0].toString()}/${range[1].toString()}` : '') : (selected?.toString() ?? '')
@@ -150,6 +157,10 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
   // (or the card closes, and it is forgotten).
   const [first, setFirst] = React.useState<CalendarDate[] | null>(null)
   const value = first ?? chosen
+  const anchor = first?.[0]
+  const constrained = isUnavailable || rangeUnit === 'nights'
+  const excludes = anchor ? unavailableFrom(anchor.toString(), rangeUnit, isUnavailable) : (date: string) =>
+    Boolean(isUnavailable?.(date) || (rangeUnit === 'nights' && latest && date >= latest.toString()))
   const ids = React.useMemo(() => (id ? { trigger: id } : undefined), [id])
   const motion = useMotionAllowed(animated)
   // Tab reads the open card as if it stood right after the button (see the head of this file).
@@ -168,17 +179,18 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
     <DatePicker.Root
       ids={ids}
       value={value}
+      isDateUnavailable={constrained ? day => excludes(day.toString().slice(0, 10)) : undefined}
       onValueChange={(details) => {
         const days = details.value.map((day) => parseDate(day.toString().slice(0, 10)))
         if (!ranged) {
-          if (days[0]) onSelect(days[0])
+          if (days[0] && valid(days[0])) onSelect(days[0])
           return
         }
         const [a, b] = days
         if (a && b) {
           setFirst(null)
-          if (a.compare(b) <= 0) onRange(a, b)
-          else onRange(b, a)
+          const [start, end] = a.compare(b) <= 0 ? [a, b] as const : [b, a] as const
+          if (valid(start, end)) onRange(start, end)
         } else setFirst(days)
       }}
       onOpenChange={(details) => {
@@ -244,7 +256,12 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
             }}
             className={cn('relative max-h-(--available-height) w-fit max-w-(--available-width) origin-(--transform-origin) overflow-auto overscroll-contain rounded-lg bg-popover text-popover-foreground shadow-lg outline-hidden', PHONE_SHEET_CARD)}
           >
-            <Calendar onPressSelected={onPressSelected} animated={animated} />
+            <Calendar syncRangeFocus={ranged && Boolean(constrained)} onPressSelected={onPressSelected} animated={animated} />
+            {anchor && constrained && (
+              <p role="status" className="max-w-72 px-3 pb-2 text-sm text-ink-soft wrap-anywhere">
+                {rangeUnit === 'nights' ? toolkit.date.stay : toolkit.date.span}
+              </p>
+            )}
             {allowedPicks?.length ? (
               <Picks
                 picks={allowedPicks}
@@ -399,6 +416,8 @@ function Closing({ onClick, ...props }: React.ComponentProps<typeof Button>) {
 }
 
 export type DateFieldProps = DateTriggerProps & {
+  /** Local dates (YYYY-MM-DD) the app excludes from calendar and quick choices. */
+  isUnavailable?: (date: string) => boolean
   id?: string | undefined
   /** `YYYY-MM-DD` or empty/null. */
   value: string | null
@@ -447,6 +466,8 @@ export function DateField({ id, value, onChange, animated, placeholder, min, max
 export type DateRange = { start: string; end: string }
 
 export type DateRangeFieldProps = Omit<DateFieldProps, 'value' | 'onChange' | 'picks' | 'words'> & {
+  /** Days include both dates. Nights end on checkout, at least one day after arrival. */
+  rangeUnit?: RangeUnit
   /** The two ends as `YYYY-MM-DD`, or null. A value whose ends are not real dates, or are the wrong way round, reads as null. */
   value: DateRange | null
   onChange: (value: DateRange | null) => void
@@ -469,14 +490,14 @@ function rangeText(first: CalendarDate, last: CalendarDate, locale: string = DEF
 /**
  * A range of local days (a stay, a leave, a filter): a click chooses the first day, a second one the last and closes;
  * the days between take the selection tint. The two clicks may come in either order, and on the same day for a range
- * of one day. The caller hears of a range only when it has both ends.
+ * of one day in days mode. Nights require a later checkout. The caller hears of a range only when it has both ends.
  */
 export function DateRangeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, weekStart, timeZone, picks, months = 1, size, variant, hideIcon, ...trigger }: DateRangeFieldProps) {
   const toolkit = useWords()
   const locale = useLocale(ownLocale)
   const start = parseDay(value?.start)
   const end = parseDay(value?.end)
-  const range = start && end && start.compare(end) <= 0 ? ([start, end] as const) : null
+  const range = start && end && (trigger.rangeUnit === 'nights' ? start.compare(end) < 0 : start.compare(end) <= 0) ? ([start, end] as const) : null
   return (
     <FieldShell
       {...trigger}

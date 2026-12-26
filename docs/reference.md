@@ -4,6 +4,11 @@
 
 Paths in code examples start at the repository or installed package root.
 
+## Rates and availability
+
+See [offers and dates](chat-offers-and-ranges.md) for `SnapshotCard`, `ComparisonList`, blocked dates,
+quick choices and the two conventions for the end of a stay.
+
 ## Cover type and instruments
 
 Use `Heading size="display"` once for a cover. Choose its semantic level independently. A large figure still

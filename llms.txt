@@ -13,6 +13,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [How to apply the rules](DESIGN.md#how-to-apply-the-rules) for shared decisions, theme defaults and the scope of each guide
 - [Agent instructions](AGENTS.md) for existing apps, new apps and toolkit contributors
 - [Choose a part by its job](AGENTS.md#choose-a-part-by-its-job) for primitives, components, assemblies and layouts. Look up each import in the installed catalogue, including dedicated entries such as `/avatar-picker`, `/chart` and `/generative`.
+- [Offers and dates](docs/chat-offers-and-ranges.md) for readings, comparisons, unavailable dates and stays
 - [Choose the control by the need](docs/screen-rules.md#choose-the-control-by-the-need) for filters, amounts, ratings, days and other choices
 - [Quick start](README.md#quick-start) to scaffold an app with `sigrid-new` from a release
 - [Sigrid Canvas and the sigrid-canvas skill](docs/design-canvas.md) for live frame comparisons of the examples, test apps and UX flows, comments pinned to an element, inspecting a preview, Antidraw layout intake, MCP review of a selected frame, and resolving or dismissing a comment
