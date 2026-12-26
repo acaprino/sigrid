@@ -130,11 +130,12 @@ export type CalendarProps = {
    * A click, Enter or Space on the day that is already chosen calls this instead of choosing it again (the reminder
    * uses it to remove the day).
    */
+  syncRangeFocus?: boolean | undefined
   onPressSelected?: (() => void) | undefined
   className?: string | undefined
 }
 
-function Calendar({ onPressSelected, animated, className }: CalendarProps) {
+function Calendar({ syncRangeFocus, onPressSelected, animated, className }: CalendarProps) {
   const motion = useMotionAllowed(animated)
   const picker = useDatePickerContext()
   const grid = React.useRef<HTMLTableElement>(null)
@@ -241,6 +242,9 @@ function Calendar({ onPressSelected, animated, className }: CalendarProps) {
                       asChild
                       // Before Ark's own handlers: a prevented event is one they leave alone.
                       onClick={(e: React.MouseEvent) => {
+                        // Zag resets a completed range on click without moving its keyboard cursor.
+                        // Keep the next arrow relative to the day just chosen, even on touch.
+                        if (syncRangeFocus && picker.value.length === 2 && cellState.selectable) picker.setFocusedValue(day)
                         if (!again) return
                         e.preventDefault()
                         again()

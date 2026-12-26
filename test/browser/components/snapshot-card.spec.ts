@@ -1,0 +1,31 @@
+// Initial, incomplete, stale and refreshed readings with a controlled network response.
+import { test, expect } from 'playwright/test'
+import { openBench, expectCleanAudit, setStageWidth, setBenchState } from '../helpers/component-contract'
+
+test('A snapshot keeps the last reading across refresh, rejection and retry', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'snapshot-card')
+  const card = stage.locator('[data-snapshot]')
+  const refresh = card.getByRole('button', { name: 'Refresh Rooms' })
+  const at = await card.locator('time').getAttribute('datetime')
+  await expect(card).toContainText('Annex unavailable')
+  await refresh.evaluate(button => { (button as HTMLElement).click(); (button as HTMLElement).click() })
+  await expect(stage).toContainText('Reads 1')
+  await expect(refresh).toBeDisabled()
+  await expect(card).toContainText('Refreshing')
+  await expect(card).toContainText('Three rooms')
+  await stage.getByText('Fail read').click()
+  await expect(card.getByRole('alert')).toContainText('Could not refresh')
+  await expect(card).toContainText('Three rooms')
+  await expect(card.locator('time')).toHaveAttribute('datetime', at!)
+  await refresh.press('Enter')
+  await stage.getByText('Finish read').click()
+  await expect(card.getByRole('alert')).toHaveCount(0)
+  await expect(card.locator('time')).not.toHaveAttribute('datetime', at!)
+  await stage.getByText('First load').click()
+  await expect(card.locator('[data-slot="skeleton"]')).toHaveCount(2)
+  await expect(card).not.toContainText('Three rooms')
+  await setStageWidth(page, 240)
+  await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+  await expectCleanAudit(page)
+  assertNoErrors()
+})

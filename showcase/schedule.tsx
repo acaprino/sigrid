@@ -216,6 +216,14 @@ export function Schedules({ animated }: { animated: boolean }) {
           <ScheduleTimelineExample />
         </div>
       </Row>
+      <Row label="Choose nights with two presses. The occupied night cannot be crossed.">
+        <div className="h-80 w-full min-w-0">
+          <Schedule aria-label="Choose a stay" views={['timeline']} defaultView="timeline"
+            defaultDate="2026-11-11" today="2026-11-11" timelineDays={7} rows={[{ id: 'arno', label: 'Arno' }]}
+            events={[{ id: 'guest', title: 'Booked', row: 'arno', start: '2026-11-14' }]}
+            rangeUnit="nights" isUnavailable={date => date === '2026-11-14'} onRangeSelect={() => {}} />
+        </div>
+      </Row>
       <Row label="Composable event primitives">
         <div className="w-64">
           <ScheduleEventItem title="Design critique" time="10:00" color={COLORS[3]} meta="Figma room" size="comfortable" />

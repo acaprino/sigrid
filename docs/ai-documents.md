@@ -12,6 +12,9 @@ It scopes a local MCP session to an exported selection. The app’s own chat and
 The running example keeps drafts, selected passages, the last answer, verified fields and revision decisions in app state.
 Switching tabs preserves them. Reloading the app discards changes made while it was running.
 
+For a reading with a timestamp, a comparison or a stay, see [offers and dates](chat-offers-and-ranges.md).
+Use the same components in an app card and elsewhere in the app.
+
 ## Search and verify
 
 Supply one `DocumentSource` per passage with a unique, stable ID. A title names the document and an optional location names the page or heading. Keep the text short enough to inspect alongside the answer.

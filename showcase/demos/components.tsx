@@ -815,6 +815,7 @@ export function Dates({ animated }: { animated: boolean }) {
   const [reminder, setReminder] = React.useState<string | null>('2026-11-21T09:30')
   const [none, setNone] = React.useState<string | null>(null)
   const [quick, setQuick] = React.useState<string | null>(null)
+  const [booking, setBooking] = React.useState<DateRange | null>({ start: '2026-11-12', end: '2026-11-14' })
   const [stay, setStay] = React.useState<DateRange | null>({ start: '2026-11-20', end: '2026-11-24' })
   // The quick choices are counted from the device's own day, once.
   const [days] = React.useState(() => dayPicks())
@@ -861,6 +862,12 @@ export function Dates({ animated }: { animated: boolean }) {
       </Row>
       {/* A range across the end of a month is chosen in one view: two months side by side on a wide screen, one on a
           phone (the field falls back by itself). */}
+      <Row label="Stay with an unavailable night">
+        <Cell label="November 14 is booked. Checkout that day is possible.">
+          <DateRangeField aria-label="Hotel stay" value={booking} onChange={setBooking} rangeUnit="nights"
+            isUnavailable={day => day === '2026-11-14'} animated={animated} />
+        </Cell>
+      </Row>
       <Row label="two months">
         <Cell label="DateRangeField, months={2}">
           <div className="w-64" data-open-target="range-months">

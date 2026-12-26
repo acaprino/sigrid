@@ -628,6 +628,7 @@ export function makeScheduleFormatters(locale: string | undefined) {
 
   return {
     monthYear,
+    rangeFmt,
     monthShort,
     monthDay,
     fullDay,

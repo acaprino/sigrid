@@ -87,7 +87,20 @@ export interface Words {
     readonly shade: (name: string, position: number, total: number) => string
     readonly emptyFan: string
   }
+  readonly snapshot: {
+    readonly read: (time: string) => string
+    readonly yesterday: (time: string) => string
+    readonly dated: (day: string, time: string) => string
+    readonly refresh: (title: string) => string
+    readonly loading: (title: string) => string
+    readonly refreshing: string
+    readonly failed: string
+    readonly unavailable: string
+    readonly offer: string
+  }
   readonly date: {
+    readonly stay: string
+    readonly span: string
     readonly noDate: string
     readonly noDateTime: string
     /** The button text of a range field without a value. */
@@ -1584,6 +1597,11 @@ export interface Words {
   }
   /** What a full-screen `Schedule` says by itself. */
   readonly schedule: {
+    readonly occupied: (row: string, date: string) => string
+    readonly available: string
+    readonly cancelled: string
+    readonly selectedRange: (row: string, start: string, end: string) => string
+    readonly departure: (date: string) => string
     /** The button that returns the view to today. */
     readonly today: string
     /** Navigation arrow labels. */
@@ -1788,7 +1806,20 @@ export const DEFAULT_WORDS: Words = {
     shade: (name, position, total) => `${name}, shade ${position} of ${total}`,
     emptyFan: 'No colours available',
   },
+  snapshot: {
+    read: time => `Read at ${time}`,
+    yesterday: time => `Read yesterday at ${time}`,
+    dated: (day, time) => `Read on ${day} at ${time}`,
+    refresh: title => `Refresh ${title}`,
+    loading: title => `Loading ${title}`,
+    refreshing: 'Refreshing…',
+    failed: 'Could not refresh the data. Try again.',
+    unavailable: 'Not available',
+    offer: 'Offer',
+  },
   date: {
+    stay: 'Select at least one night. You can leave on the first unavailable day.',
+    span: 'Choose consecutive days. A range cannot include unavailable dates.',
     noDate: 'No date',
     noDateTime: 'No date and time',
     noRange: 'No dates',
@@ -2923,6 +2954,11 @@ export const DEFAULT_WORDS: Words = {
     scrollPrev: 'Scroll tabs backward',
   },
   schedule: {
+    occupied: (row, date) => `${row} is unavailable on ${date}.`,
+    available: 'Available',
+    cancelled: 'Selection cleared',
+    selectedRange: (row, start, end) => start === end ? `${row}, ${start}` : `${row}, ${start} – ${end}`,
+    departure: date => `Check out on ${date}`,
     today: 'Today',
     previous: 'Previous period',
     next: 'Next period',

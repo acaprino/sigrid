@@ -22,6 +22,10 @@ import { Tooltip } from '../primitives/tooltip'
 import { Empty } from '../components/empty'
 import type { Words } from '../words'
 import {
+  addDays,
+  chooseTimelineRange,
+  type ScheduleRange,
+  type ScheduleRangeOptions,
   dayOfWeek,
   layoutTimelineRows,
   parseScheduleDate,
@@ -54,7 +58,7 @@ const DAY_MINUTES = 24 * 60
 /** The key of the trailing row, the one of events that name no row: not an id an app writes. */
 const NO_ROW = '\u0000'
 
-export type TimelineViewProps<T extends ScheduleEvent> = {
+export type TimelineViewProps<T extends ScheduleEvent> = ScheduleRangeOptions & {
   /** Accessible name of the grid: the period shown. */
   label: string
   today: string
@@ -165,6 +169,7 @@ export function TimelineView<T extends ScheduleEvent>({
   onEventSelect,
   onDayPress,
   onSlotSelect,
+  range, onRangeSelect, onRangeCancel, isUnavailable, rangeUnit,
   onDropOnRow,
   onEventDoneChange,
   renderEvent,
@@ -174,6 +179,33 @@ export function TimelineView<T extends ScheduleEvent>({
   const todayRef = React.useRef<HTMLDivElement>(null)
   const [cursor, setCursor] = React.useState<{ row: string; date: string } | null>(null)
   const [dropCell, setDropCell] = React.useState<{ row: string; date: string } | null>(null)
+
+  const [ownRange, setOwnRange] = React.useState<ScheduleRange | null>(null)
+  const [anchor, setAnchor] = React.useState<ScheduleRange | null>(null)
+  const [notice, setNotice] = React.useState('')
+  const selection = range === undefined ? ownRange : range
+  const interactive = Boolean(onRangeSelect || onSlotSelect)
+
+  function pick(date: string, row: string | null, label: string) {
+    if (!onRangeSelect) {
+      onSlotSelect?.({ date, allDay: true, row })
+      return
+    }
+    const current = anchor && selection?.row === anchor.row && selection.start === anchor.start && selection.end === anchor.end
+    const next = chooseTimelineRange(current ? anchor : null, row, date, isUnavailable)
+    const format = (day: string) => fmt.rangeFmt.format(dateToLocalDate(day))
+    const barrier = next.blocked ? words.occupied(label, format(next.blocked)) : ''
+    if (!next.range) {
+      setNotice(barrier)
+      return
+    }
+    const { start, end } = next.range
+    setNotice([barrier, words.selectedRange(label, format(start), format(end)),
+      rangeUnit === 'nights' && words.departure(format(addDays(end, 1)))].filter(Boolean).join(' · '))
+    if (range === undefined) setOwnRange(next.range)
+    setAnchor(next.complete ? null : next.range)
+    onRangeSelect(next.range)
+  }
 
   const layout = React.useMemo(() => layoutTimelineRows(dates, rows, events, rowOf), [dates, rows, events, rowOf])
   const groups = React.useMemo(() => groupRows(layout), [layout])
@@ -257,6 +289,10 @@ export function TimelineView<T extends ScheduleEvent>({
 
   return (
     <div data-slot="schedule-timeline" data-compact={compact || undefined} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      {onRangeSelect && (
+        <div role="status" aria-atomic="true" data-slot="schedule-range-status"
+          className="shrink-0 px-3 text-sm text-ink-soft wrap-anywhere not-empty:py-2">{notice}</div>
+      )}
       <div
         ref={scrollRef}
         role="grid"
@@ -391,26 +427,42 @@ export function TimelineView<T extends ScheduleEvent>({
                           {dates.map((date, column) => {
                             const isToday = date === today
                             const isWeekend = fmt.weekend.has(dayOfWeek(date))
+                            const occupied = Boolean(onRangeSelect && isUnavailable?.(date, rowId))
+                            const selected = !occupied && selection?.row === rowId && selection.start <= date && selection.end >= date
+                            const dayLabel = interactive ? fmt.fullDay.format(dateToLocalDate(date)) : ''
                             const isDropTarget = dropCell?.row === rowKey && dropCell.date === date
                             return (
                               <div
                                 key={date}
                                 role="gridcell"
                                 data-slot="schedule-timeline-cell"
-                                tabIndex={onSlotSelect ? (cursorRow === item && date === cursorDate ? 0 : -1) : undefined}
-                                aria-label={onSlotSelect ? words.addAt(`${rowLabel}, ${fmt.fullDay.format(dateToLocalDate(date))}`) : undefined}
+                                tabIndex={interactive ? (cursorRow === item && date === cursorDate ? 0 : -1) : undefined}
+                                aria-selected={onRangeSelect || range ? selected : undefined}
+                                aria-disabled={occupied || undefined}
+                                aria-label={onRangeSelect
+                                  ? occupied ? words.occupied(rowLabel, dayLabel) : `${rowLabel}, ${dayLabel}, ${words.available}`
+                                  : onSlotSelect ? words.addAt(`${rowLabel}, ${dayLabel}`) : undefined}
                                 onFocus={() => setCursor({ row: rowKey, date })}
                                 onKeyDown={(e) => {
-                                  if (!onSlotSelect || e.nativeEvent.isComposing) return
+                                  if (!interactive || e.nativeEvent.isComposing) return
+                                  if (onRangeSelect && e.key === 'Escape' && (selection || anchor)) {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    setAnchor(null)
+                                    setOwnRange(null)
+                                    setNotice(words.cancelled)
+                                    onRangeCancel?.()
+                                    return
+                                  }
                                   if (e.key !== 'Enter' && e.key !== ' ') return moveCell(e, column)
                                   e.preventDefault()
-                                  if (!e.repeat) onSlotSelect({ date, allDay: true, row: rowId })
+                                  if (!e.repeat) pick(date, rowId, rowLabel)
                                 }}
                                 data-date={date}
                                 data-today={isToday || undefined}
                                 data-weekend={isWeekend || undefined}
                                 data-drop-target={isDropTarget || undefined}
-                                onClick={onSlotSelect ? () => onSlotSelect({ date, allDay: true, row: rowId }) : undefined}
+                                onClick={interactive ? () => pick(date, rowId, rowLabel) : undefined}
                                 onDragOver={(e) => {
                                   if (!canDrag || !hasScheduleDragType(e)) return
                                   e.preventDefault()
@@ -434,8 +486,13 @@ export function TimelineView<T extends ScheduleEvent>({
                                   FOCUS_RING_INSET,
                                   isWeekend && 'bg-paper-2/60',
                                   isDropTarget && 'bg-selected/60',
+                                  onRangeSelect && (occupied ? 'cursor-not-allowed bg-paper-2' : 'cursor-pointer'),
+                                  selected && 'border-y-2 border-ink bg-selected',
+
                                 )}
-                              />
+                              >
+                                {occupied && <span aria-hidden="true" className="absolute ps-1 text-xs text-ink-mute">×</span>}
+                              </div>
                             )
                           })}
                         </div>
@@ -443,6 +500,7 @@ export function TimelineView<T extends ScheduleEvent>({
                         {/* Bars on half-day columns, one grid row for each lane */}
                         <div
                           style={halfCols}
+                          inert={onRangeSelect ? true : undefined}
                           className="pointer-events-none relative z-10 grid min-h-(--row-height) content-center gap-y-1 py-2"
                         >
                           {item.placements.map((placement) => {

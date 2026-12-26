@@ -71,6 +71,8 @@ export const patterns: Record<DemoId, string> = {
   overlays: 'modal dialog drawer finestra modale sovrapposizione',
   confirm: 'confirmation dialog delete account eliminazione conferma azione distruttiva',
   'permission-request': 'consent privacy permissions approval expiry richiesta permessi consenso autorizzazione approvazione scadenza ricevuta',
+  'snapshot-card': 'lettura aggiornamento dati incompleti ora rileggi',
+  'comparison-list': 'confronta prezzi offerte tariffe confronto differenze',
   'change-summary': 'review changes riepilogo modifiche',
   'tool-call-card': 'tool execution chiamata strumento',
   conversation: 'chat history cronologia conversazione messaggi',

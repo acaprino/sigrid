@@ -191,6 +191,9 @@ by `sigrid-catalog --packs`. The frame is the app's own: a theme change never mo
 
 ## Choose a part by its job
 
+Use `SnapshotCard` for a time-stamped reading and `ComparisonList` for offers. For availability, share the
+excluded dates between `Schedule` and the date fields. See [offers and dates](docs/chat-offers-and-ranges.md).
+
 Classify each exported part by what it does for the person using it. Pick the part that covers the
 requested interaction. State, implementation size and the weight of a dependency do not determine the level.
 
