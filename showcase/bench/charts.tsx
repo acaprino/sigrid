@@ -1,6 +1,6 @@
 // Isolated bench for Sigrid's charting & diagram components:
 // statistical charts (`LineChart`, `BarChart`, `ComboChart`, `PieChart`, `RadialGauge`),
-// `Sparkline` tones, `Treemap`, `FileMap`, `Heatmap`, and `MermaidDiagram`.
+// `Sparkline` tones, `Treemap`, `FileMap` (kinds, a neutral kind, and actors at work on the files), `Heatmap`, and `MermaidDiagram`.
 import * as React from 'react'
 import {
   Button,
@@ -25,6 +25,7 @@ import {
   type ChartSeries,
   type FileMapFile,
   type HeatmapDay,
+  type TreemapActor,
   type TreemapItem,
 } from '../../src/chart'
 import { MermaidDiagram } from '../../src/mermaid'
@@ -132,8 +133,20 @@ const REPO_FILES: readonly FileMapFile[] = [
   { path: 'src/app/state.ts', size: 190, kind: 'TypeScript' },
   { path: 'src/ui/chart.tsx', size: 340, kind: 'TypeScript' },
   { path: 'src/ui/theme.css', size: 170, kind: 'CSS' },
-  { path: 'docs/guide.md', size: 240, kind: 'Markdown' },
+  { path: 'docs/guide.md', size: 240, kind: 'Markdown', hue: 'neutral' },
   { path: 'docs/api.md', size: 160, kind: 'Markdown' },
+]
+
+// Two agents on those files, step by step: where each is, what it does there, and what it changed when it leaves.
+const AGENTS: readonly Pick<TreemapActor, 'id' | 'name' | 'task'>[] = [
+  { id: 'auth', name: 'Auth agent', task: 'Adding token refresh' },
+  { id: 'ui', name: 'UI agent' },
+]
+type AgentStop = readonly [path: string, action: 'edit' | 'read']
+const AGENT_STEPS: readonly Record<string, AgentStop>[] = [
+  { auth: ['src/app/main.ts', 'edit'], ui: ['src/ui/chart.tsx', 'read'] },
+  { auth: ['src/app/router.ts', 'edit'], ui: ['src/ui/chart.tsx', 'edit'] },
+  { auth: ['src/app/router.ts', 'edit'], ui: ['src/app/router.ts', 'edit'] },
 ]
 
 // 5 full weeks (Sun 2026-02-08 to Sat 2026-03-14): 2 labeled month headers, levels 0..4, fits cleanly even at 240px and 390px touch.
@@ -170,6 +183,18 @@ export default function ChartsBench() {
   const [selectedLang, setSelectedLang] = React.useState<string | null>('ts')
   const [selectedFile, setSelectedFile] = React.useState<string | null>('src/app/main.ts')
   const [selectedDay, setSelectedDay] = React.useState<string | null>('2026-02-11')
+  const [agentStep, setAgentStep] = React.useState(0)
+  // Each edit of the steps before this one is a change of 64 lines added and 12 removed, by who made it.
+  const agentFiles = React.useMemo<readonly FileMapFile[]>(
+    () =>
+      REPO_FILES.map(({ path, size }) => ({
+        path,
+        size,
+        changes: AGENT_STEPS.slice(0, agentStep).flatMap((stops) => Object.entries(stops).flatMap(([by, [at, action]]) => (at === path && action === 'edit' ? [{ by, added: 64, removed: 12 }] : []))),
+      })),
+    [agentStep],
+  )
+  const agents = React.useMemo<readonly TreemapActor[]>(() => AGENTS.map((agent) => ({ ...agent, at: AGENT_STEPS[agentStep]![agent.id]![0], action: AGENT_STEPS[agentStep]![agent.id]![1] })), [agentStep])
   const [showMermaidSource, setShowMermaidSource] = React.useState(false)
 
   const lineSeries = React.useMemo<readonly ChartSeries[]>(
@@ -188,7 +213,7 @@ export default function ChartsBench() {
       <Column gap="xs">
         <Heading level={1}>Charts bench</Heading>
         <Text variant="muted" data-testid="charts-telemetry">
-          forecast:{showForecast ? 'on' : 'off'} bars:{barsMode} barSel:{selectedBarSeries ?? 'none'} pieSel:{selectedSlice ?? 'none'} gauge:{gaugeValue}% treemap:{selectedLang ?? 'none'} filemap:{selectedFile ?? 'none'} heatmap:{selectedDay ?? 'none'} mermaid:{showMermaidSource ? 'source' : 'diagram'}
+          forecast:{showForecast ? 'on' : 'off'} bars:{barsMode} barSel:{selectedBarSeries ?? 'none'} pieSel:{selectedSlice ?? 'none'} gauge:{gaugeValue}% treemap:{selectedLang ?? 'none'} filemap:{selectedFile ?? 'none'} agents:{agentStep} heatmap:{selectedDay ?? 'none'} mermaid:{showMermaidSource ? 'source' : 'diagram'}
         </Text>
       </Column>
 
@@ -376,6 +401,15 @@ export default function ChartsBench() {
             onSelect={setSelectedFile}
             height={240}
           />
+        </Column>
+        <Column gap="sm" data-testid="agentmap-box">
+          <Heading level={3}>Agents at work</Heading>
+          <Cluster gap="md">
+            <Button variant="outline" size="sm" onClick={() => setAgentStep((step) => (step + 1) % AGENT_STEPS.length)}>
+              Next agent step
+            </Button>
+          </Cluster>
+          <FileMap aria-label="Agents at work" files={agentFiles} actors={agents} formatValue={(v) => `${v} lines`} height={240} />
         </Column>
       </Column>
 

@@ -1469,6 +1469,10 @@ export interface Words {
     /** In a `Treemap`: the name of the part that holds what is too small to draw, and how a part is read («Python: 412 files, 38%»). */
     readonly other: string
     readonly share: (name: string, value: string, percent: string) => string
+    /** In a `Treemap` with actors: who is editing or reading a part («Auth agent editing»), and two editing the same part. */
+    readonly actorEditing: (name: string) => string
+    readonly actorReading: (name: string) => string
+    readonly conflict: string
     /** In a `Heatmap`: the ends of the intensity legend, an empty day, a day readout and the figure summary. */
     readonly less: string
     readonly more: string
@@ -2834,6 +2838,9 @@ export const DEFAULT_WORDS: Words = {
     seriesSummary: (series, points) => `${plural(series, 'series', 'series')}, ${plural(points, 'point', 'points')}`,
     other: 'Other',
     share: (name, value, percent) => `${name}: ${value}, ${percent}%`,
+    actorEditing: (name) => `${name} editing`,
+    actorReading: (name) => `${name} reading`,
+    conflict: 'conflict',
     less: 'Less',
     more: 'More',
     noActivity: 'No activity',

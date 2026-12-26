@@ -37400,11 +37400,11 @@
     },
     {
      "file": "src/components/Treemap.tsx",
-     "about": "A whole and the weight of its parts, as a map of tiles: each part is a rectangle whose area is its share (the\nlanguages of a repository by their files, the folders of a disk by their size, a budget by its entries). It reads\nwell where the parts are many and of very different weight, where a pie has too many slices and a bar chart too\nmany rows. It needs nothing of Recharts: the tiles are laid out here (squarified, so they stay close to squares)\nand drawn as the page's own elements.\nThe colours are Sigrid's, never the app's (R10, R11): each part takes a tint of the eighteen (`hue`, or the next\nfree one), drawn on the quiet steps of that tint's twelve-step scale in the page's scheme and the chart's tone: a\ntile is the background of a component (step 3; step 4 under the pointer, step 5 chosen), its words the tint's own\nink (step 12), so every tile has the same weight to the eye and the map stays calm. Never a saturated block.\nThe parts are drawn largest first; those beyond `maxItems` are one neutral tile, «Other». A tile too small for its\nname shows none: a line under the map says the part under the pointer or with the focus, whole, and the legend\n(an 8px dot, the name, the figures) holds every tint. For screen readers the map is a list, each part read whole\n(«Python: 412 files, 38%»). With `onSelect` a tile is a button, and the chosen one is pressed.\nTwo things make it the map of a tree of things: a part's `group` (the folder it is in) draws the parts of one group\ntogether in a quiet frame with the group's name, the frames themselves sized by what they hold; a part's `kind`\n(its language, its type) gives one tint to every part of that kind, and the legend then lists the kinds with their\nweight. `FileMap` is that map for the files of a repository, from their paths.\nThe shares are of the parts drawn, or of a larger whole the app names (`total`: a drive's size, beside the folders\nlisted on it), so that the map and a list beside it say the same share; the tiles still fill the map.\nWith motion on a tile's colour eases under the pointer, and when the parts change (a scan that goes on, a filter)\nthe tiles and the frames move to their new places and sizes in the time of a progress; a change of the box's width\nmoves nothing, and nothing moves at the first paint.",
+     "about": "A whole and the weight of its parts, as a map of tiles: each part is a rectangle whose area is its share (the\nlanguages of a repository by their files, the folders of a disk by their size, a budget by its entries). It reads\nwell where the parts are many and of very different weight, where a pie has too many slices and a bar chart too\nmany rows. It needs nothing of Recharts: the tiles are laid out here (squarified, so they stay close to squares)\nand drawn as the page's own elements.\nThe colours are Sigrid's, never the app's (R10, R11): each part takes a tint of the eighteen (`hue`, or the next\nfree one), drawn on the quiet steps of that tint's twelve-step scale in the page's scheme and the chart's tone: a\ntile is the background of a component (step 3; step 4 under the pointer, step 5 chosen), its words the tint's own\nink (step 12), so every tile has the same weight to the eye and the map stays calm. Never a saturated block.\nThe parts are drawn largest first; those beyond `maxItems` are one neutral tile, «Other». A tile too small for its\nname shows none: a line under the map says the part under the pointer or with the focus, whole, and the legend\n(an 8px dot, the name, the figures) holds every tint. For screen readers the map is a list, each part read whole\n(«Python: 412 files, 38%»). With `onSelect` a tile is a button, and the chosen one is pressed.\nTwo things make it the map of a tree of things: a part's `group` (the folder it is in) draws the parts of one group\ntogether in a quiet frame with the group's name, the frames themselves sized by what they hold; a part's `kind`\n(its language, its type) gives one tint to every part of that kind, and the legend then lists the kinds with their\nweight. `FileMap` is that map for the files of a repository, from their paths.\nThe shares are of the parts drawn, or of a larger whole the app names (`total`: a drive's size, beside the folders\nlisted on it), so that the map and a list beside it say the same share; the tiles still fill the map.\nWith motion on a tile's colour eases under the pointer, and when the parts change (a scan that goes on, a filter)\nthe tiles and the frames move to their new places and sizes in the time of a progress; a change of the box's width\nmoves nothing, and nothing moves at the first paint.\nA tint can also say a state instead of a kind (read, not read): the app names the tint of each kind, and `neutral`\nfor the kind that is the rule, so only the exception takes colour.\nWith `actors` it is the map of a work in progress (coding agents on the files of a repository): each actor takes a\ntint, a part is drawn in the tint of who is editing it or changed it last and the others stay neutral, a part someone\nonly reads has a dashed edge, and a part has its changes in place of its share («+64 −12»). Each actor is a disc of\nits tint on the part it is at, and goes to the next part in the time of a progress; when it comes to edit a part one\nlight passes over it (`Attention`), once. Two actors editing one part are a conflict: a still warning tile with its\nmark, never a blink. The legend is then the actors, each a toggle with the parts it touched: pressed, the other parts\nfade and the line under the map says what it is doing. A screen reader hears each move, politely.",
      "components": [
       {
        "name": "FileMap",
-       "doc": "The files of a repository as a map: a tile for each file, as large as its weight, in the frame of its folder and in the tint of its kind. `selected` and `onSelect` speak of a file by its path.",
+       "doc": "The files of a repository as a map: a tile for each file, as large as its weight, in the frame of its folder and in the tint of its kind. `selected` and `onSelect` speak of a file by its path, and so does an actor's `at`.",
        "props": [
         {
          "name": "tone",
@@ -37450,6 +37450,11 @@
          "name": "total",
          "type": "number",
          "doc": "The whole the shares are of, where it is larger than the parts (a drive's size, beside the folders listed on it): the share of each part, in its tile, in the line under the map and in the legend, is of it. The tiles still fill the map. Absent, or not larger than the parts: the sum of the parts."
+        },
+        {
+         "name": "actors",
+         "type": "readonly TreemapActor[]",
+         "doc": "Who is at work on the parts. With it the tints are the actors' (a part takes the tint of who edits it or changed it last, the others are neutral), each actor is a disc on the part it is at, and the legend is the actors, as toggles."
         },
         {
          "name": "files",
@@ -37526,6 +37531,11 @@
          "doc": "The whole the shares are of, where it is larger than the parts (a drive's size, beside the folders listed on it): the share of each part, in its tile, in the line under the map and in the legend, is of it. The tiles still fill the map. Absent, or not larger than the parts: the sum of the parts."
         },
         {
+         "name": "actors",
+         "type": "readonly TreemapActor[]",
+         "doc": "Who is at work on the parts. With it the tints are the actors' (a part takes the tint of who edits it or changed it last, the others are neutral), each actor is a disc on the part it is at, and the legend is the actors, as toggles."
+        },
+        {
          "name": "className",
          "type": "string"
         }
@@ -37559,7 +37569,74 @@
         {
          "name": "kind",
          "type": "string",
-         "doc": "What it is (its language, its type): the files of one kind share a tint. Absent: its extension."
+         "doc": "What it is (its language, its type, its state): the files of one kind share a tint. Absent: its extension."
+        },
+        {
+         "name": "hue",
+         "type": "\"orchid\" | \"neutral\" | \"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"magenta\" | \"pink\" | \"burgundy\"",
+         "doc": "The tint of its kind, by name, or `neutral` for the kind with no colour (a state that is the rule: «Read»). Absent: the next free one."
+        },
+        {
+         "name": "changes",
+         "type": "readonly TreemapChange[]",
+         "doc": "What was changed in it, oldest first: its tile says the sums («+64 −12»), and with `actors` the last one tints it."
+        }
+       ]
+      },
+      {
+       "name": "TreemapActor",
+       "doc": "Someone at work on the parts of a `Treemap`: a coding agent on the files of a repository.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true,
+         "doc": "Its name, in the legend and for screen readers."
+        },
+        {
+         "name": "hue",
+         "type": "\"orchid\" | \"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"magenta\" | \"pink\" | \"burgundy\"",
+         "doc": "One of Sigrid's eighteen tints, by name. Absent: the next one no other actor asked for (blue for the first)."
+        },
+        {
+         "name": "at",
+         "type": "string",
+         "doc": "The part it is at now, by its `id` (in a `FileMap`, the file's path). Absent: it is at none."
+        },
+        {
+         "name": "action",
+         "type": "\"read\" | \"edit\"",
+         "doc": "What it does there: `edit` (the default) fills the part with its tint; `read` only gives it a dashed edge."
+        },
+        {
+         "name": "task",
+         "type": "string",
+         "doc": "What it is working on, in a few words: said in the line under the map while the actor is chosen."
+        }
+       ]
+      },
+      {
+       "name": "TreemapChange",
+       "doc": "One change made to a part of a `Treemap`.",
+       "fields": [
+        {
+         "name": "by",
+         "type": "string",
+         "doc": "Who made it, by the `id` of an actor: with `actors`, the last one tints the part."
+        },
+        {
+         "name": "added",
+         "type": "number",
+         "doc": "What it added and what it took away (lines, where the parts are files): the tile says their sums, «+64 −12»."
+        },
+        {
+         "name": "removed",
+         "type": "number"
         }
        ]
       },
@@ -37586,8 +37663,8 @@
         },
         {
          "name": "hue",
-         "type": "\"orchid\" | \"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"magenta\" | \"pink\" | \"burgundy\"",
-         "doc": "One of Sigrid's eighteen tints, by name. Absent: the next one no other part asked for."
+         "type": "\"orchid\" | \"neutral\" | \"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"magenta\" | \"pink\" | \"burgundy\"",
+         "doc": "One of Sigrid's eighteen tints, by name, or `neutral` for a part with no colour (the state that is the rule). Absent: the next one no other part asked for."
         },
         {
          "name": "kind",
@@ -37603,6 +37680,11 @@
          "name": "detail",
          "type": "string",
          "doc": "Its whole name, where `label` is the short one (a file's path): read by screen readers and in the line under the map."
+        },
+        {
+         "name": "changes",
+         "type": "readonly TreemapChange[]",
+         "doc": "What was changed in it, oldest first: the tile says the sums in place of its share."
         }
        ]
       }

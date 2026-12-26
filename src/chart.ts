@@ -33,7 +33,7 @@ export {
   type RadialGaugeItem,
   type RadialGaugeProps,
 } from './components/Chart'
-export { FileMap, Treemap, layoutTreemap, type FileMapFile, type FileMapProps, type TreemapItem, type TreemapProps } from './components/Treemap'
+export { FileMap, Treemap, layoutTreemap, type FileMapFile, type FileMapProps, type TreemapActor, type TreemapChange, type TreemapItem, type TreemapProps } from './components/Treemap'
 export {
   Heatmap,
   heatmapColors,

@@ -178,6 +178,8 @@ export function auditPage(options) {
     // A drawing of a density at a quarter of its size: its gaps are the density's, scaled.
     'density-preview': { spaces: true },
     'treemap-tile': { styles: true, small: true },
+    // The disc of an actor on the tile of the part it is at: placed by the tile, in the actor's tint.
+    'treemap-actor-mark': { styles: true, small: true },
     'virtual-list': { styles: true },
     'emoji-picker-list': { styles: true },
     'tree-window': { styles: true },

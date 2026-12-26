@@ -101,7 +101,7 @@ export const patterns: Record<DemoId, string> = {
   'bar-list': 'ranking comparison classifica confronto barre',
   'category-bar': 'breakdown proportions categorie ripartizione',
   tracker: 'activity history cronologia attività daily habit run abitudine giorni di fila',
-  treemap: 'hierarchy distribution mappa gerarchica',
+  treemap: 'hierarchy distribution mappa gerarchica repository map file state coding agents at work mappa del repository stato dei file agenti al lavoro conflitto',
   heatmap: 'activity calendar streak calendario intensità attività habit days practised abitudine giorni di fila costanza',
   'mermaid-diagram': 'flowchart diagramma di flusso',
   'geo-map': 'mappa luogo posizione puntina raggio metri distanza coordinate location place pin radius geofence',

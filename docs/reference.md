@@ -1392,6 +1392,14 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   Sigrid's, on the quiet steps of each tint's scale; an app passes no colour. With `onSelect` a tile is a button.
   `total` names a whole larger than the parts (a drive's size, beside the folders listed on it): every share is of it,
   so the map says the share a list beside it says, and the tiles still fill the map.
+  A tint can say a state in place of a kind: name the `hue` of each kind and give `neutral` to the state that is the
+  rule («Read»), so only the exceptions take colour. A part's `changes` (`added`, `removed`, and `by`, an actor's `id`)
+  show their sums in its tile («+64 −12») in place of its share. `actors` makes it the map of a work in progress, such
+  as coding agents on the files of a repository: each `{ id, name, at, action, task }` takes a tint and is a disc on
+  the part it is `at` (in a `FileMap`, the file's path), full where it edits and a ring where it reads; a part is in
+  the tint of who edits it or changed it last and the others are neutral, two editors on one part are a still warning
+  tile that says «conflict», and the legend is the actors, each a toggle that keeps its parts and fades the others.
+  A screen reader hears each move in a polite live region. The app gives the data and moves nothing itself.
 - `AgentSteering` (`/assemblies`) is an agent steered while it runs: its plan as `Steps`, the notes that wait for its
   next step, and the field a note is written in (pass `composer={false}` when paired beside `Chat`, whose own
   `PromptInput` already owns the screen's single composer, R3). Enter or the field's button queues a note (`onQueue`); Ctrl+Enter or
