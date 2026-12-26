@@ -286,7 +286,8 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await page.emulateMedia({ forcedColors: 'active' })
     const region = inlineSection.locator('[data-toasts]')
     await expect(region).toHaveCSS('outline-style', 'none')
-    await page.keyboard.press('Shift')
+    // The ring follows the keyboard: WebKit draws none on a focus moved after a click, whatever other key came between.
+    await page.keyboard.press('Tab')
     await region.focus()
     await expect(region).toHaveCSS('outline-style', 'solid')
     await region.blur()
