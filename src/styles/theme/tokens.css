@@ -448,6 +448,17 @@
     --pad-xs: var(--density-pad-xs, 10px);
     --row-height: var(--density-row-height, 40px);
     --row-pad: var(--density-row-pad, 10px);
+    --row-lines-pad: 0.5rem;
+    --row-gap: 0.75rem;
+    --bar-room: 1rem;
+    --strip-touch: var(--touch-target);
+    --foot-pad: 0.75rem;
+    --panel-tools-gap: 0.5rem;
+  }
+  /* What compact density also takes from the inside of a row: the room over and under its lines, and between its parts. */
+  [data-density="compact"] {
+    --row-lines-pad: 0.25rem;
+    --row-gap: 0.5rem;
   }
   @media (pointer: coarse) {
     :where(:root, [data-density]) {
@@ -456,6 +467,26 @@
       --control-xs: max(var(--touch-control), var(--density-control-xs, 28px));
       --row-height: max(var(--touch-target), var(--density-row-height, 40px));
     }
+    /* The floors above bring a compact control back to 36px and a row to 44px, so with a finger compact density is
+       told by the room around them: the bars, the strip of state (nothing in it is a row) and the head of a panel
+       (the owner, 2026-12-26). What is pressed keeps its floors. */
+    [data-density="compact"] {
+      --bar-room: 0.5rem;
+      --strip-touch: 2rem;
+      --foot-pad: 0.5rem;
+      --panel-head-pad: 0.25rem 0;
+      --panel-tools-pad: 0.25rem;
+      --panel-tools-gap: 0.25rem;
+    }
+  }
+  /* The same on a preview drawn as a phone under a mouse (`data-touch-text`, below). */
+  [data-density="compact"][data-touch-text] {
+    --bar-room: 0.5rem;
+    --strip-touch: 2rem;
+    --foot-pad: 0.5rem;
+    --panel-head-pad: 0.25rem 0;
+    --panel-tools-pad: 0.25rem;
+    --panel-tools-gap: 0.25rem;
   }
 }
 
@@ -535,7 +566,7 @@
 }
 
 /* The title bar (src/layout/title-bar.tsx): its height follows the density (a dense control and 8px above and
-   below it). `--titlebar-start` and `--titlebar-end` are the room the system keeps for its own window buttons over the
+   below it, 4px at compact density with a finger). `--titlebar-start` and `--titlebar-end` are the room the system keeps for its own window buttons over the
    page: an installed web app with the window-controls overlay reports it through `env(titlebar-area-*)`, in a browser
    tab it is zero, and an app whose host says nothing sets the two itself. The bar moves the window (`app-region`),
    and every control inside it does not, so it stays a control. A compact bar is the smallest control and 2px above
@@ -546,7 +577,7 @@
     --titlebar-end: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
   }
   :where(:root, [data-density]) {
-    --titlebar-height: calc(var(--control-sm) + 1rem);
+    --titlebar-height: calc(var(--control-sm) + var(--bar-room));
   }
 }
 

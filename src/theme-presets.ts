@@ -129,7 +129,7 @@ export const DREAMDIVER_THEME: ThemePreset = {
     keys: 'boxed',
     tabs: 'bold',
     statusStrip: 'tall',
-    room: 'compact',
+    room: 'snug',
     surfaces: {
       // design-check-ignore-next-line color-value: slate light surface ladder for Dreamdiver, so the sheet reads on its window ground
       light: { paper: '#f3f5f7', sidebar: '#e4e8ed', raised: '#ffffff', line: '#d1d6de', ink: '#131823', mute: '#535f70' },

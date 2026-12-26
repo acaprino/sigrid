@@ -231,7 +231,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(dd.keys).toBe('boxed')
   expect(dd.tabs).toBe('bold')
   expect(dd.statusStrip).toBe('tall')
-  expect(dd.room).toBe('compact')
+  expect(dd.room).toBe('snug')
   expect(dd.radii?.chip).toBe(4)
   expect(themePresetById('dreamdiver').density.control.md).toBe(32)
   expect(themePresetById('dreamdiver').font).toBe('instrument')
