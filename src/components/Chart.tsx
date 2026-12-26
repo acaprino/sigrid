@@ -283,6 +283,7 @@ function ChartFrame({
   className,
   legend,
   center,
+  beside = false,
   children,
 }: {
   figureRef: React.RefObject<HTMLElement | null>
@@ -294,6 +295,8 @@ function ChartFrame({
   className?: string | undefined
   legend?: React.ReactNode
   center?: React.ReactNode
+  /** A round plot in a wide frame: the legend stands beside it, in the room its sides leave, so the ring takes the whole height. */
+  beside?: boolean | undefined
   children: React.ReactNode
 }) {
   const words = useWords()
@@ -304,7 +307,7 @@ function ChartFrame({
     if (el) el.style.setProperty('--chart-ground', groundOf(el) ?? 'var(--color-paper)')
   })
   return (
-    <figure ref={figureRef} aria-label={label} data-slot="chart" className={cn('m-0 w-full min-w-0 [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:-outline-offset-2 [&_.recharts-surface:focus-visible]:outline-ring', className)}>
+    <figure ref={figureRef} aria-label={label} data-slot="chart" className={cn('@container/chart m-0 w-full min-w-0 [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:-outline-offset-2 [&_.recharts-surface:focus-visible]:outline-ring', className)}>
       {!empty ? (
         <figcaption className="sr-only">
           {label}: {words.chart.seriesSummary(seriesCount, pointCount)}
@@ -315,9 +318,10 @@ function ChartFrame({
           {words.chart.empty}
         </div>
       ) : (
-        <div style={{ minHeight: height }} className="flex w-full min-w-0 flex-col">
+        <div style={{ minHeight: height, '--chart-side': `${height}px` } as React.CSSProperties}
+          className={cn('flex w-full min-w-0 flex-col', beside && '@md/chart:flex-row @md/chart:items-center @md/chart:justify-center @md/chart:gap-6 @md/chart:[&>[data-slot=chart-legend]]:min-w-0 @md/chart:[&>[data-slot=chart-legend]]:shrink @md/chart:[&>[data-slot=chart-legend]]:flex-col @md/chart:[&>[data-slot=chart-legend]]:pt-0')}>
           {/* Keep the plot usable when a narrow legend wraps onto several rows. */}
-          <div className="relative min-w-0 flex-1" style={{ height: 0, minHeight: Math.min(height, 120) }}>
+          <div className={cn('relative h-0 min-w-0 flex-1', beside && '@md/chart:size-(--chart-side) @md/chart:flex-none')} style={{ minHeight: Math.min(height, 120) }}>
             <div className="absolute inset-0">{children}</div>
             {center}
           </div>
@@ -356,7 +360,13 @@ const OVER_PLOT = { zIndex: DefaultZIndexes.label, halo: { stroke: 'var(--chart-
 /** How far a band's name is from the band's top start, as Recharts places a label inside. */
 const BAND_LABEL_OFFSET = 5
 const NUMERIC_AXIS_TICK = { ...AXIS_TICK, fontFamily: 'var(--font-numeric, var(--font-sans))', fontStretch: 'var(--font-numeric-stretch, normal)', fontVariantNumeric: 'tabular-nums' } as const
-const CHART_MARGIN = { top: 24, right: 16, bottom: 4, left: 8 }
+/** The room around the axes: half a label over the first tick, and at the end half the name of the last point. */
+const CHART_MARGIN = { top: 8, right: 16, bottom: 0, left: 0 }
+/** What is written over the plot (the name of a target, a point or a band) needs a line of its own above it. */
+const NAMED_MARGIN = { ...CHART_MARGIN, top: 24 }
+const marginOf = (...named: (readonly unknown[] | undefined)[]) => (named.some((marks) => marks?.length) ? NAMED_MARGIN : CHART_MARGIN)
+/** The height of the names under the plot: one line of 12px and the gap over it (Recharts keeps 30px). */
+const NAMES_HEIGHT = 22
 const TOOLTIP_WRAPPER = { maxWidth: '100%', pointerEvents: 'auto' } as const
 
 // On a tall plot the five default numeric ticks have ample room, even with extra
@@ -655,9 +665,9 @@ export function LineChart<Row extends Record<string, unknown>>({
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className}
       legend={(legendOn || banded.legend.length > 0) && <ChartLegend selected={selected} onSelect={onSelect} payload={[...(legendOn ? legendItems(series, colors, styles, true) : []), ...banded.legend]} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
-        <Plot title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN} stackOffset={isPercent ? 'expand' : undefined}>
+        <Plot title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={marginOf(targets, points, bands)} stackOffset={isPercent ? 'expand' : undefined}>
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
-          <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
+          <XAxis height={NAMES_HEIGHT} dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
           <ValueAxis domain={yBounds} tickFormatter={tickFormatter} />
           {referenceBands(bands, false, false, banded.onFit)}
           {showZero ? <ReferenceLine y={0} stroke="var(--color-line)" /> : null}
@@ -749,7 +759,7 @@ export function BarChart<Row extends Record<string, unknown>>({
   const legendOn = showLegend ?? series.length > 1
   const ticks = !horizontal && xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
   const rows = data as Row[]
-  const margin = !valueAxisOn && !horizontal ? { top: 8, right: 2, left: 2, bottom: 0 } : CHART_MARGIN
+  const margin = !valueAxisOn && !horizontal ? { top: 8, right: 2, left: 2, bottom: 0 } : marginOf(targets, points, bands)
   const banded = useTightBands(bands, targets)
   const hasSelection = selected !== undefined && selected !== null
   const percentDomain: [number, number] | undefined = isPercent ? [0, 1] : undefined
@@ -771,12 +781,12 @@ export function BarChart<Row extends Record<string, unknown>>({
           {gridOn ? <CartesianGrid vertical={horizontal} horizontal={!horizontal} stroke="var(--line-subtle)" /> : null}
           {horizontal ? (
             <>
-              <XAxis type="number" domain={percentDomain} hide={!valueAxisOn} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={tickFormatter} />
+              <XAxis height={NAMES_HEIGHT} type="number" domain={percentDomain} hide={!valueAxisOn} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={tickFormatter} />
               <YAxis type="category" dataKey={xKey as string} tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={formatX} />
             </>
           ) : (
             <>
-              <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
+              <XAxis height={NAMES_HEIGHT} dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
               <ValueAxis domain={percentDomain} hide={!valueAxisOn} width={valueAxisOn ? 'auto' : 0} tickFormatter={tickFormatter} />
             </>
           )}
@@ -799,7 +809,7 @@ export function BarChart<Row extends Record<string, unknown>>({
               }
               fillOpacity={hasSelection && selected !== s.key ? 0.24 : 1}
               radius={isStacked || minimal ? 0 : 4}
-              maxBarSize={minimal ? 48 : 32}
+              maxBarSize={48}
               isAnimationActive={false}
               className={onSelect ? 'cursor-pointer' : undefined}
               onClick={onSelect ? () => onSelect(selected === s.key ? null : s.key) : undefined}
@@ -886,10 +896,10 @@ export function ComboChart<Row extends Record<string, unknown>>({
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className}
       legend={(legendOn || banded.legend.length > 0) && <ChartLegend selected={selected} onSelect={onSelect} payload={[...seriesLegend, ...banded.legend]} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
-        <ComposedChart title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN} stackOffset={isPercent ? 'expand' : isStacked ? 'sign' : undefined}>
+        <ComposedChart title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={marginOf(targets, points, bands)} stackOffset={isPercent ? 'expand' : isStacked ? 'sign' : undefined}>
           <ChartPatternDefs prefix={patternPrefix} entries={styles.map((st, index) => ({ color: colors[index]!, pattern: (series[index]?.as ?? 'bar') === 'bar' ? st.pattern : 'solid' }))} />
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
-          <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} {...(hasBars ? { scale: 'band' as const } : {})} />
+          <XAxis height={NAMES_HEIGHT} dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} {...(hasBars ? { scale: 'band' as const } : {})} />
           <ValueAxis domain={isPercent ? [0, 1] : undefined} tickFormatter={tickFormatter} />
           {twoAxes ? <ValueAxis yAxisId={END_AXIS} orientation="right" tickFormatter={endTickFormatter} /> : null}
           {referenceBands(bands, false, twoAxes, banded.onFit)}
@@ -912,7 +922,7 @@ export function ComboChart<Row extends Record<string, unknown>>({
                   fill={barFill}
                   fillOpacity={dimmed ? 0.24 : 1}
                   radius={isStacked || minimal ? 0 : 4}
-                  maxBarSize={32}
+                  maxBarSize={48}
                   isAnimationActive={false}
                   className={onSelect ? 'cursor-pointer' : undefined}
                   onClick={onSelect ? () => onSelect(selected === s.key ? null : s.key) : undefined}
@@ -1068,10 +1078,14 @@ function CenterLabelUnder({ label, ref }: { label: string; ref: React.Ref<HTMLPa
 }
 
 /** The inner radius of a donut and of the rings of a gauge, as a share of the largest radius: the room of the centre. */
-const PIE_HOLE = 0.58
-const GAUGE_HOLE = 0.48
+const PIE_HOLE = 0.68
+const GAUGE_HOLE = 0.54
 /** The outer radius of a gauge's rings. Each ring takes its share of the room between, less a tenth of it on each side (Recharts' gap between bars). */
-const GAUGE_OUTER = 0.88
+const GAUGE_OUTER = 0.98
+/** With the open scale the rings stay inside its marks. */
+const ARC_OUTER = 0.88
+/** The outer radius of a pie: the outline of the slice under inspection still fits in the plot. */
+const PIE_OUTER = 0.98
 
 /** An outline separates the point under inspection from its neighbours, including with forced colours. */
 function inspectionSector(props: PieSectorShapeProps | RadialBarSectorProps) {
@@ -1098,7 +1112,7 @@ export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerVa
   const hasSelection = selected !== undefined && selected !== null
 
   return (
-    <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={1} pointCount={data.length} height={height} empty={data.length === 0} className={className}
+    <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={1} pointCount={data.length} height={height} empty={data.length === 0} className={className} beside={!under}
       legend={(showLegend || under) && (
         <>
           {under ? <CenterLabelUnder ref={underRef} label={centerLabel} /> : null}
@@ -1114,7 +1128,7 @@ export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerVa
             dataKey="value"
             nameKey="name"
             innerRadius={donut ? `${Math.round(PIE_HOLE * 100)}%` : 0}
-            outerRadius="82%"
+            outerRadius={`${Math.round(PIE_OUTER * 100)}%`}
             paddingAngle={donut ? 2 : 0}
             stroke="none"
             rootTabIndex={-1}
@@ -1204,9 +1218,10 @@ export function RadialGauge({
   const [crowded, setCrowded] = React.useState(false)
   const under = crowded && centerLabel !== undefined
   const underRef = React.useRef<HTMLParagraphElement>(null)
+  const outer = arc ? ARC_OUTER : GAUGE_OUTER
 
   return (
-    <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={data.length} pointCount={data.length} height={height} empty={data.length === 0} className={className}
+    <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={data.length} pointCount={data.length} height={height} empty={data.length === 0} className={className} beside={!under}
       legend={(showLegend || under) && (
         <>
           {under ? <CenterLabelUnder ref={underRef} label={centerLabel} /> : null}
@@ -1220,9 +1235,9 @@ export function RadialGauge({
           {needle && <path transform={`rotate(${270 * Math.min(1, Math.max(0, (items[0]?.value ?? 0) / top)) - 135} 50 50)`}
             d="M50 4 52 16H48Z" className="fill-ink stroke-paper" strokeWidth=".6" />}
         </svg>}
-        <ChartCenter value={centerValue} label={centerLabel} hole={GAUGE_HOLE + (GAUGE_OUTER - GAUGE_HOLE) / Math.max(1, data.length) / 10} onCrowded={setCrowded} under={underRef} /></>}>
+        <ChartCenter value={centerValue} label={centerLabel} hole={GAUGE_HOLE + (outer - GAUGE_HOLE) / Math.max(1, data.length) / 10} onCrowded={setCrowded} under={underRef} /></>}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 280, height }}>
-        <RadialBarChart title={ariaLabel} aria-label={ariaLabel} data={items} innerRadius={`${Math.round(GAUGE_HOLE * 100)}%`} outerRadius={`${Math.round(GAUGE_OUTER * 100)}%`} startAngle={arc ? 225 : 90} endAngle={arc ? -45 : -270}>
+        <RadialBarChart title={ariaLabel} aria-label={ariaLabel} data={items} innerRadius={`${Math.round(GAUGE_HOLE * 100)}%`} outerRadius={`${Math.round(outer * 100)}%`} startAngle={arc ? 225 : 90} endAngle={arc ? -45 : -270}>
           <PolarAngleAxis type="number" domain={[0, top]} tick={false} />
           <RadialBar dataKey="value" cornerRadius={6} background={{ fill: 'var(--line-subtle)' }} shape={inspectionSector} isAnimationActive={false} />
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip nameFromPayload series={items.map(({ name, fill, shape }) => ({ key: name, label: name, color: fill, shape }))} formatValue={formatValue} />} />

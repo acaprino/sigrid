@@ -295,6 +295,24 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
       'Partners',
     ])
 
+    // The ring takes the height it is given: in a wide frame its legend stands beside it, in a narrow one under it.
+    const ringIn = async (width: number) => {
+      await pieFigure.evaluate((el, px) => { el.style.width = `${px}px` }, width)
+      await waitFrames(page, 3)
+      return pieFigure.evaluate((el) => {
+        const slices = [...el.querySelectorAll('.recharts-pie-sector')].map((slice) => slice.getBoundingClientRect())
+        const bottom = Math.max(...slices.map((box) => box.bottom))
+        const legend = el.querySelector('[data-slot="chart-legend"]')!.getBoundingClientRect()
+        const plot = el.querySelector('.recharts-surface')!.getBoundingClientRect()
+        return { fills: (bottom - Math.min(...slices.map((box) => box.top))) / plot.height, plot: plot.height, beside: legend.left >= Math.max(...slices.map((box) => box.right)), under: legend.top >= bottom }
+      })
+    }
+    expect(await ringIn(600)).toMatchObject({ plot: 220, beside: true, under: false })
+    const narrow = await ringIn(320)
+    expect(narrow).toMatchObject({ beside: false, under: true })
+    expect(narrow.fills).toBeGreaterThan(0.9)
+    await pieFigure.evaluate((el) => { el.style.width = '' })
+
     await pieFigure.scrollIntoViewIfNeeded()
     const firstSlice = pieFigure.locator('.recharts-pie-sector path').first()
     const hitPoint = await firstSlice.evaluate((el) => {

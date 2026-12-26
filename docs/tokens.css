@@ -447,10 +447,7 @@
   --row-pad: var(--density-row-pad, 10px);
   --row-lines-pad: 0.5rem;
   --row-gap: 0.75rem;
-  --bar-room: 1rem;
-  --strip-touch: var(--touch-target);
   --foot-pad: 0.75rem;
-  --panel-tools-gap: 0.5rem;
 }
 [data-density="compact"] {
   --row-lines-pad: 0.25rem;
@@ -466,21 +463,11 @@
 }
 @media (pointer: coarse) {
   [data-density="compact"] {
-    --bar-room: 0.5rem;
-    --strip-touch: 2rem;
     --foot-pad: 0.5rem;
-    --panel-head-pad: 0.25rem 0;
-    --panel-tools-pad: 0.25rem;
-    --panel-tools-gap: 0.25rem;
   }
 }
 [data-density="compact"][data-touch-text] {
-  --bar-room: 0.5rem;
-  --strip-touch: 2rem;
   --foot-pad: 0.5rem;
-  --panel-head-pad: 0.25rem 0;
-  --panel-tools-pad: 0.25rem;
-  --panel-tools-gap: 0.25rem;
 }
 @media (pointer: coarse) {
   :root {
@@ -529,7 +516,7 @@
   --titlebar-end: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
 }
 :where(:root, [data-density]) {
-  --titlebar-height: calc(var(--control-sm) + var(--bar-room));
+  --titlebar-height: calc(var(--control-sm) + 1rem);
 }
 :root, :host {
   --sigrid-z-frame-overlay: 40;
