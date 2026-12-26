@@ -20,6 +20,8 @@ export type ConfirmDialogProps = {
   description?: string | undefined
   /** The verb of the action, on its button («Delete the project»): never «OK» or «Yes». */
   confirmLabel: string
+  /** Keep an inline permission action outlined when it opens this alternative to holding. */
+  outline?: boolean
   /** The word of the button that cancels. Absent: the toolkit's word («Cancel»). */
   cancelLabel?: string | undefined
   /** Do it. The app closes the window when it is done (at once, or after `busy`). */
@@ -35,7 +37,7 @@ export type ConfirmDialogProps = {
 }
 
 /** The question before an action that cannot be taken back. */
-function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, cancelLabel, onConfirm, destructive = true, busy = false, animated, children }: ConfirmDialogProps) {
+function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, outline, cancelLabel, onConfirm, destructive = true, busy = false, animated, children }: ConfirmDialogProps) {
   const words = useWords().common
   const cancel = React.useRef<HTMLButtonElement>(null)
   // The safe button has the focus when the question appears.
@@ -59,7 +61,7 @@ function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, c
           <Button ref={cancel} variant="outline" disabled={busy} animated={animated} onClick={() => onOpenChange(false)}>
             {cancelLabel ?? words.cancel}
           </Button>
-          <Button data-slot="confirm-dialog-action" variant={destructive ? "destructive" : "default"} loading={busy} animated={animated} onClick={onConfirm}>
+          <Button data-slot="confirm-dialog-action" variant={outline ? "outline" : destructive ? "destructive" : "default"} loading={busy} animated={animated} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </>

@@ -367,6 +367,8 @@ export type ButtonProps = React.ComponentProps<"button"> & {
      * duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting.
      */
     hold?: boolean | number | undefined
+    /** Offer an accessible confirmation path on a short click, key press or voice activation. */
+    onShortPress?: (() => void) | undefined
     /**
      * Optional label swapped into the button's fixed-width cell while a `hold` gesture is in progress
      * (e.g. `"Keep holding…"`). Reserves width via `SwapLabel` so the button never shifts.
@@ -440,6 +442,7 @@ function Button({
   confirmText,
   hold,
   holdText,
+  onShortPress,
   morph = false,
   pop = false,
   glass,
@@ -486,6 +489,7 @@ function Button({
     pop: ReturnType<typeof setTimeout> | null
     reason: ReturnType<typeof setTimeout> | null
   }>({ feedback: null, confirm: null, hold: null, pop: null, reason: null })
+  const ignoreRelease = React.useRef(false)
   const holdingInput = React.useRef<{ pointerId: number; captured: boolean } | { key: string } | null>(null)
   const completedHold = React.useRef<{ event: MouseEvent; source: "pointer" | "keyboard" } | null>(null)
   const confirmConfig = React.useRef({ hasConfirm: confirmText !== undefined || morph, morph })
@@ -853,6 +857,7 @@ function Button({
         input.captured = false
       }
     }
+    ignoreRelease.current = false
     holdingInput.current = input
     const source = "pointerId" in input ? "pointer" : "keyboard"
     setHolding(true)
@@ -879,6 +884,7 @@ function Button({
       })
       const Click = target.ownerDocument.defaultView?.MouseEvent ?? MouseEvent
       const click = new Click("click", { bubbles: true, cancelable: true, composed: true, detail: source === "pointer" ? 1 : 0 })
+      ignoreRelease.current = source === "pointer"
       completedHold.current = { event: click, source }
       try {
         target.dispatchEvent(click)
@@ -900,7 +906,6 @@ function Button({
     }
     const completion = completedHold.current?.event === event.nativeEvent ? completedHold.current : null
     if (holdMs > 0 && !completion) {
-      // Hold-to-confirm buttons never act on a plain tap/click; only completed holds commit.
       event.preventDefault()
       return
     }
@@ -971,7 +976,10 @@ function Button({
           onKeyUp: (event: React.KeyboardEvent<HTMLButtonElement>) => {
             onKeyUp?.(event)
             const input = holdingInput.current
-            if (input && "key" in input && input.key === event.key) cancelHold()
+            if (input && "key" in input && input.key === event.key) {
+              cancelHold()
+              if (!event.defaultPrevented && !isBusy && !isDisabled) onShortPress?.()
+            }
           },
           onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerLeave?.(event)
@@ -1036,6 +1044,9 @@ function Button({
     ...(holdMs > 0 && !explained ? {
       onClickCapture: (event: React.MouseEvent<HTMLButtonElement>) => {
         if (completedHold.current?.event !== event.nativeEvent) {
+          // The native click after a completed pointer hold belongs to that same gesture.
+          if (!isBusy && !isDisabled && (!ignoreRelease.current || event.detail === 0)) onShortPress?.()
+          ignoreRelease.current = false
           event.preventDefault()
           event.stopPropagation()
         } else props.onClickCapture?.(event)

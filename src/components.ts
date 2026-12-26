@@ -33,7 +33,7 @@ export { Message, ResponseFeedback, type ResponseFeedbackProps, type MessageProp
 export { Metric, type MetricDelta, type MetricDeltaDirection, type MetricDeltaTone, type MetricProps } from './components/metric'
 export { Note, type NoteProps, type NoteTone } from './components/note'
 export { OverflowList, type OverflowListProps } from './components/overflow-list'
-export { PermissionRequest, type PermissionItem, type PermissionRequestProps, type PermissionScope } from './components/permission-request'
+export { PermissionRequest, type PermissionDecision, type AnswerResult, type AnswerHandler, type PermissionItem, type PermissionRequestProps, type PermissionScope } from './components/permission-request'
 export { Inquiry, formatInquiryAnswer, type InquiryAnswer, type InquiryDecision, type InquiryOption, type InquiryProps } from './components/inquiry'
 export { PreviewCard, type PreviewCardProps } from './components/preview-card'
 export { ChainOfThought, Reasoning, ToolCall, type ChainOfThoughtProps, type ReasoningProps, type ThoughtStep, type ToolCallProps, type ToolCallStatus } from './components/reasoning'

@@ -1380,7 +1380,9 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 - `PermissionRequest` (`/components`) is a request for one right that waits for the person's answer (a tool that
   wants to reach a host outside, a command someone proposes): the `title` says who asks and what, `items` exactly
   what would happen, `scopes` how long the answer may hold, and `onAllow(scope)` / `onDeny(scope)` take the answer.
-  One card for one request; with a `decision` it is one line, with «Change» when `onChange` is given.
+  An expandable receipt keeps its facts and optional execution status. For deadlines, recovery,
+  hold-to-allow, navigation with `ChatHandle.reveal` and `pendingRequests`, see
+  [From request to receipt](ai-documents.md#from-request-to-receipt).
 - `LineChart`, `BarChart`, `ComboChart`, `PieChart` and `RadialGauge` (`/chart`) take an accessible chart name and use Sigrid's
   palette. When the first series has no `hue`, it follows the accent. Other automatic hues avoid it. Legends follow the supplied
   order. `LineChart` and `BarChart` measure the labels on the Y axis. Use `formatAxis` for numeric ticks and

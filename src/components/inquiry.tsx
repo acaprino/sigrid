@@ -9,7 +9,7 @@
 //   `role="status"`, with optional «Change» (`onChange`) and automatic keyboard focus recovery (`FOCUS_TARGET`).
 import * as React from "react"
 import { Icon, type IconName } from "../icons"
-import { useDecision, type AnswerHandler } from "../internal/use-decision"
+import { useDecision, useDecisionAnnouncement, type AnswerHandler } from "../internal/use-decision"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { useDecisionStageMorph, useMotionState } from "../internal/motion"
 import { cn } from "../lib/utils"
@@ -146,6 +146,9 @@ function Inquiry({
   const allWords = useWords()
   const words = allWords.chat
   const answer = useDecision(Boolean(decision), allWords.decisionInbox.answerFailed)
+  const summary = decision?.text || (decision && !decision.answered ? words.inquirySkipped : '')
+  const local = useDecisionAnnouncement(question, summary || answer.problem)
+  const live = local === null ? null : <span aria-live="polite" aria-atomic="true" className="sr-only">{local}</span>
   const busy = sending || Boolean(answer.pending)
   const { allowed: motionAllowed, motion } = useMotionState(animated)
   const id = React.useId()
@@ -279,6 +282,7 @@ function Inquiry({
         data-state={decision.answered ? "answered" : "skipped"}
         className={cn("flex min-w-0 flex-col rounded-lg bg-paper-2 p-3", FOCUS_TARGET, className)}
       >
+        {live}
         <div ref={stageRef} data-slot="inquiry-decided" className="flex min-h-(--control-sm) items-center gap-2">
           <span ref={markRef} data-slot="inquiry-mark" aria-hidden="true" className="inline-flex shrink-0 text-ink-mute">
             <Icon name={decision.answered ? "check" : "minus"} className="size-4" />
@@ -287,12 +291,12 @@ function Inquiry({
             <p id={`${id}-question`} className="truncate text-sm text-ink-soft">
               {question}
             </p>
-            <p role="status" data-slot="inquiry-decision" className="text-xs text-ink-mute wrap-anywhere">
-              {decision.text || (!decision.answered && words.inquirySkipped)}
+            <p role="status" aria-live="off" data-slot="inquiry-decision" className="text-xs text-ink-mute wrap-anywhere">
+              {summary}
             </p>
           </div>
           {onChange === undefined ? null : (
-            <Button variant="ghost" size="sm" animated={animated} onClick={onChange}>
+            <Button variant="ghost" size="sm" aria-describedby={`${id}-question`} animated={animated} onClick={onChange}>
               {allWords.permission.change}
             </Button>
           )}
@@ -318,6 +322,7 @@ function Inquiry({
       data-state="asking"
       className={cn("flex min-w-0 flex-col rounded-lg bg-raised p-4 shadow-xs", FOCUS_TARGET, className)}
     >
+      {live}
       <div ref={stageRef} data-slot="inquiry-asking" className="flex min-w-0 flex-col gap-3">
       <div className="flex items-start gap-2">
         <Icon name={icon} aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-mute" />
@@ -485,7 +490,7 @@ function Inquiry({
         </div>
       )}
 
-      {answer.problem && <p role="alert" className="text-sm text-destructive wrap-anywhere">{answer.problem}</p>}
+      {answer.problem && <p className="text-sm text-destructive wrap-anywhere">{answer.problem}</p>}
       <div data-slot="inquiry-actions" className="flex flex-wrap items-center gap-2">
         <Button
           data-slot="inquiry-submit"

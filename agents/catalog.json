@@ -6037,7 +6037,7 @@
         },
         {
          "name": "chat",
-         "type": "{ readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: string; readonly retry: string; readonly good: string; readonly bad: string; readonly message: str…",
+         "type": "{ readonly needed: (name: string) => string; readonly pending: (count: number) => string; readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: string; re…",
          "required": true
         },
         {
@@ -6095,7 +6095,7 @@
         },
         {
          "name": "permission",
-         "type": "{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }",
+         "type": "{ readonly queued: string; readonly running: string; readonly done: string; readonly partial: string; readonly failed: string; readonly unknown: string; readonly expired: string; readonly replaced: s…",
          "required": true,
          "doc": "What a `PermissionRequest` says by itself."
         },
@@ -6494,7 +6494,7 @@
         },
         {
          "name": "chat",
-         "type": "Partial<{ readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: string; readonly retry: string; readonly good: string; readonly bad: string; readonly mess…"
+         "type": "Partial<{ readonly needed: (name: string) => string; readonly pending: (count: number) => string; readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: st…"
         },
         {
          "name": "aiDocuments",
@@ -6542,7 +6542,7 @@
         },
         {
          "name": "permission",
-         "type": "Partial<{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }>",
+         "type": "Partial<{ readonly queued: string; readonly running: string; readonly done: string; readonly partial: string; readonly failed: string; readonly unknown: string; readonly expired: string; readonly rep…",
          "doc": "What a `PermissionRequest` says by itself."
         },
         {
@@ -7147,6 +7147,11 @@
          "name": "hold",
          "type": "number | boolean",
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
+        },
+        {
+         "name": "onShortPress",
+         "type": "(() => void)",
+         "doc": "Offer an accessible confirmation path on a short click, key press or voice activation."
         },
         {
          "name": "holdText",
@@ -12938,6 +12943,11 @@
          "doc": "Optional label swapped into the button's fixed-width cell while a `hold` gesture is in progress (e.g. `\"Keep holding…\"`). Reserves width via `SwapLabel` so the button never shifts."
         },
         {
+         "name": "onShortPress",
+         "type": "(() => void)",
+         "doc": "Offer an accessible confirmation path on a short click, key press or voice activation."
+        },
+        {
          "name": "morph",
          "type": "boolean",
          "doc": "Opt-in async morphing feedback: smoothly compresses the button's visual capsule into a centered circle with a progress arc while `loading` or `onAction` is pending, then transitions to a success checkmark (and optional `confirmText`) without changing the button's outer layout box (R14). Static under reduced motion."
@@ -13006,6 +13016,11 @@
          "type": "string",
          "required": true,
          "doc": "The verb of the action, on its button («Delete the project»): never «OK» or «Yes»."
+        },
+        {
+         "name": "outline",
+         "type": "boolean",
+         "doc": "Keep an inline permission action outlined when it opens this alternative to holding."
         },
         {
          "name": "cancelLabel",
@@ -13218,6 +13233,11 @@
        "doc": "The thread of a conversation: it follows the latest message while the reader is at the end.",
        "props": [
         {
+         "name": "requests",
+         "type": "readonly RequestLink[]",
+         "doc": "Inline requests to reach from outside the reading viewport."
+        },
+        {
          "name": "label",
          "type": "string",
          "doc": "The name of the thread for screen readers («Chat with the assistant»). Absent: the toolkit's word."
@@ -13262,6 +13282,10 @@
          "name": "scrollToEnd",
          "type": "() => void",
          "required": true
+        },
+        {
+         "name": "reveal",
+         "type": "((id: string, options?: { focus?: boolean; }) => boolean)"
         }
        ]
       }
@@ -13378,6 +13402,11 @@
          "name": "holdText",
          "type": "React.ReactNode",
          "doc": "Optional label swapped into the button's fixed-width cell while a `hold` gesture is in progress (e.g. `\"Keep holding…\"`). Reserves width via `SwapLabel` so the button never shifts."
+        },
+        {
+         "name": "onShortPress",
+         "type": "(() => void)",
+         "doc": "Offer an accessible confirmation path on a short click, key press or voice activation."
         },
         {
          "name": "morph",
@@ -18459,11 +18488,11 @@
     },
     {
      "file": "src/components/permission-request.tsx",
-     "about": "A request for one right, waiting for the person's answer: who asks and what («npm wants to reach 2 hosts»), on what,\nwhy, exactly what would happen (each thing with its facts), how long the answer holds, and the two answers. It is\nwhat an app shows when a tool, an agent or a file wants to do something it may not do yet: reach a host outside,\nrun a command, write somewhere, spend something.\nOne card for one request, so several can wait one under the other (a drawer, an inspector) and each is answered by\nitself. What it decides, so every app asks alike:\n- the answers are two, in one place: «Allow» (`outline`) and «Deny» (`ghost`), never a solid button, since a\n  request is not the screen's primary action and several may be in sight (R3); neither moves (R14);\n- how long the answer holds is one choice above them (`scopes`: «This time», «Always»), which goes with either\n  answer: allow always, or deny always. One scope, or none, shows no choice;\n- a request that needs care says why in words, in a warning note (`caution`), never by colour alone;\n- while the app sends the answer (`busy`) that button waits and the other is off;\n- once answered (`decision`) the card is one line that says what was decided, read by screen readers as a status,\n  with «Change» when the app can take the answer back.\nThe answer takes the pressed button away: the focus then goes to the card itself, so the keyboard stays where the\nperson was. With motion on the card arrives as a note does, and once decided its line arrives and its mark is\nstamped, once (theme.css).\nIt has no keys of its own: Enter and Escape stay the page's, so no request is answered by a key meant for\nsomething else.",
+     "about": "One scoped answer and its execution receipt. Only the server can settle an uncertain approval.",
      "components": [
       {
        "name": "PermissionRequest",
-       "doc": "A request for one right, waiting for the person's answer: who asks, what would happen, how long, allow or deny.",
+       "doc": "A single request. A successful submission is only an answer when the host supplies a decision.",
        "props": [
         {
          "name": "title",
@@ -18522,12 +18551,12 @@
         },
         {
          "name": "onAllow",
-         "type": "((scope: string | undefined) => void)",
+         "type": "AnswerHandler<[scope: string | undefined]>",
          "doc": "The person allowed it, for the chosen scope (its `id`; `undefined` when the card has no scopes)."
         },
         {
          "name": "onDeny",
-         "type": "((scope: string | undefined) => void)",
+         "type": "AnswerHandler<[scope: string | undefined]>",
          "doc": "The person denied it, for the chosen scope."
         },
         {
@@ -18546,8 +18575,26 @@
         },
         {
          "name": "decision",
-         "type": "{ allowed: boolean; text: string; } | null",
+         "type": "PermissionDecision | null",
          "doc": "The answer given: the card is one line that says it (`text`: «Allowed for this analysis»). `null` or absent: it still asks."
+        },
+        {
+         "name": "expiresAt",
+         "type": "number",
+         "doc": "Device-clock epoch in milliseconds. Use onRenew to revalidate and extend a short deadline."
+        },
+        {
+         "name": "onRenew",
+         "type": "AnswerHandler<[]>"
+        },
+        {
+         "name": "onFollowUp",
+         "type": "AnswerHandler<[id: string]>"
+        },
+        {
+         "name": "holdToAllow",
+         "type": "boolean",
+         "doc": "For irreversible actions, supply caution and a verb with an object in allowLabel."
         },
         {
          "name": "onChange",
@@ -18563,6 +18610,41 @@
       }
      ],
      "types": [
+      {
+       "name": "PermissionDecision",
+       "fields": [
+        {
+         "name": "allowed",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "status",
+         "type": "\"done\" | \"queued\" | \"running\" | \"partial\" | \"failed\" | \"unknown\" | \"expired\" | \"replaced\" | \"withdrawn\""
+        },
+        {
+         "name": "detail",
+         "type": "string"
+        },
+        {
+         "name": "at",
+         "type": "number"
+        },
+        {
+         "name": "by",
+         "type": "string"
+        },
+        {
+         "name": "followUp",
+         "type": "{ id: string; label: string; }"
+        }
+       ]
+      },
       {
        "name": "PermissionItem",
        "doc": "One thing a request would do, or reach.",
@@ -19239,7 +19321,7 @@
        "props": [
         {
          "name": "state",
-         "type": "\"unsaved\" | \"saving\" | \"saved\" | \"failed\"",
+         "type": "\"failed\" | \"unsaved\" | \"saving\" | \"saved\"",
          "required": true
         },
         {
@@ -20580,9 +20662,32 @@
        ]
       }
      ]
+    },
+    {
+     "file": "src/internal/use-decision.ts",
+     "about": "One lock for all answers to a single question. Only the host can settle the question.",
+     "types": [
+      {
+       "name": "AnswerResult",
+       "fields": [
+        {
+         "name": "problem",
+         "type": "string"
+        },
+        {
+         "name": "fields",
+         "type": "Record<string, string>"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AnswerHandler"
+     ]
     }
    ],
    "typeOnly": [
+    "AnswerHandler",
     "ArticleHeaderProps",
     "AudioPlayerProps",
     "AvatarGroupProps",
@@ -25660,9 +25765,13 @@
          "type": "((ids: string[]) => void)"
         },
         {
-         "name": "onApprove",
-         "type": "((step: TrailStep) => void)",
+         "name": "onOpenApproval",
+         "type": "((id: string) => void)",
          "doc": "Called when the person approves a `waiting` step. Enables the inline «Needs you» approval panel."
+        },
+        {
+         "name": "onApprove",
+         "type": "((step: TrailStep) => void)"
         },
         {
          "name": "onDecline",
@@ -25807,9 +25916,13 @@
          "doc": "Epoch ms when a running step started; drives the live timer while `state === 'running'`."
         },
         {
+         "name": "approvalId",
+         "type": "string",
+         "doc": "Link to a separate permission instead of asking for approval twice."
+        },
+        {
          "name": "gate",
-         "type": "boolean",
-         "doc": "Step requires human approval before proceeding."
+         "type": "boolean"
         },
         {
          "name": "tool",
@@ -26669,6 +26782,11 @@
        "name": "partsOf",
        "call": "(message: ChatMessage) => readonly ChatPart[]",
        "doc": "Preserve the published order for turns without explicit parts, including the place of receipts."
+      },
+      {
+       "name": "pendingRequests",
+       "call": "(messages: readonly ChatMessage[], { now, cards }: { now: number; cards?: ChatCards; }) => readonly PendingRequest[]",
+       "doc": "Requests in reading order. An approval linked from a step is counted only where it can be answered."
       }
      ],
      "types": [
@@ -26962,6 +27080,16 @@
          "type": "string"
         },
         {
+         "name": "expiresAt",
+         "type": "number",
+         "doc": "Device-clock epoch in milliseconds. Use onRenew to revalidate and extend a short deadline."
+        },
+        {
+         "name": "holdToAllow",
+         "type": "boolean",
+         "doc": "For irreversible actions, supply caution and a verb with an object in allowLabel."
+        },
+        {
          "name": "card",
          "type": "string"
         },
@@ -26972,6 +27100,35 @@
         {
          "name": "waiting",
          "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "PendingRequest",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "messageId",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "type",
+         "type": "\"card\" | \"permission\" | \"inquiry\" | \"trail\"",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "expiresAt",
+         "type": "number"
         }
        ]
       }
@@ -26989,6 +27146,10 @@
        "name": "Chat",
        "doc": "A whole chat with an assistant: the thread, thinking/CoT, tool calls, HIL inquiries, live steering and the field.",
        "props": [
+        {
+         "name": "ref",
+         "type": "React.Ref<ChatHandle>"
+        },
         {
          "name": "cards",
          "type": "Readonly<Record<string, ChatCardDefinition<unknown>>>",
@@ -27042,12 +27203,12 @@
         },
         {
          "name": "onAnswerInquiry",
-         "type": "((message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer) => void)",
+         "type": "AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer]>",
          "doc": "Called when the person answers an inline `Inquiry` inside an assistant turn."
         },
         {
          "name": "onSkipInquiry",
-         "type": "((message: ChatMessage, inquiry: ChatInquiry) => void)",
+         "type": "AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry]>",
          "doc": "Called when the person skips a `skippable` inline `Inquiry`."
         },
         {
@@ -27057,13 +27218,21 @@
         },
         {
          "name": "onAllowPermission",
-         "type": "((message: ChatMessage, permission: ChatPermission, scope: string | undefined) => void)",
+         "type": "AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined]>",
          "doc": "Called when the person allows an inline `PermissionRequest`."
         },
         {
          "name": "onDenyPermission",
-         "type": "((message: ChatMessage, permission: ChatPermission, scope: string | undefined) => void)",
+         "type": "AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined]>",
          "doc": "Called when the person denies an inline `PermissionRequest`."
+        },
+        {
+         "name": "onFollowUpPermission",
+         "type": "AnswerHandler<[message: ChatMessage, permission: ChatPermission, id: string]>"
+        },
+        {
+         "name": "onRenewPermission",
+         "type": "AnswerHandler<[message: ChatMessage, permission: ChatPermission]>"
         },
         {
          "name": "onChangePermission",
@@ -27151,6 +27320,16 @@
       }
      ],
      "types": [
+      {
+       "name": "ChatHandle",
+       "fields": [
+        {
+         "name": "reveal",
+         "type": "(id: string, options?: { focus?: boolean; }) => boolean",
+         "required": true
+        }
+       ]
+      },
       {
        "name": "ChatMessage",
        "doc": "One turn of a chat, as data.",
@@ -33129,6 +33308,11 @@
          "name": "empty",
          "type": "React.ReactNode",
          "doc": "What is shown in place of the thread while it has no message: a greeting, an `Empty`, a `Suggestions`."
+        },
+        {
+         "name": "requests",
+         "type": "readonly RequestLink[]",
+         "doc": "Inline requests to reach from outside the reading viewport."
         },
         {
          "name": "count",

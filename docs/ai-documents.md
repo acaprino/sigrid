@@ -425,3 +425,94 @@ function memoiseTurn<T extends object>(convert: (source: T) => ChatMessage) {
   }
 }
 ```
+
+## From request to receipt
+
+Keep each request at its original index and replace it immutably by ID. The app supplies the
+title, target, reason, caution and items from a server-verified proposal. Save the selected scope
+in `scope` and any corrected values in `items`. Store the entire proposal with its decision.
+Opening the receipt then shows the approved facts, who answered (`by`), when (`at` in epoch ms)
+and the Markdown `detail`. Failure, partial completion and uncertainty expose details immediately.
+
+| Handler result | What to show |
+|---|---|
+| Promise still outstanding | Both answers stay locked. Persist `busy` in the host if the card can unmount. |
+| Promise resolves without a decision | The original card, for example after closing an editor without saving |
+| Server guarantees nothing changed | Return `{ problem: 'Sign in and try again.' }` to let the person retry |
+| Approval throws or rejects | Keep it locked. Store `{ allowed: true, status: 'unknown', text: 'No confirmation', followUp: { id: 'check', label: 'Check' } }` and reconcile by ID. |
+| Denial or inquiry rejects | Show the problem and allow another answer. The server keeps the first answer. |
+| Decision present | The host's decision takes precedence over a delayed answer. A follow-up or renewal can report its own problem. |
+
+Set the decision **before** resolving a promise when an action has been accepted. A queued or
+running action has no success mark. Use `done`, `partial`, `failed` or `unknown` when its outcome
+is known. Use `allowed: false` for `expired`, `withdrawn` or `replaced` requests. On a refusal,
+omit status and give a short explanation. A request to change a proposal creates a new ID and
+marks the old one replaced after the server confirms the change. To retire an inquiry set
+`{ answered: false, text: reason }`.
+
+```tsx
+<Chat ref={chat} messages={turns} cards={cards} onSend={send}
+  onAllowPermission={async (message, request, scope) => {
+    try {
+      const result = await api.approve(request.id, scope)
+      if (result.kind === 'unchanged') return { problem: result.reason }
+      storeDecision(message.id, request.id, result.decision, scope)
+    } catch {
+      storeDecision(message.id, request.id, {
+        allowed: true, status: 'unknown', text: 'No confirmation received.',
+        followUp: { id: 'check', label: 'Check' },
+      }, scope)
+    }
+  }}
+  onDenyPermission={deny}
+  onFollowUpPermission={async (message, request, action) => {
+    if (action === 'check') storeDecision(message.id, request.id, await api.read(request.id), request.scope)
+  }}
+  onRenewPermission={renewFromServer} />
+```
+
+Check access, expiry and idempotency at the server on **every** write, including concurrent tabs.
+Checking an uncertain outcome only reads state. Reconcile open and busy IDs on reload. Automatic
+locks live in the mounted component. Without a persisted decision or busy flag a request reopens.
+Synchronous handlers ignore another press for 400 ms. Return the promise for longer work.
+
+### Time, focus and access
+
+Compute `expiresAt = Date.now() + remainingMs` when the response arrives. Until expiry the card
+shows a countdown and an accessible fixed time. It warns once with two minutes left, or halfway
+through a shorter wait, with at least 20 seconds to act. Allow sufficient time from the outset.
+For a limit below 20 hours provide renewal at least ten times. Revalidate availability, price
+and access each time. An expired request that is still being answered waits for the server.
+Renewal cannot repeat a pending or uncertain approval.
+
+Use `holdToAllow` only for costly, irreversible or external actions. Always pair it with the
+consequence in `caution` and a specific verb and object in `allowLabel`. It applies once. A hold
+with a pointer, Enter or Space commits directly. A short activation opens the alternative
+confirmation with focus on Cancel. No second confirmation follows a completed hold.
+
+`pendingRequests(messages, { now: Date.now(), cards })` gives the oldest open items first.
+A trail step may link to another permission via `approvalId`. In an effect after preparing a new
+proposal, call `chat.current?.reveal(id)` to show the title without shifting focus. Explicit navigation
+can pass `{ focus: true }`. A hidden request has a shortcut above the composer. The last turn's pause
+clears log busy while leaving Stop and queue/steer available. With busy off the composer calls
+`onSend`. Keep unsent text or withdraw the pending request when a new turn closes an interruption.
+
+### Three adapters
+
+The [executable examples](examples/chat-adapters.ts) and [fixtures](../test/chat-model.test.ts)
+project the same quote, approval, tool and question from a recorded subset of each transport.
+The app validates all inputs, stores snapshots and maps tool IDs to approved data. Steps, trails
+and steer notes are host additions. No transport dependency is needed.
+
+| Input | Ordered projection | Answer |
+|---|---|---|
+| AI SDK 7 | `data-quote` replaces its previous ID. A named or dynamic tool with human approval keeps the permission keyed by `approval.id` before the tool card keyed by `toolCallId`. A client tool asks a question. | `addToolApprovalResponse` or `addToolOutput` |
+| AG-UI 1.0 | Accumulate text and reasoning. Apply validated activity patches. Persist each interruption across resume and place its permission by the matching tool call. | Resume with all interruption IDs |
+| Host JSON | Validate the app schema, then pass the parts in order. | Call the app server by request ID |
+
+After a yes, AI SDK `approval-responded` maps to queued, preliminary output to running,
+final output to done and output error to failed. A false approval remains a denial.
+Exclude automatic approvals. To edit inputs use a client tool or prepare a fresh proposal.
+AG-UI and automatic AI SDK continuation may need every response before running. Show earlier
+approvals as queued with a short explanation. Include abandoned requests with the batch
+(a denial with a reason for AI SDK). Mark an approval that expires in the queue expired.

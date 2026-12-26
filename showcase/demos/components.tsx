@@ -677,6 +677,20 @@ const PERMISSION_SCOPES = [
   { id: 'always', label: 'Always for the project' },
 ]
 
+function TimeLimitedRequest() {
+  const [expiresAt, setExpiry] = React.useState(() => Date.now() + 180_000)
+  const [result, setResult] = React.useState<import('../../src/components').PermissionDecision>()
+  return <PermissionRequest title="Send the updated itinerary?" target="Trip details · 16 May"
+    items={[{ id: 'route', label: 'Florence to Rome' }]} expiresAt={expiresAt} holdToAllow
+    caution={{ title: 'Both travellers will receive an email.' }} allowLabel="Send itinerary"
+    decision={result} onRenew={() => setExpiry(Date.now() + 180_000)}
+    onAllow={() => setResult({ allowed: true, status: 'unknown', text: 'No confirmation received',
+      followUp: { id: 'read', label: 'Check delivery' } })}
+    onDeny={() => setResult({ allowed: false, text: 'Kept as a draft' })}
+    onFollowUp={() => setResult({ allowed: true, status: 'partial', text: 'One email delivered',
+      detail: 'Check the **second address** before preparing a new message.', at: Date.now() })} />
+}
+
 export function Permissions() {
   const [busy, setBusy] = React.useState<'allow' | 'deny' | null>(null)
   const [decision, setDecision] = React.useState<{ allowed: boolean; text: string } | null>(null)
@@ -688,7 +702,7 @@ export function Permissions() {
     }, 700)
   }
   return (
-    <Section id="permission-request" title="PermissionRequest" note="A request for one right, waiting for the person's answer: who asks and what, on what, why, exactly what would happen, how long the answer holds, and the two answers. One card for one request, so several can wait one under the other. Allow is outline and Deny is ghost, never solid: a request is not the screen's primary action (R3). How long the answer holds is one choice that goes with either answer: allow always, or deny always. A request that needs care says why in a warning note. Once answered the card is one line, with Change when the app can take the answer back. It has no keys of its own.">
+    <Section id="permission-request" title="PermissionRequest" note="A request for one right, waiting for the person's answer: who asks and what, on what, why, exactly what would happen, how long the answer holds, and the two answers. One card for one request, so several can wait one under the other. Allow is outline and Deny is ghost, never solid: a request is not the screen's primary action (R3). How long the answer holds is one choice that goes with either answer: allow always, or deny always. A request that needs care says why in a warning note. Open the receipt to review what was approved. In the timed example, a short press offers confirmation. Check delivery reads back a simulated partial outcome.">
       <Row label="a tool asks to reach hosts outside">
         <div className="flex w-full max-w-sm flex-col gap-3">
           <PermissionRequest
@@ -709,6 +723,9 @@ export function Permissions() {
             onChange={() => setDecision(null)}
           />
         </div>
+      </Row>
+      <Row label="renew a deadline, hold to send, then check an uncertain result">
+        <TimeLimitedRequest />
       </Row>
       <Row label="the shortest request, and the two answers once given">
         <div className="flex w-full max-w-sm flex-col gap-3">

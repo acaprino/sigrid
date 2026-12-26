@@ -23,6 +23,9 @@ import {
   formatInquiryAnswer,
   Inquiry,
   MarkdownBlocks,
+  PermissionRequest,
+  type PermissionDecision,
+  type AnswerResult,
   Message,
   ModelSelector,
   PromptInput,
@@ -45,6 +48,7 @@ import {
   defineChatCard,
   PromptTemplate,
   ResponseStream,
+  type ChatHandle,
   type ChatMessage,
   type ResponseBend,
   type ResponseSteer,
@@ -250,6 +254,66 @@ const SIX_REGIONS = [
   { value: 'us-w', label: 'US West' },
   { value: 'ap-n', label: 'AP North' },
 ] as const
+
+const faultCards = {
+  broken: defineChatCard<boolean>({
+    label: 'Delivery',
+    component: ({ data }) => {
+      if (data) throw new Error('Expected extension failure')
+      return <Text>Restored delivery</Text>
+    },
+  }),
+}
+
+function ApprovalBench() {
+  const chat = React.useRef<ChatHandle>(null)
+  const [expires, setExpires] = React.useState<number>()
+  const [mode, setMode] = React.useState('wait')
+  const [count, setCount] = React.useState(0)
+  const [decision, setDecision] = React.useState<PermissionDecision>()
+  const [broken, setBroken] = React.useState(false)
+  const [reported, setReported] = React.useState('')
+  const [held, setHeld] = React.useState(0)
+  const settle = React.useRef<((result: AnswerResult) => void) | undefined>(undefined)
+  const reject = React.useRef<(() => void) | undefined>(undefined)
+  const messages: ChatMessage[] = [{
+    id: 'check', from: 'assistant', text: '', parts: [
+      { type: 'permission', id: 'release', title: 'Release the room?', target: 'Arno', reason: 'Room change',
+        items: [{ id: 'rate', label: '€140' }], scope: 'now', scopes: [{ id: 'now', label: 'Tonight' }],
+        expiresAt: expires, caution: { title: 'The room will be sold again.' }, decision },
+      { type: 'text', id: 'tail', text: Array(12).fill('Another offer').join('\n\n') },
+      { type: 'card', id: 'delivery', card: 'broken', data: broken },
+    ],
+  }]
+  return <Column data-primary-region="" data-testid="approval-bench">
+    <Chat ref={chat} messages={messages} cards={faultCards} busy label="Room" onStop={() => {}} onQueue={() => {}}
+      onSend={() => {}} onRetry={() => {}} className="h-152 flex-none" onCardError={(_, info) => setReported(info.id)}
+      onRenewPermission={() => setExpires(Date.now() + 180_000)}
+      onFollowUpPermission={async (_, __, id) => {
+        if (mode === 'wait') return { problem: 'Still offline' }
+        setDecision({ allowed: true, status: 'partial', text: id, detail: '**One** update left.' })
+      }}
+      onAllowPermission={() => {
+        setCount(c => c + 1)
+        if (mode === 'sync') return
+        return new Promise<AnswerResult>((resolve, fail) => { settle.current = resolve; reject.current = fail })
+      }} onDenyPermission={async () => { throw Error('Offline') }} />
+    <Text>Calls {count} · Holds {held} · Report {reported}</Text>
+    <Cluster wrap gap="sm">
+      <Button variant="outline" onClick={() => chat.current?.reveal('release')}>Reveal room</Button>
+      <Button variant="outline" onClick={() => setExpires(Date.now() + 60_000)}>Start deadline</Button>
+      <Button variant="outline" onClick={() => settle.current?.({ problem: 'Sign in again' })}>Reject safely</Button>
+      <Button variant="outline" onClick={() => settle.current?.()}>Cancel window</Button>
+      <Button variant="outline" onClick={() => reject.current?.()}>Lose response</Button>
+      <Button variant="outline" onClick={() => setDecision({ allowed: true, status: 'unknown', text: 'Read it back',
+        followUp: { id: 'Checked', label: 'Verify' } })}>Reconcile</Button>
+      <Button variant="outline" onClick={() => setMode('sync')}>Use sync</Button>
+      <Button variant="outline" onClick={() => setBroken(!broken)}>Toggle fault</Button>
+    </Cluster>
+    <PermissionRequest title="Cancel the reservation?" holdToAllow allowLabel="Cancel booking"
+      caution={{ title: 'This cannot be undone.' }} onAllow={() => setHeld(c => c + 1)} />
+  </Column>
+}
 
 const CARDS = {
   quote: defineChatCard<number>({
@@ -969,6 +1033,7 @@ export default function ChatBench() {
         </Column>
 
         <PartsBench />
+        <ApprovalBench />
         <ExtensionBench />
         <Column gap="sm" data-testid="hil-standalone-choices">
           <Heading level={3}>Choice and custom inquiries</Heading>

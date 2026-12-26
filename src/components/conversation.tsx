@@ -41,9 +41,12 @@ export const CONVERSATION_NEAR_PX = 48
 /** Imperative handle for scrolling a `Conversation` back to its latest turn. */
 export type ConversationHandle = {
   scrollToEnd: () => void
+  reveal?: (id: string, options?: { focus?: boolean }) => boolean
 }
 
 export type ConversationProps = {
+  /** Inline requests to reach from outside the reading viewport. */
+  requests?: readonly RequestLink[]
   /** The name of the thread for screen readers («Chat with the assistant»). Absent: the toolkit's word. */
   label?: string | undefined
   /** An answer is being written: screen readers wait for its end, and read it once. */
@@ -150,15 +153,86 @@ export function ConversationLatest({ away, onBack, animated }: { away: boolean; 
   )
 }
 
+type RequestLink = { id: string; label: string }
+
+function requestElement(thread: HTMLElement, id: string) {
+  // IDs are opaque and can contain quotes, punctuation or CSS metacharacters.
+  const wrapper = Array.from(thread.querySelectorAll<HTMLElement>('[data-request-id]'))
+    .find(el => el.dataset.requestId === id)
+  return wrapper?.hasAttribute('tabindex') ? wrapper : wrapper?.querySelector<HTMLElement>(':scope > article')
+}
+
+/** Observe the heading edge, since an entire tall request can never fit in the viewport. */
+function useRequests(thread: React.RefObject<HTMLDivElement | null>, content: React.RefObject<HTMLDivElement | null>,
+  requests: readonly RequestLink[] | undefined, away: boolean, leave: () => void) {
+  const [outside, setOutside] = React.useState<string[]>([])
+  const last = React.useRef<string | null>(null)
+  const reveal = React.useCallback((id: string, options?: { focus?: boolean }) => {
+    const root = thread.current
+    if (!root) return false
+    const node = requestElement(root, id)
+    if (!node) return false
+    const shift = node.getBoundingClientRect().top - root.getBoundingClientRect().top
+    const top = Math.max(0, root.scrollTop + shift - 8)
+    if (top < root.scrollHeight - root.clientHeight - 1) leave()
+    root.scrollTop = top
+    if (options?.focus) node.focus({ preventScroll: true })
+    return true
+  }, [thread, leave])
+
+  const seen = React.useRef(new Set<string>())
+  React.useLayoutEffect(() => {
+    const root = thread.current
+    if (!root || !requests) return
+    const links = requests.map(request => ({ ...request, node: requestElement(root, request.id) }))
+    const tall = !away && links.find(({ id, node }) => !seen.current.has(id) && node && node.offsetHeight > root.clientHeight)
+    seen.current = new Set(requests.map(r => r.id))
+    if (tall) reveal(tall.id)
+    if (!links.length) {
+      setOutside(prev => prev.length ? [] : prev)
+      last.current = null
+      return
+    }
+    const measure = () => {
+      const view = root.getBoundingClientRect()
+      const hidden = links.filter(({ node }) => {
+        if (!node) return false
+        const rect = node.getBoundingClientRect()
+        return rect.top < view.top - 1 || rect.top >= view.bottom - Math.min(32, rect.height)
+      }).map(r => r.id)
+      setOutside(prev => hidden.length === prev.length && hidden.every((id, i) => id === prev[i]) ? prev : hidden)
+    }
+    measure()
+    root.addEventListener('scroll', measure, { passive: true })
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : undefined
+    observer?.observe(root)
+    if (content.current) observer?.observe(content.current)
+    for (const { node } of links) if (node) observer?.observe(node)
+    return () => {
+      root.removeEventListener('scroll', measure)
+      observer?.disconnect()
+    }
+  }, [requests, thread, content, reveal, away])
+
+  function next() {
+    if (!requests) return
+    const after = requests.findIndex(request => request.id === last.current) + 1
+    const id = requests.slice(after).find(request => outside.includes(request.id))?.id ?? outside[0]
+    if (id !== undefined && reveal(id, { focus: true })) last.current = id
+  }
+  return { reveal, next, hidden: outside.length }
+}
+
 /** The thread of a conversation: it follows the latest message while the reader is at the end. */
-function Conversation({ label, busy = false, empty, animated, ref, className, children }: ConversationProps) {
+function Conversation({ requests, label, busy = false, empty, animated, ref, className, children }: ConversationProps) {
   const words = useWords().chat
   const { allowed, motion } = useMotionState(animated)
   const scroller = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLDivElement>(null)
   useArrivalChildren(content, motion, "turn")
-  const { away, onScroll, back, end } = useStickToEnd(scroller, content)
-  React.useImperativeHandle(ref, () => ({ scrollToEnd: end }), [end])
+  const { away, onScroll, back, end, leave } = useStickToEnd(scroller, content)
+  const { next, reveal, hidden } = useRequests(scroller, content, requests, away, leave)
+  React.useImperativeHandle(ref, () => ({ scrollToEnd: end, reveal }), [end, reveal])
   // A condition that came out false is not a message: `{turns.map(…)}{busy ? … : null}` with no turn is empty.
   const none = React.Children.toArray(children).length === 0
   return (
@@ -179,6 +253,14 @@ function Conversation({ label, busy = false, empty, animated, ref, className, ch
           {none && !isEmptyNode(empty) ? empty : children}
         </div>
       </div>
+      {hidden > 0 && requests && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-14 flex justify-center">
+          <Button data-slot="conversation-pending" size="sm" variant="ghost" animated={animated} onClick={next}
+            className="pointer-events-auto max-w-full rounded-full bg-raised shadow-sm hover:bg-raised">
+            {words.pending(requests.length)}
+          </Button>
+        </div>
+      )}
       <ConversationLatest away={away} onBack={back} animated={animated} />
     </div>
   )

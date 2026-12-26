@@ -47,3 +47,22 @@ export function useDecision(settled: boolean, failure: string) {
 
   return { ...state, submit }
 }
+
+/** In Chat the live region sits outside the busy log. Standalone cards keep a local region. */
+export const DecisionAnnouncements = React.createContext<((line: string) => void) | null>(null)
+
+export function useDecisionAnnouncement(title: string, line?: string) {
+  const announce = React.useContext(DecisionAnnouncements)
+  const previous = React.useRef(line)
+  const [local, setLocal] = React.useState('')
+  React.useEffect(() => {
+    if (line === previous.current) return
+    previous.current = line
+    if (line) (announce ?? setLocal)(title + ': ' + line)
+    else setLocal('')
+  }, [announce, title, line])
+  return announce ? null : local
+}
+
+/** A turn with an unconfirmed approval cannot be regenerated, even past the local deadline. */
+export const ApprovalGuard = React.createContext<((id: string, active: boolean) => void) | null>(null)

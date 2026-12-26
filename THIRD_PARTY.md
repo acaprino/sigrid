@@ -86,6 +86,8 @@ SOFTWARE.
 
 ## affectUI design reference
 
+The deadline, compact receipt and pending-work order in the chat follow ideas from the public Approval Card and Away Summary descriptions. No affectUI Pro code or assets are included.
+
 Sigrid's `ChangeSummary`, `DecisionInbox`, `ToolCallCard` and `ToolCallGroup` adapt the open-source MIT components (`components/change-summary-clean.tsx`, `components/decision-inbox-clean.tsx` and `components/tool-call-card-clean.tsx`) from [affectUI](https://github.com/flohoeller/affectui) at commit `93031a4ba1350b3e498eb150da89b5e96a98cfbc`. Sigrid supplies its own theme tokens, non-looping state indicators, icons across all packs, R3/R4-compliant controls, RTL layout, forced-colors rules and English/Italian words. `ResponseStream`, `AgentTrail`, `AgentHandoff` and `TraceWaterfall` draw interaction inspiration from affectUI's public reference documentation without reading Pro source code, and `RunTimeline` from its public Critical Path component page in the same way. See the [component provenance register](docs/component-provenance.md).
 
 ```text

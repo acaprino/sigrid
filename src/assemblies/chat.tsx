@@ -2,7 +2,8 @@
 // question becomes a receipt. A paused answer keeps the composer in queue/steer mode while busy.
 import { FOCUS_TARGET } from '../internal/focus-target'
 import { CardBoundary } from '../components/card-boundary'
-import { partsOf, registered, copyOf, type ChatPart, type ChatCards, type ChatCardPart } from './chat-model'
+import { ApprovalGuard, DecisionAnnouncements, type AnswerHandler } from '../internal/use-decision'
+import { pendingRequests, partsOf, registered, copyOf, type ChatPart, type ChatCards, type ChatCardPart } from './chat-model'
 import * as React from 'react'
 import { Icon } from '../icons'
 import { useMotionState } from '../internal/motion'
@@ -53,7 +54,7 @@ export type ChatInquiry = Omit<InquiryProps, 'onSubmit' | 'onSkip' | 'onChange' 
 }
 
 /** An inline permission or tool-approval request inside an assistant turn (`PermissionRequest`). */
-export type ChatPermission = Omit<PermissionRequestProps, 'onAllow' | 'onDeny' | 'onChange' | 'animated'> & {
+export type ChatPermission = Omit<PermissionRequestProps, 'onAllow' | 'onDeny' | 'onRenew' | 'onFollowUp' | 'onChange' | 'animated'> & {
   readonly id: string
   /** Show «Change» on a settled decision when `onChangePermission` is supplied on `Chat`. */
   readonly changeable?: boolean | undefined
@@ -90,7 +91,10 @@ export type ChatMessage = {
   vote?: MessageVote | null | undefined
 }
 
+export type ChatHandle = { reveal(id: string, options?: { focus?: boolean }): boolean }
+
 export type ChatProps = {
+  ref?: React.Ref<ChatHandle>
   /** Stable registry of application components, indexed by card name. */
   cards?: ChatCards
   onCardError?: (error: unknown, info: { messageId: string; id: string; card: string }) => void
@@ -111,15 +115,17 @@ export type ChatProps = {
   /** Remove a steer or queued chip above the composer. */
   onRemoveSteer?: ((id: string) => void) | undefined
   /** Called when the person answers an inline `Inquiry` inside an assistant turn. */
-  onAnswerInquiry?: ((message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer) => void) | undefined
+  onAnswerInquiry?: AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer]> | undefined
   /** Called when the person skips a `skippable` inline `Inquiry`. */
-  onSkipInquiry?: ((message: ChatMessage, inquiry: ChatInquiry) => void) | undefined
+  onSkipInquiry?: AnswerHandler<[message: ChatMessage, inquiry: ChatInquiry]> | undefined
   /** Called when the person presses «Change» on a settled `changeable` `Inquiry`. */
   onChangeInquiry?: ((message: ChatMessage, inquiry: ChatInquiry) => void) | undefined
   /** Called when the person allows an inline `PermissionRequest`. */
-  onAllowPermission?: ((message: ChatMessage, permission: ChatPermission, scope: string | undefined) => void) | undefined
+  onAllowPermission?: AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined]> | undefined
   /** Called when the person denies an inline `PermissionRequest`. */
-  onDenyPermission?: ((message: ChatMessage, permission: ChatPermission, scope: string | undefined) => void) | undefined
+  onDenyPermission?: AnswerHandler<[message: ChatMessage, permission: ChatPermission, scope: string | undefined]> | undefined
+  onFollowUpPermission?: AnswerHandler<[message: ChatMessage, permission: ChatPermission, id: string]>
+  onRenewPermission?: AnswerHandler<[message: ChatMessage, permission: ChatPermission]>
   /** Called when the person presses «Change» on a settled `changeable` `PermissionRequest`. */
   onChangePermission?: ((message: ChatMessage, permission: ChatPermission) => void) | undefined
   /** Called when the person approves or declines a `waiting` gate step inside a message's `trail`. */
@@ -164,9 +170,9 @@ function useHandler<A extends unknown[]>(fn?: (...args: A) => void) {
 
 type TurnProps = Pick<ChatProps,
   'cards' | 'onCardError' | 'plugins' | 'animated' | 'assistantName' | 'onRetry' | 'onVote' |
-  'onAllowPermission' | 'onDenyPermission' | 'onChangePermission' | 'onAnswerInquiry' | 'onSkipInquiry' |
+  'onAllowPermission' | 'onDenyPermission' | 'onFollowUpPermission' | 'onRenewPermission' | 'onChangePermission' | 'onAnswerInquiry' | 'onSkipInquiry' |
   'onChangeInquiry' | 'onApproveTrailStep' | 'onDeclineTrailStep'
-> & { message: ChatMessage; last: boolean; writing: boolean }
+> & { message: ChatMessage; last: boolean; writing: boolean; waiting: boolean; reveal: ChatHandle['reveal'] }
 
 function MissingCard({ report }: { report: (error: Error) => void }) {
   const words = useWords().chat
@@ -196,20 +202,28 @@ function AppCard({ part, cards, message, writing, animated, onCardError }: Pick<
 }
 
 const Turn = React.memo(function Turn({
-  message, last, writing, cards, onCardError, animated, assistantName, plugins, onVote, onRetry,
-  onAllowPermission, onDenyPermission, onChangePermission, onAnswerInquiry, onSkipInquiry, onChangeInquiry,
+  message, last, writing, waiting, reveal, cards, onCardError, animated, assistantName, plugins, onVote, onRetry,
+  onAllowPermission, onDenyPermission, onFollowUpPermission, onRenewPermission, onChangePermission, onAnswerInquiry, onSkipInquiry, onChangeInquiry,
   onApproveTrailStep, onDeclineTrailStep,
 }: TurnProps) {
   const words = useWords()
   const parts = partsOf(message)
   const explicit = message.parts !== undefined
   const failed = message.error !== undefined
-  const waiting = parts.some(part =>
-    (part.type === 'permission' || part.type === 'inquiry') ? !part.decision :
-    part.type === 'card' ? part.waiting : part.type === 'trail' && part.steps.some(step => step.state === 'waiting'))
   const streaming = writing && !waiting && !failed
   const actions = explicit ? !streaming : !writing && !failed && !waiting
-  const approved = parts.some(part => part.type === 'permission' && part.decision?.allowed)
+  // Keep the retry guard through a local timeout while an approval is still in flight or uncertain.
+  const [unresolved, setUnresolved] = React.useState<ReadonlySet<string>>(() => new Set())
+  const guard = React.useCallback((id: string, active: boolean) => {
+    setUnresolved(prev => {
+      if (prev.has(id) === active) return prev
+      const next = new Set(prev)
+      if (active) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }, [])
+  const approved = unresolved.size > 0 || parts.some(part => part.type === 'permission' && (part.decision?.allowed || part.busy === 'allow'))
   const retry = onRetry && (!explicit || (!waiting && !approved && !streaming)) ? () => onRetry(message) : undefined
   const copy = actions ? copyOf(message, cards) : ''
   const card = (part: ChatCardPart) => (
@@ -246,6 +260,7 @@ const Turn = React.memo(function Turn({
         input={part.input} output={part.output} animated={animated} />
       case 'trail': return (
         <AgentTrail key={key} variant="plain" steps={part.steps} animated={animated}
+          onOpenApproval={id => reveal(id, { focus: true })}
           onApprove={onApproveTrailStep ? step => onApproveTrailStep(message, step) : undefined}
           onDecline={onDeclineTrailStep ? step => onDeclineTrailStep(message, step) : undefined} />
       )
@@ -263,6 +278,8 @@ const Turn = React.memo(function Turn({
           <div key={key} data-request-id={id} aria-live="off">
             <PermissionRequest {...props} animated={animated}
               onAllow={onAllowPermission ? scope => onAllowPermission(message, request, scope) : undefined}
+              onFollowUp={onFollowUpPermission ? action => onFollowUpPermission(message, request, action) : undefined}
+              onRenew={onRenewPermission ? () => onRenewPermission(message, request) : undefined}
               onDeny={onDenyPermission ? scope => onDenyPermission(message, request, scope) : undefined}
               onChange={changeable && onChangePermission ? () => onChangePermission(message, request) : undefined} />
           </div>
@@ -290,13 +307,16 @@ const Turn = React.memo(function Turn({
     <Message from="assistant" name={assistantName} time={actions ? message.time : undefined}
       copyText={copy || undefined} onRetry={actions && last && !failed ? retry : undefined}
       vote={message.vote} animated={animated} onVote={actions && onVote ? vote => onVote(message, vote) : undefined}>
-      {blocks}
+      <ApprovalGuard.Provider value={guard}>{blocks}</ApprovalGuard.Provider>
     </Message>
   )
 })
 
 /** A whole chat with an assistant: the thread, thinking/CoT, tool calls, HIL inquiries, live steering and the field. */
 function Chat({
+  ref,
+  onRenewPermission,
+  onFollowUpPermission,
   messages,
   cards,
   onCardError,
@@ -391,7 +411,43 @@ function Chat({
     }
   }, [lastUserId])
 
+  const reveal = React.useCallback<ChatHandle['reveal']>((id, options) =>
+    conversation.current?.reveal?.(id, options) ?? false, [])
+  React.useImperativeHandle(ref, () => ({ reveal }), [reveal])
+
+  const [revision, tick] = React.useReducer(n => n + 1, 0)
+  const requests = React.useMemo(() => pendingRequests(messages, { cards, now: Date.now() }), [messages, cards, revision])
+  const waiting = React.useMemo(() => new Set(requests.map(r => r.messageId)), [requests])
+  React.useEffect(() => {
+    const next = requests.reduce((time, r) => Math.min(time, r.expiresAt ?? Infinity), Infinity)
+    if (!Number.isFinite(next)) return
+    const timer = setTimeout(tick, Math.min(2_147_483_647, Math.max(0, next - Date.now())))
+    return () => clearTimeout(timer)
+  }, [requests])
+
+  // One live region, outside the log. Batch changes in the same commit, including simultaneous arrivals.
+  const [notice, setNotice] = React.useState({ line: '', serial: 0 })
+  const buffer = React.useRef<string[]>([])
+  const announce = React.useCallback((line: string) => {
+    buffer.current.push(line)
+    if (buffer.current.length > 1) return
+    queueMicrotask(() => {
+      const line = buffer.current.join('. ')
+      buffer.current = []
+      setNotice(prev => ({ line, serial: prev.serial + 1 }))
+    })
+  }, [])
+  const previous = React.useRef(new Set<string>())
+  React.useEffect(() => {
+    const added = requests.filter(r => !previous.current.has(r.id))
+    previous.current = new Set(requests.map(r => r.id))
+    if (added.length === 1) announce(allWords.chat.needed(added[0]!.label))
+    else if (added.length > 1) announce(allWords.chat.pending(added.length))
+  }, [requests, announce, allWords])
+
   const handlers = {
+    onRenewPermission: useHandler(onRenewPermission),
+    onFollowUpPermission: useHandler(onFollowUpPermission),
     onCardError: useHandler(onCardError),
     onVote: useHandler(onVote),
     onRetry: useHandler(onRetry),
@@ -412,12 +468,17 @@ function Chat({
       data-entering={motionAllowed && shown ? '' : undefined}
       className={cn('flex min-h-0 min-w-0 flex-1 flex-col gap-3', className)}
     >
-      <Conversation ref={conversation} label={label} busy={busy} empty={empty} animated={animated}>
+      <span data-slot="chat-status" role="status" aria-atomic="true" className="sr-only">
+        <span key={notice.serial}>{notice.line}</span>
+      </span>
+      <DecisionAnnouncements.Provider value={announce}>
+      <Conversation ref={conversation} label={label} requests={requests} busy={busy && !(last && waiting.has(last.id))} empty={empty} animated={animated}>
         {messages.map(message => (
-          <Turn key={message.id} message={message} last={message === last} writing={busy && message === last}
+          <Turn key={message.id} waiting={waiting.has(message.id)} reveal={reveal} message={message} last={message === last} writing={busy && message === last}
             cards={cards} animated={animated} plugins={plugins} assistantName={assistantName} {...handlers} />
         ))}
       </Conversation>
+      </DecisionAnnouncements.Provider>
       <div ref={footRef} data-slot="chat-foot" className={cn(CONVERSATION_COLUMN, 'flex shrink-0 flex-col gap-3')}>
         {suggestions && suggestions.length > 0 ? (
           <Suggestions

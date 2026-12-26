@@ -8,7 +8,7 @@
 import * as React from 'react'
 import { Icon, isIconName, type IconName } from '../icons'
 import { formatTrailDuration, windowSubsteps, type TrailStepState, type TrailSubstepState } from '../internal/agent-trail-model'
-import { useDecision } from '../internal/use-decision'
+import { useDecision, DecisionAnnouncements } from '../internal/use-decision'
 import { useMotionAllowed } from '../internal/motion'
 import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING } from '../lib/focus'
@@ -55,6 +55,8 @@ export type TrailStep = {
   /** Epoch ms when a running step started; drives the live timer while `state === 'running'`. */
   readonly startedAt?: number | undefined
   /** Step requires human approval before proceeding. */
+  /** Link to a separate permission instead of asking for approval twice. */
+  readonly approvalId?: string
   readonly gate?: boolean | undefined
   /** Tool or system this step acts in. */
   readonly tool?: TrailTool | undefined
@@ -94,6 +96,7 @@ export type AgentTrailProps = {
   expanded?: readonly string[] | undefined
   onExpandedChange?: ((ids: string[]) => void) | undefined
   /** Called when the person approves a `waiting` step. Enables the inline «Needs you» approval panel. */
+  onOpenApproval?: (id: string) => void
   onApprove?: ((step: TrailStep) => void) | undefined
   /** Called when the person declines a `waiting` step. Enables the inline «Needs you» approval panel. */
   onDecline?: ((step: TrailStep) => void) | undefined
@@ -211,6 +214,7 @@ function AgentTrail({
   agent,
   expanded: expandedProp,
   onExpandedChange,
+  onOpenApproval,
   onApprove,
   onDecline,
   labels,
@@ -218,6 +222,7 @@ function AgentTrail({
   animated,
   className,
 }: AgentTrailProps) {
+  const inChat = React.useContext(DecisionAnnouncements) !== null
   const baseWords = useWords().agentTrail
   const words = {
     title: labels?.title ?? baseWords.defaultTitle,
@@ -291,12 +296,12 @@ function AgentTrail({
           const stepTitle = step.title || words.untitled
           if (step.state === 'done') setAnnouncement(baseWords.announceDone(stepTitle))
           else if (step.state === 'failed') setAnnouncement(baseWords.announceFailed(stepTitle))
-          else if (step.state === 'waiting') setAnnouncement(baseWords.announceWaiting(stepTitle))
+          else if (step.state === 'waiting' && !inChat) setAnnouncement(baseWords.announceWaiting(stepTitle))
         }
       }
     }
     prevStatesRef.current = currentMap
-  }, [steps, baseWords, words.untitled])
+  }, [steps, baseWords, words.untitled, inChat])
 
   React.useLayoutEffect(() => {
     if (openApprovalId !== null) firstAnswerRef.current?.focus({ preventScroll: true })
@@ -405,6 +410,9 @@ function AgentTrail({
                 <li
                   key={step.id}
                   data-slot="agent-trail-step"
+                  data-request-id={isWaiting && step.approvalId === undefined ? step.id : undefined}
+                  aria-live={inChat && isWaiting ? 'off' : undefined}
+                  tabIndex={isWaiting ? -1 : undefined}
                   data-state={step.state}
                   data-gate={step.gate ? '' : undefined}
                   aria-current={step.state === 'running' ? 'step' : undefined}
@@ -553,7 +561,10 @@ function AgentTrail({
                         ) : null}
 
                         {step.state === 'waiting' ? (
-                          canDecide ? (
+                          step.approvalId !== undefined && onOpenApproval ? (
+                            <Button size="xs" variant="outline" animated={animated}
+                              onClick={() => onOpenApproval(step.approvalId!)}>{words.waiting}</Button>
+                          ) : canDecide && step.approvalId === undefined ? (
                             <Button
                               ref={(node) => {
                                 if (node) triggerRefs.current.set(step.id, node)
@@ -587,7 +598,7 @@ function AgentTrail({
                     </div>
 
                     {/* Inline approval panel for waiting gate steps */}
-                    {isWaiting && canDecide ? (
+                    {isWaiting && canDecide && step.approvalId === undefined ? (
                       <TrailGate step={step} open={isApprovalOpen} reveal={motionAllowed && approvalPressed}
                         first={firstAnswerRef} close={restore => closeApproval(step.id, restore)} words={words}
                         onApprove={onApprove} onDecline={onDecline} animated={animated} />

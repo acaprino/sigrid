@@ -82,3 +82,38 @@ export function copyOf(message: ChatMessage, cards?: ChatCards) {
   }
   return lines.join('\n\n')
 }
+
+export type PendingRequest = {
+  id: string
+  messageId: string
+  type: 'permission' | 'inquiry' | 'card' | 'trail'
+  label: string
+  expiresAt?: number
+}
+
+/** Requests in reading order. An approval linked from a step is counted only where it can be answered. */
+export function pendingRequests(messages: readonly ChatMessage[], { now, cards }: { now: number; cards?: ChatCards }): readonly PendingRequest[] {
+  const pending: PendingRequest[] = []
+  for (const message of messages) {
+    const messageId = message.id
+    for (const part of partsOf(message)) {
+      const { id, type } = part
+      if (part.type === 'card' && part.waiting) {
+        pending.push({ id, type: 'card', messageId, label: registered(cards, part.card)?.label ?? part.card })
+      }
+      if (message.from === 'user') continue
+      if (type === 'permission' && !part.decision && (part.expiresAt === undefined || part.expiresAt > now)) {
+        pending.push({ id, type, messageId, label: part.title, expiresAt: part.expiresAt })
+      } else if (type === 'inquiry' && !part.decision) {
+        pending.push({ id, type, messageId, label: part.question })
+      } else if (type === 'trail') {
+        for (const step of part.steps) {
+          if (step.state === 'waiting' && step.approvalId === undefined) {
+            pending.push({ id: step.id, type, messageId, label: step.title })
+          }
+        }
+      }
+    }
+  }
+  return pending
+}

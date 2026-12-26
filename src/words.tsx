@@ -857,6 +857,8 @@ export interface Words {
     readonly cancel: string
   }
   readonly chat: {
+    readonly needed: (name: string) => string
+    readonly pending: (count: number) => string
     /** The name of the thread of a conversation, when the app gives none. */
     readonly conversation: string
     /** The name of the button that goes back to the last message, shown while the reader is further up. */
@@ -1143,6 +1145,23 @@ export interface Words {
   }
   /** What a `PermissionRequest` says by itself. */
   readonly permission: {
+    readonly queued: string
+    readonly running: string
+    readonly done: string
+    readonly partial: string
+    readonly failed: string
+    readonly unknown: string
+    readonly expired: string
+    readonly replaced: string
+    readonly withdrawn: string
+    readonly renew: string
+    readonly warning: string
+    readonly details: string
+    readonly hide: string
+    readonly holding: string
+    readonly hold: string
+    readonly expires: (time: string) => string
+    readonly remaining: (minutes: number, time: string) => string
     /** The two answers, and the button that takes an answer back. */
     readonly allow: string
     readonly deny: string
@@ -2357,6 +2376,8 @@ export const DEFAULT_WORDS: Words = {
     cancel: 'Cancel',
   },
   chat: {
+    needed: (name) => `Your answer is needed: ${name}`,
+    pending: (count) => `${count} ${count === 1 ? 'request waiting' : 'requests waiting'}`,
     conversation: 'Conversation',
     latest: 'Go to the latest message',
     user: 'You',
@@ -2606,6 +2627,23 @@ export const DEFAULT_WORDS: Words = {
     announceFailed: 'Run failed',
   },
   permission: {
+    queued: 'Queued',
+    running: 'In progress',
+    done: 'Done',
+    partial: 'Partially done',
+    failed: 'Failed',
+    unknown: 'Needs checking',
+    expired: 'Expired',
+    replaced: 'Replaced',
+    withdrawn: 'Withdrawn',
+    renew: 'Renew',
+    warning: 'This request expires soon.',
+    details: 'Show request',
+    hide: 'Hide request',
+    holding: 'Keep holding…',
+    hold: 'Hold to confirm or press to review.',
+    expires: (time) => `Expires at ${time}`,
+    remaining: (minutes, time) => `Expires in ${minutes} min (${time})`,
     allow: 'Allow',
     deny: 'Deny',
     change: 'Change',
