@@ -819,6 +819,21 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     await expect(itArea.getByRole('status')).toHaveText('Saltato')
   })
 
+  await test.step('An earlier paragraph preserves plugin state and a pending inquiry keeps its focus', async () => {
+    const bench = stage.getByTestId('extension-bench')
+    const draft = bench.getByLabel('Draft')
+    await draft.fill('Still here')
+    await bench.getByText('Insert paragraph').click()
+    await expect(draft).toHaveValue('Still here')
+    const field = bench.getByRole('textbox', { name: 'Which folder?' })
+    await field.press('Enter')
+    await field.press('Enter')
+    await expect(field).toBeFocused()
+    await expect(field).not.toBeEditable()
+    await bench.getByText('Complete 1').click()
+    await expect(field).toBeEditable()
+  })
+
   await test.step('resizing across [720, 360, 240], light/dark, RTL and auditPage pass cleanly', async () => {
     for (const width of [720, 360, 240]) {
       await setStageWidth(page, width)

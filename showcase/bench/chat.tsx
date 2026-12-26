@@ -22,6 +22,7 @@ import {
   Dialog,
   formatInquiryAnswer,
   Inquiry,
+  MarkdownBlocks,
   Message,
   ModelSelector,
   PromptInput,
@@ -248,6 +249,22 @@ const SIX_REGIONS = [
   { value: 'us-w', label: 'US West' },
   { value: 'ap-n', label: 'AP North' },
 ] as const
+
+function ExtensionBench() {
+  const [before, setBefore] = React.useState(false)
+  const [sends, setSends] = React.useState(0)
+  const complete = React.useRef<() => void>(undefined)
+  return <Column data-testid="extension-bench">
+    <MarkdownBlocks text={(before ? 'Intro\n\n' : '') + '```demo\nexample\n```'}
+      plugins={[{ languages: ['demo'], render: () => <Input aria-label="Draft" /> }]} />
+    <Button variant="outline" onClick={() => setBefore(true)}>Insert paragraph</Button>
+    <Inquiry question="Which folder?" defaultValue="Inbox" onSubmit={() => {
+      setSends(count => count + 1)
+      return new Promise<void>(resolve => { complete.current = resolve })
+    }} />
+    <Button variant="outline" onClick={() => complete.current?.()}>Complete {sends}</Button>
+  </Column>
+}
 
 export default function ChatBench() {
   // 1. Full Chat assembly state
@@ -918,6 +935,7 @@ export default function ChatBench() {
           </ScrollArea>
         </Column>
 
+        <ExtensionBench />
         <Column gap="sm" data-testid="hil-standalone-choices">
           <Heading level={3}>Choice and custom inquiries</Heading>
           <Inquiry
@@ -968,7 +986,7 @@ export default function ChatBench() {
                 question="Quale tono preferisci?"
                 decision={itDecision}
                 onSubmit={(answer) => setItDecision({ answered: true, text: formatInquiryAnswer(answer) })}
-                onSkip={() => setItDecision({ answered: false, text: 'Saltato' })}
+                onSkip={() => setItDecision({ answered: false, text: '' })}
                 onChange={() => setItDecision(null)}
               />
             </Column>

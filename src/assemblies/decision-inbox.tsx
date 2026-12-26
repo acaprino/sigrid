@@ -170,7 +170,9 @@ function DecisionInbox({
 
   const decide = (decision: DecisionItem, answer: DecisionAnswer, source: HTMLButtonElement) => {
     if (pendingRef.current.has(decision.id)) return false
+    pendingRef.current.add(decision.id)
     const fail = () => {
+      pendingRef.current.delete(decision.id)
       setRows((prev) => ({ ...prev, [decision.id]: { open: true, error: true } }))
       return false
     }
@@ -178,9 +180,9 @@ function DecisionInbox({
       const response = onDecide?.(decision, answer)
       if (response === undefined) {
         confirmAnswer(decision, answer, source)
+        pendingRef.current.delete(decision.id)
         return
       }
-      pendingRef.current.add(decision.id)
       setRows((prev) => ({ ...prev, [decision.id]: { open: true, pending: answer } }))
       return response.then(() => confirmAnswer(decision, answer, source), fail).finally(() => pendingRef.current.delete(decision.id))
     } catch {
@@ -204,7 +206,6 @@ function DecisionInbox({
     >
       <header
         data-slot="decision-inbox-head"
-        aria-live="polite"
         className="flex min-h-11 items-center gap-2 border-b border-line px-4 py-2 text-sm font-medium text-ink"
       >
         {allClear ? (
@@ -223,6 +224,7 @@ function DecisionInbox({
       <div data-slot="decision-inbox-body" className="min-w-0">
         {decisions.map((decision) => {
           const row = stateOf(decision)
+          const risk = decision.tone && decision.tone !== 'default' ? words[decision.tone] : undefined
           const isOpen = row.open
           const isGone = row.gone === true
           return (
@@ -245,7 +247,7 @@ function DecisionInbox({
                   {isOpen ? (
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <p data-slot="decision-inbox-title" dir="auto" className="min-w-0 text-start text-sm font-medium text-ink wrap-anywhere">
-                        {decision.title}
+                        {risk && <span className="font-semibold">{risk} · </span>}{decision.title}
                       </p>
                       {decision.tags && decision.tags.length > 0 ? (
                         <div data-slot="decision-inbox-tags" className="flex flex-wrap items-center gap-1">
@@ -267,7 +269,7 @@ function DecisionInbox({
                       data-slot="decision-inbox-folded"
                       dir="auto"
                       title={decision.title}
-                      aria-label={words.expand(decision.title)}
+                      aria-label={words.expand(risk ? `${risk} · ${decision.title}` : decision.title)}
                       onClick={(event) => expandRow(decision.id, event.currentTarget, event.detail > 0)}
                       className={cn(
                         'flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm text-ink-mute hover:bg-ink/4 hover:text-ink active:bg-ink/9',
@@ -275,7 +277,7 @@ function DecisionInbox({
                         FOCUS_RING_INSET,
                       )}
                     >
-                      <span className="min-w-0 flex-1 truncate">{decision.title}</span>
+                      <span className="min-w-0 flex-1 truncate">{risk && `${risk} · `}{decision.title}</span>
                       {decision.tags && decision.tags.length > 0 ? (
                         <span className="max-w-2/5 min-w-0 shrink truncate text-2xs text-ink-mute">{decision.tags.join(' · ')}</span>
                       ) : null}
@@ -296,7 +298,6 @@ function DecisionInbox({
                         {row.answered ? (
                           <span
                             data-slot="decision-inbox-done"
-                            role="status"
                             className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-md bg-success-soft px-3 py-1 text-xs font-medium text-success"
                           >
                             <Icon name="checkCircle" aria-hidden="true" className="size-3.5 shrink-0" />

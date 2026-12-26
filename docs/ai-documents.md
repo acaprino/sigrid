@@ -334,3 +334,13 @@ At either end of a set of replies, focus moves to the reverse arrow. Compacting 
 Each verification checkbox includes its field name in the accessible label.
 The document actions use the host theme and `WordsProvider` for English and Italian. Translate application content such as titles, reasons, model names and field labels separately.
 See [sources and licensing](component-provenance.md#code-and-assets-adapted-into-sigrid) for the Kokonut UI adaptations.
+
+## If a turn stalls
+
+Return the promise from an inquiry or a trail gate. The buttons share one lock until the promise settles.
+A synchronous handler has a 400 ms guard. Keep longer waits in app state. A rejected approval needs
+reconciliation. Read its status before replacing the waiting step. For a skipped question with no reason
+use `{ answered: false, text: '' }` to get the localised label.
+
+Each Markdown plugin has its own error fallback and retry. A fence keeps its place among fences of
+the same language when surrounding prose changes. Use this for diagrams and formulae.

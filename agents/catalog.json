@@ -16990,12 +16990,12 @@
         },
         {
          "name": "onSubmit",
-         "type": "((answer: InquiryAnswer) => void)",
+         "type": "AnswerHandler<[answer: InquiryAnswer]>",
          "doc": "Called with the structured answer on submit. Omit for a read-only question."
         },
         {
          "name": "onSkip",
-         "type": "(() => void)",
+         "type": "AnswerHandler<[]>",
          "doc": "Optional handler allowing the person to skip the question without answering."
         },
         {

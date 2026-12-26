@@ -9,6 +9,7 @@
 //   `role="status"`, with optional «Change» (`onChange`) and automatic keyboard focus recovery (`FOCUS_TARGET`).
 import * as React from "react"
 import { Icon, type IconName } from "../icons"
+import { useDecision, type AnswerHandler } from "../internal/use-decision"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { useDecisionStageMorph, useMotionState } from "../internal/motion"
 import { cn } from "../lib/utils"
@@ -87,9 +88,9 @@ export type InquiryProps = {
   /** Quick-fill suggestion chips above a free-text input: clicking one fills and focuses the field. */
   suggestions?: readonly (string | Suggestion)[] | undefined
   /** Called with the structured answer on submit. Omit for a read-only question. */
-  onSubmit?: ((answer: InquiryAnswer) => void) | undefined
+  onSubmit?: AnswerHandler<[answer: InquiryAnswer]> | undefined
   /** Optional handler allowing the person to skip the question without answering. */
-  onSkip?: (() => void) | undefined
+  onSkip?: AnswerHandler<[]> | undefined
   /** Override the submit button label («Continue» by default). */
   submitLabel?: string | undefined
   /** Override the skip button label («Skip» by default). */
@@ -136,7 +137,7 @@ function Inquiry({
   onSkip,
   submitLabel,
   skipLabel,
-  busy = false,
+  busy: sending = false,
   decision,
   onChange,
   animated,
@@ -144,6 +145,8 @@ function Inquiry({
 }: InquiryProps) {
   const allWords = useWords()
   const words = allWords.chat
+  const answer = useDecision(Boolean(decision), allWords.decisionInbox.answerFailed)
+  const busy = sending || Boolean(answer.pending)
   const { allowed: motionAllowed, motion } = useMotionState(animated)
   const id = React.useId()
   const card = React.useRef<HTMLElement>(null)
@@ -164,6 +167,7 @@ function Inquiry({
   const [ownSelected, setOwnSelected] = React.useState<readonly string[]>(() => defaultSelected ?? [])
   const selected = controlledSelected ?? ownSelected
   const updateSelected = (next: string[]) => {
+    if (busy) return
     if (controlledSelected === undefined) setOwnSelected(next)
     onSelectedChange?.(next)
   }
@@ -224,7 +228,7 @@ function Inquiry({
   }, [allOptions, multiple, selected])
 
   const customSelected = allowCustom && validOptionValues.includes(customToken)
-  const disabled = busy || !onSubmit
+  const disabled = !onSubmit
   const canSubmit = !disabled && (
     isChoice
       ? validOptionValues.length > 0 && (!customSelected || trimmedCustom !== "")
@@ -232,9 +236,9 @@ function Inquiry({
   )
 
   const handleSubmit = () => {
-    if (!canSubmit || !onSubmit) return
+    if (busy || !canSubmit || !onSubmit) return
     if (!isChoice) {
-      onSubmit({ kind: "text", text: trimmedText })
+      answer.submit("submit", () => onSubmit({ kind: "text", text: trimmedText }))
       return
     }
     const chosenValues: string[] = []
@@ -249,12 +253,12 @@ function Inquiry({
       chosenValues.push(trimmedCustom)
       chosenLabels.push(trimmedCustom)
     }
-    onSubmit({
+    answer.submit("submit", () => onSubmit({
       kind: "choice",
       values: chosenValues,
       labels: chosenLabels,
       customText: customSelected ? trimmedCustom : undefined,
-    })
+    }))
   }
 
   const suggestionItems = React.useMemo<readonly Suggestion[]>(() => {
@@ -284,7 +288,7 @@ function Inquiry({
               {question}
             </p>
             <p role="status" data-slot="inquiry-decision" className="text-xs text-ink-mute wrap-anywhere">
-              {decision.text}
+              {decision.text || (!decision.answered && words.inquirySkipped)}
             </p>
           </div>
           {onChange === undefined ? null : (
@@ -305,6 +309,11 @@ function Inquiry({
       aria-describedby={context ? `${id}-context` : undefined}
       data-slot="inquiry"
       data-animated={motionAllowed ? "" : undefined}
+      aria-busy={busy || undefined}
+      onClickCapture={busy ? (event) => { event.preventDefault(); event.stopPropagation() } : undefined}
+      onKeyDownCapture={busy ? (event) => {
+        if (event.key !== "Tab" && event.key !== "Escape") { event.preventDefault(); event.stopPropagation() }
+      } : undefined}
       data-kind={isChoice ? "choice" : "text"}
       data-state="asking"
       className={cn("flex min-w-0 flex-col rounded-lg bg-raised p-4 shadow-xs", FOCUS_TARGET, className)}
@@ -413,6 +422,7 @@ function Inquiry({
               aria-label={otherText}
               value={customText}
               disabled={disabled}
+              readOnly={busy}
               placeholder={customPlaceholder ?? words.inquiryOtherPlaceholder}
               onChange={(event) => updateCustomText(event.target.value)}
               onKeyDown={(event) => {
@@ -445,6 +455,7 @@ function Inquiry({
               aria-describedby={context ? `${id}-context` : undefined}
               value={text}
               disabled={disabled}
+              readOnly={busy}
               placeholder={placeholder ?? words.inquiryPlaceholder}
               onChange={(event) => setText(event.target.value)}
               onKeyDown={(event) => {
@@ -461,6 +472,7 @@ function Inquiry({
               aria-describedby={context ? `${id}-context` : undefined}
               value={text}
               disabled={disabled}
+              readOnly={busy}
               placeholder={placeholder ?? words.inquiryPlaceholder}
               onChange={(event) => setText(event.target.value)}
               onKeyDown={(event) => {
@@ -473,11 +485,13 @@ function Inquiry({
         </div>
       )}
 
+      {answer.problem && <p role="alert" className="text-sm text-destructive wrap-anywhere">{answer.problem}</p>}
       <div data-slot="inquiry-actions" className="flex flex-wrap items-center gap-2">
         <Button
           data-slot="inquiry-submit"
           variant="outline"
           size="sm"
+          aria-describedby={`${id}-question`}
           loading={busy}
           disabled={!canSubmit}
           animated={animated}
@@ -490,9 +504,10 @@ function Inquiry({
             data-slot="inquiry-skip"
             variant="ghost"
             size="sm"
-            disabled={busy}
+            aria-describedby={`${id}-question`}
+            loading={busy}
             animated={animated}
-            onClick={onSkip}
+            onClick={() => answer.submit("skip", onSkip)}
           >
             {skipLabel ?? words.inquirySkip}
           </Button>

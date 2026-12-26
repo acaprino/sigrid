@@ -25,6 +25,7 @@ import { useWords } from '../words'
 import { InlineMarkdown, MarkdownImage, MarkdownImageContext, MarkdownLinkContext, headingAnchors, parseBlocks, plainText, soleImage, type MarkdownBlock, type MarkdownCalloutKind, type MarkdownList, type MarkdownPlugin } from '../internal/markdown'
 import { highlightDiffLines, syntaxClassFor, useHighlightedLines } from '../internal/code-highlight'
 import { isDiffLanguage, resolveCodeLanguage } from '../internal/code-languages'
+import { CardBoundary } from './card-boundary'
 import { CopyButton } from './copy-button'
 import { Note, type NoteTone } from './note'
 import { Prose } from './prose'
@@ -168,6 +169,11 @@ function MarkdownCodeBlock({ lang, text }: { lang: string; text: string }) {
   )
 }
 
+// Call render below the boundary, including plugins that throw before returning an element.
+function PluginBlock({ plugin, ...block }: { plugin: MarkdownPlugin } & Parameters<MarkdownPlugin['render']>[0]) {
+  return plugin.render(block)
+}
+
 /** The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, callouts, images, rules and fenced code; `article` for a page of reading. */
 export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, plugins, streaming, animated, resolveImage, className }: MarkdownBlocksProps) {
   // A paragraph or a title that opens with a quotation mark hangs it by half its width (internal/hang.ts); the
@@ -243,8 +249,9 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, pl
   }
 
   // The blocks of the text, or of a quote or a callout (`nested`: its headings are bold lines, never anchors of the page).
-  const draw = (items: MarkdownBlock[], nested: boolean, prefix: string): React.ReactNode[] =>
-    items.map((b, n) => {
+  const draw = (items: MarkdownBlock[], nested: boolean, prefix: string): React.ReactNode[] => {
+    const ordinals = new Map<string, number>()
+    return items.map((b, n) => {
       const i = `${prefix}${n}`
       switch (b.kind) {
         case 'p': {
@@ -294,9 +301,14 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, pl
           const lang = b.lang.toLowerCase()
           const plugin = lang ? plugins?.find((each) => each.languages.some((name) => name.toLowerCase() === lang)) : undefined
           if (!plugin) return <MarkdownCodeBlock key={i} lang={b.lang} text={b.text} />
+          const ordinal = ordinals.get(lang) ?? 0
+          ordinals.set(lang, ordinal + 1)
           return (
-            <div key={i} data-slot="md-plugin" data-lang={b.lang}>
-              {plugin.render({ code: b.text, lang: b.lang, open: b.open, streaming, source: <MarkdownCodeBlock lang={b.lang} text={b.text} /> })}
+            <div key={`plugin:${lang}:${ordinal}`} data-slot="md-plugin" data-lang={b.lang}>
+              <CardBoundary data={b.text}>
+                <PluginBlock plugin={plugin} code={b.text} lang={b.lang} open={b.open} streaming={streaming}
+                  source={<MarkdownCodeBlock lang={b.lang} text={b.text} />} />
+              </CardBoundary>
             </div>
           )
         }
@@ -335,6 +347,7 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, pl
           return list(b, i)
       }
     })
+  }
 
   const children = draw(blocks, false, '')
   const body = article ? (

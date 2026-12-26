@@ -769,6 +769,8 @@ export const ITALIAN_WORDS: Words = {
     toolOutput: 'Output',
     inquirySubmit: 'Continua',
     inquirySkip: 'Salta',
+    unconfirmed: 'Da controllare. Non ho ricevuto conferma.',
+    blockFailed: 'Impossibile mostrare questo contenuto.',
     inquirySkipped: 'Saltato',
     inquiryOther: 'Altro…',
     inquiryOtherPlaceholder: 'Scrivi la tua risposta…',
@@ -877,6 +879,8 @@ export const ITALIAN_WORDS: Words = {
     empty: 'Nessuna decisione in attesa: le nuove compariranno qui.',
     expand: (title) => `Apri decisione: ${title}`,
     decided: (title, answer) => `${title}: ${answer}`,
+    danger: 'Pericolo',
+    warning: 'Attenzione',
     answerFailed: 'Impossibile salvare la risposta. Riprova.',
   },
   toolCall: {

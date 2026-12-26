@@ -890,6 +890,8 @@ export interface Words {
     /** Human-in-the-loop `Inquiry` controls and while-busy composer queueing. */
     readonly inquirySubmit: string
     readonly inquirySkip: string
+    readonly unconfirmed: string
+    readonly blockFailed: string
     readonly inquirySkipped: string
     readonly inquiryOther: string
     readonly inquiryOtherPlaceholder: string
@@ -1015,6 +1017,8 @@ export interface Words {
     readonly empty: string
     readonly expand: (title: string) => string
     readonly decided: (title: string, answer: string) => string
+    readonly danger: string
+    readonly warning: string
     readonly answerFailed: string
   }
   /** What `ToolCallCard` and `ToolCallGroup` say by itself. */
@@ -2378,6 +2382,8 @@ export const DEFAULT_WORDS: Words = {
     toolOutput: 'Output',
     inquirySubmit: 'Continue',
     inquirySkip: 'Skip',
+    unconfirmed: 'Needs checking. No confirmation received.',
+    blockFailed: 'Could not display this content.',
     inquirySkipped: 'Skipped',
     inquiryOther: 'Other…',
     inquiryOtherPlaceholder: 'Write your own answer…',
@@ -2486,6 +2492,8 @@ export const DEFAULT_WORDS: Words = {
     empty: 'Nothing waiting on you – new decisions show up here.',
     expand: (title) => `Open decision: ${title}`,
     decided: (title, answer) => `${title}: ${answer}`,
+    danger: 'Danger',
+    warning: 'Warning',
     answerFailed: 'The answer could not be saved. Try again.',
   },
   toolCall: {

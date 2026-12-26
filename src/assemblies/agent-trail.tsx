@@ -8,6 +8,7 @@
 import * as React from 'react'
 import { Icon, isIconName, type IconName } from '../icons'
 import { formatTrailDuration, windowSubsteps, type TrailStepState, type TrailSubstepState } from '../internal/agent-trail-model'
+import { useDecision } from '../internal/use-decision'
 import { useMotionAllowed } from '../internal/motion'
 import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING } from '../lib/focus'
@@ -127,6 +128,80 @@ function StepRowLiveTimer({ active, startedAt }: { active: boolean; startedAt: n
       {formatTrailDuration(elapsed)}
     </span>
   )
+}
+
+// The gate stays mounted when folded so reopening it cannot bypass an outstanding answer.
+function TrailGate({ step, open, first, close, words, onApprove, onDecline, animated, reveal }:
+  Pick<AgentTrailProps, 'onApprove' | 'onDecline' | 'animated'> & {
+    step: TrailStep
+    open: boolean
+    first: React.Ref<HTMLButtonElement>
+    close: (restore: boolean) => void
+    words: { approve: string; decline: string }
+    reveal: boolean
+  }) {
+  const allWords = useWords()
+  const answer = useDecision(false, allWords.decisionInbox.answerFailed)
+  return <>
+    {answer.problem && <p role="alert" className="text-sm text-destructive wrap-anywhere">{answer.problem}</p>}
+    {open && (
+      <div
+        data-slot="agent-trail-approval"
+        data-reveal={reveal ? '' : undefined}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || event.defaultPrevented) return
+          event.preventDefault()
+          event.stopPropagation()
+          close(true)
+        }}
+        className="mt-2 flex flex-col gap-2 rounded-md border border-line p-3"
+      >
+        {step.ask ? (
+          <p data-slot="agent-trail-ask" dir="auto" className="m-0 text-xs text-ink-soft wrap-anywhere">
+            {step.ask}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {onApprove ? (
+            <Button
+              ref={first}
+              data-slot="agent-trail-approve"
+              variant="outline"
+              size="xs"
+              animated={animated}
+              loading={Boolean(answer.pending)}
+              aria-disabled={answer.uncertain}
+              onClick={() => answer.submit('Approve', () => {
+                close(false)
+                return onApprove(step)
+              }, allWords.chat.unconfirmed)}
+            >
+              <Icon name="check" />
+              {words.approve}
+            </Button>
+          ) : null}
+          {onDecline ? (
+            <Button
+              ref={onApprove ? undefined : first}
+              data-slot="agent-trail-decline"
+              variant="ghost"
+              size="xs"
+              animated={animated}
+              loading={Boolean(answer.pending)}
+              aria-disabled={answer.uncertain}
+              onClick={() => answer.submit('Decline', () => {
+                close(false)
+                return onDecline(step)
+              })}
+            >
+              <Icon name="close" />
+              {words.decline}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    )}
+  </>
 }
 
 /** Sequential execution trail with expandable substeps and inline approval gates. */
@@ -512,58 +587,10 @@ function AgentTrail({
                     </div>
 
                     {/* Inline approval panel for waiting gate steps */}
-                    {isApprovalOpen && canDecide ? (
-                      <div
-                        data-slot="agent-trail-approval"
-                        data-reveal={motionAllowed && approvalPressed ? '' : undefined}
-                        onKeyDown={(event) => {
-                          if (event.key !== 'Escape' || event.defaultPrevented) return
-                          event.preventDefault()
-                          event.stopPropagation()
-                          closeApproval(step.id, true)
-                        }}
-                        className="mt-2 flex flex-col gap-2 rounded-md border border-line p-3"
-                      >
-                        {step.ask ? (
-                          <p data-slot="agent-trail-ask" dir="auto" className="m-0 text-xs text-ink-soft wrap-anywhere">
-                            {step.ask}
-                          </p>
-                        ) : null}
-                        <div className="flex flex-wrap items-center gap-2">
-                          {onApprove ? (
-                            <Button
-                              ref={firstAnswerRef}
-                              data-slot="agent-trail-approve"
-                              variant="outline"
-                              size="xs"
-                              animated={animated}
-                              onClick={() => {
-                                closeApproval(step.id, false)
-                                onApprove(step)
-                              }}
-                            >
-                              <Icon name="check" />
-                              {words.approve}
-                            </Button>
-                          ) : null}
-                          {onDecline ? (
-                            <Button
-                              ref={onApprove ? undefined : firstAnswerRef}
-                              data-slot="agent-trail-decline"
-                              variant="ghost"
-                              size="xs"
-                              animated={animated}
-                              onClick={() => {
-                                closeApproval(step.id, false)
-                                onDecline(step)
-                              }}
-                            >
-                              <Icon name="close" />
-                              {words.decline}
-                            </Button>
-                          ) : null}
-                        </div>
-                      </div>
+                    {isWaiting && canDecide ? (
+                      <TrailGate step={step} open={isApprovalOpen} reveal={motionAllowed && approvalPressed}
+                        first={firstAnswerRef} close={restore => closeApproval(step.id, restore)} words={words}
+                        onApprove={onApprove} onDecline={onDecline} animated={animated} />
                     ) : null}
 
                     {/* Branching substeps */}

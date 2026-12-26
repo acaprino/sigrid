@@ -242,6 +242,8 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     await expect(inbox.getByText('muro', { exact: true })).toBeVisible()
     await expect(inbox.getByText('codex', { exact: true })).toBeVisible()
 
+    await expect(inbox.getByText('Warning · Second decision')).toBeVisible()
+    await expect(inbox.locator('[aria-live="polite"],[role="status"]')).toHaveCount(1)
     // First Apply stays pending; the other answer is out of reach while it is in flight (it looked pressable and
     // a press on it played the failure cue), and open count remains 2.
     await applyBtn.click()
