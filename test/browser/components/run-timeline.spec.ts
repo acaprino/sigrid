@@ -281,10 +281,17 @@ test('RunTimeline scale, parts, details, keyboard, scenes, Italian, RTL and resi
 })
 
 test('RunTimeline keeps its spans and the present in forced colours', async ({ page }) => {
-  await page.emulateMedia({ forcedColors: 'active' })
   const { stage, assertNoErrors } = await openBench(page, 'run-timeline')
   const timeline = stage.locator('[data-slot="run-timeline"]')
-  await expect(timeline.locator('[data-slot="run-timeline-now"]')).toHaveCSS('forced-color-adjust', 'none')
+  const now = timeline.locator('[data-slot="run-timeline-now"]')
+  const accent = await now.evaluate((line) => getComputedStyle(line).backgroundColor)
+  await page.emulateMedia({ forcedColors: 'active' })
+  // The line takes the system's highlight in place of the accent, and still stands out from the ground it is on.
+  // WebKit has no `forced-color-adjust` to read, so the colours are what is compared.
+  const ground = await timeline.evaluate((root) => getComputedStyle(root).backgroundColor)
+  await expect(now).not.toHaveCSS('background-color', accent)
+  await expect(now).not.toHaveCSS('background-color', ground)
+  await expect(now).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   const bar = timeline.locator('[data-slot="run-timeline-bar"]').first()
   await expect(bar).toHaveCSS('border-top-style', 'solid')
   await expect(bar).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
