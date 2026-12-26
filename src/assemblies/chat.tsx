@@ -195,7 +195,7 @@ function AppCard({ part, cards, message, writing, animated, onCardError }: Pick<
   )
 }
 
-const Turn = React.memo(function Turn({
+const Turn = /* @__PURE__ */ React.memo(function Turn({
   message, last, writing, cards, onCardError, animated, assistantName, plugins, onVote, onRetry,
   onAllowPermission, onDenyPermission, onChangePermission, onAnswerInquiry, onSkipInquiry, onChangeInquiry,
   onApproveTrailStep, onDeclineTrailStep,
