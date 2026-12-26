@@ -6,6 +6,7 @@ import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectSamplesKeepColor,
   openBench,
   setBenchState,
   waitFrames,
@@ -28,6 +29,16 @@ test('Color system updates computed tokens and preserves contrast across seeds, 
 
     // ColorPicker popover opens, edits hex directly, updates seed and closes cleanly on Escape.
     const pickerTrigger = stage.getByRole('button', { name: /Seed color picker/i })
+    // The name is the label's, the colour is said after it: also under a `FormField`, whose label names the card too.
+    await expect(pickerTrigger).toHaveAccessibleDescription(await pickerTrigger.locator('[data-slot="color-picker-value"]').textContent() ?? '')
+    const folder = stage.getByRole('button', { name: 'Folder colour', exact: true })
+    await expect(folder).toHaveAccessibleDescription('#0f766e')
+    await folder.click()
+    await expect(page.getByRole('dialog', { name: 'Folder colour' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(folder).toBeFocused()
+    // A text in place of the code does not hide the colour, and is not said twice.
+    await expect(stage.getByRole('button', { name: 'Spot colour: Custom', exact: true })).toHaveAccessibleDescription(/^#[0-9a-f]{6}$/)
     await pickerTrigger.click()
     const hexInput = page.getByRole('textbox', { name: /hex/i })
     await expect(hexInput).toBeVisible()
@@ -67,6 +78,19 @@ test('Color system updates computed tokens and preserves contrast across seeds, 
     // Return to light scheme for forced-colors & responsive sweep.
     await schemeBtn.click()
     await expect(telemetry).toContainText('scheme:light')
+  })
+
+  await test.step('forced-colors keeps every sample of a colour: the swatches, the picker and its card, the harmonies', async () => {
+    await stage.getByRole('button', { name: /Seed color picker/i }).click()
+    const card = page.locator('[data-slot="color-picker-content"]')
+    await expect(card).toBeVisible()
+    await expect(stage.locator('[data-slot="color-picker-trigger"] [data-color-sample]')).toHaveCount(4)
+    expect(await stage.getByRole('radiogroup', { name: 'Colour harmony' }).locator('[data-color-sample]').count()).toBeGreaterThan(4)
+    // The colour in the card's field, the four of its tetradic harmony and the eighteen ready to pick.
+    await expect(card.locator('[data-color-sample]')).toHaveCount(1 + 4 + 18)
+    await expectSamplesKeepColor(page.locator('[data-color-sample]'))
+    await page.keyboard.press('Escape')
+    await expect(card).toBeHidden()
   })
 
   await test.step('forced-colors keeps interactive controls visibly outlined', async () => {

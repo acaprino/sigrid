@@ -118,6 +118,7 @@ export function ColorSwatchPopover({
                   title={name}
                   aria-pressed={active}
                   data-slot="rich-text-editor-swatch"
+                  data-color-sample=""
                   onClick={() => pick(hex)}
                   style={{ backgroundColor: hex }}
                   className={cn(

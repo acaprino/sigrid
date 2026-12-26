@@ -62,6 +62,35 @@ export async function pressWithoutMotion(trigger: Locator) {
   expect(await moving()).toEqual([])
 }
 
+/**
+ * A sample of a colour (a swatch, the dot of a label) is data: in the high contrast colours of the system it keeps its
+ * colour and has an edge in the system's ink. Repainted by the system it would be an empty shape.
+ */
+export async function expectSamplesKeepColor(samples: Locator): Promise<void> {
+  const page = samples.page()
+  const look = () => samples.evaluateAll((all) => {
+    const ink = document.createElement('i')
+    ink.style.color = 'CanvasText'
+    document.body.append(ink)
+    const canvasText = getComputedStyle(ink).color
+    ink.remove()
+    return all.map((el) => {
+      const { backgroundColor, borderTopColor, borderTopWidth } = getComputedStyle(el)
+      return { fill: backgroundColor, edged: borderTopWidth === '1px' && borderTopColor === canvasText }
+    })
+  })
+  const before = await look()
+  expect(before.length).toBeGreaterThan(0)
+  expect(before.every(({ fill }) => fill !== 'rgba(0, 0, 0, 0)')).toBe(true)
+  await page.emulateMedia({ forcedColors: 'active' })
+  await waitFrames(page, 2)
+  const forced = await look()
+  await page.emulateMedia({ forcedColors: 'none' })
+  await waitFrames(page, 2)
+  expect(forced.map(({ fill }) => fill)).toEqual(before.map(({ fill }) => fill))
+  expect(forced.every(({ edged }) => edged)).toBe(true)
+}
+
 /** What a person sees of a control: its fill, its edge, its ink and its shadow, as computed. */
 export type PointerLook = { fill: string; edge: string; ink: string; shadow: string }
 

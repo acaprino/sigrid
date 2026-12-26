@@ -7,6 +7,7 @@ import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectSamplesKeepColor,
   expectThreeLooks,
   openBench,
   pointerLooks,
@@ -180,6 +181,10 @@ test('ChipsInput and ChipStrip behavior, keyboard, wrapping, scrolling and adapt
     await expect(lastChip).toHaveAttribute('data-highlighted', '')
     await page.keyboard.press('Delete')
     await expect(telemetry).toContainText('plain:design sprint |')
+  })
+
+  await test.step('the dot of a label keeps its colour in the high contrast colours of the system', async () => {
+    await expectSamplesKeepColor(stage.locator('[data-slot="chip-dot"]'))
   })
 
   await test.step('recipients ChipsInput maps display names, hides dots, splits custom separators and reports invalid chips to FormField', async () => {

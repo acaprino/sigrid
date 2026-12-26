@@ -1678,7 +1678,9 @@ In the sidebar's foot the button that shrinks the sidebar (`onCollapsedChange`) 
 after `end`, never on a row of its own under the account; on the rail it is under the avatar.
 A `SidebarRow` in the footer can supply one compact control through `rail`. Use `railHeader` for a workspace
 switcher above the groups. See [A collection on a narrow rail](patterns.md#a-collection-on-a-narrow-rail)
-for grouped menus, adaptive search and count indicators.
+for grouped menus, adaptive search and count indicators. Its words stay on one line and open in place on a tap
+or with the focus when they do not fit. For a state that must be read at a glance, such as a lost connection,
+wrap them at rest with `<SidebarRow><Text as="div" pre>…</Text></SidebarRow>`.
 
 The account menu starts with a `DropdownMenuHeader`: who it is (`leading`, `title`,
 `lines`), in the body's size and normal case, not an item and never focused, and the name of the menu for screen

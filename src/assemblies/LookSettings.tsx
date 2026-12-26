@@ -274,6 +274,7 @@ export function BaseColorChoice({ color, seed, onColor, text }: { color: string 
             title={colorNames[c] ?? COLOR_NAMES[c]}
             tabIndex={color === c ? 0 : -1}
             onClick={() => onColor(c)}
+            data-color-sample=""
             style={{ background: c }}
             // A swatch among other kinds of choice: the selection ring of every swatch, and the focus outside it.
             className={cn('size-(--control-xs) rounded-full border pointer-coarse:size-11', FOCUS_RING_SWATCH, color === c ? cn('border-ink', SWATCH_CHOSEN) : 'border-line')}

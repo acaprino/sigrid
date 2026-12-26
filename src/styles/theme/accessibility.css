@@ -1,16 +1,24 @@
 /* Windows forced colors (high-contrast themes): consolidated single media block outside `@layer` so system borders,
    fills and focus rings always win over Tailwind utilities and custom surface shadows. */
 @media (forced-colors: active) {
-  /* The samples themselves are colour data. Keep selection distinct from the system focus ring. */
-  [data-fan-shade],
-  [data-slot="color-fan"] [data-slot="radio-group-item"] {
+  /* A sample of a colour is data (a swatch, the dot of a label, the colour a picker holds): repainted by the system it
+     would be an empty shape. It keeps its colour, with an edge in the system's ink, so one near the Canvas is seen too.
+     The ring of the chosen one is in that ink, apart from the system's focus ring; the ring under the pointer goes. */
+  [data-fan-shade] { forced-color-adjust: none; }
+  [data-color-sample] {
     forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    --tw-ring-offset-color: Canvas;
+    --tw-ring-color: transparent;
   }
+  [data-color-sample][data-state="checked"],
+  [data-color-sample][aria-checked="true"],
+  [data-color-sample][aria-pressed="true"] { --tw-ring-color: CanvasText; }
+  [data-color-sample][data-focus-visible] { outline-color: Highlight; }
   [data-slot="color-fan-card"] { border-color: CanvasText; }
   /* An actor's disc on a treemap has no tint here: full where it edits, a ring where it reads, in the system's ink. */
   [data-slot="treemap-actor-mark"] > span { border: 2px solid CanvasText; }
   [data-slot="treemap-actor-mark"][data-action="edit"] > span { background-color: CanvasText; }
-  [data-slot="color-fan"] [data-slot="radio-group-item"][data-focus-visible] { outline-color: Highlight; }
   /* Divided list hairline: box-shadow vanishes under forced colors, so fall back to a 1px CanvasText border. */
   [data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {
     border-top: 1px solid CanvasText;
