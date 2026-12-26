@@ -1258,6 +1258,11 @@ Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458
   person's own action stays a `ConfirmDialog`.
 - The weight of the parts of a whole, many and of very different size (the languages of a repository, its files by
   folder): `Treemap` or `FileMap` (`/chart`). A few parts are a `PieChart` or a `BarChart`.
+- The state of each file of a repository (read or not, with problems or without), where the eye must find the
+  exceptions: `FileMap` with the state as each file's `kind`, a `hue` for each exception and `neutral` for the rule.
+- Several agents at work on the same files, and where they get in each other's way: `FileMap` with `actors` and each
+  file's `changes`. Give it only places the app really knows: an analysis that does not say which file it is at has
+  no actor to draw, and its progress stays `Steps`.
 - An agent at work that takes instructions while it runs: `AgentSteering` (`/assemblies`), the plan with the notes
   that wait for its next step and the field they are written in. A task that takes none is `Steps` alone.
 - Many things written at once, one a line, and then kept together (an app's main capture box): `LinesComposer`
