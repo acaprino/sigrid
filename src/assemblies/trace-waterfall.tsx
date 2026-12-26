@@ -19,7 +19,6 @@ import {
   flattenTrace,
   formatTraceCost,
   formatTraceDuration,
-  isTimelessSpan,
   maxSpanEnd,
   spanBarGeometry,
   traceHasFailed,
@@ -48,10 +47,6 @@ export type TraceSpan = {
   readonly end?: number | undefined
   /** Short muted context beside the name (model name, search query, file path). */
   readonly detail?: string | undefined
-  /** The app's own word for what the span is («Step», «Action»), in place of the word of its `kind`. */
-  readonly kindLabel?: string | undefined
-  /** The app's own word for its state («Up to date», «Waiting for your answer»), in place of the word of its `status`. */
-  readonly statusLabel?: string | undefined
   /** Optional custom 14px icon or logo. Defaults to a Sigrid icon for `kind`. */
   readonly icon?: React.ReactNode
   readonly model?: string | undefined
@@ -250,8 +245,6 @@ function TraceWaterfall({
     }
   }
 
-  const statusWordOf = (status: TraceSpanStatus) =>
-    status === 'running' ? words.live : status === 'failed' ? words.failed : status === 'pending' ? words.pending : status === 'skipped' ? words.skipped : words.done
   const heading = title ?? words.defaultTitle
   const subtitle = root.input ?? root.name
   const openSpan = openId ? findSpanById(root, openId) : undefined
@@ -261,15 +254,13 @@ function TraceWaterfall({
 
   const detailItems: DescriptionItem[] = openSpan
     ? [
-        ...(isTimelessSpan(openSpan) ? [] : [
-          { name: words.startOffset, value: durationLabel(openSpan.start) },
-          {
-            name: words.duration,
-            value: durationLabel(
-              Math.max(0, (openSpan.status === 'running' ? effectiveNow : (openSpan.end ?? openSpan.start)) - openSpan.start),
-            ),
-          },
-        ]),
+        { name: words.startOffset, value: durationLabel(openSpan.start) },
+        {
+          name: words.duration,
+          value: durationLabel(
+            Math.max(0, (openSpan.status === 'running' ? effectiveNow : (openSpan.end ?? openSpan.start)) - openSpan.start),
+          ),
+        },
         ...(openSpan.model ? [{ name: words.model, value: openSpan.model }] : []),
         ...(openRollup?.hasTokens
           ? [
@@ -367,15 +358,14 @@ function TraceWaterfall({
           const isFocused = span.id === activeFocusedId
           const isOpen = openId === span.id
           const costText = row.rollup.hasCost ? formatCost(row.rollup.cost) : null
-          const timeless = isTimelessSpan(span)
-          const statusWord = span.statusLabel ?? statusWordOf(span.status)
-          const durationText = timeless ? statusWord : durationLabel(durationMs)
+          const durationText = durationLabel(durationMs)
+          const statusWord = span.status === 'running' ? words.live : span.status === 'failed' ? words.failed : words.done
           const rowAriaLabel = [
             span.name,
-            span.kindLabel ?? words.kinds[span.kind],
+            words.kinds[span.kind],
             statusWord,
-            timeless ? null : `${words.startOffset}: ${durationLabel(span.start)}`,
-            timeless ? null : durationText,
+            `${words.startOffset}: ${durationLabel(span.start)}`,
+            durationText,
             costText,
             isSlowest ? words.slowest : null,
           ]
@@ -489,7 +479,7 @@ function TraceWaterfall({
                 <span className="pointer-events-none absolute inset-y-0 start-3/4 w-px bg-line/60" />
 
                 {/* Span bar */}
-                {timeless ? null : <span
+                <span
                   data-slot="trace-waterfall-bar"
                   data-kind={span.kind}
                   data-status={span.status}
@@ -519,7 +509,7 @@ function TraceWaterfall({
                       />
                     )
                   })}
-                </span>}
+                </span>
 
                 {/* Live "now" hairline */}
                 {nowPct !== null ? (
@@ -535,7 +525,7 @@ function TraceWaterfall({
                 data-slot="trace-waterfall-metrics"
                 className="font-numeric flex min-w-0 flex-wrap items-center justify-end gap-x-2 text-2xs tabular-nums"
               >
-                <span dir={timeless ? undefined : 'ltr'} className={cn(span.status === 'failed' ? 'font-medium text-destructive' : timeless ? 'text-ink-mute' : 'text-ink-soft')}>
+                <span dir="ltr" className={cn(span.status === 'failed' ? 'font-medium text-destructive' : 'text-ink-soft')}>
                   {durationText}
                 </span>
                 {costText ? (
@@ -562,12 +552,12 @@ function TraceWaterfall({
         {openSpan ? (
           <div data-slot="trace-waterfall-dialog-body" className="flex min-w-0 flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">{openSpan.kindLabel ?? words.kinds[openSpan.kind]}</Badge>
+              <Badge variant="secondary">{words.kinds[openSpan.kind]}</Badge>
               <Badge
                 variant="secondary"
-                tone={openSpan.status === 'failed' ? 'danger' : openSpan.status === 'running' ? 'spot' : isTimelessSpan(openSpan) ? undefined : 'success'}
+                tone={openSpan.status === 'failed' ? 'danger' : openSpan.status === 'running' ? 'spot' : 'success'}
               >
-                {openSpan.statusLabel ?? statusWordOf(openSpan.status)}
+                {openSpan.status === 'running' ? words.live : openSpan.status === 'failed' ? words.failed : words.done}
               </Badge>
               {slowestId === openSpan.id ? (
                 <Badge variant="secondary" tone="warning">
