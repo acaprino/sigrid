@@ -8,6 +8,8 @@
 // `PromptInput` and by the row of `Reasoning`. Following the answer and going back to its end are done at once, never
 // as a glide: a long way across the screen is not a movement of this toolkit. The button back, which the reader's own
 // scroll brings up, enters as a hint does when motion is on.
+// A new request that waits for the reader and is taller than the thread stops the following at its top, so what is
+// asked is read before its buttons.
 import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
@@ -38,9 +40,14 @@ export const CONVERSATION_SCROLL = "overflow-y-auto overscroll-held forced-color
 /** How near the end, in px, the reader counts as back at the latest message. */
 export const CONVERSATION_NEAR_PX = 48
 
-/** Imperative handle for scrolling a `Conversation` back to its latest turn. */
+/** The room, in px, kept above a part of the thread that is brought into view. */
+const REVEAL_ROOM_PX = 16
+
+/** Imperative handle for scrolling a `Conversation`: back to its latest turn, or to an element inside it. */
 export type ConversationHandle = {
   scrollToEnd: () => void
+  /** Brings an element of the thread into view, from its top, when it is not all there already. */
+  reveal: (element: HTMLElement) => void
 }
 
 export type ConversationProps = {
@@ -50,6 +57,10 @@ export type ConversationProps = {
   busy?: boolean | undefined
   /** What is shown in place of the thread while it has no message: a greeting, an `Empty`, a `Suggestions`. */
   empty?: React.ReactNode
+  /** How many requests out of sight wait for the reader. Above zero, a button over the end of the thread says it and calls `onShowWaiting`. */
+  waiting?: number | undefined
+  /** Leads to the next of the `waiting` requests. */
+  onShowWaiting?: (() => void) | undefined
   /** The button back to the latest message enters with a movement. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
   ref?: React.Ref<ConversationHandle> | undefined
@@ -69,6 +80,8 @@ export function useStickToEnd(scroller: React.RefObject<HTMLDivElement | null>, 
   // Where the thread was last seen: a place further up than this is the reader's own move.
   const lastTop = React.useRef(0)
   const [away, setAway] = React.useState(false)
+  // The requests already met: one taller than the thread stops the following once, at its top.
+  const met = React.useRef(new WeakSet<Element>())
 
   const toEnd = React.useCallback(() => {
     const el = scroller.current
@@ -76,9 +89,28 @@ export function useStickToEnd(scroller: React.RefObject<HTMLDivElement | null>, 
     el.scrollTop = el.scrollHeight
     lastTop.current = el.scrollTop
   }, [scroller])
+  const align = React.useCallback(
+    (element: Element) => {
+      const el = scroller.current
+      if (!el) return
+      el.scrollTop += element.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientTop - REVEAL_ROOM_PX
+      lastTop.current = el.scrollTop
+      atEnd.current = false
+      setAway(el.scrollHeight - el.scrollTop - el.clientHeight > CONVERSATION_NEAR_PX)
+    },
+    [scroller],
+  )
   const follow = React.useCallback(() => {
-    if (atEnd.current) toEnd()
-  }, [toEnd])
+    if (!atEnd.current) return
+    // Something new asks the reader: its end alone would show the buttons without what they answer.
+    for (const request of content.current?.querySelectorAll('[data-awaiting]') ?? []) {
+      // A card whose code is still on its way has not its height yet.
+      if (met.current.has(request) || request.querySelector('[data-slot="chat-card-loading"]')) continue
+      met.current.add(request)
+      if (request.getBoundingClientRect().height + REVEAL_ROOM_PX > (scroller.current?.clientHeight ?? Infinity)) return align(request)
+    }
+    toEnd()
+  }, [toEnd, align, content, scroller])
 
   // After every draw (a new message, a longer answer); and when what is in it changes size by itself (an image that
   // arrives, a reasoning that opens) or the thread itself does (the field under it grows, a phone's keyboard opens).
@@ -111,6 +143,15 @@ export function useStickToEnd(scroller: React.RefObject<HTMLDivElement | null>, 
     setAway(false)
     toEnd()
   }, [toEnd])
+  /** Brings an element of the thread into view, from its top; nothing moves when all of it is there. */
+  const reveal = React.useCallback(
+    (element: HTMLElement) => {
+      const box = scroller.current?.getBoundingClientRect()
+      const rect = element.getBoundingClientRect()
+      if (box && (rect.top < box.top || rect.bottom > box.bottom)) align(element)
+    },
+    [align, scroller],
+  )
   /** The reader is taken away from the end (to a message, to the start): the thread no longer follows. */
   const leave = React.useCallback(() => {
     atEnd.current = false
@@ -122,7 +163,7 @@ export function useStickToEnd(scroller: React.RefObject<HTMLDivElement | null>, 
     // The button goes: the focus it had goes to the thread it acted on.
     scroller.current?.focus()
   }, [end, scroller])
-  return { away, onScroll, back, end, leave }
+  return { away, onScroll, back, end, leave, reveal }
 }
 
 /** The button that leads back to the latest message, which the reader's own scroll brings up: it floats over the thread. */
@@ -150,15 +191,40 @@ export function ConversationLatest({ away, onBack, animated }: { away: boolean; 
   )
 }
 
+/**
+ * The button that leads to the requests out of sight. It stands above the button back to the latest message, which
+ * keeps its place whether this one is there or not.
+ */
+function ConversationWaiting({ count, onShow, animated }: { count: number; onShow: () => void; animated?: boolean | undefined }) {
+  const words = useWords().chat
+  const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterTooltip(el), count > 0)
+  if (count <= 0) return null
+  return (
+    <div ref={enter} data-slot="conversation-waiting" className="pointer-events-none absolute inset-x-4 bottom-14 flex justify-center">
+      <Button
+        variant="ghost"
+        size="sm"
+        animated={animated}
+        className="pointer-events-auto max-w-full bg-raised text-ink shadow-sm hover:bg-raised active:bg-raised"
+        onClick={onShow}
+      >
+        <Icon name="pause" className="text-warning" />
+        <span className="truncate">{words.waiting(count)}</span>
+      </Button>
+    </div>
+  )
+}
+
 /** The thread of a conversation: it follows the latest message while the reader is at the end. */
-function Conversation({ label, busy = false, empty, animated, ref, className, children }: ConversationProps) {
+function Conversation({ label, busy = false, empty, waiting = 0, onShowWaiting, animated, ref, className, children }: ConversationProps) {
   const words = useWords().chat
   const { allowed, motion } = useMotionState(animated)
   const scroller = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLDivElement>(null)
   useArrivalChildren(content, motion, "turn")
-  const { away, onScroll, back, end } = useStickToEnd(scroller, content)
-  React.useImperativeHandle(ref, () => ({ scrollToEnd: end }), [end])
+  const { away, onScroll, back, end, reveal } = useStickToEnd(scroller, content)
+  React.useImperativeHandle(ref, () => ({ scrollToEnd: end, reveal }), [end, reveal])
+  const asks = onShowWaiting ? waiting : 0
   // A condition that came out false is not a message: `{turns.map(…)}{busy ? … : null}` with no turn is empty.
   const none = React.Children.toArray(children).length === 0
   return (
@@ -175,10 +241,11 @@ function Conversation({ label, busy = false, empty, animated, ref, className, ch
       >
         {/* Proximity: the parts of one answer (its reasoning, its tools, its words) stand 12px apart, and a turn of the
             person stands 24px from what comes before and after it, so a turn is told by its room before it is read. */}
-        <div ref={content} data-slot="conversation-content" className={cn(CONVERSATION_THREAD_COLUMN, "flex flex-col gap-3 py-4 [&>[data-from=user]:not(:first-child)]:mt-3 [&>[data-from=user]+*]:mt-3")}>
+        <div ref={content} data-slot="conversation-content" className={cn(CONVERSATION_THREAD_COLUMN, "flex flex-col gap-3 py-4 [&>[data-from=user]:not(:first-child)]:mt-3 [&>[data-from=user]+*]:mt-3", asks > 0 && "pb-24")}>
           {none && !isEmptyNode(empty) ? empty : children}
         </div>
       </div>
+      {onShowWaiting ? <ConversationWaiting count={asks} onShow={onShowWaiting} animated={animated} /> : null}
       <ConversationLatest away={away} onBack={back} animated={animated} />
     </div>
   )

@@ -12,6 +12,7 @@ import * as React from 'react'
 import { Icon, isIconName, type IconName } from '../icons'
 import { formatTrailDuration, windowSubsteps, type TrailStepState, type TrailSubstepState } from '../internal/agent-trail-model'
 import { useMotionAllowed } from '../internal/motion'
+import { RequestHostContext, requestMarks } from '../internal/request-host'
 import { useDecision, type AnswerHandler } from '../internal/use-decision'
 import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING } from '../lib/focus'
@@ -184,6 +185,8 @@ function AgentTrail({
   // A pointer press reveals the answers in place; from the keyboard they are there at once.
   const [approvalPressed, setApprovalPressed] = React.useState(false)
   const [announcement, setAnnouncement] = React.useState('')
+  // Inside a `Chat` what waits for the person is said by the chat, once, and each step can be brought into view.
+  const host = React.useContext(RequestHostContext)
 
   // The gate answered last, until its step changes state: then the next answer is a new question.
   const [answered, setAnswered] = React.useState<string | null>(null)
@@ -204,7 +207,7 @@ function AgentTrail({
   const gateProblem = decision.uncertain ? allWords.permission.uncertain : decision.problem ? decision.problem.text || allWords.permission.failed : null
   React.useEffect(() => {
     const step = gateProblem === null ? undefined : steps.find((item) => item.id === answered)
-    if (step && gateProblem !== null) setAnnouncement(allWords.permission.news(step.title, gateProblem))
+    if (step && gateProblem !== null) (host?.announce ?? setAnnouncement)(allWords.permission.news(step.title, gateProblem))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- said once, when the problem comes
   }, [gateProblem])
 
@@ -253,12 +256,12 @@ function AgentTrail({
           const stepTitle = step.title || words.untitled
           if (step.state === 'done') setAnnouncement(baseWords.announceDone(stepTitle))
           else if (step.state === 'failed') setAnnouncement(baseWords.announceFailed(stepTitle))
-          else if (step.state === 'waiting') setAnnouncement(baseWords.announceWaiting(stepTitle))
+          else if (step.state === 'waiting' && !host) setAnnouncement(baseWords.announceWaiting(stepTitle))
         }
       }
     }
     prevStatesRef.current = currentMap
-  }, [steps, baseWords, words.untitled])
+  }, [steps, baseWords, words.untitled, host])
 
   React.useLayoutEffect(() => {
     if (openApprovalId !== null) firstAnswerRef.current?.focus({ preventScroll: true })
@@ -280,6 +283,7 @@ function AgentTrail({
       data-slot="agent-trail"
       tabIndex={-1}
       ref={trailRef}
+      {...(host ? requestMarks(host.messageId, host.partId, false) : null)}
       data-variant={variant}
       data-animated={motionAllowed ? '' : undefined}
       aria-label={listLabel}
@@ -366,7 +370,8 @@ function AgentTrail({
               return (
                 <li
                   key={step.id}
-                  data-slot="agent-trail-step"
+                  {...(host ? requestMarks(host.messageId, step.id, isWaiting && step.approvalId === undefined) : null)}
+                              data-slot="agent-trail-step"
                   data-state={step.state}
                   data-gate={step.gate ? '' : undefined}
                   aria-current={step.state === 'running' ? 'step' : undefined}

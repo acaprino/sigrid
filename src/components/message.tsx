@@ -24,6 +24,8 @@ export type MessageProps = {
   avatar?: React.ReactNode
   /** The text. A string is read as Markdown in an answer and kept as written (with its line breaks) in a user's message; anything else is drawn as it is (a `Card`, a table, `Reasoning` and `ToolCall` above the text). */
   children?: React.ReactNode
+  /** What a user's message holds besides its words, under the bubble and as wide as a message can be: a `Card`, a picture. With no `children` there is no bubble. */
+  below?: React.ReactNode
   /** When it was sent, already written out («10:42»): 12px, muted, at the start of the row of actions. */
   time?: React.ReactNode
   /** The text the copy button puts on the clipboard. Absent: no copy button. */
@@ -72,7 +74,7 @@ export function ResponseFeedback({ value: vote, onValueChange: onVote, animated 
 }
 
 /** One turn of a conversation. */
-function Message({ from, name, avatar, children, time, copyText, onRetry, vote, onVote, actions, contextualActions, animated, className }: MessageProps) {
+function Message({ from, name, avatar, children, below, time, copyText, onRetry, vote, onVote, actions, contextualActions, animated, className }: MessageProps) {
   const words = useWords().chat
   const motion = useMotion(animated)
   const bodyRef = React.useRef<HTMLDivElement>(null)
@@ -87,6 +89,7 @@ function Message({ from, name, avatar, children, time, copyText, onRetry, vote, 
     if (!hadFoot.current && hasFoot && footRef.current) playArrival([footRef.current])
     hadFoot.current = hasFoot
   }, [hasFoot, playArrival])
+  const under = user && !isEmptyNode(below)
   const body =
     typeof children === "string" ? (
       user ? (
@@ -104,15 +107,24 @@ function Message({ from, name, avatar, children, time, copyText, onRetry, vote, 
           {avatar}
         </span>
       ) : null}
-      <div className={cn("flex min-w-0 flex-col gap-1", user ? "max-w-4/5 items-end" : "flex-1")}>
-        <div
-          ref={bodyRef}
-          data-slot="message-body"
-          className={cn("min-w-0 text-sm text-ink wrap-anywhere", user ? "rounded-lg bg-ink/6 px-(--pad-md) py-2" : "flex flex-col gap-3")}
-        >
+      <div className={cn("flex min-w-0 flex-col gap-1", user ? cn(under ? "w-4/5" : "max-w-4/5", "items-end") : "flex-1")}>
+        {under && isEmptyNode(children) ? (
           <span className="sr-only">{who}: </span>
-          {body}
-        </div>
+        ) : (
+          <div
+            ref={bodyRef}
+            data-slot="message-body"
+            className={cn("min-w-0 text-sm text-ink wrap-anywhere", user ? "rounded-lg bg-ink/6 px-(--pad-md) py-2" : "flex flex-col gap-3")}
+          >
+            <span className="sr-only">{who}: </span>
+            {body}
+          </div>
+        )}
+        {under ? (
+          <div data-slot="message-below" className="mt-2 flex w-full min-w-0 flex-col gap-3 text-sm text-ink first:mt-0">
+            {below}
+          </div>
+        ) : null}
         {hasFoot ? (
           <div ref={footRef} data-slot="message-actions" className={cn("flex min-h-(--control-sm) items-center gap-1", !user && "-ms-(--pad-xs)")}>
             {isEmptyNode(time) ? null : (

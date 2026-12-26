@@ -18,7 +18,7 @@ export const nextSpoken = (before: string, text: string) => (before === text ? `
 
 /** The marks of a part a chat can bring into view; `awaiting` while it waits for the person. */
 export function requestMarks(messageId: string, partId: string, awaiting: boolean) {
-  return { 'data-chat-message': messageId, 'data-chat-part': partId, 'data-awaiting': awaiting ? '' : undefined, 'aria-live': 'off' } as const
+  return { 'data-chat-message': messageId, 'data-chat-part': partId, 'data-awaiting': awaiting ? '' : undefined } as const
 }
 
 /** The attributes a request puts on its card, what to say when something happens to it and the words of its own region. */
@@ -26,5 +26,5 @@ export function useRequestHost(awaiting: boolean) {
   const host = useContext(RequestHostContext)
   const [own, setOwn] = useState('')
   const announce = useCallback((text: string) => (host ? host.announce(text) : setOwn((before) => nextSpoken(before, text))), [host])
-  return { announce, spoken: host ? null : own, marks: host ? requestMarks(host.messageId, host.partId, awaiting) : null }
+  return { announce, spoken: host ? null : own, marks: host ? ({ ...requestMarks(host.messageId, host.partId, awaiting), 'aria-live': 'off' } as const) : null }
 }
