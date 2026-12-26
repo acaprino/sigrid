@@ -128,6 +128,7 @@ export function DecisionInboxShowcase({ animated }: { animated: boolean }) {
           <Column gap="sm">
             <DecisionInbox
               key={key}
+              label="Plugin decisions"
               decisions={INITIAL_DECISIONS}
               animated={animated}
               onDecide={(decision, answer) => {

@@ -530,8 +530,13 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
 
   // DecisionInbox & AgentTrail live controls.
   await page.goto('/?view=assemblies#decision-inbox')
-  await page.getByRole('button', { name: 'Replace hook' }).click()
-  await expect(page.getByText('2 need your input')).toBeVisible()
+  const pluginDecisions = page.getByRole('region', { name: 'Plugin decisions' })
+  const guestDecisions = page.getByRole('region', { name: 'Guest decisions' })
+  await expect(pluginDecisions.getByText('3 need your input')).toBeVisible()
+  await expect(guestDecisions.getByText('2 need your input')).toBeVisible()
+  await pluginDecisions.getByRole('button', { name: 'Replace hook' }).click()
+  await expect(pluginDecisions.getByText('2 need your input')).toBeVisible()
+  await expect(guestDecisions.getByText('2 need your input')).toBeVisible()
 
   await page.goto('/?view=assemblies#agent-trail')
   await page.getByRole('button', { name: 'Needs you' }).click()

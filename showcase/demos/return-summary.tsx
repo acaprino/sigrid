@@ -34,7 +34,7 @@ export function ReturnSummary({ animated }: { animated?: boolean }) {
         label: 'While you were away',
         component: ({ data, animated }) => (
           <Column gap="md">
-            <DecisionInbox decisions={data} animated={animated} onOpen={item => open(item.id)}
+            <DecisionInbox label="Guest decisions" decisions={data} animated={animated} onOpen={item => open(item.id)}
               onDecide={(_item, choice) => answerNote(choice === 'primary' ? notes.primary : notes.secondary)} />
             <ChangeSummary title="Since yesterday" animated={animated} changes={[
               { label: 'Available rooms', change: 'Up by 2 to 5', tone: 'good', onOpen: () => open('report') },
