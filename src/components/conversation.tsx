@@ -101,7 +101,8 @@ export function useStickToEnd(scroller: React.RefObject<HTMLDivElement | null>, 
     [scroller],
   )
   const follow = React.useCallback(() => {
-    if (!atEnd.current) return
+    // A thread out of the page (a hidden place, a folded section) has no height to compare: it follows once it is shown.
+    if (!atEnd.current || !scroller.current?.clientHeight) return
     // Something new asks the reader: its end alone would show the buttons without what they answer.
     for (const request of content.current?.querySelectorAll('[data-awaiting]') ?? []) {
       // A card whose code is still on its way has not its height yet.

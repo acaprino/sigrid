@@ -245,6 +245,19 @@ test('A request taller than the thread stops at its top, a card that loads late 
   assertNoErrors()
 })
 
+test('A thread that was hidden when a request came is at its end once shown', async ({ page }) => {
+  const { stage, thread, press, part } = await open(page, 'expiring')
+  const frame = stage.getByTestId('chat-frame')
+  const display = (value: string) => frame.evaluate((el, next) => { el.style.display = next }, value)
+  await display('none')
+  await press('Scene long')
+  await press('Add request')
+  await display('')
+  const gap = () => thread.evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight))
+  await expect.poll(gap).toBeLessThanOrEqual(1)
+  await expect(part('np49')).toBeInViewport({ ratio: 1 })
+})
+
 test('A Markdown plugin that throws, a gate pressed twice and a question being sent', async ({ page }) => {
   const { chat, thread, press, log, errors } = await open(page, 'defects')
   await test.step('the block shows its source and the rest of the chat stays', async () => {
