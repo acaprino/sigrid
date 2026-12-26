@@ -1,7 +1,7 @@
 // Isolated bench for `Button` (variants, sizes, async morph/lock, hold, pop, magnetic, expandLabel, disabledReason, glass, inline truncation).
 import * as React from 'react'
 import { ACTION_DISPLAY_MODES, ActionDisplayProvider, type ActionDisplay } from '../../src/index'
-import { Button, Cluster, Column, Heading, Icon, Separator, Text } from '../../src/primitives'
+import { Button, Cluster, Column, Count, Heading, Icon, Separator, Text } from '../../src/primitives'
 
 type Deferred = {
   resolve: (value: boolean) => void
@@ -100,6 +100,10 @@ export default function ButtonBench() {
           </Button>
           <Button variant="outline" size="icon-sm" aria-label="Close panel" data-testid="size-icon-sm">
             <Icon name="close" />
+          </Button>
+          <Button variant="outline" size="icon-sm" aria-label="Notifications" data-testid="size-icon-count">
+            <Icon name="notifications" />
+            <Count value={120} label="unread" />
           </Button>
         </Cluster>
         <div className="min-w-0 max-w-full">

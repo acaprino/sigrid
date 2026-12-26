@@ -39,7 +39,8 @@
 //   widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline
 //   and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.
 //   Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no
-//   corner under them), the `status` in one line when there are no tabs, room that moves the window, the app's tools and the window's buttons. The row is the title bar
+//   corner under them), the `status` in one line when there are no tabs, room that moves the window, the app's tools and the window's buttons.
+//   Short of room the tabs give way first, then the tools (`Toolbar`'s own steps); the window's buttons never leave the window, at any text size. The row is the title bar
 //   of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer
 //   of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there
 //   (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.
@@ -295,6 +296,8 @@ const TOP_START_RAIL = "w-[max(calc(var(--row-height)_+_1rem),calc(var(--titleba
 // toggle="head-start"` puts its button at the same place.
 // design-check-ignore-next-line dimension-value: the system's buttons, then the sidebar's place of its button
 const TOP_START_INSET = cn(SIDEBAR_TOGGLE_INSET, "ps-[calc(var(--titlebar-start,0px)_+_var(--sidebar-toggle-inset))]")
+/** The unified row's tabs or status: they give their room before the tools beside them lose any of theirs. */
+const TOP_GIVES = "shrink-[99999]"
 // On a sidebar of its own colours (`data-sidebar="own"`, a dark or solid column) the start cell is the top of that column,
 // and what the app puts in it reads in the column's inks, as the sidebar's own rows do: there the page's ink is the
 // sidebar's ink and its muted ink the sidebar's muted ink, so a `ToolbarBrand` (its name, the place and the steps before
@@ -624,22 +627,23 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
             </div>
           ) : null}
           {/* The work area's part, over the sheet: with no cell before it, it keeps clear of the system's buttons itself.
-              The tabs reach its foot, onto the sheet's top line; the window's buttons reach its corner. */}
+              The tabs reach its foot, onto the sheet's top line; the window's buttons reach its corner and stay whole:
+              the tabs or the status give way first (`TOP_GIVES`), then the app's tools. */}
           <div data-slot="app-shell-top-work" {...dragProps} className={cn("flex min-w-0 flex-1 items-end self-stretch", !beside && "ps-(--titlebar-start)")}>
             {opener}
             {tabs ? (
-              <div data-slot="app-shell-top-tabs" className="flex min-w-0">
+              <div data-slot="app-shell-top-tabs" className={cn("flex min-w-0", TOP_GIVES)}>
                 {tabs}
               </div>
             ) : null}
             {status && !tabs ? (
-              <div data-slot="app-shell-top-status" role="status" {...dragProps} className={cn("flex min-w-0 items-center gap-2 self-center overflow-hidden px-3 text-2xs whitespace-nowrap text-ink-mute", STRIP_BODY_TEXT)}>
+              <div data-slot="app-shell-top-status" role="status" {...dragProps} className={cn("flex min-w-0 items-center gap-2 self-center overflow-hidden px-3 text-2xs whitespace-nowrap text-ink-mute", TOP_GIVES, STRIP_BODY_TEXT)}>
                 {status}
               </div>
             ) : null}
             <div data-slot="app-shell-top-drag" aria-hidden="true" {...dragProps} className="min-w-2 flex-1 self-stretch" />
             {topActions ? (
-              <div data-slot="app-shell-top-actions" {...dragProps} className={cn("flex shrink-0 items-center gap-1 self-center", windowControls ? "me-2" : null)}>
+              <div data-slot="app-shell-top-actions" {...dragProps} className={cn("flex min-w-0 items-center gap-1 self-center", windowControls ? "me-2" : null)}>
                 {topActions}
               </div>
             ) : null}

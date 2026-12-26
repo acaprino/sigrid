@@ -312,6 +312,10 @@ view Components, section «DocumentTabs». The [Notes example](../agents/example
   ignores `windowControls`, `dragProps`, `topActions` and `sidebarHead`: do not pair them. The row is for an app with
   a sidebar, which it shares the row with; an app without one keeps the ordinary
   bar with its `ToolbarBrand`.
+- Short of room (a narrow window, large text) the row gives way in one order: the tabs scroll or the status is cut, then
+  the words of the tools beside their icons go, then the tools move into the menu of their `Toolbar`. The window's
+  buttons never leave the window. Only `ToolbarButton`s and `ToolbarTab`s that open nothing move into that menu, in a
+  `ToolbarGroup` too: another control, or a button that opens its own menu, stays in the row, so keep those few.
 - The row is the first stop of F6, above the layers of what opens, so the window stays movable and closable while a
   dialog is open.
 

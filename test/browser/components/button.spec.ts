@@ -30,6 +30,18 @@ test('Button behavior, interaction, resizing and adaptivity', async ({ page }) =
     expect(sm.height).toBeLessThan(md.height)
     expect(lg.height).toBe(md.height)
     expect(Math.round(icon.width)).toBe(Math.round(icon.height))
+    // An icon alone is a square. With a count beside it the button is as wide as both, so the digits stay inside its edge.
+    const small = (await stage.getByTestId('size-icon-sm').boundingBox())!
+    const counted = stage.getByTestId('size-icon-count')
+    expect((await counted.boundingBox())!.height).toBe(small.height)
+    expect((await counted.boundingBox())!.width).toBeGreaterThan(small.width)
+    expect(await counted.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      return Array.from(el.querySelectorAll('svg, [data-slot="count"]')).every((part) => {
+        const own = part.getBoundingClientRect()
+        return own.left >= box.left && own.right <= box.right
+      })
+    }), 'icon and count inside the button').toBe(true)
 
     // `lg` differs from the default only by its label: the same side padding in a dense look and in a roomy one.
     for (const theme of ['margin', 'lume', 'base']) {

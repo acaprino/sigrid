@@ -1,11 +1,15 @@
 // Isolated fullscreen bench for `ThemeShell` (`FrameShell`) and `AppShell`: exercises live continuous viewport
 // adaptation (1440 -> 960 -> 768 -> 390 -> 1440), sidebar -> rail -> BottomTabs/Drawer convergence, >5-place
-// fallback, sidebarExtra drawer reachability, inspector docking, sheet frame, quiet ground, focusContent & focusCurrent.
+// fallback, sidebarExtra drawer reachability, inspector docking, sheet frame, quiet ground, focusContent & focusCurrent,
+// and the window of a native program (the unified top row with its tools and the window's buttons, for large text).
 import * as React from 'react'
 import { focusContent, focusCurrent, type FrameId } from '../../src/index'
-import { Button, Card, Cluster, Column, Heading, Icon, Input, Text } from '../../src/primitives'
+import { Button, Card, Cluster, Column, Count, Heading, Icon, Input, Text } from '../../src/primitives'
 import { FormField, ItemList, ItemRow } from '../../src/components'
-import { AppShell, Inspector, NavItem, SidebarGroup, SidebarRow, ThemeShell, ToolbarButton, type ThemePlace } from '../../src/layout'
+import {
+  AppShell, Inspector, NavItem, Sidebar, SidebarAccount, SidebarGroup, SidebarRow, ThemeShell, Toolbar, ToolbarBrand,
+  ToolbarButton, ToolbarSearch, WindowControls, type ThemePlace,
+} from '../../src/layout'
 
 const FOUR_PLACES: readonly ThemePlace[] = [
   { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: (n) => (n === 1 ? 'task due' : 'tasks due') },
@@ -22,8 +26,89 @@ const SIX_PLACES: readonly ThemePlace[] = [
 
 const FRAMES: readonly FrameId[] = ['workspace', 'suite', 'hud', 'workstation', 'feed', 'focus', 'spaces']
 
+/** A desktop window: the sheet frame's one top row with the app, the page's tools and the window's own buttons. */
+function DesktopWindow({ onLeave }: { onLeave: () => void }) {
+  const [collapsed, setCollapsed] = React.useState(false)
+  const [query, setQuery] = React.useState('')
+  // The page's tools as items of the bar, or as a group of its own that the page hands to it.
+  const [grouped, setGrouped] = React.useState(false)
+  const [pinned, setPinned] = React.useState(false)
+  const [pressed, setPressed] = React.useState('none')
+  const search = <ToolbarSearch variant="inset" label="Search the notes" shortcut="/" value={query} onValueChange={setQuery} />
+  return (
+    <AppShell
+      desktop
+      frame="sheet"
+      top="unified"
+      steps={{ inspector: 0, sidebar: 860, rail: 860 }}
+      contentLabel="Notes"
+      sidebarHead={<ToolbarBrand name="Fieldnotes" />}
+      sidebarCollapsed={collapsed}
+      onSidebarCollapsedChange={setCollapsed}
+      windowControls={<WindowControls onMinimize={() => setPressed('minimize')} onMaximizeToggle={() => setPressed('maximize')} onClose={() => setPressed('close')} />}
+      topActions={
+        <Toolbar aria-label="Page tools">
+          {grouped ? (
+            <div data-testid="tools-place">
+              <Cluster gap="xs" wrap={false}>
+                <Button variant="ghost" size="icon-sm" aria-label="New note"><Icon name="plus" /></Button>
+                {search}
+                <Button variant="ghost" size="icon-sm" aria-label="Filter"><Icon name="filter" /></Button>
+                <Button variant="ghost" size="icon-sm" aria-label="Undo"><Icon name="undo" /></Button>
+              </Cluster>
+            </div>
+          ) : (
+            <>
+              <ToolbarButton label="New note" icon={<Icon name="plus" />} onClick={() => setPressed('new')}>New note</ToolbarButton>
+              {search}
+              <ToolbarButton label="Archive" icon={<Icon name="archive" />} onClick={() => setPressed('archive')}>Archive</ToolbarButton>
+              <ToolbarButton label="Filter" icon={<Icon name="filter" />} />
+              <ToolbarButton label="Undo" icon={<Icon name="undo" />} />
+            </>
+          )}
+        </Toolbar>
+      }
+      sidebar={
+        <Sidebar
+          aria-label="Main"
+          collapsed={collapsed}
+          onCollapsedChange={setCollapsed}
+          footer={
+            <>
+              <SidebarRow>This device has no network: what you write waits here until it is back.</SidebarRow>
+              <SidebarAccount
+                name="Giulia Conti"
+                end={
+                  <>
+                    <Button variant="ghost" size="icon-sm"><Icon name="notifications" /><Count value={12} label="notices" /></Button>
+                    <Button variant="ghost" size="icon-sm" aria-label="Keep on top" aria-pressed={pinned} onClick={() => setPinned((v) => !v)}><Icon name="pin" /></Button>
+                  </>
+                }
+              />
+            </>
+          }
+        >
+          <SidebarGroup>
+            <NavItem icon={<Icon name="file" />} current>Notes</NavItem>
+            <NavItem icon={<Icon name="archive" />}>Archive</NavItem>
+          </SidebarGroup>
+        </Sidebar>
+      }
+    >
+      <Column gap="md" pad="md">
+        <Heading level={1}>Desktop window</Heading>
+        <Text variant="muted" data-testid="shell-telemetry">mode:window pressed:{pressed}</Text>
+        <Cluster gap="sm" wrap>
+          <Button variant="outline" size="sm" aria-pressed={grouped} onClick={() => setGrouped((v) => !v)}>Tools in a group</Button>
+          <Button variant="outline" size="sm" onClick={onLeave}>Use ThemeShell</Button>
+        </Cluster>
+      </Column>
+    </AppShell>
+  )
+}
+
 export default function AppShellBench() {
-  const [mode, setMode] = React.useState<'theme-shell' | 'app-shell'>('theme-shell')
+  const [mode, setMode] = React.useState<'theme-shell' | 'app-shell' | 'window'>('theme-shell')
   const [frame, setFrame] = React.useState<FrameId>('workspace')
   const [sixPlaces, setSixPlaces] = React.useState(false)
   const [place, setPlace] = React.useState('today')
@@ -35,6 +120,8 @@ export default function AppShellBench() {
   const [focusResult, setFocusResult] = React.useState('')
 
   const places = sixPlaces ? SIX_PLACES : FOUR_PLACES
+
+  if (mode === 'window') return <DesktopWindow onLeave={() => setMode('theme-shell')} />
 
   if (mode === 'app-shell') {
     return (
@@ -152,6 +239,9 @@ export default function AppShellBench() {
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setMode('app-shell')}>
             Switch to AppShell
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setMode('window')}>
+            Switch to a desktop window
           </Button>
         </Cluster>
 
