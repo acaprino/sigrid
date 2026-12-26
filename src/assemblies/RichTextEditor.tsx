@@ -54,6 +54,7 @@ import {
   updateActiveTable,
   type EditorImageAttrs,
 } from './rich-text-extensions'
+import { editorHtml } from './rich-text-html'
 import {
   DEFAULT_RICH_TEXT_TOOLBAR,
   countTextStats,
@@ -482,7 +483,7 @@ function RichTextEditor({
     onUpdate: ({ editor: now }) => {
       const { editMode: mode, sanitized: safe, viewMode: vm } = latestMode.current
       if (!latestOnChange.current && !autoSave && vm === 'visual') return
-      emitChange(fromInternalHtml(now.getHTML(), mode, safe, true))
+      emitChange(fromInternalHtml(editorHtml(now, mode), mode, safe, true))
     },
   })
   const paste = useRichPaste(editor, editable && viewMode !== 'source', pasteFormat)
@@ -536,7 +537,7 @@ function RichTextEditor({
     prevValueRef.current = value
 
     if (modeChanged && (!valueChanged || value === undefined)) {
-      const converted = fromInternalHtml(editor.getHTML(), editMode, sanitized, true)
+      const converted = fromInternalHtml(editorHtml(editor, editMode), editMode, sanitized, true)
       sent.current.push(converted)
       if (sent.current.length > REMEMBERED) sent.current.shift()
       prevValueRef.current = converted
@@ -554,7 +555,7 @@ function RichTextEditor({
     sent.current = []
     if (latestMode.current.viewMode !== 'visual') setSourceDraft(value)
     const nextHtml = toInternalHtml(value, editMode, sanitized)
-    if (nextHtml !== editor.getHTML()) {
+    if (nextHtml !== editorHtml(editor, editMode)) {
       editor.chain().setMeta('addToHistory', false).setContent(nextHtml, { emitUpdate: false }).run()
     }
   }, [editor, value, editMode, sanitized])
@@ -562,7 +563,7 @@ function RichTextEditor({
   // Populate source textarea lazily only when source or split view is visible
   React.useEffect(() => {
     if (!editor || viewMode === 'visual') return
-    setSourceDraft(fromInternalHtml(editor.getHTML(), editMode, sanitized, true))
+    setSourceDraft(fromInternalHtml(editorHtml(editor, editMode), editMode, sanitized, true))
   }, [editor, viewMode, editMode, sanitized])
 
   // Live search state snapshot
@@ -666,7 +667,8 @@ function RichTextEditor({
   const getExportData = React.useCallback(
     (format: RichTextEditorExportFormat): string => {
       if (!editor) return ''
-      const rawHtml = sanitized ? sanitizeEditorHtml(editor.getHTML()) : editor.getHTML()
+      const html = editorHtml(editor, format === 'markdown' ? 'markdown' : 'html')
+      const rawHtml = sanitized ? sanitizeEditorHtml(html) : html
       if (format === 'html') return rawHtml
       if (format === 'markdown') return htmlToMarkdown(rawHtml)
       return editor.getText()
@@ -694,7 +696,7 @@ function RichTextEditor({
 
   const printDocument = React.useCallback(() => {
     if (typeof window === 'undefined' || !editor) return
-    const safeHtml = sanitizeEditorHtml(editor.getHTML())
+    const safeHtml = sanitizeEditorHtml(editorHtml(editor))
     const safeTitle = escapeHtml(edWords.label)
     const popup = window.open('', '_blank', 'width=800,height=600')
     if (!popup) return

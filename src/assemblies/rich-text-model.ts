@@ -303,6 +303,7 @@ function decodeHtmlEntities(raw: string): string {
     .replace(/&apos;/gi, "'")
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
+    .replace(/&nbsp;/gi, '\u00a0')
     .replace(/&amp;/gi, '&')
 }
 

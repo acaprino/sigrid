@@ -1834,11 +1834,13 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   - `RichTextField suggestReplacement` previews a plain-text correction to a selection within a paragraph.
     Accept applies it as one undoable edit. Editing the document or closing the review cancels a pending proposal.
   - `./rich-text`: `RichTextField`, on TipTap: bold, italic, underline, two kinds of list, a quote, undo and redo,
-    with the toolkit's `Toolbar` above the text. The value is HTML; it sits in a `FormField` as any control. A value
-    that comes from outside (another draft) takes the place of the text and is not a step of the undo; a value of
-    its own that the app hands back late (a store, a round trip to a native side) is known as its own, so the app
-    may keep the value wherever it likes.
-  - `RichTextEditor` edits HTML or Markdown visually. For a message body, use
+    with the toolkit's `Toolbar` above the text. The value is HTML, in which a run of spaces is written with
+    non-breaking ones, as HTML would squeeze it; it sits in a `FormField` as any control. A value that comes from
+    outside (another draft) takes the place of the text and is not a step of the undo; a value of its own that the
+    app hands back late (a store, a round trip to a native side) is known as its own, so the app may keep the value
+    wherever it likes.
+  - `RichTextEditor` edits HTML or Markdown visually. Its HTML writes a run of spaces the same way.
+    For a message body, use
     `<RichTextEditor aria-label="Message body" toolbarItems={EMAIL_EDITOR_TOOLBAR} toolbarViewMode="multiRow" hideInlineToolbar />`.
     Both exports come from `@acaprino/sigrid/rich-text`. The app still owns the draft and sends the message.
     The **Paste format** tool (`'pasteFormat'` in a custom toolbar) sets how subsequent pastes work in this editor.
