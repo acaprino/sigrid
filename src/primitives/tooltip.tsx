@@ -4,8 +4,9 @@
 // icon-only buttons: the text is the button's accessible name (`label`, the same as its `aria-label`), not free
 // content; initial hover waits `MOTION_TIMING.tooltip.open` (`TOOLTIP_DELAY_MS`), with `MOTION_TIMING.tooltip.close` as the close and warm-handoff grace window. With `animated` true (off by default, never with
 // prefers-reduced-motion) the card fades in a few pixels from its button using the tooltip timing.
-// The pointer can cross from the trigger onto the hint during the close delay. Esc closes the hint before its
-// containing overlay, and the card is `aria-hidden` so a screen reader hears the trigger's name once.
+// The pointer can cross from the trigger onto the hint during the close delay, unless another control lies under it:
+// there the hint closes. Esc closes the hint before its containing overlay, and the card is `aria-hidden` so a screen
+// reader hears the trigger's name once.
 import * as React from "react"
 import { ark } from "@ark-ui/react/factory"
 import { Tooltip as TooltipPrimitive, useTooltip } from "@ark-ui/react/tooltip"
@@ -16,6 +17,7 @@ import { MOTION_TIMING } from "../internal/motion-registry"
 import { PresentOverlayPortal } from "../internal/portal"
 import { isBackEscape } from "../internal/overlay"
 import { SharedTriggerIdContext } from "../internal/trigger-id"
+import { CONTROL } from "../internal/typography"
 
 /** The delay before the hint appears, on pointer hover. On focus (Tab) it appears right away. */
 export const TOOLTIP_DELAY_MS = MOTION_TIMING.tooltip.open
@@ -92,6 +94,15 @@ function Tooltip({ label, feedback, icon, shortcut, children, side = "bottom", s
       if (button.ownerDocument.activeElement !== button) setOpen(false)
     })
   }
+  // A hint can lie over another control: the next button of a column, a row of a list. A pointer that comes onto the
+  // hint there is after that control, so the hint gives way.
+  const giveWay = (event: React.PointerEvent<HTMLElement>) => {
+    const hint = event.currentTarget
+    // jsdom has no `elementsFromPoint`.
+    const under = hint.ownerDocument.elementsFromPoint?.(event.clientX, event.clientY).find((el) => !hint.contains(el))
+    const control = under?.closest(CONTROL)
+    if (control && !control.contains(trigger.current)) setOpen(false)
+  }
   const previousFeedback = React.useRef<string | undefined>(undefined)
 
   React.useLayoutEffect(() => {
@@ -129,6 +140,7 @@ function Tooltip({ label, feedback, icon, shortcut, children, side = "bottom", s
             data-slot="tooltip-content"
             aria-hidden="true"
             ref={enter}
+            onPointerMove={giveWay}
             className={cn(
               // Zag writes `--x` once the hint has its place. Until then the hint lies in the window's corner, where a
               // pointer at rest would enter it and close it by leaving: Zag's own inline `pointer-events: auto` waits.

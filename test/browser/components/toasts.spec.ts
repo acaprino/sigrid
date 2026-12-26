@@ -282,6 +282,19 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await expect(bodyNoticePortal).toHaveCount(0)
   })
 
+  await test.step('in forced colours the region draws an outline only while it has the keyboard focus', async () => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    const region = inlineSection.locator('[data-toasts]')
+    await expect(region).toHaveCSS('outline-style', 'none')
+    // The ring follows the keyboard: WebKit draws none on a focus moved after a click, whatever other key came between.
+    await page.keyboard.press('Tab')
+    await region.focus()
+    await expect(region).toHaveCSS('outline-style', 'solid')
+    await region.blur()
+    await expect(region).toHaveCSS('outline-style', 'none')
+    await page.emulateMedia({ forcedColors: 'none' })
+  })
+
   await test.step('narrow widths [720, 360, 240], RTL direction and full responsive audit stay clean without overflow', async () => {
     await stage.getByRole('button', { name: 'Add long inline' }).click()
     const longInline = inlineSection.locator('[data-toast-id="inline-long"]')

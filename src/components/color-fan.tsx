@@ -278,7 +278,7 @@ export function ColorFan({
           </Button>
         )}
         <span role="status" className="flex w-32 min-w-0 items-center justify-center gap-2 text-sm text-ink">
-          {shown && <span aria-hidden="true" className="size-8 shrink-0 rounded-md outline-1 -outline-offset-1 outline-(--image-outline) forced-color-adjust-none" style={{ backgroundColor: shown }} />}
+          {shown && <span aria-hidden="true" data-color-sample="" className="size-8 shrink-0 rounded-md outline-1 -outline-offset-1 outline-(--image-outline)" style={{ backgroundColor: shown }} />}
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-medium">{visible.label}</span>
             <span dir="ltr" className="font-mono text-xs text-ink-mute">{shown.toUpperCase() || words.choose}</span>

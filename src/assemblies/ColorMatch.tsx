@@ -138,7 +138,7 @@ export function ColorMatch({
               >
                 <span aria-hidden="true" className="inline-flex items-center -space-x-1">
                   {harmonyPreviews[mode].map((hex, index) => (
-                    <span key={`${mode}-${index}`} style={{ backgroundColor: hex }} className="size-3.5 rounded-full ring-1 ring-paper" />
+                    <span key={`${mode}-${index}`} data-color-sample="" style={{ backgroundColor: hex }} className="size-3.5 rounded-full ring-1 ring-paper" />
                   ))}
                 </span>
                 {harmonyLabels[mode]}
@@ -177,7 +177,7 @@ export function ColorMatch({
               onClick={() => onSpot(undefined)}
               className={cn('flex items-center gap-2 rounded-md border px-2 py-1 text-sm touch-area', FOCUS_RING, choiceBorder(autoSelected))}
             >
-              <span aria-hidden="true" style={{ backgroundColor: autoSpot ?? color }} className="size-4 rounded-full" />
+              <span aria-hidden="true" data-color-sample="" style={{ backgroundColor: autoSpot ?? color }} className="size-4 rounded-full" />
               {text.auto}
             </button>
             <button
@@ -234,18 +234,18 @@ export function ColorMatch({
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-3 p-3 text-sm">
           <span className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-spot-mark" /><span className="font-medium">{text.sample.due}</span></span>
+            <span className="flex items-center gap-2"><span data-color-sample="" className="size-2 rounded-full bg-spot-mark" /><span className="font-medium">{text.sample.due}</span></span>
             <span className="inline-flex items-center gap-1">
-              <span style={{ backgroundColor: 'var(--color-harmony-1)' }} className="size-2.5 rounded-full" />
-              <span style={{ backgroundColor: 'var(--color-harmony-2)' }} className="size-2.5 rounded-full" />
-              <span style={{ backgroundColor: 'var(--color-harmony-3)' }} className="size-2.5 rounded-full" />
-              <span style={{ backgroundColor: 'var(--color-harmony-4)' }} className="size-2.5 rounded-full" />
+              <span data-color-sample="" style={{ backgroundColor: 'var(--color-harmony-1)' }} className="size-2.5 rounded-full" />
+              <span data-color-sample="" style={{ backgroundColor: 'var(--color-harmony-2)' }} className="size-2.5 rounded-full" />
+              <span data-color-sample="" style={{ backgroundColor: 'var(--color-harmony-3)' }} className="size-2.5 rounded-full" />
+              <span data-color-sample="" style={{ backgroundColor: 'var(--color-harmony-4)' }} className="size-2.5 rounded-full" />
             </span>
           </span>
           <span className="flex items-center gap-2">
             <span className="rounded-md bg-spot-soft px-2 py-1 text-xs font-semibold text-spot-ink">{text.sample.running}</span>
             <span className="inline-flex items-center gap-2 rounded-md bg-selected px-2 py-1 text-xs font-medium text-selected-ink">
-              <span className="size-2 rounded-full bg-accent-mark" />
+              <span data-color-sample="" className="size-2 rounded-full bg-accent-mark" />
               {text.sample.chosen}
             </span>
           </span>

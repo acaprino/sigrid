@@ -135,15 +135,15 @@ export function Metric({
       data-slot="metric"
       data-variant={variant}
       data-size={size}
-      className={cn("flex min-w-0 flex-col gap-3", variant !== "plain" && "rounded-lg p-4", SURFACE[variant], className)}
+      className={cn("flex min-w-0 flex-col gap-1", variant !== "plain" && "rounded-lg p-(--card-pad)", SURFACE[variant], className)}
     >
       <div className="flex items-start justify-between gap-2">
         <p ref={watchEllipsis} data-slot="metric-label" title={label} className={cn("w-fit max-w-full truncate font-medium text-ink-mute", LABEL[size])}>{label}</p>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
 
-      <div className="flex items-end justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-col gap-1">
           {unit ? (
             <p className="flex flex-wrap items-baseline gap-x-2">
               {figure}
@@ -165,7 +165,7 @@ export function Metric({
         </div>
 
         {hasSparkline ? (
-          <div data-slot="metric-sparkline" className="w-24 shrink-0">
+          <div data-slot="metric-sparkline" className="max-w-64 min-w-24 flex-1">
             {series ? <Sparkline values={series} label={words.metric.trend(label)} tone={sparkTone} area highlightLast height={32} /> : sparkline}
           </div>
         ) : null}
@@ -174,7 +174,7 @@ export function Metric({
       {footer ? (
         <>
           <Separator decorative />
-          <div className="flex items-center justify-end gap-2">{footer}</div>
+          <div className="flex items-center justify-end gap-2 pt-1">{footer}</div>
         </>
       ) : null}
     </section>

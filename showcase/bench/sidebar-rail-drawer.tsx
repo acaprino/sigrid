@@ -173,11 +173,14 @@ export default function SidebarRailDrawerBench() {
             </SidebarRow>
           }
           footer={
-            <SidebarAccount
-              name="Elena Rossi"
-              description="elena@studio.example"
-              onClick={() => setAccountAction('drawer-account')}
-            />
+            <>
+              <SidebarRow>No network: what you write waits here until the connection is back.</SidebarRow>
+              <SidebarAccount
+                name="Elena Rossi"
+                description="elena@studio.example"
+                onClick={() => setAccountAction('drawer-account')}
+              />
+            </>
           }
         >
           <SidebarGroup label="Main" icon={<Icon name="inbox" />}>

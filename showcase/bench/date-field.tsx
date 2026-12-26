@@ -1,5 +1,5 @@
 // Isolated bench for `DateField`, `DateTimeField`, `DateRangeField` and inline `Calendar`
-// (controlled single/time/range fields, quiet compact card portal escape, inline calendar in a padded card,
+// (controlled single/time/range fields, «today» in another time zone, quiet compact card portal escape, inline calendar in a padded card,
 // Italian WordsProvider localization, short-window scrolling, mobile focus reveal, and bottom Sheet Escape layering).
 import * as React from 'react'
 import { DatePicker } from '@ark-ui/react/date-picker'
@@ -20,6 +20,10 @@ const DUE_PICKS: readonly DatePick[] = [
 ]
 
 const INLINE_FOCUS = parseDate('2026-11-24')
+
+// Twenty-six hours apart: the two never share a day, so the device's own is wrong for at least one of them.
+const EARLIEST_ZONE = 'Pacific/Kiritimati'
+const LATEST_ZONE = 'Etc/GMT+12'
 
 export default function DateFieldBench() {
   const words = useWords()
@@ -49,7 +53,7 @@ export default function DateFieldBench() {
       {/* Controlled DateField, DateTimeField and DateRangeField */}
       <Column gap="sm">
         <Heading level={2}>Date, date-time and range fields</Heading>
-        <FormField label="Due date">
+        <FormField label="Due date" help="The day the client expects it" required>
           <DateField value={due} onChange={setDue} picks={DUE_PICKS} />
         </FormField>
         <FormField label="Reminder">
@@ -67,6 +71,22 @@ export default function DateFieldBench() {
 
       <Separator decorative />
 
+      {/* Empty fields whose «today» is another time zone's */}
+      <Column gap="sm">
+        <Heading level={2}>Today in another time zone</Heading>
+        <FormField label="Earliest day">
+          <DateField value={null} onChange={() => {}} timeZone={EARLIEST_ZONE} />
+        </FormField>
+        <FormField label="Latest day">
+          <DateTimeField value={null} onChange={() => {}} timeZone={LATEST_ZONE} />
+        </FormField>
+        <FormField label="Latest stay">
+          <DateRangeField value={null} onChange={() => {}} timeZone={LATEST_ZONE} />
+        </FormField>
+      </Column>
+
+      <Separator decorative />
+
       {/* Compact sm + quiet variant inside a Card proving portal renders outside the card */}
       <Column gap="sm">
         <Heading level={2}>Compact quiet field in a card</Heading>
@@ -78,6 +98,8 @@ export default function DateFieldBench() {
             value={quietDue}
             onChange={setQuietDue}
           />
+          <Text id="review-day">Review day</Text>
+          <DateField aria-labelledby="review-day" size="sm" value="2026-12-10" onChange={() => {}} />
         </Card>
       </Column>
 

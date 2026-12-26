@@ -108,6 +108,7 @@ import {
   TraceWaterfallShowcase,
 } from './agent-patterns'
 import { LinesComposers } from './lines-composer'
+import { RunTimelineShowcase } from './run-timeline'
 import { Schedules } from './schedule'
 import { CodeBoxes, CodeViews, FileChanges, Terminals } from './terminal-code'
 import { MarkdownDocuments, MermaidDiagrams } from './markdown-document'
@@ -692,6 +693,7 @@ function ShowcaseShellBody({
       case 'agent-steering': return <Steering animated={animated} />
       case 'agent-handoff': return <AgentHandoffShowcase animated={animated} />
       case 'trace-waterfall': return <TraceWaterfallShowcase animated={animated} />
+      case 'run-timeline': return <RunTimelineShowcase animated={animated} />
       case 'lines-composer': return <LinesComposers animated={animated} />
       case 'audio-player': return <AudioPlayback animated={animated} />
       case 'dictation': return <DictationShowcase animated={animated} />

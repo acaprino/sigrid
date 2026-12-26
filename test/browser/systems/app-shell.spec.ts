@@ -347,6 +347,74 @@ test('ThemeShell and AppShell adapt continuously across desktop, tablet and phon
   assertNoErrors()
 })
 
+test('at any text size the window keeps its own buttons, the tools fold before them and a count stays in its button', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
+  await stage.getByRole('button', { name: 'Switch to a desktop window' }).click()
+  await page.setViewportSize({ width: 1100, height: 700 })
+  const tools = stage.getByRole('toolbar', { name: 'Page tools' })
+  const close = stage.getByRole('button', { name: 'Close' })
+  const telemetry = stage.getByTestId('shell-telemetry')
+  const text = async (percent: number) => {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = size }, percent === 100 ? '' : `${percent}%`)
+    await waitFrames(page, 4)
+  }
+  /** What of the row is out of the window, or lies over the window's buttons; the tools that cannot be pressed. */
+  const row = () => stage.locator('[data-slot="title-bar"]').evaluate((bar) => {
+    const controls = bar.querySelector('[data-slot="window-controls"]')!.getBoundingClientRect()
+    const actions = bar.querySelector('[data-slot="app-shell-top-actions"]')!
+    const tools = Array.from(actions.querySelectorAll<HTMLElement>('button, input')).filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 0)
+    return {
+      controlsInside: controls.right <= innerWidth + 0.5 && controls.left > 0,
+      overControls: tools.filter((el) => el.getBoundingClientRect().right > controls.left + 0.5).length,
+      covered: tools.filter((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        const hit = document.elementFromPoint(x + width - 2, y + height / 2)
+        return !(hit && (el.contains(hit) || hit.parentElement?.closest('[data-slot="toolbar-search"]')?.contains(el)))
+      }).map((el) => el.getAttribute('aria-label')),
+    }
+  })
+  const fits = { controlsInside: true, overControls: 0, covered: [] }
+  const places = () => tools.locator('button:visible, input:visible').evaluateAll((all) => all.map((el) => [el.getAttribute('aria-label') ?? el.textContent, Math.round(el.getBoundingClientRect().x)]))
+
+  for (const form of ['items of the bar', 'a group of the page'] as const) {
+    await test.step(`tools as ${form}: 100, 170 and 200% text at 1100px and down to the rail, and back`, async () => {
+      if (form === 'a group of the page') await stage.getByRole('button', { name: 'Tools in a group' }).click()
+      const wide = await places()
+      expect(await row()).toEqual(fits)
+      for (const percent of [170, 200]) {
+        await text(percent)
+        const large = await places()
+        for (const width of [1100, 700, 860]) {
+          await page.setViewportSize({ width, height: 700 })
+          await waitFrames(page, 4)
+          expect.soft(await row(), `${percent}% at ${width}px`).toEqual(fits)
+        }
+        // The window widens again: what the tools gave comes back, at the same text size.
+        await page.setViewportSize({ width: 1100, height: 700 })
+        await expect.poll(places, `${percent}% back at 1100px`).toEqual(large)
+      }
+      await close.click()
+      await expect(telemetry).toContainText('pressed:close')
+      // With the room back, every tool is again as it was and where it was.
+      await text(100)
+      await expect.poll(places).toEqual(wide)
+    })
+  }
+
+  await test.step('the count of a button by the account never lies over the button beside it', async () => {
+    const bell = stage.getByRole('button', { name: '12 notices' })
+    const pin = stage.getByRole('button', { name: 'Keep on top' })
+    for (const percent of [100, 170, 200]) {
+      await text(percent)
+      const [count, button, next] = await Promise.all([bell.locator('[data-slot="count"]'), bell, pin].map((el) => el.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect)))
+      expect.soft(count!.right, `${percent}%: the count is inside its button`).toBeLessThanOrEqual(button!.right + 0.5)
+      expect.soft(button!.right, `${percent}%: the buttons stand side by side`).toBeLessThanOrEqual(next!.left + 0.5)
+    }
+    await text(100)
+  })
+  assertNoErrors()
+})
+
 test('ThemeShell passes contrast and group-align on solid dark sidebars (brera) across bar and frameless sidebar headers', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true, theme: 'brera' })
   await expect(stage.locator('[data-slot="sidebar"]')).toBeVisible()
@@ -387,6 +455,33 @@ test.describe('ThemeShell on touch mobile', () => {
     await expectNoHorizontalOverflow(stage)
     await expectCleanAudit(page, { touch: true })
 
+    assertNoErrors()
+  })
+  test('compact density tightens the rows and the foot with a finger and keeps the bars and what is pressed', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
+    const measured = (density: 'normal' | 'compact') =>
+      page.evaluate((id) => {
+        const el = document.createElement('div')
+        el.dataset['density'] = id
+        el.innerHTML = '<i style="display:block;height:var(--titlebar-height)"></i><i style="display:block;height:var(--foot-pad)"></i><i style="display:block;height:var(--row-height)"></i><i style="display:block;height:var(--row-lines-pad)"></i>'
+        document.body.append(el)
+        const heights = [...el.children].map((part) => part.getBoundingClientRect().height)
+        el.remove()
+        return heights
+      }, density)
+    expect(await measured('normal')).toEqual([52, 12, 44, 10])
+    expect(await measured('compact')).toEqual([52, 8, 44, 4])
+
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('data-density', 'compact')
+      document.documentElement.setAttribute('data-status-strip', 'tall')
+    })
+    await waitFrames(page, 2)
+    for (const row of await stage.locator('[data-slot="item-row"]').all()) {
+      if (await row.isVisible()) expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    }
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
     assertNoErrors()
   })
 })

@@ -54,6 +54,7 @@ import {
   updateActiveTable,
   type EditorImageAttrs,
 } from './rich-text-extensions'
+import { editorHtml } from './rich-text-html'
 import {
   DEFAULT_RICH_TEXT_TOOLBAR,
   countTextStats,
@@ -115,7 +116,10 @@ export type RichTextEditorProps = {
   /** Initial view mode when uncontrolled. Default `'visual'`. */
   defaultViewMode?: RichTextEditorViewMode | undefined
   onViewModeChange?: ((mode: RichTextEditorViewMode) => void) | undefined
-  /** Ordered toolbar items and `'\|'` separators. Defaults to the full Smart UI-aligned set. */
+  /**
+   * Ordered toolbar items and `'\|'` separators. Defaults to the full Smart UI-aligned set. Subscript and superscript
+   * also have keys (Ctrl+=, Ctrl+Shift+=), which work only where the toolbar offers the tool.
+   */
   toolbarItems?: readonly RichTextEditorToolbarItem[] | undefined
   /** `'menu'` (default) or `'ribbon'` single-line strip. */
   toolbarMode?: RichTextEditorToolbarMode | undefined
@@ -353,10 +357,13 @@ function RichTextEditor({
   const canvasRef = React.useRef<HTMLDivElement | null>(null)
   const latestOnChange = React.useRef(onChange)
   const latestMode = React.useRef({ editMode, sanitized, viewMode })
+  // The tools on offer, read when a key is pressed: an open editor does not take its extensions again.
+  const latestTools = React.useRef(toolbarItems)
   React.useLayoutEffect(() => {
     latestOnChange.current = onChange
     latestMode.current = { editMode, sanitized, viewMode }
-  }, [onChange, editMode, sanitized, viewMode])
+    latestTools.current = hideToolbar ? [] : toolbarItems
+  }, [onChange, editMode, sanitized, viewMode, hideToolbar, toolbarItems])
 
   const sent = React.useRef<string[]>([])
   const prevEditModeRef = React.useRef<RichTextEditorMode>(editMode)
@@ -377,8 +384,8 @@ function RichTextEditor({
         },
       }),
       EditorTextStyle,
-      EditorSubscript,
-      EditorSuperscript,
+      EditorSubscript.configure({ offered: () => latestTools.current.includes('subscript') }),
+      EditorSuperscript.configure({ offered: () => latestTools.current.includes('superscript') }),
       EditorTextAlign,
       EditorIndent,
       EditorTable,
@@ -482,7 +489,7 @@ function RichTextEditor({
     onUpdate: ({ editor: now }) => {
       const { editMode: mode, sanitized: safe, viewMode: vm } = latestMode.current
       if (!latestOnChange.current && !autoSave && vm === 'visual') return
-      emitChange(fromInternalHtml(now.getHTML(), mode, safe, true))
+      emitChange(fromInternalHtml(editorHtml(now, mode), mode, safe, true))
     },
   })
   const paste = useRichPaste(editor, editable && viewMode !== 'source', pasteFormat)
@@ -536,7 +543,7 @@ function RichTextEditor({
     prevValueRef.current = value
 
     if (modeChanged && (!valueChanged || value === undefined)) {
-      const converted = fromInternalHtml(editor.getHTML(), editMode, sanitized, true)
+      const converted = fromInternalHtml(editorHtml(editor, editMode), editMode, sanitized, true)
       sent.current.push(converted)
       if (sent.current.length > REMEMBERED) sent.current.shift()
       prevValueRef.current = converted
@@ -554,7 +561,7 @@ function RichTextEditor({
     sent.current = []
     if (latestMode.current.viewMode !== 'visual') setSourceDraft(value)
     const nextHtml = toInternalHtml(value, editMode, sanitized)
-    if (nextHtml !== editor.getHTML()) {
+    if (nextHtml !== editorHtml(editor, editMode)) {
       editor.chain().setMeta('addToHistory', false).setContent(nextHtml, { emitUpdate: false }).run()
     }
   }, [editor, value, editMode, sanitized])
@@ -562,7 +569,7 @@ function RichTextEditor({
   // Populate source textarea lazily only when source or split view is visible
   React.useEffect(() => {
     if (!editor || viewMode === 'visual') return
-    setSourceDraft(fromInternalHtml(editor.getHTML(), editMode, sanitized, true))
+    setSourceDraft(fromInternalHtml(editorHtml(editor, editMode), editMode, sanitized, true))
   }, [editor, viewMode, editMode, sanitized])
 
   // Live search state snapshot
@@ -666,7 +673,8 @@ function RichTextEditor({
   const getExportData = React.useCallback(
     (format: RichTextEditorExportFormat): string => {
       if (!editor) return ''
-      const rawHtml = sanitized ? sanitizeEditorHtml(editor.getHTML()) : editor.getHTML()
+      const html = editorHtml(editor, format === 'markdown' ? 'markdown' : 'html')
+      const rawHtml = sanitized ? sanitizeEditorHtml(html) : html
       if (format === 'html') return rawHtml
       if (format === 'markdown') return htmlToMarkdown(rawHtml)
       return editor.getText()
@@ -694,7 +702,7 @@ function RichTextEditor({
 
   const printDocument = React.useCallback(() => {
     if (typeof window === 'undefined' || !editor) return
-    const safeHtml = sanitizeEditorHtml(editor.getHTML())
+    const safeHtml = sanitizeEditorHtml(editorHtml(editor))
     const safeTitle = escapeHtml(edWords.label)
     const popup = window.open('', '_blank', 'width=800,height=600')
     if (!popup) return

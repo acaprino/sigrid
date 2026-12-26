@@ -456,7 +456,7 @@ function KineticDemoInner({
             onClick={() => {}}
           />
           <ItemRow
-            className={lunchLogged ? undefined : "@max-sm/meals:flex-col @max-sm/meals:pb-2 @max-sm/meals:[&>[data-slot=item-row-actions]]:justify-end"}
+            className={lunchLogged ? undefined : "@max-sm/meals:flex-col @max-sm/meals:pb-(--row-pad) @max-sm/meals:[&>[data-slot=item-row-actions]]:justify-end"}
             wrapDescription
             title="Pranzo"
             description="Pasta integrale con pollo e zucchine"

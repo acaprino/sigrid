@@ -168,7 +168,7 @@ x-zsd:
     overlay-step: 3
     toasts: 1000
   density:
-    compact: "controls 32/28/24px, pads 12/10/8px, row 32px, row-pad 8px"
+    compact: "controls 32/28/24px, pads 12/10/8px, row 32px, row-pad 8px; a row has 4px over its lines and 8px between parts"
     large: "controls 40/36/32px, pads 18/14/12px, row 48px, row-pad 12px"
   accessibility:
     target-min: "{spacing.touch-target}"

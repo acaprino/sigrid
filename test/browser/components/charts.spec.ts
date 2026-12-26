@@ -295,6 +295,24 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
       'Partners',
     ])
 
+    // The ring takes the height it is given: in a wide frame its legend stands beside it, in a narrow one under it.
+    const ringIn = async (width: number) => {
+      await pieFigure.evaluate((el, px) => { el.style.width = `${px}px` }, width)
+      await waitFrames(page, 3)
+      return pieFigure.evaluate((el) => {
+        const slices = [...el.querySelectorAll('.recharts-pie-sector')].map((slice) => slice.getBoundingClientRect())
+        const bottom = Math.max(...slices.map((box) => box.bottom))
+        const legend = el.querySelector('[data-slot="chart-legend"]')!.getBoundingClientRect()
+        const plot = el.querySelector('.recharts-surface')!.getBoundingClientRect()
+        return { fills: (bottom - Math.min(...slices.map((box) => box.top))) / plot.height, plot: plot.height, beside: legend.left >= Math.max(...slices.map((box) => box.right)), under: legend.top >= bottom }
+      })
+    }
+    expect(await ringIn(600)).toMatchObject({ plot: 220, beside: true, under: false })
+    const narrow = await ringIn(320)
+    expect(narrow).toMatchObject({ beside: false, under: true })
+    expect(narrow.fills).toBeGreaterThan(0.9)
+    await pieFigure.evaluate((el) => { el.style.width = '' })
+
     await pieFigure.scrollIntoViewIfNeeded()
     const firstSlice = pieFigure.locator('.recharts-pie-sector path').first()
     const hitPoint = await firstSlice.evaluate((el) => {
@@ -443,6 +461,148 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     await expect(filemapFigure.locator('[data-slot="treemap-detail"]')).toContainText('240 lines')
   })
 
+  await test.step('FileMap draws a neutral kind, and actors at work: discs on their files, changes, a still conflict, legend toggles, polite news and gated motion', async () => {
+    // A kind the app names `neutral` has no tint, and its tile still answers the pointer (never a transparent fill).
+    const guideBtn = filemapFigure.getByRole('button', { name: /docs\/guide\.md/ })
+    await guideBtn.hover()
+    expect(await guideBtn.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+    await page.mouse.move(0, 0)
+
+    const agentFigure = stage.getByRole('figure', { name: 'Agents at work' })
+    const next = stage.getByRole('button', { name: 'Next agent step' })
+    const tile = (path: string) => agentFigure.locator('[data-slot="treemap-tile"]').filter({ hasText: path })
+    const marks = agentFigure.locator('[data-slot="treemap-actor-mark"]')
+    const news = agentFigure.locator('[data-slot="treemap-news"]')
+    // The centre of a disc lies on the tile of the file its actor is at.
+    const expectMarkOn = async (mark: Locator, path: string) => {
+      await expect.poll(async () => {
+        const [disc, box] = [await requireBox(mark), await requireBox(tile(path))]
+        const [x, y] = [disc.x + disc.width / 2, disc.y + disc.height / 2]
+        return x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height
+      }).toBe(true)
+    }
+
+    // Step 0: one edits, one reads. A full disc and a ring, a dashed edge on the file read, no change yet, no news.
+    await expect(marks).toHaveCount(2)
+    await expectMarkOn(marks.and(agentFigure.locator('[data-action="edit"]')), 'src/app/main.ts')
+    await expectMarkOn(marks.and(agentFigure.locator('[data-action="read"]')), 'src/ui/chart.tsx')
+    await expect(tile('src/ui/chart.tsx').locator('[data-slot="treemap-reading"]')).toHaveCount(1)
+    await expect(tile('src/app/main.ts')).toContainText('Auth agent editing')
+    await expect(tile('src/ui/chart.tsx')).toContainText('UI agent reading')
+    await expect(agentFigure.locator('[data-slot="treemap-changes"]')).toHaveCount(0)
+    await expect(news).toHaveText('')
+    // The tint is the editor's: the file edited is tinted, the others neutral.
+    const fill = (path: string) => tile(path).locator('> div').evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(await fill('src/app/main.ts')).not.toBe(await fill('docs/api.md'))
+    expect(await fill('docs/guide.md')).toBe(await fill('docs/api.md'))
+
+    // Step 1: both go on. The file left keeps the tint and says its change; the move is said politely, once.
+    await next.click()
+    await expect(telemetry).toContainText('agents:1')
+    await expectMarkOn(marks.first(), 'src/app/router.ts')
+    await expect(tile('src/app/main.ts').locator('[data-slot="treemap-changes"]')).toHaveText('+64 \u221212')
+    await expect(tile('src/app/main.ts')).toContainText('+64 \u221212')
+    expect(await fill('src/app/main.ts')).not.toBe(await fill('docs/api.md'))
+    await expect(news).toContainText('Auth agent editing: src/app/router.ts')
+    await expect(news).toContainText('UI agent editing: src/ui/chart.tsx')
+    await expect(news).toHaveAttribute('aria-live', 'polite')
+    // An actor at a file the map does not hold has no disc, and no move is said of it.
+    await expect(marks).toHaveCount(2)
+    await expect(news).not.toContainText('Docs agent')
+    await expect(agentFigure.locator('[data-slot="treemap-reading"]')).toHaveCount(0)
+
+    // Step 2: two editors on one file are a conflict: a warning tile that says so and never blinks, both discs on it.
+    await next.click()
+    await expect(agentFigure.locator('[data-slot="treemap-tile"][data-conflict]')).toHaveCount(1)
+    await expect(tile('src/app/router.ts')).toHaveAttribute('data-conflict', '')
+    await expect(tile('src/app/router.ts')).toContainText('conflict')
+    expect(await tile('src/app/router.ts').locator('> div').evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+    await expectMarkOn(marks.nth(0), 'src/app/router.ts')
+    await expectMarkOn(marks.nth(1), 'src/app/router.ts')
+    const [first, second] = [await requireBox(marks.nth(0)), await requireBox(marks.nth(1))]
+    expect(Math.abs(first.x - second.x)).toBeGreaterThanOrEqual(12)
+    // Under forced colours a tint is not drawn: the disc that edits is full and the one that reads is not.
+    await next.click()
+    await expect(telemetry).toContainText('agents:0')
+    const disc = (action: string) => marks.and(agentFigure.locator(`[data-action="${action}"]`)).locator('> span').evaluate((el) => getComputedStyle(el).backgroundColor)
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+    expect(await disc('edit')).not.toBe(await disc('read'))
+    await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'reduce' })
+    await next.click()
+    await next.click()
+    await expect(telemetry).toContainText('agents:2')
+
+    // The legend is the actors, as toggles with the files each touched: pressed, the others step back and the line
+    // under the map says what the actor is doing and where; Escape lets it go.
+    const authToggle = agentFigure.getByRole('button', { name: /Auth agent/ })
+    await expect(agentFigure.locator('[data-slot="treemap-actor"]')).toHaveCount(3)
+    await expect(authToggle).toHaveAccessibleName('Auth agent parts touched: 2')
+    await expect(agentFigure.getByRole('button', { name: /Docs agent/ })).toHaveAccessibleName('Docs agent parts touched: 0')
+    const faded = (path: string) => tile(path).locator('> div').evaluate((el) => getComputedStyle(el).opacity)
+    await authToggle.click()
+    await expect(authToggle).toHaveAttribute('aria-pressed', 'true')
+    expect(await faded('docs/guide.md')).toBe('0.45')
+    expect(await faded('src/app/main.ts')).toBe('1')
+    await expect(agentFigure.locator('[data-slot="treemap-detail"]')).toContainText('Adding token refresh')
+    await expect(agentFigure.locator('[data-slot="treemap-detail"]')).toContainText('src/app/router.ts')
+    await page.keyboard.press('Escape')
+    await expect(authToggle).toHaveAttribute('aria-pressed', 'false')
+    expect(await faded('docs/guide.md')).toBe('1')
+
+    // Motion: with it on a disc glides to its next file; off, or with the system asking for less, it is there at once.
+    const glides = async (mark: Locator) => {
+      await mark.evaluate((el) => {
+        const seen = new Set<string>()
+        ;(window as unknown as { __markMoves: Set<string> }).__markMoves = seen
+        el.addEventListener('transitionrun', (event) => seen.add((event as TransitionEvent).propertyName), { once: false })
+      })
+      await next.click()
+      await waitFrames(page, 3)
+      return page.evaluate(() => [...(window as unknown as { __markMoves: Set<string> }).__markMoves])
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'premium' })
+    expect((await glides(marks.first())).some((property) => ['top', 'left', 'right', 'inset-inline-start'].includes(property))).toBe(true)
+    // In Rich one light passes over the file an actor comes to edit; none passes over a conflict, which stays still.
+    const light = (path: string) => tile(path).locator('[data-slot="attention-light"]')
+    await expect(light('src/app/main.ts')).toHaveCount(1)
+    await expectMarkOn(marks.first(), 'src/app/main.ts')
+    await next.click()
+    await expect(light('src/app/router.ts')).toHaveCount(1)
+    // Counted as it is added, for a light that came and went would not be seen after.
+    await tile('src/app/router.ts').evaluate((el) => {
+      const seen = window as unknown as { __conflictLights: number }
+      seen.__conflictLights = 0
+      new MutationObserver((records) => {
+        for (const record of records) for (const node of record.addedNodes) if (node instanceof Element && node.matches('[data-slot="attention-light"]')) seen.__conflictLights += 1
+      }).observe(el, { childList: true, subtree: true })
+    })
+    await next.click()
+    await expect(tile('src/app/router.ts')).toHaveAttribute('data-conflict', '')
+    await waitFrames(page, 3)
+    expect(await page.evaluate(() => (window as unknown as { __conflictLights: number }).__conflictLights)).toBe(0)
+    await next.click()
+    await expect(telemetry).toContainText('agents:0')
+    await setBenchState(page, { motion: 'off' })
+    expect(await glides(marks.first())).toEqual([])
+    await expectMarkOn(marks.first(), 'src/app/router.ts')
+    await setBenchState(page, { motion: 'premium' })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    expect(await glides(marks.nth(1))).toEqual([])
+    await expectMarkOn(marks.nth(1), 'src/app/router.ts')
+    // Calm keeps the glide; Minimal, which keeps only the essential feedback, puts the disc in place at once.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'calm' })
+    expect((await glides(marks.first())).some((property) => ['top', 'left', 'right', 'inset-inline-start'].includes(property))).toBe(true)
+    await setBenchState(page, { motion: 'quiet' })
+    expect(await glides(marks.first())).toEqual([])
+    await expectMarkOn(marks.first(), 'src/app/router.ts')
+    await next.click()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(agentFigure.locator('[data-slot="treemap-tile"][data-conflict]')).toHaveCount(1)
+    await setBenchState(page, { motion: 'off' })
+  })
+
   await test.step('Heatmap shows hover/focus tooltips, click selection, keyboard arrows and RTL tooltip positioning', async () => {
     const cells = heatmapFigure.locator('[data-slot="heatmap-cell"]')
     const tooltip = heatmapFigure.locator('[data-slot="heatmap-tooltip"]')
@@ -555,7 +715,8 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     const svgBox = await requireBox(svg)
     expect(svgBox.width).toBeGreaterThan(80)
     expect(svgBox.height).toBeGreaterThan(30)
-    expect(await page.evaluate(() => document.querySelectorAll('body > [id^="dsigrid-diagram"]').length)).toBe(0)
+    // Mermaid measures in the body and takes it away at the end. A change of look draws again: wait for that one too.
+    await expect(page.locator('body > [id^="dsigrid-diagram"]')).toHaveCount(0)
 
     // Toggle to source view and back to drawn diagram.
     await mermaidSection.getByRole('button', { name: 'Show source', exact: true }).click()

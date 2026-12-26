@@ -1,11 +1,14 @@
 // A line of the sidebar that is not a place: what sits in its `header` or its `footer`, as the account (an avatar and a
-// name) or a switch of what the rows show (a check box and its words). It lines up with the rows of the navigation
-// (their padding, at every density) and keeps their height, 44px with a finger; its words take the sidebar's ink and
-// are cut with an ellipsis; the actions on the whole sidebar (a new folder, close all) sit at its end. It is not a
+// name), a switch of what the rows show (a check box and its words) or the state of the app (no network). It lines up
+// with the rows of the navigation (their padding, at every density) and keeps their height, 44px with a finger; its
+// words take the sidebar's ink and stay on one line. Words that do not fit are cut with an ellipsis and open in place
+// on a tap or with the focus, as a `Text truncate` does, so that a state is always read whole; a `Text pre` inside
+// wraps at rest. The actions on the whole sidebar (a new folder, close all) sit at its end. It is not a
 // button: what can be pressed in it is the controls it holds. The account as one button across the row, which opens its
 // menu, is a `SidebarAccount` (sidebar-account.tsx). The rail shows its avatar and any explicit compact
 // controls supplied by SidebarRow.
 import * as React from "react"
+import { watchEllipsis } from "../internal/typography"
 import { cn } from "../lib/utils"
 
 /**
@@ -29,7 +32,7 @@ export type SidebarRowProps = {
   leading?: React.ReactNode
   /** At the end: the actions on the whole sidebar, small quiet buttons with their name. */
   end?: React.ReactNode
-  /** The words, on one line. */
+  /** The words, on one line: when they do not fit, a tap or the focus opens them in place. A `Text pre` wraps them at rest. */
   children?: React.ReactNode
 }
 
@@ -46,7 +49,7 @@ function SidebarRow({ leading, end, rail: compact, children }: SidebarRowProps) 
       )}
     >
       {leading ? <span className="flex shrink-0 items-center">{leading}</span> : null}
-      <span data-slot="sidebar-row-body" className="min-w-0 flex-1 [&:not(:has(>[data-slot=workspace-switcher]))]:truncate [&>[data-slot=workspace-switcher]]:w-full">{children}</span>
+      <span ref={watchEllipsis} data-slot="sidebar-row-body" title={typeof children === "string" ? children : undefined} className="min-w-0 flex-1 [&:not(:has(>[data-slot=workspace-switcher]))]:truncate [&>[data-slot=workspace-switcher]]:w-full">{children}</span>
       {end ? <span data-slot="sidebar-row-end" className="flex shrink-0 items-center gap-1">{end}</span> : null}
     </div>
   )

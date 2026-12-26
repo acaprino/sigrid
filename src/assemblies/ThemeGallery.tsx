@@ -82,14 +82,14 @@ export function ThemeGallery<T extends ThemeDef>({ themes, scheme, tone, harmony
               <span className="min-w-0 wrap-break-word">{theme.label}</span>
               <span aria-hidden="true" className="inline-flex shrink-0 items-center -space-x-0.5 rounded-full bg-paper/90 p-0.5">
                 {dots.map((slot, dotIdx) => (
-                  <span key={dotIdx} className={cn('size-2 rounded-full ring-1 ring-paper', slot)} />
+                  <span key={dotIdx} data-color-sample="" className={cn('size-2 rounded-full ring-1 ring-paper', slot)} />
                 ))}
               </span>
             </span>
             {samples ? (
               <span aria-hidden="true" data-slot="palette-strip" className="flex h-12 shrink-0 bg-primary">
                 {samples.map((hex, at) => (
-                  <span key={hex} data-slot={at === 0 ? 'palette-seed' : 'palette-companion'}
+                  <span key={hex} data-color-sample="" data-slot={at === 0 ? 'palette-seed' : 'palette-companion'}
                     className={cn('bg-(--palette-swatch)', at === 0 ? 'flex-1' : 'w-1/4')}
                     style={{ '--palette-swatch': hex } as CSSProperties} />
                 ))}

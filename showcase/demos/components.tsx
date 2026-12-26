@@ -2684,14 +2684,56 @@ const REPO_FILES = [
   ['README.md', 120, 'Markdown'], ['pyproject.toml', 48, 'TOML'], ['LICENSE', 21, 'Text'],
 ].map(([path, size, kind]) => ({ path: path as string, size: size as number, kind: kind as string }))
 
+/** How a scan read each file of `REPO_FILES`: the state that is the rule has no colour, the exceptions take one. */
+const READ_STATE: Record<string, { kind: string; hue: 'neutral' | 'amber' | 'red' }> = {
+  'daodan/graph/calls.py': { kind: 'Nothing found', hue: 'amber' },
+  'viewer/pipeline/tree.ts': { kind: 'Nothing found', hue: 'amber' },
+  'apps/desktop/src-tauri/src/main.rs': { kind: 'Not read', hue: 'red' },
+  'apps/desktop/src-tauri/src/window.rs': { kind: 'Not read', hue: 'red' },
+}
+const READ_FILES = REPO_FILES.map((file) => ({ ...file, ...(READ_STATE[file.path] ?? { kind: 'Read', hue: 'neutral' as const }) }))
+
+/** A small web app three coding agents work on, and where each is at every step: the file, what it does there and what it changed. */
+const AGENT_FILES = [
+  ['src/app/layout.tsx', 140], ['src/app/page.tsx', 220], ['src/app/login/page.tsx', 260], ['src/app/settings/page.tsx', 180],
+  ['src/lib/auth.ts', 320], ['src/lib/session.ts', 240], ['src/lib/api.ts', 200], ['src/lib/db.ts', 160], ['src/lib/utils.ts', 110],
+  ['src/components/LoginForm.tsx', 210], ['src/components/Sidebar.tsx', 190], ['src/components/Dialog.tsx', 170], ['src/components/Header.tsx', 150], ['src/components/Toast.tsx', 90],
+  ['tests/auth.test.ts', 230], ['tests/session.test.ts', 180], ['docs/auth.md', 130], ['docs/setup.md', 90], ['package.json', 70], ['README.md', 110],
+].map(([path, size]) => ({ path: path as string, size: size as number }))
+const AGENTS = [
+  { id: 'auth', name: 'Auth agent', task: 'Adding token refresh' },
+  { id: 'ui', name: 'UI agent', task: 'Wiring the login form' },
+  { id: 'tests', name: 'Test agent', task: 'Covering the new session code' },
+]
+type AgentStop = readonly [path: string, action: 'edit' | 'read', added: number, removed: number]
+const AGENT_STEPS: readonly Record<string, AgentStop>[] = [
+  { auth: ['src/lib/auth.ts', 'edit', 64, 12], ui: ['src/components/LoginForm.tsx', 'read', 0, 0], tests: ['tests/auth.test.ts', 'read', 0, 0] },
+  { auth: ['src/lib/session.ts', 'edit', 49, 12], ui: ['src/components/LoginForm.tsx', 'edit', 36, 14], tests: ['tests/auth.test.ts', 'edit', 58, 3] },
+  { auth: ['src/lib/session.ts', 'edit', 8, 2], ui: ['src/lib/session.ts', 'edit', 11, 4], tests: ['tests/session.test.ts', 'edit', 44, 0] },
+  { auth: ['src/lib/api.ts', 'edit', 28, 6], ui: ['src/components/Header.tsx', 'edit', 19, 7], tests: ['src/lib/session.ts', 'read', 0, 0] },
+]
+
 export function Treemaps() {
   const [chosen, setChosen] = React.useState<string | null>('py')
   const [file, setFile] = React.useState<string | null>('viewer/app/model.ts')
+  const [step, setStep] = React.useState(0)
+  // What the agents changed in the steps before this one, and where each is now.
+  const agentFiles = React.useMemo(
+    () =>
+      AGENT_FILES.map((item) => ({
+        ...item,
+        changes: AGENT_STEPS.slice(0, step).flatMap((stops) =>
+          Object.entries(stops).flatMap(([by, [path, action, added, removed]]) => (path === item.path && action === 'edit' ? [{ by, added, removed }] : [])),
+        ),
+      })),
+    [step],
+  )
+  const agents = React.useMemo(() => AGENTS.map((agent) => ({ ...agent, at: AGENT_STEPS[step]![agent.id]![0], action: AGENT_STEPS[step]![agent.id]![1] })), [step])
   const [scanned, setScanned] = React.useState(0)
   const languages = React.useMemo(() => LANGUAGES.map((item, at) => ({ ...item, value: item.value + scanned * (at % 3 === 1 ? 140 : at % 3 === 2 ? 60 : 10) })), [scanned])
   const files = (value: number) => `${value} files`
   return (
-    <Section id="treemap" title="Treemap" note="A whole and the weight of its parts: each part is a tile whose area is its share. For many parts of very different weight, where a pie has too many slices. The colours are Sigrid's: each part takes one of the eighteen tints, on the quiet steps of its scale in the page's scheme and tone, so no tile is a saturated block and all weigh the same to the eye. A tile too small for its name shows none: every part is in the legend and in a tooltip. The parts beyond maxItems are one neutral tile, Other. With onSelect a tile is a button. Nothing moves.">
+    <Section id="treemap" title="Treemap" note="A whole and the weight of its parts: each part is a tile whose area is its share. For many parts of very different weight, where a pie has too many slices. The colours are Sigrid's: each part takes one of the eighteen tints, on the quiet steps of its scale in the page's scheme and tone, so no tile is a saturated block and all weigh the same to the eye. A tile too small for its name shows none: every part is in the legend and in a tooltip. The parts beyond maxItems are one neutral tile, Other. With onSelect a tile is a button. Nothing moves at the first paint; when the parts change the tiles go to their new places. A tint can say a state instead of a kind, with neutral for the state that is the rule. With actors it is the map of a work in progress: each agent a disc on the file it is at, the files in the tint of who changed them, a conflict a still warning tile. An agent's disc goes to its next file; with motion off it is there at once.">
       <Row label="the files of a repository by language: a tile is a button">
         <div className="w-full max-w-2xl">
           <Treemap aria-label="Files by language" items={languages} formatValue={files} selected={chosen} onSelect={setChosen} />
@@ -2715,6 +2757,21 @@ export function Treemaps() {
       <Row label="FileMap: the files of a repository, in the frames of their folders and the tints of their kinds">
         <div className="w-full max-w-3xl">
           <FileMap aria-label="Repository" files={REPO_FILES} formatValue={(lines) => `${lines} lines`} selected={file} onSelect={setFile} />
+        </div>
+      </Row>
+      <Row label="a state in place of a kind: the files a scan read are neutral, only the exceptions take a tint">
+        <div className="w-full max-w-3xl">
+          <FileMap aria-label="How the scan read each file" files={READ_FILES} formatValue={(lines) => `${lines} lines`} />
+        </div>
+      </Row>
+      <Row label="actors: three coding agents on one repository. A disc on the file each is at (full where it edits, a ring where it reads), the files in the tint of who changed them, two editors on one file a conflict. An agent in the legend is a toggle">
+        <div className="w-full max-w-3xl">
+          <FileMap aria-label="Agents at work on acme/web" files={agentFiles} actors={agents} formatValue={(lines) => `${lines} lines`} />
+          <div className="pt-3">
+            <Button variant="outline" size="sm" onClick={() => setStep((n) => (n + 1) % AGENT_STEPS.length)}>
+              Next step (the agents move, step {step + 1} of {AGENT_STEPS.length})
+            </Button>
+          </div>
         </div>
       </Row>
       <Row label="no data">

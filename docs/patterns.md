@@ -312,6 +312,10 @@ view Components, section «DocumentTabs». The [Notes example](../agents/example
   ignores `windowControls`, `dragProps`, `topActions` and `sidebarHead`: do not pair them. The row is for an app with
   a sidebar, which it shares the row with; an app without one keeps the ordinary
   bar with its `ToolbarBrand`.
+- Short of room (a narrow window, large text) the row gives way in one order: the tabs scroll or the status is cut, then
+  the words of the tools beside their icons go, then the tools move into the menu of their `Toolbar`. The window's
+  buttons never leave the window. Only `ToolbarButton`s and `ToolbarTab`s that open nothing move into that menu, in a
+  `ToolbarGroup` too: another control, or a button that opens its own menu, stays in the row, so keep those few.
 - The row is the first stop of F6, above the layers of what opens, so the window stays movable and closable while a
   dialog is open.
 
@@ -1251,6 +1255,14 @@ Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458
   has to say of a step. In a narrow row, a check means done, a clock means running, a dash means skipped,
   an X means failed and an empty circle marks an upcoming step. The current step keeps its name below the
   row. Use `progress` when the running stage has a measured percentage, including in compact layouts.
+- The same run read by its time (where it is now, what is still to do, which steps the time went to): `RunTimeline`
+  (`/assemblies`). Give the steps in the order they run, each with its `status` and its `start` and `end` in ms from
+  the start of the run, and the parts of a step as its `children`. Pass `now` or `startedAt` while a step runs. A step
+  that waits has no times: it stands as an outline after the present, and is not on the scale. The steps that hold
+  most of the time take the full tint and their share. The scale fits the width, so on a phone a lane keeps its mark
+  and the name goes in the span or beside it. `Steps` stays the way to each part of the screen; the timeline is where
+  the time is read. The steps run one after another: for nested or overlapping calls with costs and tokens, such as
+  the trace of an agent, use `TraceWaterfall`.
 - For a job of unknown size, `ProgressRing value={null}` shows a clock unless the app supplies its own
   centre. Use a numeric value as soon as the amount is known. Zero means the work has yet to advance.
 - Something asks for a right it does not have yet (a host outside, a command, a write): a `PermissionRequest` for
@@ -1258,6 +1270,11 @@ Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458
   person's own action stays a `ConfirmDialog`.
 - The weight of the parts of a whole, many and of very different size (the languages of a repository, its files by
   folder): `Treemap` or `FileMap` (`/chart`). A few parts are a `PieChart` or a `BarChart`.
+- The state of each file of a repository (read or not, with problems or without), where the eye must find the
+  exceptions: `FileMap` with the state as each file's `kind`, a `hue` for each exception and `neutral` for the rule.
+- Several agents at work on the same files, and where they get in each other's way: `FileMap` with `actors` and each
+  file's `changes`. Give it only places the app really knows: an analysis that does not say which file it is at has
+  no actor to draw, and its progress stays `Steps`.
 - An agent at work that takes instructions while it runs: `AgentSteering` (`/assemblies`), the plan with the notes
   that wait for its next step and the field they are written in. A task that takes none is `Steps` alone.
 - Many things written at once, one a line, and then kept together (an app's main capture box): `LinesComposer`

@@ -5,6 +5,7 @@ import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
+  expectSamplesKeepColor,
   openBench,
   pointerLooks,
   readArrivals,
@@ -90,6 +91,7 @@ test('Select behavior, interaction, resizing and adaptivity', async ({ page }) =
     const folderTrigger = stage.getByRole('combobox', { name: 'Destination folder', exact: true })
     await expect(folderTrigger).toContainText('Travel')
     await expect(folderTrigger.locator('[data-slot="dot"]')).toHaveAttribute('data-mark-hue', '8')
+    await expectSamplesKeepColor(folderTrigger.locator('[data-slot="dot"]'))
 
     await folderTrigger.click()
     const folderList = page.getByRole('listbox', { name: 'Destination folder' })

@@ -122,6 +122,69 @@ test('context menu paste honors the format and the mail field has an independent
   assertNoErrors()
 })
 
+test('the mail field hands out two spaces in a row so that HTML keeps them', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'rich-text')
+  const section = stage.getByTestId('rich-text-field-section')
+  const box = section.getByRole('textbox', { name: 'Draft notes', exact: true })
+  await box.click()
+  await expect(box).toBeFocused()
+  await page.keyboard.press(`${MOD}+a`)
+  await page.keyboard.type('Size  40')
+  await expect(section).toHaveAttribute('data-field-html', '<p>Size&nbsp; 40</p>')
+  assertNoErrors()
+})
+
+test('a draft opened again has the spaces that were typed', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'rich-text')
+  const section = stage.getByTestId('rich-text-autosave-section')
+  const toggle = section.getByRole('button', { name: 'Toggle autosave notes', exact: true })
+  const notes = section.getByRole('textbox', { name: 'Autosave notes', exact: true })
+  await toggle.click()
+  await notes.click()
+  await expect(notes).toBeFocused()
+  await page.keyboard.type('Size  40')
+  // Closing the editor stores the draft, and the next one opens it.
+  await toggle.click()
+  await expect(notes).toHaveCount(0)
+  await toggle.click()
+  // `toHaveText` would squeeze the spaces itself.
+  await expect.poll(() => notes.evaluate((el) => el.textContent)).toBe('Size\u00a0 40')
+  assertNoErrors()
+})
+
+test('the subscript and superscript keys belong to the editor only where its toolbar offers them', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'rich-text')
+  // The tool is in this toolbar, so its key works.
+  const offered = stage.getByTestId('rich-text-editor-section').getByRole('textbox', { name: 'Document', exact: true })
+  await offered.click()
+  await expect(offered).toBeFocused()
+  await page.keyboard.type('H2O')
+  await expect(offered).toHaveText('H2O')
+  await page.keyboard.press(`${MOD}+a`)
+  await page.keyboard.press(`${MOD}+=`)
+  await expect(offered.locator('sub')).toHaveText('H2O')
+
+  // This one has neither tool: the keys are not the editor's, and reach the app (its zoom).
+  const section = stage.getByTestId('rich-text-autosave-section')
+  const notes = section.getByRole('textbox', { name: 'Autosave notes', exact: true })
+  await section.getByRole('button', { name: 'Toggle autosave notes', exact: true }).click()
+  await notes.click()
+  await expect(notes).toBeFocused()
+  await page.keyboard.type('x')
+  await page.evaluate(() => {
+    const taken: boolean[] = []
+    Object.assign(window, { taken })
+    window.addEventListener('keydown', (event) => { if (event.code === 'Equal') taken.push(event.defaultPrevented) })
+  })
+  await page.keyboard.press(`${MOD}+=`)
+  await page.keyboard.press(`${MOD}+Shift+=`)
+  expect(await page.evaluate(() => (window as unknown as { taken: boolean[] }).taken)).toEqual([false, false])
+  await page.keyboard.type('y')
+  await expect(notes).toHaveText('xy')
+  await expect(notes.locator('sub, sup')).toHaveCount(0)
+  assertNoErrors()
+})
+
 /**
  * Verifies every visible enabled `<button>` inside `container` exposes at least `minPx` effective touch hit area
  * (either on its own box or via Sigrid's `.touch-area` / chip-remove `::after` pseudo-element), and checks that
@@ -284,6 +347,7 @@ test('RichTextField, RichTextEditor and EmailComposer behavior, resizing, RTL an
       await expect(formatMenu).toContainText(name)
     }
     await expect(formatMenu).toContainText('Paragraph')
+    await expect(formatMenu).toHaveAccessibleDescription('Paragraph')
     await expect(boldBtn).toBeEnabled()
     const placesBefore = await toolPlaces()
     await pickFormat('Heading 1')

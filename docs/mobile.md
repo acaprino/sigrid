@@ -126,14 +126,17 @@ Measured on a phone 390px wide, at normal density (the showcase, in the browser'
 
 | Part | Height |
 |---|---|
-| Title bar | 60px (a 44px control and 8px above and below) |
+| Title bar | 52px (a 36px control and 8px above and below) |
 | Bottom bar | 53px (52px and its line); the label of a tab is 12px, under a 20px icon |
 | A row of one line | 44px |
-| A row of two lines | 56px (16px title, 14px line under it) |
+| A row of two lines | 64px (16px title, 14px line under it) |
 | A field | 44px; its text is 16px |
 | A button, a segment | 36px drawn, pressed on 44px; stacked segments (`ToggleGroup fill`) are rows, 44px each |
 | Status strip (`footer`) | 44px |
 | The protagonist (`ProgressRing size="lg"`, `Metric size="lg"`) | A 40px figure; the ring is 192px across |
+
+At `compact` density a row of two lines is 52px and the actions at the foot have 8px around them. The bars and what is
+pressed are the same ([density](reference.md#density)).
 
 The least width the layouts are made for is 320px (`DESIGN.md`, `x-zsd.layout.viewport-min`).
 

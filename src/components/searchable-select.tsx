@@ -8,7 +8,7 @@ import { Input } from '../primitives/input'
 import { useMotionAllowed } from '../internal/motion'
 import { useArrivalStagger } from '../internal/stagger'
 import { useMergedRef } from '../lib/refs'
-import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
+import { resolveFieldVariant, useFieldRow, usePickerWords } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_PRESS, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { FOCUS_FIELD } from '../lib/focus'
@@ -60,7 +60,6 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
   const generated = React.useId()
   const triggerId = id ?? `${generated}-trigger`
   const listId = `${generated}-list`
-  const valueId = `${generated}-value`
   const popupLabelId = `${generated}-popup-label`
   const requiredId = `${generated}-required`
   const trigger = React.useRef<HTMLButtonElement>(null)
@@ -68,7 +67,6 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
   const passing = React.useRef(false)
   const root = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLDivElement>(null)
-  const [externalLabel, setExternalLabel] = React.useState<string>()
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState('')
   const [missing, setMissing] = React.useState(false)
@@ -85,17 +83,15 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
   const selected = React.useMemo(() => chosen ? [chosen.value] : [], [chosen])
   const buttonText = chosen?.label ?? placeholder ?? words.searchableSelect.choose
   const search = searchLabel ?? words.searchableSelect.search
-  const describedBy = [description, required ? requiredId : undefined, label || externalLabel ? valueId : undefined].filter(Boolean).join(' ')
+  // The field's label names the dialog and the listbox as well as the button.
+  const { valueId, labelId: externalLabel, describedBy } = usePickerWords(trigger, {
+    id: triggerId,
+    named: Boolean(label),
+    notes: [required ? requiredId : undefined, description],
+  })
   const expanded = open && !disabled
   const motion = useMotionAllowed(animated)
   const contentRefs = useMergedRef<HTMLDivElement>(content, useArrivalStagger(motion))
-
-  React.useLayoutEffect(() => {
-    // Buttons are labelable. Reuse the label for the dialog and listbox as well as the button.
-    const htmlLabel = trigger.current?.labels?.[0]
-    if (htmlLabel && !htmlLabel.id) htmlLabel.id = `${generated}-label`
-    setExternalLabel(htmlLabel?.id)
-  }, [generated, triggerId])
 
   React.useLayoutEffect(() => {
     if (!expanded) return
@@ -160,7 +156,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
         data-variant={resolvedVariant !== 'outline' ? resolvedVariant : undefined}
         aria-label={label ?? buttonText}
         aria-labelledby={label ? undefined : externalLabel}
-        aria-describedby={describedBy || undefined}
+        aria-describedby={describedBy}
         aria-invalid={invalid || ariaInvalid === true || ariaInvalid === 'true' || rejected || undefined}
         className={cn(
           'flex w-full min-w-0 items-center gap-2 pe-(--pad-xs) ps-(--pad-sm) touch-area',

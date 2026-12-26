@@ -642,7 +642,7 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   const diagram = mdDoc.locator('[data-slot="mermaid-diagram"]')
   await expect(diagram).toHaveAttribute('data-state', 'drawn', { timeout: 20_000 })
   await expect(diagram.getByRole('img', { name: 'Diagram' }).locator('svg')).toContainText('Release workflow')
-  expect(await page.evaluate(() => document.querySelectorAll('body > [id^="dsigrid-diagram"]').length)).toBe(0)
+  await expect(page.locator('body > [id^="dsigrid-diagram"]')).toHaveCount(0)
   await mdDoc.getByRole('button', { name: 'Find in document' }).click()
   await page.keyboard.type('release')
   await expect(mdCount).toHaveText('1 of 17')

@@ -178,6 +178,8 @@ export function auditPage(options) {
     // A drawing of a density at a quarter of its size: its gaps are the density's, scaled.
     'density-preview': { spaces: true },
     'treemap-tile': { styles: true, small: true },
+    // The disc of an actor on the tile of the part it is at: placed by the tile, in the actor's tint.
+    'treemap-actor-mark': { styles: true, small: true },
     'virtual-list': { styles: true },
     'emoji-picker-list': { styles: true },
     'tree-window': { styles: true },
@@ -201,6 +203,16 @@ export function auditPage(options) {
     'trace-waterfall-bar': { styles: true, small: true },
     'trace-waterfall-child-mark': { styles: true, small: true },
     'trace-waterfall-now': { styles: true, small: true },
+    // RunTimeline places every span, line and name on its scale from the times it shows.
+    'run-timeline-track': { styles: true },
+    'run-timeline-bar': { styles: true, small: true },
+    'run-timeline-port': { small: true },
+    'run-timeline-link': { styles: true, small: true },
+    'run-timeline-tick': { styles: true },
+    'run-timeline-end': { styles: true },
+    'run-timeline-rule': { styles: true, small: true },
+    'run-timeline-now': { styles: true, small: true },
+    'run-timeline-key': { small: true },
     'rich-text-editor-content': { styles: true, sizes: [8, 10, 12, 14, 16, 18, 24, 36] },
     'rich-text-editor-image': { styles: true },
     'rich-text-editor-swatch': { styles: true, small: true },

@@ -465,7 +465,7 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
-| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
+| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 12px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `COOLICONS` (sharp), `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Sports nutrition and wellness | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 11px buttons, pill chips, 18px cards | 16px inside, 17px title | Nunito text and titles, Figtree figures, `expressive` scale, `PHOSPHOR_ICONS`, `chrono` |
@@ -695,6 +695,11 @@ default, a 4px step under `large` (40/36/32px).
   than 24px), and with a coarse pointer the row height is at least `--touch-target`, 44px, and every control height at least
   `--touch-control`, 36px, with an area of `--touch-target` to press laid around a control (`.touch-area`); a text field
   is 44px tall (`FIELD_HEIGHT`). A density that asks for more gets more on touch too.
+- The room over and under the lines of a row of a list or of settings (`--row-lines-pad`) is the row padding, so a row of
+  two lines grows with the density as a row of one does. At `compact` a row takes less room inside: 4px over and under
+  its lines, or its padding where that is less, and 8px between its parts in place of 12px (`--row-gap`). With a finger
+  the actions at the foot also have 8px around them in place of 12px. The title bar, the status strip and the head of a
+  `Panel` keep their height, and rows, fields and press areas their 44px ([heights on a phone](mobile.md#the-toolkit-does-it)).
 - `DensityChoice` is the settings control, of the same family as the other look settings; the app stores the choice.
 
 ## Motion
@@ -1385,13 +1390,25 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   and lines in the same plot: each series says how it is drawn (`as: 'bar' | 'line' | 'area'`, bars by default), and
   a series with `axis: 'end'` is read on a second value axis on the right, with `formatEndAxis` for its ticks;
   a reference line or band takes `axis: 'end'` to be read there too. Donuts and radial gauges take `centerValue` and
-  `centerLabel`.
+  `centerLabel`. The plot takes the `height` it is given: in a frame of 28rem or more the legend of a donut or a gauge
+  stands beside the ring, and under it in a narrower one. Room over the plot is kept only for the name of a target, a
+  point or a band.
 - `Treemap` and `FileMap` (`/chart`) draw a whole and the weight of its parts as a map of tiles: `Treemap` from
   `items` (a `label`, a `value`, and when needed a `kind` that gives the tint and a `group` that frames the parts of
   one folder together), `FileMap` from `files` (a `path`, a `size`, a `kind` such as the language). The tints are
   Sigrid's, on the quiet steps of each tint's scale; an app passes no colour. With `onSelect` a tile is a button.
   `total` names a whole larger than the parts (a drive's size, beside the folders listed on it): every share is of it,
   so the map says the share a list beside it says, and the tiles still fill the map.
+  A tint can say a state in place of a kind: name the `hue` of each kind and give `neutral` to the state that is the
+  rule («Read»), so only the exceptions take colour. A part's `changes` (`added`, `removed`, and `by`, an actor's `id`)
+  show their sums in its tile («+64 −12») in place of its share. `actors` makes it the map of a work in progress, such
+  as coding agents on the files of a repository: each `{ id, name, at, action, task }` takes a tint and is a disc on
+  the part it is `at` (in a `FileMap`, the file's path), full where it edits and a ring where it reads; a part is in
+  the tint of who edits it or changed it last and the others are neutral, two editors on one part are a still warning
+  tile that says «conflict», and the legend is the actors, each a toggle that keeps its parts and fades the others.
+  A screen reader hears each move in a polite live region, and under forced colours a disc is in the system's ink
+  (still full or a ring). An actor `at` a part the map does not hold has no disc. The app gives the data and moves
+  nothing itself.
 - `AgentSteering` (`/assemblies`) is an agent steered while it runs: its plan as `Steps`, the notes that wait for its
   next step, and the field a note is written in (pass `composer={false}` when paired beside `Chat`, whose own
   `PromptInput` already owns the screen's single composer, R3). Enter or the field's button queues a note (`onQueue`); Ctrl+Enter or
@@ -1664,7 +1681,9 @@ In the sidebar's foot the button that shrinks the sidebar (`onCollapsedChange`) 
 after `end`, never on a row of its own under the account; on the rail it is under the avatar.
 A `SidebarRow` in the footer can supply one compact control through `rail`. Use `railHeader` for a workspace
 switcher above the groups. See [A collection on a narrow rail](patterns.md#a-collection-on-a-narrow-rail)
-for grouped menus, adaptive search and count indicators.
+for grouped menus, adaptive search and count indicators. Its words stay on one line and open in place on a tap
+or with the focus when they do not fit. For a state that must be read at a glance, such as a lost connection,
+wrap them at rest with `<SidebarRow><Text as="div" pre>…</Text></SidebarRow>`.
 
 The account menu starts with a `DropdownMenuHeader`: who it is (`leading`, `title`,
 `lines`), in the body's size and normal case, not an item and never focused, and the name of the menu for screen
@@ -1739,7 +1758,7 @@ list below goes by what a part is for, and names parts of every level):
   `Menubar`, `AppMenu`, `ToolRail`, `Ribbon`, `SelectionToolbar`, `Panel`, `ContentSplit`, `SplitPane`, `MultiPane` (`solveMultiPane`).
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `ResponseStream`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,
-  `LinesComposer`, `AgentSteering`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall`, `DecisionInbox`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer` (`sheet` overlay or `inline` pane with `ref` scroll-sync handle and header `tools`), the look settings, `ThemeGallery`,
+  `LinesComposer`, `AgentSteering`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall`, `RunTimeline`, `DecisionInbox`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer` (`sheet` overlay or `inline` pane with `ref` scroll-sync handle and header `tools`), the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 - `/page-audit` supplies `auditPage`, `RULES` and the report types for [rendered-state tests](checks.md#the-page-as-drawn).
@@ -1816,13 +1835,16 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   - `RichTextField suggestReplacement` previews a plain-text correction to a selection within a paragraph.
     Accept applies it as one undoable edit. Editing the document or closing the review cancels a pending proposal.
   - `./rich-text`: `RichTextField`, on TipTap: bold, italic, underline, two kinds of list, a quote, undo and redo,
-    with the toolkit's `Toolbar` above the text. The value is HTML; it sits in a `FormField` as any control. A value
-    that comes from outside (another draft) takes the place of the text and is not a step of the undo; a value of
-    its own that the app hands back late (a store, a round trip to a native side) is known as its own, so the app
-    may keep the value wherever it likes.
-  - `RichTextEditor` edits HTML or Markdown visually. For a message body, use
+    with the toolkit's `Toolbar` above the text. The value is HTML, in which a run of spaces is written with
+    non-breaking ones, as HTML would squeeze it; it sits in a `FormField` as any control. A value that comes from
+    outside (another draft) takes the place of the text and is not a step of the undo; a value of its own that the
+    app hands back late (a store, a round trip to a native side) is known as its own, so the app may keep the value
+    wherever it likes.
+  - `RichTextEditor` edits HTML or Markdown visually. Its HTML writes a run of spaces the same way.
+    For a message body, use
     `<RichTextEditor aria-label="Message body" toolbarItems={EMAIL_EDITOR_TOOLBAR} toolbarViewMode="multiRow" hideInlineToolbar />`.
     Both exports come from `@acaprino/sigrid/rich-text`. The app still owns the draft and sends the message.
+    Subscript and superscript also have keys (Ctrl+=, Ctrl+Shift+=), which work only where the toolbar offers the tool.
     The **Paste format** tool (`'pasteFormat'` in a custom toolbar) sets how subsequent pastes work in this editor.
     Keep the original formatting, clean visual styles while preserving structure, insert only text, or ask on
     each formatted paste. Escape cancels the choice. A fixed `pasteFormat` prop replaces this choice in the visual

@@ -128,6 +128,10 @@ const BUTTON_VARIANT = {
   link: "text-ink underline decoration-ink-mute underline-offset-2 hover:decoration-current active:text-ink-soft active:decoration-current",
 } as const
 
+// A square holds an icon alone. With a `Count` beside the icon (the bell and its notices) the button is as wide as the two,
+// never less than the square: the digits grow with the person's text and would lie over the next button.
+const COUNTED = "has-[>[data-slot=count]]:w-fit has-[>[data-slot=count]]:gap-1 has-[>[data-slot=count]]:px-0.5"
+
 const BUTTON_SIZE = {
   // A control is 36px tall, with a finger too: what is pressed is 44px around it (`touch-area`, from the base classes). The heights and the side padding are the
   // density tokens (`src/density.ts`): 36/32/28px and 16/12/10px at `normal`.
@@ -137,11 +141,11 @@ const BUTTON_SIZE = {
   sm: "h-(--control-sm) min-w-(--control-sm) px-(--pad-sm)",
   // R7 caps a control at the default height: `lg` keeps its name for compatibility and differs from `default` only by its 16px label.
   lg: "h-(--control-md) min-w-(--control-md) px-(--pad-md) [--type-button-size:var(--text-base)] [--type-button-leading:var(--text-base--line-height)]",
-  icon: "size-(--control-md) [&_svg]:opacity-100",
-  "icon-xs": "size-(--control-xs) [&_svg]:opacity-100",
-  "icon-sm": "size-(--control-sm) [&_svg]:opacity-100",
+  icon: `size-(--control-md) has-[>[data-slot=count]]:min-w-(--control-md) [&_svg]:opacity-100 ${COUNTED}`,
+  "icon-xs": `size-(--control-xs) has-[>[data-slot=count]]:min-w-(--control-xs) [&_svg]:opacity-100 ${COUNTED}`,
+  "icon-sm": `size-(--control-sm) has-[>[data-slot=count]]:min-w-(--control-sm) [&_svg]:opacity-100 ${COUNTED}`,
   // As `icon` (R7): kept for compatibility.
-  "icon-lg": "size-(--control-md) [&_svg]:opacity-100",
+  "icon-lg": `size-(--control-md) has-[>[data-slot=count]]:min-w-(--control-md) [&_svg]:opacity-100 ${COUNTED}`,
   // In a line of text or a cell of a table (a `link`): no side padding and no height of a control, so the line
   // is as tall as its words (24px at least, the least target; 44px with a finger, from the base classes); its
   // words start where the line does, and it gives way, so a `Text truncate` in it is cut.

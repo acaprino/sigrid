@@ -123,6 +123,13 @@ test('desktop navigation keeps UX gallery state consistent across studies and br
   })
 
   await test.step('the flow gallery filters scenarios and preserves answers across device changes', async () => {
+    // The list gives the focus back to its button a frame after the choice: text filled before then is lost.
+    const filterBy = async (name: string, option: string) => {
+      const filter = page.getByRole('combobox', { name })
+      await filter.click()
+      await page.getByRole('option', { name: option, exact: true }).click()
+      await expect(filter).toBeFocused()
+    }
     await navigation.getByRole('link', { name: 'UX flow gallery' }).click()
     await expect(page.getByText(/517 interactive screens across 100 UX flows and 120 scenarios/)).toBeVisible()
     await expect(page.getByRole('list', { name: 'Gallery results' }).getByRole('listitem')).toHaveCount(12)
@@ -136,8 +143,7 @@ test('desktop navigation keeps UX gallery state consistent across studies and br
     const search = page.getByRole('searchbox', { name: 'Search gallery' })
     await page.getByRole('button', { name: 'Scenarios', exact: true }).click()
     await expect(page.getByRole('status').filter({ hasText: '1–12 of 120' })).toBeVisible()
-    await page.getByRole('combobox', { name: 'Filter by family' }).click()
-    await page.getByRole('option', { name: 'data console' }).click()
+    await filterBy('Filter by family', 'data console')
     await search.fill('Stripe pagamento fallito')
     await expect(page.getByRole('status').filter({ hasText: /^1 scenario$/ })).toBeVisible()
     await page.getByRole('link', { name: /Check a payment before retrying/ }).click()
@@ -149,11 +155,9 @@ test('desktop navigation keeps UX gallery state consistent across studies and br
     await page.getByRole('link', { name: 'Back to gallery' }).click()
     await expect(search).toHaveValue('Stripe pagamento fallito')
     await search.clear()
-    await page.getByRole('combobox', { name: 'Filter by family' }).click()
-    await page.getByRole('option', { name: 'All families' }).click()
+    await filterBy('Filter by family', 'All families')
     await page.getByRole('button', { name: 'Screens', exact: true }).click()
-    await page.getByRole('combobox', { name: 'Filter by pattern' }).click()
-    await page.getByRole('option', { name: 'Surveys', exact: true }).click()
+    await filterBy('Filter by pattern', 'Surveys')
     await search.fill('onboarding')
     await expect(page.getByRole('link', { name: /Which role fits you best/ })).toBeVisible()
     await search.fill('questionario Google Forms')
@@ -171,8 +175,7 @@ test('desktop navigation keeps UX gallery state consistent across studies and br
     await page.getByRole('link', { name: 'Next screen' }).click()
     await expect(page.locator('[data-flow-stage="phone"]')).toContainText('Printed guide')
     await page.getByRole('link', { name: 'Back to gallery' }).click()
-    await page.getByRole('combobox', { name: 'Filter by pattern' }).click()
-    await page.getByRole('option', { name: 'All patterns' }).click()
+    await filterBy('Filter by pattern', 'All patterns')
     await search.fill('prenotazione Airbnb')
     const gallery = page.getByRole('list', { name: 'Gallery results' })
     await expect(gallery.getByRole('listitem')).toHaveCount(5)

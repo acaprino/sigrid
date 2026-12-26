@@ -253,12 +253,13 @@ function Toolbar({ size, wrap = false, tint, className, children, onKeyDown, ...
     let frame = 0
     const measure = () => {
       frame = 0
-      const width = el.clientWidth
-      if (width === 0) return
+      if (el.clientWidth === 0) return
       // Measure with the words present and every tool in place, so replacing a tool or closing Search can free space
-      // at the same width.
+      // at the same width. The bar's own width is read then too: at the end of a frame's top row it is as wide as what
+      // it holds, up to the room the row leaves it.
       el.removeAttribute("data-tight")
       for (const tool of Array.from(el.querySelectorAll("[data-folded]"))) tool.removeAttribute("data-folded")
+      const width = el.clientWidth
       const tight = rowWidth(el) > width + 0.5
       el.toggleAttribute("data-tight", tight)
       // Still too wide with the words gone, on one row: the buttons fold from the end (the one solid action last) into
@@ -295,9 +296,12 @@ function Toolbar({ size, wrap = false, tint, className, children, onKeyDown, ...
       if (!frame) frame = requestAnimationFrame(measure)
     }
     const observer = new ResizeObserver(schedule)
+    // There a bar without its words does not grow with the row: the row says when there is room for them again.
+    const row = el.closest('[data-slot="app-shell-top-work"]')
     const observeTools = () => {
       observer.disconnect()
       observer.observe(el)
+      if (row) observer.observe(row)
       for (const child of el.children) observer.observe(child)
     }
     const mutations = new MutationObserver((changes) => {

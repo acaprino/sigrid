@@ -139,9 +139,10 @@
 }
 /* What the app puts at the end of the row (`topActions`, a `Toolbar`) takes the room it needs, before the window's
    buttons. A toolbar measures its own width for its steps (`@container/toolbar`), and such a box counts as empty
-   wherever its room is its content's: in this cell, which is as wide as what it holds and never shrinks, it would be
-   nothing wide and its buttons would spill over the window's. Here it is not measured (its words stay), and short of
-   room the row's tabs give way to it instead: they scroll. */
+   wherever its room is its content's: in this cell, which is as wide as what it holds, it would be nothing wide and its
+   buttons would spill over the window's. Here the container is off, and short of room the row's tabs give way to it:
+   they scroll. Where they have nothing left to give (large text, a narrow window) the cell shrinks, and the toolbar
+   takes the steps it measures by itself (`data-tight`, then its menu): the window's buttons stay in the window. */
 [data-slot="title-bar"][data-unified] [data-slot="app-shell-top-actions"] > [data-slot="toolbar"] {
   container-type: normal;
 }
@@ -762,12 +763,6 @@ svg[data-local-sec-tone="muted"] {
 }
 [data-slot="item-row-figure-total"] {
   font-size: var(--type-row-figure-total-size, revert-layer);
-}
-/* Airy figure rows inside flat hairline sections under tactile chrome / expressive type. */
-[data-chrome="tactile"] {
-  & [data-slot="card"][data-variant="section"] [data-slot="item-row"] {
-    padding-block: 0.625rem;
-  }
 }
 /* The title of a row with a figure, in a section (`--type-row-figure-title-*`). `[data-slot]` twice: as specific as the
    rule of the current row above, so its weight still wins there. */

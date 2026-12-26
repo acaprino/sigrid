@@ -88,9 +88,15 @@ export const EditorTextStyle = Mark.create({
   },
 })
 
-export const EditorSubscript = Mark.create({
+/** Whether the toolbar offers the tool of a mark, asked at each press: where it does not, the key is left to the app. */
+type OfferedMark = { offered: () => boolean }
+
+export const EditorSubscript = Mark.create<OfferedMark>({
   name: 'subscript',
   excludes: 'superscript',
+  addOptions() {
+    return { offered: () => true }
+  },
   parseHTML() {
     return [{ tag: 'sub' }]
   },
@@ -99,14 +105,17 @@ export const EditorSubscript = Mark.create({
   },
   addKeyboardShortcuts() {
     return {
-      'Mod-=': () => this.editor.commands.toggleMark(this.name),
+      'Mod-=': () => this.options.offered() && this.editor.commands.toggleMark(this.name),
     }
   },
 })
 
-export const EditorSuperscript = Mark.create({
+export const EditorSuperscript = Mark.create<OfferedMark>({
   name: 'superscript',
   excludes: 'subscript',
+  addOptions() {
+    return { offered: () => true }
+  },
   parseHTML() {
     return [{ tag: 'sup' }]
   },
@@ -115,7 +124,7 @@ export const EditorSuperscript = Mark.create({
   },
   addKeyboardShortcuts() {
     return {
-      'Mod-Shift-=': () => this.editor.commands.toggleMark(this.name),
+      'Mod-Shift-=': () => this.options.offered() && this.editor.commands.toggleMark(this.name),
     }
   },
 })

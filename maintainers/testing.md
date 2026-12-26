@@ -70,6 +70,7 @@ Always import from `../helpers/component-contract`:
 - `setStageWidth(page, widthPx)` — resizes `[data-bench-stage]` live and waits 3 frames.
 - `escapeLayer(page, overlay)` — presses Escape once the open dialog or popover listens for it (Ark marks it with `--layer-index` a frame after it shows and takes the focus). Use it instead of `page.keyboard.press('Escape')` to close an overlay.
 - `setBenchState(page, patch)` — switches `scheme`, `dir`, `motion`, `theme`, and/or `sound` live and waits 2 frames.
+- `setDensity(page, density)` — puts a density preset on the page as `applyDensity` does and waits 2 frames. A bench opens at `normal`: leave it there for the steps that follow.
 - `watchArrivals(page)` / `readArrivals(page)` — records the choices of an opening `Select`, `DropdownMenu` or `SearchableSelect` whose fade starts (`popup-items`), with each delay and time. Call `watchArrivals` before the gesture and under `reducedMotion: 'no-preference'`.
 - `getInteractionEvents(page)` / `clearInteractionEvents(page)` — asserts interaction-bridge events emitted by commands and controls.
 - `expectNoHorizontalOverflow(container)` — asserts `document.documentElement` and `stage` overflow `<= 1px` and zero interactive controls spill outside `stage`.

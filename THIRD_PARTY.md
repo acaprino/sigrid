@@ -86,7 +86,7 @@ SOFTWARE.
 
 ## affectUI design reference
 
-Sigrid's `ChangeSummary`, `DecisionInbox`, `ToolCallCard` and `ToolCallGroup` adapt the open-source MIT components (`components/change-summary-clean.tsx`, `components/decision-inbox-clean.tsx` and `components/tool-call-card-clean.tsx`) from [affectUI](https://github.com/flohoeller/affectui) at commit `93031a4ba1350b3e498eb150da89b5e96a98cfbc`. Sigrid supplies its own theme tokens, non-looping state indicators, icons across all packs, R3/R4-compliant controls, RTL layout, forced-colors rules and English/Italian words. `ResponseStream`, `AgentTrail`, `AgentHandoff` and `TraceWaterfall` draw interaction inspiration from affectUI's public reference documentation without reading Pro source code. See the [component provenance register](docs/component-provenance.md).
+Sigrid's `ChangeSummary`, `DecisionInbox`, `ToolCallCard` and `ToolCallGroup` adapt the open-source MIT components (`components/change-summary-clean.tsx`, `components/decision-inbox-clean.tsx` and `components/tool-call-card-clean.tsx`) from [affectUI](https://github.com/flohoeller/affectui) at commit `93031a4ba1350b3e498eb150da89b5e96a98cfbc`. Sigrid supplies its own theme tokens, non-looping state indicators, icons across all packs, R3/R4-compliant controls, RTL layout, forced-colors rules and English/Italian words. `ResponseStream`, `AgentTrail`, `AgentHandoff` and `TraceWaterfall` draw interaction inspiration from affectUI's public reference documentation without reading Pro source code, and `RunTimeline` from its public Critical Path component page in the same way. See the [component provenance register](docs/component-provenance.md).
 
 ```text
 MIT License
@@ -590,6 +590,7 @@ pinned in `package.json`; read-only snippet highlighting loads `@lezer/highlight
 | `src/assemblies/RichTextField.tsx` | `@tiptap/react`, `@tiptap/starter-kit` | `./rich-text` |
 | `src/assemblies/RichTextEditor.tsx` | `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit` | `./rich-text` |
 | `src/assemblies/rich-text-extensions.tsx` | `@tiptap/pm`, `@tiptap/react` | `./rich-text` |
+| `src/assemblies/rich-text-html.ts` | `@tiptap/pm`, `@tiptap/react` | `./rich-text` |
 | `src/assemblies/rich-text-paste.tsx` | `@tiptap/pm`, `@tiptap/react` | `./rich-text` |
 | `src/assemblies/rich-text-toolbars.tsx` | `@tiptap/react` | `./rich-text` |
 | `src/assemblies/selection-review.tsx` | `@tiptap/pm`, `@tiptap/react` | `./rich-text` |

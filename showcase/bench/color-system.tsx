@@ -11,7 +11,7 @@ import {
   type ThemeTone,
 } from '../../src/index'
 import { Badge, Button, Card, Cluster, Column, Heading, Input, Separator, Swatches, Switch, Text } from '../../src/primitives'
-import { ColorPicker } from '../../src/components'
+import { ColorPicker, FormField } from '../../src/components'
 import { ColorMatch } from '../../src/assemblies'
 
 const PRESET_SWATCHES = [
@@ -46,6 +46,7 @@ export default function ColorSystemBench() {
   const [tone, setTone] = React.useState<ThemeTone | null>(presetTone('balanced'))
   const [scheme, setScheme] = React.useState<ThemeScheme>('light')
   const [enabled, setEnabled] = React.useState(true)
+  const [folder, setFolder] = React.useState('#0f766e')
 
   React.useLayoutEffect(() => {
     applyTheme(document.documentElement, {
@@ -82,6 +83,9 @@ export default function ColorSystemBench() {
             closeOnSelect
           />
         </Cluster>
+        <FormField label="Folder colour">
+          <ColorPicker value={folder} onValueChange={setFolder} />
+        </FormField>
         <Swatches
           label="Quick seed swatches"
           colors={PRESET_SWATCHES.map((item) => item.color)}

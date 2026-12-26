@@ -97,6 +97,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'agent-steering': ['note-transfer', 'note', 'progress', 'stamp', 'peak'],
   'agent-handoff': ['reveal', 'card-land', 'press'],
   'trace-waterfall': ['progress', 'dialog', 'reveal'],
+  'run-timeline': ['dialog'],
   dictation: ['word-handoff', 'note', 'row-enter', 'row-exit', 'row-close', 'live', 'attention', 'press'],
   voice: ['live', 'press'],
   'command-palette': ['palette', 'nav-page'],

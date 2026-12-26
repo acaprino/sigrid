@@ -445,6 +445,13 @@
   --pad-xs: var(--density-pad-xs, 10px);
   --row-height: var(--density-row-height, 40px);
   --row-pad: var(--density-row-pad, 10px);
+  --row-lines-pad: var(--row-pad);
+  --row-gap: 0.75rem;
+  --foot-pad: 0.75rem;
+}
+[data-density="compact"] {
+  --row-lines-pad: min(0.25rem, var(--row-pad));
+  --row-gap: 0.5rem;
 }
 @media (pointer: coarse) {
   :where(:root, [data-density]) {
@@ -453,6 +460,14 @@
     --control-xs: max(var(--touch-control), var(--density-control-xs, 28px));
     --row-height: max(var(--touch-target), var(--density-row-height, 40px));
   }
+}
+@media (pointer: coarse) {
+  [data-density="compact"] {
+    --foot-pad: 0.5rem;
+  }
+}
+[data-density="compact"][data-touch-text] {
+  --foot-pad: 0.5rem;
 }
 @media (pointer: coarse) {
   :root {

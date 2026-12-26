@@ -274,7 +274,7 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
                 wrong ? 'border-destructive bg-destructive-soft text-destructive' : 'bg-ink/6 text-ink',
               )}
             >
-              {dot ? <span aria-hidden="true" data-slot="chip-dot" className="size-2 shrink-0 rounded-full bg-(--tag-ink)" /> : null}
+              {dot ? <span aria-hidden="true" data-slot="chip-dot" data-color-sample="" className="size-2 shrink-0 rounded-full bg-(--tag-ink)" /> : null}
               <TagsInput.ItemText data-slot="chip-text" title={name} className="min-w-0 truncate">{name}</TagsInput.ItemText>
               {wrong ? <span className="sr-only">, {words.invalid}</span> : null}
               <Tooltip label={removeName(name)}>

@@ -57,6 +57,29 @@ export function useLabelTarget(controlId: string): { ref: React.RefObject<HTMLLa
   return { ref, htmlFor: group ? undefined : controlId }
 }
 
+/**
+ * The words of a picker's button (`DateField`, `SearchableSelect`, `ColorPicker`, `EmojiPicker`), which shows its value
+ * as its own text. A name from outside (`named`: an `aria-label` or `aria-labelledby`; the `<label>` of a `FormField` is
+ * found here) replaces that text for assistive technologies, which would say «Due date, button» and never the date: the
+ * value then goes first in the description, before the `notes` (the requirement, the help). Without a name from outside
+ * the text is the button's name, and it is not said twice.
+ */
+export function usePickerWords(
+  button: React.RefObject<HTMLButtonElement | null>,
+  { id, named, notes = [] }: { id: string | undefined; named: boolean; notes?: readonly (string | undefined)[] | undefined },
+): { valueId: string; labelId: string | undefined; describedBy: string | undefined } {
+  const own = React.useId()
+  const [labelId, setLabelId] = React.useState<string>()
+  React.useLayoutEffect(() => {
+    const label = button.current?.labels?.[0]
+    if (label && !label.id) label.id = `${own}-label`
+    setLabelId(label?.id)
+  }, [button, id, own])
+  const valueId = `${own}-value`
+  const describedBy = [named || labelId !== undefined ? valueId : undefined, ...notes].filter(Boolean).join(' ')
+  return { valueId, labelId, describedBy: describedBy || undefined }
+}
+
 /** Resolves a field's visual variant: explicit prop > enclosing context default > `quiet` inside `FieldRow` > `outline`. */
 export function resolveFieldVariant(explicit: FieldVariant | undefined, ctx: FieldContextValue | null): FieldVariant {
   return explicit ?? ctx?.variant ?? (ctx?.inRow ? 'quiet' : 'outline')
