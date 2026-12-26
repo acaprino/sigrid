@@ -6,7 +6,9 @@ test('scrollable previews keep the chat composer focus indicator visible and leg
   const preview = page.getByRole('region', { name: 'Live preview' })
   await test.step('the composer keeps its full focus halo and human-in-the-loop chat is visible and searchable', async () => {
     await page.goto('/?theme=blue-clean&view=assemblies#chat')
-    await expect(preview.getByText('How should I word the Acme reminder?')).toBeVisible()
+    const question = 'How should I word the Acme reminder?'
+    await expect(preview.getByRole('log').getByText(question, { exact: true })).toBeVisible()
+    await expect(preview.locator('[data-slot="chat-status"]')).toHaveText('Your answer is needed: ' + question)
     await expect(preview.getByRole('button', { name: 'Human-in-the-loop text', exact: true })).toBeVisible()
     await expect(preview.getByRole('button', { name: 'Human-in-the-loop choices', exact: true })).toBeVisible()
     await expect(preview.getByRole('button', { name: 'Human-in-the-loop permission', exact: true })).toBeVisible()
