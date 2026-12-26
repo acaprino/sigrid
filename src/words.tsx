@@ -1090,6 +1090,8 @@ export interface Words {
     readonly live: string
     readonly done: string
     readonly failed: string
+    readonly pending: string
+    readonly skipped: string
     readonly slowest: string
     readonly duration: string
     readonly startOffset: string
@@ -2524,6 +2526,8 @@ export const DEFAULT_WORDS: Words = {
     live: 'Live',
     done: 'Done',
     failed: 'Failed',
+    pending: 'Waiting',
+    skipped: 'Skipped',
     slowest: 'Slowest',
     duration: 'Duration',
     startOffset: 'Start offset',

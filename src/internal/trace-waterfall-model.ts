@@ -3,7 +3,12 @@
 
 export type TraceSpanKind = 'agent' | 'subagent' | 'llm' | 'tool'
 
-export type TraceSpanStatus = 'running' | 'done' | 'failed'
+/** `pending` (not begun) and `skipped` (left out, or reused from an earlier run) take no time: they draw no bar. */
+export type TraceSpanStatus = 'running' | 'done' | 'failed' | 'pending' | 'skipped'
+
+/** A span that took no time: it waits, or it was left out. */
+export const isTimelessSpan = (span: { readonly status: TraceSpanStatus }): boolean =>
+  span.status === 'pending' || span.status === 'skipped'
 
 export type TraceSpanBase = {
   readonly id: string
@@ -122,7 +127,7 @@ export function traceHasFailed(root: TraceSpanBase): boolean {
 
 /** Latest finished or running end time across the tree, in ms from start. */
 export function maxSpanEnd(root: TraceSpanBase, nowMs: number): number {
-  let max = root.status === 'running' ? Math.max(root.start, nowMs) : (root.end ?? root.start)
+  let max = isTimelessSpan(root) ? 0 : root.status === 'running' ? Math.max(root.start, nowMs) : (root.end ?? root.start)
   for (const child of root.children ?? []) {
     max = Math.max(max, maxSpanEnd(child, nowMs))
   }
@@ -135,7 +140,7 @@ export function findSlowestSpanId(root: TraceSpanBase): string | null {
   let slowestDuration = -1
   let candidates = 0
   const visit = (node: TraceSpanBase) => {
-    if ((node.kind === 'llm' || node.kind === 'tool') && node.status !== 'running' && node.end !== undefined) {
+    if ((node.kind === 'llm' || node.kind === 'tool') && node.status !== 'running' && !isTimelessSpan(node) && node.end !== undefined) {
       const duration = Math.max(0, node.end - node.start)
       candidates += 1
       if (duration > slowestDuration) {

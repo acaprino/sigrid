@@ -948,6 +948,8 @@ export const ITALIAN_WORDS: Words = {
     live: 'In corso',
     done: 'Completata',
     failed: 'Errore',
+    pending: 'In attesa',
+    skipped: 'Saltata',
     slowest: 'Più lenta',
     duration: 'Durata',
     startOffset: 'Tempo di partenza',
