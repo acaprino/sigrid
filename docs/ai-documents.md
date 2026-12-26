@@ -214,7 +214,10 @@ when. The receipt opens again on the rows that were asked.
   count in the menu. `ref.reveal(id, { focus: true })` leads to a part from elsewhere.
 - **A gate of a trail.** Give the step the `approvalId` of the permission: it points there, asks nothing by itself and is
   counted once.
-- **Changing the values before a yes** is a new request. Mark the old one `replaced`.
+- **Corrections before a yes.** Use [editable fields](chat-editable-requests.md) for values the host permits
+  the person to correct. If the action changes, mark the old request `replaced` and issue another.
+- **Returning to a thread.** Put pending decisions above changes in a [summary card](chat-editable-requests.md#while-you-were-away).
+  Open a row to reach the original part. Offer quick answers only where they are sufficient.
 - **Try again** is not offered on an answer of `parts` while it waits, or once something in it was approved.
 
 ### Build the parts from your source

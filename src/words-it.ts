@@ -881,6 +881,7 @@ export const ITALIAN_WORDS: Words = {
     announceDone: 'Risposta completata',
   },
   changeSummary: {
+    openItem: (name) => `Apri ${name}`,
     defaultTitle: 'Cosa è cambiato',
     up: 'In aumento',
     down: 'In calo',
@@ -888,6 +889,8 @@ export const ITALIAN_WORDS: Words = {
     attention: 'Attenzione',
   },
   decisionInbox: {
+    open: 'Apri',
+    openItem: (name) => `Apri ${name}`,
     label: 'Decisioni',
     needsInput: (count, raw) => `${count} ${raw === 1 ? 'richiede' : 'richiedono'} la tua scelta`,
     allCaughtUp: 'Tutto deciso',

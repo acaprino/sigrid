@@ -27,6 +27,7 @@
 // stamped, once (theme.css).
 // It has no keys of its own: Enter and Escape stay the page's, so no request is answered by a key meant for
 // something else.
+import { useRequestFields, type RequestField, type RequestValues } from "./request-fields"
 import * as React from "react"
 import { Icon, type IconName } from "../icons"
 import { useLocale, useWords } from "../words"
@@ -82,6 +83,8 @@ export type PermissionDecision = {
 }
 
 export type PermissionRequestProps = {
+  /** Editable facts. Only Allow sends the complete values, after the scope. */
+  fields?: readonly RequestField[] | undefined
   /** Who asks and what, whole, in the app's words («npm wants to reach 2 hosts»): the name of the card. */
   title: string
   /** On what, under the title («Project Daodan», «Stripe, live mode»). */
@@ -107,7 +110,7 @@ export type PermissionRequestProps = {
    * The person allowed it, for the chosen scope (its `id`; `undefined` when the card has no scopes). Return the promise
    * of the send: the card waits for it. Write `decision` before it settles, `queued` when the outcome comes another way.
    */
-  onAllow?: AnswerHandler<[scope: string | undefined]> | undefined
+  onAllow?: AnswerHandler<[scope: string | undefined, values?: RequestValues]> | undefined
   /** The person denied it, for the chosen scope. It may return a promise, as `onAllow`. */
   onDeny?: AnswerHandler<[scope: string | undefined]> | undefined
   /** The words of the two buttons, when «Allow» and «Deny» are not exact enough. */
@@ -179,6 +182,7 @@ function PermissionRequest({
   caution,
   items,
   note,
+  fields,
   scopes: givenScopes,
   scope,
   defaultScope,
@@ -217,6 +221,7 @@ function PermissionRequest({
   // An answer on its way is waited for: the server is the judge of whether it came in time.
   const expired = expiry !== null && expiry.over && sending === null && !uncertain
   const locked = sending !== null || uncertain || expired
+  const { editor, values } = useRequestFields(fields, decided, locked || !onAllow, problem?.fields, animated)
   const { announce, spoken, marks } = useRequestHost(!decided && !expired)
 
   const problemText = problem ? problem.text || words.failed : null
@@ -258,9 +263,9 @@ function PermissionRequest({
     if (scope === undefined) setOwn(next)
     onScopeChange?.(next)
   }
-  const answer = (press: "allow" | "deny", send: AnswerHandler<[scope: string | undefined]> | undefined) => {
+  const answer = (press: "allow" | "deny", send: PermissionRequestProps["onAllow"]) => {
     if (locked || !send || (expiresAt !== undefined && Date.now() >= expiresAt)) return
-    run(press, () => send(known))
+    run(press, () => press === "allow" && values ? send(known, values) : send(known))
   }
 
   const shell = {
@@ -368,6 +373,7 @@ function PermissionRequest({
         ) : null}
         {items && items.length > 0 ? <Asked items={items} label={words.asks} /> : null}
         {note ? <p className="text-xs text-ink-mute">{note}</p> : null}
+        {editor}
         {timeText !== null ? (
           <p data-slot="permission-request-expiry" className={cn("flex items-center gap-1 text-xs", warned || expired ? "text-warning" : "text-ink-mute")}>
             <Icon name={warned || expired ? "alert" : "clock"} aria-hidden="true" className="size-3.5 shrink-0" />

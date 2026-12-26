@@ -219,6 +219,9 @@ For an architecture or a map of services follow [A diagram read at a glance](doc
 kinds in colour (`colored`), areas, coloured lines, a `flow` on the lines of a process or route it shows (running or
 represented), `details` and a `GraphLegend`.
 
+For corrections before an approval, pass `fields` and validate every value on the server. For a return
+summary, put `DecisionInbox` above `ChangeSummary` in a `Column`. See [editable requests](docs/chat-editable-requests.md).
+
 ## How to build a screen
 
 When a task spans views or states, identify what the person follows and what changes around it. Use the same

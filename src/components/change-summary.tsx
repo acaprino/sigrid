@@ -8,6 +8,7 @@
 'use client'
 
 import * as React from 'react'
+import { FOCUS_RING_INSET } from '../lib/focus'
 import { Icon, isIconName, type IconName } from '../icons'
 import { useMotion, useSteadyMotion } from '../internal/motion'
 import { cn } from '../lib/utils'
@@ -23,6 +24,8 @@ export type ChangeDirection = 'up' | 'down'
 export type MetricChange = {
   /** Optional stable identifier. Falls back to label + index. */
   readonly id?: string | undefined
+  /** Open the detail from the whole row. Omit for a plain fact. */
+  readonly onOpen?: (() => void) | undefined
   /** What is being measured or tracked («Installed copies», «Active version»). */
   readonly label: string
   /** What happened, in words and figures («Up 6.1% to 18.2K», «2 shadowed by PATH»). */
@@ -137,7 +140,7 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
                 {...(later.current ? motion?.arrive('row-enter') : null)}
                 data-slot="change-summary-row"
                 data-tone={tone}
-                className="border-t border-line px-4 py-3 pointer-coarse:min-h-13"
+                className={cn("border-t border-line px-4 py-3 pointer-coarse:min-h-13", item.onOpen && "relative hover:bg-ink/5")}
               >
                 <dt
                   data-slot="change-summary-label"
@@ -145,7 +148,14 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
                   title={item.label}
                   className="min-w-0 truncate text-start text-sm font-medium text-ink"
                 >
-                  {item.label}
+                  {item.onOpen ? (
+                    <button type="button" data-slot="change-summary-open" aria-label={words.openItem(item.label)}
+                      className={cn('flex w-full min-w-0 cursor-pointer items-center gap-1 text-start after:absolute after:inset-0', FOCUS_RING_INSET)}
+                      onClick={item.onOpen}>
+                      <span className="truncate">{item.label}</span>
+                      <Icon name="chevronRight" aria-hidden="true" className="size-3.5 shrink-0 rtl:rotate-180" />
+                    </button>
+                  ) : item.label}
                 </dt>
                 <dd data-slot="change-summary-change" className="m-0 flex min-w-0 items-start gap-2 text-sm text-ink-soft">
                   <span

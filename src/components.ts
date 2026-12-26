@@ -37,6 +37,7 @@ export { Metric, type MetricDelta, type MetricDeltaDirection, type MetricDeltaTo
 export { Note, type NoteProps, type NoteTone } from './components/note'
 export { OverflowList, type OverflowListProps } from './components/overflow-list'
 export { PermissionRequest, type PermissionDecision, type PermissionItem, type PermissionRequestProps, type PermissionScope, type PermissionStatus } from './components/permission-request'
+export type { RequestField, RequestValues } from './components/request-fields'
 export type { AnswerHandler, AnswerResult } from './internal/use-decision'
 export { Inquiry, formatInquiryAnswer, type InquiryAnswer, type InquiryDecision, type InquiryOption, type InquiryProps } from './components/inquiry'
 export { PreviewCard, type PreviewCardProps } from './components/preview-card'

@@ -10,7 +10,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useInteractionBridge } from './interaction'
 
 /** What the one who receives an answer can say back: nothing, or a problem the person can solve, in words. */
-export type AnswerResult = void | { readonly problem: string }
+export type AnswerResult = void | {
+  readonly problem: string
+  /** Corrections by field ID, shown beside the corresponding controls. */
+  readonly fields?: Readonly<Record<string, string>> | undefined
+}
 
 /** A handler of an answer. It may return anything, as an event handler does; a promise is waited for. */
 export type AnswerHandler<Args extends unknown[]> = ((...args: Args) => void) | ((...args: Args) => PromiseLike<AnswerResult>)
@@ -21,16 +25,20 @@ const SAME_PRESS_MS = 400
 const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
   typeof value === 'object' && value !== null && typeof (value as { then?: unknown }).then === 'function'
 
-const problemOf = (value: unknown): string | null => {
+const problemOf = (value: unknown) => {
   const problem = typeof value === 'object' && value !== null ? (value as { problem?: unknown }).problem : undefined
-  return typeof problem === 'string' && problem !== '' ? problem : null
+  if (typeof problem !== 'string' || problem === '') return null
+  const fields = (value as { fields?: unknown }).fields
+  if (!fields || typeof fields !== 'object') return { text: problem }
+  const entries = Object.entries(fields).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+  return { text: problem, fields: Object.fromEntries(entries) }
 }
 
 export type DecisionState<Kind extends string> = {
   /** The press being sent. */
   pending: Kind | null
   /** What went wrong with the last press; an empty `text` is a failure the app did not explain. */
-  problem: { kind: Kind; text: string } | null
+  problem: { kind: Kind; text: string; fields?: Readonly<Record<string, string>> | undefined } | null
   /** A yes whose outcome is not known. */
   uncertain: boolean
 }
@@ -86,8 +94,8 @@ export function useDecision<Kind extends string>(epoch: unknown, commits: (kind:
       }
       setState({ pending: kind, problem: null, uncertain: false })
       result.then((value) => {
-        const text = problemOf(value)
-        settle(text === null ? IDLE : { pending: null, problem: { kind, text }, uncertain: false }, 0)
+        const problem = problemOf(value)
+        settle(problem === null ? IDLE : { pending: null, problem: { kind, ...problem }, uncertain: false }, 0)
       }, failed)
       return true
     },

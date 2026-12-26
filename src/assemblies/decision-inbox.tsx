@@ -1,5 +1,5 @@
 // Open decisions waiting for human input, in one raised card: a live count header at the top, hairline-separated
-// decision rows below, optional metadata/tags for scope (e.g. plugin and harness), and two quick answers per row.
+// decision rows below, optional metadata/tags for scope (e.g. plugin and harness), a link to the request and up to two quick answers per row.
 // Answering confirms the choice briefly in place, folds the row away and opens the next folded decision while keeping
 // keyboard focus anchored inside the card. Follows R3 (never renders multiple solid primary buttons in an inbox: main
 // answer is `outline`, alternative is `ghost`), R4 (one raised surface with hairlines, no nested cards), RTL logical
@@ -34,9 +34,9 @@ export type DecisionItem = {
   /** The decision needs care, or takes something away: a mark and a word beside the title («Needs care», «Risky»). */
   readonly tone?: 'default' | 'warning' | 'danger' | undefined
   /** Main recommended answer label (`outline` button). */
-  readonly primary: string
+  readonly primary?: string | undefined
   /** Alternative answer label (`ghost` button). */
-  readonly secondary: string
+  readonly secondary?: string | undefined
   /** Starts folded to one muted line — click or press Enter to expand. */
   readonly collapsed?: boolean | undefined
 }
@@ -44,6 +44,8 @@ export type DecisionItem = {
 export type DecisionInboxProps = {
   /** Decisions in priority order. One that was answered, left the list and is passed again opens again: the app's Undo. */
   decisions: readonly DecisionItem[]
+  /** Open the request without answering or folding it. Works with or without quick answers. */
+  onOpen?: ((decision: DecisionItem) => void) | undefined
   /** Called when the person picks an answer. A rejected promise leaves the decision open. */
   onDecide?: ((decision: DecisionItem, answer: DecisionAnswer) => void | Promise<void>) | undefined
   /** Accessible region name. Absent: localized «Decisions» / «Decisioni». */
@@ -68,9 +70,10 @@ type RowState = {
   error?: boolean | undefined
 }
 
-/** Triage inbox for open decisions with two quick answers each: confirms in place, folds away, and unfolds the next item. */
+/** Triage inbox for open decisions with optional quick answers: confirms in place, folds away, and unfolds the next item. */
 function DecisionInbox({
   decisions,
+  onOpen,
   onDecide,
   label,
   emptyText,
@@ -145,6 +148,7 @@ function DecisionInbox({
 
   const confirmAnswer = (decision: DecisionItem, answer: DecisionAnswer, source: HTMLButtonElement) => {
     const chosenText = answer === 'primary' ? decision.primary : decision.secondary
+    if (!chosenText) return
     const active = source.ownerDocument.activeElement
     const row = source.closest('[data-slot="decision-inbox-row"]')
     if (active instanceof HTMLElement && row?.contains(active)) focusRequest.current = { previous: active }
@@ -305,42 +309,50 @@ function DecisionInbox({
                       ) : null}
                       {row.error ? <p role="alert" className="mt-1 text-sm text-destructive">{words.answerFailed}</p> : null}
 
-                      <div data-slot="decision-inbox-actions" className="mt-3 flex min-h-8 flex-wrap items-center gap-2">
-                        {row.answered ? (
-                          <span
-                            data-slot="decision-inbox-done"
-                            className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-md bg-success-soft px-3 py-1 text-xs font-medium text-success"
-                          >
-                            <Icon name="checkCircle" aria-hidden="true" className="size-3.5 shrink-0" />
-                            <span dir="auto" className="min-w-0 wrap-anywhere">
-                              {row.answered}
+                      {row.answered || onOpen || decision.primary || decision.secondary ? (
+                        <div data-slot="decision-inbox-actions" className="mt-3 flex min-h-8 flex-wrap items-center gap-2">
+                          {row.answered ? (
+                            <span
+                              data-slot="decision-inbox-done"
+                              className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-md bg-success-soft px-3 py-1 text-xs font-medium text-success"
+                            >
+                              <Icon name="checkCircle" aria-hidden="true" className="size-3.5 shrink-0" />
+                              <span dir="auto" className="min-w-0 wrap-anywhere">
+                                {row.answered}
+                              </span>
                             </span>
-                          </span>
-                        ) : (
-                          <>
-                            <Button
-                              data-slot="decision-inbox-primary"
-                              variant="outline"
-                              size="sm"
-                              animated={animated}
-                              disabled={row.pending === 'secondary'}
-                              onAction={(event) => decide(decision, 'primary', event.currentTarget)}
-                            >
-                              {decision.primary}
-                            </Button>
-                            <Button
-                              data-slot="decision-inbox-secondary"
-                              variant="ghost"
-                              size="sm"
-                              animated={animated}
-                              disabled={row.pending === 'primary'}
-                              onAction={(event) => decide(decision, 'secondary', event.currentTarget)}
-                            >
-                              {decision.secondary}
-                            </Button>
-                          </>
-                        )}
-                      </div>
+                          ) : (
+                            <>
+                              {onOpen ? (
+                                <Button data-slot="decision-inbox-open" variant="ghost" size="sm" animated={animated}
+                                  aria-label={words.openItem(decision.title)} disabled={Boolean(row.pending)} onClick={() => onOpen(decision)}>
+                                  {words.open}
+                                </Button>
+                              ) : null}
+                              {decision.primary ? <Button
+                                data-slot="decision-inbox-primary"
+                                variant="outline"
+                                size="sm"
+                                animated={animated}
+                                disabled={row.pending === 'secondary'}
+                                onAction={(event) => decide(decision, 'primary', event.currentTarget)}
+                              >
+                                {decision.primary}
+                              </Button> : null}
+                              {decision.secondary ? <Button
+                                data-slot="decision-inbox-secondary"
+                                variant="ghost"
+                                size="sm"
+                                animated={animated}
+                                disabled={row.pending === 'primary'}
+                                onAction={(event) => decide(decision, 'secondary', event.currentTarget)}
+                              >
+                                {decision.secondary}
+                              </Button> : null}
+                            </>
+                          )}
+                        </div>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>
