@@ -116,6 +116,7 @@ export const patterns: Record<DemoId, string> = {
   'agent-trail': 'activity log cronologia agente',
   'agent-handoff': 'transfer passaggio di consegne agente',
   'trace-waterfall': 'performance timeline tempi esecuzione',
+  'run-timeline': 'pipeline build deploy analysis phases gantt critical path fasi passi avanzamento percorso critico piano tempi durata',
   'document-assistant': 'ask pdf domande assistente documenti',
   'revision-review': 'accept reject changes revisione modifiche',
   'extraction-review': 'scan OCR verifica estrazione documento ricevuta',

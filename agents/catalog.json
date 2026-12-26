@@ -6088,6 +6088,12 @@
          "doc": "What `TraceWaterfall` says by itself."
         },
         {
+         "name": "runTimeline",
+         "type": "{ readonly defaultTitle: string; readonly lane: string; readonly now: string; readonly states: { readonly idle: string; readonly live: string; readonly done: string; readonly partial: string; readonl…",
+         "required": true,
+         "doc": "What a `RunTimeline` says by itself: the steps of a run on a time scale."
+        },
+        {
          "name": "permission",
          "type": "{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }",
          "required": true,
@@ -6528,6 +6534,11 @@
          "name": "traceWaterfall",
          "type": "Partial<{ readonly defaultTitle: string; readonly live: string; readonly done: string; readonly failed: string; readonly slowest: string; readonly duration: string; readonly startOffset: string; read…",
          "doc": "What `TraceWaterfall` says by itself."
+        },
+        {
+         "name": "runTimeline",
+         "type": "Partial<{ readonly defaultTitle: string; readonly lane: string; readonly now: string; readonly states: { readonly idle: string; readonly live: string; readonly done: string; readonly partial: string;…",
+         "doc": "What a `RunTimeline` says by itself: the steps of a run on a time scale."
         },
         {
          "name": "permission",
@@ -29464,6 +29475,151 @@
      ]
     },
     {
+     "file": "src/assemblies/run-timeline.tsx",
+     "about": "The steps of a run on a time scale: one lane per step, each span joined to the next by a line, the present as a line\nacross the lanes with the steps to come outlined after it, and the full tint on the spans the time went to. A step\nopens into its parts in place; a span without parts opens a Sigrid `Dialog` with its facts and its error. The scale\nfits the width and never scrolls sideways: under 620px a lane keeps its mark alone and the name goes in the span or\nbeside it. WAI-ARIA tree with a roving tabindex, Sigrid tokens, forced-colors rules, EN/IT words and no motion of\nits own. For nested or overlapping calls with costs and tokens use `TraceWaterfall`.",
+     "components": [
+      {
+       "name": "RunTimeline",
+       "doc": "The steps of a run on a time scale, with the present, what is still to do and where the time went.",
+       "props": [
+        {
+         "name": "steps",
+         "type": "readonly RunTimelineStep[]",
+         "required": true,
+         "doc": "The steps in the order they run, each after the one before it."
+        },
+        {
+         "name": "now",
+         "type": "number",
+         "doc": "Controlled elapsed clock in ms from the start of the run (useful for demos and replays)."
+        },
+        {
+         "name": "startedAt",
+         "type": "number",
+         "doc": "Epoch ms when the run began; ticks an internal clock while a step is running if `now` is absent."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Heading of the summary. Absent: localized «Run» / «Esecuzione»."
+        },
+        {
+         "name": "subtitle",
+         "type": "string",
+         "doc": "What ran, beside the total time («bank-of-anthos · main»)."
+        },
+        {
+         "name": "expanded",
+         "type": "readonly string[]",
+         "doc": "Controlled ids of the steps whose parts are shown."
+        },
+        {
+         "name": "defaultExpanded",
+         "type": "readonly string[]",
+         "doc": "Initial open steps when uncontrolled. Absent: the step at work."
+        },
+        {
+         "name": "onExpandedChange",
+         "type": "((ids: string[]) => void)"
+        },
+        {
+         "name": "openId",
+         "type": "string | null",
+         "doc": "Controlled id of the span whose details dialog is open."
+        },
+        {
+         "name": "defaultOpenId",
+         "type": "string | null",
+         "doc": "Initial open span id when uncontrolled."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((id: string | null, step?: RunTimelineStep) => void)"
+        },
+        {
+         "name": "markHeaviest",
+         "type": "boolean",
+         "doc": "Give the full tint, and the share, to the spans the time went to. Default `true`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Passed to the details dialog. The lanes themselves do not move."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "RunTimelineStep",
+       "doc": "One step of a `RunTimeline`, or one part of a step. Times (`start`, `end`) are ms from the start of the run.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "status",
+         "type": "RunTimelineStatus",
+         "required": true
+        },
+        {
+         "name": "start",
+         "type": "number",
+         "doc": "Milliseconds from the start of the run. Omit while the step waits."
+        },
+        {
+         "name": "end",
+         "type": "number",
+         "doc": "Milliseconds from the start of the run. Omit while `status === 'running'`."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "The 16px mark of a step's lane. Absent: the step's number. A part has none."
+        },
+        {
+         "name": "statusLabel",
+         "type": "string",
+         "doc": "The app's own word for the state («Already up to date»), in place of the toolkit's."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Short context shown in the details («212 files»)."
+        },
+        {
+         "name": "facts",
+         "type": "readonly DescriptionItem[]",
+         "doc": "More facts for the details, after the start and the time it took."
+        },
+        {
+         "name": "error",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "readonly RunTimelineStep[]",
+         "doc": "The parts of a step, one level deep. A step with parts opens them; its `detail`, `facts` and `error` are not shown."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "RunTimelineProps"
+     ]
+    },
+    {
      "file": "src/assemblies/schedule-events.tsx",
      "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks\n(`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).\nWith `onDoneChange` a row or a bar also shows a `Checkbox` that marks the event done. The checkbox lies over the\nstart of the event, inside its surface, but it is not inside the event's button (a button holds no control): the\ntwo are siblings in one frame, so ticking it neither selects the event nor starts a drag.",
      "components": [
@@ -32121,6 +32277,17 @@
      }
     },
     {
+     "file": "src/internal/run-timeline-model.ts",
+     "about": "Pure layout of `RunTimeline`: the state of a run from its steps, the spans the time went to, the time scale and its\nticks, the box of every span on that scale, the line from each step to the next and where a span's words go. Zero\nReact dependencies, so every measure is deterministic and directly testable. Inline measures are CSS px.",
+     "also": [
+      "RunTimelineState",
+      "RunTimelineStatus"
+     ],
+     "alsoDocs": {
+      "RunTimelineState": "What the whole run is doing: nothing started, at work, ended well, ended with a part failed, failed, or left midway."
+     }
+    },
+    {
      "file": "src/internal/trace-waterfall-model.ts",
      "about": "Pure tree flattening, recursive cost/token roll-up, slowest-call detection, and auto-scaling timeline axis math for\n`TraceWaterfall`. Zero React dependencies so every calculation stays deterministic and directly testable.",
      "also": [
@@ -32168,6 +32335,9 @@
     "ResponseStreamProps",
     "ResponseStreamStatus",
     "RevisionReviewProps",
+    "RunTimelineProps",
+    "RunTimelineState",
+    "RunTimelineStatus",
     "ScheduleEventItemProps",
     "ScheduleEventTone",
     "ScheduleProps",

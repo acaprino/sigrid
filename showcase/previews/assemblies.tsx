@@ -7,6 +7,7 @@ import { fileChanges } from '../demos/file-changes'
 import {
   AgentTrail, AuthForm, Board, BoardCard, ContactForm, DecisionInbox, DocumentAssistant, ExtractionReview,
   LinesComposer, PromptTemplate, ResponseStream, RevisionReview, ScheduleEventItem, ScheduleSpanBar, SwipeDeck,
+  RunTimeline,
   TraceWaterfall,
 } from '../../src/assemblies'
 import { AttachmentMarks, ChainOfThought, Inquiry, ItemGroup, ItemList, ItemRow, Message, RedactionPreview, SearchField, Steps } from '../../src/components'
@@ -130,6 +131,18 @@ export const assemblyPreviews = {
           { id: 'p-tool', name: 'verify', kind: 'tool', status: 'done', start: 2200, end: 4600 },
         ],
       }}
+    />
+  ),
+  'run-timeline': (
+    <RunTimeline
+      animated={false}
+      title="Release"
+      steps={[
+        { id: 'p-build', name: 'Build', status: 'done', start: 0, end: 142_000 },
+        { id: 'p-test', name: 'Test', status: 'running', start: 142_000 },
+        { id: 'p-publish', name: 'Publish', status: 'pending' },
+      ]}
+      now={412_000}
     />
   ),
   'lines-composer': (
