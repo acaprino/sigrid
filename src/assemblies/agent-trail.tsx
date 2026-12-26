@@ -54,9 +54,9 @@ export type TrailStep = {
   readonly status?: string | undefined
   /** Epoch ms when a running step started; drives the live timer while `state === 'running'`. */
   readonly startedAt?: number | undefined
-  /** Step requires human approval before proceeding. */
   /** Link to a separate permission instead of asking for approval twice. */
   readonly approvalId?: string
+  /** Step requires human approval before proceeding. */
   readonly gate?: boolean | undefined
   /** Tool or system this step acts in. */
   readonly tool?: TrailTool | undefined
@@ -174,6 +174,7 @@ function TrailGate({ step, open, first, close, words, onApprove, onDecline, anim
               animated={animated}
               loading={Boolean(answer.pending)}
               aria-disabled={answer.uncertain}
+              data-disabled={answer.uncertain ? '' : undefined}
               onClick={() => answer.submit('Approve', () => {
                 close(false)
                 return onApprove(step)
@@ -192,6 +193,7 @@ function TrailGate({ step, open, first, close, words, onApprove, onDecline, anim
               animated={animated}
               loading={Boolean(answer.pending)}
               aria-disabled={answer.uncertain}
+              data-disabled={answer.uncertain ? '' : undefined}
               onClick={() => answer.submit('Decline', () => {
                 close(false)
                 return onDecline(step)

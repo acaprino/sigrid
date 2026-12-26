@@ -201,7 +201,7 @@ function AppCard({ part, cards, message, writing, animated, onCardError }: Pick<
   )
 }
 
-const Turn = React.memo(function Turn({
+const Turn = /* @__PURE__ */ React.memo(function Turn({
   message, last, writing, waiting, reveal, cards, onCardError, animated, assistantName, plugins, onVote, onRetry,
   onAllowPermission, onDenyPermission, onFollowUpPermission, onRenewPermission, onChangePermission, onAnswerInquiry, onSkipInquiry, onChangeInquiry,
   onApproveTrailStep, onDeclineTrailStep,
@@ -472,12 +472,12 @@ function Chat({
         <span key={notice.serial}>{notice.line}</span>
       </span>
       <DecisionAnnouncements.Provider value={announce}>
-      <Conversation ref={conversation} label={label} requests={requests} busy={busy && !(last && waiting.has(last.id))} empty={empty} animated={animated}>
-        {messages.map(message => (
-          <Turn key={message.id} waiting={waiting.has(message.id)} reveal={reveal} message={message} last={message === last} writing={busy && message === last}
-            cards={cards} animated={animated} plugins={plugins} assistantName={assistantName} {...handlers} />
-        ))}
-      </Conversation>
+        <Conversation ref={conversation} label={label} requests={requests} busy={busy && !(last && waiting.has(last.id))} empty={empty} animated={animated}>
+          {messages.map(message => (
+            <Turn key={message.id} waiting={waiting.has(message.id)} reveal={reveal} message={message} last={message === last} writing={busy && message === last}
+              cards={cards} animated={animated} plugins={plugins} assistantName={assistantName} {...handlers} />
+          ))}
+        </Conversation>
       </DecisionAnnouncements.Provider>
       <div ref={footRef} data-slot="chat-foot" className={cn(CONVERSATION_COLUMN, 'flex shrink-0 flex-col gap-3')}>
         {suggestions && suggestions.length > 0 ? (

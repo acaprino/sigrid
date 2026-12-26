@@ -967,10 +967,11 @@ function Button({
           },
           onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
             onKeyDown?.(event)
-            if (event.defaultPrevented || event.repeat) return
+            if (event.defaultPrevented) return
             if (event.key === " " || event.key === "Enter") {
               event.preventDefault()
-              startHold(event.currentTarget, { key: event.key })
+              // A repeating Enter must neither click through to the short press nor start a second hold.
+              if (!event.repeat) startHold(event.currentTarget, { key: event.key })
             }
           },
           onKeyUp: (event: React.KeyboardEvent<HTMLButtonElement>) => {

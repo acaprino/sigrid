@@ -1,10 +1,9 @@
 // One scoped answer and its execution receipt. Only the server can settle an uncertain approval.
-import { useDeadline } from '../internal/approval-time'
+import * as React from "react"
+import { useDeadline } from "../internal/approval-time"
 import { ApprovalGuard, useDecision, useDecisionAnnouncement, type AnswerHandler } from '../internal/use-decision'
 import { MarkdownBlocks } from './markdown-blocks'
 import { ConfirmDialog } from './confirm-dialog'
-export type { AnswerHandler, AnswerResult } from '../internal/use-decision'
-import * as React from "react"
 import { Icon, type IconName } from "../icons"
 import { useLocale, useWords } from "../words"
 import { cn } from "../lib/utils"
@@ -14,6 +13,8 @@ import { Button } from "../primitives/button"
 import { ToggleGroup, ToggleGroupItem } from "../primitives/toggle-group"
 import { DescriptionList, type DescriptionItem } from "./description-list"
 import { Note } from "./note"
+
+export type { AnswerHandler, AnswerResult } from "../internal/use-decision"
 
 /** One thing a request would do, or reach. */
 export type PermissionItem = {
@@ -133,12 +134,9 @@ function PermissionRequest({
   const lock = Boolean(sending || uncertain)
   const titleId = id + '-title'
   const description = [reason && id + '-reason', caution && id + '-caution', fixed && id + '-expiry'].filter(Boolean).join(' ')
-  const alert = [
-    status !== 'queued' && status !== 'running' && outcome,
-    !settled && !awaitingAnswer && !uncertain && time?.warn && words.warning,
-    answer.problem,
-  ].filter(Boolean).join(' · ')
-  const local = useDecisionAnnouncement(title, alert)
+  const warn = !settled && !awaitingAnswer && !uncertain && time?.warn
+  const local = useDecisionAnnouncement(title, status === 'queued' || status === 'running' ? '' : outcome,
+    answer.problem, warn ? words.warning : undefined, expiresAt)
   const focused = React.useRef(false)
   useDecisionStageMorph(card, stage, mark, settled, motion)
   React.useLayoutEffect(() => {
@@ -193,6 +191,14 @@ function PermissionRequest({
       className={cn('flex min-w-0 flex-col rounded-lg wrap-anywhere', FOCUS_TARGET,
         settled ? 'bg-paper-2 p-3' : 'bg-raised p-4 shadow-xs')}>
       {local !== null && <span className="sr-only" aria-live="polite" aria-atomic="true">{local}</span>}
+      {/* Keep renewal away from the answering row, even when expiry collapses the request. */}
+      {(renew || (!settled && fixed)) && (
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
+          {renew}
+          {!settled && fixed && <span id={id + '-expiry'} className="sr-only">{words.expires(fixed)}</span>}
+          {time && !time.expired && <span aria-hidden="true" className="tabular-nums">{words.remaining(time.minutes, fixed)}</span>}
+        </div>
+      )}
       {settled ? (
         <div ref={stage} data-slot="permission-request-decided" className="flex min-w-0 flex-col gap-2">
           <div className="flex min-h-(--control-sm) flex-wrap items-center gap-2">
@@ -231,11 +237,10 @@ function PermissionRequest({
             </div>
           )}
           {followUp && onFollowUp && (
-            <Button variant="outline" size="sm" className="self-start" animated={animated} aria-describedby={titleId}
+            <Button variant="outline" size="sm" className="h-auto min-h-(--control-sm) max-w-full self-start whitespace-normal wrap-anywhere" animated={animated} aria-describedby={titleId}
               loading={answer.pending === 'follow'} aria-disabled={lock || undefined}
               onClick={() => answer.submit('follow', () => onFollowUp(followUp.id))}>{followUp.label}</Button>
           )}
-          {renew && <div>{renew}</div>}
         </div>
       ) : (
         <div ref={stage} data-slot="permission-request-asking" className="flex min-w-0 flex-col gap-3">
@@ -244,14 +249,7 @@ function PermissionRequest({
             <p id={titleId} className="min-w-0 flex-1 text-sm font-semibold text-ink">{title}</p>
           </div>
           {facts}
-          {(fixed || renew) && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-              {fixed && <span id={id + '-expiry'} className="sr-only">{words.expires(fixed)}</span>}
-              {time && !time.expired && <span aria-hidden="true" className="tabular-nums">{words.remaining(time.minutes, fixed)}</span>}
-              {renew}
-            </div>
-          )}
-          {time?.warn && !awaitingAnswer && !uncertain && <p className="text-sm text-warning">{words.warning}</p>}
+          {warn && <p className="text-sm text-warning">{words.warning}</p>}
           {!holdToAllow && scopes && scopes.length > 1 && known !== undefined && (
             <ToggleGroup aria-label={words.scope} value={known} animated={animated} fill onValueChange={next => {
               if (lock) return
@@ -269,11 +267,13 @@ function PermissionRequest({
             <Button variant="outline" animated={animated} hold={holdToAllow && !lock} holdText={holdToAllow ? words.holding : undefined}
               aria-describedby={[titleId, description, holdToAllow && id + '-hold'].filter(Boolean).join(' ')}
               loading={sending === 'allow'} aria-disabled={lock || undefined} disabled={!onAllow || !canApprove}
+              data-disabled={lock && sending !== 'allow' ? '' : undefined}
               className="h-auto min-h-(--control-md) max-w-full whitespace-normal wrap-anywhere"
               onShortPress={() => { if (!lock) setConfirm(true) }} onClick={() => submit(true)}>
               {allowLabel ?? words.allow}
             </Button>
             <Button variant="ghost" animated={animated} aria-describedby={titleId}
+              data-disabled={lock && sending !== 'deny' ? '' : undefined}
               loading={sending === 'deny'} aria-disabled={lock || undefined} disabled={!onDeny} onClick={() => submit(false)}>
               {denyLabel ?? words.deny}
             </Button>

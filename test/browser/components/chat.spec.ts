@@ -900,6 +900,10 @@ test('An approval expires, renews and reconciles in place without repeating the 
     await expect(card).toBeFocused()
     await press('Reveal room')
     await expect(area.getByText('Reveal room')).toBeFocused()
+    await press('Use sync')
+    await allow.evaluate(button => { (button as HTMLElement).click(); (button as HTMLElement).click() })
+    await expect(area).toContainText('Calls 1')
+    await page.clock.fastForward(401)
     await press('Start deadline')
     await expect(allow).toHaveAccessibleDescription(/Release the room.*will be sold again.*Expires at/)
     await page.clock.fastForward(31_000)
@@ -916,7 +920,7 @@ test('An approval expires, renews and reconciles in place without repeating the 
 
   await test.step('One promise, safe problems, cancelled external window and lost approval', async () => {
     await allow.evaluate(button => { (button as HTMLElement).click(); (button as HTMLElement).click() })
-    await expect(area).toContainText('Calls 1')
+    await expect(area).toContainText('Calls 2')
     await expect(renew).toHaveCount(0)
     await expect(allow).toBeDisabled()
     await press('Reject safely')
@@ -934,7 +938,7 @@ test('An approval expires, renews and reconciles in place without repeating the 
     await expect(card).toContainText('Needs checking')
     await expect(allow).toBeDisabled()
     await expect(renew).toHaveCount(0)
-    await expect(area).toContainText('Calls 3')
+    await expect(area).toContainText('Calls 4')
     await press('Reconcile')
     await press('Verify')
     await expect(card).toContainText('Still offline')
@@ -944,7 +948,7 @@ test('An approval expires, renews and reconciles in place without repeating the 
     await expect(card.getByText('One', { exact: true })).toBeVisible()
     await press('Show request')
     for (const fact of ['Arno', 'Room change', '€140', 'Tonight', 'will be sold again']) await expect(card).toContainText(fact)
-    await expect(area).toContainText('Calls 3')
+    await expect(area).toContainText('Calls 4')
   })
 
   await test.step('A short activation starts on Cancel, a completed hold has no second gate', async () => {
@@ -955,9 +959,12 @@ test('An approval expires, renews and reconciles in place without repeating the 
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
     await hold.focus()
-    await page.keyboard.down('Space')
+    await page.keyboard.down('Enter')
+    await page.keyboard.down('Enter') // auto-repeat during a hold must not open the dialog
     await page.clock.fastForward(2000)
-    await page.keyboard.up('Space')
+    await page.keyboard.down('Enter')
+    await page.clock.fastForward(2000)
+    await page.keyboard.up('Enter')
     await expect(area).toContainText('Holds 1')
     await expect(dialog).toHaveCount(0)
     await page.clock.fastForward(500)
@@ -976,9 +983,30 @@ test('An approval expires, renews and reconciles in place without repeating the 
     await press('Toggle fault')
     await expect(log).toContainText('Restored delivery')
     await expect(field).toHaveValue('Keep this')
+    await press('Inspect receipts')
+    const plugin = area.getByRole('textbox', { name: 'Plugin draft' })
+    await plugin.fill('Still here')
+    await press('Insert paragraph')
+    await expect(plugin).toHaveValue('Still here')
+    await press('Toggle plugin')
+    await expect(area.getByTestId('receipt-list')).toContainText('Could not display this content')
+    await press('Toggle plugin')
+    await expect(plugin).toBeVisible()
+    await expect(field).toHaveValue('Keep this')
     // React reports caught renders to the console in the production build.
-    const expected = errors.findIndex(error => error.startsWith('console.error:') && error.includes('Expected extension failure'))
-    if (expected >= 0) errors.splice(expected, 1)
+    for (const reason of ['Expected extension failure', 'Expected plugin failure']) {
+      const expected = errors.findIndex(error => error.startsWith('console.error:') && error.includes(reason))
+      if (expected >= 0) errors.splice(expected, 1)
+    }
+    assertNoErrors()
+  })
+
+  await test.step('Each outcome has distinct words when colours are forced', async () => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    const receipts = area.getByTestId('receipt-list')
+    const states = ['In coda', 'In corso', 'Fatto', 'Fatto in parte', 'Non riuscito', 'Da controllare', 'Scaduta', 'Sostituita', 'Ritirata']
+    await expect(receipts.locator('[data-slot="permission-request-decision"]')).toHaveText(states.map(s => s + ' · Arno'))
+    await expect(receipts.getByRole('button', { name: 'Consenti' })).toHaveCount(0)
     assertNoErrors()
   })
 })
@@ -1137,6 +1165,15 @@ test.describe('Chat and AI conversation components on touch mobile', () => {
     // Tap Use prompt in PromptTemplate.
     await templateSection.getByRole('button', { name: 'Use prompt', exact: true }).tap()
     await expect(templateSection.getByTestId('prompt-template-output')).toContainText('Print estimate')
+
+    const approval = stage.getByTestId('approval-bench')
+    await approval.getByRole('button', { name: '1 request waiting' }).tap()
+    await expect(approval.getByRole('article', { name: 'Release the room?' })).toBeFocused()
+    await approval.getByRole('button', { name: 'Cancel booking' }).tap()
+    const cancel = page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true })
+    await expect(cancel).toBeFocused()
+    await cancel.tap()
+    await expect(approval).toContainText('Holds 0')
 
     // Tap suggestion chip and Skip on mobile HIL Inquiry, then Change back so active controls are audited too.
     const hilInquiry = hilSection.getByTestId('hil-chat-region').locator('[data-slot="inquiry"]')

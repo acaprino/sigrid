@@ -25922,7 +25922,8 @@
         },
         {
          "name": "gate",
-         "type": "boolean"
+         "type": "boolean",
+         "doc": "Step requires human approval before proceeding."
         },
         {
          "name": "tool",

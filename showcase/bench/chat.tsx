@@ -265,6 +265,15 @@ const faultCards = {
   }),
 }
 
+const benchPlugins = [{
+  languages: ['sample'],
+  render({ code }: { code: string }) {
+    if (code === 'fault') throw new Error('Expected plugin failure')
+    return <Input aria-label="Plugin draft" />
+  },
+}]
+const receipts = ['queued', 'running', 'done', 'partial', 'failed', 'unknown', 'expired', 'replaced', 'withdrawn'] as const
+
 function ApprovalBench() {
   const chat = React.useRef<ChatHandle>(null)
   const [expires, setExpires] = React.useState<number>()
@@ -274,6 +283,9 @@ function ApprovalBench() {
   const [broken, setBroken] = React.useState(false)
   const [reported, setReported] = React.useState('')
   const [held, setHeld] = React.useState(0)
+  const [examples, setExamples] = React.useState(false)
+  const [prefix, setPrefix] = React.useState(false)
+  const [fault, setFault] = React.useState(false)
   const settle = React.useRef<((result: AnswerResult) => void) | undefined>(undefined)
   const reject = React.useRef<(() => void) | undefined>(undefined)
   const messages: ChatMessage[] = [{
@@ -301,7 +313,7 @@ function ApprovalBench() {
     <Text>Calls {count} · Holds {held} · Report {reported}</Text>
     <Cluster wrap gap="sm">
       <Button variant="outline" onClick={() => chat.current?.reveal('release')}>Reveal room</Button>
-      <Button variant="outline" onClick={() => setExpires(Date.now() + 60_000)}>Start deadline</Button>
+      <Button variant="outline" onClick={() => { setExpires(Date.now() + 60_000); setMode('wait') }}>Start deadline</Button>
       <Button variant="outline" onClick={() => settle.current?.({ problem: 'Sign in again' })}>Reject safely</Button>
       <Button variant="outline" onClick={() => settle.current?.()}>Cancel window</Button>
       <Button variant="outline" onClick={() => reject.current?.()}>Lose response</Button>
@@ -309,9 +321,20 @@ function ApprovalBench() {
         followUp: { id: 'Checked', label: 'Verify' } })}>Reconcile</Button>
       <Button variant="outline" onClick={() => setMode('sync')}>Use sync</Button>
       <Button variant="outline" onClick={() => setBroken(!broken)}>Toggle fault</Button>
+      <Button variant="outline" onClick={() => setExamples(!examples)}>Inspect receipts</Button>
     </Cluster>
     <PermissionRequest title="Cancel the reservation?" holdToAllow allowLabel="Cancel booking"
       caution={{ title: 'This cannot be undone.' }} onAllow={() => setHeld(c => c + 1)} />
+    {examples && <Column data-testid="receipt-list">
+      <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
+        {receipts.map(status => <PermissionRequest key={status} title="Camera Arno"
+          decision={{ status, text: 'Arno', allowed: !['expired', 'withdrawn', 'replaced'].includes(status) }} />)}
+      </WordsProvider>
+      <Button variant="outline" onClick={() => setPrefix(!prefix)}>Insert paragraph</Button>
+      <Button variant="outline" onClick={() => setFault(!fault)}>Toggle plugin</Button>
+      <MarkdownBlocks plugins={benchPlugins}
+        text={(prefix ? 'Earlier paragraph\n\n' : '') + '```sample\n' + (fault ? 'fault' : 'working') + '\n```'} />
+    </Column>}
   </Column>
 }
 

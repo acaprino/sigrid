@@ -61,7 +61,9 @@ function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, o
           <Button ref={cancel} variant="outline" disabled={busy} animated={animated} onClick={() => onOpenChange(false)}>
             {cancelLabel ?? words.cancel}
           </Button>
-          <Button data-slot="confirm-dialog-action" variant={outline ? "outline" : destructive ? "destructive" : "default"} loading={busy} animated={animated} onClick={onConfirm}>
+          <Button data-slot="confirm-dialog-action"
+            className={outline ? "h-auto min-h-(--control-md) max-w-full whitespace-normal wrap-anywhere" : undefined}
+            variant={outline ? "outline" : destructive ? "destructive" : "default"} loading={busy} animated={animated} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </>
