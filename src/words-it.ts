@@ -1214,6 +1214,7 @@ export const ITALIAN_WORDS: Words = {
     share: (name, value, percent) => `${name}: ${value}, ${percent}%`,
     actorEditing: (name) => `${name} in modifica`,
     actorReading: (name) => `${name} in lettura`,
+    actorParts: (count) => `parti toccate: ${count}`,
     conflict: 'conflitto',
     less: 'Meno',
     more: 'Più',

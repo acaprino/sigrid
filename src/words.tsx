@@ -1445,6 +1445,8 @@ export interface Words {
     /** In a `Treemap` with actors: who is editing or reading a part («Auth agent editing»), and two editing the same part. */
     readonly actorEditing: (name: string) => string
     readonly actorReading: (name: string) => string
+    /** After an actor's name in the legend, for screen readers: how many parts it is at or changed. */
+    readonly actorParts: (count: number) => string
     readonly conflict: string
     /** In a `Heatmap`: the ends of the intensity legend, an empty day, a day readout and the figure summary. */
     readonly less: string
@@ -2794,6 +2796,7 @@ export const DEFAULT_WORDS: Words = {
     share: (name, value, percent) => `${name}: ${value}, ${percent}%`,
     actorEditing: (name) => `${name} editing`,
     actorReading: (name) => `${name} reading`,
+    actorParts: (count) => `parts touched: ${count}`,
     conflict: 'conflict',
     less: 'Less',
     more: 'More',

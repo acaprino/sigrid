@@ -138,14 +138,16 @@ const REPO_FILES: readonly FileMapFile[] = [
 ]
 
 // Two agents on those files, step by step: where each is, what it does there, and what it changed when it leaves.
+// A third is at no file, then at one the map does not hold: it has no disc and no move is said of it.
 const AGENTS: readonly Pick<TreemapActor, 'id' | 'name' | 'task'>[] = [
   { id: 'auth', name: 'Auth agent', task: 'Adding token refresh' },
   { id: 'ui', name: 'UI agent' },
+  { id: 'docs', name: 'Docs agent' },
 ]
 type AgentStop = readonly [path: string, action: 'edit' | 'read']
 const AGENT_STEPS: readonly Record<string, AgentStop>[] = [
   { auth: ['src/app/main.ts', 'edit'], ui: ['src/ui/chart.tsx', 'read'] },
-  { auth: ['src/app/router.ts', 'edit'], ui: ['src/ui/chart.tsx', 'edit'] },
+  { auth: ['src/app/router.ts', 'edit'], ui: ['src/ui/chart.tsx', 'edit'], docs: ['notes/todo.md', 'edit'] },
   { auth: ['src/app/router.ts', 'edit'], ui: ['src/app/router.ts', 'edit'] },
 ]
 
@@ -194,7 +196,7 @@ export default function ChartsBench() {
       })),
     [agentStep],
   )
-  const agents = React.useMemo<readonly TreemapActor[]>(() => AGENTS.map((agent) => ({ ...agent, at: AGENT_STEPS[agentStep]![agent.id]![0], action: AGENT_STEPS[agentStep]![agent.id]![1] })), [agentStep])
+  const agents = React.useMemo<readonly TreemapActor[]>(() => AGENTS.map((agent) => ({ ...agent, at: AGENT_STEPS[agentStep]![agent.id]?.[0], action: AGENT_STEPS[agentStep]![agent.id]?.[1] })), [agentStep])
   const [showMermaidSource, setShowMermaidSource] = React.useState(false)
 
   const lineSeries = React.useMemo<readonly ChartSeries[]>(
