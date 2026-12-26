@@ -439,7 +439,12 @@ export function useArrivalChildren(
     for (const child of children) {
       if (!seen.current.has(child)) {
         seen.current.add(child)
-        if (enabled) fresh.push(child)
+        if (enabled) {
+          // A quiet wrapper isolates a request from the log. Animate the card itself, as in standalone use.
+          const card = child.hasAttribute('data-request-id') && !child.hasAttribute('data-slot')
+            ? child.firstElementChild : null
+          fresh.push(card instanceof HTMLElement ? card : child)
+        }
       }
     }
     if (fresh.length > 0) play(fresh)
