@@ -122,6 +122,7 @@ export { RedactionReview, type RedactionDraft, type RedactionReviewProps } from 
 export { applyDocumentEdits, type DocumentEdit, type EditDecision } from './internal/document-edits'
 export { AgentTrail, type AgentTrailLabels, type AgentTrailProps, type TrailAgent, type TrailStep, type TrailStepState, type TrailSubstep, type TrailSubstepState, type TrailTool } from './assemblies/agent-trail'
 export { DecisionInbox, type DecisionAnswer, type DecisionInboxProps, type DecisionItem } from './assemblies/decision-inbox'
+export { MatchReview, type MatchAssignment, type MatchItem, type MatchReviewProps, type MatchTarget, type MatchValues } from './assemblies/match-review'
 export { ResponseStream, type ResponseAgent, type ResponseBend, type ResponseSteer, type ResponseSteerKind, type ResponseStreamMeta, type ResponseStreamProps, type ResponseStreamStatus } from './assemblies/response-stream'
 export { PromptTemplate, type PromptTemplateProps } from './assemblies/prompt-template'
 

@@ -136,14 +136,16 @@ Use `Tooltip` for a name, `Popover` for local controls, `Toasts` for a result wi
 and `Note` for a persistent banner. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for a short phone task,
 `Dialog` for focused work and `ConfirmDialog` once before a sensitive or irreversible change.
 
-For generated UI check the installed library's `prompt()`. Keep warnings visible in `Note`. When supported,
-`Popover(label, body)` opens optional text on demand. Leave outcomes and Undo to the app. In an agent turn,
-use `Inquiry` for missing input and `PermissionRequest` for access. Keep both in the conversation.
+For generated UI check the installed library's `prompt()` (39 core parts in `SIGRID_GENERATIVE`, plus opt-in charts
+and diagrams). Keep warnings visible in `Note`. When supported, `Popover(label, body)` opens optional text on demand.
+Leave completed-action receipts (`ActionReceipt`, host-only), outcomes and Undo to the app. In an agent turn, use
+`Inquiry` for missing input and `PermissionRequest` for access (both accepting `RequestField` `fields` when the host
+permits edits). Keep both in the conversation.
 
 ## Document a system or code path
 
-Run `npm exec --no -- sigrid-catalog Diagram diagramPlugin validateDiagram`. If available, read
-`docs/diagrams.md` and pick a question in `agents/diagrams.md` from the installed package.
+Run `npm exec --no -- sigrid-catalog Diagram diagramPlugin createDiagramPlugin createGenerativeDiagrams validateDiagram`.
+If available, read `docs/diagrams.md` and pick a question in `agents/diagrams.md` from the installed package.
 For an existing repository, trace a single feature through source and configuration first.
 Keep file paths and symbols beside the diagram. State gaps separately and leave secrets and real records out.
 
@@ -152,9 +154,14 @@ Keep file paths and symbols beside the diagram. State gaps separately and leave 
   prerequisites, `dfd` for data crossing boundaries. Preserve Mermaid source with `MermaidDiagram`.
 - In React, import `Diagram` from `@acaprino/sigrid/graph`. Give it a meaningful `aria-label`, `type`,
   `nodes` and `edges`. Include `@acaprino/sigrid/graph.css` when offering the graph view.
-- In Markdown, use `diagramPlugin` with a closed `sigrid-diagram` fence containing JSON. No generated HTML.
-  Give each node a stable `id` and a `label`. Each `from` and `to` must name a node. Check the model with
-  `validateDiagram` and test it through the reader. A visible source block can indicate an invalid model.
+- In `Chat.plugins`, `MarkdownBlocks` or `MarkdownDocument`, use `diagramPlugin` or `createDiagramPlugin` with a
+  closed `sigrid-diagram` fence containing JSON (default zoom controls, raw JSON source toggle and SVG/PNG export
+  without React Flow or `graph.css`; pass `{ diagram: Diagram, interactive: true }` plus `graph.css` to opt into
+  interactive graph exploration). No generated HTML. Give each node a stable `id` and a `label`. Each `from` and
+  `to` must name a node. Check the model with `validateDiagram` and test it through the reader. A visible source block
+  can indicate an invalid model.
+- For diagrams inside `sigrid-ui`, extend the library with `createGenerativeDiagrams({ Diagram })` from
+  `@acaprino/sigrid/generative`.
 - In the showcase, open **Assemblies → Diagram → Use this example** for the exact React, Markdown and prompt.
 
 ## Choose a background or a graph
@@ -171,23 +178,34 @@ installed package and check the installed props first: `colored` with a palette 
 in words. Keep long details in the `Inspector`.
 
 For AI agent chats, step-by-step reasoning, live steering and human-in-the-loop pauses, look up `Chat`,
-`ChainOfThought`, `Reasoning`, `Inquiry`, `PermissionRequest`, `AgentTrail`, `AgentSteering` and
-`ResponseStream` (`docs/ai-documents.md`). Wire `onQueue` (`Enter`) and `onSteer` (`Ctrl/Cmd+Enter` or «Now»)
-on `Chat` or `PromptInput` so `Stop` stays anchored at inline-end while `busy` (R14), pass `composer={false}`
-on a companion `AgentSteering` panel beside `Chat` so `PromptInput` remains the single composer (R3), and use
-`Inquiry` for inline free-text or single/multiple-choice pauses rather than custom chat cards.
-When the installed catalogue lists `defineChatCard`, show the app's own data and controls inside a turn as `card` parts
-(“Cards of the app in a conversation” in `docs/ai-documents.md`). Return the promise of the send from each answer handler
-and give a request that expires `onRenewPermission`.
+`defineChatCard`, `ChainOfThought`, `Reasoning`, `Inquiry`, `PermissionRequest`, `RequestField`, `AgentTrail`,
+`AgentSteering`, `ResponseStream`, `MatchReview`, `ActionChecklist`, `ArtifactCard` and `ActionReceipt`
+(`docs/ai-documents.md`, `docs/chat-editable-requests.md` and `docs/chat-offers-and-ranges.md`). Prefer ordered
+`ChatMessage.parts` (`ChatPart`) and `Chat.cards` (`defineChatCard`) over legacy per-category fields so text, app
+cards, questions and approvals keep their place before and after answers. Wire `onQueue` (`Enter`) and `onSteer`
+(`Ctrl/Cmd+Enter` or «Now») on `Chat` or `PromptInput` so `Stop` stays anchored at inline-end while `busy` (R14), pass
+`composer={false}` on a companion `AgentSteering` panel beside `Chat` so `PromptInput` remains the single composer
+(R3), and pass `fields` (`RequestField`) on `Inquiry` or `PermissionRequest` when the user may correct values before
+answering or approving (validate every value on the server). Use `MatchReview` (`/assemblies`) for AI classification
+and mapping review, `ActionChecklist` (`/components`) for editable plans, `ArtifactCard` (`/components`) for generated
+outputs, and **host-only** `ActionReceipt` (`/components`, never in `SIGRID_GENERATIVE`) for completed autonomous
+actions with optional Undo (pass `variant="plain"` on `MatchReview`, `ActionChecklist`, `ArtifactCard` or
+`ChangeSummary` inside a raised `Card` for R4). Return the promise of the send from each answer handler and give a
+request that expires `onRenewPermission`. Wire `Chat.plugins` with `generativePlugin`, `diagramPlugin` /
+`createDiagramPlugin` and `mermaidPlugin` as needed.
 For a chat that fills a page, follow “A chat as wide as the page” in `docs/ai-documents.md` and keep the title
 in the column of the messages.
 
-For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
+For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md` (“Available generative
+parts”: **39 core parts**, including multi-choice `ChoiceField`, typed inputs, `ComparisonList`, `ChangeSummary`,
+`Progress`, `Disclosure`, `Tabs`, `MatchReview`, `Checklist` and `ArtifactCard`; `ActionReceipt` stays host-only).
 Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
 `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
 Define allowed intents, validation and confirmations in `actions`. Recheck permissions in the host.
-Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
-For charts, add only the required adapters with `createGenerativeCharts` and generate the prompt from the extended library.
+Use `@acaprino/sigrid/generative/core` (including `g.nullable`) for parsing without React. Never inject model HTML.
+For charts, add only the required subset of the 7 adapters with `createGenerativeCharts` (`BarChart`, `LineChart`,
+`ComboChart`, `PieChart`, `RadialGauge`, `Treemap`, `Heatmap`), and for diagrams add `createGenerativeDiagrams({ Diagram })`;
+generate the prompt from the extended library.
 
 ## Choose feedback only when it helps
 

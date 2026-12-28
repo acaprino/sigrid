@@ -45,9 +45,28 @@ test('Diagram renders the catalogue, exports full images and preserves controlle
   await test.step('Markdown draws a complete model and falls back to source for invalid input', async () => {
     await button('Markdown').click()
     const block = stage.getByTestId('diagram-markdown')
-    await expect(block.locator('[data-slot="diagram-notation"]')).toHaveCount(1)
+    const mdSvg = block.locator('svg[data-slot="diagram-notation"]')
+    await expect(mdSvg).toHaveCount(1)
     await expect(block).toContainText('{"type":"unknown"}')
+
+    const mdWidth = (await mdSvg.boundingBox())!.width
+    await block.getByRole('button', { name: 'Zoom in', exact: true }).click()
+    await expect(block.getByRole('button', { name: 'Reset zoom', exact: true })).toHaveText('125%')
+    await expect.poll(async () => (await mdSvg.boundingBox())?.width ?? 0).toBeGreaterThan(mdWidth)
+
+    await block.getByRole('button', { name: 'Show source', exact: true }).click()
+    const hideSource = block.getByRole('button', { name: 'Hide source', exact: true })
+    await expect(hideSource).toHaveAttribute('aria-expanded', 'true')
+    await expect(block).toContainText('"type":"class"')
+    await hideSource.click()
+    await expect(block.getByRole('button', { name: 'Show source', exact: true })).toHaveAttribute('aria-expanded', 'false')
+    await expect(block).not.toContainText('"type":"class"')
+
+    await block.getByRole('button', { name: 'Save SVG', exact: true }).click()
+    await expect(block.getByTestId('diagram-markdown-export')).toHaveText('class:svg:image/svg+xml:true')
+
     await button('Markdown').click()
+    await expect(block).toHaveCount(0)
   })
   const width = (await svg.boundingBox())!.width
   await button('Zoom in').press('Enter')

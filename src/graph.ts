@@ -4,4 +4,4 @@ export { GraphCanvas, layoutGraph, visibleGraph, type Graph, type GraphCanvasHan
 export { GraphLegend, type GraphLegendEntry, type GraphLegendProps } from './assemblies/GraphLegend'
 export { Diagram, type DiagramProps, type DiagramHandle } from './assemblies/Diagram'
 export { DIAGRAM_TYPES, validateDiagram, type DiagramType, type DiagramModel, type DiagramData, type DiagramNode, type DiagramEdge, type DiagramIssue } from './assemblies/diagram-model'
-export { diagramPlugin } from './assemblies/diagram-markdown'
+export { createDiagramPlugin, diagramPlugin, type DiagramPluginOptions } from './assemblies/diagram-markdown'

@@ -1178,10 +1178,12 @@ underlined and not followed, with its address as a hint; `onLink(href)` makes th
 address to the app (http(s), mailto, and the places of the same documents: `#anchor`, `/path`, `./page.md`; any other
 scheme stays text). `plugins` (a list of `MarkdownPlugin`: `languages` and `render({ code, lang, source, open })`) draw a
 fenced block of their language in place of the code box: `mermaidPlugin` (`@acaprino/sigrid/mermaid`) draws a
-«```mermaid» fence as a diagram, [diagramPlugin](diagrams.md#markdown-and-coding-agents) draws `sigrid-diagram`
-fences from JSON, `generativePlugin` (`@acaprino/sigrid/generative`) draws a «```sigrid-ui» fence as a
-live streaming `GenerativeSurface`, and an app writes its own the same way, out of the toolkit's parts (a «```metric»
-fence drawn with `Metric`); `open` is true while the closing fence has not arrived yet, and `source` is the block as code, for a plugin that cannot draw the text it was given.
+«```mermaid» fence as a diagram, [`diagramPlugin` / `createDiagramPlugin`](diagrams.md#markdown-and-coding-agents)
+(`@acaprino/sigrid/graph`) draws `sigrid-diagram` fences from JSON with zoom controls, a raw source toggle, SVG/PNG
+export and optional interactive `Diagram` mode, `generativePlugin` (`@acaprino/sigrid/generative`) draws a
+«```sigrid-ui» fence as a live streaming `GenerativeSurface`, and an app writes its own the same way, out of the
+toolkit's parts (a «```metric» fence drawn with `Metric`); `open` is true while the closing fence has not arrived yet,
+and `source` is the block as code, for a plugin that cannot draw the text it was given.
 
 A quote that opens with «[!NOTE]», «[!TIP]», «[!IMPORTANT]», «[!WARNING]» or «[!CAUTION]» (GitHub's callouts; the names
 other editors of notes give them, such as «[!info]» or «[!danger]», are read as the nearest of the five) is a callout:
@@ -1310,11 +1312,23 @@ shows the four document assemblies together. All use the shared English and Ital
 
 ## A conversation with an assistant
 
-`Chat` (from `/assemblies`) is the whole of it, drawn from data: the app holds the messages (`ChatMessage`: who it
-is from, its text, and for an answer its `reasoning`, its `tools`, an `error`, a `vote`) and talks to its model; the
-chat tells it what the user did (`onSend`, `onStop`, `onRetry`, `onVote`). It decides what every app's chat does
-alike: an answer still being written has no actions and its reasoning is open until the text starts, «try again» is
-on the last answer only, a failed answer is an error note with «Try again», a suggestion fills the field.
+`Chat` (`/assemblies`) coordinates a complete multi-turn assistant or agent thread from data (`messages`, `onSend`,
+`busy`, `onStop`, `onRetry`, `onVote`). Represent rich turns as an ordered list of `parts` (`ChatPart`: `text`,
+`reasoning`, `steps`, `trail`, `tool`, `steer`, `inquiry`, `permission`, and `card` parts rendered by `Chat.cards`
+registered via `defineChatCard`) so every block keeps its place before and after answers; messages without `parts`
+still read the legacy per-category fields (`reasoning`, `thoughtSteps`, `trail`, `tools`, `steers`, `inquiries`,
+`permissions`). `Chat` composes `Conversation` (re-anchoring to the latest turn when the user sends), `Message`,
+`Reasoning`, `ChainOfThought`, flush `AgentTrail`, `ToolCall`, mid-turn steer chips and inline bends (`steer`,
+`onQueue`, `onSteer`, `onRemoveSteer`), `Inquiry` and `PermissionRequest` (both supporting flat editable `fields` via
+`RequestField`, see [editable requests](chat-editable-requests.md)), `Suggestions`, and `PromptInput`. Pass
+`plugins` for Markdown fences inside assistant prose — including [`generativePlugin`](#generative-entry)
+(`@acaprino/sigrid/generative`), [`diagramPlugin` / `createDiagramPlugin`](diagrams.md#markdown-and-coding-agents)
+(`@acaprino/sigrid/graph`), and `mermaidPlugin` (`@acaprino/sigrid/mermaid`). It decides what every app's chat does
+alike: an answer still being written has no vote/copy/retry actions and keeps its reasoning or CoT open until prose or a
+pause arrives, «Try again» appears on the last or failed answer only (not while a `parts` turn waits or after an
+approval), a failed answer is an error `Note` with «Try again», a suggestion fills the field, `ref.reveal(id)` scrolls
+to a part, and `pendingRequests` counts what waits. See
+[Cards of the app in a conversation](ai-documents.md#cards-of-the-app-in-a-conversation).
 
 ```tsx
 <Chat messages={messages} busy={busy} onSend={ask} onStop={stop} onRetry={askAgain} onVote={rate}
@@ -1358,20 +1372,32 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   tool's name and its state (`pending`, `running`, `success`, `error`) and opens on `input` and `output`.
 - `Inquiry` and `formatInquiryAnswer` (`/components`) pause an assistant turn inline for missing human context: omit
   `options` for free text (`Input` or `multiline` `Textarea`, optional quick-fill `suggestions`, controlled `value` /
-  `onValueChange`) or pass `options` for single choice (`RadioGroup`, compacting above five options into `Select`),
+  `onValueChange`), pass `options` for single choice (`RadioGroup`, compacting above five options into `Select`),
   `multiple` (`Checkbox`, controlled `selected` / `onSelectedChange`), and `allowCustom` («Other…», controlled
-  `customValue` / `onCustomValueChange`), with `outline` Continue and optional `ghost` Skip (`onSkip`). Once answered
-  or skipped (`decision`), the card collapses into one `bg-paper-2` status line with optional «Change» (`onChange`,
-  returning focus to the reopened field).
-- `Chat` (`/assemblies`) coordinates a complete multi-turn agent thread (`messages`, `onSend`, `busy`, `onStop`) by
-  composing `Conversation` (re-anchoring to the latest turn whenever a new user message is sent), `Message`,
-  `Reasoning`, `ChainOfThought` (`thoughtSteps`), `AgentTrail` (`trail`, flush `plain`), `ToolCall` (`tools`),
-  mid-turn steer chips and inline bends (`steer`, `steers`, `onQueue`, `onSteer`, `onRemoveSteer`), `PermissionRequest`
-  (`permissions`) and `Inquiry` (`inquiries`: settled receipts sit above the final prose alongside completed tools,
-  while unresolved cards wait at the foot of the turn). With `parts` a turn is an ordered list (`ChatPart`) that also holds
-  the app's own components (`cards`, `defineChatCard`) and keeps its order after an answer. `ref.reveal(id)` brings a part
-  into view and `pendingRequests` lists what waits for the person. See
-  [Cards of the app in a conversation](ai-documents.md#cards-of-the-app-in-a-conversation).
+  `customValue` / `onCustomValueChange`), or pass flat editable `fields` (`RequestField`, see
+  [editable requests](chat-editable-requests.md)), with `outline` Continue and optional `ghost` Skip (`onSkip`). Once
+  answered or skipped (`decision`), the card collapses into one `bg-paper-2` status line with optional «Change»
+  (`onChange`, returning focus to the reopened field).
+- `MatchReview` (`/assemblies`) reviews AI-suggested classifications or mappings (`items`, `targets`, filter tabs,
+  per-row confirm checks and batch `onConfirm` locked via `useDecision` with banner and per-row `AnswerResult.fields`
+  errors). Changing an item's target away from `suggested` clears confirmation and swaps its confidence percentage to
+  localized «Corrected»; when `targets.length > 12` (or `searchable`), each row upgrades from `Select` to
+  `SearchableSelect`. Use `variant="plain"` when nested inside a raised `Card` (R4). Works standalone, in `Chat.cards`,
+  and in `SIGRID_GENERATIVE`.
+- `ActionChecklist` (`/components`) presents an editable checklist or plan (`items` with optional `locked` + visible
+  `lockedReason`, `allowAdd` to append checked items, and promise-locked `onConfirm`). Use `variant="plain"` inside a
+  raised `Card` (R4). Works standalone, in `Chat.cards`, and as `Checklist` in `SIGRID_GENERATIVE`.
+- `ArtifactCard` (`/components`) displays a generated output (`kind`: `document | code | table | diagram | html | file`,
+  `status`: `drafting | ready | updated | error` with an explicit still status mark — never a spinner or loop,
+  optional `version`, `meta`, `summary`, `onOpen`, `onDownload` and `copyText`, zero solid primary buttons). Use
+  `variant="plain"` inside a raised `Card` (R4). Works standalone, in `Chat.cards`, and in `SIGRID_GENERATIVE`.
+- `ActionReceipt` (`/components`) is a **host-only** receipt for an autonomous action that already completed (`status`:
+  `done | partial | failed | undone`, optional `detail`, `at`, `by`, expandable `facts` via `Disclosure`, `onOpen`, and
+  promise-locked `onUndo` omitted once `undone`). Defaults to `variant="quiet"` (`bg-paper-2`, matching settled
+  `PermissionRequest` receipts) and accepts `'raised'` or `'plain'`. Never included in `SIGRID_GENERATIVE`: models
+  cannot forge completed action receipts or Undo.
+- `ChangeSummary` (`/components`) lists metric or state deltas (`changes`) in one hairline-separated surface. Defaults
+  to `variant="raised"`; pass `variant="plain"` when placed inside a raised `Card` so raised surfaces never stack (R4).
 - `ResponseStream` (`/assemblies`) draws one controlled agent answer through its four states (`status`: `streaming`,
   `stopped`, `failed`, `done`): keep appending to `text` while it writes (a trailing partial word waits until whole;
   triple-or-more backtick fences become copyable, horizontally scrollable code blocks). `steer` renders mid-stream
@@ -1387,7 +1413,8 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   and «Retry», in the thread.
 - `PermissionRequest` (`/components`) is a request for one right that waits for the person's answer (a tool that
   wants to reach a host outside, a command someone proposes): the `title` says who asks and what, `items` exactly
-  what would happen, `scopes` how long the answer may hold, and `onAllow(scope)` / `onDeny(scope)` take the answer.
+  what would happen, `scopes` how long the answer may hold, optional editable `fields` (`RequestField`, see
+  [editable requests](chat-editable-requests.md)), and `onAllow(scope, values?)` / `onDeny(scope)` take the answer.
   One card for one request; with a `decision` it is one line, with «Change» when `onChange` is given, that opens on what
   was asked. The handlers may return a promise. `expiresAt` with `onRenew`, `holdToAllow`, the nine `decision.status` and
   `decision.followUp` are in [Approvals, from the question to the receipt](ai-documents.md#approvals-from-the-question-to-the-receipt).
@@ -1760,7 +1787,8 @@ list below goes by what a part is for, and names parts of every level):
   `DurationField`, `ChipsInput`, `ColorFan`, `ColorPicker`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
   `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `HtmlFileViewer`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Conversation`, `PromptInput`, `Message`, `Suggestions`, `Reasoning`,
-  `ChainOfThought`, `ToolCall`, `PermissionRequest`, `Inquiry` and `formatInquiryAnswer`.
+  `ChainOfThought`, `ToolCall`, `PermissionRequest`, `Inquiry`, `formatInquiryAnswer`, `ActionChecklist`,
+  `ArtifactCard`, `ActionReceipt` and `ChangeSummary`.
   AI and document tools include `ModelSelector`, `ContextMeter`, `ContextPicker`, `PromptTemplate`,
   `ResponseBranches`, `ResponseFeedback`, `TokenAlternatives`, `Citation`, `CitedAnswer`, `SourceList`,
   `SourceExcerpt`, `DocumentSearch`, `TextDiff`, `ExtractionField`, `RedactionPreview` and `redactText`.
@@ -1768,7 +1796,7 @@ list below goes by what a part is for, and names parts of every level):
   `DrawerButton`, `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`, `FullscreenMenu`, `Breadcrumbs`, `HistoryButtons`,
   `Menubar`, `AppMenu`, `ToolRail`, `Ribbon`, `SelectionToolbar`, `Panel`, `ContentSplit`, `SplitPane`, `MultiPane` (`solveMultiPane`).
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
-  `Lightbox`, `Chat`, `ResponseStream`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,
+  `Lightbox`, `Chat`, `ResponseStream`, `MatchReview`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,
   `LinesComposer`, `AgentSteering`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall`, `RunTimeline`, `DecisionInbox`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer` (`sheet` overlay or `inline` pane with `ref` scroll-sync handle and header `tools`), the look settings, `ThemeGallery`,
   `ColorMatch`.
 
@@ -1863,11 +1891,15 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     Source panes start with literal text. In split view the tool follows the last pane focused. Markdown source
     and `MarkdownDocument` can convert clipboard HTML to Markdown. Image files retain their normal upload path.
 
-  - `./graph` exports [Diagram](diagrams.md), `DIAGRAM_TYPES`, `validateDiagram` and `diagramPlugin`.
+  - `./graph` exports [Diagram](diagrams.md), `DIAGRAM_TYPES`, `validateDiagram`, `diagramPlugin` and
+    `createDiagramPlugin` (`DiagramPluginOptions`).
     Use `Diagram` for UML, C4, DAG, DFD and generic graph notation from nodes and edges. Its graph view uses
     the same stylesheet and controls as `GraphCanvas`. Its handle exports SVG and PNG.
-    For Markdown alone, import `diagramPlugin` and omit the canvas stylesheet. See
-    [21 valid examples](../agents/diagrams.md) and [input limits](diagrams.md#markdown-and-coding-agents).
+    For `Chat`, `MarkdownBlocks` or `MarkdownDocument`, import `diagramPlugin` (or `createDiagramPlugin`) and omit
+    the canvas stylesheet: by default it includes zoom controls, a raw JSON source toggle and SVG/PNG export (or
+    `onExport`) with zero React Flow imports; pass `{ diagram: Diagram, interactive: true }` to opt into interactive
+    graph exploration (which requires `./graph.css`). See [21 valid examples](../agents/diagrams.md) and
+    [input limits](diagrams.md#markdown-and-coding-agents).
   - `./graph` (with the stylesheet `./graph.css`): `GraphCanvas`, on React Flow for the canvas and dagre for the
     places. A graph of things and what joins them, laid out by itself in ranks (`direction="right"` or `"down"`) or
     drawn where the app laid it out (below), to
@@ -2212,20 +2244,30 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   />
   ```
 
-  - `./generative` exports `GenerativeSurface` and `generativePlugin` for `sigrid-ui` fences in `Chat`,
-    `MarkdownBlocks` and `MarkdownDocument`. Use `SIGRID_GENERATIVE.prompt()` for a standalone program
-    and `SIGRID_GENERATIVE.prompt({ mode: 'fenced' })` for Markdown. The preset has **27 parts**.
-    - Layout and surfaces include `Column`, `Cluster`, `Split`, `Grid`, `Section`, `Separator` and `Card`.
-    - Content includes `Text`, `Badge`, `Note`, `Popover`, `Metric`, `DescriptionList`, `ItemList`, `Steps`, `Table`,
-      `Sparkbars`, `BarList`, `CategoryBar` and `Tracker`. See [feedback in generated interfaces](ai-documents.md#feedback-in-generated-interfaces).
-    - Inputs and actions include `Form`, `TextField`, `ChoiceField`, `SwitchField`, `CheckboxField`,
-      `Button` and `Suggestions`.
-    - `createGenerativeCharts` accepts `BarChart`, `LineChart`, `PieChart` and `RadialGauge` from `/chart`.
-      Only the charts passed to `extendGenerativeLibrary` are available to the model.
+  - <a id="generative-entry"></a>`./generative` exports `GenerativeSurface`, `generativePlugin`,
+    `createGenerativeCharts` and `createGenerativeDiagrams` for `sigrid-ui` fences in
+    [`Chat`](#a-conversation-with-an-assistant), `MarkdownBlocks` and `MarkdownDocument`. Use
+    `SIGRID_GENERATIVE.prompt()` for a standalone program and `SIGRID_GENERATIVE.prompt({ mode: 'fenced' })` for
+    Markdown. The preset has **39 core parts**:
+    - Layout and surfaces (9): `Column`, `Cluster`, `Split`, `Grid`, `Section`, `Separator`, `Card`, `Disclosure` and
+      `Tabs`.
+    - Content and data (16): `Text`, `Badge`, `Popover`, `Note`, `Metric`, `DescriptionList`, `ItemList`, `Steps`,
+      `Table`, `ComparisonList`, `ChangeSummary`, `Progress`, `Sparkbars`, `BarList`, `CategoryBar` and `Tracker`.
+      See [feedback in generated interfaces](ai-documents.md#feedback-in-generated-interfaces).
+    - Forms (10): `Form`, `TextField`, `ChoiceField` (single choice compacting >5 into `Select`, or `multiple=true` +
+      `defaultValues` folding >5 behind `Disclosure`), `SwitchField`, `CheckboxField`, `NumberField`, `SliderField`,
+      `DateField`, `DateRangeField` and `Checklist`.
+    - Actions (4): `Button`, `Suggestions`, `MatchReview` and `ArtifactCard`.
+    - `createGenerativeCharts` accepts any subset of **7 charts** (`BarChart`, `LineChart`, `ComboChart`, `PieChart`,
+      `RadialGauge`, `Treemap`, `Heatmap`) from `/chart`, and `createGenerativeDiagrams({ Diagram })` accepts
+      `Diagram` from `/graph` (all 21 diagram types). Only adapters passed to `extendGenerativeLibrary` are available
+      to the model, keeping `/generative` free of chart and graph runtime dependencies by default.
+    - `ActionReceipt` stays host-only and is never registered in `SIGRID_GENERATIVE`.
     - `actions` restricts allowed intents and defines app-owned validation and confirmation. `onAction`
       receives the intent, values, part, node ID and any confirmation. Authorize the operation in the host.
       See [streaming and action handling](ai-documents.md#stream-interactive-interfaces-acaprinosigridgenerative).
-  - `./generative/core` exports the parser, resolver, schema and prompt builders for use without React.
+  - `./generative/core` exports the parser, resolver, schema (`g`, including `g.nullable(schema)` for nullable scalar
+    or array slots) and prompt builders for use without React.
     Pass `{ streaming: true }` while reading partial calls. Resolve the final program again with streaming off.
 
   ```tsx

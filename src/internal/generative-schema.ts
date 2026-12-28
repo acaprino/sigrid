@@ -21,6 +21,7 @@ export type GenFieldKind =
 export interface GenFieldSchema<Out = unknown> {
   readonly type: GenFieldKind
   readonly optional?: boolean | undefined
+  readonly nullable?: boolean | undefined
   readonly description?: string | undefined
   readonly defaultValue?: Out | undefined
   readonly min?: number | undefined
@@ -34,7 +35,11 @@ export interface GenFieldSchema<Out = unknown> {
 
 export type GenShape = Readonly<Record<string, GenFieldSchema>>
 
-type RawOut<S> = S extends GenFieldSchema<infer O> ? O : unknown
+type RawOut<S> = S extends GenFieldSchema<infer O>
+  ? S extends { readonly nullable: true }
+    ? O | null
+    : O
+  : unknown
 
 export type InferGenField<S extends GenFieldSchema> = S extends { readonly optional: true }
   ? RawOut<S> | undefined
@@ -55,6 +60,17 @@ function withOptional<Out>(
   return {
     ...schema,
     optional: true as const,
+    ...(description !== undefined ? { description } : {}),
+  }
+}
+
+function withNullable<Out>(
+  schema: GenFieldSchema<Out>,
+  description?: string,
+): GenFieldSchema<Out | null> {
+  return {
+    ...schema,
+    nullable: true as const,
     ...(description !== undefined ? { description } : {}),
   }
 }
@@ -140,6 +156,7 @@ export const g = {
     description: options?.description,
   }),
   optional: withOptional,
+  nullable: withNullable,
 } as const
 
 // ---------------------------------------------------------------------------

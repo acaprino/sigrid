@@ -4,13 +4,15 @@
 // English/Italian `WordsProvider` localization.
 import * as React from 'react'
 import { DEFAULT_WORDS, ITALIAN_WORDS, WordsProvider } from '../../src'
-import { BarChart } from '../../src/chart'
+import { BarChart, ComboChart, Heatmap, Treemap } from '../../src/chart'
+import { Diagram, diagramPlugin } from '../../src/graph'
 import { Chat, type ChatMessage } from '../../src/assemblies'
 import { Button, Cluster, Column, Heading, Text } from '../../src/primitives'
 import {
   GenerativeSurface,
   SIGRID_GENERATIVE,
   createGenerativeCharts,
+  createGenerativeDiagrams,
   extendGenerativeLibrary,
   generativePlugin,
   type GenDiagnostic,
@@ -21,6 +23,11 @@ const BENCH_LIBRARY = extendGenerativeLibrary(
   SIGRID_GENERATIVE,
   createGenerativeCharts({ BarChart }),
 )
+
+const EXTENDED_LIBRARY = extendGenerativeLibrary(SIGRID_GENERATIVE, [
+  ...createGenerativeCharts({ BarChart, ComboChart, Treemap, Heatmap }),
+  ...createGenerativeDiagrams({ Diagram }),
+])
 
 const STREAM_CHUNKS: readonly string[] = [
   'root = Column([summary, reviewForm])\nsummary = Grid([m1, m2], columns=2)\nm1 = Metric("Revenue", "€18,400", delta="+12%", direction="up")',
@@ -76,7 +83,51 @@ const CHAT_MESSAGES: readonly ChatMessage[] = [
       '```',
     ].join('\n'),
   },
+  {
+    id: 'm3',
+    from: 'assistant',
+    text: [
+      'Deployment topology:',
+      '',
+      '```sigrid-diagram',
+      JSON.stringify({
+        type: 'c4-context',
+        nodes: [
+          { id: 'user', label: 'Operator', role: 'person' },
+          { id: 'app', label: 'Release service' },
+          { id: 'cdn', label: 'Edge CDN', external: true },
+        ],
+        edges: [
+          { from: 'user', to: 'app', label: 'Promotes' },
+          { from: 'app', to: 'cdn', label: 'Publishes' },
+        ],
+      }),
+      '```',
+    ].join('\n'),
+  },
 ]
+
+const EXTENDED_PROGRAM = [
+  'root = Tabs("Extended workspace", [{ id: "form", label: "Plan & inputs", children: [planForm] }, { id: "insights", label: "Visuals & review", children: [insightsCol] }], defaultValue="form")',
+  'planForm = Form([channelsField, seatsField, budgetField, launchField, windowField, stepsField], intent="plan.save", submit="Save plan")',
+  'channelsField = ChoiceField("channels", "Delivery channels", [{ value: "email", label: "Email" }, { value: "slack", label: "Slack" }, { value: "sms", label: "SMS" }, { value: "webhook", label: "Webhook" }, { value: "push", label: "Push" }, { value: "digest", label: "Weekly digest" }, { value: "audit", label: "Audit log" }], multiple=true, defaultValues=["email"])',
+  'seatsField = NumberField("seats", "Extra seats", min=0, max=20, defaultValue=0, required=true)',
+  'budgetField = SliderField("budget", "Budget cap", min=0, max=100, step=5, defaultValue=40, unit="%")',
+  'launchField = DateField("launch", "Launch date", defaultValue="2026-11-12", required=true)',
+  'windowField = DateRangeField("window", "Rollout window", defaultStart="2026-11-14", defaultEnd="2026-11-18", required=true)',
+  'stepsField = Checklist("steps", [{ id: "prep", label: "Freeze schema", checked: true, locked: true }, { id: "qa", label: "Run smoke checks", checked: true }, { id: "notify", label: "Email subscribers", checked: false }], title="Rollout checklist", allowAdd=true)',
+  'insightsCol = Column([compare, summaryCard, prog, combo, tree, heat, arch, matches, artifact], gap="md")',
+  'compare = ComparisonList("Hosting plans", ["Starter", "Scale"], [{ id: "sla", label: "Uptime SLA", values: ["99.5%", "99.95%"], difference: "Higher guarantee on Scale", differenceTone: "good" }, { id: "sso", label: "SAML SSO", values: [null, "Included"], difference: "Available on Scale only", differenceTone: "neutral" }])',
+  'summaryCard = Card([delta], title="Weekly delta")',
+  'delta = ChangeSummary([{ id: "p95", label: "API p95", change: "Down 18 ms to 94 ms", tone: "good", direction: "down" }, { id: "err", label: "Error rate", change: "Up 0.2% to 0.4%", tone: "warning" }], title="Service health", period="Last 7 days")',
+  'prog = Progress("Rollout progress", 68, max=100, showValue=true)',
+  'combo = ComboChart(label="Revenue vs margin", xKey="month", height=180, data=[{ month: "Jan", revenue: 120, margin: 32 }, { month: "Feb", revenue: 148, margin: 35 }, { month: "Mar", revenue: 172, margin: 38 }], series=[{ key: "revenue", label: "Revenue (k€)", as: "bar", hue: "blue" }, { key: "margin", label: "Margin (%)", as: "line", axis: "end", hue: "teal" }])',
+  'tree = Treemap(label="Storage by bucket", height=180, items=[{ id: "media", label: "Media", value: 420, hue: "blue" }, { id: "backups", label: "Backups", value: 260, hue: "teal" }, { id: "logs", label: "Logs", value: 120, hue: "amber" }])',
+  'heat = Heatmap(label="Deploy activity", from="2026-10-01", to="2026-10-28", hue="teal", data=[{ date: "2026-10-03", value: 2 }, { date: "2026-10-10", value: 5 }, { date: "2026-10-18", value: 8 }, { date: "2026-10-24", value: 3 }])',
+  'arch = Diagram("c4-container", "Order pipeline", [{ id: "web", label: "Web app", detail: "React" }, { id: "api", label: "Orders API", detail: "Node" }, { id: "db", label: "Ledger DB", role: "database" }], [{ from: "web", to: "api", label: "HTTPS", flow: true }, { from: "api", to: "db", label: "SQL", flow: true }])',
+  'matches = MatchReview([{ id: "inv-1", label: "Cloudflare EU", meta: "€90", suggested: "dns", confidence: 0.91 }, { id: "inv-2", label: "Linear Orbit", meta: "€160", suggested: "tools", confidence: 0.85 }], [{ value: "dns", label: "Domains & DNS" }, { value: "tools", label: "Engineering tools" }, { value: "ops", label: "Operations" }], "matches.apply", title="Suggested accounts")',
+  'artifact = ArtifactCard("Q4 rollout brief", kind="document", summary="Summary of rollout schedule and risks.", version="v2", meta="14 KB", status="ready", openIntent="artifact.open", downloadIntent="artifact.download")',
+].join('\n')
 
 // The host can replace a program while its dialog is open, or reject an asynchronous action.
 const HOST_PROGRAM = [
@@ -136,6 +187,7 @@ export default function GenerativeUIBench() {
       generativePlugin({
         onAction: (ev) => setLastEvent(ev),
       }),
+      diagramPlugin,
     ],
     [],
   )
@@ -194,6 +246,15 @@ export default function GenerativeUIBench() {
             onSend={(text) =>
               setChatMessages((prev) => [...prev, { id: `u-${prev.length + 1}`, from: 'user', text }])
             }
+          />
+        </div>
+
+        <div data-testid="generative-extended-section">
+          <GenerativeSurface
+            aria-label={lang === 'it' ? 'Pannello esteso' : 'Extended surface'}
+            code={EXTENDED_PROGRAM}
+            library={EXTENDED_LIBRARY}
+            onAction={setLastEvent}
           />
         </div>
 

@@ -2,8 +2,8 @@
 
 Start with [Document desk](../agents/examples/document-desk.tsx) for a working five-screen app. Its
 **Assistant** screen is a [chat as wide as the page](#a-chat-as-wide-as-the-page).
-In the showcase, open **Components → AI and documents** for parts such as `PromptInput`, `Conversation`, `Inquiry` and `ChainOfThought`.
-Open **Assemblies → AI and documents** for `Chat`, `ResponseStream`, `GenerativeSurface`, `PromptTemplate`, `AgentSteering`, `AgentTrail` and document reviews.
+In the showcase, open **Components → AI and documents** for parts such as `PromptInput`, `Conversation`, `Inquiry`, `ChainOfThought`, `ActionChecklist`, `ArtifactCard` and `ActionReceipt`.
+Open **Assemblies → AI and documents** for `Chat`, `ResponseStream`, `GenerativeSurface`, `PromptTemplate`, `AgentSteering`, `AgentTrail`, `MatchReview` and document reviews.
 Use **Assemblies → Workflows and communication** for `DecisionInbox`. In Sigrid Canvas choose **Document desk** and use **Interact** to try a screen.
 
 For feedback on a design in Sigrid Canvas, follow the [canvas handoff](design-canvas.md#agent-handoff).
@@ -18,9 +18,13 @@ Use the same components in an app card and elsewhere in the app.
 ## Explain a code path with a diagram
 
 For an architecture answer, use a [closed JSON fence](diagrams.md#markdown-and-coding-agents)
-and give `diagramPlugin` to the Markdown reader. Start with a [sequence of calls](../agents/diagrams.md#sequence)
+and pass `diagramPlugin` (or `createDiagramPlugin(...)` from `@acaprino/sigrid/graph`) to `Chat.plugins`,
+`MarkdownBlocks.plugins` or `MarkdownDocument.plugins`. Start with a [sequence of calls](../agents/diagrams.md#sequence)
 when order matters. Ask for the file and symbol behind each message below the drawing.
-Keep the source as text while it streams. The reader draws it once the block closes and validates.
+Keep the source as text while it streams. Once the block closes and validates, the default plugin draws the diagram
+with zoom controls, a raw JSON `Show source` / `Hide source` toggle and SVG/PNG export without loading React Flow or
+requiring `@acaprino/sigrid/graph.css` (pass `createDiagramPlugin({ diagram: Diagram, interactive: true })` to opt into
+interactive graph exploration).
 Use the [repository walkthrough](diagrams.md#document-a-repository-with-codex) to check the answer.
 
 ## Search and verify
@@ -121,9 +125,14 @@ For a streamed response, use [ResponseStream](reference.md#a-conversation-with-a
 | Step-by-step CoT | `ChainOfThought` (`/components`) | Composes `Disclosure` and `Steps` (`ChatMessage.thoughtSteps`) with consulted query/source badges, auto-folding once prose begins. |
 | Phased trail & gates | `AgentTrail` (`/assemblies`) | Embedded flush (`variant="plain"`) via `ChatMessage.trail` with expandable substeps and inline approval gates. |
 | Live steering & queue | `PromptInput` (`/components`), `ResponseStream`, `AgentSteering` (`/assemblies`) | While `busy`, `Stop` stays anchored at the end of `PromptInput` (R14) while `onQueue` (`Enter`) queues follow-ups and `onSteer` (`Ctrl/Cmd+Enter` or «Now») redirects the active turn in flight (`Chat.steer` chips and `ChatMessage.steers` bend markers). Pair with `<AgentSteering composer={false} />` when displaying a dedicated plan and waiting-queue panel beside `Chat` without adding a second composer (R3). |
-| HIL text & choices | `Inquiry` (`/components`) | Pauses a turn (`ChatMessage.inquiries`) for free-text answers (controlled `value` / `onValueChange`, optional quick-fill `suggestions` or `multiline`) or single/multiple choices (controlled `selected` / `onSelectedChange`, compacting >5 single choices into `Select` and supporting `allowCustom` «Other…»), settling into a single status row above the resumed prose with optional «Change». |
-| HIL rights & scopes | `PermissionRequest` (`/components`) | Pauses a turn (`ChatMessage.permissions`) for scoped Allow / Deny decisions, settling into a compact receipt. It can [expire, be renewed, fail or get lost](#approvals-from-the-question-to-the-receipt). |
+| HIL text & choices | `Inquiry` (`/components`) | Pauses a turn (`inquiry` part or `ChatMessage.inquiries`) for free-text answers (controlled `value` / `onValueChange`, optional quick-fill `suggestions` or `multiline`), single/multiple choices (controlled `selected` / `onSelectedChange`, compacting >5 single choices into `Select` and supporting `allowCustom` «Other…»), or flat [editable `RequestField` values](chat-editable-requests.md) (`fields`), settling into a single status row with optional «Change». |
+| HIL rights & scopes | `PermissionRequest` (`/components`) | Pauses a turn (`permission` part or `ChatMessage.permissions`) for scoped Allow / Deny decisions and optional [editable `RequestField` values](chat-editable-requests.md) (`fields`), settling into a compact receipt. It can [expire, be renewed, fail or get lost](#approvals-from-the-question-to-the-receipt). |
+| Classification & mapping review | `MatchReview` (`/assemblies`) | Standalone, in `Chat.cards` or in `SIGRID_GENERATIVE`: reviews AI-suggested mappings with filter tabs, confidence swapping to «Corrected» on edit, automatic `SearchableSelect` above 12 targets (`searchable`), and promise-locked batch `onConfirm` with per-row errors. |
+| Editable plan / checklist | `ActionChecklist` (`/components`) | Standalone, in `Chat.cards` or as `Checklist` in `SIGRID_GENERATIVE`: lets people toggle proposed steps, keeps `locked` items checked with visible `lockedReason`, optionally adds custom steps (`allowAdd`) and confirms once. |
+| Generated output card | `ArtifactCard` (`/components`) | Standalone, in `Chat.cards` or in `SIGRID_GENERATIVE`: presents a `document`, `code`, `table`, `diagram`, `html` or `file` artifact with a still status mark (`drafting`, `ready`, `updated`, `error`), `onOpen`, `onDownload` and `copyText`. |
+| Autonomous action receipt (host-only) | `ActionReceipt` (`/components`) | **Host-only** (standalone or in `Chat.cards`, **never** in `SIGRID_GENERATIVE`): compact receipt for a completed autonomous action (`done`, `partial`, `failed`, `undone`) with expandable `facts`, `onOpen` and promise-locked `onUndo`. |
 | Components of the app | `Chat.cards` with `defineChatCard` (`/assemblies`) | A `card` part draws the app's own component inside a turn, between its texts and its requests. See [Cards of the app in a conversation](#cards-of-the-app-in-a-conversation). |
+| Markdown UI & diagram fences | `Chat.plugins` (`generativePlugin`, `diagramPlugin` / `createDiagramPlugin`, `mermaidPlugin`) | Draws `sigrid-ui` surfaces, `sigrid-diagram` JSON fences (zoom, source toggle, SVG/PNG export and optional interactive `Diagram`) and `mermaid` blocks directly inside assistant prose. |
 
 Wire `onAnswerInquiry`, `onAllowPermission` and `onDenyPermission` for the decisions the app supports.
 Missing handlers disable their controls. A single-choice inquiry keeps only the first valid default.
@@ -138,11 +147,12 @@ Choose the way by who writes the content:
 
 | What the turn shows | Use |
 | --- | --- |
-| Data and controls of the app (a quote, a calendar, a recap) | A `card` part, drawn by a component in `Chat.cards` |
-| A question the assistant needs answered | An `inquiry` part |
-| A right, a payment, a message to send: anything that needs a yes | A `permission` part |
+| Data and controls of the app (a quote, a calendar, a recap, `MatchReview`, `ActionChecklist`, `ArtifactCard`) | A `card` part, drawn by a component in `Chat.cards` |
+| A completed autonomous action with optional Undo | Host-rendered `ActionReceipt` in a `card` part (never generated by a model) |
+| A question the assistant needs answered (free text, choices or `RequestField` corrections) | An `inquiry` part |
+| A right, a payment, a message to send: anything that needs a yes (optionally with `RequestField` edits) | A `permission` part |
 | An interface the model composes from allowed parts | [`generativePlugin`](#stream-interactive-interfaces-acaprinosigridgenerative) in `Chat.plugins` |
-| A special block inside Markdown (a diagram) | A Markdown plugin in `Chat.plugins` |
+| A diagram block inside Markdown (`sigrid-diagram` or `mermaid`) | [`diagramPlugin` / `createDiagramPlugin`](diagrams.md#markdown-and-coding-agents) or `mermaidPlugin` in `Chat.plugins` |
 
 ```tsx
 import { Card } from '@acaprino/sigrid/primitives'
@@ -188,7 +198,7 @@ const answer: ChatMessage = {
 - **Data** is the app's. Check what comes from a server or a model before it becomes `data`: the chat does not.
 - **Actions** go from the card to the app's own functions, taken from a context or a store. Set `waiting: true` while the
   turn needs the person to use the card. A card never has a solid button (R3): the field of the chat has it.
-- **Room**: the card draws its own surface, usually one `Card`. It is as wide as the column, so check it at 390px.
+- **Room**: the card draws its own surface, usually one `Card`. It is as wide as the column, so check it at 390px. When placing `MatchReview`, `ActionChecklist`, `ArtifactCard` or `ChangeSummary` inside a raised `Card`, pass `variant="plain"` so raised surfaces never stack (R4).
 - **Failure**: a card that throws shows a note with «Try again» in its place and tells `onCardError`. The rest of the chat
   stays. An unknown name shows a short note and never the data. New `data` also gives the card another chance.
 - **Copy** takes `text` when the message has one. Otherwise it joins the text parts and what each `copyText` returns.
@@ -297,7 +307,7 @@ the permissions and the result.
 | An icon needs a name | The host supplies the accessible name and `Tooltip`. Use visible labels in generated controls. |
 | A reader might want the calculation | Generate `Popover(label, body)`. A press opens plain text beside the button or in a bottom `Sheet` on a phone. It accepts no nested controls, intent or opening flag. |
 | A condition affects the task | Generate an inline `Note` for the reported state. Keep essential consequences visible. The host tracks live problems and removes its banner when the cause clears. |
-| A write finished | The host updates the item after success. Use `Toasts` for a receipt or Undo when useful. Never announce success merely because the stream ended. |
+| A write finished | The host updates the item after success. Use `Toasts` or a host-rendered `ActionReceipt` card for a receipt or Undo when useful. Never announce success merely because the stream ended, and never let a model generate `ActionReceipt`. |
 | A task needs navigation or focused input | Use a permitted intent. The app chooses `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, `Sheet` for a short phone task or `Dialog` for focused work. Keep ordinary inputs in the generated `Form`. |
 | The agent lacks an answer or access | The host adds an inline `Inquiry` for the answer or `PermissionRequest` for the requested scope. Keep the decision with the turn. |
 | A person initiates a sensitive or permanent operation | The app sets `actions[intent].confirm` with trusted wording. `GenerativeSurface` opens one `ConfirmDialog` before dispatch. The host still checks permissions. |
@@ -313,8 +323,9 @@ retry = Button("Retry upload", "upload.retry")
 ```
 
 In the default preset, `Popover` is a text-only binding. It stays closed during streaming. The
-React components `Toasts`, `Drawer`, `Sheet`, `Dialog` and `ConfirmDialog` live outside the model's
-vocabulary. Generate the prompt from the active library to see what the installed version supports.
+React components `Toasts`, `ActionReceipt`, `Drawer`, `Sheet`, `Dialog`, `ConfirmDialog`, `Inquiry`
+and `PermissionRequest` live outside the model's vocabulary. Generate the prompt from the active
+library to see what the installed version supports.
 
 ## Stream interactive interfaces (`@acaprino/sigrid/generative`)
 
@@ -405,15 +416,36 @@ program clears old fields and dialogs. Give distinct messages distinct React key
   `event.intent` directly as an IPC command name or pass through an unchecked payload.
 - Return the host promise. Sigrid blocks repeat dispatch until it settles. A rejected promise shows
   a localized error and keeps the inputs available for retry. Make host operations idempotent.
-- Use `onDiagnostics` to inspect repairs and errors. Nested raised cards and metrics flatten, extra
-  primary buttons become secondary, and more than five choices collapse into a `Select`. Inline panels
-  leave the solid action to `PromptInput`. An incomplete or invalid final program offers a source view.
-- Add charts with `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart }))`.
-  Import `BarChart` from `@acaprino/sigrid/chart`. Give the resulting library to the renderer and use
-  its `prompt` so the model sees the same components. The base preset adds no chart dependency.
-- For workers and servers, import `parseGenerativeProgram`, `resolveGenerativeTree`, `g` and library
-  builders from `@acaprino/sigrid/generative/core`. This entry has no React or DOM dependency.
+- Use `onDiagnostics` to inspect repairs and errors. Nested raised surfaces (`Card`, `Metric`,
+  `ChangeSummary`, `MatchReview`, `Checklist`, `ArtifactCard`, including inside `Tabs`) flatten to
+  plain surfaces, extra primary buttons become secondary, and more than five choices compact
+  (`Select` for single choice, a closed `Disclosure` for `ChoiceField` with `multiple=true`). Inline
+  panels leave the solid action to `PromptInput`. An incomplete or invalid final program offers a
+  source view.
+- Add charts with `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart }))`
+  (any subset of the 7 chart adapters from `@acaprino/sigrid/chart`) and diagrams with
+  `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeDiagrams({ Diagram }))` (taking `Diagram`
+  from `@acaprino/sigrid/graph`). Give the resulting library to the renderer and use its `prompt` so
+  the model sees the same components. The base preset adds no chart or graph dependency.
+- For workers and servers, import `parseGenerativeProgram`, `resolveGenerativeTree`, `g` (including
+  `g.nullable(schema)` for nullable scalar or array slots) and library builders from
+  `@acaprino/sigrid/generative/core`. This entry has no React or DOM dependency.
   Parsing checks syntax. Resolution requires your part library and checks references and props.
+
+### Available generative parts
+
+`SIGRID_GENERATIVE` provides **39 core parts**, plus **7 opt-in chart adapters** and **1 opt-in diagram adapter**:
+
+| Group | Parts |
+| --- | --- |
+| Layout and surfaces (9) | `Column`, `Cluster`, `Split`, `Grid`, `Section`, `Separator`, `Card`, `Disclosure`, `Tabs` |
+| Content and data (16) | `Text`, `Badge`, `Popover`, `Note`, `Metric`, `DescriptionList`, `ItemList`, `Steps`, `Table`, `ComparisonList`, `ChangeSummary`, `Progress`, `Sparkbars`, `BarList`, `CategoryBar`, `Tracker` |
+| Forms (10) | `Form`, `TextField`, `ChoiceField` (single choice or `multiple=true` + `defaultValues`, folding >5 options behind `Disclosure`), `SwitchField`, `CheckboxField`, `NumberField`, `SliderField`, `DateField`, `DateRangeField`, `Checklist` |
+| Actions (4) | `Button`, `Suggestions`, `MatchReview`, `ArtifactCard` |
+| Opt-in charts (7) via `createGenerativeCharts` | `BarChart`, `LineChart`, `ComboChart`, `PieChart`, `RadialGauge`, `Treemap`, `Heatmap` (from `@acaprino/sigrid/chart`) |
+| Opt-in diagrams (1) via `createGenerativeDiagrams` | `Diagram` (from `@acaprino/sigrid/graph`, all 21 UML, C4, DAG, DFD and graph types) |
+
+**Host-only boundary:** `ActionReceipt` is intentionally absent from `SIGRID_GENERATIVE` (a model referencing it gets `unknown-part`). Completed autonomous action receipts and Undo always come from host code, never from a generated program.
 
 Try **Assemblies → GenerativeSurface → Replay stream**. Open the revenue explanation and check that
 no intent fired. In Chat, open Worker logs, then cancel the simulated rollback. Only a confirmed rollback

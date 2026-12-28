@@ -78,6 +78,9 @@ export const patterns: Record<DemoId, string> = {
   conversation: 'chat history cronologia conversazione messaggi',
   inquiry: 'questionnaire human input question domanda chiarimento editable fields campi modificabili correzioni',
   'chain-of-thought': 'reasoning ragionamento passaggi',
+  'action-checklist': 'checklist lista di controllo action plan rollout steps editable locked piano passaggi step modificabile bloccato',
+  'artifact-card': 'artefatto artifact generated file document code table diagram download open copy documento codice tabella diagramma scarica apri copia',
+  'action-receipt': 'ricevuta receipt autonomous action completed outcome undo revert host audit azione autonoma completata esito annulla ripristina',
   'model-selector': 'AI models scelta modello IA',
   'response-branches': 'alternative answers risposte alternative diramazioni was this useful feedback thumbs utile valuta risposta pollice',
   'token-alternatives': 'word suggestions suggerimenti testo parole',
@@ -110,7 +113,7 @@ export const patterns: Record<DemoId, string> = {
   'attachment-marks': 'markup annotazioni allegati',
   'code-box': 'code snippet copy copia codice',
   'overview-strip': 'KPI metrics dashboard indicatori riepilogo',
-  chat: 'messaging AI assistant conversazione messaggi assistente prompt suggestions quick replies ready made requests app cards in chat custom components pending approvals spunti suggerimenti richieste pronte card nella chat componenti approvazioni in attesa',
+  chat: 'messaging AI assistant conversazione messaggi assistente prompt suggestions quick replies ready made requests app cards in chat custom components pending approvals diagramPlugin MatchReview ActionChecklist ArtifactCard ActionReceipt spunti suggerimenti richieste pronte card nella chat componenti approvazioni in attesa diagramma classificazione checklist artefatto ricevuta',
   'prompt-template': 'reusable prompt modello richiesta',
   'response-stream': 'streaming generation risposta progressiva',
   'generative-ui': 'dynamic interface interfaccia generata',
@@ -122,6 +125,7 @@ export const patterns: Record<DemoId, string> = {
   'document-assistant': 'ask pdf domande assistente documenti',
   'revision-review': 'accept reject changes revisione modifiche',
   'extraction-review': 'scan OCR verifica estrazione documento ricevuta',
+  'match-review': 'classificazione matcher abbinamento mapping classification category confidence reconciliation categoria confidenza riconciliazione corretto',
   'redaction-review': 'sensitive data review privacy oscura dati sensibili',
   'decision-inbox': 'review queue approvals coda approvazioni decisioni riepilogo al ritorno',
   'lines-composer': 'line items invoice righe fattura preventivo',
@@ -381,7 +385,7 @@ export const interactions: Interaction[] = [
   },
   {
     label: 'Checklists', terms: 'checklist task list lista di controllo elenco verifiche',
-    studies: ['flow-study-github', 'flow-study-todoist', 'flow-study-twitch', 'flow-pdfexpert', 'flow-stripe-connect', 'flow-apple-setup'], demos: ['checkbox', 'item-rows'],
+    studies: ['flow-study-github', 'flow-study-todoist', 'flow-study-twitch', 'flow-pdfexpert', 'flow-stripe-connect', 'flow-apple-setup'], demos: ['action-checklist', 'checkbox', 'item-rows'],
   },
   {
     label: 'Ratings & reviews', terms: 'rating feedback review stars recensione recensioni valutazione valutazioni stelle',
@@ -449,7 +453,7 @@ export const interactions: Interaction[] = [
   },
   {
     label: 'Expense management', terms: 'expense split bill reimbursement receipts matching spese rimborsi ricevute riconciliazione divisione conto',
-    studies: ['flow-study-cash-app', 'flow-study-ramp', 'flow-study-brex', 'flow-study-mercury'], demos: ['extraction-review', 'decision-inbox', 'description-rows'],
+    studies: ['flow-study-cash-app', 'flow-study-ramp', 'flow-study-brex', 'flow-study-mercury'], demos: ['match-review', 'extraction-review', 'decision-inbox', 'description-rows'],
   },
   {
     label: 'Triage & approvals', terms: 'approval queue inbox decision priority approvazione coda decisioni priorità smistamento',

@@ -1552,6 +1552,14 @@ export interface Words {
     readonly label: string
     /** Said over the source of a diagram that could not be drawn. */
     readonly failed: string
+    /** Shown when exporting an already drawn diagram to SVG or PNG fails. */
+    readonly exportFailed: string
+    /** Toggle buttons on a diagram fence in Markdown or Chat to inspect the raw JSON source. */
+    readonly showSource: string
+    readonly hideSource: string
+    /** Download actions on a diagram fence for SVG and PNG exports. */
+    readonly saveSvg: string
+    readonly savePng: string
   }
   /** What a `MarkdownDocument` says by itself: its bar, its search and the tools of its editor. */
   readonly markdownDocument: {
@@ -1802,6 +1810,70 @@ export interface Words {
     readonly submit: string
     /** Placeholder for a generated single-choice picker when the model omits `placeholder`. */
     readonly chooseOption: string
+    /** Label of the disclosure folding options beyond the first five in multi-choice generated fields. */
+    readonly moreOptions: (count: number) => string
+    /** Closed disclosure summary reporting how many folded multi-choice options are selected. */
+    readonly selectedCount: (count: number) => string
+  }
+  /** What `MatchReview` says when reviewing AI-suggested classifications or mappings. */
+  readonly matchReview: {
+    readonly defaultTitle: string
+    readonly all: string
+    readonly needsReview: string
+    readonly confirmed: string
+    readonly unmatched: string
+    readonly confirmRow: string
+    readonly confirmAll: string
+    readonly markAllConfirmed: string
+    readonly allConfirmed: string
+    readonly noneConfirmed: string
+    readonly showAll: string
+    readonly progress: (confirmed: number, total: number) => string
+    readonly failed: string
+  }
+  /** What `ActionChecklist` says for editable plans and checklists. */
+  readonly actionChecklist: {
+    readonly defaultLabel: string
+    readonly selectedCount: (selected: number, total: number) => string
+    readonly addLabel: string
+    readonly addPlaceholder: string
+    readonly removeItem: (label: string) => string
+    readonly confirm: string
+    readonly failed: string
+  }
+  /** What `ArtifactCard` says for generated documents, code, tables and diagrams. */
+  readonly artifactCard: {
+    readonly open: string
+    readonly download: string
+    readonly downloadFailed: string
+    readonly statuses: {
+      readonly drafting: string
+      readonly ready: string
+      readonly updated: string
+      readonly error: string
+    }
+    readonly kinds: {
+      readonly document: string
+      readonly code: string
+      readonly table: string
+      readonly diagram: string
+      readonly html: string
+      readonly file: string
+    }
+  }
+  /** What `ActionReceipt` says for completed autonomous actions and Undo. */
+  readonly actionReceipt: {
+    readonly open: string
+    readonly undo: string
+    readonly details: string
+    readonly undoFailed: string
+    readonly news: (title: string, outcome: string) => string
+    readonly statuses: {
+      readonly done: string
+      readonly partial: string
+      readonly failed: string
+      readonly undone: string
+    }
   }
 }
 
@@ -2901,6 +2973,7 @@ export const DEFAULT_WORDS: Words = {
   diagram: {
     remove: 'Remove message',
     label: 'Diagram', failed: 'This diagram could not be drawn',
+    exportFailed: 'Could not export this diagram. Try again.',
     reset: 'Reset zoom',
     notation: 'Show notation',
     explore: 'Explore graph',
@@ -2911,6 +2984,10 @@ export const DEFAULT_WORDS: Words = {
     undirected: 'A DAG needs directed edges.',
     timing: 'Supply states in increasing time order for each track and leave edges empty.',
     position: 'Use finite coordinates for all nodes and route points.',
+    showSource: 'Show source',
+    hideSource: 'Hide source',
+    saveSvg: 'Save SVG',
+    savePng: 'Save PNG',
   },
   markdownDocument: {
     label: 'Document',
@@ -3226,6 +3303,64 @@ export const DEFAULT_WORDS: Words = {
     actionFailed: 'Action failed. Check the details and try again.',
     submit: 'Apply',
     chooseOption: 'Choose an option',
+    moreOptions: (count) => `More options (${count})`,
+    selectedCount: (count) => `${count} selected`,
+  },
+  matchReview: {
+    defaultTitle: 'Review matches',
+    all: 'All',
+    needsReview: 'Needs review',
+    confirmed: 'Confirmed',
+    unmatched: 'Unmatched',
+    confirmRow: 'Confirm',
+    confirmAll: 'Confirm matches',
+    markAllConfirmed: 'Mark all confirmed',
+    allConfirmed: 'All items reviewed',
+    noneConfirmed: 'No items confirmed yet',
+    showAll: 'Show all',
+    progress: (confirmed, total) => `${confirmed} of ${total} confirmed`,
+    failed: 'Could not save matches. Try again.',
+  },
+  actionChecklist: {
+    defaultLabel: 'Action checklist',
+    selectedCount: (selected, total) => `${selected} of ${total} selected`,
+    addLabel: 'Add item',
+    addPlaceholder: 'Add a step…',
+    removeItem: (label) => `Remove ${label}`,
+    confirm: 'Continue',
+    failed: 'Could not apply selection. Try again.',
+  },
+  artifactCard: {
+    open: 'Open',
+    download: 'Download',
+    downloadFailed: 'Could not download this artifact. Try again.',
+    statuses: {
+      drafting: 'Drafting',
+      ready: 'Ready',
+      updated: 'Updated',
+      error: 'Error',
+    },
+    kinds: {
+      document: 'Document',
+      code: 'Code',
+      table: 'Table',
+      diagram: 'Diagram',
+      html: 'Preview',
+      file: 'File',
+    },
+  },
+  actionReceipt: {
+    open: 'Open',
+    undo: 'Undo',
+    details: 'Details',
+    undoFailed: 'Could not undo this action. Try again.',
+    news: (title, outcome) => `${title}: ${outcome}`,
+    statuses: {
+      done: 'Done',
+      partial: 'Partially done',
+      failed: 'Failed',
+      undone: 'Undone',
+    },
   },
 }
 

@@ -17,6 +17,8 @@ import { OverlayPortal } from "../internal/portal"
 const SLIDER_DETENT_MS = 45
 
 export type SliderProps = {
+  /** Optional id passed by `FormField` so Ark's root is recognized as a non-labelable control group. */
+  id?: string | undefined
   value: number
   /** Called with each value while the thumb moves. */
   onValueChange: (value: number) => void
@@ -26,6 +28,10 @@ export type SliderProps = {
   step?: number | undefined
   /** The name of the slider for screen readers. */
   "aria-label": string
+  /** Optional IDs of helper or error notes forwarded to the focusable slider thumb. */
+  "aria-describedby"?: string | undefined
+  /** Marks the focusable slider thumb invalid when paired with a `FormField` error. */
+  "aria-invalid"?: boolean | "true" | "false" | undefined
   /** Emit step feedback on the interaction bridge. Default true. */
   feedback?: boolean | undefined
   /** A value with its unit, announced when the thumb moves. */
@@ -108,7 +114,7 @@ function ValueBubble({ thumb, value }: { thumb: React.RefObject<HTMLDivElement |
   )
 }
 
-function Slider({ value, onValueChange, min, max, step = 1, disabled, className, color, feedback = true, formatValue, valueBubble, ...aria }: SliderProps) {
+function Slider({ id, value, onValueChange, min, max, step = 1, disabled, className, color, feedback = true, formatValue, valueBubble, ...aria }: SliderProps) {
   const bridge = useInteractionBridge()
   const thumb = React.useRef<HTMLDivElement>(null)
   const sourceRef = React.useRef<InteractionSource>("pointer")
@@ -116,6 +122,7 @@ function Slider({ value, onValueChange, min, max, step = 1, disabled, className,
 
   return (
     <SliderPrimitive.Root
+      {...(id !== undefined ? { id } : {})}
       data-slot="slider"
       data-swipe-own=""
       {...ownColorAttrs(color)}
@@ -151,6 +158,8 @@ function Slider({ value, onValueChange, min, max, step = 1, disabled, className,
           ref={thumb}
           index={0}
           data-slot="slider-thumb"
+          {...(aria["aria-describedby"] !== undefined ? { "aria-describedby": aria["aria-describedby"] } : {})}
+          {...(aria["aria-invalid"] !== undefined ? { "aria-invalid": aria["aria-invalid"] } : {})}
           onKeyDownCapture={(event) => {
             sourceRef.current = "keyboard"
             vertical(event)

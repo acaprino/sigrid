@@ -103,40 +103,174 @@ function headComment(source) {
   return ''
 }
 
-const typeText = (type, at) => short(checker.typeToString(type, at, ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope).replace(/ \| undefined$/, ''), 200)
+const PRIMITIVE_FLAGS =
+  ts.TypeFlags.StringLike |
+  ts.TypeFlags.NumberLike |
+  ts.TypeFlags.BooleanLike |
+  ts.TypeFlags.BigIntLike |
+  ts.TypeFlags.ESSymbolLike |
+  ts.TypeFlags.Void |
+  ts.TypeFlags.Undefined |
+  ts.TypeFlags.Null |
+  ts.TypeFlags.Never
+
+const rawTypeText = (type, at) =>
+  checker.typeToString(
+    type,
+    at,
+    ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope,
+  ).replace(/ \| undefined$/, '')
+
+/** Split a TypeScript union string on top-level ` | ` (ignoring nested parens, braces, brackets, generics and quotes). */
+function splitUnion(text) {
+  const parts = []
+  let depth = 0
+  let quote = ''
+  let start = 0
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i]
+    if (quote) {
+      if (ch === '\\') i += 1
+      else if (ch === quote) quote = ''
+      continue
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch
+      continue
+    }
+    if (ch === '(' || ch === '{' || ch === '[' || ch === '<') {
+      depth += 1
+    } else if (ch === ')' || ch === '}' || ch === ']' || ch === '>') {
+      if (ch === '>' && i > 0 && text[i - 1] === '=') continue
+      depth = Math.max(0, depth - 1)
+    } else if (depth === 0 && ch === '=' && text[i + 1] === '>') {
+      return { arrow: true, parts: [text] }
+    } else if (depth === 0 && ch === '|' && text[i - 1] === ' ' && text[i + 1] === ' ') {
+      parts.push(text.slice(start, i - 1))
+      start = i + 2
+      i += 1
+    }
+  }
+  parts.push(text.slice(start))
+  return { arrow: false, parts }
+}
+
+function mergeTypes(rawTypes) {
+  if (rawTypes.length === 1) return short(rawTypes[0], 200)
+  const seen = new Set()
+  const members = []
+  for (const raw of rawTypes) {
+    const { arrow, parts } = splitUnion(raw)
+    for (const part of parts) {
+      if (!part || seen.has(part)) continue
+      seen.add(part)
+      members.push({ text: part, arrow })
+    }
+  }
+  const joined = members
+    .map(({ text, arrow }) => (members.length > 1 && arrow ? `(${text})` : text))
+    .join(' | ')
+  return short(joined, 200)
+}
+
+function hasObjectType(type, seen = new Set()) {
+  if (seen.has(type)) return false
+  seen.add(type)
+  if (type.flags & ts.TypeFlags.Object) return true
+  if (type.isIntersection()) {
+    if (type.types.some((part) => part.flags & PRIMITIVE_FLAGS)) return false
+    return type.types.some((part) => hasObjectType(part, seen))
+  }
+  if (type.isUnion()) return type.types.some((arm) => hasObjectType(arm, seen))
+  return false
+}
+
+const hasUnionPart = (type) =>
+  type.isIntersection() && type.types.some((part) => part.isUnion() || hasUnionPart(part))
+
+/**
+ * Expand a type into its union branches, distributing any un-distributed intersection over union constituents
+ * (`A & (B | C)` -> `[[A, B], [A, C]]`). Plain intersections without union constituents stay intact (`[[A & B]]`)
+ * so TypeScript resolves intersected property types and requiredness directly.
+ */
+function objectBranches(type, depth = 0) {
+  if (depth > 8) return [[type]]
+  if (type.isUnion()) {
+    return type.types.flatMap((arm) => objectBranches(arm, depth + 1))
+  }
+  if (type.isIntersection()) {
+    if (type.types.some((part) => part.flags & PRIMITIVE_FLAGS)) return []
+    if (!hasUnionPart(type)) return [[type]]
+    let branches = [[]]
+    for (const part of type.types) {
+      const partBranches = objectBranches(part, depth + 1)
+      if (partBranches.length === 0) return []
+      if (branches.length * partBranches.length > 64) return [[type]]
+      const next = []
+      for (const left of branches) {
+        for (const right of partBranches) next.push([...left, ...right])
+      }
+      branches = next
+    }
+    return branches
+  }
+  return [[type]]
+}
 
 /** The fields of an object type that the toolkit declares, with their comments; and whether it has others, from a library or the browser. */
 function fieldsOf(type, at) {
-  const needs = (side, name) => {
-    const field = checker.getPropertyOfType(checker.getApparentType(side), name)
+  const needsPart = (part, name) => {
+    const field = checker.getPropertyOfType(checker.getApparentType(part), name)
     return field !== undefined && !(field.flags & ts.SymbolFlags.Optional)
   }
-  // Each side of a union has its own fields (`AttachmentMarks` takes a summary, or the attachments themselves).
-  const sides = type.isUnion() ? type.types : [type]
+  // In a branch made of intersected constituents (`[A, B]`), a field is needed if any constituent needs it.
+  const branchNeeds = (branch, name) => branch.some((part) => needsPart(part, name))
+  // Each branch of a union has its own fields (`AttachmentMarks`, `ChatPart`, `RequestField`).
+  const branches = objectBranches(type)
   const listed = new Map()
   let passesOn = false
-  for (const side of sides) {
-    for (const prop of checker.getPropertiesOfType(checker.getApparentType(side))) {
-      const declared = prop.valueDeclaration ?? prop.declarations?.[0]
-      if (!declared || !own(declared.getSourceFile().fileName)) {
-        passesOn = true
-        continue
+  for (const branch of branches) {
+    for (const part of branch) {
+      for (const prop of checker.getPropertiesOfType(checker.getApparentType(part))) {
+        const declared = prop.valueDeclaration ?? prop.declarations?.[0]
+        if (!declared || !own(declared.getSourceFile().fileName)) {
+          passesOn = true
+          continue
+        }
+        const kind = checker.getTypeOfSymbolAtLocation(prop, at)
+        // A side that only shuts a field out (`parts?: undefined`) leaves it to the side that has it.
+        if (branches.length > 1 && kind.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Never)) continue
+        const raw = rawTypeText(kind, at)
+        const text = say(prop.getDocumentationComment(checker))
+        const existing = listed.get(prop.name)
+        if (existing) {
+          if (!existing.rawSet.has(raw)) {
+            existing.rawSet.add(raw)
+            existing.rawTypes.push(raw)
+          }
+          if (!existing.doc && text) existing.doc = text
+          continue
+        }
+        listed.set(prop.name, {
+          name: prop.name,
+          rawTypes: [raw],
+          rawSet: new Set([raw]),
+          // In a union a field is needed only when every branch needs it.
+          required: branches.every((other) => branchNeeds(other, prop.name)),
+          doc: text,
+        })
       }
-      if (listed.has(prop.name)) continue
-      const kind = checker.getTypeOfSymbolAtLocation(prop, at)
-      // A side that only shuts a field out (`parts?: undefined`) leaves it to the side that has it.
-      if (sides.length > 1 && kind.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Never)) continue
-      const text = say(prop.getDocumentationComment(checker))
-      listed.set(prop.name, {
-        name: prop.name,
-        type: typeText(kind, at),
-        // In a union a field is needed only when every side needs it.
-        ...(sides.every((other) => needs(other, prop.name)) ? { required: true } : {}),
-        ...(text ? { doc: text } : {}),
-      })
     }
   }
-  return { fields: [...listed.values()], passesOn }
+  return {
+    fields: [...listed.values()].map(({ name, rawTypes, required, doc }) => ({
+      name,
+      type: mergeTypes(rawTypes),
+      ...(required ? { required: true } : {}),
+      ...(doc ? { doc } : {}),
+    })),
+    passesOn,
+  }
 }
 
 /**
@@ -180,8 +314,7 @@ function typeOf(symbol) {
   if (!declaration || !(ts.isTypeAliasDeclaration(declaration) || ts.isInterfaceDeclaration(declaration))) return null
   const type = checker.getDeclaredTypeOfSymbol(symbol)
   if (type.getCallSignatures().length > 0) return null
-  const sides = type.isUnion() ? type.types : [type]
-  if (!sides.some((side) => side.flags & ts.TypeFlags.Object)) return null
+  if (!hasObjectType(type)) return null
   const { fields } = fieldsOf(type, declaration)
   const parameters = (declaration.typeParameters ?? []).map((parameter) => parameter.getText())
   return fields.length > 0 ? { fields, ...(parameters.length > 0 ? { parameters } : {}) } : null

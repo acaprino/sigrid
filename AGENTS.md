@@ -72,7 +72,7 @@ A drawing that belongs to one product [stays in that app](#what-belongs-to-one-p
 | Select a range, read a slider while dragging or keep a result over a workspace | [Direct manipulation](docs/patterns.md#direct-manipulation) and the installed catalogue for `DataSelection`, `Slider` and `MultiPaneColumn` |
 | Choose a place on a geographic map, with a pin and a radius in metres | The `./geo-map` entry in the [technical reference](docs/reference.md) and the installed catalogue for `GeoMap` |
 | Show how far a task is, or the steps of a run with their times | [Progress of a task](docs/patterns.md#progress-of-a-task) and the installed catalogue for `Steps` and `RunTimeline` |
-| Show UML, C4 levels, a DAG or data flows, or export SVG and PNG | [Diagram and Markdown data](docs/diagrams.md) and the catalogue for `Diagram` and `diagramPlugin` |
+| Show UML, C4 levels, a DAG or data flows, or export SVG and PNG | [Diagram and Markdown data](docs/diagrams.md) and the catalogue for `Diagram`, `diagramPlugin` / `createDiagramPlugin` and `createGenerativeDiagrams` |
 | Explore a service map with groups, running paths and a legend | [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance) and the installed catalogue for `GraphCanvas` and `GraphLegend` |
 | Show a change in state, location or data | [Motion by component](docs/motion.md#transitions-by-component) and [saved preferences](agents/starter/src/Settings.tsx) |
 | Review an interface | [Design rules R1–R15](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
@@ -218,15 +218,20 @@ For an app or website background, check the installed `MaterialSurface` textures
 [motion guide](docs/motion.md#media-state-changes-and-feedback). `node-pulse` is decorative.
 
 For software diagrams, start with the question in [21 worked examples](agents/diagrams.md).
-Use [Diagram](docs/diagrams.md) for a named notation and `diagramPlugin` for JSON in Markdown.
+Use [Diagram](docs/diagrams.md) for a named notation, `diagramPlugin` / `createDiagramPlugin` for `sigrid-diagram` JSON in `Chat`, `MarkdownBlocks` and `MarkdownDocument`, and `createGenerativeDiagrams` for `Diagram` inside `sigrid-ui`.
 For a repository, cite the files and symbols behind each connection outside the fence. Leave unsupported
 connections out. Use `MermaidDiagram` for Mermaid source. To explore a service map with groups and
 running paths, use `GraphCanvas` with an accessible name. Follow [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance):
 kinds in colour (`colored`), areas, coloured lines, a `flow` on the lines of a process or route it shows (running or
 represented), `details` and a `GraphLegend`.
 
-For corrections before an approval, pass `fields` and validate every value on the server. For a return
-summary, put `DecisionInbox` above `ChangeSummary` in a `Column`. See [editable requests](docs/chat-editable-requests.md).
+For corrections before an approval or answer, pass `fields` (`RequestField`) on `PermissionRequest` or `Inquiry` and
+validate every value on the server. For a return summary, put `DecisionInbox` above `ChangeSummary` in a `Column`
+(`ChangeSummary` also accepts `variant="plain"` inside a raised `Card`). See
+[editable requests](docs/chat-editable-requests.md). For AI workflows inside or outside `Chat`, use `MatchReview`
+(`/assemblies`) for classification and mapping review, `ActionChecklist` (`/components`) for editable plans,
+`ArtifactCard` (`/components`) for generated outputs, and **host-only** `ActionReceipt` (`/components`, never in
+`SIGRID_GENERATIVE`) for completed autonomous actions with optional Undo.
 
 ## How to build a screen
 
@@ -275,18 +280,27 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
-   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`, `/chart`, `/motion`, `/generative`; the graph canvas needs `@import "@acaprino/sigrid/graph.css"` (static notation and `diagramPlugin` can omit it); the terminal brings
+   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/geo-map`, `/chart`, `/motion`, `/generative`; the graph canvas needs `@import "@acaprino/sigrid/graph.css"` (static notation and default `diagramPlugin` / `createDiagramPlugin()` can omit it; `{ diagram: Diagram, interactive: true }` requires it); the terminal brings
    xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; `/geo-map` (`GeoMap`, a map with a pin and a radius in metres) needs `npm install maplibre-gl@6.23.0`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
-   For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
+   In `Chat`, represent rich turns as an ordered list of `ChatMessage.parts` (`ChatPart`) and register app components
+   in `Chat.cards` with `defineChatCard` ([Cards of the app in a conversation](docs/ai-documents.md#cards-of-the-app-in-a-conversation)),
+   preferring `parts` over legacy per-category fields (`thoughtSteps`, `inquiries`, `permissions`). Pass `Chat.plugins`
+   for fenced blocks inside assistant prose: `generativePlugin` (`@acaprino/sigrid/generative`), `diagramPlugin` /
+   `createDiagramPlugin` (`@acaprino/sigrid/graph`, with default zoom, raw source toggle and SVG/PNG export) and
+   `mermaidPlugin` (`@acaprino/sigrid/mermaid`). Use `RequestField` (`fields` on `Inquiry` / `PermissionRequest`) for
+   editable corrections, and compose `MatchReview` (`/assemblies`), `ActionChecklist` (`/components`), `ArtifactCard`
+   (`/components`) and **host-only** `ActionReceipt` (`/components`) standalone or in `Chat.cards`.
+   For model-generated interfaces use `@acaprino/sigrid/generative` and the
+   [39 core parts + 7 chart adapters + 1 diagram adapter inventory](docs/ai-documents.md#available-generative-parts).
    Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
-   `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
-   Define allowed intents, validation and confirmations in `actions`. Recheck permissions in the host.
-   Keep essential facts in view with `Note`. Use `Popover(label, body)` for optional text on request.
-   The host reports real outcomes and offers Undo. For agent questions use `Inquiry` and for access use
-   `PermissionRequest` in the conversation. These are host components outside the generated program.
-   For data and controls of the app inside a conversation use `card` parts with `Chat cards` and `defineChatCard`
-   ([Cards of the app in a conversation](docs/ai-documents.md#cards-of-the-app-in-a-conversation)), never Markdown or a model's text.
-   Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
+   `generativePlugin({ actions, onAction })` in `Chat`. Opt into charts with `createGenerativeCharts` (7 charts from
+   `/chart`) and diagrams with `createGenerativeDiagrams({ Diagram })` (21 diagram types from `/graph`). Keep standalone
+   actions disabled until streaming ends. Define allowed intents, validation and confirmations in `actions`. Recheck
+   permissions in the host. Keep essential facts in view with `Note`. Use `Popover(label, body)` for optional text on
+   request. `MatchReview`, `Checklist` (`ActionChecklist`) and `ArtifactCard` are available in `SIGRID_GENERATIVE`;
+   **`ActionReceipt` is host-only and never in `SIGRID_GENERATIVE`**: the host alone reports completed actions and
+   offers Undo, just as `Inquiry` and `PermissionRequest` stay host components outside the generated program.
+   Use `@acaprino/sigrid/generative/core` (including `g.nullable`) for parsing without React. Never inject model HTML.
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
    `referenceBands` shades a range of values or a stretch of the category axis. Two measures over the same categories

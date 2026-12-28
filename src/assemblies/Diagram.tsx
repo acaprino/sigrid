@@ -33,6 +33,8 @@ export type DiagramProps = DiagramModel & Pick<GraphCanvasProps, 'direction' | '
   autoLayout?: boolean
   /** Shown instead of an invalid model. */
   fallback?: React.ReactNode
+  /** Optional extra controls rendered at the end of the single diagram toolbar row (e.g. export/source actions). */
+  toolbarExtra?: React.ReactNode
   ref?: React.Ref<DiagramHandle>
   className?: string
 }
@@ -41,7 +43,7 @@ export type DiagramProps = DiagramModel & Pick<GraphCanvasProps, 'direction' | '
 export function Diagram({
   type, nodes, edges, direction = defaultDirection(type),
   interactive, editable, onChange, onInvalidChange, onSelect, selected, onOpen, onToggle, steps, details,
-  autoLayout = true, 'aria-label': label, className, fallback, ref,
+  autoLayout = true, 'aria-label': label, className, fallback, toolbarExtra, ref,
 }: DiagramProps) {
   const { diagram: words, graph } = useWords()
   const name = label ?? words.label
@@ -84,15 +86,16 @@ export function Diagram({
   }
   return (
     <div data-slot="diagram" data-type={type} className={cn('min-w-0', className)}>
-      {controls && <div className="mb-2 flex flex-wrap items-center justify-end gap-1">
-        {!canvas && <>
+      {(controls || toolbarExtra) && <div data-slot="diagram-toolbar" className="mb-2 flex flex-wrap items-center justify-end gap-1">
+        {controls && !canvas && <>
           <Button size="icon-sm" variant="ghost" aria-label={graph.zoomOut} disabled={zoom <= 0.5} onClick={() => setZoom(v => v - 0.25)}><Icon name="zoomOut" /></Button>
-          <Button size="sm" variant="ghost" aria-label={words.reset} onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</Button>
+          <Button size="sm" variant="ghost" className="min-w-14 font-numeric tabular-nums" aria-label={words.reset} disabled={zoom === 1} onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</Button>
           <Button size="icon-sm" variant="ghost" aria-label={graph.zoomIn} disabled={zoom >= 3} onClick={() => setZoom(v => v + 0.25)}><Icon name="zoomIn" /></Button>
         </>}
-        {canExplore && <Button size="sm" variant="outline" onClick={() => { setExplore(!canvas); setRefused(null) }}>
+        {controls && canExplore && <Button size="sm" variant="outline" onClick={() => { setExplore(!canvas); setRefused(null) }}>
           {canvas ? words.notation : editable && onChange ? words.edit : words.explore}
         </Button>}
+        {toolbarExtra}
       </div>}
       <DiagramImage type={type} name={name} scene={scene} svg={svg} hidden={!!canvas} selected={current} scale={scale} />
       {canvas && <>

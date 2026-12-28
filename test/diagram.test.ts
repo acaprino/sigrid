@@ -1,8 +1,9 @@
 // @vitest-environment node
 // Geometry and data contracts for the notation, editor and Markdown. Browser rendering lives in diagram.spec.ts.
+import { isValidElement } from 'react'
 import { describe, expect, test } from 'vitest'
 import { DIAGRAM_TYPES, validateDiagram, type DiagramModel } from '../src/assemblies/diagram-model'
-import { parseDiagram } from '../src/assemblies/diagram-markdown'
+import { createDiagramPlugin, diagramPlugin, parseDiagram } from '../src/assemblies/diagram-markdown'
 import { editorLines } from '../src/assemblies/diagram-explorer'
 import { rasterSize } from '../src/assemblies/diagram-export'
 import { layoutDiagram } from '../src/assemblies/diagram-layout'
@@ -128,5 +129,42 @@ describe('Diagram', () => {
     expect(parseDiagram(JSON.stringify({ ...model, nodes: [{ id: 'a', label: 'a', image: 'https://example.com' }], edges: [] }))).toBeNull()
     expect(parseDiagram(JSON.stringify({ ...model, edges: [{ from: 'order', to: 'item', label: {} }] }))).toBeNull()
     expect(parseDiagram(JSON.stringify({ ...model, interactive: true }))).not.toHaveProperty('interactive')
+  })
+
+  test('createDiagramPlugin and diagramPlugin gate streaming, invalid, cyclic, and hostile fences', () => {
+    const source = 'raw-source-fallback'
+    const valid = JSON.stringify({ type: 'dag', nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], edges: [{ from: 'a', to: 'b' }] })
+    const cyclic = JSON.stringify({ type: 'dag', nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], edges: [{ from: 'a', to: 'b' }, { from: 'b', to: 'a' }] })
+    const duplicate = JSON.stringify({ type: 'graph', nodes: [{ id: 'a', label: 'A' }, { id: 'a', label: 'B' }], edges: [] })
+    const hostilePayloads = [
+      '{"__proto__":{"polluted":true},"type":"dag","nodes":[{"id":"a","label":"A"}],"edges":[]}',
+      '{"constructor":{"polluted":true},"type":"dag","nodes":[{"id":"a","label":"A"}],"edges":[]}',
+      '{"type":"dag","nodes":[{"id":"a","label":"A","__proto__":{"polluted":true}}],"edges":[]}',
+      '{"type":"dag","nodes":[{"id":"a","label":"A"},{"id":"b","label":"B"}],"edges":[{"from":"a","to":"b","__proto__":{"polluted":true}}]}',
+      '{"type":"timing","nodes":[{"id":"a","label":"A","states":[{"at":0,"label":"Idle","__proto__":{"polluted":true}}]}],"edges":[]}',
+    ]
+
+    const configured = createDiagramPlugin({ controls: false, export: false })
+    for (const plugin of [diagramPlugin, createDiagramPlugin(), configured]) {
+      expect(plugin.languages).toEqual(['sigrid-diagram'])
+      expect(plugin.render({ code: valid, lang: 'sigrid-diagram', open: true, source })).toBe(source)
+      expect(plugin.render({ code: '{', lang: 'sigrid-diagram', open: false, source })).toBe(source)
+      expect(plugin.render({ code: cyclic, lang: 'sigrid-diagram', open: false, source })).toBe(source)
+      expect(plugin.render({ code: duplicate, lang: 'sigrid-diagram', open: false, source })).toBe(source)
+      for (const hostile of hostilePayloads) {
+        expect(parseDiagram(hostile)).toBeNull()
+        expect(plugin.render({ code: hostile, lang: 'sigrid-diagram', open: false, source })).toBe(source)
+      }
+      const rendered = plugin.render({ code: valid, lang: 'sigrid-diagram', open: false, source })
+      expect(rendered).not.toBe(source)
+      expect(isValidElement(rendered)).toBe(true)
+    }
+
+    const withExport = createDiagramPlugin({ onExport: () => {} })
+    const exported = withExport.render({ code: valid, lang: 'sigrid-diagram', open: false, source })
+    expect(exported).not.toBe(source)
+    expect(isValidElement(exported)).toBe(true)
+
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
   })
 })

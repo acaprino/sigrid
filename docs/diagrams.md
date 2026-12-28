@@ -7,7 +7,8 @@ then open **Use this example** to copy Markdown, React or a Codex prompt. The
 | You have | Start with | What you get |
 |---|---|---|
 | Nodes and connections in React | `Diagram` from `@acaprino/sigrid/graph` | Named notation, optional controls and full SVG or PNG export |
-| A reader or generated Markdown | [`diagramPlugin`](#markdown-and-coding-agents) from the same entry | A static drawing from a closed JSON fence |
+| A chat, reader or generated Markdown | [`diagramPlugin` or `createDiagramPlugin`](#markdown-and-coding-agents) from `@acaprino/sigrid/graph` | A static drawing from a closed JSON fence with zoom, raw source toggle, SVG/PNG export and optional interactive graph mode |
+| A streaming `sigrid-ui` surface | [`createGenerativeDiagrams`](#generative-ui-diagrams) from `@acaprino/sigrid/generative` | Any of the 21 diagram types composed alongside other Sigrid generative parts |
 | A map with groups, selection and a legend | [`GraphCanvas` and `GraphLegend`](patterns.md#a-diagram-read-at-a-glance) | A workspace to navigate and edit relationships |
 | Existing Mermaid text | `MermaidDiagram` or `mermaidPlugin` from `@acaprino/sigrid/mermaid` | A rendering of the original language with the optional Mermaid peer |
 
@@ -184,17 +185,30 @@ content outside the current viewport. PNG uses up to 2× resolution, bounded by 
 
 ## Markdown and coding agents
 
-Use `MarkdownBlocks` from `/components` or `MarkdownDocument` from `/markdown`.
-The plugin reads a closed `sigrid-diagram` fence containing JSON with `type`, `nodes` and `edges`.
+Use `diagramPlugin` or `createDiagramPlugin` in `Chat` (`Chat.plugins`), `MarkdownBlocks` (`/components`) or
+`MarkdownDocument` (`/markdown`). The plugin reads a closed `sigrid-diagram` fence containing JSON with `type`,
+`nodes` and `edges`.
 
 ```tsx
+import { Chat, type ChatProps } from '@acaprino/sigrid/assemblies'
 import { MarkdownBlocks } from '@acaprino/sigrid/components'
-import { diagramPlugin } from '@acaprino/sigrid/graph'
+import { createDiagramPlugin, diagramPlugin } from '@acaprino/sigrid/graph'
 
 const plugins = [diagramPlugin]
 
 export function ArchitectureNote({ text }: { text: string }) {
   return <MarkdownBlocks text={text} plugins={plugins} />
+}
+
+// Or in Chat, with custom export handling or interactive exploration:
+const chatPlugins = [
+  createDiagramPlugin({
+    onExport: (blob, format, model) => saveDiagramFile(blob, `${model.type}.${format}`),
+  }),
+]
+
+export function ArchitectureChat(props: ChatProps) {
+  return <Chat {...props} plugins={chatPlugins} />
 }
 ```
 
@@ -211,13 +225,40 @@ Pass the whole block below as `text`, including the opening and closing lines. T
 }
 ```
 
-The plugin draws static diagrams without loading React Flow and reuses a closed fence while its text stays unchanged. It accepts node fields `id`, `label`, `role`, `detail`, `external`, `members`,
+By default `diagramPlugin` (`createDiagramPlugin()`) draws static diagrams with zoom controls
+(`Zoom out` / `100%` / `Zoom in`), a raw JSON `Show source` / `Hide source` toggle, and `Save SVG` / `Save PNG`
+export (or a custom `onExport(blob, format, model)` callback), all with zero React Flow imports and without
+requiring `@acaprino/sigrid/graph.css`. Pass `createDiagramPlugin({ controls: false })` for a bare static SVG
+with no toolbar, or `createDiagramPlugin({ diagram: Diagram, interactive: true })` to opt into interactive
+`GraphCanvas` exploration (import `@acaprino/sigrid/graph.css` once when interactive mode is enabled).
+
+The plugin reuses a closed fence while its text stays unchanged. It accepts node fields `id`, `label`, `role`, `detail`, `external`, `members`,
 `operations`, `states` and edge fields `from`, `to`, `id`, `label`, `relation`, `directed`, `flow`, `style`.
 Open, malformed and oversized fences stay as source. A fence can contain up to 64,000 characters, 100 nodes,
 200 edges, 512 characters per text field and a combined total of 1,024 members, operations and state changes.
 This last limit bounds the number of SVG elements created from compact JSON. It applies only to Markdown.
 Apply a document limit in your host if readers can submit many blocks. Treat labels as text and keep
 control props, links and event handlers in the host app.
+
+### Generative UI diagrams
+
+To let a model compose a `Diagram` directly inside a `sigrid-ui` surface alongside notes, tables or forms, opt in
+with `createGenerativeDiagrams` from `@acaprino/sigrid/generative` and inject `Diagram` from `@acaprino/sigrid/graph`:
+
+```tsx
+import { Diagram } from '@acaprino/sigrid/graph'
+import {
+  SIGRID_GENERATIVE, createGenerativeDiagrams, extendGenerativeLibrary, generativePlugin,
+} from '@acaprino/sigrid/generative'
+
+const library = extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeDiagrams({ Diagram }))
+export const systemPrompt = library.prompt({ mode: 'fenced' })
+export const plugins = [generativePlugin({ library, actions, onAction })]
+```
+
+This adds the `Diagram(type, label, nodes, edges, direction?, interactive?)` part covering all 21 diagram types
+while keeping `@acaprino/sigrid/generative` free of graph dependencies when not opted in. Invalid models render
+a localized warning `Note` instead of throwing. See [Available generative parts](ai-documents.md#available-generative-parts).
 
 ## Troubleshooting
 

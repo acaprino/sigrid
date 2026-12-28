@@ -1,12 +1,13 @@
 // The default Sigrid component library. All generated actions go through the surface's host policy.
-import type * as React from 'react'
+import * as React from 'react'
 import { isHueName, type HueName } from '../hues'
 import { isIconName, Icon } from '../icons'
 import {
   createGenerativeLibrary, defineGenerativePart as defineCoreGenerativePart, g,
   type AnyGenerativePart, type GenFieldSchema, type GenerativeLibrary, type GenerativePartSpec,
-  type GenerativeRenderHelpers, type GenShape,
+  type GenerativeRenderHelpers, type GenResolvedNode, type GenShape,
 } from '../internal/generative-lang'
+import { FieldProblemContext } from '../internal/field-group'
 import { usePhone } from '../internal/media'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
@@ -15,14 +16,20 @@ import { Button } from '../primitives/button'
 import { Card } from '../primitives/card'
 import { Cluster, Column, Grid, Section, Split, Text, type Space } from '../primitives/layout'
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '../primitives/popover'
+import { Progress, ProgressRing, ProgressSegments } from '../primitives/progress'
 import { Select } from '../primitives/select'
 import { Separator } from '../primitives/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '../primitives/sheet'
 import { Sparkbars, type SparklineTone } from '../primitives/sparkline'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../primitives/table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../primitives/tabs'
+import { ArtifactCard } from '../components/artifact-card'
 import { BarList, type BarListItem, type BarListSortOrder } from '../components/bar-list'
 import { CategoryBar, type CategorySegment } from '../components/category-bar'
+import { ChangeSummary, type ChangeDirection, type ChangeTone, type MetricChange } from '../components/change-summary'
+import { ComparisonList, type ComparisonRow } from '../components/comparison-list'
 import { DescriptionList } from '../components/description-list'
+import { Disclosure } from '../components/disclosure'
 import { ItemGroup, ItemList, ItemRow } from '../components/item-list'
 import { Metric, type MetricDeltaDirection, type MetricDeltaTone } from '../components/metric'
 import { Note, type NoteTone } from '../components/note'
@@ -30,9 +37,12 @@ import { Steps, type StepItem } from '../components/steps'
 import { Suggestions } from '../components/suggestions'
 import { Tracker, type TrackerSlot, type TrackerStatus } from '../components/tracker'
 import {
-  GenerativeCheckboxFieldBlock, GenerativeChoiceFieldBlock, GenerativeFormBlock,
-  GenerativeSwitchFieldBlock, GenerativeTextFieldBlock,
+  GenerativeCheckboxFieldBlock, GenerativeChecklistBlock, GenerativeChoiceFieldBlock,
+  GenerativeDateFieldBlock, GenerativeDateRangeFieldBlock, GenerativeFormBlock,
+  GenerativeNumberFieldBlock, GenerativeSliderFieldBlock, GenerativeSwitchFieldBlock,
+  GenerativeTextFieldBlock,
 } from './generative-form'
+import { MatchReview } from './match-review'
 
 const SPACES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 const NOTE_TONES = ['info', 'success', 'warning', 'error'] as const
@@ -46,6 +56,12 @@ const TABLE_ALIGNS = ['start', 'center', 'end'] as const
 const SPARK_TONES = ['accent', 'neutral', 'success', 'danger'] as const
 const BAR_LIST_SORTS = ['descending', 'ascending', 'none'] as const
 const TRACKER_STATUSES = ['ok', 'degraded', 'down', 'empty'] as const
+const RANGE_UNITS = ['days', 'nights'] as const
+const CHANGE_TONES = ['good', 'bad', 'warning', 'neutral'] as const
+const CHANGE_DIRECTIONS = ['up', 'down'] as const
+const PROGRESS_DISPLAYS = ['bar', 'ring', 'segments'] as const
+const ARTIFACT_KINDS = ['document', 'code', 'table', 'diagram', 'html', 'file'] as const
+const ARTIFACT_STATUSES = ['drafting', 'ready', 'updated', 'error'] as const
 
 function GenerativeItemListBlock({
   title,
@@ -213,6 +229,85 @@ function GenerativePopover({ label, body, streaming, animated }: {
   )
 }
 
+function TabProblemBridge({
+  tabId,
+  onProblem,
+  onClear,
+  children,
+}: {
+  readonly tabId: string
+  readonly onProblem: (tabId: string) => void
+  readonly onClear: (tabId: string) => void
+  readonly children: React.ReactNode
+}) {
+  const parent = React.useContext(FieldProblemContext)
+  const report = React.useCallback(() => {
+    onProblem(tabId)
+    const releaseParent = parent?.()
+    return () => {
+      onClear(tabId)
+      releaseParent?.()
+    }
+  }, [tabId, onProblem, onClear, parent])
+  return <FieldProblemContext.Provider value={report}>{children}</FieldProblemContext.Provider>
+}
+
+function GenerativeTabsBlock({
+  label,
+  tabs,
+  defaultValue,
+  helpers,
+}: {
+  readonly label: string
+  readonly tabs: readonly {
+    readonly id: string
+    readonly label: string
+    readonly children: readonly GenResolvedNode[]
+  }[]
+  readonly defaultValue?: string | undefined
+  readonly helpers: GenerativeRenderHelpers<React.ReactNode>
+}) {
+  const firstId = tabs[0]?.id ?? ''
+  const initial = defaultValue && tabs.some((tab) => tab.id === defaultValue) ? defaultValue : firstId
+  const [selected, setSelected] = React.useState(initial)
+  const active = tabs.some((tab) => tab.id === selected) ? selected : initial
+  const problemCounts = React.useRef<Map<string, number>>(new Map())
+
+  const handleProblem = React.useCallback((tabId: string) => {
+    const counts = problemCounts.current
+    counts.set(tabId, (counts.get(tabId) ?? 0) + 1)
+    setSelected((current) => ((counts.get(current) ?? 0) > 0 ? current : tabId))
+  }, [])
+
+  const handleClear = React.useCallback((tabId: string) => {
+    const counts = problemCounts.current
+    const next = (counts.get(tabId) ?? 0) - 1
+    if (next <= 0) counts.delete(tabId)
+    else counts.set(tabId, next)
+  }, [])
+
+  if (tabs.length === 0) return null
+
+  return (
+    <Tabs value={active} onValueChange={setSelected} animated={helpers.animated}>
+      <TabsList aria-label={label} scroll>
+        {tabs.map((tab, idx) => (
+          <TabsTrigger key={`${tab.id}-${idx}`} value={tab.id}>
+            {tab.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {tabs.map((tab, idx) => (
+        <TabsContent key={`${tab.id}-${idx}`} value={tab.id}>
+          <TabProblemBridge tabId={tab.id} onProblem={handleProblem} onClear={handleClear}>
+            {helpers.renderNodes(tab.children)}
+          </TabProblemBridge>
+        </TabsContent>
+      ))}
+    </Tabs>
+  )
+}
+
 export const CORE_GENERATIVE_PARTS: readonly AnyGenerativePart<React.ReactNode>[] = /* @__PURE__ */ buildPreset()
 
 function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
@@ -323,6 +418,57 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
       role: 'layout',
       props: {},
       render: () => <Separator decorative />,
+    }),
+
+    defineReactPart({
+      name: 'Disclosure',
+      description: 'Expandable row for optional or secondary content that stays hidden until opened (reveals automatically on form errors).',
+      role: 'layout',
+      positional: ['label', 'children'],
+      props: {
+        label: g.string({ description: 'Visible row label naming the hidden content' }),
+        children: g.nodes({ description: 'Parts revealed when opened' }),
+        summary: g.optional(g.string({ description: 'Short fact shown beside the label' })),
+        defaultOpen: g.optional(g.boolean({ default: false })),
+      },
+      render: ({ props, helpers }) => (
+        <Disclosure
+          label={props.label}
+          summary={props.summary}
+          defaultOpen={props.defaultOpen}
+          revealErrors
+          animated={helpers.animated}
+        >
+          {helpers.renderNodes(props.children)}
+        </Disclosure>
+      ),
+    }),
+
+    defineReactPart({
+      name: 'Tabs',
+      description: 'Tabbed panel group switching between 2 to 5 views in place.',
+      role: 'layout',
+      positional: ['label', 'tabs'],
+      props: {
+        label: g.string({ description: 'Accessible name of the tab group' }),
+        tabs: g.array(
+          g.object({
+            id: g.string({ description: 'Unique tab identifier' }),
+            label: g.string({ description: 'Tab button label' }),
+            children: g.nodes({ description: 'Tab panel content' }),
+          }),
+          { max: 5 },
+        ),
+        defaultValue: g.optional(g.string({ description: 'Initially selected tab id' })),
+      },
+      render: ({ props, helpers }) => (
+        <GenerativeTabsBlock
+          label={props.label}
+          tabs={props.tabs}
+          defaultValue={props.defaultValue}
+          helpers={helpers}
+        />
+      ),
     }),
 
     defineReactPart({
@@ -680,7 +826,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
       positional: ['fields'],
       claimsPrimary: (props) => props.destructive !== true,
       props: {
-        fields: g.nodes({ description: 'Form field nodes (TextField, ChoiceField, SwitchField, CheckboxField)' }),
+        fields: g.nodes({ description: 'Form field nodes (TextField, ChoiceField, SwitchField, CheckboxField, NumberField, SliderField, DateField, DateRangeField, Checklist)' }),
         intent: g.string({ description: 'Action intent dispatched on valid submission' }),
         submit: g.optional(g.string({ description: 'Verb label on the submit button' })),
         title: g.optional(g.string({ description: 'Optional form heading' })),
@@ -740,7 +886,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
 
     defineReactPart({
       name: 'ChoiceField',
-      description: 'Single-choice selector rendered as ChoiceCards (<=5 rich options) or Select (>5 or compact options).',
+      description: 'Single- or multi-choice selector rendered as ChoiceCards (<=5 rich options), Select (>5 or compact options), or Checkboxes when multiple=true.',
       role: 'form',
       positional: ['name', 'label', 'options'],
       choiceCount: (props) => props.options.length,
@@ -757,6 +903,8 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
           { max: 40 },
         ),
         defaultValue: g.optional(g.string()),
+        multiple: g.optional(g.boolean({ description: 'Allow selecting multiple options' })),
+        defaultValues: g.optional(g.array(g.string(), { max: 40 })),
         placeholder: g.optional(g.string()),
         help: g.optional(g.string()),
         display: g.optional(g.enum(['auto', 'cards', 'select'] as const, { default: 'auto' })),
@@ -771,6 +919,8 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
           placeholder={props.placeholder}
           options={props.options}
           defaultValue={props.defaultValue}
+          multiple={props.multiple}
+          defaultValues={props.defaultValues}
           display={props.display}
           required={props.required}
           compacted={normalized.compactedChoices}
@@ -823,6 +973,180 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
           defaultValue={props.defaultValue}
           required={props.required}
           intent={props.intent}
+          helpers={helpers}
+        />
+      ),
+    }),
+
+    defineReactPart({
+      name: 'NumberField',
+      description: 'Numeric stepper input for counts, quantities, or bounded amounts.',
+      role: 'form',
+      positional: ['name', 'label'],
+      props: {
+        name: g.string({ description: 'Field key in submitted values' }),
+        label: g.string({ description: 'Visible field label' }),
+        min: g.optional(g.number({ description: 'Minimum allowed value (default 0)' })),
+        max: g.optional(g.number({ description: 'Maximum allowed value' })),
+        step: g.optional(g.number({ description: 'Increment step (default 1)' })),
+        defaultValue: g.optional(g.number()),
+        help: g.optional(g.string({ description: 'Helper text below input' })),
+        required: g.optional(g.boolean()),
+        intent: g.optional(g.string({ description: 'Standalone change intent outside a Form' })),
+      },
+      render: ({ props, helpers }) => (
+        <GenerativeNumberFieldBlock
+          name={props.name}
+          label={props.label}
+          min={props.min}
+          max={props.max}
+          step={props.step}
+          defaultValue={props.defaultValue}
+          help={props.help}
+          required={props.required}
+          intent={props.intent}
+          helpers={helpers}
+        />
+      ),
+    }),
+
+    defineReactPart({
+      name: 'SliderField',
+      description: 'Bounded range slider with visible tabular readout and optional unit.',
+      role: 'form',
+      positional: ['name', 'label'],
+      props: {
+        name: g.string({ description: 'Field key in submitted values' }),
+        label: g.string({ description: 'Visible field label' }),
+        min: g.optional(g.number({ default: 0, description: 'Minimum slider value' })),
+        max: g.optional(g.number({ default: 100, description: 'Maximum slider value' })),
+        step: g.optional(g.number({ default: 1, description: 'Step increment' })),
+        defaultValue: g.optional(g.number()),
+        unit: g.optional(g.string({ description: 'Optional unit suffix such as "%" or "km"' })),
+        help: g.optional(g.string({ description: 'Helper text below slider' })),
+        intent: g.optional(g.string({ description: 'Standalone change intent outside a Form' })),
+      },
+      render: ({ props, helpers }) => (
+        <GenerativeSliderFieldBlock
+          name={props.name}
+          label={props.label}
+          min={props.min}
+          max={props.max}
+          step={props.step}
+          defaultValue={props.defaultValue}
+          unit={props.unit}
+          help={props.help}
+          intent={props.intent}
+          helpers={helpers}
+        />
+      ),
+    }),
+
+    defineReactPart({
+      name: 'DateField',
+      description: 'Calendar date picker submitting an ISO YYYY-MM-DD date string or null.',
+      role: 'form',
+      positional: ['name', 'label'],
+      props: {
+        name: g.string({ description: 'Field key in submitted values' }),
+        label: g.string({ description: 'Visible field label' }),
+        defaultValue: g.optional(g.string({ description: 'Initial ISO date (YYYY-MM-DD)' })),
+        min: g.optional(g.string({ description: 'Earliest allowed ISO date (YYYY-MM-DD)' })),
+        max: g.optional(g.string({ description: 'Latest allowed ISO date (YYYY-MM-DD)' })),
+        placeholder: g.optional(g.string()),
+        help: g.optional(g.string({ description: 'Helper text below input' })),
+        required: g.optional(g.boolean()),
+        intent: g.optional(g.string({ description: 'Standalone change intent outside a Form' })),
+      },
+      render: ({ props, helpers }) => (
+        <GenerativeDateFieldBlock
+          name={props.name}
+          label={props.label}
+          defaultValue={props.defaultValue}
+          min={props.min}
+          max={props.max}
+          placeholder={props.placeholder}
+          help={props.help}
+          required={props.required}
+          intent={props.intent}
+          helpers={helpers}
+        />
+      ),
+    }),
+
+    defineReactPart({
+      name: 'DateRangeField',
+      description: 'Calendar date range picker submitting { start, end } ISO dates or null.',
+      role: 'form',
+      positional: ['name', 'label'],
+      props: {
+        name: g.string({ description: 'Field key in submitted values' }),
+        label: g.string({ description: 'Visible field label' }),
+        defaultStart: g.optional(g.string({ description: 'Initial start ISO date (YYYY-MM-DD)' })),
+        defaultEnd: g.optional(g.string({ description: 'Initial end ISO date (YYYY-MM-DD)' })),
+        min: g.optional(g.string({ description: 'Earliest allowed ISO date (YYYY-MM-DD)' })),
+        max: g.optional(g.string({ description: 'Latest allowed ISO date (YYYY-MM-DD)' })),
+        rangeUnit: g.optional(g.enum(RANGE_UNITS, { default: 'days', description: 'Count range as days or nights' })),
+        placeholder: g.optional(g.string()),
+        help: g.optional(g.string({ description: 'Helper text below input' })),
+        required: g.optional(g.boolean()),
+        intent: g.optional(g.string({ description: 'Standalone change intent outside a Form' })),
+      },
+      render: ({ props, helpers }) => (
+        <GenerativeDateRangeFieldBlock
+          name={props.name}
+          label={props.label}
+          defaultStart={props.defaultStart}
+          defaultEnd={props.defaultEnd}
+          min={props.min}
+          max={props.max}
+          rangeUnit={props.rangeUnit}
+          placeholder={props.placeholder}
+          help={props.help}
+          required={props.required}
+          intent={props.intent}
+          helpers={helpers}
+        />
+      ),
+    }),
+
+    defineReactPart({
+      name: 'Checklist',
+      description: 'Editable plan or task checklist with optional locked steps and inline item addition (use inside Form or standalone with intent).',
+      role: 'form',
+      positional: ['name', 'items'],
+      isRaisedSurface: () => true,
+      props: {
+        name: g.string({ description: 'Field key in submitted values' }),
+        items: g.array(
+          g.object({
+            id: g.string({ description: 'Unique step identifier' }),
+            label: g.string({ description: 'Step label' }),
+            detail: g.optional(g.string({ description: 'Optional secondary detail' })),
+            meta: g.optional(g.string({ description: 'Compact trailing metadata' })),
+            checked: g.optional(g.boolean({ description: 'Initial checked state (true by default)' })),
+            locked: g.optional(g.boolean({ description: 'Prevent toggling this item' })),
+            lockedReason: g.optional(g.string({ description: 'Explanation shown under a locked item' })),
+          }),
+          { max: 50 },
+        ),
+        title: g.optional(g.string({ description: 'Optional checklist heading' })),
+        allowAdd: g.optional(g.boolean({ default: false, description: 'Allow adding custom steps inline' })),
+        required: g.optional(g.boolean({ description: 'Require at least one checked item inside a Form' })),
+        intent: g.optional(g.string({ description: 'Standalone confirm intent outside a Form' })),
+        confirmLabel: g.optional(g.string({ description: 'Verb label on the standalone confirm button' })),
+      },
+      render: ({ props, normalized, helpers }) => (
+        <GenerativeChecklistBlock
+          name={props.name}
+          items={props.items}
+          title={props.title}
+          allowAdd={props.allowAdd}
+          required={props.required}
+          intent={props.intent}
+          confirmLabel={props.confirmLabel}
+          insideSurface={helpers.insideSurface}
+          flattenedSurface={normalized.flattenedSurface}
           helpers={helpers}
         />
       ),
@@ -1091,10 +1415,270 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
         )
       },
     }),
+
+    defineReactPart({
+      name: 'ComparisonList',
+      description: 'Side-by-side comparison table across two or three offers or options, preserving explicitly unavailable cells.',
+      role: 'content',
+      positional: ['label', 'sides', 'rows'],
+      props: {
+        label: g.string({ description: 'Accessible name of the comparison' }),
+        sides: g.array(g.string({ description: 'Column name' }), { max: 16, description: 'Two or three sides to compare' }),
+        rows: g.array(
+          g.object({
+            id: g.string({ description: 'Unique row identifier' }),
+            label: g.string({ description: 'Attribute or offer line name' }),
+            detail: g.optional(g.string({ description: 'Optional quiet clarification under label' })),
+            values: g.array(g.nullable(g.string()), { max: 3, description: 'One value per side in order, or null when unavailable' }),
+            difference: g.optional(g.string({ description: 'Complete phrase stating how sides differ' })),
+            differenceTone: g.optional(g.enum(CHANGE_TONES)),
+          }),
+          { max: 30 },
+        ),
+      },
+      render: ({ props }) => {
+        const rows: ComparisonRow[] = props.rows.map((row) => ({
+          id: row.id,
+          label: row.label,
+          ...(row.detail !== undefined ? { detail: row.detail } : {}),
+          values: props.sides.map((_, index) => row.values[index] ?? null),
+          ...(row.difference
+            ? {
+                difference: {
+                  text: row.difference,
+                  ...(row.differenceTone !== undefined ? { tone: row.differenceTone } : {}),
+                },
+              }
+            : {}),
+        }))
+        return <ComparisonList label={props.label} sides={props.sides} rows={rows} />
+      },
+    }),
+
+    defineReactPart({
+      name: 'ChangeSummary',
+      description: 'Compact summary of what changed since a checkpoint or period, with optional row drill-down intents.',
+      role: 'content',
+      positional: ['changes'],
+      isRaisedSurface: (props) => (props.variant ?? 'raised') !== 'plain',
+      props: {
+        changes: g.array(
+          g.object({
+            id: g.optional(g.string()),
+            label: g.string({ description: 'What is being measured or tracked' }),
+            change: g.string({ description: 'What happened in words and figures' }),
+            detail: g.optional(g.string({ description: 'Optional quiet context under change' })),
+            tone: g.optional(g.enum(CHANGE_TONES)),
+            direction: g.optional(g.enum(CHANGE_DIRECTIONS)),
+            intent: g.optional(g.string({ description: 'Optional host intent triggered when the row is opened' })),
+          }),
+          { max: 40 },
+        ),
+        title: g.optional(g.string({ description: 'Summary heading' })),
+        period: g.optional(g.string({ description: 'Short period or checkpoint label' })),
+        icon: g.optional(g.string({ description: 'Optional leading Sigrid icon name' })),
+        variant: g.optional(g.enum(['raised', 'plain'] as const, { default: 'raised' })),
+      },
+      render: ({ props, normalized, helpers }) => {
+        const surfaceVariant =
+          normalized.flattenedSurface || helpers.insideSurface ? 'plain' : (props.variant ?? 'raised')
+        const changes: MetricChange[] = props.changes.map((item) => {
+          const rowIntent = item.intent && helpers.canTrigger(item.intent) ? item.intent : undefined
+          return {
+            id: item.id,
+            label: item.label,
+            change: item.change,
+            detail: item.detail,
+            tone: item.tone as ChangeTone | undefined,
+            direction: item.direction as ChangeDirection | undefined,
+            onOpen: rowIntent
+              ? () =>
+                  helpers.triggerAction({
+                    intent: rowIntent,
+                    values: { id: item.id ?? item.label, label: item.label },
+                  })
+              : undefined,
+          }
+        })
+        return (
+          <ChangeSummary
+            title={props.title}
+            period={props.period}
+            icon={props.icon && isIconName(props.icon) ? props.icon : undefined}
+            changes={changes}
+            variant={surfaceVariant}
+            animated={helpers.animated}
+          />
+        )
+      },
+    }),
+
+    defineReactPart({
+      name: 'Progress',
+      description: 'Task progress bar, ring, or discrete segments with accessible value wording and indeterminate or error states.',
+      role: 'content',
+      positional: ['label', 'value'],
+      props: {
+        label: g.string({ description: 'Accessible progress label' }),
+        value: g.optional(g.nullable(g.number({ description: 'Current progress value, or null/omitted when indeterminate' }))),
+        max: g.optional(g.number({ min: 1, description: 'Completion value (default 100, or 10 for segments up to 24)' })),
+        valueText: g.optional(g.string({ description: 'Custom wording read by screen readers and shown beside progress' })),
+        status: g.optional(g.enum(['error'] as const)),
+        display: g.optional(g.enum(PROGRESS_DISPLAYS, { default: 'bar' })),
+        showValue: g.optional(g.boolean({ default: true })),
+        color: g.optional(g.string({ description: 'Optional Sigrid hue name or hex color' })),
+      },
+      render: ({ props }) => {
+        const value = props.value ?? null
+        const display = props.display ?? 'bar'
+        const showValue = props.showValue ?? true
+        if (display === 'ring') {
+          return (
+            <ProgressRing
+              aria-label={props.label}
+              value={value}
+              max={props.max ?? 100}
+              valueText={props.valueText}
+              status={props.status}
+              showValue={showValue}
+              color={props.color}
+            />
+          )
+        }
+        if (display === 'segments') {
+          const max = Math.min(24, Math.max(1, Math.round(props.max ?? 10)))
+          return (
+            <ProgressSegments
+              aria-label={props.label}
+              value={value}
+              max={max}
+              valueText={props.valueText}
+              status={props.status}
+              showValue={showValue}
+              color={props.color}
+            />
+          )
+        }
+        return (
+          <Progress
+            aria-label={props.label}
+            value={value}
+            max={props.max ?? 100}
+            valueText={props.valueText}
+            status={props.status}
+            showValue={showValue}
+            color={props.color}
+          />
+        )
+      },
+    }),
+
+    defineReactPart({
+      name: 'MatchReview',
+      description: 'Review and confirm AI-suggested classifications or mappings across items, dispatching confirmed matches to the host intent.',
+      role: 'action',
+      positional: ['items', 'targets', 'intent'],
+      isRaisedSurface: () => true,
+      props: {
+        items: g.array(
+          g.object({
+            id: g.string({ description: 'Unique item identifier' }),
+            label: g.string({ description: 'Primary item label' }),
+            detail: g.optional(g.string({ description: 'Secondary detail line' })),
+            meta: g.optional(g.string({ description: 'Compact trailing metadata such as amount or date' })),
+            suggested: g.optional(g.nullable(g.string({ description: 'Suggested target value or null if unmatched' }))),
+            confidence: g.optional(g.number({ min: 0, max: 1, description: 'Model confidence between 0 and 1' })),
+            reason: g.optional(g.string({ description: 'Short explanation for the suggestion' })),
+          }),
+          { max: 50 },
+        ),
+        targets: g.array(
+          g.object({
+            value: g.string({ description: 'Target value submitted in matches' }),
+            label: g.string({ description: 'Target display label' }),
+            description: g.optional(g.string({ description: 'Optional helper context in picker' })),
+            group: g.optional(g.string({ description: 'Optional group heading in picker' })),
+          }),
+          { max: 100 },
+        ),
+        intent: g.string({ description: 'Action intent dispatched with { matches } when confirmed' }),
+        title: g.optional(g.string({ description: 'Card heading' })),
+        confirmLabel: g.optional(g.string({ description: 'Verb label on the confirm button' })),
+        allowUnmatched: g.optional(g.boolean({ default: false })),
+        searchable: g.optional(g.boolean({ default: false })),
+      },
+      render: ({ props, normalized, helpers }) => {
+        const surfaceVariant = normalized.flattenedSurface || helpers.insideSurface ? 'plain' : 'raised'
+        const canConfirm = helpers.canTrigger(props.intent)
+        return (
+          <MatchReview
+            title={props.title}
+            items={props.items}
+            targets={props.targets}
+            confirmLabel={props.confirmLabel}
+            allowUnmatched={props.allowUnmatched}
+            searchable={props.searchable}
+            variant={surfaceVariant}
+            animated={helpers.animated}
+            onConfirm={
+              canConfirm
+                ? (matches) => helpers.triggerAction({ intent: props.intent, values: { matches } })
+                : undefined
+            }
+          />
+        )
+      },
+    }),
+
+    defineReactPart({
+      name: 'ArtifactCard',
+      description: 'Summary card for a generated document, code, table, diagram, HTML preview, or file with explicit status and host-gated Open/Download actions.',
+      role: 'action',
+      positional: ['title'],
+      isRaisedSurface: () => true,
+      props: {
+        title: g.string({ description: 'Artifact title or file name' }),
+        kind: g.optional(g.enum(ARTIFACT_KINDS, { default: 'document', description: 'Semantic artifact category' })),
+        summary: g.optional(g.string({ description: 'Short summary of contents or recent change' })),
+        version: g.optional(g.string({ description: 'Optional version label such as "v2"' })),
+        meta: g.optional(g.string({ description: 'Optional size, count, or language metadata' })),
+        status: g.optional(g.enum(ARTIFACT_STATUSES, { default: 'ready', description: 'Explicit non-animated lifecycle status' })),
+        openIntent: g.optional(g.string({ description: 'Host intent dispatched when Open is pressed' })),
+        openLabel: g.optional(g.string({ description: 'Custom label for the Open button' })),
+        downloadIntent: g.optional(g.string({ description: 'Host intent dispatched when Download is pressed' })),
+        downloadLabel: g.optional(g.string({ description: 'Custom label for the Download button' })),
+        values: g.optional(g.record(g.value(), { description: 'Optional payload sent with openIntent or downloadIntent' })),
+      },
+      render: ({ props, normalized, helpers }) => {
+        const surfaceVariant = normalized.flattenedSurface || helpers.insideSurface ? 'plain' : 'raised'
+        const actionValues = props.values ?? { title: props.title, kind: props.kind ?? 'document' }
+        const openIntent = props.openIntent && helpers.canTrigger(props.openIntent) ? props.openIntent : undefined
+        const downloadIntent =
+          props.downloadIntent && helpers.canTrigger(props.downloadIntent) ? props.downloadIntent : undefined
+        return (
+          <ArtifactCard
+            title={props.title}
+            kind={props.kind}
+            summary={props.summary}
+            version={props.version}
+            meta={props.meta}
+            status={props.status}
+            openLabel={props.openLabel}
+            downloadLabel={props.downloadLabel}
+            variant={surfaceVariant}
+            animated={helpers.animated}
+            onOpen={openIntent ? () => helpers.triggerAction({ intent: openIntent, values: actionValues }) : undefined}
+            onDownload={
+              downloadIntent ? () => helpers.triggerAction({ intent: downloadIntent, values: actionValues }) : undefined
+            }
+          />
+        )
+      },
+    }),
   ]
 }
 
-/** Built-in Sigrid parts include Note for persistent conditions and Popover for optional explanations. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts. */
+/** Built-in 39-part Sigrid generative preset covering layouts (including Disclosure and Tabs), surfaces, content and data displays (including Note, Popover, ComparisonList, ChangeSummary and Progress), typed form fields (including multi-choice ChoiceField, NumberField, SliderField, DateField, DateRangeField and Checklist), and host-gated actions (Button, Suggestions, MatchReview and ArtifactCard; ActionReceipt stays host-only). Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts or diagrams with extendGenerativeLibrary, createGenerativeCharts and createGenerativeDiagrams. */
 export const SIGRID_GENERATIVE: GenerativeLibrary<React.ReactNode> = /* @__PURE__ */ createGenerativeLibrary({
   parts: CORE_GENERATIVE_PARTS,
 })
