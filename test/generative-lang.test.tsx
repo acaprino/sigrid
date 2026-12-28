@@ -838,8 +838,10 @@ describe('Block 1 Task 2: ComparisonList, ChangeSummary, Progress, Disclosure & 
     await clickControl(historyTab)
     expect(summaryTab.getAttribute('aria-selected')).toBe('false')
     expect(historyTab.getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByText('History panel body').closest('[hidden]')).toBeNull()
-    expect(screen.getByText('Summary panel body').closest('[hidden]')).not.toBeNull()
+    await waitFor(() => {
+      expect(screen.getByText('History panel body').closest('[hidden]')).toBeNull()
+      expect(screen.getByText('Summary panel body').closest('[hidden]')).not.toBeNull()
+    })
 
     cleanup()
     const nestedCardInTabs = [
