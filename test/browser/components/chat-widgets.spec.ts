@@ -165,12 +165,12 @@ test.describe('Chat widgets desktop contract', () => {
       const details = receipt.locator('[data-slot="disclosure-row"]')
       await expect(details).toHaveAttribute('aria-expanded', 'false')
       await expect(details).toContainText('Details')
-      await expect(receipt.getByText('Q4 Archive')).toBeHidden()
+      await expect(receipt.getByText('Q4 Archive', { exact: true })).toBeHidden()
 
       await details.click()
       await expect(details).toHaveAttribute('aria-expanded', 'true')
-      await expect(receipt.getByText('Q4 Archive')).toBeVisible()
-      await expect(receipt.getByText('14 invoices')).toBeVisible()
+      await expect(receipt.getByText('Q4 Archive', { exact: true })).toBeVisible()
+      await expect(receipt.getByText('14 invoices', { exact: true })).toBeVisible()
 
       await receipt.getByRole('button', { name: 'Undo', exact: true }).click()
       await expect(receipt).toHaveAttribute('data-status', 'undone')
@@ -206,7 +206,7 @@ test.describe('Chat widgets on touch mobile in dark RTL', () => {
 
     const receipt = stage.getByTestId('bench-action-receipt').locator('[data-slot="action-receipt"]')
     await receipt.locator('[data-slot="disclosure-row"]').tap()
-    await expect(receipt.getByText('Q4 Archive')).toBeVisible()
+    await expect(receipt.getByText('Q4 Archive', { exact: true })).toBeVisible()
     await expectNoHorizontalOverflow(stage)
 
     assertNoErrors()

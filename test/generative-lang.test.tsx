@@ -3,7 +3,7 @@
 // bounds (prototype keys, cycles, depth/node/size caps), R3/R4/ADHD structural normalization, system prompt generation,
 // form validation after gesture, `ConfirmDialog` gating, `Chat` fenced streaming via `generativePlugin`, and Italian words.
 import * as React from 'react'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { ITALIAN_WORDS, WordsProvider } from '../src'
 import { Chat } from '../src/assemblies'
@@ -29,6 +29,22 @@ import {
 afterEach(() => {
   cleanup()
 })
+
+async function flushZag() {
+  await act(async () => {
+    await Promise.resolve()
+    await Promise.resolve()
+  })
+}
+
+async function clickControl(element: Element) {
+  await flushZag()
+  await act(async () => {
+    fireEvent.click(element)
+    await Promise.resolve()
+    await Promise.resolve()
+  })
+}
 
 describe('sigrid-ui streaming parser & schema resolver', () => {
   test('resolves top-down forward references progressively as lines stream in', () => {
@@ -415,7 +431,7 @@ describe('Block 1 Task 1: g.nullable, multi-choice ChoiceField & typed form inpu
     }
   })
 
-  test('ChoiceField with multiple=true strips invalid/duplicate defaults, submits string[], validates required, and folds options 6+ behind a closed Disclosure', () => {
+  test('ChoiceField with multiple=true strips invalid/duplicate defaults, submits string[], validates required, and folds options 6+ behind a closed Disclosure', async () => {
     const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
     const program = [
       'root = Form([tags], intent="tags.save", submit="Save tags")',
@@ -459,18 +475,18 @@ describe('Block 1 Task 1: g.nullable, multi-choice ChoiceField & typed form inpu
     })
 
     // Expand disclosure, uncheck both selected values, and verify required blocks empty [].
-    fireEvent.click(more)
+    await clickControl(more)
     expect(more.getAttribute('aria-expanded')).toBe('true')
     expect(screen.getByText('Zeta').closest('[hidden]')).toBeNull()
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Beta' }))
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Zeta' }))
+    await clickControl(screen.getByRole('checkbox', { name: 'Beta' }))
+    await clickControl(screen.getByRole('checkbox', { name: 'Zeta' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save tags' }))
     expect(onAction).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('alert')).toBeTruthy()
 
     // Selecting one option clears the error and submits string[].
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Alpha' }))
+    await clickControl(screen.getByRole('checkbox', { name: 'Alpha' }))
     expect(screen.queryByRole('alert')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Save tags' }))
     expect(onAction).toHaveBeenCalledTimes(2)
@@ -529,7 +545,7 @@ describe('Block 1 Task 1: g.nullable, multi-choice ChoiceField & typed form inpu
     })
   })
 
-  test('SliderField renders role="slider" with visible unit readout, wires FormField help via aria-describedby, and submits numeric payload', () => {
+  test('SliderField renders role="slider" with visible unit readout, wires FormField help via aria-describedby, and submits numeric payload', async () => {
     const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
     const program = [
       'root = Form([budget], intent="budget.set", submit="Apply budget")',
@@ -537,7 +553,8 @@ describe('Block 1 Task 1: g.nullable, multi-choice ChoiceField & typed form inpu
     ].join('\n')
 
     const { container } = render(<GenerativeSurface code={program} onAction={onAction} />)
-    const slider = screen.getByRole('slider', { name: 'Allocation' })
+    await flushZag()
+    const slider = screen.getByRole('slider', { name: 'Allocation', hidden: true })
     expect(slider.getAttribute('aria-valuenow')).toBe('25')
     expect(slider.getAttribute('aria-valuetext')).toBe('25%')
     const helpNote = container.querySelector<HTMLElement>('[data-slot="field-help"]')
@@ -546,7 +563,16 @@ describe('Block 1 Task 1: g.nullable, multi-choice ChoiceField & typed form inpu
     expect(container.querySelector('[data-slot="field-label"]')?.getAttribute('for')).toBeNull()
     expect(container.querySelector('[data-slot="generative-slider-value"]')?.textContent).toBe('25%')
 
-    fireEvent.keyDown(slider, { key: 'ArrowRight' })
+    await act(async () => {
+      fireEvent.focus(slider)
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    await act(async () => {
+      fireEvent.keyDown(slider, { key: 'ArrowRight' })
+      await Promise.resolve()
+      await Promise.resolve()
+    })
     expect(slider.getAttribute('aria-valuenow')).toBe('30')
     expect(container.querySelector('[data-slot="generative-slider-value"]')?.textContent).toBe('30%')
 
@@ -777,7 +803,7 @@ describe('Block 1 Task 2: ComparisonList, ChangeSummary, Progress, Disclosure & 
     expect(screen.getByRole('alert').closest('[hidden]')).toBeNull()
   })
 
-  test('Tabs switches visible panels, rejects duplicate or empty tab IDs, and flattens a Card nested inside Tabs inside an outer Card', () => {
+  test('Tabs switches visible panels, rejects duplicate or empty tab IDs, and flattens a Card nested inside Tabs inside an outer Card', async () => {
     const duplicateIds = resolveGenerativeTree(
       'root = Tabs("Views", [{ id: "dup", label: "One", children: [Text("1")] }, { id: "dup", label: "Two", children: [Text("2")] }])',
       SIGRID_GENERATIVE,
@@ -809,7 +835,7 @@ describe('Block 1 Task 2: ComparisonList, ChangeSummary, Progress, Disclosure & 
     expect(screen.getByText('Summary panel body').closest('[hidden]')).toBeNull()
     expect(screen.getByText('History panel body').closest('[hidden]')).not.toBeNull()
 
-    fireEvent.click(historyTab)
+    await clickControl(historyTab)
     expect(summaryTab.getAttribute('aria-selected')).toBe('false')
     expect(historyTab.getAttribute('aria-selected')).toBe('true')
     expect(screen.getByText('History panel body').closest('[hidden]')).toBeNull()
@@ -1027,7 +1053,7 @@ describe('Block 1 Tasks 3 & 4: opt-in Charts & Diagrams adapters and Chat diagra
 })
 
 describe('Block 2 Task 5: MatchReview, Checklist, ArtifactCard & host-only ActionReceipt', () => {
-  test('MatchReview flattens inside Card with r4-nested-surface and dispatches intent with { matches } on confirm', () => {
+  test('MatchReview flattens inside Card with r4-nested-surface and dispatches intent with { matches } on confirm', async () => {
     const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
     const program = [
       'root = Card([review], title="Import review")',
@@ -1049,7 +1075,7 @@ describe('Block 2 Task 5: MatchReview, Checklist, ArtifactCard & host-only Actio
     expect(reviewEl?.className).not.toContain('bg-raised')
     expect(reviewEl?.className).not.toContain('shadow-xs')
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Confirm Acme Coffee' }))
+    await clickControl(screen.getByRole('checkbox', { name: 'Confirm Acme Coffee' }))
     fireEvent.click(screen.getByRole('button', { name: 'Apply matches' }))
     expect(onAction).toHaveBeenCalledWith({
       intent: 'matches.apply',
@@ -1064,7 +1090,7 @@ describe('Block 2 Task 5: MatchReview, Checklist, ArtifactCard & host-only Actio
     })
   })
 
-  test('Checklist submits checked IDs inside Form, enforces required when all unchecked, and works standalone with intent', () => {
+  test('Checklist submits checked IDs inside Form, enforces required when all unchecked, and works standalone with intent', async () => {
     const onFormAction = vi.fn<(event: GenerativeActionEvent) => void>()
     const formProgram = [
       'root = Form([plan], intent="deploy.run", submit="Run plan")',
@@ -1089,12 +1115,12 @@ describe('Block 2 Task 5: MatchReview, Checklist, ArtifactCard & host-only Actio
       nodeId: 'root',
     })
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Build bundle' }))
+    await clickControl(screen.getByRole('checkbox', { name: 'Build bundle' }))
     fireEvent.click(screen.getByRole('button', { name: 'Run plan' }))
     expect(onFormAction).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('alert')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Run smoke checks' }))
+    await clickControl(screen.getByRole('checkbox', { name: 'Run smoke checks' }))
     expect(screen.queryByRole('alert')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Run plan' }))
     expect(onFormAction).toHaveBeenCalledTimes(2)
@@ -1118,7 +1144,7 @@ describe('Block 2 Task 5: MatchReview, Checklist, ArtifactCard & host-only Actio
     expect(standalone.container.querySelector('[data-slot="action-checklist"]')?.getAttribute('data-variant')).toBe(
       'raised',
     )
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Archive draft' }))
+    await clickControl(screen.getByRole('checkbox', { name: 'Archive draft' }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirm tasks' }))
     expect(onStandaloneAction).toHaveBeenCalledWith({
       intent: 'tasks.confirm',

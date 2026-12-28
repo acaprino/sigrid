@@ -39,6 +39,22 @@ function queryRequired<T extends Element>(root: ParentNode, selector: string): T
   return el
 }
 
+async function flushZag() {
+  await act(async () => {
+    await Promise.resolve()
+    await Promise.resolve()
+  })
+}
+
+async function clickControl(element: Element) {
+  await flushZag()
+  await act(async () => {
+    fireEvent.click(element)
+    await Promise.resolve()
+    await Promise.resolve()
+  })
+}
+
 const MATCH_TARGETS: readonly MatchTarget[] = [
   { value: 'travel', label: 'Travel', group: 'Expenses' },
   { value: 'meals', label: 'Meals', group: 'Expenses' },
@@ -108,7 +124,7 @@ describe('MatchReview', () => {
 
     // Check row-1, then trigger a server row error on row-1.
     const row1Check = screen.getByRole('checkbox', { name: 'Confirm Air France' }) as HTMLInputElement
-    fireEvent.click(row1Check)
+    await clickControl(row1Check)
     expect(row1Check.checked).toBe(true)
     expect(screen.getByRole('status').textContent).toBe('1 of 2 confirmed')
     expect(onValueChange).toHaveBeenLastCalledWith({
@@ -145,23 +161,23 @@ describe('MatchReview', () => {
     })
   })
 
-  test('filters rows across All, Needs review and Confirmed', () => {
+  test('filters rows across All, Needs review and Confirmed', async () => {
     render(<MatchReview items={MATCH_ITEMS} targets={MATCH_TARGETS} />)
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Confirm Air France' }))
+    await clickControl(screen.getByRole('checkbox', { name: 'Confirm Air France' }))
     expect(screen.getByRole('status').textContent).toBe('1 of 2 confirmed')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Needs review' }))
-    expect(screen.queryByText('Air France')).toBeNull()
-    expect(screen.getByText('Linear Inc.')).toBeTruthy()
+    await clickControl(screen.getByRole('button', { name: 'Needs review' }))
+    expect(screen.queryByRole('combobox', { name: 'Air France' })).toBeNull()
+    expect(screen.getByRole('combobox', { name: 'Linear Inc.' })).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmed' }))
-    expect(screen.getByText('Air France')).toBeTruthy()
-    expect(screen.queryByText('Linear Inc.')).toBeNull()
+    await clickControl(screen.getByRole('button', { name: 'Confirmed' }))
+    expect(screen.getByRole('combobox', { name: 'Air France' })).toBeTruthy()
+    expect(screen.queryByRole('combobox', { name: 'Linear Inc.' })).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: 'All' }))
-    expect(screen.getByText('Air France')).toBeTruthy()
-    expect(screen.getByText('Linear Inc.')).toBeTruthy()
+    await clickControl(screen.getByRole('button', { name: 'All' }))
+    expect(screen.getByRole('combobox', { name: 'Air France' })).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Linear Inc.' })).toBeTruthy()
   })
 
   test('supports Mark all confirmed, shows informative empty filter states with Show all, and marks Corrected without confidence', async () => {
@@ -177,10 +193,10 @@ describe('MatchReview', () => {
     )
 
     // Empty Confirmed filter explains the state and offers Show all.
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmed' }))
+    await clickControl(screen.getByRole('button', { name: 'Confirmed' }))
     expect(screen.getByText(DEFAULT_WORDS.matchReview.noneConfirmed)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: DEFAULT_WORDS.matchReview.showAll }))
-    expect(screen.getByText('Air France')).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Air France' })).toBeTruthy()
 
     // Editing a row with no confidence still displays Corrected at legible size.
     const airFranceTrigger = screen.getByRole('combobox', { name: 'Air France' })
@@ -197,11 +213,11 @@ describe('MatchReview', () => {
     expect(screen.queryByRole('button', { name: DEFAULT_WORDS.matchReview.markAllConfirmed })).toBeNull()
 
     // Empty Needs review filter confirms all items are reviewed and offers Show all.
-    fireEvent.click(screen.getByRole('button', { name: 'Needs review' }))
+    await clickControl(screen.getByRole('button', { name: 'Needs review' }))
     expect(screen.getByText(DEFAULT_WORDS.matchReview.allConfirmed)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: DEFAULT_WORDS.matchReview.showAll }))
-    expect(screen.getByText('Air France')).toBeTruthy()
-    expect(screen.getByText('Linear Inc.')).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Air France' })).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Linear Inc.' })).toBeTruthy()
   })
 
   test('renders SearchableSelect when targets exceed 12 or searchable is enabled', async () => {
@@ -292,7 +308,7 @@ describe('MatchReview', () => {
 
     const row1Check = screen.getByRole('checkbox', { name: 'Confirm Air France' }) as HTMLInputElement
     expect(row1Check.disabled).toBe(false)
-    fireEvent.click(row1Check)
+    await clickControl(row1Check)
     expect(row1Check.checked).toBe(true)
     expect(screen.getByRole('status').textContent).toBe('1 of 2 confirmed')
 
@@ -321,9 +337,9 @@ describe('MatchReview', () => {
     })
 
     // Confirm row-1 and filter to Needs review so row-1 is hidden when validation fails on row-1.
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Confirm Air France' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Needs review' }))
-    expect(screen.queryByText('Air France')).toBeNull()
+    await clickControl(screen.getByRole('checkbox', { name: 'Confirm Air France' }))
+    await clickControl(screen.getByRole('button', { name: 'Needs review' }))
+    expect(screen.queryByRole('combobox', { name: 'Air France' })).toBeNull()
 
     const submitButton = screen.getByRole('button', { name: 'Confirm matches' })
     fireEvent.click(submitButton)
@@ -340,7 +356,7 @@ describe('MatchReview', () => {
 
     await waitFor(() => {
       expect(submitButton.getAttribute('aria-busy')).toBeNull()
-      expect(screen.getByText('Air France')).toBeTruthy()
+      expect(screen.getByRole('combobox', { name: 'Air France' })).toBeTruthy()
     })
 
     expect(screen.getByRole('button', { name: 'All' }).getAttribute('aria-pressed')).toBe('true')
@@ -399,7 +415,7 @@ const CHECKLIST_ITEMS: readonly ChecklistItem[] = [
 ]
 
 describe('ActionChecklist', () => {
-  test('initializes from item.checked !== false, shows selectedCount, and updates onCheckedIdsChange on click', () => {
+  test('initializes from item.checked !== false, shows selectedCount, and updates onCheckedIdsChange on click', async () => {
     const onCheckedIdsChange = vi.fn<(ids: string[]) => void>()
 
     render(
@@ -420,18 +436,18 @@ describe('ActionChecklist', () => {
     expect(step2.checked).toBe(true)
     expect(step3.checked).toBe(false)
 
-    fireEvent.click(step3)
+    await clickControl(step3)
     expect(step3.checked).toBe(true)
     expect(screen.getByText('3 of 3 selected')).toBeTruthy()
     expect(onCheckedIdsChange).toHaveBeenLastCalledWith(['step-1', 'step-2', 'step-3'])
 
-    fireEvent.click(step1)
+    await clickControl(step1)
     expect(step1.checked).toBe(false)
     expect(screen.getByText('2 of 3 selected')).toBeTruthy()
     expect(onCheckedIdsChange).toHaveBeenLastCalledWith(['step-2', 'step-3'])
   })
 
-  test('keeps locked items disabled with visible lockedReason and preserves them in onConfirm', () => {
+  test('keeps locked items disabled with visible lockedReason and preserves them in onConfirm', async () => {
     const onCheckedIdsChange = vi.fn<(ids: string[]) => void>()
     const onConfirm = vi.fn<(checkedIds: readonly string[], added: readonly string[]) => void>()
     const items: readonly ChecklistItem[] = [
@@ -463,12 +479,13 @@ describe('ActionChecklist', () => {
     const reasonEl = queryRequired<HTMLParagraphElement>(lockedRow, '[data-slot="action-checklist-locked-reason"]')
     expect(lockedCheckbox.getAttribute('aria-describedby')).toContain(reasonEl.id)
 
-    fireEvent.click(lockedCheckbox)
+    await clickControl(lockedCheckbox.closest('label') ?? lockedCheckbox)
     expect(lockedCheckbox.checked).toBe(true)
+    expect(lockedCheckbox.getAttribute('aria-checked')).toBe('true')
     expect(onCheckedIdsChange).not.toHaveBeenCalled()
 
     const notifyCheckbox = screen.getByRole('checkbox', { name: 'Notify channel' }) as HTMLInputElement
-    fireEvent.click(notifyCheckbox)
+    await clickControl(notifyCheckbox)
     expect(onCheckedIdsChange).toHaveBeenCalledWith(['audit'])
     expect(screen.getByText('1 of 2 selected')).toBeTruthy()
 
@@ -550,7 +567,7 @@ describe('ActionChecklist', () => {
     )
 
     const step2 = screen.getByRole('checkbox', { name: 'Purge CDN' }) as HTMLInputElement
-    fireEvent.click(step2)
+    await clickControl(step2)
     expect(step2.checked).toBe(true)
     expect(screen.getByText('2 of 2 selected')).toBeTruthy()
 
