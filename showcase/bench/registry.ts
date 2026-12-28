@@ -75,6 +75,7 @@ export const BENCH_PARTS = {
   chat: () => import('./chat'),
   'editable-requests': () => import('./editable-requests'),
   'chat-parts': () => import('./chat-parts'),
+  'chat-widgets': () => import('./chat-widgets'),
   'generative-ui': () => import('./generative-ui'),
   'agent-workflows': () => import('./agent-workflows'),
   'run-timeline': () => import('./run-timeline'),

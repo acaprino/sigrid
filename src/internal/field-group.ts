@@ -40,8 +40,8 @@ export function useFieldRow(): FieldContextValue | null {
   return React.useContext(FieldRowContext)
 }
 
-/** Ark gives the id of a group of choices to its parts under these names, never to an element as it is. */
-const GROUP_IDS = ['toggle-group', 'radio-group']
+/** Ark gives the id of a group of choices or slider to its parts under these names, never to an element as it is. */
+const GROUP_IDS = ['toggle-group', 'radio-group', 'slider']
 
 /**
  * What the visible label of a field points at: its control, or nothing for a group of choices (`ToggleGroup`,

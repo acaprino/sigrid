@@ -47,6 +47,8 @@ export type ChangeSummaryProps = {
   icon?: IconName | React.ReactNode | undefined
   /** The rows to display, in order. */
   changes: readonly MetricChange[]
+  /** `'raised'` (default): standalone card. `'plain'`: omits the outer card surface when nested inside a `Card` (R4). */
+  variant?: 'raised' | 'plain' | undefined
   /** Rows added after the first paint fade in. Absent: follows `MotionProvider`. */
   animated?: boolean | undefined
   className?: string | undefined
@@ -64,7 +66,7 @@ function resolveTone(tone: ChangeTone | undefined): ChangeTone {
 }
 
 /** Compact summary card showing what changed since the last scan, run or period, one item per hairline row. */
-function ChangeSummary({ title, period, icon, changes, animated, className }: ChangeSummaryProps) {
+function ChangeSummary({ title, period, icon, changes, variant = 'raised', animated, className }: ChangeSummaryProps) {
   const words = useWords().changeSummary
   // The rows become Motion's with the chunk: a row's link or button keeps the focus while the chunk arrives.
   const [root, setRoot] = React.useState<HTMLElement | null>(null)
@@ -88,15 +90,17 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
     <section
       ref={setRoot}
       data-slot="change-summary"
+      data-variant={variant}
       aria-label={heading}
       className={cn(
-        'w-full min-w-0 overflow-hidden rounded-lg bg-raised text-ink shadow-xs',
+        'w-full min-w-0 overflow-hidden text-ink',
+        variant === 'raised' && 'rounded-lg bg-raised shadow-xs',
         className,
       )}
     >
       <header
         data-slot="change-summary-head"
-        className="flex min-h-11 items-center justify-between gap-3 px-4 py-2"
+        className={cn('flex min-h-11 items-center justify-between gap-3 py-2', variant === 'raised' ? 'px-4' : 'px-0')}
       >
         <span data-slot="change-summary-title" className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-ink">
           <span data-slot="change-summary-icon" aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute">
@@ -140,7 +144,11 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
                 {...(later.current ? motion?.arrive('row-enter') : null)}
                 data-slot="change-summary-row"
                 data-tone={tone}
-                className={cn("border-t border-line px-4 py-3 pointer-coarse:min-h-13", item.onOpen && "relative hover:bg-ink/5")}
+                className={cn(
+                  'border-t border-line py-3 pointer-coarse:min-h-13',
+                  variant === 'raised' ? 'px-4' : 'px-0',
+                  item.onOpen && 'relative hover:bg-ink/5',
+                )}
               >
                 <dt
                   data-slot="change-summary-label"

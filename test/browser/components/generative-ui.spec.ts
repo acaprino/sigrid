@@ -192,6 +192,108 @@ test.describe('GenerativeSurface & generativePlugin desktop contract', () => {
       await toggle.click()
     })
 
+    await test.step('extended generative library renders Tabs, typed fields, R4-flattened ChangeSummary, charts, Diagram, MatchReview, ArtifactCard and chat diagramPlugin', async () => {
+      const extendedSection = stage.getByTestId('generative-extended-section')
+      await expect(extendedSection.locator('[data-slot="generative-surface"]')).toHaveAttribute('data-state', 'ready')
+
+      // Tab 1: Form with multi-choice ChoiceField (>5 options folding behind Disclosure), NumberField(defaultValue=0, required=true),
+      // SliderField, DateField, DateRangeField and Checklist.
+      const multiGroup = extendedSection.locator('[data-slot="generative-choice-field"][data-multiple]')
+      await expect(multiGroup.getByRole('checkbox', { name: 'Email', exact: true })).toBeChecked()
+      await expect(multiGroup.getByRole('checkbox', { name: 'Weekly digest', exact: true })).toBeHidden()
+      await multiGroup.getByRole('button', { name: 'More options (2)', exact: true }).click()
+      const digest = multiGroup.getByRole('checkbox', { name: 'Weekly digest', exact: true })
+      await expect(digest).toBeVisible()
+      await digest.locator('..').click()
+      await expect(digest).toBeChecked()
+
+      await expect(extendedSection.getByRole('spinbutton', { name: /Extra seats/ })).toHaveValue('0')
+      await expect(extendedSection.getByRole('slider', { name: 'Budget cap', exact: true })).toHaveAttribute(
+        'aria-valuenow',
+        '40',
+      )
+      await expect(extendedSection.locator('[data-slot="generative-slider-value"]')).toHaveText('40%')
+      await expect(extendedSection.getByRole('button', { name: /Launch date/ })).toContainText('November 12, 2026')
+      await expect(extendedSection.getByRole('button', { name: /Rollout window/ })).toContainText('November 14')
+
+      const checklist = extendedSection.locator('[data-slot="action-checklist"]')
+      await expect(checklist.getByRole('checkbox', { name: 'Freeze schema', exact: true })).toBeDisabled()
+      const notify = checklist.getByRole('checkbox', { name: 'Email subscribers', exact: true })
+      await notify.locator('..').click()
+      await expect(notify).toBeChecked()
+
+      // Submitting with NumberField at 0 passes required=true and emits all typed field payloads.
+      await extendedSection.getByRole('button', { name: 'Save plan', exact: true }).click()
+      await expect(extendedSection.getByRole('alert')).toHaveCount(0)
+      await expect(telemetry).toContainText('event:plan.save:false:')
+      await expect(telemetry).toContainText('"seats":0')
+      await expect(telemetry).toContainText('"channels":["email","digest"]')
+      await expect(telemetry).toContainText('"budget":40')
+      await expect(telemetry).toContainText('"launch":"2026-11-12"')
+      await expect(telemetry).toContainText('"start":"2026-11-14"')
+      await expect(telemetry).toContainText('"end":"2026-11-18"')
+      await expect(telemetry).toContainText('"steps":["prep","qa","notify"]')
+
+      // Tab 2: ComparisonList (with null -> Not available), ChangeSummary flattened inside Card (R4), Progress,
+      // ComboChart, Treemap, Heatmap, Diagram, MatchReview and ArtifactCard.
+      await extendedSection.getByRole('tab', { name: 'Visuals & review', exact: true }).click()
+      await expect(extendedSection.getByRole('table', { name: 'Hosting plans', exact: true })).toContainText(
+        'Not available',
+      )
+      await expect(extendedSection.locator('[data-slot="change-summary"]')).toHaveAttribute('data-variant', 'plain')
+      const surfaceConflicts = await page.evaluate(() => {
+        const w = window as unknown as { __sigridSurfaces?: { conflicts: () => readonly unknown[] } }
+        return w.__sigridSurfaces?.conflicts().length ?? 0
+      })
+      expect(surfaceConflicts).toBe(0)
+
+      const progress = extendedSection.getByRole('progressbar', { name: 'Rollout progress', exact: true })
+      await expect(progress).toHaveAttribute('aria-valuenow', '68')
+      await expect(progress).toHaveAttribute('aria-valuetext', '68%')
+
+      const comboSvg = extendedSection.locator('figure[data-slot="chart"] svg.recharts-surface')
+      await expect(comboSvg).toBeVisible()
+      await expect.poll(async () => (await comboSvg.boundingBox())?.width ?? 0).toBeGreaterThan(80)
+      await expect.poll(async () => (await comboSvg.boundingBox())?.height ?? 0).toBeGreaterThan(80)
+
+      await expect(extendedSection.locator('figure[data-slot="treemap"] [data-slot="treemap-tile"]')).toHaveCount(3)
+      await expect(extendedSection.locator('figure[data-slot="heatmap"]')).toBeVisible()
+      await expect(extendedSection.locator('figure[data-slot="heatmap"] [data-slot="heatmap-cell"]').first()).toBeVisible()
+
+      const genDiagramSvg = extendedSection.locator('[data-slot="diagram"][data-type="c4-container"] svg[data-slot="diagram-notation"]')
+      await expect(genDiagramSvg).toHaveAccessibleName('Order pipeline')
+      await expect(genDiagramSvg.locator('[data-slot="diagram-node"]')).toHaveCount(3)
+
+      const genMatch = extendedSection.locator('[data-slot="match-review"]')
+      await expect(genMatch).toBeVisible()
+      await genMatch.getByRole('button', { name: 'Confirm matches', exact: true }).click()
+      await expect(telemetry).toContainText('event:matches.apply:false:')
+
+      const genArtifact = extendedSection.locator('[data-slot="artifact-card"]')
+      await expect(genArtifact).toContainText('Q4 rollout brief')
+      await genArtifact.getByRole('button', { name: 'Open', exact: true }).click()
+      await expect(telemetry).toContainText('event:artifact.open:false:')
+
+      // Return to Tab 1 before responsive sweep.
+      await extendedSection.getByRole('tab', { name: 'Plan & inputs', exact: true }).click()
+
+      // Chat diagramPlugin: Zoom in and Show source inside generative-chat-section.
+      const chatDiagram = chatSection.locator('[data-slot="diagram"][data-type="c4-context"]')
+      await expect(chatDiagram).toBeVisible()
+      const chatDiagramSvg = chatDiagram.locator('svg[data-slot="diagram-notation"]')
+      const baseWidth = (await chatDiagramSvg.boundingBox())!.width
+      await chatDiagram.getByRole('button', { name: 'Zoom in', exact: true }).click()
+      await expect(chatDiagram.getByRole('button', { name: 'Reset zoom', exact: true })).toHaveText('125%')
+      await expect.poll(async () => (await chatDiagramSvg.boundingBox())?.width ?? 0).toBeGreaterThan(baseWidth)
+      await chatDiagram.getByRole('button', { name: 'Reset zoom', exact: true }).click()
+
+      await chatDiagram.getByRole('button', { name: 'Show source', exact: true }).click()
+      await expect(chatDiagram).toContainText('"c4-context"')
+      await expect(chatDiagram).toContainText('Edge CDN')
+      await chatDiagram.getByRole('button', { name: 'Hide source', exact: true }).click()
+      await expect(chatDiagram).not.toContainText('"c4-context"')
+    })
+
     await test.step('responsive viewport, container width, dark scheme, and physical RTL mirroring sweep', async () => {
       await stage.getByRole('heading', { level: 1 }).click()
       await waitFrames(page, 2)

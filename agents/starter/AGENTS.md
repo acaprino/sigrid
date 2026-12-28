@@ -37,24 +37,33 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   `docs/patterns.md` (A diagram read at a glance).
 - For UML, C4, DAG, DFD or a generic graph, see `docs/diagrams.md` and `agents/diagrams.md` in the installed
   package. Use `Diagram` from `@acaprino/sigrid/graph`. Import `@acaprino/sigrid/graph.css` for the canvas.
-  For JSON in Markdown use `diagramPlugin`. Cite source files outside the fence and omit private values.
-- For AI agent chats, Chain of Thought, live steering and human-in-the-loop pauses, compose `Chat` (with
-  `thoughtSteps`, `steer`, `onQueue`, `onSteer`, `inquiries` and `permissions`), `ChainOfThought`, `Inquiry`,
-  `PermissionRequest`, `AgentTrail` and `AgentSteering` (`composer={false}` beside `Chat`) rather than custom
-  accordions or inline form cards (`docs/ai-documents.md`). Show the app's own data inside a turn with `card` parts,
-  `Chat cards` and `defineChatCard`. When the chat fills a page, keep its title in the
-  column of the messages (“A chat as wide as the page”).
+  For JSON fences in `Chat.plugins`, `MarkdownBlocks` or `MarkdownDocument`, use `diagramPlugin` or
+  `createDiagramPlugin` (default zoom, raw source toggle and SVG/PNG export without `graph.css`; optional
+  `{ diagram: Diagram, interactive: true }` with `graph.css`). For diagrams inside `sigrid-ui`, opt in with
+  `createGenerativeDiagrams({ Diagram })`. Cite source files outside the fence and omit private values.
+- For AI agent chats, Chain of Thought, live steering and human-in-the-loop pauses, compose `Chat` using ordered
+  `ChatMessage.parts` (`ChatPart`) and `Chat.cards` (`defineChatCard`) rather than legacy per-category fields
+  (`thoughtSteps`, `inquiries`, `permissions`) or custom accordions (`docs/ai-documents.md`). Wire `steer`,
+  `onQueue`, `onSteer`, `ChainOfThought`, `Inquiry`, `PermissionRequest`, `AgentTrail`, `AgentSteering`
+  (`composer={false}` beside `Chat`) and `Chat.plugins` (`generativePlugin`, `diagramPlugin` / `createDiagramPlugin`,
+  `mermaidPlugin`). Pass `fields` (`RequestField`, `docs/chat-editable-requests.md`) for editable corrections before
+  answering or approving, and compose `MatchReview` (`/assemblies`), `ActionChecklist` (`/components`), `ArtifactCard`
+  (`/components`) and **host-only** `ActionReceipt` (`/components`) standalone or in `Chat.cards`. When the chat fills
+  a page, keep its title in the column of the messages (“A chat as wide as the page”).
 - Read “Feedback and overlays” in `docs/screen-rules.md`. Start in place. Name icons with `Tooltip`,
   open local options in `Popover`, report results through the starter's `Toasts` and keep problems in
   `Note`. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for short phone tasks and `Dialog` for focused work.
   Offer Undo after routine reversible changes and ask once in `ConfirmDialog` before a sensitive or irreversible one.
-- For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
-  Generate `Note` for a lasting condition and `Popover(label, body)` for optional details. The app owns
-  success messages, Undo, permissions and sensitive confirmations.
+- For model-generated interfaces use `@acaprino/sigrid/generative` and the 39 core parts + 7 chart adapters
+  (`createGenerativeCharts`) + 1 diagram adapter (`createGenerativeDiagrams`) listed in
+  `docs/ai-documents.md` (“Available generative parts”).
+  Generate `Note` for a lasting condition and `Popover(label, body)` for optional details; `MatchReview`, `Checklist`
+  (`ActionChecklist`) and `ArtifactCard` are available in `SIGRID_GENERATIVE`, while `ActionReceipt` stays **host-only**
+  (the app owns completed-action receipts, Undo, permissions and sensitive confirmations).
   Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
   `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
   Define allowed intents, validation and confirmations in `actions`. Recheck permissions in the host.
-  Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
+  Use `@acaprino/sigrid/generative/core` (including `g.nullable`) for parsing without React. Never inject model HTML.
 - Compose Sigrid parts and wire them to app data. Keep `src/app.css` limited to the starter setup.
   Add no custom classes, inline styling, replacement controls or other UI library.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the `gap` of `Column`, `Cluster` and `Grid`.

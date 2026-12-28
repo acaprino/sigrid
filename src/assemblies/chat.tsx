@@ -11,9 +11,11 @@
 // `Stop` stays fixed at the end of `PromptInput` (R14) while `onQueue` (Enter) and `onSteer` (Ctrl/Cmd+Enter or «Now»)
 // let the person queue the next turn or redirect the active turn in flight. The suggestions, the chips and the field
 // stand in the column of the thread, so on a wide page their edges are those of the messages.
-// What a turn holds is an ordered list of parts (`parts`, in `chat-model.ts`): text, cards of the app (`cards`),
-// questions and approvals stay in the order they came, before and after they are answered. A turn is drawn again only
-// when its message object changes. A card that throws shows a note in its place and the chat goes on.
+// What a turn holds is an ordered list of parts (`parts`, in `chat-model.ts`): text (with optional Markdown `plugins`
+// such as `generativePlugin`, `diagramPlugin` / `createDiagramPlugin`, and `mermaidPlugin`), cards of the app (`cards`,
+// registered via `defineChatCard`), questions and approvals stay in the order they came, before and after they are
+// answered. A turn is drawn again only when its message object changes. A card that throws shows a note in its place
+// and the chat goes on.
 // What waits for the person: the log is no longer busy, one region outside it says what is asked, once, without
 // moving the focus, and a button over the end of the thread leads to the requests out of sight. `reveal` leads to one
 // part from elsewhere in the app.
@@ -131,7 +133,7 @@ export type ChatProps = {
   onDraftChange?: ((text: string) => void) | undefined
   /** The app's tools in the field's row (attach a file, choose a model). */
   tools?: React.ReactNode
-  /** Optional Markdown fence plugins for assistant answers (for example `generativePlugin` from `@acaprino/sigrid/generative` or `mermaidPlugin`). */
+  /** Optional Markdown fence plugins for assistant answers (for example `generativePlugin` from `@acaprino/sigrid/generative`, `diagramPlugin` / `createDiagramPlugin` from `@acaprino/sigrid/graph`, or `mermaidPlugin` from `@acaprino/sigrid/mermaid`). */
   plugins?: readonly MarkdownPlugin[] | undefined
   /** Its buttons answer the press and its hints enter with a movement. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
@@ -453,7 +455,7 @@ function useOutOfView(root: React.RefObject<HTMLElement | null>, pending: readon
   return out
 }
 
-/** A whole chat with an assistant: the thread, thinking/CoT, tool calls, HIL inquiries, live steering and the field. */
+/** A whole chat with an assistant: ordered turn `parts` and app `cards` (`defineChatCard`), `Reasoning` / `ChainOfThought`, `AgentTrail`, `ToolCall`, `Inquiry`, `PermissionRequest`, Markdown `plugins` (`generativePlugin`, `diagramPlugin` / `createDiagramPlugin`, `mermaidPlugin`), live steering and the field. */
 function Chat({
   messages,
   onSend,

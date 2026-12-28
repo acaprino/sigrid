@@ -99,6 +99,7 @@ import { Kanban } from './kanban'
 import { DictationShowcase } from './dictation'
 import { AudioPlayback, Voice } from './voice'
 import { ModelDemo, TemplateDemo, BranchDemo, AlternativeDemo, CitedDemo, SearchDemo, DiffDemo, FieldDemo, MaskDemo, AssistantDemo, RevisionDemo, ExtractionDemo, RedactionDemo } from './demos/ai-documents'
+import { ActionChecklistShowcase, ActionReceiptShowcase, ArtifactCardShowcase, MatchReviewShowcase } from './demos/chat-widgets'
 import { ResponseStreamShowcase } from './response-stream'
 import { GenerativeUIShowcase } from './generative-ui'
 import {
@@ -691,7 +692,11 @@ function ShowcaseShellBody({
       case 'conversation': return <ConversationParts animated={animated} />
       case 'inquiry': return <InquiryParts animated={animated} />
       case 'chain-of-thought': return <ChainOfThoughtParts animated={animated} />
+      case 'action-checklist': return <ActionChecklistShowcase animated={animated} />
+      case 'artifact-card': return <ArtifactCardShowcase animated={animated} />
+      case 'action-receipt': return <ActionReceiptShowcase animated={animated} />
       case 'chat': return <ChatParts animated={animated} />
+      case 'match-review': return <MatchReviewShowcase animated={animated} />
       case 'agent-steering': return <Steering animated={animated} />
       case 'agent-handoff': return <AgentHandoffShowcase animated={animated} />
       case 'trace-waterfall': return <TraceWaterfallShowcase animated={animated} />

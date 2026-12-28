@@ -27,9 +27,12 @@ test('the published agent catalogue matches the source and finds icons by meanin
   const lookup = execFileSync(process.execPath, [
     `${root}bin/sigrid-catalog.mjs`, 'auditPage', 'AuditOptions', 'AuditRule', 'RULES', 'DockviewApi',
     'SIGRID_GENERATIVE', 'parseGenerativeProgram', 'GenerativeSurface', 'GenerativeActions', 'Combobox', 'AvatarGroup', 'AvatarGroupProps', 'AvatarPicker', 'Conversation', 'DecisionInbox', 'Heatmap',
+    'ChatPart', 'RequestField', 'createGenerativeDiagrams', 'createDiagramPlugin', 'MatchReview', 'ActionChecklist', 'ArtifactCard', 'ActionReceipt',
   ], { encoding: 'utf8' })
   expect(lookup).toContain("import { parseGenerativeProgram } from '@acaprino/sigrid/generative/core'")
   expect(lookup).toContain("import { GenerativeSurface } from '@acaprino/sigrid/generative'")
+  expect(lookup).toContain("import { createGenerativeDiagrams } from '@acaprino/sigrid/generative'")
+  expect(lookup).toContain("import { createDiagramPlugin } from '@acaprino/sigrid/graph'")
   expect(lookup).toContain(".prompt({ mode: 'fenced' })")
   expect(lookup).toContain('Map intent names to GenerativeActionRule')
   expect(lookup).toContain("import { Combobox } from '@acaprino/sigrid/primitives'")
@@ -38,12 +41,37 @@ test('the published agent catalogue matches the source and finds icons by meanin
   expect(lookup).toContain("import { AvatarPicker } from '@acaprino/sigrid/avatar-picker'")
   expect(lookup).toContain("import { Conversation } from '@acaprino/sigrid/components'")
   expect(lookup).toContain("import { DecisionInbox } from '@acaprino/sigrid/assemblies'")
+  expect(lookup).toContain("import { MatchReview } from '@acaprino/sigrid/assemblies'")
+  expect(lookup).toContain("import { ActionChecklist } from '@acaprino/sigrid/components'")
+  expect(lookup).toContain("import { ArtifactCard } from '@acaprino/sigrid/components'")
+  expect(lookup).toContain("import { ActionReceipt } from '@acaprino/sigrid/components'")
+  expect(lookup).toContain("import type { ChatPart } from '@acaprino/sigrid/assemblies'")
+  expect(lookup).toContain("import type { RequestField } from '@acaprino/sigrid/components'")
   expect(lookup).toContain("import { Heatmap } from '@acaprino/sigrid/chart'")
   expect(lookup).toContain("import { auditPage } from '@acaprino/sigrid/page-audit'")
   expect(lookup).toContain("import type { AuditOptions } from '@acaprino/sigrid/page-audit'")
   expect(lookup).toContain("import type { AuditRule } from '@acaprino/sigrid/page-audit'")
   expect(lookup).toContain("import { RULES } from '@acaprino/sigrid/page-audit'")
   expect(lookup).toContain("import type { DockviewApi } from '@acaprino/sigrid/dock'")
+  type CatalogField = { name: string; type: string; required?: boolean }
+  type CatalogTypeEntry = { name: string; kind: string; from: string; fields?: CatalogField[] }
+  const unionTypes = JSON.parse(execFileSync(process.execPath, [
+    `${root}bin/sigrid-catalog.mjs`, 'ChatPart', 'RequestField', '--json',
+  ], { encoding: 'utf8' })) as CatalogTypeEntry[]
+  const chatPart = unionTypes.find((entry) => entry.name === 'ChatPart')
+  expect(chatPart).toMatchObject({ kind: 'type', from: '@acaprino/sigrid/assemblies' })
+  expect(chatPart?.fields?.length ?? 0).toBeGreaterThan(0)
+  const chatPartType = chatPart?.fields?.find((field) => field.name === 'type')?.type ?? ''
+  for (const kind of ['text', 'reasoning', 'steps', 'trail', 'tool', 'steer', 'inquiry', 'permission', 'card']) {
+    expect(chatPartType, `ChatPart.type includes ${kind}`).toMatch(new RegExp(`["']${kind}["']`))
+  }
+  const requestField = unionTypes.find((entry) => entry.name === 'RequestField')
+  expect(requestField).toMatchObject({ kind: 'type', from: '@acaprino/sigrid/components' })
+  expect(requestField?.fields?.length ?? 0).toBeGreaterThan(0)
+  const requestFieldType = requestField?.fields?.find((field) => field.name === 'type')?.type ?? ''
+  for (const kind of ['text', 'number', 'date', 'range', 'choice', 'switch']) {
+    expect(requestFieldType, `RequestField.type includes ${kind}`).toMatch(new RegExp(`["']${kind}["']`))
+  }
   const search = (query: string) => spawnSync(process.execPath, [`${root}bin/sigrid-catalog.mjs`, '--search-icons', query, '--json'], { encoding: 'utf8' })
   const meanings = {
     'camera da letto': 'bed', 'proof of payment': 'receipt', borsellino: 'wallet', spiccioli: 'coins',
@@ -86,3 +114,19 @@ test('Antidraw discovery links to the agent handoff in the showcase', () => {
   const result = execFileSync(process.execPath, [`${root}bin/sigrid-catalog.mjs`, '--search', 'Antidraw', '--json'], { encoding: 'utf8' })
   expect(JSON.parse(result)[0]).toMatchObject({ href: '?view=agents#agents-canvas' })
 })
+
+test('bilingual showcase discovery finds AI workflow parts by English and Italian terms', () => {
+  const queries: readonly [query: string, anchor: string][] = [
+    ['classificazione', '#match-review'],
+    ['matcher', '#match-review'],
+    ['checklist', '#action-checklist'],
+    ['artefatto', '#artifact-card'],
+    ['ricevuta', '#action-receipt'],
+  ]
+  for (const [query, anchor] of queries) {
+    const result = spawnSync(process.execPath, [`${root}bin/sigrid-catalog.mjs`, '--search', query, '--json'], { encoding: 'utf8' })
+    expect(result.status, `${query}: ${result.stderr}`).toBe(0)
+    const hrefs = (JSON.parse(result.stdout) as { href: string }[]).map((entry) => entry.href)
+    expect(hrefs.some((href) => href.includes(anchor)), `${query}: expected ${anchor} in ${JSON.stringify(hrefs)}`).toBe(true)
+  }
+}, 30_000)

@@ -7,7 +7,7 @@ import { FileChangesReview } from '../../src/code'
 import { fileChanges } from '../demos/file-changes'
 import {
   AgentTrail, AuthForm, Board, BoardCard, ContactForm, DecisionInbox, DocumentAssistant, ExtractionReview,
-  LinesComposer, PromptTemplate, ResponseStream, RevisionReview, ScheduleEventItem, ScheduleSpanBar, SwipeDeck,
+  LinesComposer, MatchReview, PromptTemplate, ResponseStream, RevisionReview, ScheduleEventItem, ScheduleSpanBar, SwipeDeck,
   RunTimeline,
   TraceWaterfall,
 } from '../../src/assemblies'
@@ -26,6 +26,21 @@ const noAction = () => {}
 
 export const assemblyPreviews = {
   'file-changes-review': <FileChangesReview files={fileChanges.slice(0, 1)} />,
+  'match-review': (
+    <MatchReview
+      title="Expense categories"
+      variant="plain"
+      animated={false}
+      items={[
+        { id: 'm1', label: 'Figma annual', meta: '€144', suggested: 'software', confidence: 0.94 },
+        { id: 'm2', label: 'Trenitalia', meta: '€68', suggested: 'travel', confidence: 0.88 },
+      ]}
+      targets={[
+        { value: 'software', label: 'Software' },
+        { value: 'travel', label: 'Travel' },
+      ]}
+    />
+  ),
   'prompt-template': <PromptTemplate template={template} defaults={{ Document: 'Estimate', Audience: 'editors' }} />,
   'avatar-picker': <div className="size-16"><GeneratedAvatar seed={avatarSeed('Robin Vale', 0)} label="Robin Vale" /></div>,
   'decision-inbox': (

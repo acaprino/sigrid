@@ -2,16 +2,27 @@
 import * as React from 'react'
 import '../../src/styles/graph.css'
 import { MarkdownBlocks } from '../../src/components'
-import { Diagram, diagramPlugin, DIAGRAM_TYPES, type DiagramData, type DiagramHandle } from '../../src/graph'
-import { Column, Cluster, Button } from '../../src/primitives'
+import { Diagram, createDiagramPlugin, DIAGRAM_TYPES, type DiagramData, type DiagramHandle } from '../../src/graph'
+import { Column, Cluster, Button, Text } from '../../src/primitives'
 import { samples } from '../diagram-examples'
 
 export default function DiagramBench() {
   const [index, setIndex] = React.useState(0)
   const [markdown, setMarkdown] = React.useState(false)
   const [result, setResult] = React.useState('')
+  const [mdExport, setMdExport] = React.useState('')
   const [edit, setEdit] = React.useState<DiagramData>()
   const ref = React.useRef<DiagramHandle>(null)
+  const mdPlugins = React.useMemo(
+    () => [
+      createDiagramPlugin({
+        onExport: (blob, format, model) => {
+          setMdExport(`${model.type}:${format}:${blob.type}:${blob.size > 0}`)
+        },
+      }),
+    ],
+    [],
+  )
   const type = DIAGRAM_TYPES[index]!
   const sample = samples[type]
   const { nodes, edges } = edit ?? sample
@@ -39,10 +50,11 @@ export default function DiagramBench() {
     <Diagram key={type} ref={ref} type={type} aria-label={sample.title} nodes={nodes} edges={edges}
       interactive editable onChange={next => setEdit(next)} />
     {markdown && <div data-testid="diagram-markdown">
-      <MarkdownBlocks plugins={[diagramPlugin]} text={[
+      <MarkdownBlocks plugins={mdPlugins} text={[
         '```sigrid-diagram', JSON.stringify({ type, nodes, edges }), '```', '',
         '```sigrid-diagram', '{"type":"unknown"}', '```',
       ].join('\n')} />
+      <Text as="div" variant="note" data-testid="diagram-markdown-export">{mdExport}</Text>
     </div>}
   </Column>
 }

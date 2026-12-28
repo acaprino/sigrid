@@ -5,8 +5,10 @@ import {
   Button, Card, Cluster, Column, Heading, Input, RadioGroup, RadioGroupItem, Text, Thumbnail, ToggleGroup, ToggleGroupItem,
 } from '../../src/primitives'
 import {
-  DescriptionList, Empty, formatInquiryAnswer, FormField, Toasts, ToolCall, type InquiryAnswer, type ToastItem,
+  ActionReceipt, ArtifactCard, ComparisonList, DescriptionList, Empty, formatInquiryAnswer, FormField, SnapshotCard, Toasts, ToolCall,
+  type ActionReceiptStatus, type InquiryAnswer, type ToastItem,
 } from '../../src/components'
+import { diagramPlugin } from '../../src/graph'
 import {
   AgentSteering, AttachmentsSection, AttachmentViewer, AuthForm, Chat, ContactForm, defineChatCard, SwipeDeck, type AttachmentView,
   type AuthMode, type ChatCardProps, type ChatCards, type ChatInquiry, type ChatMessage, type ChatPart, type ChatPermission, type ResponseSteer, type SteeringNote, type SteeringStep, type SwipeDeckLayout, Wizard,
@@ -550,6 +552,239 @@ function ChatWithCards({ animated }: { animated?: boolean | undefined }) {
   )
 }
 
+const BOOKING_FLOW_DIAGRAM = JSON.stringify(
+  {
+    type: 'c4-container',
+    nodes: [
+      { id: 'web', label: 'Web app', detail: 'React', role: 'container' },
+      { id: 'api', label: 'Rates API', detail: 'TypeScript', role: 'container' },
+      { id: 'db', label: 'Inventory DB', detail: 'PostgreSQL', role: 'database' },
+    ],
+    edges: [
+      { from: 'web', to: 'api', label: 'HTTPS', flow: true },
+      { from: 'api', to: 'db', label: 'SQL', flow: true },
+    ],
+  },
+  null,
+  2,
+)
+
+const RATE_SHEET_CSV = `channel,guest_pays,hotel_receives
+Direct,€140,€140
+Travel agency,€150,€127.50
+Member rate,€132,€132`
+
+type RateSnapshotData = { readAt: number; rooms: number }
+type RateReceiptData = { status: ActionReceiptStatus; at: number; rooms: number }
+
+const RichChatActions = React.createContext<{
+  refreshRates: () => Promise<void>
+  openArtifact: () => void
+  downloadArtifact: () => Promise<void>
+  openReceipt: () => void
+  undoReceipt: () => Promise<void>
+}>({
+  refreshRates: async () => {},
+  openArtifact: () => {},
+  downloadArtifact: async () => {},
+  openReceipt: () => {},
+  undoReceipt: async () => {},
+})
+
+function RateSnapshotCard({ data }: ChatCardProps<RateSnapshotData>) {
+  const { refreshRates } = React.useContext(RichChatActions)
+  return (
+    <SnapshotCard title="Tonight’s rate snapshot" readAt={data.readAt} onRefresh={refreshRates}>
+      <Column gap="sm">
+        <Text variant="note">{data.rooms} double rooms available</Text>
+        <ComparisonList
+          label="One night for two"
+          sides={['Guest pays', 'Hotel receives']}
+          rows={[
+            { id: 'direct', label: 'Direct', detail: 'Breakfast included', values: ['€140', '€140'] },
+            { id: 'channel', label: 'Travel agency', values: ['€150', '€127.50'], difference: { text: 'Hotel receives €12.50 less', tone: 'warning' } },
+            { id: 'member', label: 'Member rate', values: ['€132', '€132'], difference: { text: 'Guest saves €8', tone: 'good' } },
+          ]}
+        />
+      </Column>
+    </SnapshotCard>
+  )
+}
+
+function RateArtifactCard({ animated }: ChatCardProps<null>) {
+  const { openArtifact, downloadArtifact } = React.useContext(RichChatActions)
+  return (
+    <ArtifactCard
+      title="tonight-rate-sheet.csv"
+      kind="table"
+      version="v2"
+      meta="3 channels"
+      status="ready"
+      summary="Direct, agency and member nightly rates verified against live inventory."
+      copyText={RATE_SHEET_CSV}
+      animated={animated}
+      onOpen={openArtifact}
+      onDownload={downloadArtifact}
+    />
+  )
+}
+
+function RateSyncReceiptCard({ data, animated }: ChatCardProps<RateReceiptData>) {
+  const { openReceipt, undoReceipt } = React.useContext(RichChatActions)
+  return (
+    <ActionReceipt
+      title="Synced direct member rate (€132)"
+      status={data.status}
+      by="Pricing sync"
+      at={data.at}
+      detail={
+        data.status === 'undone'
+          ? 'Reverted by You; direct checkout restored to €136.'
+          : 'Published €132 member rate across remaining double rooms.'
+      }
+      facts={[
+        { name: 'Rate', value: '€132 / night' },
+        { name: 'Rooms', value: String(data.rooms) },
+      ]}
+      animated={animated}
+      onOpen={openReceipt}
+      onUndo={undoReceipt}
+    />
+  )
+}
+
+const RICH_CHAT_CARDS: ChatCards = {
+  rates: defineChatCard<RateSnapshotData>({
+    label: 'Rate snapshot',
+    component: RateSnapshotCard,
+    copyText: ({ rooms }) => `Tonight’s rate snapshot: ${rooms} double rooms available.`,
+  }),
+  artifact: defineChatCard<null>({
+    label: 'Rate sheet artifact',
+    component: RateArtifactCard,
+    copyText: () => RATE_SHEET_CSV,
+  }),
+  receipt: defineChatCard<RateReceiptData>({
+    label: 'Rate sync receipt',
+    component: RateSyncReceiptCard,
+    copyText: ({ status }) => `Synced direct member rate (€132) — ${status}.`,
+  }),
+}
+
+const RICH_CHAT_PLUGINS = [diagramPlugin] as const
+
+/** `diagramPlugin`, `Reasoning`, `AgentTrail`, and app cards (`SnapshotCard` + `ComparisonList`, `ArtifactCard`, `ActionReceipt`) inside one `Chat` turn. */
+function ChatWithDiagramAndCards({ animated }: { animated?: boolean | undefined }) {
+  const [readAt, setReadAt] = React.useState(() => Date.now())
+  const [rooms, setRooms] = React.useState(3)
+  const [receiptStatus, setReceiptStatus] = React.useState<ActionReceiptStatus>('done')
+  const [extraMessages, setExtraMessages] = React.useState<readonly ChatMessage[]>([])
+  const [activity, setActivity] = React.useState(
+    'Zoom or toggle source on the diagram, refresh the rate snapshot, or press Undo on the host receipt.',
+  )
+
+  const actions = React.useMemo(
+    () => ({
+      refreshRates: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 450))
+        setRooms((count) => (count === 3 ? 2 : 3))
+        setReadAt(Date.now())
+        setActivity('Refreshed tonight’s inventory snapshot.')
+      },
+      openArtifact: () => setActivity('Opened tonight-rate-sheet.csv preview.'),
+      downloadArtifact: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 350))
+        setActivity('Prepared tonight-rate-sheet.csv for download.')
+      },
+      openReceipt: () => setActivity('Opened pricing audit log for the €132 member rate.'),
+      undoReceipt: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 450))
+        setReceiptStatus('undone')
+        setActivity('Reverted direct member rate back to €136.')
+      },
+    }),
+    [],
+  )
+
+  const messages = React.useMemo<readonly ChatMessage[]>(
+    () => [
+      { id: 'd1', from: 'user', text: 'Map the rates pipeline, compare tonight’s channels, and sync the member rate.' },
+      {
+        id: 'd2',
+        from: 'assistant',
+        time: '11:08',
+        text: '',
+        parts: [
+          {
+            type: 'reasoning',
+            id: 'd-reason',
+            seconds: 2,
+            text: 'Verified live room availability, generated the rate-sheet export, and applied the member rate.',
+          },
+          {
+            type: 'trail',
+            id: 'd-trail',
+            steps: [
+              { id: 'dt-1', title: 'Read tonight’s room inventory', state: 'done', duration: 920, tool: { name: 'Inventory', icon: 'data' } },
+              { id: 'dt-2', title: 'Export channel rate sheet', state: 'done', duration: 1340, tool: { name: 'Export', icon: 'fileText' } },
+              { id: 'dt-3', title: 'Sync €132 member rate', state: 'done', duration: 610, tool: { name: 'Pricing', icon: 'checkCircle' } },
+            ],
+          },
+          {
+            type: 'text',
+            id: 'd-diagram',
+            text: `Here is the live rates pipeline rendered with \`diagramPlugin\`:\n\n\`\`\`sigrid-diagram\n${BOOKING_FLOW_DIAGRAM}\n\`\`\``,
+          },
+          { type: 'card', id: 'd-rates', card: 'rates', data: { readAt, rooms } satisfies RateSnapshotData },
+          { type: 'card', id: 'd-artifact', card: 'artifact', data: null },
+          { type: 'card', id: 'd-receipt', card: 'receipt', data: { status: receiptStatus, at: readAt, rooms } satisfies RateReceiptData },
+        ],
+      },
+      ...extraMessages,
+    ],
+    [extraMessages, readAt, receiptStatus, rooms],
+  )
+
+  return (
+    <RichChatActions value={actions}>
+      <div className="w-full min-w-0">
+        <Column gap="sm">
+          <Cluster justify="between" align="center" gap="sm" wrap>
+            <Text role="status" variant="note">{activity}</Text>
+            <Button
+              variant="ghost"
+              size="xs"
+              animated={animated}
+              onClick={() => {
+                setRooms(3)
+                setReadAt(Date.now())
+                setReceiptStatus('done')
+                setExtraMessages([])
+                setActivity('Reset the diagram and cards thread.')
+              }}
+            >
+              Reset demo
+            </Button>
+          </Cluster>
+          <div className="flex h-152 w-full min-w-0 flex-col">
+            <Chat
+              label="Chat with diagramPlugin and app cards"
+              assistantName="Atlas"
+              messages={messages}
+              cards={RICH_CHAT_CARDS}
+              plugins={RICH_CHAT_PLUGINS}
+              animated={animated}
+              onSend={(text) =>
+                setExtraMessages((prev) => [...prev, { id: `du-${prev.length + 1}`, from: 'user', text }])
+              }
+            />
+          </div>
+        </Column>
+      </div>
+    </RichChatActions>
+  )
+}
+
 export function ChatParts({ animated }: { animated?: boolean | undefined }) {
   return (
     <Section id="chat" collapsible title="Chat and AI" note="A complete human-in-the-loop AI agent chat built by composing Sigrid's parts (`Conversation`, `Message`, `Reasoning`, `ChainOfThought`, `AgentTrail`, `ToolCall`, `Inquiry`, `PermissionRequest`, `Suggestions`, and `PromptInput` with live `steer`/`onQueue`/`onSteer`). Answer the open human-in-the-loop text inquiry below, trigger choice or permission pauses, or type while a reply is running to queue (`Enter`) or steer immediately (`Ctrl+Enter` / «Now») while `Stop` stays anchored in place (R14).">
@@ -558,6 +793,9 @@ export function ChatParts({ animated }: { animated?: boolean | undefined }) {
       </Row>
       <Row label="cards of the app and an approval in one turn, in an order that stays (`parts`, `cards`)">
         <ChatWithCards animated={animated} />
+      </Row>
+      <Row label="diagrams (`diagramPlugin`), `Reasoning`, `AgentTrail`, and app cards (`SnapshotCard`, `ComparisonList`, `ArtifactCard`, `ActionReceipt`)">
+        <ChatWithDiagramAndCards animated={animated} />
       </Row>
       <Row label="a tool's call, its four states">
         <div className="flex w-full max-w-xl flex-col gap-1">
@@ -573,6 +811,13 @@ export function ChatParts({ animated }: { animated?: boolean | undefined }) {
           <See view="components" id="inquiry">Inquiry (HIL text and choice inputs)</See>
           <See view="components" id="chain-of-thought">ChainOfThought and Reasoning</See>
           <See view="components" id="permission-request">PermissionRequest (rights and scopes)</See>
+          <See view="assemblies" id="match-review">MatchReview (classification and mapping review)</See>
+          <See view="components" id="action-checklist">ActionChecklist (editable rollout plan)</See>
+          <See view="components" id="artifact-card">ArtifactCard (generated file summary)</See>
+          <See view="components" id="action-receipt">ActionReceipt (host-owned receipt &amp; Undo)</See>
+          <See view="components" id="snapshot-card">SnapshotCard (timestamped reading with refresh)</See>
+          <See view="components" id="comparison-list">ComparisonList (side-by-side offer comparison)</See>
+          <See view="assemblies" id="diagram">Diagram (UML, C4 &amp; diagramPlugin fences)</See>
           <See view="assemblies" id="document-assistant">DocumentAssistant (search selected sources)</See>
           <See view="components" id="model-selector">ModelSelector and context budget</See>
           <See view="components" id="cited-answer">CitedAnswer (check supporting passages)</See>
@@ -580,7 +825,7 @@ export function ChatParts({ animated }: { animated?: boolean | undefined }) {
           <See view="assemblies" id="generative-ui">GenerativeSurface (streaming generative UI)</See>
           <See view="components" id="tool-call-card">ToolCallCard &amp; ToolCallGroup (grouped JSON tool calls)</See>
           <See view="assemblies" id="agent-trail">AgentTrail (phased steps and approval gates)</See>
-          <See view="assemblies" id="decision-inbox">DecisionInbox (triage queue)</See>
+          <See view="assemblies" id="decision-inbox">DecisionInbox (triage queue &amp; ReturnSummary with editable RequestFields)</See>
           <See view="components" id="change-summary">ChangeSummary (compact scan deltas)</See>
           <See view="assemblies" id="agent-steering">AgentSteering (plan and steer queue)</See>
           <See view="assemblies" id="agent-handoff">AgentHandoff (multi-agent relay)</See>

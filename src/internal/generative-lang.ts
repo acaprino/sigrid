@@ -19,6 +19,21 @@ export type ResolveGenerativeOptions = {
   readonly allowSolidPrimary?: boolean | undefined
 }
 
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/
+
+/** Validates a strict `YYYY-MM-DD` calendar date via UTC round-trip (rejects e.g. `"2026-02-30"`, `"2026-99-99"`). */
+export function isValidIsoDate(s: string): boolean {
+  const m = ISO_DATE_RE.exec(s)
+  if (!m) return false
+  const year = Number(m[1])
+  const month = Number(m[2])
+  const day = Number(m[3])
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false
+  const dt = new Date(Date.UTC(year, month - 1, day))
+  if (year < 100) dt.setUTCFullYear(year, month - 1, day)
+  return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day
+}
+
 type EvalContext<Out> = {
   readonly program: GenProgram
   readonly library: GenerativeLibrary<Out>
@@ -44,6 +59,9 @@ function evalScalarOrData<Out>(
     if (schema.defaultValue !== undefined) return { ok: true, value: schema.defaultValue }
     if (schema.optional) return { ok: true, value: undefined }
     return { ok: false, value: undefined }
+  }
+  if (expr.kind === 'null' && schema.nullable === true) {
+    return { ok: true, value: null }
   }
 
   switch (schema.type) {
@@ -354,14 +372,116 @@ function evalCall<Out>(
     parentFields?.add(name)
   }
   if (part.name === 'ChoiceField' && Array.isArray(resolvedProps.options)) {
-    const options = resolvedProps.options
-    const values = new Set(options.map(option => option.value))
+    const options = resolvedProps.options as readonly { readonly value?: unknown }[]
+    const values = new Set(options.map((option) => option.value))
     if (values.has('') || !values.size || values.size !== options.length) {
       if (!ctx.streaming) ctx.diagnostics.push({ code: 'invalid-prop', target: nodeId, message: 'Choice values must be nonempty and unique.' })
       return null
     }
     // A vanished default must not count as a selection. Allow the person to choose again.
     if (!values.has(resolvedProps.defaultValue)) delete resolvedProps.defaultValue
+    if (resolvedProps.multiple === true && Array.isArray(resolvedProps.defaultValues)) {
+      const seen = new Set<string>()
+      const cleaned: string[] = []
+      for (const entry of resolvedProps.defaultValues) {
+        if (typeof entry === 'string' && values.has(entry) && !seen.has(entry)) {
+          seen.add(entry)
+          cleaned.push(entry)
+        }
+      }
+      resolvedProps.defaultValues = cleaned
+    }
+  }
+  if (part.name === 'NumberField' || part.name === 'SliderField') {
+    const min = typeof resolvedProps.min === 'number' && Number.isFinite(resolvedProps.min) ? resolvedProps.min : 0
+    const max =
+      typeof resolvedProps.max === 'number' && Number.isFinite(resolvedProps.max)
+        ? resolvedProps.max
+        : part.name === 'SliderField'
+          ? 100
+          : Number.MAX_SAFE_INTEGER
+    if (min > max) {
+      if (!ctx.streaming) {
+        ctx.diagnostics.push({
+          code: 'invalid-prop',
+          target: nodeId,
+          message: `${part.name} min (${min}) cannot exceed max (${max}).`,
+        })
+      }
+      return null
+    }
+    if (typeof resolvedProps.defaultValue === 'number' && Number.isFinite(resolvedProps.defaultValue)) {
+      resolvedProps.defaultValue = Math.min(max, Math.max(min, resolvedProps.defaultValue))
+    }
+  }
+  if (part.name === 'DateField') {
+    for (const key of ['defaultValue', 'min', 'max'] as const) {
+      const val = resolvedProps[key]
+      if (typeof val === 'string' && !isValidIsoDate(val)) delete resolvedProps[key]
+    }
+    if (typeof resolvedProps.min === 'string' && typeof resolvedProps.max === 'string' && resolvedProps.min > resolvedProps.max) {
+      delete resolvedProps.min
+      delete resolvedProps.max
+    }
+  }
+  if (part.name === 'DateRangeField') {
+    for (const key of ['defaultStart', 'defaultEnd', 'min', 'max'] as const) {
+      const val = resolvedProps[key]
+      if (typeof val === 'string' && !isValidIsoDate(val)) delete resolvedProps[key]
+    }
+    if (typeof resolvedProps.min === 'string' && typeof resolvedProps.max === 'string' && resolvedProps.min > resolvedProps.max) {
+      delete resolvedProps.min
+      delete resolvedProps.max
+    }
+    const start = typeof resolvedProps.defaultStart === 'string' ? resolvedProps.defaultStart : undefined
+    const end = typeof resolvedProps.defaultEnd === 'string' ? resolvedProps.defaultEnd : undefined
+    if (start !== undefined && end !== undefined) {
+      const validOrder = resolvedProps.rangeUnit === 'nights' ? start < end : start <= end
+      if (!validOrder) {
+        delete resolvedProps.defaultStart
+        delete resolvedProps.defaultEnd
+      }
+    }
+  }
+  if (part.name === 'ComparisonList') {
+    const sides = resolvedProps.sides
+    if (!ctx.streaming && (!Array.isArray(sides) || sides.length < 2 || sides.length > 3)) {
+      ctx.diagnostics.push({
+        code: 'invalid-prop',
+        target: nodeId,
+        message: 'ComparisonList requires 2 or 3 sides.',
+      })
+      return null
+    }
+  }
+  if (part.name === 'Tabs') {
+    const tabs = Array.isArray(resolvedProps.tabs)
+      ? (resolvedProps.tabs as readonly { readonly id?: unknown }[])
+      : []
+    const ids = new Set<string>()
+    let validTabs = tabs.length >= 1
+    for (const tab of tabs) {
+      const id = typeof tab?.id === 'string' ? tab.id : ''
+      if (!id.trim() || ids.has(id)) {
+        validTabs = false
+        break
+      }
+      ids.add(id)
+    }
+    if (!validTabs && !ctx.streaming) {
+      ctx.diagnostics.push({
+        code: 'invalid-prop',
+        target: nodeId,
+        message: 'Tabs requires at least one tab with unique non-empty ids.',
+      })
+      return null
+    }
+    if (
+      resolvedProps.defaultValue !== undefined &&
+      (typeof resolvedProps.defaultValue !== 'string' || !ids.has(resolvedProps.defaultValue))
+    ) {
+      delete resolvedProps.defaultValue
+    }
   }
 
   // Normalize surfaces, primary actions and choice counts.

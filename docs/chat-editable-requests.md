@@ -54,10 +54,17 @@ On success replace the message object, supply the accepted facts in `items` and 
 the outcome in `decision`. Use the host's confirmed summary in `Inquiry.decision.text`.
 If the action or its consequences change, withdraw the old request and issue a new one.
 
+For autonomous actions that already completed without pausing for a `PermissionRequest`, render a
+host-owned `ActionReceipt` (`@acaprino/sigrid/components`) in a `Chat` `card` part instead. It shows
+an explicit status (`done`, `partial`, `failed` or `undone`), expandable `facts`, optional `onOpen`,
+and promise-locked `onUndo`. Like `PermissionRequest`, `ActionReceipt` stays host-only and is never
+part of `SIGRID_GENERATIVE`.
+
 ## While you were away
 
 Register an app card with `defineChatCard`. Use a `Column` with `DecisionInbox` first and
-`ChangeSummary` second. Both already provide their own surface. Use the inbox's
+`ChangeSummary` second. Both already provide their own surface (`ChangeSummary` defaults to
+`variant="raised"` and accepts `variant="plain"` when placed inside a raised `Card` for R4). Use the inbox's
 `onOpen(item)` and each change's `onOpen()` to navigate. A row can have either, both or
 neither of the quick answers. Leave them off when an approval needs review or a hold.
 

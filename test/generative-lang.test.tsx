@@ -3,15 +3,19 @@
 // bounds (prototype keys, cycles, depth/node/size caps), R3/R4/ADHD structural normalization, system prompt generation,
 // form validation after gesture, `ConfirmDialog` gating, `Chat` fenced streaming via `generativePlugin`, and Italian words.
 import * as React from 'react'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { ITALIAN_WORDS, WordsProvider } from '../src'
 import { Chat } from '../src/assemblies'
+import { ComboChart, Heatmap, Treemap } from '../src/chart'
+import { Diagram, createDiagramPlugin, type DiagramModel } from '../src/graph'
 import {
   GenerativeSurface,
   MAX_GENERATIVE_CHARS,
   MAX_GENERATIVE_DEPTH,
   SIGRID_GENERATIVE,
+  createGenerativeCharts,
+  createGenerativeDiagrams,
   createGenerativeLibrary,
   defineGenerativePart,
   extendGenerativeLibrary,
@@ -25,6 +29,22 @@ import {
 afterEach(() => {
   cleanup()
 })
+
+async function flushZag() {
+  await act(async () => {
+    await Promise.resolve()
+    await Promise.resolve()
+  })
+}
+
+async function clickControl(element: Element) {
+  await flushZag()
+  await act(async () => {
+    fireEvent.click(element)
+    await Promise.resolve()
+    await Promise.resolve()
+  })
+}
 
 describe('sigrid-ui streaming parser & schema resolver', () => {
   test('resolves top-down forward references progressively as lines stream in', () => {
@@ -155,7 +175,7 @@ describe('sigrid-ui streaming parser & schema resolver', () => {
     expect(prompt).toContain('```sigrid-ui')
     expect(prompt).toContain('StatusBanner(message: string, level?="low" | "high")')
     expect(prompt).toContain('Use EUR for currency.')
-    expect(SIGRID_GENERATIVE.partList).toHaveLength(27)
+    expect(SIGRID_GENERATIVE.partList).toHaveLength(39)
     expect(prompt).toContain('leave the primary action to the composer')
     expect(prompt).not.toContain('including form submission')
     expect(SIGRID_GENERATIVE.prompt()).toContain('at most one primary action in this region, including form submission')
@@ -381,6 +401,810 @@ describe('GenerativeSurface & generativePlugin React integration', () => {
         values: { id: 'docs' },
         part: 'BarList',
       }),
+    )
+  })
+})
+
+describe('Block 1 Task 1: g.nullable, multi-choice ChoiceField & typed form inputs', () => {
+  test('g.nullable preserves null entries in arrays without shifting elements and prints (string | null)[] in prompts', () => {
+    const nullablePart = defineGenerativePart({
+      name: 'NullableRow',
+      description: 'Row holding nullable string cells.',
+      role: 'content',
+      positional: ['cells'],
+      props: {
+        cells: g.array(g.nullable(g.string())),
+      },
+      render: ({ props }) => <div>{props.cells.map((cell) => cell ?? '-').join('|')}</div>,
+    })
+
+    const lib = createGenerativeLibrary({ parts: [nullablePart] })
+    const prompt = lib.prompt()
+    expect(prompt).toContain('(string | null)[]')
+    expect(prompt).toContain('NullableRow(cells: (string | null)[])')
+
+    const resolved = resolveGenerativeTree('root = NullableRow(["€132", null, "€120"])', lib)
+    expect(resolved.diagnostics).toEqual([])
+    expect(resolved.root?.kind).toBe('element')
+    if (resolved.root?.kind === 'element') {
+      expect(resolved.root.props.cells).toEqual(['€132', null, '€120'])
+    }
+  })
+
+  test('ChoiceField with multiple=true strips invalid/duplicate defaults, submits string[], validates required, and folds options 6+ behind a closed Disclosure', async () => {
+    const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const program = [
+      'root = Form([tags], intent="tags.save", submit="Save tags")',
+      'tags = ChoiceField("tags", "Tags", [',
+      '  { value: "a", label: "Alpha" },',
+      '  { value: "b", label: "Beta" },',
+      '  { value: "c", label: "Gamma" },',
+      '  { value: "d", label: "Delta" },',
+      '  { value: "e", label: "Epsilon" },',
+      '  { value: "f", label: "Zeta" }',
+      '], multiple=true, defaultValues=["b", "unknown", "b", "f"], required=true)',
+    ].join('\n')
+
+    const resolved = resolveGenerativeTree(program, SIGRID_GENERATIVE)
+    expect(resolved.diagnostics).toContainEqual(expect.objectContaining({ code: 'adhd-choices-compacted' }))
+    if (resolved.root?.kind === 'element') {
+      const fields = resolved.root.props.fields as readonly {
+        kind: string
+        props?: Record<string, unknown>
+        normalized?: { compactedChoices?: boolean }
+      }[]
+      expect(fields[0]?.props?.defaultValues).toEqual(['b', 'f'])
+      expect(fields[0]?.normalized?.compactedChoices).toBe(true)
+    }
+
+    render(<GenerativeSurface code={program} onAction={onAction} />)
+
+    // Option 6 sits inside a closed Disclosure whose summary reports the hidden checked count.
+    const more = screen.getByRole('button', { name: /More options \(1\).*1 selected/ })
+    expect(more.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.getByText('Zeta').closest('[hidden]')).not.toBeNull()
+
+    // Initial submit dispatches the cleaned string[] defaultValues.
+    fireEvent.click(screen.getByRole('button', { name: 'Save tags' }))
+    expect(onAction).toHaveBeenCalledTimes(1)
+    expect(onAction).toHaveBeenLastCalledWith({
+      intent: 'tags.save',
+      values: { tags: ['b', 'f'] },
+      part: 'Form',
+      nodeId: 'root',
+    })
+
+    // Expand disclosure, uncheck both selected values, and verify required blocks empty [].
+    await clickControl(more)
+    expect(more.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText('Zeta').closest('[hidden]')).toBeNull()
+
+    await clickControl(screen.getByRole('checkbox', { name: 'Beta' }))
+    await clickControl(screen.getByRole('checkbox', { name: 'Zeta' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save tags' }))
+    expect(onAction).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('alert')).toBeTruthy()
+
+    // Selecting one option clears the error and submits string[].
+    await clickControl(screen.getByRole('checkbox', { name: 'Alpha' }))
+    expect(screen.queryByRole('alert')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Save tags' }))
+    expect(onAction).toHaveBeenCalledTimes(2)
+    expect(onAction).toHaveBeenLastCalledWith({
+      intent: 'tags.save',
+      values: { tags: ['a'] },
+      part: 'Form',
+      nodeId: 'root',
+    })
+  })
+
+  test('NumberField submits 0 when required, rejects min > max when not streaming, and clamps out-of-range defaults', () => {
+    const inverted = resolveGenerativeTree(
+      'root = NumberField("count", "Count", min=10, max=5)',
+      SIGRID_GENERATIVE,
+      { streaming: false },
+    )
+    expect(inverted.root).toBeNull()
+    expect(inverted.diagnostics).toContainEqual(expect.objectContaining({ code: 'invalid-prop' }))
+
+    const invertedStreaming = resolveGenerativeTree(
+      'root = NumberField("count", "Count", min=10, max=5)',
+      SIGRID_GENERATIVE,
+      { streaming: true },
+    )
+    expect(invertedStreaming.diagnostics.filter((d) => d.code === 'invalid-prop')).toEqual([])
+
+    const clampedHigh = resolveGenerativeTree(
+      'root = NumberField("count", "Count", min=2, max=8, defaultValue=50)',
+      SIGRID_GENERATIVE,
+    )
+    expect(clampedHigh.root).toMatchObject({ kind: 'element', part: 'NumberField', props: { defaultValue: 8 } })
+
+    const clampedLow = resolveGenerativeTree(
+      'root = NumberField("count", "Count", min=2, max=8, defaultValue=-4)',
+      SIGRID_GENERATIVE,
+    )
+    expect(clampedLow.root).toMatchObject({ kind: 'element', part: 'NumberField', props: { defaultValue: 2 } })
+
+    const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const program = [
+      'root = Form([qty], intent="order.set", submit="Save count")',
+      'qty = NumberField("count", "Count", min=0, defaultValue=0, required=true)',
+    ].join('\n')
+
+    const { container } = render(<GenerativeSurface code={program} onAction={onAction} />)
+    const spin = container.querySelector<HTMLInputElement>('[data-slot="number-field-input"]')
+    expect(spin?.size ?? 99).toBeLessThanOrEqual(12)
+    fireEvent.click(screen.getByRole('button', { name: 'Save count' }))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(onAction).toHaveBeenCalledWith({
+      intent: 'order.set',
+      values: { count: 0 },
+      part: 'Form',
+      nodeId: 'root',
+    })
+  })
+
+  test('SliderField renders role="slider" with visible unit readout, wires FormField help via aria-describedby, and submits numeric payload', async () => {
+    const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const program = [
+      'root = Form([budget], intent="budget.set", submit="Apply budget")',
+      'budget = SliderField("pct", "Allocation", min=0, max=100, step=5, defaultValue=25, unit="%", help="Share of monthly budget")',
+    ].join('\n')
+
+    const { container } = render(<GenerativeSurface code={program} onAction={onAction} />)
+    await flushZag()
+    const slider = screen.getByRole('slider', { name: 'Allocation', hidden: true })
+    expect(slider.getAttribute('aria-valuenow')).toBe('25')
+    expect(slider.getAttribute('aria-valuetext')).toBe('25%')
+    const helpNote = container.querySelector<HTMLElement>('[data-slot="field-help"]')
+    expect(helpNote?.textContent).toBe('Share of monthly budget')
+    expect(slider.getAttribute('aria-describedby')).toBe(helpNote?.id)
+    expect(container.querySelector('[data-slot="field-label"]')?.getAttribute('for')).toBeNull()
+    expect(container.querySelector('[data-slot="generative-slider-value"]')?.textContent).toBe('25%')
+
+    await act(async () => {
+      fireEvent.focus(slider)
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    await act(async () => {
+      fireEvent.keyDown(slider, { key: 'ArrowRight' })
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    expect(slider.getAttribute('aria-valuenow')).toBe('30')
+    expect(container.querySelector('[data-slot="generative-slider-value"]')?.textContent).toBe('30%')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Apply budget' }))
+    expect(onAction).toHaveBeenCalledWith({
+      intent: 'budget.set',
+      values: { pct: 30 },
+      part: 'Form',
+      nodeId: 'root',
+    })
+  })
+
+  test('DateField and DateRangeField resolve malformed ISO dates and invalid ranges to null and block required submission', () => {
+    const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const invalidDefaults = [
+      'root = Form([d1, d2, r1, r2], intent="dates.save", submit="Save dates")',
+      'd1 = DateField("badMonth", "Bad month", defaultValue="2026-99-99")',
+      'd2 = DateField("badDay", "Bad day", defaultValue="2026-02-30")',
+      'r1 = DateRangeField("inverted", "Inverted span", defaultStart="2026-06-10", defaultEnd="2026-06-05")',
+      'r2 = DateRangeField("sameNight", "Stay", defaultStart="2026-06-10", defaultEnd="2026-06-10", rangeUnit="nights")',
+    ].join('\n')
+
+    const resolved = resolveGenerativeTree(invalidDefaults, SIGRID_GENERATIVE)
+    expect(resolved.diagnostics).toEqual([])
+    if (resolved.root?.kind === 'element') {
+      const fields = resolved.root.props.fields as readonly { props?: Record<string, unknown> }[]
+      expect(fields[0]?.props?.defaultValue).toBeUndefined()
+      expect(fields[1]?.props?.defaultValue).toBeUndefined()
+      expect(fields[2]?.props?.defaultStart).toBeUndefined()
+      expect(fields[2]?.props?.defaultEnd).toBeUndefined()
+      expect(fields[3]?.props?.defaultStart).toBeUndefined()
+      expect(fields[3]?.props?.defaultEnd).toBeUndefined()
+    }
+
+    render(<GenerativeSurface code={invalidDefaults} onAction={onAction} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Save dates' }))
+    expect(onAction).toHaveBeenCalledWith({
+      intent: 'dates.save',
+      values: {
+        badMonth: null,
+        badDay: null,
+        inverted: null,
+        sameNight: null,
+      },
+      part: 'Form',
+      nodeId: 'root',
+    })
+
+    cleanup()
+    const onRequiredAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const requiredProgram = [
+      'root = Form([due, stay], intent="booking.save", submit="Book")',
+      'due = DateField("due", "Due date", defaultValue="2026-02-30", required=true)',
+      'stay = DateRangeField("stay", "Hotel stay", defaultStart="2026-06-10", defaultEnd="2026-06-10", rangeUnit="nights", required=true)',
+    ].join('\n')
+
+    render(<GenerativeSurface code={requiredProgram} onAction={onRequiredAction} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Book' }))
+    expect(onRequiredAction).not.toHaveBeenCalled()
+    expect(screen.getAllByRole('alert')).toHaveLength(2)
+  })
+})
+
+describe('Block 1 Task 2: ComparisonList, ChangeSummary, Progress, Disclosure & Tabs', () => {
+  test('ComparisonList renders 2–3 sides, preserves null at exact column index with localized unavailable text, and rejects invalid side counts', () => {
+    const twoSides = resolveGenerativeTree(
+      'root = ComparisonList("Two rates", ["Direct", "Member"], [{ id: "r1", label: "Rate", values: ["€132", "€120"] }])',
+      SIGRID_GENERATIVE,
+    )
+    expect(twoSides.diagnostics).toEqual([])
+    expect(twoSides.root?.kind).toBe('element')
+
+    const tooFew = resolveGenerativeTree(
+      'root = ComparisonList("Rates", ["Only"], [{ id: "r1", label: "Rate", values: ["€132"] }])',
+      SIGRID_GENERATIVE,
+      { streaming: false },
+    )
+    expect(tooFew.root).toBeNull()
+    expect(tooFew.diagnostics).toContainEqual(expect.objectContaining({ code: 'invalid-prop' }))
+
+    const tooMany = resolveGenerativeTree(
+      'root = ComparisonList("Rates", ["A", "B", "C", "D"], [{ id: "r1", label: "Rate", values: ["1", "2", "3", "4"] }])',
+      SIGRID_GENERATIVE,
+      { streaming: false },
+    )
+    expect(tooMany.root).toBeNull()
+    expect(tooMany.diagnostics).toContainEqual(expect.objectContaining({ code: 'invalid-prop' }))
+
+    const threeSidesCode = [
+      'root = ComparisonList("Room rates", ["Direct", "Agency", "Member"], [',
+      '  { id: "rate", label: "Nightly rate", values: ["€132", null, "€120"], difference: "Member saves €12", differenceTone: "good" }',
+      '])',
+    ].join('\n')
+
+    const { rerender } = render(<GenerativeSurface code={threeSidesCode} />)
+    const cells = within(screen.getByRole('table', { name: 'Room rates' })).getAllByRole('cell')
+    expect(cells).toHaveLength(3)
+    expect(cells[0]?.lastElementChild?.textContent).toBe('€132')
+    expect(cells[1]?.lastElementChild?.textContent).toBe('Not available')
+    expect(cells[2]?.lastElementChild?.textContent).toBe('€120')
+
+    rerender(
+      <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
+        <GenerativeSurface code={threeSidesCode} />
+      </WordsProvider>,
+    )
+    const itCells = within(screen.getByRole('table', { name: 'Room rates' })).getAllByRole('cell')
+    expect(itCells[0]?.lastElementChild?.textContent).toBe('€132')
+    expect(itCells[1]?.lastElementChild?.textContent).toBe(ITALIAN_WORDS.snapshot.unavailable)
+    expect(itCells[2]?.lastElementChild?.textContent).toBe('€120')
+  })
+
+  test('ChangeSummary renders raised standalone, flattens inside Card with r4-nested-surface, and gates row intent dispatch', () => {
+    const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const standalone = [
+      'root = ChangeSummary([',
+      '  { id: "rev", label: "Revenue", change: "+8% to €12.4k", tone: "good", intent: "metric.open" },',
+      '  { id: "err", label: "Errors", change: "+3 incidents", tone: "bad", intent: "errors.open" }',
+      '], title="Weekly delta", period="Last 7d")',
+    ].join('\n')
+
+    const { container } = render(
+      <GenerativeSurface code={standalone} onAction={onAction} actions={{ 'metric.open': {} }} />,
+    )
+    const summaryEl = container.querySelector<HTMLElement>('[data-slot="change-summary"]')
+    expect(summaryEl?.getAttribute('data-variant')).toBe('raised')
+    expect(summaryEl?.className).toContain('bg-raised')
+    expect(summaryEl?.className).toContain('shadow-xs')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Revenue' }))
+    expect(onAction).toHaveBeenCalledWith({
+      intent: 'metric.open',
+      values: { id: 'rev', label: 'Revenue' },
+      part: 'ChangeSummary',
+      nodeId: 'root',
+    })
+    expect(screen.queryByRole('button', { name: 'Open Errors' })).toBeNull()
+
+    cleanup()
+    const nested = [
+      'root = Card([delta], title="Overview")',
+      'delta = ChangeSummary([{ id: "rev", label: "Revenue", change: "+8%", tone: "good" }], title="Weekly delta")',
+    ].join('\n')
+    const nestedTree = resolveGenerativeTree(nested, SIGRID_GENERATIVE)
+    expect(nestedTree.diagnostics).toContainEqual(expect.objectContaining({ code: 'r4-nested-surface' }))
+
+    const nestedRender = render(<GenerativeSurface code={nested} />)
+    const nestedSummary = nestedRender.container.querySelector<HTMLElement>('[data-slot="change-summary"]')
+    expect(nestedSummary?.getAttribute('data-variant')).toBe('plain')
+    expect(nestedSummary?.className).not.toContain('bg-raised')
+    expect(nestedSummary?.className).not.toContain('shadow-xs')
+  })
+
+  test('Progress renders bar, ring, segments, indeterminate (omitted and null), and error states', () => {
+    const code = [
+      'root = Column([bar, ring, segs, indOmitted, indNull, failed])',
+      'bar = Progress("Upload", 45)',
+      'ring = Progress("Sync", 75, display="ring")',
+      'segs = Progress("Checklist steps", 3, max=5, display="segments")',
+      'indOmitted = Progress("Preparing")',
+      'indNull = Progress("Indexing", null)',
+      'failed = Progress("Import", 40, status="error")',
+    ].join('\n')
+
+    const { container } = render(<GenerativeSurface code={code} />)
+
+    const bar = screen.getByRole('progressbar', { name: 'Upload' })
+    expect(bar.closest('[data-slot="progress"]')).not.toBeNull()
+    expect(bar.getAttribute('aria-valuenow')).toBe('45')
+    expect(bar.getAttribute('aria-valuetext')).toBe('45%')
+    expect(bar.getAttribute('data-state')).toBe('active')
+
+    const ring = screen.getByRole('progressbar', { name: 'Sync' })
+    expect(ring.closest('[data-slot="progress-ring"]')).not.toBeNull()
+    expect(ring.getAttribute('aria-valuenow')).toBe('75')
+
+    const segs = screen.getByRole('progressbar', { name: 'Checklist steps' })
+    const segRoot = segs.closest('[data-slot="progress-segments"]')
+    expect(segRoot).not.toBeNull()
+    expect(segRoot?.querySelectorAll('[data-slot="progress-segment"]')).toHaveLength(5)
+    expect(segRoot?.querySelectorAll('[data-slot="progress-segment"][data-filled]')).toHaveLength(3)
+
+    for (const label of ['Preparing', 'Indexing']) {
+      const ind = screen.getByRole('progressbar', { name: label })
+      expect(ind.getAttribute('data-state')).toBe('indeterminate')
+      expect(ind.getAttribute('aria-valuenow')).toBeNull()
+      expect(ind.getAttribute('aria-valuetext')).toBe('In progress')
+    }
+
+    const err = screen.getByRole('progressbar', { name: 'Import' })
+    expect(err.getAttribute('data-state')).toBe('error')
+    expect(err.getAttribute('aria-valuetext')).toBe('Failed')
+    expect(container.querySelector('[data-slot="progress"][data-state="error"]')?.textContent).toContain('Failed')
+  })
+
+  test('Disclosure starts closed, opens on click, and reveals invalid required Form fields automatically', () => {
+    const standalone = [
+      'root = Disclosure("Advanced options", [note], summary="2 settings", defaultOpen=false)',
+      'note = Text("Hidden details")',
+    ].join('\n')
+
+    render(<GenerativeSurface code={standalone} />)
+    const toggle = screen.getByRole('button', { name: /Advanced options/ })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.getByText('Hidden details').closest('[hidden]')).not.toBeNull()
+
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText('Hidden details').closest('[hidden]')).toBeNull()
+
+    cleanup()
+    const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const formWithDisclosure = [
+      'root = Form([extra], intent="tax.save", submit="Save tax info")',
+      'extra = Disclosure("Tax details", [vat], defaultOpen=false)',
+      'vat = TextField("vat", "VAT number", required=true)',
+    ].join('\n')
+
+    render(<GenerativeSurface code={formWithDisclosure} onAction={onAction} />)
+    const trigger = screen.getByRole('button', { name: 'Tax details' })
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.getByLabelText(/VAT number/).closest('[hidden]')).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save tax info' }))
+    expect(onAction).not.toHaveBeenCalled()
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByLabelText(/VAT number/).closest('[hidden]')).toBeNull()
+    expect(screen.getByRole('alert').closest('[hidden]')).toBeNull()
+  })
+
+  test('Tabs switches visible panels, rejects duplicate or empty tab IDs, and flattens a Card nested inside Tabs inside an outer Card', async () => {
+    const duplicateIds = resolveGenerativeTree(
+      'root = Tabs("Views", [{ id: "dup", label: "One", children: [Text("1")] }, { id: "dup", label: "Two", children: [Text("2")] }])',
+      SIGRID_GENERATIVE,
+      { streaming: false },
+    )
+    expect(duplicateIds.root).toBeNull()
+    expect(duplicateIds.diagnostics).toContainEqual(expect.objectContaining({ code: 'invalid-prop' }))
+
+    const emptyId = resolveGenerativeTree(
+      'root = Tabs("Views", [{ id: "   ", label: "Blank", children: [Text("1")] }])',
+      SIGRID_GENERATIVE,
+      { streaming: false },
+    )
+    expect(emptyId.root).toBeNull()
+    expect(emptyId.diagnostics).toContainEqual(expect.objectContaining({ code: 'invalid-prop' }))
+
+    const tabsCode = [
+      'root = Tabs("Order views", [',
+      '  { id: "summary", label: "Summary", children: [Text("Summary panel body")] },',
+      '  { id: "history", label: "History", children: [Text("History panel body")] }',
+      '])',
+    ].join('\n')
+
+    render(<GenerativeSurface code={tabsCode} />)
+    const summaryTab = screen.getByRole('tab', { name: 'Summary' })
+    const historyTab = screen.getByRole('tab', { name: 'History' })
+    expect(summaryTab.getAttribute('aria-selected')).toBe('true')
+    expect(historyTab.getAttribute('aria-selected')).toBe('false')
+    expect(screen.getByText('Summary panel body').closest('[hidden]')).toBeNull()
+    expect(screen.getByText('History panel body').closest('[hidden]')).not.toBeNull()
+
+    await clickControl(historyTab)
+    expect(summaryTab.getAttribute('aria-selected')).toBe('false')
+    expect(historyTab.getAttribute('aria-selected')).toBe('true')
+    await waitFor(() => {
+      expect(screen.getByText('History panel body').closest('[hidden]')).toBeNull()
+      expect(screen.getByText('Summary panel body').closest('[hidden]')).not.toBeNull()
+    })
+
+    cleanup()
+    const nestedCardInTabs = [
+      'root = Card([views], title="Outer card")',
+      'views = Tabs("Sections", [{ id: "one", label: "Overview", children: [inner] }])',
+      'inner = Card([Text("Nested card body")], title="Inner card")',
+    ].join('\n')
+
+    const nestedTree = resolveGenerativeTree(nestedCardInTabs, SIGRID_GENERATIVE)
+    expect(nestedTree.diagnostics).toContainEqual(expect.objectContaining({ code: 'r4-nested-surface' }))
+
+    const { container } = render(<GenerativeSurface code={nestedCardInTabs} />)
+    expect(container.querySelectorAll('[data-slot="card"]')).toHaveLength(1)
+    expect(screen.getByText('Inner card')).toBeTruthy()
+    expect(screen.getByText('Nested card body')).toBeTruthy()
+  })
+})
+
+describe('Block 1 Tasks 3 & 4: opt-in Charts & Diagrams adapters and Chat diagram plugin', () => {
+  test('createGenerativeCharts registers ComboChart, Treemap, Heatmap, documents them in fenced prompts, and dispatches selection intents', () => {
+    const chartLib = extendGenerativeLibrary(
+      SIGRID_GENERATIVE,
+      createGenerativeCharts({ ComboChart, Treemap, Heatmap }),
+    )
+    expect(chartLib.parts.has('ComboChart')).toBe(true)
+    expect(chartLib.parts.has('Treemap')).toBe(true)
+    expect(chartLib.parts.has('Heatmap')).toBe(true)
+
+    const prompt = chartLib.prompt({ mode: 'fenced' })
+    expect(prompt).toContain('ComboChart(')
+    expect(prompt).toContain('Treemap(')
+    expect(prompt).toContain('Heatmap(')
+
+    const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const code = [
+      'root = Column([combo, tree, heat])',
+      'combo = ComboChart([{ month: "Jan", rev: 120, rate: 62 }, { month: "Feb", rev: 150, rate: 71 }], [{ key: "rev", label: "Revenue", as: "bar" }, { key: "rate", label: "Rate", as: "line", axis: "end" }], label="Revenue vs rate", xKey="month")',
+      'tree = Treemap([{ id: "ts", label: "TypeScript", value: 400 }, { id: "rs", label: "Rust", value: 200 }], label="Codebase share", intent="lang.select")',
+      'heat = Heatmap([{ date: "2026-04-03", value: 5 }], label="April activity", from="2026-04-01", to="2026-04-07", intent="day.select")',
+    ].join('\n')
+
+    const { container } = render(<GenerativeSurface code={code} library={chartLib} onAction={onAction} />)
+
+    expect(container.querySelector('figure[data-slot="chart"][aria-label="Revenue vs rate"]')).not.toBeNull()
+    expect(screen.getByRole('figure', { name: 'Codebase share' }).getAttribute('data-slot')).toBe('treemap')
+    expect(screen.getByRole('figure', { name: 'April activity' }).getAttribute('data-slot')).toBe('heatmap')
+
+    fireEvent.click(screen.getByRole('button', { name: /TypeScript/i }))
+    expect(onAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        intent: 'lang.select',
+        values: { id: 'ts' },
+        part: 'Treemap',
+      }),
+    )
+
+    const dayButton = container.querySelector<HTMLButtonElement>(
+      'button[data-slot="heatmap-cell"][data-date="2026-04-03"]',
+    )
+    expect(dayButton).not.toBeNull()
+    fireEvent.click(dayButton!)
+    expect(onAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        intent: 'day.select',
+        values: { date: '2026-04-03' },
+        part: 'Heatmap',
+      }),
+    )
+  })
+
+  test('createGenerativeDiagrams registers Diagram, renders valid c4-container, and degrades invalid cyclic dag into a warning Note without breaking siblings', () => {
+    const diagramLib = extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeDiagrams({ Diagram }))
+    expect(diagramLib.parts.has('Diagram')).toBe(true)
+
+    const validCode = [
+      'root = Diagram("c4-container", "Billing containers", [',
+      '  { id: "web", label: "Web App", role: "container", detail: "React SPA" },',
+      '  { id: "api", label: "Billing API", role: "container", detail: "Rust API" }',
+      '], [',
+      '  { from: "web", to: "api", label: "HTTPS" }',
+      '])',
+    ].join('\n')
+
+    const { container } = render(<GenerativeSurface code={validCode} library={diagramLib} />)
+    expect(container.querySelector('[data-slot="diagram"][data-type="c4-container"]')).not.toBeNull()
+    expect(screen.getByRole('img', { name: 'Billing containers' }).getAttribute('data-slot')).toBe('diagram-notation')
+
+    cleanup()
+    const cyclicCode = [
+      'root = Column([broken, sibling])',
+      'broken = Diagram("dag", "Broken pipeline", [',
+      '  { id: "a", label: "Build" },',
+      '  { id: "b", label: "Deploy" }',
+      '], [',
+      '  { from: "a", to: "b" },',
+      '  { from: "b", to: "a" }',
+      '])',
+      'sibling = Text("Sibling content remains rendered")',
+    ].join('\n')
+
+    const cyclicRender = render(<GenerativeSurface code={cyclicCode} library={diagramLib} />)
+    expect(cyclicRender.container.querySelector('[data-slot="generative-surface"]')?.getAttribute('data-state')).toBe('ready')
+    const warningNote = cyclicRender.container.querySelector('[data-slot="note"][data-tone="warning"]')
+    expect(warningNote).not.toBeNull()
+    expect(warningNote?.textContent).toContain('A DAG cannot contain a cycle.')
+    expect(screen.getByText('Sibling content remains rendered')).toBeTruthy()
+  })
+
+  test('createDiagramPlugin inside Chat keeps open streaming fences as source and renders zoom and source toggle controls once closed', () => {
+    const onExport = vi.fn<(blob: Blob, format: 'svg' | 'png', model: DiagramModel) => void>()
+    const plugins = [createDiagramPlugin({ onExport })]
+    const payload = JSON.stringify({
+      type: 'c4-container',
+      nodes: [
+        { id: 'web', label: 'Web App', role: 'container' },
+        { id: 'api', label: 'API', role: 'container' },
+      ],
+      edges: [{ from: 'web', to: 'api', label: 'HTTPS' }],
+    })
+
+    const { container, rerender } = render(
+      <Chat
+        busy={true}
+        plugins={plugins}
+        onSend={() => {}}
+        messages={[
+          { id: '1', from: 'user', text: 'Draw architecture' },
+          {
+            id: '2',
+            from: 'assistant',
+            text: `Overview:\n\n\`\`\`sigrid-diagram\n${payload}`,
+          },
+        ]}
+      />,
+    )
+
+    expect(container.querySelector('[data-slot="diagram"]')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Zoom in' })).toBeNull()
+    expect(container.querySelector('[data-slot="md-code"][data-lang="sigrid-diagram"]')?.textContent).toContain(
+      '"c4-container"',
+    )
+
+    rerender(
+      <Chat
+        busy={false}
+        plugins={plugins}
+        onSend={() => {}}
+        messages={[
+          { id: '1', from: 'user', text: 'Draw architecture' },
+          {
+            id: '2',
+            from: 'assistant',
+            text: `Overview:\n\n\`\`\`sigrid-diagram\n${payload}\n\`\`\``,
+          },
+        ]}
+      />,
+    )
+
+    expect(container.querySelector('[data-slot="diagram"][data-type="c4-container"]')).not.toBeNull()
+    const zoomIn = screen.getByRole('button', { name: 'Zoom in' })
+    const resetZoom = screen.getByRole('button', { name: 'Reset zoom' }) as HTMLButtonElement
+    const zoomOut = screen.getByRole('button', { name: 'Zoom out' })
+    expect(resetZoom.textContent).toBe('100%')
+    expect(resetZoom.disabled).toBe(true)
+    expect(resetZoom.className).toContain('tabular-nums')
+
+    fireEvent.click(zoomIn)
+    expect(resetZoom.textContent).toBe('125%')
+    expect(resetZoom.disabled).toBe(false)
+    fireEvent.click(resetZoom)
+    expect(resetZoom.textContent).toBe('100%')
+    expect(resetZoom.disabled).toBe(true)
+    fireEvent.click(zoomOut)
+    expect(resetZoom.textContent).toBe('75%')
+
+    const showSource = screen.getByRole('button', { name: 'Show source' })
+    expect(showSource.getAttribute('aria-expanded')).toBe('false')
+    expect(showSource.getAttribute('aria-controls')).toBeNull()
+    expect(container.querySelector('[data-slot="md-code"][data-lang="sigrid-diagram"]')).toBeNull()
+
+    fireEvent.click(showSource)
+    const hideSource = screen.getByRole('button', { name: 'Hide source' })
+    expect(hideSource.getAttribute('aria-expanded')).toBe('true')
+    const sourceRegion = container.querySelector<HTMLElement>('[data-slot="diagram-source"]')
+    expect(sourceRegion?.id).toBeTruthy()
+    expect(hideSource.getAttribute('aria-controls')).toBe(sourceRegion?.id)
+    expect(container.querySelector('[data-slot="md-code"][data-lang="sigrid-diagram"]')?.textContent).toContain(
+      '"c4-container"',
+    )
+
+    fireEvent.click(hideSource)
+    expect(screen.getByRole('button', { name: 'Show source' }).getAttribute('aria-expanded')).toBe('false')
+    expect(container.querySelector('[data-slot="md-code"][data-lang="sigrid-diagram"]')).toBeNull()
+
+    // Interactive Diagram delegation merges export/source actions into one single toolbar row.
+    cleanup()
+    const interactiveRender = render(
+      <Chat
+        busy={false}
+        plugins={[createDiagramPlugin({ diagram: Diagram, interactive: true, onExport })]}
+        onSend={() => {}}
+        messages={[
+          { id: '1', from: 'assistant', text: `\`\`\`sigrid-diagram\n${payload}\n\`\`\`` },
+        ]}
+      />,
+    )
+    expect(interactiveRender.container.querySelectorAll('[data-slot="diagram-toolbar"]')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Explore graph' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show source' })).toBeTruthy()
+  })
+})
+
+describe('Block 2 Task 5: MatchReview, Checklist, ArtifactCard & host-only ActionReceipt', () => {
+  test('MatchReview flattens inside Card with r4-nested-surface and dispatches intent with { matches } on confirm', async () => {
+    const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const program = [
+      'root = Card([review], title="Import review")',
+      'review = MatchReview([',
+      '  { id: "tx-1", label: "Acme Coffee", meta: "€4.50", suggested: "meals", confidence: 0.92 },',
+      '  { id: "tx-2", label: "City Metro", meta: "€2.20", suggested: "travel", confidence: 0.88 }',
+      '], [',
+      '  { value: "meals", label: "Meals" },',
+      '  { value: "travel", label: "Travel" }',
+      '], "matches.apply", title="Categorize expenses", confirmLabel="Apply matches")',
+    ].join('\n')
+
+    const resolved = resolveGenerativeTree(program, SIGRID_GENERATIVE)
+    expect(resolved.diagnostics).toContainEqual(expect.objectContaining({ code: 'r4-nested-surface' }))
+
+    const { container } = render(<GenerativeSurface code={program} onAction={onAction} />)
+    const reviewEl = container.querySelector<HTMLElement>('[data-slot="match-review"]')
+    expect(reviewEl?.getAttribute('data-variant')).toBe('plain')
+    expect(reviewEl?.className).not.toContain('bg-raised')
+    expect(reviewEl?.className).not.toContain('shadow-xs')
+
+    await clickControl(screen.getByRole('checkbox', { name: 'Confirm Acme Coffee' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Apply matches' }))
+    expect(onAction).toHaveBeenCalledWith({
+      intent: 'matches.apply',
+      values: {
+        matches: {
+          'tx-1': { target: 'meals', confirmed: true },
+          'tx-2': { target: 'travel', confirmed: false },
+        },
+      },
+      part: 'MatchReview',
+      nodeId: 'review',
+    })
+  })
+
+  test('Checklist submits checked IDs inside Form, enforces required when all unchecked, and works standalone with intent', async () => {
+    const onFormAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const formProgram = [
+      'root = Form([plan], intent="deploy.run", submit="Run plan")',
+      'plan = Checklist("steps", [',
+      '  { id: "build", label: "Build bundle", checked: true },',
+      '  { id: "smoke", label: "Run smoke checks", checked: false }',
+      '], title="Release steps", required=true)',
+    ].join('\n')
+
+    const { container } = render(<GenerativeSurface code={formProgram} onAction={onFormAction} />)
+    const checklistEl = container.querySelector('[data-slot="action-checklist"]')
+    expect(checklistEl?.getAttribute('data-variant')).toBe('plain')
+    expect(checklistEl?.getAttribute('data-required')).toBe('')
+    expect(checklistEl?.querySelector('[data-slot="action-checklist-title"]')?.textContent).toContain('*')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run plan' }))
+    expect(onFormAction).toHaveBeenCalledTimes(1)
+    expect(onFormAction).toHaveBeenLastCalledWith({
+      intent: 'deploy.run',
+      values: { steps: ['build'] },
+      part: 'Form',
+      nodeId: 'root',
+    })
+
+    await clickControl(screen.getByRole('checkbox', { name: 'Build bundle' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Run plan' }))
+    expect(onFormAction).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('alert')).toBeTruthy()
+
+    await clickControl(screen.getByRole('checkbox', { name: 'Run smoke checks' }))
+    expect(screen.queryByRole('alert')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Run plan' }))
+    expect(onFormAction).toHaveBeenCalledTimes(2)
+    expect(onFormAction).toHaveBeenLastCalledWith({
+      intent: 'deploy.run',
+      values: { steps: ['smoke'] },
+      part: 'Form',
+      nodeId: 'root',
+    })
+
+    cleanup()
+    const onStandaloneAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const standaloneProgram = [
+      'root = Checklist("tasks", [',
+      '  { id: "t1", label: "Notify team", checked: true },',
+      '  { id: "t2", label: "Archive draft", checked: true }',
+      '], title="Follow-up", intent="tasks.confirm", confirmLabel="Confirm tasks")',
+    ].join('\n')
+
+    const standalone = render(<GenerativeSurface code={standaloneProgram} onAction={onStandaloneAction} />)
+    expect(standalone.container.querySelector('[data-slot="action-checklist"]')?.getAttribute('data-variant')).toBe(
+      'raised',
+    )
+    await clickControl(screen.getByRole('checkbox', { name: 'Archive draft' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm tasks' }))
+    expect(onStandaloneAction).toHaveBeenCalledWith({
+      intent: 'tasks.confirm',
+      values: { tasks: ['t1'], added: [] },
+      part: 'Checklist',
+      nodeId: 'root',
+    })
+  })
+
+  test('ArtifactCard flattens inside Card and dispatches openIntent and downloadIntent only when permitted in actions', () => {
+    const onAction = vi.fn<(event: GenerativeActionEvent) => void>()
+    const program = [
+      'root = Card([art], title="Outputs")',
+      'art = ArtifactCard("Q4 Report.pdf", kind="document", version="v2", meta="420 KB", status="ready", openIntent="artifact.open", downloadIntent="artifact.download", values={ id: "rep-4" })',
+    ].join('\n')
+
+    const resolved = resolveGenerativeTree(program, SIGRID_GENERATIVE)
+    expect(resolved.diagnostics).toContainEqual(expect.objectContaining({ code: 'r4-nested-surface' }))
+
+    const { container, rerender } = render(
+      <GenerativeSurface code={program} onAction={onAction} actions={{ 'artifact.open': {} }} />,
+    )
+    const cardEl = container.querySelector<HTMLElement>('[data-slot="artifact-card"]')
+    expect(cardEl?.getAttribute('data-variant')).toBe('plain')
+    expect(cardEl?.className).not.toContain('bg-raised')
+    expect(cardEl?.className).not.toContain('shadow-xs')
+
+    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(onAction).toHaveBeenCalledWith({
+      intent: 'artifact.open',
+      values: { id: 'rep-4' },
+      part: 'ArtifactCard',
+      nodeId: 'art',
+    })
+
+    rerender(
+      <GenerativeSurface
+        code={program}
+        onAction={onAction}
+        actions={{ 'artifact.open': {}, 'artifact.download': {} }}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Download' }))
+    expect(onAction).toHaveBeenCalledWith({
+      intent: 'artifact.download',
+      values: { id: 'rep-4' },
+      part: 'ArtifactCard',
+      nodeId: 'art',
+    })
+  })
+
+  test('ActionReceipt stays host-only and emits unknown-part diagnostic in SIGRID_GENERATIVE', () => {
+    expect(SIGRID_GENERATIVE.parts.has('ActionReceipt')).toBe(false)
+    const resolved = resolveGenerativeTree('root = ActionReceipt("Sent")', SIGRID_GENERATIVE)
+    expect(resolved.root).toBeNull()
+    expect(resolved.diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'unknown-part', target: 'ActionReceipt' }),
     )
   })
 })

@@ -6,31 +6,50 @@ import type { AnyGenerativePart, GenFieldSchema, GenerativeLibrary, GenerativePa
 // ---------------------------------------------------------------------------
 
 function formatFieldType(schema: GenFieldSchema): string {
+  let base: string
   switch (schema.type) {
     case 'string':
-      return 'string'
+      base = 'string'
+      break
     case 'number':
-      return 'number'
+      base = 'number'
+      break
     case 'boolean':
-      return 'boolean'
+      base = 'boolean'
+      break
     case 'value':
-      return 'string | number'
+      base = 'string | number'
+      break
     case 'enum':
-      return (schema.values ?? []).map((v) => `"${v}"`).join(' | ')
+      base = (schema.values ?? []).map((v) => `"${v}"`).join(' | ')
+      break
     case 'node':
-      return 'Node'
+      base = 'Node'
+      break
     case 'nodes':
-      return 'Node[]'
-    case 'array':
-      return `${formatFieldType(schema.item ?? { type: 'value' })}[]`
+      base = 'Node[]'
+      break
+    case 'array': {
+      const item = schema.item ?? { type: 'value' }
+      const itemType = formatFieldType(item)
+      const needsParens =
+        item.nullable === true ||
+        item.type === 'value' ||
+        (item.type === 'enum' && (item.values?.length ?? 0) > 1)
+      base = needsParens ? `(${itemType})[]` : `${itemType}[]`
+      break
+    }
     case 'object': {
       const shape = schema.shape ?? {}
       const entries = Object.entries(shape).map(([k, s]) => `${k}${s.optional ? '?' : ''}: ${formatFieldType(s)}`)
-      return `{ ${entries.join(', ')} }`
+      base = `{ ${entries.join(', ')} }`
+      break
     }
     case 'record':
-      return `Record<string, ${formatFieldType(schema.value ?? { type: 'value' })}>`
+      base = `Record<string, ${formatFieldType(schema.value ?? { type: 'value' })}>`
+      break
   }
+  return schema.nullable ? `${base} | null` : base
 }
 
 function formatPartSignature<Out>(part: AnyGenerativePart<Out>): string {

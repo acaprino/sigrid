@@ -7,7 +7,7 @@ import { OverviewStrip } from '../../src/terminal'
 import { ToolbarPager } from '../../src/layout'
 import { Heatmap, LineChart, Treemap } from '../../src/chart'
 import {
-  ArticleHeader, AttachmentMarks, AvatarGroup, BarList, CardCarousel, CategoryBar, ChainOfThought, ChangeSummary, ChipsInput, CitedAnswer, ColorFan, ColorPicker,
+  ActionChecklist, ActionReceipt, ArtifactCard, ArticleHeader, AttachmentMarks, AvatarGroup, BarList, CardCarousel, CategoryBar, ChainOfThought, ChangeSummary, ChipsInput, CitedAnswer, ColorFan, ColorPicker,
   ComparisonList, SnapshotCard, CopyButton, DateField, DateRangeField, DescriptionList, Disclosure, DocumentSearch, DurationField, EmojiPicker, Empty, ExtractionField, FileDrop,
   FilterBar, FormField, HtmlFileViewer, HubGrid, Inquiry, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
   OverflowList, PermissionRequest, RedactionPreview, ResponseBranches, SaveStatus, SearchField, SettingRow,
@@ -279,6 +279,36 @@ export const componentPreviews = {
   'text-diff': <TextDiff before="The first proof is due in May." after="The final proof is due in June." />,
   'extraction-field': <ExtractionField field={fields[0]!} value={{ value: '800', verified: true }} onValueChange={noop} />,
   'redaction-preview': <RedactionPreview text={personal} terms={['AT-042', 'Dana']} />,
+  'action-checklist': (
+    <ActionChecklist
+      title="Pre-release steps"
+      variant="plain"
+      animated={false}
+      items={[
+        { id: 'c1', label: 'Run CI checks', checked: true, locked: true, lockedReason: 'Required' },
+        { id: 'c2', label: 'Notify partners', checked: true },
+      ]}
+    />
+  ),
+  'artifact-card': (
+    <ArtifactCard
+      title="Q4 summary.md"
+      kind="document"
+      version="v2"
+      status="ready"
+      variant="plain"
+      onOpen={noop}
+      animated={false}
+    />
+  ),
+  'action-receipt': (
+    <ActionReceipt
+      title="Draft saved to billing"
+      status="done"
+      onUndo={noop}
+      animated={false}
+    />
+  ),
   'save-status': <SaveStatus state="saved" />,
   'form-field': (
     <FormField label="Work email" help="We’ll send the invitation here.">

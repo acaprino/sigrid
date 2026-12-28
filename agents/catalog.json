@@ -1914,7 +1914,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"files\"",
+         "type": "\"files\" | \"link\"",
          "required": true
         },
         {
@@ -1937,7 +1937,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"files\"",
+         "type": "\"files\" | \"link\" | \"text\"",
          "required": true
         },
         {
@@ -2395,6 +2395,52 @@
      ],
      "types": [
       {
+       "name": "InteractionSoundOptions",
+       "doc": "Options for `useInteractionSound` and `<InteractionSound />`.",
+       "fields": [
+        {
+         "name": "volume",
+         "type": "number",
+         "doc": "Output volume from 0 (silent) to 1. Default `DEFAULT_SOUND_VOLUME` (0.18)."
+        },
+        {
+         "name": "respectReducedMotion",
+         "type": "boolean",
+         "doc": "Silence sound when the system asks for reduced motion. Default `true`."
+        },
+        {
+         "name": "createContext",
+         "type": "(() => AudioContext | null)",
+         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
+        },
+        {
+         "name": "onPlaybackError",
+         "type": "(() => void)",
+         "doc": "Reports an audio context or synthesis failure after playback was requested."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Enables interaction sound (opt-in: `false` by default)."
+        },
+        {
+         "name": "kinds",
+         "type": "readonly InteractionKind[]",
+         "doc": "Optional allowlist of interaction event kinds to voice. Absent: every mapped kind (`commit`, `reject`, `undo`, `detent`, `cue`)."
+        },
+        {
+         "name": "sounds",
+         "type": "Readonly<Partial<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", \"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"fe…",
+         "doc": "Sounds to use in place of each event's default. A null value mutes that event."
+        },
+        {
+         "name": "pack",
+         "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\"",
+         "doc": "Acoustic sound pack used for cues without an explicit override in `sounds`. Default `'precision'`."
+        }
+       ]
+      },
+      {
        "name": "PlayInteractionSoundOptions",
        "doc": "Options for playing a single interaction sound.",
        "fields": [
@@ -2426,7 +2472,6 @@
       "INTERACTION_SOUND_CUES",
       "InteractionSoundCue",
       "InteractionSoundMap",
-      "InteractionSoundOptions",
       "InteractionSoundProps",
       "SOUND_COOLDOWN_MS"
      ],
@@ -2436,7 +2481,6 @@
       "SOUND_COOLDOWN_MS": "Minimum gap in milliseconds between two sounds from a bridge listener, preventing bursts from buzzing. An outcome (commit, toggle, delete, reject, undo, cue) still sounds right after a `detent`, as when a held button completes.",
       "InteractionSoundCue": "Sound assignment category of an interaction event.",
       "InteractionSoundMap": "Per-event sound overrides. Omit a key for its default sound, or set it to null for silence.",
-      "InteractionSoundOptions": "Options for `useInteractionSound` and `<InteractionSound />`.",
       "InteractionSoundProps": "Props of the declarative `<InteractionSound />` bridge listener."
      }
     },
@@ -2749,6 +2793,64 @@
        ]
       },
       {
+       "name": "InteractionEventInput",
+       "doc": "Input accepted by `bridge.emit`: `ts` defaults to `Date.now()`.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Human-readable label of the action, when known."
+        },
+        {
+         "name": "undo",
+         "type": "InteractionUndo",
+         "doc": "Reversible handler emitted with a `commit` event; the bridge never renders notices itself."
+        },
+        {
+         "name": "cue",
+         "type": "string",
+         "doc": "Named target to cue on the page (e.g. a counter in the sidebar)."
+        },
+        {
+         "name": "source",
+         "type": "InteractionSource",
+         "required": true,
+         "doc": "Input channel that triggered the interaction."
+        },
+        {
+         "name": "kind",
+         "type": "InteractionKind",
+         "required": true,
+         "doc": "Phase or signal of the interaction."
+        },
+        {
+         "name": "tone",
+         "type": "InteractionTone",
+         "required": true,
+         "doc": "Semantic tone guiding visual, audio or platform feedback."
+        },
+        {
+         "name": "commandId",
+         "type": "string",
+         "doc": "Identifier of the command in the registry, when triggered through commands."
+        },
+        {
+         "name": "error",
+         "type": "unknown",
+         "doc": "Cause of a `reject` event."
+        },
+        {
+         "name": "origin",
+         "type": "DOMRect",
+         "doc": "Bounding box of the element that initiated the gesture, when available."
+        },
+        {
+         "name": "ts",
+         "type": "number"
+        }
+       ]
+      },
+      {
        "name": "InteractionOrphans",
        "doc": "Bound controls or signaled cues that currently have no matching declaration or target.",
        "fields": [
@@ -2790,7 +2892,6 @@
      "also": [
       "CUE_COOLDOWN_MS",
       "INTERACTION_TRACE_LIMIT",
-      "InteractionEventInput",
       "InteractionKind",
       "InteractionListener",
       "InteractionProviderProps",
@@ -2803,7 +2904,6 @@
      "alsoDocs": {
       "CUE_COOLDOWN_MS": "Minimum time between two reactions on the same cue target, in milliseconds, so bulk updates stay calm.",
       "INTERACTION_TRACE_LIMIT": "Maximum number of recent interaction events retained in the inspection ring buffer.",
-      "InteractionEventInput": "Input accepted by `bridge.emit`: `ts` defaults to `Date.now()`.",
       "InteractionKind": "Lifecycle phase or signal emitted on the interaction bridge.",
       "InteractionListener": "Subscriber notified whenever an interaction event is emitted.",
       "InteractionSource": "How the interaction was initiated.",
@@ -6290,6 +6390,30 @@
          "type": "{ readonly label: string; readonly streaming: string; readonly invalid: string; readonly showSource: string; readonly hideSource: string; readonly confirmAction: string; readonly actionFailed: string…",
          "required": true,
          "doc": "What `GenerativeSurface` and `generativePlugin` say by themselves."
+        },
+        {
+         "name": "matchReview",
+         "type": "{ readonly defaultTitle: string; readonly all: string; readonly needsReview: string; readonly confirmed: string; readonly unmatched: string; readonly confirmRow: string; readonly confirmAll: string; …",
+         "required": true,
+         "doc": "What `MatchReview` says when reviewing AI-suggested classifications or mappings."
+        },
+        {
+         "name": "actionChecklist",
+         "type": "{ readonly defaultLabel: string; readonly selectedCount: (selected: number, total: number) => string; readonly addLabel: string; readonly addPlaceholder: string; readonly removeItem: (label: string) …",
+         "required": true,
+         "doc": "What `ActionChecklist` says for editable plans and checklists."
+        },
+        {
+         "name": "artifactCard",
+         "type": "{ readonly open: string; readonly download: string; readonly downloadFailed: string; readonly statuses: { readonly drafting: string; readonly ready: string; readonly updated: string; readonly error: …",
+         "required": true,
+         "doc": "What `ArtifactCard` says for generated documents, code, tables and diagrams."
+        },
+        {
+         "name": "actionReceipt",
+         "type": "{ readonly open: string; readonly undo: string; readonly details: string; readonly undoFailed: string; readonly news: (title: string, outcome: string) => string; readonly statuses: { readonly done: s…",
+         "required": true,
+         "doc": "What `ActionReceipt` says for completed autonomous actions and Undo."
         }
        ]
       },
@@ -6707,6 +6831,26 @@
          "name": "generative",
          "type": "Partial<{ readonly label: string; readonly streaming: string; readonly invalid: string; readonly showSource: string; readonly hideSource: string; readonly confirmAction: string; readonly actionFailed…",
          "doc": "What `GenerativeSurface` and `generativePlugin` say by themselves."
+        },
+        {
+         "name": "matchReview",
+         "type": "Partial<{ readonly defaultTitle: string; readonly all: string; readonly needsReview: string; readonly confirmed: string; readonly unmatched: string; readonly confirmRow: string; readonly confirmAll: …",
+         "doc": "What `MatchReview` says when reviewing AI-suggested classifications or mappings."
+        },
+        {
+         "name": "actionChecklist",
+         "type": "Partial<{ readonly defaultLabel: string; readonly selectedCount: (selected: number, total: number) => string; readonly addLabel: string; readonly addPlaceholder: string; readonly removeItem: (label: …",
+         "doc": "What `ActionChecklist` says for editable plans and checklists."
+        },
+        {
+         "name": "artifactCard",
+         "type": "Partial<{ readonly open: string; readonly download: string; readonly downloadFailed: string; readonly statuses: { readonly drafting: string; readonly ready: string; readonly updated: string; readonly…",
+         "doc": "What `ArtifactCard` says for generated documents, code, tables and diagrams."
+        },
+        {
+         "name": "actionReceipt",
+         "type": "Partial<{ readonly open: string; readonly undo: string; readonly details: string; readonly undoFailed: string; readonly news: (title: string, outcome: string) => string; readonly statuses: { readonly…",
+         "doc": "What `ActionReceipt` says for completed autonomous actions and Undo."
         }
        ]
       }
@@ -6757,14 +6901,12 @@
     "IconSecondaryTone",
     "IconStrokeCap",
     "IconStrokeJoin",
-    "InteractionEventInput",
     "InteractionKind",
     "InteractionListener",
     "InteractionProviderProps",
     "InteractionSoundCue",
     "InteractionSoundMap",
     "InteractionSoundName",
-    "InteractionSoundOptions",
     "InteractionSoundPackId",
     "InteractionSoundProps",
     "InteractionSource",
@@ -8090,6 +8232,56 @@
      ],
      "types": [
       {
+       "name": "FrameKeyEvent",
+       "fields": [
+        {
+         "name": "altKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "ctrlKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "metaKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "shiftKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "kind",
+         "type": "\"down\" | \"up\"",
+         "required": true
+        },
+        {
+         "name": "key",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "code",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "keyCode",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "repeat",
+         "type": "boolean",
+         "required": true
+        }
+       ]
+      },
+      {
        "name": "FramePoint",
        "doc": "A point, in CSS pixels of the box or in pixels of the picture.",
        "fields": [
@@ -8102,6 +8294,68 @@
          "name": "y",
          "type": "number",
          "required": true
+        }
+       ]
+      },
+      {
+       "name": "FramePointerEvent",
+       "fields": [
+        {
+         "name": "altKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "ctrlKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "metaKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "shiftKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "kind",
+         "type": "\"move\" | \"down\" | \"up\"",
+         "required": true
+        },
+        {
+         "name": "x",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "y",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "frame",
+         "type": "FramePoint | null",
+         "required": true,
+         "doc": "Where that is in the picture, in its pixels; null when the point is in the letterbox, or nothing is drawn yet."
+        },
+        {
+         "name": "button",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "buttons",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "detail",
+         "type": "number",
+         "required": true,
+         "doc": "The count of presses (2 for a double press)."
         }
        ]
       },
@@ -8154,14 +8408,66 @@
          "doc": "The size last measured, null before the box has one."
         }
        ]
+      },
+      {
+       "name": "FrameWheelEvent",
+       "fields": [
+        {
+         "name": "altKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "ctrlKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "metaKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "shiftKey",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "x",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "y",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "frame",
+         "type": "FramePoint | null",
+         "required": true
+        },
+        {
+         "name": "deltaX",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "deltaY",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "deltaMode",
+         "type": "number",
+         "required": true
+        }
+       ]
       }
      ],
      "also": [
-      "FrameKeyEvent",
-      "FramePointerEvent",
       "FrameSource",
-      "FrameSurfaceProps",
-      "FrameWheelEvent"
+      "FrameSurfaceProps"
      ],
      "alsoDocs": {
       "FrameSource": "What can be drawn: encoded bytes, a `Blob`, or a bitmap the surface takes over."
@@ -8290,9 +8596,24 @@
        "name": "Rating",
        "props": [
         {
+         "name": "id",
+         "type": "string",
+         "doc": "Optional id passed by `FormField` so Ark's root is recognized as a non-labelable control group."
+        },
+        {
          "name": "value",
          "type": "number",
          "required": true
+        },
+        {
+         "name": "aria-describedby",
+         "type": "string",
+         "doc": "Optional IDs of helper or error notes forwarded to the focusable slider thumb."
+        },
+        {
+         "name": "aria-invalid",
+         "type": "boolean | \"true\" | \"false\"",
+         "doc": "Marks the focusable slider thumb invalid when paired with a `FormField` error."
         },
         {
          "name": "aria-label",
@@ -8336,6 +8657,11 @@
        "doc": "Turn through 270 degrees. Release the pointer and start anywhere on the rim to continue at an end stop.",
        "props": [
         {
+         "name": "id",
+         "type": "string",
+         "doc": "Optional id passed by `FormField` so Ark's root is recognized as a non-labelable control group."
+        },
+        {
          "name": "value",
          "type": "number",
          "required": true
@@ -8349,6 +8675,16 @@
          "name": "min",
          "type": "number",
          "required": true
+        },
+        {
+         "name": "aria-describedby",
+         "type": "string",
+         "doc": "Optional IDs of helper or error notes forwarded to the focusable slider thumb."
+        },
+        {
+         "name": "aria-invalid",
+         "type": "boolean | \"true\" | \"false\"",
+         "doc": "Marks the focusable slider thumb invalid when paired with a `FormField` error."
         },
         {
          "name": "aria-label",
@@ -8387,6 +8723,11 @@
        "name": "RulerSlider",
        "props": [
         {
+         "name": "id",
+         "type": "string",
+         "doc": "Optional id passed by `FormField` so Ark's root is recognized as a non-labelable control group."
+        },
+        {
          "name": "value",
          "type": "number",
          "required": true
@@ -8400,6 +8741,16 @@
          "name": "min",
          "type": "number",
          "required": true
+        },
+        {
+         "name": "aria-describedby",
+         "type": "string",
+         "doc": "Optional IDs of helper or error notes forwarded to the focusable slider thumb."
+        },
+        {
+         "name": "aria-invalid",
+         "type": "boolean | \"true\" | \"false\"",
+         "doc": "Marks the focusable slider thumb invalid when paired with a `FormField` error."
         },
         {
          "name": "aria-label",
@@ -10422,6 +10773,11 @@
        "name": "Slider",
        "props": [
         {
+         "name": "id",
+         "type": "string",
+         "doc": "Optional id passed by `FormField` so Ark's root is recognized as a non-labelable control group."
+        },
+        {
          "name": "value",
          "type": "number",
          "required": true
@@ -10452,6 +10808,16 @@
          "type": "string",
          "required": true,
          "doc": "The name of the slider for screen readers."
+        },
+        {
+         "name": "aria-describedby",
+         "type": "string",
+         "doc": "Optional IDs of helper or error notes forwarded to the focusable slider thumb."
+        },
+        {
+         "name": "aria-invalid",
+         "type": "boolean | \"true\" | \"false\"",
+         "doc": "Marks the focusable slider thumb invalid when paired with a `FormField` error."
         },
         {
          "name": "feedback",
@@ -11327,11 +11693,8 @@
     "DotMatrixProps",
     "DotProps",
     "FieldVariant",
-    "FrameKeyEvent",
-    "FramePointerEvent",
     "FrameSource",
     "FrameSurfaceProps",
-    "FrameWheelEvent",
     "GridProps",
     "HeadingProps",
     "HoverFollowProps",
@@ -11406,6 +11769,226 @@
   {
    "import": "@acaprino/sigrid/components",
    "files": [
+    {
+     "file": "src/components/action-checklist.tsx",
+     "about": "Editable action checklist for reviewing, toggling and optionally extending a set of proposed steps before confirming.\nRenders on one raised card (`bg-raised shadow-xs`, R4) by default, or flat without a card surface (`variant=\"plain\"`)\nwhen nested inside a `Card` or `Form`. Hairline-separated rows keep `Checkbox` controls accessible by click and Space,\nwhile `locked` items stay fixed to their initial checked state with their `lockedReason` shown in quiet text. Optional\ninline `allowAdd` appends checked items with stable unique IDs, and an optional `outline` Confirm button (R3: never\nsolid primary) is gated through `useDecision` so slow async handlers cannot double-submit and `{ problem }` or\nrejections render an inline error `Note` without discarding the person's selections.",
+     "components": [
+      {
+       "name": "ActionChecklist",
+       "doc": "Editable checklist card with locked-item protection, inline item addition and double-submit-safe confirmation.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Optional heading displayed at the start of the header beside the selected count."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible name for the checklist region when `title` is absent or needs override."
+        },
+        {
+         "name": "items",
+         "type": "readonly ChecklistItem[]",
+         "required": true,
+         "doc": "Ordered checklist items to review."
+        },
+        {
+         "name": "checkedIds",
+         "type": "readonly string[]",
+         "doc": "Controlled list of checked item IDs. Locked items still enforce their initial checked state."
+        },
+        {
+         "name": "onCheckedIdsChange",
+         "type": "((ids: string[]) => void)",
+         "doc": "Called with the updated checked item IDs whenever an item is toggled or added."
+        },
+        {
+         "name": "onAddedChange",
+         "type": "((added: readonly string[]) => void)",
+         "doc": "Called with the labels of currently checked user-added items whenever they change."
+        },
+        {
+         "name": "onConfirm",
+         "type": "((checkedIds: readonly string[], added: readonly string[]) => void | AnswerResult | Promise<void | AnswerResult>)",
+         "doc": "Optional confirmation handler receiving the checked IDs and the labels of checked user-added items. Return a promise to lock duplicate clicks; return `{ problem }` to display an inline error note."
+        },
+        {
+         "name": "confirmLabel",
+         "type": "string",
+         "doc": "Override for the footer confirmation button label."
+        },
+        {
+         "name": "allowAdd",
+         "type": "boolean",
+         "doc": "Show an inline text field and ghost Add button so the person can append extra checked steps."
+        },
+        {
+         "name": "addPlaceholder",
+         "type": "string",
+         "doc": "Placeholder text for the inline add input when `allowAdd` is enabled."
+        },
+        {
+         "name": "variant",
+         "type": "\"plain\" | \"raised\"",
+         "doc": "`'raised'` (default): standalone card surface. `'plain'`: omits card surface when nested inside a `Card` or `Form` (R4)."
+        },
+        {
+         "name": "invalid",
+         "type": "boolean",
+         "doc": "Marks unlocked checkboxes as invalid (`aria-invalid`) when embedded inside an outer form validation flow."
+        },
+        {
+         "name": "required",
+         "type": "boolean",
+         "doc": "Shows a quiet ink required indicator beside `title` when at least one checked step is required by an outer form."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disables toggling, adding and confirming across the entire checklist."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override forwarded to child controls. Absent: follows `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ChecklistItem",
+       "doc": "One selectable or locked step inside `ActionChecklist`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "detail",
+         "type": "string"
+        },
+        {
+         "name": "meta",
+         "type": "string"
+        },
+        {
+         "name": "checked",
+         "type": "boolean",
+         "doc": "Initial checked state (`true` when omitted). Locked items remain fixed to this state."
+        },
+        {
+         "name": "locked",
+         "type": "boolean",
+         "doc": "When `true`, the item cannot be toggled and displays `lockedReason` if supplied."
+        },
+        {
+         "name": "lockedReason",
+         "type": "string",
+         "doc": "Quiet explanation displayed beneath a `locked` item."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ActionChecklistProps"
+     ]
+    },
+    {
+     "file": "src/components/action-receipt.tsx",
+     "about": "A compact receipt for an autonomous action that has already been carried out: what happened, its outcome (`done`,\n`partial`, `failed`, or `undone`) shown with both a semantic icon and a localized word (never colour alone),\noptional actor and timestamp, optional expandable facts (`Disclosure` + `DescriptionList`), an optional link to\nopen the affected item (`ghost`), and an optional Undo (`outline`, hidden once `undone`).\nHost-owned only: this component renders confirmed outcomes and safe Undo directly from host/app code (standalone\nor inside `Chat.cards`) and is never exposed in `SIGRID_GENERATIVE`, so a model can never forge a completed-action\nreceipt or an Undo control.\nDefaults to the quiet recessed surface (`variant=\"quiet\"`, `bg-paper-2`) matching settled `PermissionRequest`\nreceipts; `variant=\"raised\"` lifts it onto a standalone card (`bg-raised shadow-xs`), and `variant=\"plain\"` omits\nthe surface for nesting inside a `Card` or `Chat.cards` (R4). Uses zero solid primary buttons (R3) and gates\n`onUndo` with `useDecision` so rapid double-clicks trigger Undo once while failures show an inline error `Note`\nand re-enable Undo for retry.",
+     "components": [
+      {
+       "name": "ActionReceipt",
+       "doc": "Host-owned receipt for a confirmed autonomous action, with semantic status, expandable facts and safe async Undo.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "What was done, in the host's own words («Moved 14 invoices to Q4 Archive»)."
+        },
+        {
+         "name": "status",
+         "type": "ActionReceiptStatus",
+         "doc": "Confirmed outcome of the action: `'done'` by default. When `'undone'`, the Undo button is omitted."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Optional short detail explaining what changed or what was skipped."
+        },
+        {
+         "name": "facts",
+         "type": "readonly DescriptionItem[]",
+         "doc": "Optional key-value facts tucked behind a closed `Disclosure` («Details»)."
+        },
+        {
+         "name": "at",
+         "type": "number",
+         "doc": "When the action completed, in epoch milliseconds; formatted with the active locale."
+        },
+        {
+         "name": "by",
+         "type": "string",
+         "doc": "Who or what performed the action (an agent, automation, or teammate)."
+        },
+        {
+         "name": "onOpen",
+         "type": "(() => void)",
+         "doc": "Opens the affected item or audit entry without affecting Undo state."
+        },
+        {
+         "name": "openLabel",
+         "type": "string",
+         "doc": "Custom label for the Open button. Absent: localized «Open»."
+        },
+        {
+         "name": "onUndo",
+         "type": "(() => void | AnswerResult | Promise<void | AnswerResult>)",
+         "doc": "Reverses the action when reversible. Hidden while `status === 'undone'`. Return a promise to lock duplicate presses while in flight; rejecting or resolving to `{ problem }` shows an inline error `Note` and re-enables Undo."
+        },
+        {
+         "name": "undoLabel",
+         "type": "string",
+         "doc": "Custom label for the Undo button. Absent: localized «Undo»."
+        },
+        {
+         "name": "variant",
+         "type": "\"quiet\" | \"plain\" | \"raised\"",
+         "doc": "Surface weight: `'quiet'` (`bg-paper-2`, default), `'raised'` (`bg-raised shadow-xs`), or `'plain'` (flush, R4)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Controls disclosure and button motion. Absent: inherits `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ActionReceiptProps",
+      "ActionReceiptStatus"
+     ],
+     "alsoDocs": {
+      "ActionReceiptStatus": "Confirmed outcome of an autonomous action shown by `ActionReceipt`."
+     }
+    },
     {
      "file": "src/components/article.tsx",
      "about": "The parts of a page that is read whole, around its text: an article, a page of a wiki, of help, of a handbook. The\ntext itself is a `Prose size=\"lg\"` (or a `MarkdownBlocks variant=\"article\" size=\"lg\"`); these are what stands at its\nhead, apart in its flow, and at its foot, each with one look in every app:\n- `ArticleHeader`: the head of the page. A small word over the name (the section of the wiki, the kind of page), the\n  name on the reading scale (40px with room, 30px in a narrow place), a lead in larger soft text that says what the\n  page is about, and one quiet line of facts (who wrote it, when it changed). The name is the page's `h1`.\n- `PullQuote`: a sentence of the text said again, larger, with a slim accent line at its start (R2: where to look),\n  and who said it. One on a screen at most: two compete.\n- `TextColumns`: text that is consulted, not read from end to end (a glossary, the terms of a setting, release\n  notes), in two columns of a short measure where its place is wide enough, and in one on a phone.\n- `Footnotes` and `FootnoteRef`: the notes of a page, numbered at its foot, and the mark of each in the text. The mark\n  leads to the note and the note back to the mark, as plain anchors.\n- `Infobox`: the facts of the thing the page is about (a `DescriptionList`), on a raised surface beside the text.\n- `PageTurn`: the page before and the page after, at the foot: two links, each with the name of where it leads.\nA callout in the flow is a `Note`; the index of the page is an `OnThisPage`; the frame that puts them side by side\nis `ReadingLayout` (`@acaprino/sigrid/layout`). None holds a control of its own beyond links: the actions on a page\n(edit, history, share) are the toolbar's.",
@@ -11602,6 +12185,97 @@
       "PullQuoteProps",
       "TextColumnsProps"
      ]
+    },
+    {
+     "file": "src/components/artifact-card.tsx",
+     "about": "Compact summary card for a generated or attached artifact (document, code, table, diagram, HTML preview or file)\nwith its semantic kind icon, optional version and metadata, explicit non-looping status `Badge`, and non-primary\nactions (`outline` Open, `ghost` Download with async lock, and optional `CopyButton`, obeying R3). Renders on one\nraised surface (`bg-raised shadow-xs`, R4) by default, or flat (`variant=\"plain\"`) when nested inside a `Card`.\nWhile `status=\"drafting\"`, Download is disabled and Open remains available when supplied; no spinners or looping\nanimations are ever rendered.",
+     "components": [
+      {
+       "name": "ArtifactCard",
+       "doc": "Card representing a generated or downloadable artifact with explicit status and calm secondary actions.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "Artifact title or file name."
+        },
+        {
+         "name": "kind",
+         "type": "ArtifactKind",
+         "doc": "Semantic artifact kind, choosing both the leading icon and localized kind label. Defaults to `'document'`."
+        },
+        {
+         "name": "summary",
+         "type": "string",
+         "doc": "Optional short summary of the artifact's contents or recent change."
+        },
+        {
+         "name": "version",
+         "type": "string",
+         "doc": "Optional version label (e.g. `v2`, `rev 3`), shown in tabular figures."
+        },
+        {
+         "name": "meta",
+         "type": "string",
+         "doc": "Optional secondary metadata (e.g. size, row count or language), shown in tabular figures."
+        },
+        {
+         "name": "status",
+         "type": "ArtifactStatus",
+         "doc": "Lifecycle status shown as an explicit toned `Badge` (never a spinner). Defaults to `'ready'`."
+        },
+        {
+         "name": "onOpen",
+         "type": "(() => void)",
+         "doc": "Opens the artifact in a viewer, pane or sheet. Remains active while `status=\"drafting\"`."
+        },
+        {
+         "name": "openLabel",
+         "type": "string",
+         "doc": "Override for the Open button label."
+        },
+        {
+         "name": "onDownload",
+         "type": "(() => void | Promise<void>)",
+         "doc": "Downloads or exports the artifact. Disabled while `status=\"drafting\"`; locks duplicate clicks while pending."
+        },
+        {
+         "name": "downloadLabel",
+         "type": "string",
+         "doc": "Override for the Download button label."
+        },
+        {
+         "name": "copyText",
+         "type": "string",
+         "doc": "Plain text copied to the clipboard via `CopyButton` when supplied."
+        },
+        {
+         "name": "variant",
+         "type": "\"plain\" | \"raised\"",
+         "doc": "`'raised'` (default): standalone card surface. `'plain'`: omits card surface when nested inside a `Card` (R4)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override forwarded to child controls. Absent: follows `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ArtifactCardProps",
+      "ArtifactKind",
+      "ArtifactStatus"
+     ],
+     "alsoDocs": {
+      "ArtifactKind": "Content category represented by an `ArtifactCard`.",
+      "ArtifactStatus": "Lifecycle status displayed as an explicit still `Badge` on `ArtifactCard`."
+     }
     },
     {
      "file": "src/components/attachment-marks.tsx",
@@ -12255,6 +12929,11 @@
          "type": "readonly MetricChange[]",
          "required": true,
          "doc": "The rows to display, in order."
+        },
+        {
+         "name": "variant",
+         "type": "\"plain\" | \"raised\"",
+         "doc": "`'raised'` (default): standalone card. `'plain'`: omits the outer card surface when nested inside a `Card` (R4)."
         },
         {
          "name": "animated",
@@ -14236,13 +14915,75 @@
        ]
       }
      ],
-     "also": [
-      "DisclosureDetails",
-      "DisclosureProps"
+     "types": [
+      {
+       "name": "DisclosureDetails",
+       "doc": "A text label and children with optional Disclosure props. Defaults to summaryWhen=\"closed\" and revealErrors. Use collapseBelow for a width threshold in CSS pixels. Keep the primary task and recovery outside this slot.",
+       "fields": [
+        {
+         "name": "summaryWhen",
+         "type": "\"always\" | \"closed\"",
+         "doc": "Overrides look.summaryWhen. Use \"always\" to keep the summary visible or \"closed\" to hide it while open."
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "A fact about what is inside, at the end of the row while it tells something («3 set», «Off»)."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "What opens under the row."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The arrow turns when the reader opens or closes the row. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Open or closed, when the app keeps it."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "Open at first, for a row that keeps its own state. Default closed."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "collapseBelow",
+         "type": "number",
+         "doc": "Offer the fold only below this width of the disclosure, in CSS pixels. Above it the content stays inline."
+        },
+        {
+         "name": "revealErrors",
+         "type": "boolean",
+         "doc": "Reveal invalid FieldRows and FormFields and keep the group open during correction."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        }
+       ]
+      }
      ],
-     "alsoDocs": {
-      "DisclosureDetails": "A text label and children with optional Disclosure props. Defaults to summaryWhen=\"closed\" and revealErrors. Use collapseBelow for a width threshold in CSS pixels. Keep the primary task and recovery outside this slot."
-     }
+     "also": [
+      "DisclosureProps"
+     ]
     },
     {
      "file": "src/components/document-search.tsx",
@@ -16779,9 +17520,24 @@
        "name": "ImageCompare",
        "props": [
         {
+         "name": "id",
+         "type": "string",
+         "doc": "Optional id passed by `FormField` so Ark's root is recognized as a non-labelable control group."
+        },
+        {
          "name": "value",
          "type": "number",
          "required": true
+        },
+        {
+         "name": "aria-describedby",
+         "type": "string",
+         "doc": "Optional IDs of helper or error notes forwarded to the focusable slider thumb."
+        },
+        {
+         "name": "aria-invalid",
+         "type": "boolean | \"true\" | \"false\"",
+         "doc": "Marks the focusable slider thumb invalid when paired with a `FormField` error."
         },
         {
          "name": "aria-label",
@@ -17186,7 +17942,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"text\"",
+         "type": "\"text\" | \"choice\"",
          "required": true
         },
         {
@@ -18107,7 +18863,7 @@
         },
         {
          "name": "media",
-         "type": "React.ReactNode",
+         "type": "React.ReactNode | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> & React.ReactNode",
          "doc": "A map, a live viewfinder or artwork in place of the picture. Supply its own accessible controls."
         },
         {
@@ -18432,6 +19188,44 @@
        ]
       },
       {
+       "name": "ModelOption",
+       "fields": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "doc": "Optional short secondary line shown under `label` inside the open list or card grid."
+        },
+        {
+         "name": "tags",
+         "type": "readonly string[]",
+         "doc": "Short, distinct labels shown as badges in the open list or card grid. The trigger keeps just the name and mark."
+        },
+        {
+         "name": "style",
+         "type": "CSSProperties"
+        },
+        {
+         "name": "efforts",
+         "type": "readonly SelectOption[]",
+         "doc": "Lowest to highest. Omit for a model without configurable reasoning."
+        },
+        {
+         "name": "defaultEffort",
+         "type": "string"
+        }
+       ]
+      },
+      {
        "name": "ModelSelection",
        "fields": [
         {
@@ -18448,7 +19242,6 @@
      ],
      "also": [
       "ContextMeterProps",
-      "ModelOption",
       "ModelSelectorProps"
      ]
     },
@@ -19332,12 +20125,58 @@
     {
      "file": "src/components/request-fields.tsx",
      "about": "A flat set of corrections for a single question. Values travel only with an affirmative answer.",
+     "types": [
+      {
+       "name": "RequestField",
+       "doc": "One editable fact. Give each field a stable ID unique within this question. Dates are local YYYY-MM-DD.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "help",
+         "type": "string"
+        },
+        {
+         "name": "type",
+         "type": "\"text\" | \"number\" | \"date\" | \"range\" | \"choice\" | \"switch\"",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string | number | null | DateRange | boolean",
+         "required": true
+        },
+        {
+         "name": "min",
+         "type": "number | string"
+        },
+        {
+         "name": "max",
+         "type": "number | string"
+        },
+        {
+         "name": "step",
+         "type": "number"
+        },
+        {
+         "name": "options",
+         "type": "readonly SelectOption[]"
+        }
+       ]
+      }
+     ],
      "also": [
-      "RequestField",
       "RequestValues"
      ],
      "alsoDocs": {
-      "RequestField": "One editable fact. Give each field a stable ID unique within this question. Dates are local YYYY-MM-DD.",
       "RequestValues": "All fields, including unchanged values. A choice carries the option value. Validate the entire set on the server."
      }
     },
@@ -19760,7 +20599,7 @@
         },
         {
          "name": "direction",
-         "type": "\"up\" | \"down\"",
+         "type": "\"down\" | \"up\"",
          "doc": "Direction items fan out relative to the trigger: `up` (default) or `down`."
         },
         {
@@ -20897,8 +21736,14 @@
     }
    ],
    "typeOnly": [
+    "ActionChecklistProps",
+    "ActionReceiptProps",
+    "ActionReceiptStatus",
     "AnswerHandler",
     "ArticleHeaderProps",
+    "ArtifactCardProps",
+    "ArtifactKind",
+    "ArtifactStatus",
     "AudioPlayerProps",
     "AvatarGroupProps",
     "BarListProps",
@@ -20931,7 +21776,6 @@
     "DayStripProps",
     "DescriptionListProps",
     "DialogProps",
-    "DisclosureDetails",
     "DisclosureProps",
     "DocumentSearchProps",
     "DurationFieldProps",
@@ -20991,7 +21835,6 @@
     "MetricDeltaDirection",
     "MetricDeltaTone",
     "MetricProps",
-    "ModelOption",
     "ModelSelectorProps",
     "NoteProps",
     "NoteTone",
@@ -21008,7 +21851,6 @@
     "RangeUnit",
     "ReasoningProps",
     "RedactionPreviewProps",
-    "RequestField",
     "RequestValues",
     "ResponseBranchesProps",
     "ResponseFeedbackProps",
@@ -26495,7 +27337,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"loading\"",
+         "type": "\"loading\" | \"error\" | \"ready\"",
          "required": true
         },
         {
@@ -27064,6 +27906,155 @@
        ]
       },
       {
+       "name": "ChatInquiry",
+       "doc": "An inline human-in-the-loop question inside an assistant turn (`Inquiry`).",
+       "fields": [
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"labels\" | \"delete\" | \"undo\" | \"split\" | \"code\" | \"data\" | \"link\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyb…",
+         "doc": "Leading semantic icon. `'help'` by default."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "doc": "Controlled text value for a free-text inquiry."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "busy",
+         "type": "boolean",
+         "doc": "True while the app is sending the answer to resume the agent loop."
+        },
+        {
+         "name": "defaultValue",
+         "type": "string",
+         "doc": "Initial text value for an uncontrolled free-text inquiry."
+        },
+        {
+         "name": "multiple",
+         "type": "boolean",
+         "doc": "Allow picking more than one option when `options` are provided."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder for a free-text inquiry."
+        },
+        {
+         "name": "onValueChange",
+         "type": "((value: string) => void)"
+        },
+        {
+         "name": "decision",
+         "type": "InquiryDecision | null",
+         "doc": "Once answered or skipped, collapses the card into a single settled status row."
+        },
+        {
+         "name": "fields",
+         "type": "readonly RequestField[]",
+         "doc": "Corrections sent after the answer. Without options they replace the free-text input."
+        },
+        {
+         "name": "question",
+         "type": "string",
+         "required": true,
+         "doc": "The question asked by the agent."
+        },
+        {
+         "name": "context",
+         "type": "string",
+         "doc": "Optional background context explaining why the agent needs this input."
+        },
+        {
+         "name": "options",
+         "type": "readonly InquiryOption[]",
+         "doc": "Structured options. Omit (or pass empty) for an open-ended free-text inquiry."
+        },
+        {
+         "name": "selected",
+         "type": "readonly string[]",
+         "doc": "Controlled selected option values for a choice inquiry (persisting draft selections across visits)."
+        },
+        {
+         "name": "defaultSelected",
+         "type": "readonly string[]",
+         "doc": "Initial selected option values for an uncontrolled choice inquiry."
+        },
+        {
+         "name": "onSelectedChange",
+         "type": "((selected: string[]) => void)"
+        },
+        {
+         "name": "allowCustom",
+         "type": "boolean",
+         "doc": "Offer an «Other…» choice that reveals a free-text input."
+        },
+        {
+         "name": "customLabel",
+         "type": "string",
+         "doc": "Custom label for the «Other…» option."
+        },
+        {
+         "name": "customPlaceholder",
+         "type": "string",
+         "doc": "Placeholder for the «Other…» free-text input."
+        },
+        {
+         "name": "customValue",
+         "type": "string",
+         "doc": "Controlled text for the «Other…» custom input."
+        },
+        {
+         "name": "defaultCustomValue",
+         "type": "string",
+         "doc": "Initial text for an uncontrolled «Other…» custom input."
+        },
+        {
+         "name": "onCustomValueChange",
+         "type": "((value: string) => void)"
+        },
+        {
+         "name": "multiline",
+         "type": "boolean",
+         "doc": "Use a growing multi-line `Textarea` (Ctrl/Cmd+Enter submits) instead of a single-line `Input` (Enter submits)."
+        },
+        {
+         "name": "suggestions",
+         "type": "readonly (string | Suggestion)[]",
+         "doc": "Quick-fill suggestion chips above a free-text input: clicking one fills and focuses the field."
+        },
+        {
+         "name": "submitLabel",
+         "type": "string",
+         "doc": "Override the submit button label («Continue» by default)."
+        },
+        {
+         "name": "skipLabel",
+         "type": "string",
+         "doc": "Override the skip button label («Skip» by default)."
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Unique in the conversation."
+        },
+        {
+         "name": "skippable",
+         "type": "boolean",
+         "doc": "Show «Skip» when `onSkipInquiry` is supplied on `Chat`."
+        },
+        {
+         "name": "changeable",
+         "type": "boolean",
+         "doc": "Show «Change» on a settled answer when `onChangeInquiry` is supplied on `Chat`."
+        }
+       ]
+      },
+      {
        "name": "ChatMessage",
        "doc": "One turn of a chat, as data. Replace the object when something in it changes: a turn is drawn again only then.",
        "fields": [
@@ -27150,13 +28141,14 @@
        "fields": [
         {
          "name": "type",
-         "type": "\"text\"",
+         "type": "\"text\" | \"reasoning\" | \"steps\" | \"trail\" | \"tool\" | \"steer\" | \"inquiry\" | \"permission\" | \"card\"",
          "required": true
         },
         {
          "name": "id",
          "type": "string",
-         "required": true
+         "required": true,
+         "doc": "Unique in the conversation."
         },
         {
          "name": "text",
@@ -27168,7 +28160,7 @@
         },
         {
          "name": "steps",
-         "type": "readonly ThoughtStep[]"
+         "type": "readonly ThoughtStep[] | readonly TrailStep[]"
         },
         {
          "name": "name",
@@ -27210,7 +28202,7 @@
         },
         {
          "name": "busy",
-         "type": "boolean",
+         "type": "boolean | \"allow\" | \"deny\" | null",
          "doc": "True while the app is sending the answer to resume the agent loop."
         },
         {
@@ -27234,7 +28226,7 @@
         },
         {
          "name": "decision",
-         "type": "InquiryDecision | null",
+         "type": "InquiryDecision | null | PermissionDecision",
          "doc": "Once answered or skipped, collapses the card into a single settled status row."
         },
         {
@@ -27416,6 +28408,112 @@
        ]
       },
       {
+       "name": "ChatPermission",
+       "doc": "An inline permission or tool-approval request inside an assistant turn (`PermissionRequest`).",
+       "fields": [
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"labels\" | \"delete\" | \"undo\" | \"split\" | \"code\" | \"data\" | \"link\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyb…",
+         "doc": "The icon before the title: one of Sigrid's names. `key` by default."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "Who asks and what, whole, in the app's words («npm wants to reach 2 hosts»): the name of the card."
+        },
+        {
+         "name": "target",
+         "type": "string",
+         "doc": "On what, under the title («Project Daodan», «Stripe, live mode»)."
+        },
+        {
+         "name": "note",
+         "type": "string",
+         "doc": "A line under the things («The connection waits for your answer»)."
+        },
+        {
+         "name": "busy",
+         "type": "\"allow\" | \"deny\" | null",
+         "doc": "The app is sending that answer: its button waits and the other is off."
+        },
+        {
+         "name": "scope",
+         "type": "string",
+         "doc": "The chosen scope, when the app keeps it."
+        },
+        {
+         "name": "items",
+         "type": "readonly PermissionItem[]",
+         "doc": "Exactly what would happen: the things asked for, each with its facts."
+        },
+        {
+         "name": "decision",
+         "type": "PermissionDecision | null",
+         "doc": "The answer given: the card is one line that says it. `null` or absent: it still asks."
+        },
+        {
+         "name": "fields",
+         "type": "readonly RequestField[]",
+         "doc": "Editable facts. Only Allow sends the complete values, after the scope."
+        },
+        {
+         "name": "reason",
+         "type": "string",
+         "doc": "Why it asks, in the asker's own words."
+        },
+        {
+         "name": "caution",
+         "type": "{ title: string; text?: string | undefined; }",
+         "doc": "The request needs care: what the person should know before answering, in a warning note."
+        },
+        {
+         "name": "scopes",
+         "type": "readonly PermissionScope[]",
+         "doc": "How long the answer may hold, as a choice above the answers. One, or none: no choice is shown."
+        },
+        {
+         "name": "defaultScope",
+         "type": "string",
+         "doc": "The scope chosen at first, for a card that keeps its own. Absent: the first."
+        },
+        {
+         "name": "onScopeChange",
+         "type": "((scope: string) => void)"
+        },
+        {
+         "name": "allowLabel",
+         "type": "string",
+         "doc": "The words of the two buttons, when «Allow» and «Deny» are not exact enough."
+        },
+        {
+         "name": "denyLabel",
+         "type": "string"
+        },
+        {
+         "name": "expiresAt",
+         "type": "number",
+         "doc": "When it can no longer be answered, in epoch ms of this device's clock (convert the time left the server gives). Absent: it does not expire."
+        },
+        {
+         "name": "holdToAllow",
+         "type": "boolean",
+         "doc": "The answer that allows must be held, for what cannot be undone, costs money or reaches other people. Pair it with `caution` and an `allowLabel` of a verb and its object. It holds once: `scopes` are not shown."
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Unique in the conversation."
+        },
+        {
+         "name": "changeable",
+         "type": "boolean",
+         "doc": "Show «Change» on a settled decision when `onChangePermission` is supplied on `Chat`."
+        }
+       ]
+      },
+      {
        "name": "ChatSteerNote",
        "doc": "A mid-turn steer instruction that redirected an assistant turn.",
        "fields": [
@@ -27483,7 +28581,7 @@
         },
         {
          "name": "type",
-         "type": "\"card\" | \"permission\" | \"inquiry\" | \"trail\"",
+         "type": "\"card\" | \"permission\" | \"trail\" | \"inquiry\"",
          "required": true
         },
         {
@@ -27501,24 +28599,20 @@
      ],
      "also": [
       "ChatCardProps",
-      "ChatCards",
-      "ChatInquiry",
-      "ChatPermission"
+      "ChatCards"
      ],
      "alsoDocs": {
       "ChatCardProps": "What a card of the app is given. It calls the app's own functions, from a context or a store.",
-      "ChatCards": "The app's cards by name: a constant, made once outside the render.",
-      "ChatInquiry": "An inline human-in-the-loop question inside an assistant turn (`Inquiry`).",
-      "ChatPermission": "An inline permission or tool-approval request inside an assistant turn (`PermissionRequest`)."
+      "ChatCards": "The app's cards by name: a constant, made once outside the render."
      }
     },
     {
      "file": "src/assemblies/chat.tsx",
-     "about": "A whole chat with an assistant, ready to wire to a model or an agent loop: the thread, what the assistant thought\n(`Reasoning`) and worked through step by step (`ChainOfThought`), its execution phases (`AgentTrail`), the tools it\ncalled (`ToolCall`), mid-turn human-in-the-loop pauses (`Inquiry` for free text or choices, `PermissionRequest` for\nrights and approvals), live steering and queued follow-ups while busy (`ResponseStreamChips` + `PromptInput`), the\nready-made requests (`Suggestions`) and the composer (`PromptInput`).\nIt composes Sigrid's existing parts and nothing more: an app whose chat needs another arrangement composes those\nitself. What it decides, so every app's chat behaves alike: an answer still being written (`busy`, the last message)\nshows no vote/copy/retry actions yet, and its reasoning or chain of thought stays open until prose starts or a human\ninput card pauses the loop; «try again» is offered on the last answer only; a failed answer is a `Note` with\n`tone=\"error\"` in the thread, with «Try again»; a suggestion fills the field and gives it the focus; while `busy`,\n`Stop` stays fixed at the end of `PromptInput` (R14) while `onQueue` (Enter) and `onSteer` (Ctrl/Cmd+Enter or «Now»)\nlet the person queue the next turn or redirect the active turn in flight. The suggestions, the chips and the field\nstand in the column of the thread, so on a wide page their edges are those of the messages.\nWhat a turn holds is an ordered list of parts (`parts`, in `chat-model.ts`): text, cards of the app (`cards`),\nquestions and approvals stay in the order they came, before and after they are answered. A turn is drawn again only\nwhen its message object changes. A card that throws shows a note in its place and the chat goes on.\nWhat waits for the person: the log is no longer busy, one region outside it says what is asked, once, without\nmoving the focus, and a button over the end of the thread leads to the requests out of sight. `reveal` leads to one\npart from elsewhere in the app.",
+     "about": "A whole chat with an assistant, ready to wire to a model or an agent loop: the thread, what the assistant thought\n(`Reasoning`) and worked through step by step (`ChainOfThought`), its execution phases (`AgentTrail`), the tools it\ncalled (`ToolCall`), mid-turn human-in-the-loop pauses (`Inquiry` for free text or choices, `PermissionRequest` for\nrights and approvals), live steering and queued follow-ups while busy (`ResponseStreamChips` + `PromptInput`), the\nready-made requests (`Suggestions`) and the composer (`PromptInput`).\nIt composes Sigrid's existing parts and nothing more: an app whose chat needs another arrangement composes those\nitself. What it decides, so every app's chat behaves alike: an answer still being written (`busy`, the last message)\nshows no vote/copy/retry actions yet, and its reasoning or chain of thought stays open until prose starts or a human\ninput card pauses the loop; «try again» is offered on the last answer only; a failed answer is a `Note` with\n`tone=\"error\"` in the thread, with «Try again»; a suggestion fills the field and gives it the focus; while `busy`,\n`Stop` stays fixed at the end of `PromptInput` (R14) while `onQueue` (Enter) and `onSteer` (Ctrl/Cmd+Enter or «Now»)\nlet the person queue the next turn or redirect the active turn in flight. The suggestions, the chips and the field\nstand in the column of the thread, so on a wide page their edges are those of the messages.\nWhat a turn holds is an ordered list of parts (`parts`, in `chat-model.ts`): text (with optional Markdown `plugins`\nsuch as `generativePlugin`, `diagramPlugin` / `createDiagramPlugin`, and `mermaidPlugin`), cards of the app (`cards`,\nregistered via `defineChatCard`), questions and approvals stay in the order they came, before and after they are\nanswered. A turn is drawn again only when its message object changes. A card that throws shows a note in its place\nand the chat goes on.\nWhat waits for the person: the log is no longer busy, one region outside it says what is asked, once, without\nmoving the focus, and a button over the end of the thread leads to the requests out of sight. `reveal` leads to one\npart from elsewhere in the app.",
      "components": [
       {
        "name": "Chat",
-       "doc": "A whole chat with an assistant: the thread, thinking/CoT, tool calls, HIL inquiries, live steering and the field.",
+       "doc": "A whole chat with an assistant: ordered turn `parts` and app `cards` (`defineChatCard`), `Reasoning` / `ChainOfThought`, `AgentTrail`, `ToolCall`, `Inquiry`, `PermissionRequest`, Markdown `plugins` (`generativePlugin`, `diagramPlugin` / `createDiagramPlugin`, `mermaidPlugin`), live steering and the field.",
        "props": [
         {
          "name": "messages",
@@ -27678,7 +28772,7 @@
         {
          "name": "plugins",
          "type": "readonly MarkdownPlugin[]",
-         "doc": "Optional Markdown fence plugins for assistant answers (for example `generativePlugin` from `@acaprino/sigrid/generative` or `mermaidPlugin`)."
+         "doc": "Optional Markdown fence plugins for assistant answers (for example `generativePlugin` from `@acaprino/sigrid/generative`, `diagramPlugin` / `createDiagramPlugin` from `@acaprino/sigrid/graph`, or `mermaidPlugin` from `@acaprino/sigrid/mermaid`)."
         },
         {
          "name": "animated",
@@ -27888,7 +28982,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"command\"",
+         "type": "\"command\" | \"checkbox\" | \"separator\" | \"choice\"",
          "required": true
         },
         {
@@ -27910,7 +29004,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"toggle\" | \"command\"",
+         "type": "\"toggle\" | \"command\" | \"separator\"",
          "required": true
         },
         {
@@ -29959,6 +31053,177 @@
      }
     },
     {
+     "file": "src/assemblies/match-review.tsx",
+     "about": "Review and confirm AI-suggested classifications or mappings in one card: a header with live tabular progress and a\ncompact filter (`All`, `Needs review`, `Confirmed`), hairline-separated item rows pairing each source entry with its\ntarget picker (`Select`, or `SearchableSelect` when `searchable` or more than 12 targets), a confidence-to-«Corrected»\n`SwapLabel`, and a per-row verification `Checkbox`, plus an optional batch confirmation footer gated by `useDecision`.\nChanging a row's target clears its confirmation and any per-row server error without discarding other edits. Follows\nR3 (`outline` batch confirmation button, never solid primary), R4 (one raised surface with hairlines, or `variant=\"plain\"`\nfor safe nesting inside `Card` / `Chat.cards`), logical RTL spacing, narrow-container `@container` stacking, and\nEnglish/Italian words from `useWords().matchReview` and `useWords().aiDocuments`.",
+     "components": [
+      {
+       "name": "MatchReview",
+       "doc": "Human-in-the-loop review card for AI-suggested classifications, mappings and batch confirmation.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Card heading. Absent: localized «Review matches» / «Controlla abbinamenti»."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible region name when different from `title`."
+        },
+        {
+         "name": "items",
+         "type": "readonly MatchItem[]",
+         "required": true,
+         "doc": "Items to classify or map, in display order."
+        },
+        {
+         "name": "targets",
+         "type": "readonly MatchTarget[]",
+         "required": true,
+         "doc": "Allowed destination targets. Switches pickers to `SearchableSelect` above 12 targets."
+        },
+        {
+         "name": "value",
+         "type": "Readonly<Record<string, MatchAssignment>>",
+         "doc": "Controlled assignments by item ID. Missing entries fall back to each item's suggestion."
+        },
+        {
+         "name": "onValueChange",
+         "type": "((next: MatchValues) => void)",
+         "doc": "Called with the complete assignments map whenever any row target or confirmation changes."
+        },
+        {
+         "name": "onConfirm",
+         "type": "((values: MatchValues) => void | AnswerResult | Promise<void | AnswerResult>)",
+         "doc": "Batch confirmation handler. Omit for an inline review without a submit footer. Returning `{ problem, fields }` (synchronously or via Promise) shows a banner error and per-row alerts while preserving all user edits."
+        },
+        {
+         "name": "confirmLabel",
+         "type": "string",
+         "doc": "Override the footer confirm button label. Absent: localized «Confirm matches» / «Conferma abbinamenti»."
+        },
+        {
+         "name": "allowUnmatched",
+         "type": "boolean",
+         "doc": "Allow explicitly leaving rows unmatched (`target: null`) and confirming them as unmatched."
+        },
+        {
+         "name": "searchable",
+         "type": "boolean",
+         "doc": "Always use `SearchableSelect` for row pickers even with 12 or fewer targets."
+        },
+        {
+         "name": "variant",
+         "type": "\"plain\" | \"raised\"",
+         "doc": "`'raised'` (default): standalone card. `'plain'`: omits the outer card surface when nested inside a `Card` (R4)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override for controls. Absent: follows `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "MatchAssignment",
+       "doc": "Current chosen target and verification state for one item.",
+       "fields": [
+        {
+         "name": "target",
+         "type": "string | null",
+         "required": true
+        },
+        {
+         "name": "confirmed",
+         "type": "boolean",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "MatchItem",
+       "doc": "One source item waiting for human review of its suggested mapping.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Primary display label of the item being classified or mapped."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Optional secondary line under `label` (merchant, path, email, summary)."
+        },
+        {
+         "name": "meta",
+         "type": "string",
+         "doc": "Optional compact trailing metadata (amount, date, count)."
+        },
+        {
+         "name": "suggested",
+         "type": "string | null",
+         "doc": "Target value suggested by the model, or `null` / absent when unmatched."
+        },
+        {
+         "name": "confidence",
+         "type": "number",
+         "doc": "Model confidence between `0` and `1`; swaps to localized «Corrected» once edited away from `suggested`."
+        },
+        {
+         "name": "reason",
+         "type": "string",
+         "doc": "Optional short explanation for why the model suggested this target."
+        }
+       ]
+      },
+      {
+       "name": "MatchTarget",
+       "doc": "A candidate destination category, record or target that an item can be mapped to.",
+       "fields": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "doc": "Optional short context shown under `label` in the target picker."
+        },
+        {
+         "name": "group",
+         "type": "string",
+         "doc": "Optional group heading for organizing targets in the picker."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "MatchReviewProps",
+      "MatchValues"
+     ],
+     "alsoDocs": {
+      "MatchValues": "Map of item IDs to their current target and verification state."
+     }
+    },
+    {
      "file": "src/assemblies/motion-commands.tsx",
      "about": "How the interface moves, kept by the person (owner, 2026-12-02): the same in every app of the suite, as the scheme is.\nA person chooses whether the interface moves at all, a preset (premium, calm, quiet), the curve and the pace, and,\nin the choice's «Advanced» fold, each movement of the registry (`MOVEMENTS`) on its own. The app calls\n`applyKeptMotion` in its entry file, before React renders, so what was kept is on the root as soon as that script\nruns; `useKeptMotion` inside the app reads the same choice (and reaches the other pages and tabs that keep it under\nthe same key); `useMotionCommands` puts the presets in the palette, in a group of their own, each with its icon (R6).\nThe choice is the app's `animated`: `<MotionProvider animated={kept.enabled}>` (off by default, README, «Motion»).\nA value kept that is not valid is left out (`readMotionSettings`); where the browser gives no storage the choice\nholds in the page, until it is closed.",
      "functions": [
@@ -31819,6 +33084,49 @@
      ],
      "types": [
       {
+       "name": "SchemeCommandsOptions",
+       "doc": "The app's look (a complete `ThemePreset`, built-in `ThemePresetId`, or low-level `ThemeDef`) and where the scheme choice is kept.",
+       "fields": [
+        {
+         "name": "sidebar",
+         "type": "SidebarKind | null",
+         "doc": "Optional sidebar surface style override (`tenue`, `piena`, `scura`)."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony | null",
+         "doc": "Optional colour-wheel harmony override (`monochromatic`, `complementary`, `analogous`, `tetradic`)."
+        },
+        {
+         "name": "ground",
+         "type": "string | null",
+         "doc": "Optional surface tint override (`'neutral'` for pure grays or `#rrggbb` for a ground hue tint)."
+        },
+        {
+         "name": "tone",
+         "type": "ThemeTone | null",
+         "doc": "The tone of the colors (more or less saturated, lighter or darker); absent or null, as the theme was designed."
+        },
+        {
+         "name": "own",
+         "type": "OwnTheme | null",
+         "doc": "The user's own colours on top of this theme (an accent, and how the rest follows); absent or null, the theme as it is."
+        },
+        {
+         "name": "theme",
+         "type": "ThemeDef | ThemePreset | PresetIdInput",
+         "required": true,
+         "doc": "Complete generic `ThemePreset`, built-in `ThemePresetId`, or low-level `ThemeDef` (from `colorPalette` / `paletteDef`)."
+        },
+        {
+         "name": "storageKey",
+         "type": "string",
+         "required": true,
+         "doc": "The key of the browser's storage (`localStorage`) the choice is kept under: one for the app, the same in each of its pages."
+        }
+       ]
+      },
+      {
        "name": "SchemeState",
        "doc": "The choice, and the scheme drawn now (for the system's choice, the one the system says).",
        "fields": [
@@ -31836,12 +33144,10 @@
       }
      ],
      "also": [
-      "SchemeChoice",
-      "SchemeCommandsOptions"
+      "SchemeChoice"
      ],
      "alsoDocs": {
-      "SchemeChoice": "What the person chose: one of the two schemes, or the system's, which follows `prefers-color-scheme`.",
-      "SchemeCommandsOptions": "The app's look (a complete `ThemePreset`, built-in `ThemePresetId`, or low-level `ThemeDef`) and where the scheme choice is kept."
+      "SchemeChoice": "What the person chose: one of the two schemes, or the system's, which follows `prefers-color-scheme`."
      }
     },
     {
@@ -33221,8 +34527,6 @@
     "BoardProps",
     "ChatCardProps",
     "ChatCards",
-    "ChatInquiry",
-    "ChatPermission",
     "ChatProps",
     "ColorMatchProps",
     "CommandMenubarProps",
@@ -33241,6 +34545,8 @@
     "HandoffTaskStatus",
     "KeyHintsProps",
     "LinesComposerProps",
+    "MatchReviewProps",
+    "MatchValues",
     "MotionSpeedStep",
     "PromptTemplateProps",
     "RedactionReviewProps",
@@ -33260,7 +34566,6 @@
     "ScheduleView",
     "ScheduleWeekDays",
     "SchemeChoice",
-    "SchemeCommandsOptions",
     "SoundSettingsProps",
     "SwipeDeckLayout",
     "SwipeDeckProps",
@@ -34676,6 +35981,46 @@
     {
      "file": "src/assemblies/diagram-markdown.tsx",
      "about": "A sigrid-diagram fence accepts data only. Keep incomplete, invalid or unusually large input as the original code.",
+     "functions": [
+      {
+       "name": "createDiagramPlugin",
+       "call": "(options?: DiagramPluginOptions) => MarkdownPlugin",
+       "doc": "Build a Markdown plugin drawing closed `sigrid-diagram` fences with optional zoom, export, source toggle, or interactive `Diagram`."
+      }
+     ],
+     "types": [
+      {
+       "name": "DiagramPluginOptions",
+       "doc": "Options for `createDiagramPlugin`: zoom/export/source controls, custom export handler, or opt-in interactive `Diagram`.",
+       "fields": [
+        {
+         "name": "controls",
+         "type": "boolean",
+         "doc": "Show the zoom, export and source-toggle bar above the diagram. Default `true`."
+        },
+        {
+         "name": "export",
+         "type": "boolean",
+         "doc": "Show Save SVG and Save PNG actions when controls are enabled. Default `true`."
+        },
+        {
+         "name": "onExport",
+         "type": "((blob: Blob, format: \"svg\" | \"png\", model: DiagramModel) => void)",
+         "doc": "Handle exported SVG/PNG blobs in the app. Absent: downloads `diagram-<type>.<format>` in the browser."
+        },
+        {
+         "name": "diagram",
+         "type": "React.ComponentType<DiagramProps>",
+         "doc": "Optional `Diagram` component from `@acaprino/sigrid/graph`, used when `interactive` is true."
+        },
+        {
+         "name": "interactive",
+         "type": "boolean",
+         "doc": "Delegate rendering to the supplied interactive `diagram` (zoom + graph view). Requires `diagram` and `graph.css`."
+        }
+       ]
+      }
+     ],
      "also": [
       "diagramPlugin"
      ],
@@ -34708,14 +36053,230 @@
          "required": true
         }
        ]
+      },
+      {
+       "name": "DiagramEdge",
+       "fields": [
+        {
+         "name": "from",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "to",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "The app's name for the line, also React Flow's. An edge with an `id` is always a line of its own, so two between the same two things (a call, and data that flows the same way) are two lines, each with its words. Without one the line is named by its two ends, and a second one with the same ends by a number after them; an exact copy of an edge without an `id` (the same ends, `kind`, `label`, `labelShown`, `style`, `tone`, `directed`, `path`, `color` and `flow`, and no `points`) is the same line, and taking that line away takes every copy."
+        },
+        {
+         "name": "kind",
+         "type": "\"link\" | \"child\"",
+         "doc": "`child` (the default): the line of the mode. In the tree mode `to` hangs from `from`, and these lines alone make the tree: what opens and closes, what a closed thing hides, the ranks of the layout, the keys. `link`: a line between two things that changes none of that (one waits for the other, refers to it, never goes with it), and in either mode no rank. Any other value is taken as `child`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Words on the line, in its middle. Screen readers hear them too, in the description of the two things."
+        },
+        {
+         "name": "labelShown",
+         "type": "\"always\" | \"chosen\"",
+         "doc": "When the words are drawn: `always` (the default), or `chosen`, only while one of the two things is chosen or has the keyboard focus, or while the line is the one of the path (`steps`) between its two things. Screen readers hear them in both cases."
+        },
+        {
+         "name": "style",
+         "type": "\"solid\" | \"dashed\" | \"dotted\"",
+         "doc": "The dash of the line. What a kind of line means is said by its dash and its words, never by its colour alone. Default `solid`."
+        },
+        {
+         "name": "tone",
+         "type": "\"accent\" | \"default\" | \"destructive\" | \"warning\"",
+         "doc": "The colour of the line, among the theme's (each keeps 3:1 on the canvas): `accent` is also thicker. Default the muted ink. Kept on the path (`steps`), which takes the accent only on a line without a tone of its own."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of the palette (one of `COLORS`) for a line of the default tone: the theme's own shade of it, which keeps 3:1 on the canvas in both schemes, and a line a little thicker. A `tone`, the path and the chosen line keep theirs. The key shows it with its word (`GraphLegend`): the colour is never alone."
+        },
+        {
+         "name": "flow",
+         "type": "boolean",
+         "doc": "Something goes from `from` to `to` in a process or a route the diagram shows, running now or represented. A dot near the start stays visible, the line is at least as thick as the path's and has an arrowhead unless `directed` is false. Screen readers hear the running state. Beads travel along undimmed lines when continuous motion (`loop`) plays in Rich or by choice, never with reduced motion."
+        },
+        {
+         "name": "directed",
+         "type": "boolean",
+         "doc": "An arrowhead at `to`. Default: a `link` or a line with a `flow` has one, a `child` has none (its rank says which way it goes). `false` for a relation that goes both ways."
+        },
+        {
+         "name": "points",
+         "type": "readonly { x: number; y: number; }[] | null",
+         "doc": "The route of the line when the app placed the things: its points from start to end, in px (a layout's start point, bends and end point). Read only with the app's places; without it, or with fewer than two points, the line goes from one side of a thing to the facing side of the other."
+        },
+        {
+         "name": "path",
+         "type": "boolean",
+         "doc": "The line is one of the path's own (the flow the app shows). When any edge of the graph has it, those lines alone are the path's (the accent or their own tone, thicker, their words drawn) and every other line is dimmed as off the path; the rule of `steps` (the first line between two things of the path) is then not applied."
+        },
+        {
+         "name": "relation",
+         "type": "\"association\" | \"inheritance\" | \"realization\" | \"composition\" | \"aggregation\" | \"dependency\" | \"extension\" | \"include\" | \"extend\" | \"return\"",
+         "doc": "A generalisation points to the parent. Composition and aggregation start at the whole."
+        }
+       ]
+      },
+      {
+       "name": "DiagramModel",
+       "fields": [
+        {
+         "name": "nodes",
+         "type": "readonly DiagramNode[]",
+         "required": true
+        },
+        {
+         "name": "edges",
+         "type": "readonly DiagramEdge[]",
+         "required": true
+        },
+        {
+         "name": "type",
+         "type": "\"object\" | \"profile\" | \"package\" | \"graph\" | \"activity\" | \"communication\" | \"class\" | \"component\" | \"composite-structure\" | \"deployment\" | \"use-case\" | \"state-machine\" | \"sequence\" | \"interaction-ove…",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "DiagramNode",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the thing: one line, cut with an ellipsis."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "A second line under the name: a state, a date, a person."
+        },
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"labels\" | \"delete\" | \"undo\" | \"split\" | \"code\" | \"data\" | \"link\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyb…",
+         "doc": "One of Sigrid's icons before the name."
+        },
+        {
+         "name": "image",
+         "type": "string",
+         "doc": "A picture of the thing, where it has one of its own (the logo of a service, of a framework, of a library): the address of an image the app serves (an SVG or a PNG of its own origin), drawn before the name in the icon's place, 16px, whole (never cropped): the toolkit's `Logo`. It is content, not an icon of the interface (those are `icon`, Sigrid's one set), and it names nothing: the name says what the thing is. While it loads and when it fails the `icon` (or the dot of the `color`) is drawn in the same 16px, so nothing shifts."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The colour the user gave the thing (`#rrggbb`): an 8px dot before the name (R10). On a canvas with `colored`, a colour of the palette (one of `COLORS`) is the colour of its kind and the thing wears it: a line around it, a tint of it on its ground and its icon in it. An open group takes it the same way, around its frame."
+        },
+        {
+         "name": "frame",
+         "type": "\"solid\" | \"dashed\"",
+         "doc": "The line around an open group (`open: true`): `solid` (the default), or `dashed` for an area that is a boundary (a policy, a trust zone, a deployment) and not a container. Its title says what it is; the dash is never alone."
+        },
+        {
+         "name": "dimmed",
+         "type": "boolean",
+         "doc": "The thing is outside what the app's own filter keeps in focus (for example a filter that highlights matching things instead of hiding the rest): drawn quiet (`data-dimmed`): flat, with a hairline and no shadow, its name and its marks in the muted ink, which keeps its text readable (never a lowered opacity); the lines to it are fainter. Choosing the thing, putting it on the path (`steps`), or finding it with `search` keeps it at full strength so it stays readable."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "In the graph mode, the thing is a group the app opens in place. `true`: it is drawn as a frame, with its title, a button that closes it and, inside, the things whose `group` is its id; give it the `width` and `height` of the frame with the app's places (the title takes its first 44px). `false`: a thing as the others, with a button that opens it. Both buttons call `onToggle` of the canvas, and are drawn only with it. Absent: not a group."
+        },
+        {
+         "name": "group",
+         "type": "string",
+         "doc": "In the graph mode, the id of the open group (`open: true`) the thing is in: it is drawn inside that frame and moves with it, and its `x` and `y` are then from the top left corner of the group (what a nested layout answers, and React Flow's `parentId` takes). Read only while that thing is there and open; otherwise the thing is on the canvas as the others."
+        },
+        {
+         "name": "openLabel",
+         "type": "string",
+         "doc": "In the graph mode, the name of the action that opens the thing and of its → button («Open Orders»): only a thing with it opens (its →, a double press), and only when `onOpen` is given. The tree mode does not read it."
+        },
+        {
+         "name": "external",
+         "type": "boolean",
+         "doc": "The thing is outside what the graph is about (another's service, a library): the word «external» after its name, 12px in the muted ink (`graph.external`), also in its name for screen readers. Never a dashed border (R4). In a narrow box the name keeps some room and the word is cut first. It is a word and draws no icon: `icon` says what the thing is (`globe` for the web), and the icon `external` is for a press that leaves the app."
+        },
+        {
+         "name": "state",
+         "type": "GraphState",
+         "doc": "Where the thing is in a flow that runs (a step of a workflow, a state of a run), at the end of its face and in its name: `running` (going on now: the dot of the theme's second colour, still), `waiting` (it waits for the person), `failed`, `done`. Said by a mark of its own drawing and by its word (`graph.state`), never by colour alone. Absent: at rest, nothing drawn. The things that wait and the ones that failed are counted at the head of the canvas."
+        },
+        {
+         "name": "actionLabel",
+         "type": "string",
+         "doc": "In the graph mode, the name of the thing's own action and of its button («Run the build», «Approve», «Stop»): only a thing with it has the button, and only when `onAction` is given. The app does it and passes the new `state`s. The tree mode does not read it."
+        },
+        {
+         "name": "actionIcon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"labels\" | \"delete\" | \"undo\" | \"split\" | \"code\" | \"data\" | \"link\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyb…",
+         "doc": "The icon of that button, one of Sigrid's. Default `play`."
+        },
+        {
+         "name": "hiddenCount",
+         "type": "number",
+         "doc": "In the graph mode, how many things the app keeps out of sight inside this one (a group it has not opened): a count at its end, as a closed thing of the tree mode shows it, and in its name («Orders, hides 12», the word `graph.hides`). Read when above 0. The tree mode counts what a closed thing hides by itself and does not read it."
+        },
+        {
+         "name": "x",
+         "type": "number",
+         "doc": "Where the app placed the thing, when it lays the graph out itself (a layout engine of its own, by hand): the top left corner of its box, in px. Give every thing an `x` and a `y` or the canvas places them all. With enlarged root text the boxes, places and routes grow together. The coordinates the app gives and receives stay the same."
+        },
+        {
+         "name": "y",
+         "type": "number"
+        },
+        {
+         "name": "width",
+         "type": "number",
+         "doc": "The width and the height of its box in px, also when the canvas places it. Default 208 wide, 44 tall or 56 with a second line."
+        },
+        {
+         "name": "height",
+         "type": "number"
+        },
+        {
+         "name": "role",
+         "type": "\"system\" | \"join\" | \"part\" | \"initial\" | \"container\" | \"decision\" | \"component\" | \"actor\" | \"final\" | \"fork\" | \"person\" | \"database\" | \"entity\" | \"store\" | \"process\" | \"metaclass\" | \"port\"",
+         "doc": "Overrides the default symbol, e.g. a decision in an activity or a data store in a DFD."
+        },
+        {
+         "name": "members",
+         "type": "readonly string[]",
+         "doc": "Attributes, slots, tags or internal parts, in display order."
+        },
+        {
+         "name": "operations",
+         "type": "readonly string[]",
+         "doc": "Operations in a separate compartment."
+        },
+        {
+         "name": "states",
+         "type": "readonly { at: number; label: string; }[]",
+         "doc": "A timing lifeline's states, with strictly increasing times in a common unit."
+        }
+       ]
       }
      ],
      "also": [
       "DIAGRAM_TYPES",
-      "DiagramEdge",
       "DiagramIssue",
-      "DiagramModel",
-      "DiagramNode",
       "DiagramType"
      ],
      "alsoDocs": {
@@ -34813,6 +36374,11 @@
          "name": "fallback",
          "type": "React.ReactNode",
          "doc": "Shown instead of an invalid model."
+        },
+        {
+         "name": "toolbarExtra",
+         "type": "React.ReactNode",
+         "doc": "Optional extra controls rendered at the end of the single diagram toolbar row (e.g. export/source actions)."
         },
         {
          "name": "ref",
@@ -35064,7 +36630,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"add\"",
+         "type": "\"add\" | \"join\" | \"remove\"",
          "required": true
         },
         {
@@ -35347,10 +36913,7 @@
     }
    ],
    "typeOnly": [
-    "DiagramEdge",
     "DiagramIssue",
-    "DiagramModel",
-    "DiagramNode",
     "DiagramProps",
     "DiagramType",
     "GraphCanvasProps",
@@ -36175,12 +37738,119 @@
        "doc": "The whole theme of a code view drawn inside `el`, from the tokens as they are now."
       }
      ],
-     "also": [
-      "CodeColors"
-     ],
-     "alsoDocs": {
-      "CodeColors": "The colours a code view is drawn in, resolved, as `#rrggbb`."
-     }
+     "types": [
+      {
+       "name": "CodeColors",
+       "doc": "The colours a code view is drawn in, resolved, as `#rrggbb`.",
+       "fields": [
+        {
+         "name": "paper",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "sunken",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "raised",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "ink",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "soft",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "mute",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "line",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "accent",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "selected",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "info",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "success",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "warning",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "destructive",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "dark",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "type",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "activeLine",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "selection",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "match",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "matchChosen",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "selectionMatch",
+         "type": "`#${string}`",
+         "required": true
+        },
+        {
+         "name": "syntax",
+         "type": "Readonly<Record<\"string\" | \"number\" | \"function\" | \"keyword\" | \"comment\" | \"type\" | \"property\" | \"tag\" | \"meta\" | \"punctuation\", `#${string}`>>",
+         "required": true
+        }
+       ]
+      }
+     ]
     },
     {
      "file": "src/assemblies/CodeView.tsx",
@@ -36660,7 +38330,6 @@
    "typeOnly": [
     "CodeBoxLanguage",
     "CodeBoxProps",
-    "CodeColors",
     "CodeLanguageId",
     "CodeViewProps",
     "FileChangesReviewProps"
@@ -38012,6 +39681,44 @@
      ],
      "types": [
       {
+       "name": "ChartComboSeries",
+       "doc": "One series of a `ComboChart`: a `ChartSeries` with how it is drawn and the value axis it is read on.",
+       "fields": [
+        {
+         "name": "key",
+         "type": "string",
+         "required": true,
+         "doc": "Key in each row of `data`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Visible name in the legend and tooltip."
+        },
+        {
+         "name": "hue",
+         "type": "\"orchid\" | \"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"magenta\" | \"pink\" | \"burgundy\"",
+         "doc": "Optional named hue from Sigrid's 18-hue scale (`hueScale`). Absent: series 0 uses `--color-accent-mark`, further series pick unused hues from `DEFAULT_CHART_HUES`."
+        },
+        {
+         "name": "dashed",
+         "type": "boolean",
+         "doc": "Draw a dashed line in line and area charts, for example to distinguish planned values."
+        },
+        {
+         "name": "as",
+         "type": "\"line\" | \"bar\" | \"area\"",
+         "doc": "Bars, a line, or a line with a flat translucent fill under it. Default `bar`."
+        },
+        {
+         "name": "axis",
+         "type": "\"end\"",
+         "doc": "`end`: read on a second value axis, on the right of the plot, for a measure in another unit (nights beside euros)."
+        }
+       ]
+      },
+      {
        "name": "ChartReferenceBand",
        "doc": "A shaded span behind the series: a range of values (a target zone) or a stretch of the category axis (a season).",
        "fields": [
@@ -38161,7 +39868,6 @@
      ],
      "also": [
       "BarChartProps",
-      "ChartComboSeries",
       "ChartLegendProps",
       "ChartStackMode",
       "ChartTooltipProps",
@@ -38171,7 +39877,6 @@
       "RadialGaugeProps"
      ],
      "alsoDocs": {
-      "ChartComboSeries": "One series of a `ComboChart`: a `ChartSeries` with how it is drawn and the value axis it is read on.",
       "ChartStackMode": "Stacking mode for cartesian charts: `true` stacks raw values, `'percent'` normalizes each category to `0%–100%`."
      }
     },
@@ -38838,7 +40543,6 @@
    ],
    "typeOnly": [
     "BarChartProps",
-    "ChartComboSeries",
     "ChartFillPattern",
     "ChartLegendProps",
     "ChartMarkerShape",
@@ -40926,7 +42630,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"call\"",
+         "type": "\"call\" | \"string\" | \"number\" | \"boolean\" | \"null\" | \"ref\" | \"array\" | \"object\"",
          "required": true
         },
         {
@@ -40947,7 +42651,7 @@
         },
         {
          "name": "value",
-         "type": "string"
+         "type": "string | number | boolean"
         },
         {
          "name": "items",
@@ -41283,6 +42987,10 @@
          "type": "boolean"
         },
         {
+         "name": "nullable",
+         "type": "boolean"
+        },
+        {
          "name": "description",
          "type": "string"
         },
@@ -41399,7 +43107,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"element\"",
+         "type": "\"element\" | \"pending\"",
          "required": true
         },
         {
@@ -41531,7 +43239,7 @@
       {
        "name": "createGenerativeCharts",
        "call": "(charts: GenerativeChartComponents) => readonly AnyGenerativePart<React.ReactNode>[]",
-       "doc": "Builds generative UI parts for Sigrid's statistical charts from `@acaprino/sigrid/chart` without bundling Recharts into apps that do not pass them: `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart, LineChart }))`."
+       "doc": "Builds generative UI parts for Sigrid's charts (`BarChart`, `LineChart`, `ComboChart`, `PieChart`, `RadialGauge`, `Treemap`, `Heatmap`) from `@acaprino/sigrid/chart` without bundling Recharts into apps that do not pass them: `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart, LineChart }))`."
       }
      ],
      "types": [
@@ -41547,12 +43255,46 @@
          "type": "React.ComponentType<LineChartProps<Record<string, unknown>>>"
         },
         {
+         "name": "ComboChart",
+         "type": "React.ComponentType<ComboChartProps<Record<string, unknown>>>"
+        },
+        {
          "name": "PieChart",
          "type": "React.ComponentType<PieChartProps>"
         },
         {
          "name": "RadialGauge",
          "type": "React.ComponentType<RadialGaugeProps>"
+        },
+        {
+         "name": "Treemap",
+         "type": "React.ComponentType<TreemapProps>"
+        },
+        {
+         "name": "Heatmap",
+         "type": "React.ComponentType<HeatmapProps>"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "src/assemblies/generative-diagrams.tsx",
+     "about": "Optional diagram adapter for generative UI. The app supplies Diagram from @acaprino/sigrid/graph so apps without diagrams bundle no React Flow or dagre.",
+     "functions": [
+      {
+       "name": "createGenerativeDiagrams",
+       "call": "(diagrams: GenerativeDiagramComponents) => readonly AnyGenerativePart<React.ReactNode>[]",
+       "doc": "Builds an opt-in generative UI part for Sigrid's `Diagram` component from `@acaprino/sigrid/graph` without bundling React Flow or dagre into apps that do not pass it: `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeDiagrams({ Diagram }))`."
+      }
+     ],
+     "types": [
+      {
+       "name": "GenerativeDiagramComponents",
+       "fields": [
+        {
+         "name": "Diagram",
+         "type": "React.ComponentType<DiagramProps>"
         }
        ]
       }
@@ -41573,7 +43315,7 @@
       "SIGRID_GENERATIVE"
      ],
      "alsoDocs": {
-      "SIGRID_GENERATIVE": "Built-in Sigrid parts include Note for persistent conditions and Popover for optional explanations. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts."
+      "SIGRID_GENERATIVE": "Built-in 39-part Sigrid generative preset covering layouts (including Disclosure and Tabs), surfaces, content and data displays (including Note, Popover, ComparisonList, ChangeSummary and Progress), typed form fields (including multi-choice ChoiceField, NumberField, SliderField, DateField, DateRangeField and Checklist), and host-gated actions (Button, Suggestions, MatchReview and ArtifactCard; ActionReceipt stays host-only). Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts or diagrams with extendGenerativeLibrary, createGenerativeCharts and createGenerativeDiagrams."
      }
     },
     {
@@ -41649,9 +43391,50 @@
        "doc": "Builds a `MarkdownPlugin` that draws ```sigrid-ui fenced blocks inside `Chat`, `MarkdownBlocks`, or `MarkdownDocument` as live streaming `<GenerativeSurface inline>` trees."
       }
      ],
+     "types": [
+      {
+       "name": "GenerativePluginOptions",
+       "fields": [
+        {
+         "name": "library",
+         "type": "GenerativeLibrary<React.ReactNode>",
+         "doc": "Component library allowed for this surface. Defaults to `SIGRID_GENERATIVE`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override passed to interactive Sigrid controls and `ConfirmDialog`. Absent: inherits `MotionProvider`."
+        },
+        {
+         "name": "actions",
+         "type": "Readonly<Record<string, GenerativeActionRule>>",
+         "doc": "Optional allowlist. Without a map the app must filter intents in onAction."
+        },
+        {
+         "name": "onAction",
+         "type": "((event: GenerativeActionEvent) => void | Promise<unknown>)",
+         "doc": "The app must authorize the intent and values again at the host boundary. Reject to report failure."
+        },
+        {
+         "name": "onDiagnostics",
+         "type": "((diagnostics: readonly GenDiagnostic[]) => void)",
+         "doc": "Receives parser, schema, and layout normalization diagnostics whenever the resolved tree changes."
+        },
+        {
+         "name": "languages",
+         "type": "readonly string[]",
+         "doc": "Override fence language names recognized in Markdown (defaults to `['sigrid-ui', 'sigrid']`)."
+        },
+        {
+         "name": "streaming",
+         "type": "boolean",
+         "doc": "Override the fence state. An open fence in a stopped message falls back to readable source."
+        }
+       ]
+      }
+     ],
      "also": [
       "GENERATIVE_PLUGIN",
-      "GenerativePluginOptions",
       "GenerativeSurfaceProps"
      ],
      "alsoDocs": {
@@ -41749,7 +43532,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"call\"",
+         "type": "\"call\" | \"string\" | \"number\" | \"boolean\" | \"null\" | \"ref\" | \"array\" | \"object\"",
          "required": true
         },
         {
@@ -41770,7 +43553,7 @@
         },
         {
          "name": "value",
-         "type": "string"
+         "type": "string | number | boolean"
         },
         {
          "name": "items",
@@ -42101,6 +43884,10 @@
          "type": "boolean"
         },
         {
+         "name": "nullable",
+         "type": "boolean"
+        },
+        {
          "name": "description",
          "type": "string"
         },
@@ -42217,7 +44004,7 @@
        "fields": [
         {
          "name": "kind",
-         "type": "\"element\"",
+         "type": "\"element\" | \"pending\"",
          "required": true
         },
         {
@@ -42291,7 +44078,6 @@
     "GenDiagnosticCode",
     "GenerativeActions",
     "GenerativePartRole",
-    "GenerativePluginOptions",
     "GenerativeSurfaceProps",
     "GenFieldKind",
     "GenShape",
@@ -43338,7 +45124,7 @@
        "fields": [
         {
          "name": "type",
-         "type": "\"enter\"",
+         "type": "\"enter\" | \"over\" | \"drop\" | \"leave\"",
          "required": true
         },
         {
@@ -44235,6 +46021,56 @@
        ]
       },
       {
+       "name": "NativeMenuOptions",
+       "fields": [
+        {
+         "name": "defaultGroup",
+         "type": "string",
+         "doc": "Submenu label used for commands without a `group`. Default `'Commands'`."
+        },
+        {
+         "name": "filter",
+         "type": "((command: NativeMenuCommand) => boolean)",
+         "doc": "Optional predicate to filter which commands appear in the native menu bar."
+        },
+        {
+         "name": "extraSubmenus",
+         "type": "readonly TauriMenuItem[]",
+         "doc": "Additional top-level submenus appended before or after the command groups."
+        },
+        {
+         "name": "commands",
+         "type": "readonly NativeMenuCommand[]",
+         "doc": "Explicit command list. Omitted: automatically observes every mounted `CommandsProvider`."
+        },
+        {
+         "name": "scope",
+         "type": "\"auto\" | \"window\" | \"app\"",
+         "doc": "Where the menu installs: `'app'` (macOS global bar), `'window'` (Windows/Linux), or `'auto'` (macOS → `'app'`, others → `'window'`). Default `'auto'`."
+        },
+        {
+         "name": "standard",
+         "type": "boolean | StandardMenuOptions",
+         "doc": "The menus every macOS program has (its own, Edit and Window) around the app's (`withStandardMenus`). Default: on for the global menu bar of macOS, where the keys for copy, paste, quit and hide go through the menu; off elsewhere. `false` leaves the menu to the app's commands alone; an object gives the headings and translated labels."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed menu build goes, as `'menu'`."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Default: on desktop Tauri (`readHost().ownWindow`), or when `api` is given."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `createMenu` in a test)."
+        }
+       ]
+      },
+      {
        "name": "PopupNativeMenuOptions",
        "fields": [
         {
@@ -44285,9 +46121,6 @@
         }
        ]
       }
-     ],
-     "also": [
-      "NativeMenuOptions"
      ]
     },
     {
@@ -45436,6 +47269,26 @@
        ]
       },
       {
+       "name": "DeepLinksOptions",
+       "fields": [
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes. Without it a failure is dropped, never thrown."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake window in a test)."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Default: in Tauri (`readHost().native`), on a computer or a phone, or when `api` is given."
+        }
+       ]
+      },
+      {
        "name": "NativeDropPoint",
        "doc": "Where dragged files are, in CSS pixels from the top left corner of the page.",
        "fields": [
@@ -45448,6 +47301,31 @@
          "name": "y",
          "type": "number",
          "required": true
+        }
+       ]
+      },
+      {
+       "name": "NativeFileDropOptions",
+       "fields": [
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes. Without it a failure is dropped, never thrown."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Default: in a Tauri window of its own (`readHost().ownWindow`), or when `api` is given."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake window in a test)."
+        },
+        {
+         "name": "onOver",
+         "type": "((point: NativeDropPoint) => void)",
+         "doc": "Called as the files move over the window, for a drop area that follows them."
         }
        ]
       },
@@ -45468,10 +47346,6 @@
         }
        ]
       }
-     ],
-     "also": [
-      "DeepLinksOptions",
-      "NativeFileDropOptions"
      ]
     },
     {
@@ -45778,11 +47652,8 @@
    ],
    "typeOnly": [
     "BackNavigationHandler",
-    "DeepLinksOptions",
     "HostPlatform",
     "NativeDialogKind",
-    "NativeFileDropOptions",
-    "NativeMenuOptions",
     "TauriCall",
     "TauriErrorHandler",
     "TauriNativeProps",

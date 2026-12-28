@@ -104,12 +104,19 @@ Other notations use the normal Markdown or React workflow directly.
 ## Deliver and verify
 
 - For an existing Sigrid app check the installed version, `AGENTS.md`, `DESIGN.md` and
-  `docs/diagrams.md`. In a trusted workspace run `npm exec --no -- sigrid-catalog Diagram diagramPlugin validateDiagram`.
+  `docs/diagrams.md`. In a trusted workspace run
+  `npm exec --no -- sigrid-catalog Diagram diagramPlugin createDiagramPlugin createGenerativeDiagrams validateDiagram`.
   Use `agents/diagrams.md` for additional examples when present. Source-only documentation does not require
   installing Sigrid.
 - For React import `Diagram` from `@acaprino/sigrid/graph`, give it an accessible name and include
-  `@acaprino/sigrid/graph.css` for the graph view. Use `diagramPlugin` with `MarkdownBlocks` or
-  `MarkdownDocument` for JSON fences. Preserve existing Mermaid syntax with `MermaidDiagram`.
+  `@acaprino/sigrid/graph.css` for the graph view. Use `diagramPlugin` or `createDiagramPlugin` with
+  `Chat.plugins`, `MarkdownBlocks` or `MarkdownDocument` for closed `sigrid-diagram` JSON fences: by default it
+  provides zoom controls, a raw JSON `Show source` / `Hide source` toggle and SVG/PNG export (or a custom `onExport`
+  callback) with zero React Flow imports and without requiring `@acaprino/sigrid/graph.css`. Pass
+  `createDiagramPlugin({ diagram: Diagram, interactive: true })` (plus `graph.css`) to opt into interactive graph
+  exploration. For diagrams composed inside streaming `sigrid-ui` blocks, opt in with
+  `createGenerativeDiagrams({ Diagram })` from `@acaprino/sigrid/generative`. Preserve existing Mermaid syntax with
+  `MermaidDiagram` or `mermaidPlugin`.
 - If the renderer is available, check that `validateDiagram(model)` returns `null` and the Markdown
   reader draws each closed fence. Recheck the direction of every dependency, cross-level scope and
   cited symbols. For UI changes follow `docs/screen-rules.md` and `docs/checks.md`. Report what you
