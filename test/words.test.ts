@@ -47,5 +47,8 @@ test('Italian words cover every English key, colour, movement and plural form', 
   expect([italian.deck.left(1), italian.deck.left(2)]).toEqual(['1 carta rimasta', '2 carte rimaste'])
   expect(italian.chart.heatmapSummary(1, 2)).toBe('1 giorno attivo su 2 giorni')
   expect((['month', 'year', 'decade'] as const).map(italian.date.previous)).toEqual(['Mese precedente', 'Anno precedente', 'Decennio precedente'])
+  // Apps find an invitation by these words.
+  expect(DEFAULT_WORDS.schedule.responses).toEqual({ pending: 'Not answered', tentative: 'Maybe', declined: 'Declined' })
+  expect(italian.schedule.responses).toEqual({ pending: 'Da confermare', tentative: 'Forse', declined: 'Rifiutato' })
   expect(italian.graph.onPath('Copia', [1, 2, 3])).toBe('Copia, passaggi 1, 2 e 3')
 })

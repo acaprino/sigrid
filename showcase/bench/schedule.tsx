@@ -2,7 +2,8 @@
 // opt-in `dayPanel` companion inspector, `people` avatars & sibling `join` controls, controlled `onNavigate` vs
 // `onDateChange` & smart disabled `Today`, unscheduled tray bidirectional HTML5 DnD, event completion checkbox without
 // selecting, locale-default vs explicit `weekStart`, Timeline meta & roving keyboard `onSlotSelect`, Day timed block
-// line budgets & pointer resize cancel/Escape/commit, `WordsProvider` Italian locale, `headingLevel={3}`, and mobile).
+// line budgets & pointer resize cancel/Escape/commit, invitations with every `response` beside events with `meta` alone,
+// `WordsProvider` Italian locale, `headingLevel={3}`, and mobile).
 import * as React from 'react'
 import { WordsProvider, type WeekDay } from '../../src/index'
 import {
@@ -41,6 +42,23 @@ const TIMED_EVENTS: readonly ScheduleEvent[] = [
     people: [{ name: 'Ada Lovelace' }, { name: 'Grace Hopper' }],
     join: { label: 'Google Meet', href: 'https://meet.google.com' },
   },
+]
+
+// Half-hour invitations, an hour whose join link takes the line of its detail, and an all-day bar.
+const INVITE_EVENTS: readonly ScheduleEvent[] = [
+  { id: 'plain', title: 'Stand-up', start: '2026-12-01T09:00', end: '2026-12-01T09:30', meta: 'Zoom' },
+  { id: 'tentative', title: 'Vendor demo', start: '2026-12-02T09:00', end: '2026-12-02T09:30', response: 'tentative' },
+  { id: 'fair', title: 'Trade fair', start: '2026-12-03', allDay: true, meta: 'Milan', response: 'pending', row: 'team' },
+  { id: 'pending', title: 'Budget call', start: '2026-12-03T09:00', end: '2026-12-03T09:30', meta: 'Room 2', response: 'pending' },
+  {
+    id: 'joined',
+    title: 'Critique',
+    start: '2026-12-03T11:00',
+    end: '2026-12-03T12:00',
+    meta: 'Studio B',
+    join: { label: 'Google Meet', href: 'https://meet.google.com' },
+  },
+  { id: 'declined', title: 'Hiring panel', start: '2026-12-04T09:00', end: '2026-12-04T09:30', meta: 'Lab A', response: 'declined' },
 ]
 
 type MoveEntry = {
@@ -84,7 +102,7 @@ const EMPTY_LOG: ScheduleBenchLog = {
 export default function ScheduleBench() {
   const [view, setView] = React.useState<ScheduleView>('month')
   const [date, setDate] = React.useState(ANCHOR)
-  const [mode, setMode] = React.useState<'plan' | 'timed'>('plan')
+  const [mode, setMode] = React.useState<'plan' | 'timed' | 'invites'>('plan')
   const [planEvents, setPlanEvents] = React.useState<ScheduleEvent[]>(() => [...PLAN_EVENTS])
   const [timedEvents, setTimedEvents] = React.useState<ScheduleEvent[]>(() => [...TIMED_EVENTS])
   const [weekStart, setWeekStart] = React.useState<WeekDay | undefined>(undefined)
@@ -136,6 +154,18 @@ export default function ScheduleBench() {
             resizes: [...current.resizes, { id: event.id, start: next.start, end: next.end }],
           }))
         }}
+      />
+    ) : mode === 'invites' ? (
+      <Schedule
+        key="invites"
+        aria-label="Invitations"
+        locale="en-GB"
+        today={ANCHOR}
+        nowMinutes={12 * 60 + 30}
+        date={ANCHOR}
+        defaultView="week"
+        events={INVITE_EVENTS}
+        rows={PLAN_ROWS}
       />
     ) : (
       <Schedule
@@ -252,6 +282,16 @@ export default function ScheduleBench() {
           }}
         >
           Timed day
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-pressed={mode === 'invites'}
+          onClick={() => {
+            setMode((current) => (current === 'invites' ? 'plan' : 'invites'))
+          }}
+        >
+          Invitations
         </Button>
         <Button variant="outline" size="sm" onClick={handleReset}>
           Reset

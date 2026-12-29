@@ -1654,8 +1654,10 @@ export interface Words {
     readonly unscheduled: string
     /** Accessible name of the checkbox beside an event that marks it done, from the event's title. */
     readonly complete: (title: string) => string
-    /** Accessible name of a Timeline bar that shows a detail after its title («Design critique, Figma room»). */
+    /** An event's title with the detail after it («Design critique, Figma room»): the name of a Timeline bar and the hint on a title. */
     readonly titleWithMeta: (title: string, meta: string) => string
+    /** The person's answer to an invitation when it is not a yes: not given yet, maybe, no. */
+    readonly responses: { readonly pending: string; readonly tentative: string; readonly declined: string }
     /** Label of the 12-month Year view in the switcher. */
     readonly year?: string | undefined
     /** View-specific navigation arrow labels («Previous month», «Next year»). */
@@ -3115,6 +3117,7 @@ export const DEFAULT_WORDS: Words = {
     unscheduled: 'No date',
     complete: (title) => `Complete ${title}`,
     titleWithMeta: (title, meta) => `${title}, ${meta}`,
+    responses: { pending: 'Not answered', tentative: 'Maybe', declined: 'Declined' },
     participants: 'Participants',
     join: 'Join',
     joinOn: (tool) => `Join on ${tool}`,
