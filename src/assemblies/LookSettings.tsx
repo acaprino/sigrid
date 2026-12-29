@@ -101,20 +101,19 @@ export const PaletteStrip = memo(
   (a, b) => samePick(a.pick, b.pick),
 )
 
-/** What a tone changes, side by side: the selected row on the sidebar (which no tone moves), four data colours and the filled button. */
+/**
+ * What a tone changes, large enough to tell the three apart at a glance: the theme colour as the filled button draws it,
+ * across most of the frame, and beside it three data colours as dots on the page (R10).
+ */
 export const TonePreview = memo(
   function TonePreview({ pick }: { pick: ThemePick }) {
     return (
       <span aria-hidden="true" data-slot="tone-preview" data-scheme={pick.scheme} style={themeVariables(pick) as CSSProperties} className="flex h-full">
-        <span className="flex w-2/5 flex-col justify-center gap-2 bg-sidebar-paper px-2">
-          <span className="h-2.5 rounded-sm bg-sidebar-selected" />
-          <span className="h-1 w-3/4 rounded-full bg-sidebar-mute" />
-        </span>
-        <span className="flex flex-1 items-center gap-2 bg-paper px-2">
+        <span className="flex-1 bg-primary" />
+        <span className="flex w-2/5 items-center justify-center gap-2 bg-paper">
           <span className="size-2 shrink-0 rounded-full bg-mark-1" />
           <span className="size-2 shrink-0 rounded-full bg-mark-5" />
           <span className="size-2 shrink-0 rounded-full bg-mark-11" />
-          <span className="ms-auto h-3 w-6 shrink-0 rounded-sm bg-primary" />
         </span>
       </span>
     )
