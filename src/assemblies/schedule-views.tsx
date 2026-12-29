@@ -45,6 +45,7 @@ import {
   hasScheduleDragType,
   renderCustomOrDefault,
   safeScheduleHref,
+  scheduleDetail,
   startScheduleDrag,
   type ScheduleFormatters,
   type ScheduleRenderContext,
@@ -364,6 +365,8 @@ export function MonthView<T extends ScheduleEvent>({
                   <ScheduleSpanBar
                     title={placement.event.title}
                     detail={detail}
+                    meta={placement.event.meta}
+                    response={placement.event.response}
                     color={placement.event.color}
                     tone={placement.event.tone}
                     done={placement.event.done}
@@ -414,6 +417,8 @@ export function MonthView<T extends ScheduleEvent>({
                         time={time}
                         color={item.event.color}
                         tone={item.event.tone}
+                        meta={item.event.meta}
+                        response={item.event.response}
                         done={item.event.done}
                         selected={selected}
                         onDoneChange={doneChangeOf(onEventDoneChange, item.event)}
@@ -506,6 +511,8 @@ function renderNormalizedListItem<T extends ScheduleEvent>(
       <ScheduleSpanBar
         title={item.event.title}
         detail={detail}
+        meta={item.event.meta}
+        response={item.event.response}
         color={item.event.color}
         tone={item.event.tone}
         done={item.event.done}
@@ -539,6 +546,7 @@ function renderNormalizedListItem<T extends ScheduleEvent>(
       color={item.event.color}
       tone={item.event.tone}
       meta={item.event.meta}
+      response={item.event.response}
       done={item.event.done}
       selected={selected}
       size="comfortable"
@@ -834,6 +842,8 @@ function DayDetailsPanel<T extends ScheduleEvent>({
     return dayItems[0]!
   }, [dayItems, selectedEventId, anchor, today, nowMinutes])
 
+  const pickedDetail = defaultPicked ? scheduleDetail(words, defaultPicked.event.response, defaultPicked.event.meta) : ''
+
   const isUpcoming = Boolean(
     defaultPicked &&
     anchor === today &&
@@ -952,8 +962,8 @@ function DayDetailsPanel<T extends ScheduleEvent>({
                 ) : null}
               </div>
               <h3 className="text-sm font-semibold wrap-break-word text-ink">{defaultPicked.event.title}</h3>
-              {defaultPicked.event.meta ? (
-                <p className="truncate text-xs text-ink-mute">{defaultPicked.event.meta}</p>
+              {pickedDetail ? (
+                <p className="truncate text-xs text-ink-mute">{pickedDetail}</p>
               ) : null}
             </div>
 
@@ -1324,6 +1334,8 @@ export function TimeGridView<T extends ScheduleEvent>({
                   <ScheduleSpanBar
                     title={placement.event.title}
                     detail={detail}
+                    meta={placement.event.meta}
+                    response={placement.event.response}
                     color={placement.event.color}
                     tone={placement.event.tone}
                     done={placement.event.done}
@@ -1509,6 +1521,7 @@ export function TimeGridView<T extends ScheduleEvent>({
                         color={placement.event.color}
                         tone={placement.event.tone}
                         meta={placement.event.meta}
+                        response={placement.event.response}
                         people={liveMinutes >= 75 ? placement.event.people : undefined}
                         join={liveMinutes >= 60 ? placement.event.join : undefined}
                         onJoin={onEventJoin ? () => onEventJoin(placement.event) : undefined}
@@ -1684,6 +1697,8 @@ export function AgendaView<T extends ScheduleEvent>({
                       <ScheduleSpanBar
                         title={item.event.title}
                         detail={detail}
+                        meta={item.event.meta}
+                        response={item.event.response}
                         color={item.event.color}
                         tone={item.event.tone}
                         done={item.event.done}
@@ -1725,6 +1740,7 @@ export function AgendaView<T extends ScheduleEvent>({
                           color={item.event.color}
                           tone={item.event.tone}
                           meta={item.event.meta}
+                          response={item.event.response}
                           trailing={
                             hasPeople ? (
                               <AvatarGroup
@@ -1877,6 +1893,7 @@ export function UnscheduledTray<T extends ScheduleEvent>({
               color={event.color}
               tone={event.tone}
               meta={event.meta}
+              response={event.response}
               done={event.done}
               selected={event.id === selectedEventId}
               size="comfortable"

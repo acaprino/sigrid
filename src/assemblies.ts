@@ -80,6 +80,7 @@ export {
   type ScheduleAgendaItem,
   type ScheduleDateParts,
   type ScheduleEvent,
+  type ScheduleEventResponse,
   type ScheduleEventTone,
   type ScheduleJoinLink,
   type ScheduleMonthDayBucket,

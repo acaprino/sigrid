@@ -6,8 +6,11 @@
 // With `onDoneChange` a row or a bar also shows a `Checkbox` that marks the event done. The checkbox lies over the
 // start of the event, inside its surface, but it is not inside the event's button (a button holds no control): the
 // two are siblings in one frame, so ticking it neither selects the event nor starts a drag.
+// What an event says after its title (the answer to an invitation, then `meta`) is never dropped: where there is no
+// room for it, it stays in the text for screen readers and in the title's hint. The answer also has a mark of its own
+// shape after the title, so it reads in a narrow column without the word and without colour.
 import * as React from 'react'
-import { Icon } from '../icons'
+import { Icon, type IconName } from '../icons'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { Checkbox } from '../primitives/checkbox'
@@ -21,6 +24,7 @@ import {
   timelineDates,
   weekDays,
   type ScheduleEvent,
+  type ScheduleEventResponse,
   type ScheduleEventTone,
   type ScheduleJoinLink,
   type SchedulePerson,
@@ -108,6 +112,44 @@ function useDoneLabel(title: React.ReactNode, doneLabel: string | undefined, ari
   return ariaLabel ? words.complete(ariaLabel) : undefined
 }
 
+const RESPONSE_ICON = {
+  pending: 'waiting',
+  tentative: 'help',
+  declined: 'close',
+} as const satisfies Record<ScheduleEventResponse, IconName>
+
+/** The mark of an answer that is not a yes. The words beside it say it to a screen reader, so the mark is hidden from it. */
+function ResponseMark({ response, className }: { response: ScheduleEventResponse | undefined; className?: string | false | undefined }) {
+  const words = useWords().schedule
+  if (!response) return null
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="schedule-event-response"
+      title={words.responses[response]}
+      className={cn('inline-flex h-4 shrink-0 items-center', response === 'declined' && 'text-ink-mute', className)}
+    >
+      <Icon name={RESPONSE_ICON[response]} className="size-3.5" />
+    </span>
+  )
+}
+
+/** The answer to an invitation, then the event's own detail, on one line («Maybe · Room 2»). Empty when there is neither. */
+export function scheduleDetail(words: Words['schedule'], response: ScheduleEventResponse | undefined, meta: string | undefined): string {
+  return [response && words.responses[response], meta].filter(Boolean).join(' · ')
+}
+
+/** What follows the title of an event, and the hint on the title, which says both in full. */
+function useEventDetail(title: React.ReactNode, response: ScheduleEventResponse | undefined, meta: React.ReactNode) {
+  const words = useWords().schedule
+  const text = scheduleDetail(words, response, typeof meta === 'string' ? meta : undefined)
+  const detail: React.ReactNode = !meta || typeof meta === 'string'
+    ? text
+    : response ? <>{words.responses[response]} · {meta}</> : meta
+  const hint = typeof title !== 'string' ? undefined : text ? words.titleWithMeta(title, text) : title
+  return { detail, hint }
+}
+
 export type ScheduleEventItemProps = {
   /** Event title. */
   title: React.ReactNode
@@ -117,8 +159,10 @@ export type ScheduleEventItemProps = {
   color?: string | undefined
   /** Semantic dot tone when `color` is absent. */
   tone?: ScheduleEventTone | undefined
-  /** Optional secondary detail (location, calendar name). */
+  /** Optional secondary detail (location, calendar name). A `compact` row and one under 22rem keep it for screen readers. */
   meta?: React.ReactNode
+  /** Answer to an invitation when it is not a yes: a mark after the title and its word before `meta`. */
+  response?: ScheduleEventResponse | undefined
   /** Trailing content (badge or status). */
   trailing?: React.ReactNode
   /** Completed or cancelled state. */
@@ -153,6 +197,7 @@ export function ScheduleEventItem({
   color,
   tone = 'accent',
   meta,
+  response,
   trailing,
   done = false,
   selected = false,
@@ -168,20 +213,23 @@ export function ScheduleEventItem({
 }: ScheduleEventItemProps) {
   const isCompact = size === 'compact'
   const checkLabel = useDoneLabel(title, doneLabel, ariaLabel)
+  const { detail, hint } = useEventDetail(title, response, meta)
   const button = (
     <button
       type="button"
       data-slot="schedule-event-item"
       data-selected={selected || undefined}
       data-done={done || undefined}
+      data-response={response}
       aria-pressed={selected}
       aria-label={ariaLabel}
       draggable={draggable}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onClick={onClick}
+      // `relative`: the text kept for screen readers is out of the flow, and must scroll with its row.
       className={cn(
-        '@container/schedule-item group flex w-full min-w-0 touch-manipulation select-none items-center gap-2 rounded-md text-start transition-none',
+        '@container/schedule-item group relative flex w-full min-w-0 touch-manipulation select-none items-center gap-2 rounded-md text-start transition-none',
         isCompact ? 'h-6 px-2 text-xs pointer-coarse:min-h-8' : 'min-h-10 px-3 py-2 text-sm pointer-coarse:min-h-11',
         onDoneChange && (isCompact ? 'ps-7' : 'ps-9'),
         onDoneChange && 'pointer-coarse:min-h-11 pointer-coarse:ps-11',
@@ -197,12 +245,13 @@ export function ScheduleEventItem({
           {time}
         </span>
       ) : null}
-      <span title={typeof title === 'string' ? title : undefined} className={cn('min-w-0 flex-1 truncate font-medium', done && 'line-through text-ink-mute')}>
+      <span title={hint} className={cn('min-w-0 flex-1 truncate font-medium', (done || response === 'declined') && 'line-through text-ink-mute')}>
         {title}
       </span>
-      {meta && !isCompact ? (
-        <span className={cn('hidden max-w-44 shrink-0 truncate text-xs @[22rem]/schedule-item:inline', selected ? 'text-selected-ink' : 'text-ink-mute')}>
-          {meta}
+      <ResponseMark response={response} />
+      {detail ? (
+        <span className={isCompact ? 'sr-only' : cn('max-w-44 shrink-0 truncate text-xs @max-[22rem]/schedule-item:sr-only', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+          {detail}
         </span>
       ) : null}
       {trailing ? <span className="ms-auto flex shrink-0 items-center gap-1">{trailing}</span> : null}
@@ -227,6 +276,8 @@ export type ScheduleSpanBarProps = {
    * leaves and is cut short first, so the title keeps its place; a bar under 72px wide with `markWhenNarrow` hides it.
    */
   meta?: React.ReactNode
+  /** Answer to an invitation when it is not a yes: a mark after the title and its word before `meta`. */
+  response?: ScheduleEventResponse | undefined
   /** User/calendar colour (`COLORS` hex), shown as an 8px dot (R10). */
   color?: string | undefined
   /** Semantic dot tone when `color` is absent. */
@@ -274,6 +325,7 @@ export function ScheduleSpanBar({
   title,
   detail,
   meta,
+  response,
   color,
   tone = 'accent',
   done = false,
@@ -293,12 +345,15 @@ export function ScheduleSpanBar({
 }: ScheduleSpanBarProps) {
   const hideWhenNarrow = markWhenNarrow && '@max-[4.5rem]:hidden'
   const checkLabel = useDoneLabel(title, doneLabel, ariaLabel)
+  const { detail: metaText, hint } = useEventDetail(title, response, meta)
+  const struck = done || response === 'declined'
   const button = (
     <button
       type="button"
       data-slot="schedule-span-bar"
       data-selected={selected || undefined}
       data-done={done || undefined}
+      data-response={response}
       data-continues-before={continuesBefore || undefined}
       data-continues-after={continuesAfter || undefined}
       aria-pressed={selected}
@@ -325,15 +380,16 @@ export function ScheduleSpanBar({
       ) : (
         <Dot color={color} tone={tone} />
       )}
-      <span title={typeof title === 'string' ? title : undefined} data-slot="schedule-span-bar-title" className={cn('min-w-0', !meta && 'flex-1', 'truncate font-medium', done && 'line-through text-ink-mute', hideWhenNarrow)}>
+      <span title={hint} data-slot="schedule-span-bar-title" className={cn('min-w-0', !metaText && 'flex-1', 'truncate font-medium', struck && 'line-through text-ink-mute', hideWhenNarrow)}>
         {title}
       </span>
-      {meta ? (
+      <ResponseMark response={response} className={hideWhenNarrow} />
+      {metaText ? (
         <span
           data-slot="schedule-span-bar-meta"
           className={cn('min-w-0 flex-1 truncate', selected ? 'text-selected-ink' : 'text-ink-mute', hideWhenNarrow)}
         >
-          {meta}
+          {metaText}
         </span>
       ) : null}
       {detail ? (
@@ -346,9 +402,10 @@ export function ScheduleSpanBar({
         <span
           data-slot="schedule-span-bar-beside"
           style={{ maxWidth: `${roomAfter * 100}%` }}
-          className={cn('absolute inset-y-0 start-full hidden items-center ps-1 font-medium @max-[4.5rem]:flex', done ? 'text-ink-mute line-through' : 'text-ink')}
+          className={cn('absolute inset-y-0 start-full hidden items-center ps-1 font-medium @max-[4.5rem]:flex', struck ? 'text-ink-mute line-through' : 'text-ink')}
         >
           <span className="truncate rounded-sm bg-paper px-1">{title}</span>
+          <ResponseMark response={response} className="rounded-sm bg-paper" />
         </span>
       ) : null}
     </button>
@@ -456,8 +513,10 @@ export type ScheduleTimeBlockProps = {
   color?: string | undefined
   /** Semantic dot tone when `color` is absent. */
   tone?: ScheduleEventTone | undefined
-  /** Optional secondary detail (room, location). */
+  /** Optional secondary detail (room, location). On one line it is drawn from 16rem, on more from 8rem; narrower, it is kept for screen readers. */
   meta?: React.ReactNode
+  /** Answer to an invitation when it is not a yes: a mark after the title and its word before `meta`. */
+  response?: ScheduleEventResponse | undefined
   /** Optional participants shown as a compact `AvatarGroup` on roomy blocks (`lines` >= 2). */
   people?: readonly SchedulePerson[] | undefined
   /** Optional online meeting link or action rendered as a sibling control outside the block's selection button. */
@@ -498,7 +557,7 @@ export type ScheduleTimeBlockProps = {
 
 /**
  * Positioned timed event card inside a Week or Day hourly grid column. Narrower than 8rem it shows its title alone at
- * its top, the time and the detail kept for screen readers.
+ * its top (with the mark of `response`), the time and the detail kept for screen readers.
  */
 export function ScheduleTimeBlock({
   title,
@@ -507,6 +566,7 @@ export function ScheduleTimeBlock({
   color,
   tone = 'accent',
   meta,
+  response,
   people,
   join,
   onJoin,
@@ -527,6 +587,8 @@ export function ScheduleTimeBlock({
   className,
 }: ScheduleTimeBlockProps) {
   const words = useWords().schedule
+  const { detail, hint } = useEventDetail(title, response, meta)
+  const struck = done || response === 'declined'
   const showResize = Boolean(onResizeStart || onResizeStep)
   const layout: 1 | 2 | 3 = compact ? 1 : (lines ?? 3)
   const showPeople = layout === 3 && Boolean(people && people.length > 0)
@@ -555,6 +617,7 @@ export function ScheduleTimeBlock({
         type="button"
         data-slot="schedule-time-block-trigger"
         data-done={done || undefined}
+        data-response={response}
         aria-pressed={selected}
         aria-label={ariaLabel}
         draggable={draggable}
@@ -577,7 +640,11 @@ export function ScheduleTimeBlock({
         {textLayout === 1 ? (
           <span className="flex min-w-0 shrink-0 items-center gap-2 text-2xs leading-4">
             <Dot color={color} tone={tone} />
-            <span title={typeof title === 'string' ? title : undefined} className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
+            <span title={hint} className={cn('min-w-0 truncate font-medium', struck && 'line-through text-ink-mute')}>{title}</span>
+            <ResponseMark response={response} />
+            {detail ? (
+              <span className={cn('min-w-0 flex-1 truncate @max-[16rem]/time-block:sr-only', selected ? 'text-selected-ink' : 'text-ink-mute')}>{detail}</span>
+            ) : null}
             {/* Beside the title on its one line, the start time goes under 10rem: the block's place already says it. */}
             <span className={cn('ms-auto shrink-0 tabular-nums @max-[10rem]/time-block:sr-only', selected ? 'text-selected-ink' : 'text-ink-mute')}>
               {startTime ?? timeRange}
@@ -589,10 +656,11 @@ export function ScheduleTimeBlock({
               <span className="flex h-4 shrink-0 items-center">
                 <Dot color={color} tone={tone} />
               </span>
-              <span title={typeof title === 'string' ? title : undefined} className={cn('min-w-0 truncate font-medium', titleWraps, done && 'line-through text-ink-mute')}>{title}</span>
+              <span title={hint} className={cn('min-w-0 truncate font-medium', titleWraps, struck && 'line-through text-ink-mute')}>{title}</span>
+              <ResponseMark response={response} />
             </span>
             <span className={cn('shrink-0 truncate ps-4 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
-              {meta ? <>{timeRange} · {meta}</> : timeRange}
+              {detail ? <>{timeRange} · {detail}</> : timeRange}
             </span>
           </>
         ) : (
@@ -601,14 +669,15 @@ export function ScheduleTimeBlock({
               <span className="flex h-4 shrink-0 items-center">
                 <Dot color={color} tone={tone} />
               </span>
-              <span title={typeof title === 'string' ? title : undefined} className={cn('min-w-0 truncate font-medium', titleWraps, done && 'line-through text-ink-mute')}>{title}</span>
+              <span title={hint} className={cn('min-w-0 truncate font-medium', titleWraps, struck && 'line-through text-ink-mute')}>{title}</span>
+              <ResponseMark response={response} />
             </span>
             <span className={cn('shrink-0 truncate ps-4 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
               {timeRange}
             </span>
-            {meta ? (
+            {detail ? (
               <span className={cn('shrink-0 truncate ps-4 text-2xs leading-4', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
-                {meta}
+                {detail}
               </span>
             ) : null}
           </>

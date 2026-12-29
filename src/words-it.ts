@@ -1357,6 +1357,7 @@ export const ITALIAN_WORDS: Words = {
     unscheduled: 'Senza data',
     complete: (title) => `Completa ${title}`,
     titleWithMeta: (title, meta) => `${title}, ${meta}`,
+    responses: { pending: 'Da confermare', tentative: 'Forse', declined: 'Rifiutato' },
     participants: 'Partecipanti',
     join: 'Partecipa',
     joinOn: (tool) => `Partecipa su ${tool}`,

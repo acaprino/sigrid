@@ -1,8 +1,9 @@
 // Per-component Playwright E2E suite for `Schedule` (supersedes `test/schedule.test.tsx`: Month navigation intent,
 // unscheduled tray, completion checkbox without event selection, HTML5 DnD across Month/Tray/Week/Timeline,
 // locale-default vs explicit weekStart, Timeline meta & roving keyboard onSlotSelect, Day timed block line budgets
-// and pointer resize preview/pointercancel/Escape/commit, Italian locale & headingLevel={3}, desktop [720, 360, 240]
-// + RTL + responsive sweep, and 390px touch mobile audit).
+// and pointer resize preview/pointercancel/Escape/commit, `meta` and the answer to an invitation said by every form of
+// an event however narrow, Italian locale & headingLevel={3}, desktop [720, 360, 240] + RTL + responsive sweep, and
+// 390px touch mobile audit).
 import { expect, test, type Locator } from 'playwright/test'
 import { SCHEDULE_EVENT_TYPE } from '../../../src/assemblies/schedule-events'
 import {
@@ -447,6 +448,70 @@ test('Schedule navigation, unscheduled tray, done checkbox, HTML5 DnD, weekStart
       end: '2026-12-03T10:30',
     })
     await expect(handle).toHaveAttribute('aria-valuenow', '90')
+
+    await stage.getByRole('button', { name: 'Reset', exact: true }).click()
+    await expect(schedule).toHaveAttribute('data-view', 'month')
+  })
+
+  await test.step('every form of an event says its meta and the answer to an invitation, drawn where there is room and always in its text', async () => {
+    const WAITING = '[data-slot="schedule-event-response"] [data-icon="waiting"]'
+    await stage.getByRole('button', { name: 'Invitations', exact: true }).click()
+    await expect(schedule).toHaveAttribute('data-view', 'week')
+    const blockOf = (title: string) => schedule.locator('[data-slot="schedule-time-block-trigger"]', { hasText: title })
+    const drawnWidth = async (inside: Locator, text: string) => (await requireBox(inside.getByText(text, { exact: true }))).width
+
+    // Half an hour in a Week column: no room for the words, and a mark of its own shape for each answer.
+    for (const [title, said, icon] of [
+      ['Stand-up', 'Zoom', null],
+      ['Vendor demo', 'Maybe', 'help'],
+      ['Budget call', 'Not answered · Room 2', 'waiting'],
+      ['Hiring panel', 'Declined · Lab A', 'close'],
+    ] as const) {
+      const block = blockOf(title)
+      await expect(block).toHaveAccessibleName(new RegExp(`^${title}.*${said}`))
+      expect(await drawnWidth(block, said), `${title}: the words are only heard`).toBeLessThanOrEqual(1)
+      await expect(block.locator('[data-slot="schedule-event-response"]')).toHaveCount(icon ? 1 : 0)
+      if (!icon) continue
+      const mark = await requireBox(block.locator(`[data-slot="schedule-event-response"] [data-icon="${icon}"] svg`))
+      const box = await requireBox(block)
+      expect(mark.width, `${title}: its mark`).toBeGreaterThanOrEqual(14)
+      expect(mark.x + mark.width).toBeLessThanOrEqual(box.x + box.width)
+    }
+    await expect(blockOf('Hiring panel').getByText('Hiring panel', { exact: true })).toHaveCSS('text-decoration-line', 'line-through')
+    // The join link takes the second line of an hour, not its detail.
+    await expect(blockOf('Critique')).toHaveAccessibleName(/^Critique.*Studio B/)
+    await expect(schedule.locator('[data-slot="schedule-span-bar"]')).toHaveAccessibleName(/^Trade fair.*Not answered · Milan/)
+
+    // With the width of Day view the same blocks draw the words.
+    await viewsGroup.getByRole('button', { name: 'Day', exact: true }).click()
+    await expect(schedule).toHaveAttribute('data-view', 'day')
+    expect(await drawnWidth(blockOf('Budget call'), 'Not answered · Room 2')).toBeGreaterThan(40)
+    expect(await drawnWidth(blockOf('Critique'), 'Studio B')).toBeGreaterThan(20)
+
+    // Month: a row says them all, its mark in sight.
+    await viewsGroup.getByRole('button', { name: 'Month', exact: true }).click()
+    await expect(schedule).toHaveAttribute('data-view', 'month')
+    const row = schedule.locator('[data-slot="schedule-event-item"]', { hasText: 'Budget call' })
+    await expect(row).toHaveAccessibleName(/Budget call.*Not answered · Room 2/)
+    await expect(row.locator(WAITING)).toBeVisible()
+    await expect(schedule.locator('[data-slot="schedule-span-bar"]')).toHaveAccessibleName(/^Trade fair.*Not answered · Milan/)
+
+    // Timeline: a bar a day wide has its mark beside it, with its title.
+    await viewsGroup.getByRole('button', { name: 'Timeline', exact: true }).click()
+    await expect(schedule).toHaveAttribute('data-view', 'timeline')
+    const fair = schedule.getByRole('button', { name: 'Trade fair, Not answered · Milan', exact: true })
+    await expect(fair.locator('[data-slot="schedule-span-bar-beside"]').locator(WAITING)).toBeVisible()
+
+    // Agenda: a row wide enough draws the words, a narrow one keeps them for a screen reader.
+    await viewsGroup.getByRole('button', { name: 'Agenda', exact: true }).click()
+    await expect(schedule).toHaveAttribute('data-view', 'agenda')
+    expect(await drawnWidth(row, 'Not answered · Room 2')).toBeGreaterThan(40)
+    await setStageWidth(page, 360)
+    expect(await drawnWidth(row, 'Not answered · Room 2')).toBeLessThanOrEqual(1)
+    await expect(row).toHaveAccessibleName(/Budget call.*Not answered · Room 2/)
+    await expect(row.locator(WAITING)).toBeVisible()
+    await expectNoHorizontalOverflow(stage)
+    await setStageWidth(page, null)
 
     await stage.getByRole('button', { name: 'Reset', exact: true }).click()
     await expect(schedule).toHaveAttribute('data-view', 'month')
