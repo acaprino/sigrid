@@ -1,7 +1,8 @@
 // Live Schedule showcase demonstrating Month, Week (7-day and 5-day workweek), Day (with optional companion Day details
 // side panel), Year, Agenda and Timeline views with single-day, all-day, multi-day spanning events, participant avatar
 // stacks, sibling meeting join actions, rows by date, drag-to-move, bottom-edge resize, standalone event components, a
-// tray of events without a date (dragged onto the calendar and back) and a checkbox that marks an event done.
+// tray of events without a date (dragged onto the calendar and back), a checkbox that marks an event done and
+// invitations that are not accepted.
 import { useState } from 'react'
 import { COLORS, useLocale, useWords } from '../src'
 import {
@@ -69,6 +70,10 @@ const INITIAL_EVENTS: readonly ScheduleEvent[] = [
     people: [{ name: 'Elena Rossi' }, { name: 'Nadia Okafor' }, { name: 'Sara Conti' }],
     join: { label: 'Google Meet', href: 'https://meet.google.com' },
   },
+  // Invitations half an hour long, one for each answer that is not a yes.
+  { id: 'budget-call', title: 'Budget call', start: '2026-12-01T09:30', end: '2026-12-01T10:00', color: COLORS[4], meta: 'Room 2', response: 'pending', row: 'product' },
+  { id: 'vendor-demo', title: 'Vendor demo', start: '2026-12-02T11:00', end: '2026-12-02T11:30', color: COLORS[4], meta: 'Call', response: 'tentative', row: 'product' },
+  { id: 'hiring-panel', title: 'Hiring panel', start: '2026-12-04T09:00', end: '2026-12-04T09:30', color: COLORS[4], response: 'declined', row: 'product' },
 ]
 
 // Events without a date yet: they wait in the tray under the view until one is dragged onto a day or an hour.
@@ -267,7 +272,7 @@ export function Schedules({ animated }: { animated: boolean }) {
       title="Schedule"
       icon="date"
       unframed
-      note={<>Import <Code>Schedule</Code>, <Code>ScheduleEventItem</Code>, <Code>ScheduleSpanBar</Code> and <Code>ScheduleTimeBlock</Code> from <Code>@acaprino/sigrid/assemblies</Code>. Switch between Month, Week (<Code>weekDays</Code> <Code>7</Code> or <Code>5</Code>), Day (with optional <Code>dayPanel</Code> mini-calendar and upcoming-event inspector), Year and Agenda views, attach <Code>people</Code> avatar stacks and sibling <Code>join</Code> links (<Code>onEventJoin</Code>), drag events between days or hours via <Code>onEventMove</Code>, and resize timed blocks via <Code>onEventResize</Code> (pointer or ArrowUp/ArrowDown). Events without a date wait in the tray of <Code>unscheduled</Code> under the view: drag one onto a day or an hour, or a dated one onto the tray (<Code>onEventUnschedule</Code>). With <Code>onEventDoneChange</Code> each event has a checkbox that marks it done; with <Code>onNavigate</Code> the arrows and Today ask the app for the period instead of moving the date. With <Code>rows</Code> the Timeline view lays the same events on one row for each value of an axis the app chooses (a team, a calendar, a room) against one column for each date.</>}
+      note={<>Import <Code>Schedule</Code>, <Code>ScheduleEventItem</Code>, <Code>ScheduleSpanBar</Code> and <Code>ScheduleTimeBlock</Code> from <Code>@acaprino/sigrid/assemblies</Code>. Switch between Month, Week (<Code>weekDays</Code> <Code>7</Code> or <Code>5</Code>), Day (with optional <Code>dayPanel</Code> mini-calendar and upcoming-event inspector), Year and Agenda views, attach <Code>people</Code> avatar stacks and sibling <Code>join</Code> links (<Code>onEventJoin</Code>), drag events between days or hours via <Code>onEventMove</Code>, and resize timed blocks via <Code>onEventResize</Code> (pointer or ArrowUp/ArrowDown). Events without a date wait in the tray of <Code>unscheduled</Code> under the view: drag one onto a day or an hour, or a dated one onto the tray (<Code>onEventUnschedule</Code>). An invitation that is not accepted says so with <Code>response</Code> (<Code>pending</Code>, <Code>tentative</Code> or <Code>declined</Code>): a mark of its own after the title, and its word before <Code>meta</Code> where there is room, always said to a screen reader. With <Code>onEventDoneChange</Code> each event has a checkbox that marks it done; with <Code>onNavigate</Code> the arrows and Today ask the app for the period instead of moving the date. With <Code>rows</Code> the Timeline view lays the same events on one row for each value of an axis the app chooses (a team, a calendar, a room) against one column for each date.</>}
     >
       <ScheduleExample animated={animated} />
       <Row label="Timeline alone: rows in groups, fourteen dates">
@@ -301,6 +306,20 @@ export function Schedules({ animated }: { animated: boolean }) {
             join={{ label: 'Zoom', href: 'https://zoom.us' }}
             selected
           />
+        </div>
+      </Row>
+      <Row label="Answers to an invitation: half an hour in a week column, then with room for the word">
+        <div className="h-7 w-44">
+          <ScheduleTimeBlock compact title="Budget call" startTime="09:30" timeRange="09:30 – 10:00" color={COLORS[4]} meta="Room 2" response="pending" />
+        </div>
+        <div className="h-7 w-44">
+          <ScheduleTimeBlock compact title="Vendor demo" startTime="11:00" timeRange="11:00 – 11:30" color={COLORS[4]} meta="Call" response="tentative" />
+        </div>
+        <div className="h-7 w-44">
+          <ScheduleTimeBlock compact title="Hiring panel" startTime="09:00" timeRange="09:00 – 09:30" color={COLORS[4]} response="declined" />
+        </div>
+        <div className="h-7 w-96">
+          <ScheduleTimeBlock compact title="Budget call" startTime="09:30" timeRange="09:30 – 10:00" color={COLORS[4]} meta="Room 2" response="pending" />
         </div>
       </Row>
     </Section>
