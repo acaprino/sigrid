@@ -32,7 +32,8 @@
 // - The event's `meta` is drawn after its title where there is room, and is always said to a screen reader: a half-hour
 //   block, a Month row and a narrow Agenda row keep it in their text and in the title's hint.
 // - An invitation the person has not accepted says so (`response`): a mark with a shape of its own after the title in
-//   every view, the word before `meta`, and a struck title once declined. Never a colour, an edge or a fill.
+//   every view, the word before `meta`, and a struck title once declined. Never a colour, an edge or a fill. A Timeline
+//   bar that keeps only its dot says the answer in its hint and its name.
 import { watchHeading } from '../internal/typography'
 import * as React from 'react'
 import { Icon } from '../icons'
