@@ -10,6 +10,9 @@ export type ScheduleWeekDays = 5 | 7
 
 export type ScheduleEventTone = 'neutral' | 'accent' | 'spot' | 'success' | 'warning' | 'danger'
 
+/** The person's answer to an invitation when it is not a yes: not given yet, maybe or no. */
+export type ScheduleEventResponse = 'pending' | 'tentative' | 'declined'
+
 /** A participant shown on a `Schedule` event (`AvatarGroup` on roomy blocks and full list in the Day details panel). */
 export type SchedulePerson = {
   /** Full display name (used for initials fallback and accessible label). */
@@ -47,8 +50,14 @@ export type ScheduleEvent = {
   color?: string | undefined
   /** Semantic dot tone when `color` is absent. */
   tone?: ScheduleEventTone | undefined
-  /** Short secondary detail: room, location, calendar name or participants. */
+  /** Short secondary detail: room, location, calendar name or participants. Drawn where there is room, always said to a screen reader. */
   meta?: string | undefined
+  /**
+   * The person's answer to this invitation when it is not a yes: `pending` (not answered), `tentative` (maybe) or
+   * `declined`. A mark after the title says it, its word (`words.schedule.responses`) comes before `meta`, and a
+   * `declined` title is struck through. Absent: accepted, or not an invitation.
+   */
+  response?: ScheduleEventResponse | undefined
   /** Completed or cancelled state: muted and struck through. */
   done?: boolean | undefined
   /** Id of the `ScheduleRow` the event is drawn on in Timeline view (`Schedule.rowOf` reads another field). */

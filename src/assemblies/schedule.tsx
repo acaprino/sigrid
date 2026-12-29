@@ -29,7 +29,10 @@
 // - With `onEventDoneChange` the events have a checkbox that marks them done, beside their button and never inside
 //   it: in Month, Agenda, Timeline, the compact day list, the all-day band of Week and Day, and the tray. The hourly
 //   blocks of Week and Day have none.
-// - Timeline bars show the event's `meta` after its title, as Month's lists and Agenda do, and say it in their name.
+// - The event's `meta` is drawn after its title where there is room, and is always said to a screen reader: a half-hour
+//   block, a Month row and a narrow Agenda row keep it in their text and in the title's hint.
+// - An invitation the person has not accepted says so (`response`): a mark with a shape of its own after the title in
+//   every view, the word before `meta`, and a struck title once declined. Never a colour, an edge or a fill.
 import { watchHeading } from '../internal/typography'
 import * as React from 'react'
 import { Icon } from '../icons'

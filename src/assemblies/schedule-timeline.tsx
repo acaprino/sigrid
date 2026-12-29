@@ -8,7 +8,8 @@
 //   day share one lane, and events that overlap on a row stack in lanes that make the row taller. A bar too narrow
 //   for its title keeps only its dot; it, and a bar whose title is cut short, say the title in a hint on hover and on
 //   focus. Every bar is named by its title (and detail).
-// - A bar shows the event's `meta` after its title, quieter, in the room the title leaves; its name says both.
+// - A bar shows the answer to an invitation and the event's `meta` after its title, quieter, in the room the title
+//   leaves; its name says them all.
 // - With `onEventDoneChange` a bar has the done checkbox at its start, but not a bar too narrow for its title.
 // - Rows that share a `group` are listed under its heading. Events that name no row go on one trailing row.
 // - A click on an empty cell reports its date and row (`onSlotSelect`); on a wide screen without touch a bar is
@@ -39,6 +40,7 @@ import {
   dateToLocalDate,
   hasScheduleDragType,
   renderCustomOrDefault,
+  scheduleDetail,
   startScheduleDrag,
   type ScheduleFormatters,
   type ScheduleRenderContext,
@@ -505,12 +507,14 @@ export function TimelineView<T extends ScheduleEvent>({
                         >
                           {item.placements.map((placement) => {
                             const selected = placement.event.id === selectedEventId
-                            const { title, meta } = placement.event
-                            const name = meta ? words.titleWithMeta(title, meta) : title
+                            const { title, meta, response } = placement.event
+                            const detail = scheduleDetail(words, response, meta)
+                            const name = detail ? words.titleWithMeta(title, detail) : title
                             const defaultNode = (
                               <ScheduleSpanBar
                                 title={title}
                                 meta={meta}
+                                response={response}
                                 aria-label={name}
                                 markWhenNarrow
                                 roomAfter={placement.continuesAfter || placement.free < MIN_TITLE_ROOM ? 0 : placement.free / placement.halves}

@@ -31667,7 +31667,7 @@
     },
     {
      "file": "src/assemblies/schedule-events.tsx",
-     "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks\n(`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).\nWith `onDoneChange` a row or a bar also shows a `Checkbox` that marks the event done. The checkbox lies over the\nstart of the event, inside its surface, but it is not inside the event's button (a button holds no control): the\ntwo are siblings in one frame, so ticking it neither selects the event nor starts a drag.",
+     "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks\n(`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).\nWith `onDoneChange` a row or a bar also shows a `Checkbox` that marks the event done. The checkbox lies over the\nstart of the event, inside its surface, but it is not inside the event's button (a button holds no control): the\ntwo are siblings in one frame, so ticking it neither selects the event nor starts a drag.\nWhat an event says after its title (the answer to an invitation, then `meta`) is never dropped: where there is no\nroom for it, it stays in the text for screen readers and in the title's hint. The answer also has a mark of its own\nshape after the title, so it reads in a narrow column without the word and without colour.",
      "components": [
       {
        "name": "ScheduleEventItem",
@@ -31697,7 +31697,12 @@
         {
          "name": "meta",
          "type": "React.ReactNode",
-         "doc": "Optional secondary detail (location, calendar name)."
+         "doc": "Optional secondary detail (location, calendar name). A `compact` row and one under 22rem keep it for screen readers."
+        },
+        {
+         "name": "response",
+         "type": "ScheduleEventResponse",
+         "doc": "Answer to an invitation when it is not a yes: a mark after the title and its word before `meta`."
         },
         {
          "name": "trailing",
@@ -31774,6 +31779,11 @@
          "name": "meta",
          "type": "React.ReactNode",
          "doc": "Optional secondary detail after the title (room, location), quieter than it. It takes only the room the title leaves and is cut short first, so the title keeps its place; a bar under 72px wide with `markWhenNarrow` hides it."
+        },
+        {
+         "name": "response",
+         "type": "ScheduleEventResponse",
+         "doc": "Answer to an invitation when it is not a yes: a mark after the title and its word before `meta`."
         },
         {
          "name": "color",
@@ -31853,7 +31863,7 @@
       },
       {
        "name": "ScheduleTimeBlock",
-       "doc": "Positioned timed event card inside a Week or Day hourly grid column. Narrower than 8rem it shows its title alone at its top, the time and the detail kept for screen readers.",
+       "doc": "Positioned timed event card inside a Week or Day hourly grid column. Narrower than 8rem it shows its title alone at its top (with the mark of `response`), the time and the detail kept for screen readers.",
        "props": [
         {
          "name": "title",
@@ -31885,7 +31895,12 @@
         {
          "name": "meta",
          "type": "React.ReactNode",
-         "doc": "Optional secondary detail (room, location)."
+         "doc": "Optional secondary detail (room, location). On one line it is drawn from 16rem, on more from 8rem; narrower, it is kept for screen readers."
+        },
+        {
+         "name": "response",
+         "type": "ScheduleEventResponse",
+         "doc": "Answer to an invitation when it is not a yes: a mark after the title and its word before `meta`."
         },
         {
          "name": "people",
@@ -32337,7 +32352,12 @@
         {
          "name": "meta",
          "type": "string",
-         "doc": "Short secondary detail: room, location, calendar name or participants."
+         "doc": "Short secondary detail: room, location, calendar name or participants. Drawn where there is room, always said to a screen reader."
+        },
+        {
+         "name": "response",
+         "type": "ScheduleEventResponse",
+         "doc": "The person's answer to this invitation when it is not a yes: `pending` (not answered), `tentative` (maybe) or `declined`. A mark after the title says it, its word (`words.schedule.responses`) comes before `meta`, and a `declined` title is struck through. Absent: accepted, or not an invitation."
         },
         {
          "name": "done",
@@ -32797,14 +32817,18 @@
       }
      ],
      "also": [
+      "ScheduleEventResponse",
       "ScheduleEventTone",
       "ScheduleView",
       "ScheduleWeekDays"
-     ]
+     ],
+     "alsoDocs": {
+      "ScheduleEventResponse": "The person's answer to an invitation when it is not a yes: not given yet, maybe or no."
+     }
     },
     {
      "file": "src/assemblies/schedule.tsx",
-     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, year, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, labels month\n  boundaries (`Dec 1`), lists single-day timed events underneath per column, and opens a `Popover` for overflowing\n  days (`+N more`).\n- Year view lays out all twelve months in a container-responsive grid (`4×3` → `3×4` → `2×6` → `1×12`) with month\n  headers that drill into Month view, day cells that drill into Day view, and event presence marks.\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid (supporting both\n  7-day weeks and 5-day workweeks via `weekDays={5}`), resolve overlapping timed events into side-by-side columns,\n  show optional participant avatar stacks and sibling join controls on roomy blocks, draw a spot-coloured\n  current-time indicator on today, offer an optional `dayPanel` inspector in Day view, and support desktop\n  drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline. The chosen day is said\n  once (by the strip, or by the title in Day view, which is short there), more than three views are a menu, the tray\n  of events without a date is folded under its name and count, and the hours or the day's list keep a least height:\n  where the frame is shorter than that, the whole calendar scrolls instead.\n- With `onNavigate` the Today button and the two arrows tell the app which way to go and leave the date to it: for\n  an app whose periods and events come from a server, page by page, and which answers with the date it loaded.\n- With `unscheduled` a tray under the view, in every view, holds the events that have no date yet. They are dragged\n  onto a date or an hourly slot (`onEventMove`), and with `onEventUnschedule` a dated event dropped on the tray\n  loses its date.\n- With `onEventDoneChange` the events have a checkbox that marks them done, beside their button and never inside\n  it: in Month, Agenda, Timeline, the compact day list, the all-day band of Week and Day, and the tray. The hourly\n  blocks of Week and Day have none.\n- Timeline bars show the event's `meta` after its title, as Month's lists and Agenda do, and say it in their name.",
+     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, year, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, labels month\n  boundaries (`Dec 1`), lists single-day timed events underneath per column, and opens a `Popover` for overflowing\n  days (`+N more`).\n- Year view lays out all twelve months in a container-responsive grid (`4×3` → `3×4` → `2×6` → `1×12`) with month\n  headers that drill into Month view, day cells that drill into Day view, and event presence marks.\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid (supporting both\n  7-day weeks and 5-day workweeks via `weekDays={5}`), resolve overlapping timed events into side-by-side columns,\n  show optional participant avatar stacks and sibling join controls on roomy blocks, draw a spot-coloured\n  current-time indicator on today, offer an optional `dayPanel` inspector in Day view, and support desktop\n  drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline. The chosen day is said\n  once (by the strip, or by the title in Day view, which is short there), more than three views are a menu, the tray\n  of events without a date is folded under its name and count, and the hours or the day's list keep a least height:\n  where the frame is shorter than that, the whole calendar scrolls instead.\n- With `onNavigate` the Today button and the two arrows tell the app which way to go and leave the date to it: for\n  an app whose periods and events come from a server, page by page, and which answers with the date it loaded.\n- With `unscheduled` a tray under the view, in every view, holds the events that have no date yet. They are dragged\n  onto a date or an hourly slot (`onEventMove`), and with `onEventUnschedule` a dated event dropped on the tray\n  loses its date.\n- With `onEventDoneChange` the events have a checkbox that marks them done, beside their button and never inside\n  it: in Month, Agenda, Timeline, the compact day list, the all-day band of Week and Day, and the tray. The hourly\n  blocks of Week and Day have none.\n- The event's `meta` is drawn after its title where there is room, and is always said to a screen reader: a half-hour\n  block, a Month row and a narrow Agenda row keep it in their text and in the title's hint.\n- An invitation the person has not accepted says so (`response`): a mark with a shape of its own after the title in\n  every view, the word before `meta`, and a struck title once declined. Never a colour, an edge or a fill.",
      "components": [
       {
        "name": "Schedule",
@@ -34558,6 +34582,7 @@
     "RunTimelineState",
     "RunTimelineStatus",
     "ScheduleEventItemProps",
+    "ScheduleEventResponse",
     "ScheduleEventTone",
     "ScheduleProps",
     "ScheduleSpanBarProps",
