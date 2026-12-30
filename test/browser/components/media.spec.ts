@@ -494,15 +494,16 @@ test('MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Card
     // Play / pause toggle updates button label, `data-playing`, telemetry, and native `audio.paused`.
     await expect(playBtn).toHaveAttribute('aria-label', 'Play')
     // A triangle is heavier at its base: it stands 1px towards its point, and the pause bars on the middle.
-    const glyphShift = () => playBtn.locator('svg').evaluate((el) => {
-      const [glyph, box] = [el.getBoundingClientRect(), el.closest('button')!.getBoundingClientRect()]
+    // Playback replaces the SVG. Read both rectangles together from the stable button.
+    const glyphShift = () => playBtn.evaluate((el) => {
+      const [glyph, box] = [el.querySelector('svg')!.getBoundingClientRect(), el.getBoundingClientRect()]
       return glyph.x + glyph.width / 2 - box.x - box.width / 2
     })
     expect(await glyphShift()).toBeCloseTo(1, 1)
     await playBtn.click()
-    expect(await glyphShift()).toBeCloseTo(0, 1)
     await expect(player).toHaveAttribute('data-playing', '')
     await expect(playBtn).toHaveAttribute('aria-label', 'Pause')
+    expect(await glyphShift()).toBeCloseTo(0, 1)
     await expect(telemetry).toContainText('play:true')
     expect(await audioEl.evaluate((el: HTMLAudioElement) => el.paused)).toBe(false)
 
