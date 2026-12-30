@@ -460,6 +460,8 @@ export function auditPage(options) {
   // supplied by a child, so centred text and icon-only controls do not trigger this rule.
   const checkRowPadding = (el, style, box) => {
     if (parseFloat(style.paddingLeft) > 1 && parseFloat(style.paddingRight) > 1) return
+    // A media card deliberately bleeds its cover to the edge. Its label sits over or beside that picture.
+    if (el.matches('[data-slot="media-card"]')) return
     if (!el.matches('button, a[href], [role="button"], [role="menuitem"], [role="option"], summary') ||
         el.matches('[data-variant="link"], [data-size^="icon"]') || !el.textContent.trim()) return
     const parent = el.parentElement

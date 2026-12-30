@@ -114,6 +114,7 @@ test('the example apps pass on a computer', async ({ page }) => {
         <button data-slot="button" data-size="inline" data-variant="link" class="row">In prose</button>
         <button data-slot="button" class="row"><span class="padded">Nested padding</span></button>
         <button data-slot="button" class="row" aria-label="Icon"><svg width="16" height="16"></svg></button>
+        <button class="row" data-slot="media-card" style="background:#ddd"><span>Cover caption</span></button>
         <button class="row" id="custom">Custom action</button>
       </section>
     `)
