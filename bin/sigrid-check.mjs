@@ -4,9 +4,8 @@
 // Tailwind palette class (`bg-red-500`), a size in square brackets off the scale (`p-[7px]`), a gradient, a
 // `backdrop-blur`, an emoji, and in CSS a font family that is not the system's.
 // It does NOT find: a named class off the toolkit's scale (`rounded-2xl`, `text-3xl`, `font-bold`), a number or a
-// colour name in an inline style, an animation that loops, a border and a shadow on one element, and nothing of the
-// layout, the contrast as drawn or the states. Those are read in the code and looked at in a browser; `sigrid-look`
-// measures part of them on the page as drawn.
+// colour name in an inline style, an animation that loops, a border and a shadow on one element, or the rendered
+// layout, contrast and states. Review these in the browser with `sigrid-look` and interaction tests.
 //   sigrid-check              checks ./src
 //   sigrid-check app/ui       checks that folder
 //   sigrid-check --json       the findings as JSON, for a tool
@@ -19,6 +18,7 @@
 // default: the owner's decision of 2026-11-23, until the toolkit has every part such an app needs.
 // Another rule is on by default (`error`): `command-with-onclick` flags `<Button>` tags that pair `command` or
 // `onAction` with a parallel `onClick` handler (split-truth action wiring).
+// `inline-button-row` catches a padding-free inline button stretched into a full-width row.
 // `surface-nesting` (also `error` by default) flags `<Card variant="quiet">`, nested `<Card>` inside `<Card>`, and
 // sunken `bg-paper-2` slabs inside `<Card>` (R4: keep one crisp raised surface, never invert elevation or stack boxes).
 // `screen-first` (also `error` by default) flags what makes a change of place look like a web page loading (R15): a
@@ -38,6 +38,7 @@ const USE = 'sigrid-check [FOLDER] [--json]\nChecks the sources in FOLDER (defau
 const RULES = { 'color-value': 'error', 'color-function': 'error', 'palette-class': 'error', 'dimension-value': 'error', 'font-family': 'error', 'avoid-gradient': 'error', 'avoid-blur': 'error', 'avoid-emoji': 'error', 'exception-reason': 'error', 'avoid-shadow': 'off' }
 const OWN_CLASS = 'own-class'
 const COMMAND_WITH_ONCLICK = 'command-with-onclick'
+const INLINE_BUTTON_ROW = 'inline-button-row'
 const SURFACE_NESTING = 'surface-nesting'
 const SCREEN_FIRST = 'screen-first'
 const stop = (message) => {
@@ -71,12 +72,26 @@ if (existsSync(ownPath)) {
 }
 const root = resolve(folders[0] ?? (typeof own.root === 'string' ? resolve(dirname(ownPath), own.root) : 'src'))
 if (!existsSync(root)) stop(`no folder ${root}`)
-// `own-class`, `command-with-onclick`, `surface-nesting` and `screen-first` are this command's own rules: zero-slop-design does not know them, so they are taken out of what it is given.
-const { [OWN_CLASS]: ownClass = 'off', [COMMAND_WITH_ONCLICK]: commandWithOnClick = 'error', [SURFACE_NESTING]: surfaceNesting = 'error', [SCREEN_FIRST]: screenFirst = 'error', ...ownRules } = own.rules ?? {}
-if (!['off', 'warning', 'error'].includes(ownClass)) stop(`the rule ${OWN_CLASS} is "off", "warning" or "error", not ${JSON.stringify(ownClass)}`)
-if (!['off', 'warning', 'error'].includes(commandWithOnClick)) stop(`the rule ${COMMAND_WITH_ONCLICK} is "off", "warning" or "error", not ${JSON.stringify(commandWithOnClick)}`)
-if (!['off', 'warning', 'error'].includes(surfaceNesting)) stop(`the rule ${SURFACE_NESTING} is "off", "warning" or "error", not ${JSON.stringify(surfaceNesting)}`)
-if (!['off', 'warning', 'error'].includes(screenFirst)) stop(`the rule ${SCREEN_FIRST} is "off", "warning" or "error", not ${JSON.stringify(screenFirst)}`)
+// Keep this command's rules out of the config sent to zero-slop-design.
+const {
+  [OWN_CLASS]: ownClass = 'off',
+  [COMMAND_WITH_ONCLICK]: commandWithOnClick = 'error',
+  [INLINE_BUTTON_ROW]: inlineButtonRow = 'error',
+  [SURFACE_NESTING]: surfaceNesting = 'error',
+  [SCREEN_FIRST]: screenFirst = 'error',
+  ...ownRules
+} = own.rules ?? {}
+const disabled = []
+for (const [rule, severity] of Object.entries({
+  [OWN_CLASS]: ownClass,
+  [COMMAND_WITH_ONCLICK]: commandWithOnClick,
+  [INLINE_BUTTON_ROW]: inlineButtonRow,
+  [SURFACE_NESTING]: surfaceNesting,
+  [SCREEN_FIRST]: screenFirst,
+})) {
+  if (!['off', 'warning', 'error'].includes(severity)) stop(`the rule ${rule} is "off", "warning" or "error", not ${JSON.stringify(severity)}`)
+  if (severity === 'off') disabled.push(rule)
+}
 const config = {
   extensions: ['.ts', '.tsx', '.js', '.jsx', '.css'],
   ...own,
@@ -109,19 +124,23 @@ if (!report || !Array.isArray(report.findings)) {
   process.exit(run.status || 2)
 }
 
+report.coverage.disabled = disabled
 if (ownClass !== 'off') {
   const found = ownClassFindings(root, config, ownClass)
   report.findings.push(...found)
   report.errors += found.filter((f) => f.severity === 'error').length
   report.warnings += found.filter((f) => f.severity === 'warning').length
   report.coverage.checked.push(`classes and stylesheets of the app's own (${OWN_CLASS})`)
+} else {
+  report.coverage.notChecked.push('own-class is off. To check custom classes and stylesheets, set rules["own-class"] to "error" in sigrid-check.config.json.')
 }
-if (commandWithOnClick !== 'off') {
-  const found = commandWithOnClickFindings(root, config, commandWithOnClick)
+if (commandWithOnClick !== 'off' || inlineButtonRow !== 'off') {
+  const found = buttonFindings(root, config)
   report.findings.push(...found)
   report.errors += found.filter((f) => f.severity === 'error').length
   report.warnings += found.filter((f) => f.severity === 'warning').length
-  report.coverage.checked.push(`buttons pairing command or onAction with onClick (${COMMAND_WITH_ONCLICK})`)
+  if (commandWithOnClick !== 'off') report.coverage.checked.push(`buttons pairing command or onAction with onClick (${COMMAND_WITH_ONCLICK})`)
+  if (inlineButtonRow !== 'off') report.coverage.checked.push(`full-width inline buttons (${INLINE_BUTTON_ROW})`)
 }
 if (surfaceNesting !== 'off') {
   const found = surfaceNestingFindings(root, config, surfaceNesting)
@@ -220,17 +239,16 @@ function ownClassFindings(folder, settings, severity) {
 }
 
 /**
- * Flags `<Button>` opening tags (single-line or multi-line JSX) that pair `command` or `onAction` with a parallel
- * `onClick` handler: the interaction bridge, busy lock, keyboard pulse and undo expect a single source of truth.
- * Suppressed with `design-check-ignore(-next-line) command-with-onclick: <reason>` on the `<Button` or `onClick=` line.
+ * Read each opening tag once. Check action wiring and explicit full-width inline buttons independently.
+ * A reason on the opening line or the offending prop applies only to its named rule.
  */
-function commandWithOnClickFindings(folder, settings, severity) {
+function buttonFindings(folder, settings) {
   const JSX_EXT = new Set(['.tsx', '.jsx', '.js'].filter((ext) => settings.extensions.includes(ext)))
   const files = walkSourceFiles(folder, settings, JSX_EXT)
-  const EXCEPTION = new RegExp(`design-check-ignore(-next-line)?\\s+${COMMAND_WITH_ONCLICK}\\s*:\\s*\\S`)
-  const isExcepted = (lines, lineIndex) => {
-    const above = lineIndex > 0 ? lines[lineIndex - 1].match(EXCEPTION) : null
-    const here = lines[lineIndex]?.match(EXCEPTION) ?? null
+  const isExcepted = (lines, lineIndex, rule) => {
+    const exception = new RegExp(`design-check-ignore(-next-line)?\\s+${rule}\\s*:\\s*\\S`)
+    const above = lineIndex > 0 ? lines[lineIndex - 1].match(exception) : null
+    const here = lines[lineIndex]?.match(exception) ?? null
     return Boolean((above && above[1]) || (here && !here[1]))
   }
   const lineStartsOf = (text) => {
@@ -288,6 +306,8 @@ function commandWithOnClickFindings(folder, settings, severity) {
         let braceDepth = 0
         let paired = null
         let onClickOffset = -1
+        let inline = false
+        let fullWidthOffset = -1
         while (i < text.length) {
           const nextComment = skipComment(text, i)
           if (nextComment !== i) {
@@ -323,6 +343,17 @@ function commandWithOnClickFindings(folder, settings, severity) {
               if (text[eq] === '=' && text[eq + 1] !== '=') {
                 if (attr === 'command' || attr === 'onAction') paired ??= attr
                 else if (attr === 'onClick') onClickOffset = i
+                else if (attr === 'size' || attr === 'className') {
+                  // Only compare literal JSX values. CSS, spreads and computed values belong to the page audit.
+                  const raw = text.slice(eq + 1).trimStart()
+                  const value = raw.match(/^(["'])(.*?)\1/s)?.[2] ?? raw.match(/^\{\s*(["'`])([^"'`]*?)\1\s*\}/)?.[2]
+                  if (attr === 'size') inline = value === 'inline'
+                  else if (value?.split(/\s+/).some(token => /^(?:[\w-]+:)*!?w-(?:full|\[100%\])!?$/.test(token))) {
+                    fullWidthOffset = i
+                  }
+                } else if (attr === 'style' && /^\s*\{\s*\{[^{}]*?\b(?:width|inlineSize)\s*:\s*(['"])100%\1/.test(text.slice(eq + 1))) {
+                  fullWidthOffset = i
+                }
               }
               i = end
               continue
@@ -330,17 +361,28 @@ function commandWithOnClickFindings(folder, settings, severity) {
           }
           i += 1
         }
-        if (paired && onClickOffset >= 0) {
+        if (inlineButtonRow !== 'off' && inline && fullWidthOffset >= 0) {
+          const open = positionOf(starts, tagStart)
+          const width = positionOf(starts, fullWidthOffset)
+          if (!isExcepted(lines, open.lineIndex, INLINE_BUTTON_ROW) && !isExcepted(lines, width.lineIndex, INLINE_BUTTON_ROW)) {
+            out.push({
+              rule: INLINE_BUTTON_ROW, file, line: width.line, column: width.column, severity: inlineButtonRow,
+              text: 'Button size="inline" at full width',
+              message: 'Inline buttons have no side padding. Use ItemRow for a list item, Disclosure for details, or a padded Button for a full-width action.',
+            })
+          }
+        }
+        if (commandWithOnClick !== 'off' && paired && onClickOffset >= 0) {
           const openPos = positionOf(starts, tagStart)
           const clickPos = positionOf(starts, onClickOffset)
-          if (!isExcepted(lines, openPos.lineIndex) && !isExcepted(lines, clickPos.lineIndex)) {
+          if (!isExcepted(lines, openPos.lineIndex, COMMAND_WITH_ONCLICK) && !isExcepted(lines, clickPos.lineIndex, COMMAND_WITH_ONCLICK)) {
             out.push({
               rule: COMMAND_WITH_ONCLICK,
               file,
               line: clickPos.line,
               column: clickPos.column,
               text: `${paired} + onClick`,
-              severity,
+              severity: commandWithOnClick,
               message: `<Button> pairs \`${paired}\` with \`onClick\`: use \`${paired}\` alone so the interaction bridge, busy lock, keyboard pulse and undo stay single-sourced.`,
             })
           }

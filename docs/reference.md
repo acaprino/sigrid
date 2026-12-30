@@ -61,6 +61,70 @@ For a range beyond the visible rows, use Shift with Page Up, Page Down, Home or 
 An ordinary click or Space still changes one check. The header uses `onSelectAll` independently.
 See [the table example](../showcase/data.tsx) and [other gestures](patterns.md#direct-manipulation).
 
+## ArtCraft documents
+
+For chat use [Chat attachments](ai-documents.md#chat-attachments) with this same installation.
+`Chat` opens supported attachments in ArtCraft and connects `documents.agent` to the live prompt.
+
+Use `ArtCraftDocument` from `@acaprino/sigrid/assemblies` with a browser `File`. It composes
+`AttachmentViewer` with [artcraft-web](https://github.com/acaprino/artcraft-web). For page images
+your app already renders, use `AttachmentViewer` directly.
+
+Run `npm exec --no -- sigrid-artcraft public/artcraft` at build time with Node 22 or later,
+`tar` and, on Linux or macOS, `unzip`. Add `--preview-only` for a viewer without editors.
+The command verifies the pinned downloads and reuses an intact installation. To change versions
+or add editors later, install in a new directory and set `assets` to its public path.
+Serve the directory and all notices on the app's origin over HTTPS or localhost. Serve `.wasm`
+as `application/wasm` and `.mjs` as JavaScript. Allow local module workers and blob images.
+Editing also requires same-origin frames, WebGL2 or WebGPU and `Uint8Array.toBase64`.
+The SDK has no remote document service. The browser only requests assets for the active format.
+
+```tsx
+import { useState } from 'react'
+import { ArtCraftDocument, ARTCRAFT_ACCEPT, ARTCRAFT_MAX_BYTES, type ArtCraftAgent } from '@acaprino/sigrid/assemblies'
+import { FileDrop } from '@acaprino/sigrid/components'
+import { Button, Column } from '@acaprino/sigrid/primitives'
+
+export function DocumentPane() {
+  const [file, choose] = useState<File>()
+  const [agent, connect] = useState<ArtCraftAgent | null>(null)
+  const [dirty, setDirty] = useState(false)
+  return <Column>
+    <FileDrop label="Open document" disabled={dirty} accept={ARTCRAFT_ACCEPT}
+      maxFileBytes={ARTCRAFT_MAX_BYTES} onFiles={([file]) => choose(file)} />
+    {file && <ArtCraftDocument file={file} editable onDirtyChange={setDirty} onAgentChange={connect} />}
+    {agent?.tools.some(tool => tool.name === 'insert_text') &&
+      <Button variant="outline" onClick={() => agent.call('insert_text', { text: 'Approved' })}>
+        Insert “Approved” at the cursor
+      </Button>}
+  </Column>
+}
+```
+
+- **Preview** is the default. One worker per document renders nearby pages, then reads text
+  and warnings. Zoom, rotate or open Page text to select and copy it. XLSM and PPTM stay in preview.
+- **Edit** requires `editable` and a PDF, DOCX, XLSX or PPTX up to 100 MiB without a password.
+  Finish the current cell or comment before switching. Save a copy downloads a new file.
+  To store it elsewhere pass `onSave` and reject on failure. Use `onDirtyChange` to guard navigation
+  and replacement. A new `File` object closes the old session even when the name matches.
+- **Live agent** requires `editable` and a stable `onAgentChange` callback. Manual and agent edits
+  share the open document and undo history. Supply the returned `tools` schemas to your own agent,
+  authorise each call in your app and await `agent.call(name, args)` before issuing another.
+  Leaving agent mode revokes the handle and sends `null`. Treat file text as untrusted input.
+  Keep credentials on the server and choose explicitly which outputs may leave the browser.
+  After a timeout, check the document before retrying and save manually in the editor.
+
+| Format | Tools offered by the editor |
+| --- | --- |
+| DOCX | `read_document`, `replace_text({ find, replacement })`, `insert_text({ text })` |
+| XLSX | `read_cell({ cell })`, `set_cell({ cell, text })` on the active sheet |
+| PPTX | `read_document`, `set_notes({ slide, text })` with slide numbers starting at 1 |
+| PDF | `read_document` for page counts and current page, `insert_blank_page` |
+
+The [showcase](http://127.0.0.1:5180/?view=assemblies#artcraft-document) uses local tool calls
+approved with buttons. No model or credentials are bundled. Check document warnings and keep
+the original, since fonts, embedded objects and unsupported properties may change on export.
+
 ## Preview an HTML file
 
 `HtmlFileViewer` from `@acaprino/sigrid/components` reads a browser `File` as UTF-8. For HTML already
@@ -1797,7 +1861,7 @@ list below goes by what a part is for, and names parts of every level):
   `Menubar`, `AppMenu`, `ToolRail`, `Ribbon`, `SelectionToolbar`, `Panel`, `ContentSplit`, `SplitPane`, `MultiPane` (`solveMultiPane`).
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `ResponseStream`, `MatchReview`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,
-  `LinesComposer`, `AgentSteering`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall`, `RunTimeline`, `DecisionInbox`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer` (`sheet` overlay or `inline` pane with `ref` scroll-sync handle and header `tools`), the look settings, `ThemeGallery`,
+  `LinesComposer`, `AgentSteering`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall`, `RunTimeline`, `DecisionInbox`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `ArtCraftDocument`, `AttachmentViewer` (`sheet` overlay or `inline` pane with `ref` scroll-sync handle and header `tools`), the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 - `/page-audit` supplies `auditPage`, `RULES` and the report types for [rendered-state tests](checks.md#the-page-as-drawn).

@@ -6070,6 +6070,11 @@
          "required": true
         },
         {
+         "name": "artCraft",
+         "type": "{ readonly attach: string; readonly attached: string; readonly docx: string; readonly pdf: string; readonly xlsx: string; readonly pptx: string; readonly instruction: string; readonly scope: string; …",
+         "required": true
+        },
+        {
          "name": "htmlFileViewer",
          "type": "{ readonly document: string; readonly preview: string; readonly source: string; readonly copy: string; readonly empty: string; readonly failed: string; readonly tooLarge: string; readonly previewFail…",
          "required": true
@@ -6567,6 +6572,10 @@
         {
          "name": "attachments",
          "type": "Partial<{ readonly heading: string; readonly count: (count: number) => string; readonly open: string; readonly openNamed: (title: string) => string; readonly remove: string; readonly removeNamed: (ti…"
+        },
+        {
+         "name": "artCraft",
+         "type": "Partial<{ readonly attach: string; readonly attached: string; readonly docx: string; readonly pdf: string; readonly xlsx: string; readonly pptx: string; readonly instruction: string; readonly scope: …"
         },
         {
          "name": "htmlFileViewer",
@@ -7217,7 +7226,8 @@
         },
         {
          "name": "size",
-         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null"
+         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+         "doc": "Reserve `inline` for text or a table cell. It has no side padding. For a full-width action keep a padded size, or use ItemRow or Disclosure for a row."
         },
         {
          "name": "asChild",
@@ -13652,7 +13662,8 @@
         },
         {
          "name": "size",
-         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null"
+         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+         "doc": "Reserve `inline` for text or a table cell. It has no side padding. For a full-width action keep a padded size, or use ItemRow or Disclosure for a row."
         },
         {
          "name": "loading",
@@ -14125,7 +14136,8 @@
         },
         {
          "name": "size",
-         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null"
+         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+         "doc": "Reserve `inline` for text or a table cell. It has no side padding. For a full-width action keep a padded size, or use ItemRow or Disclosure for a row."
         },
         {
          "name": "variant",
@@ -27051,6 +27063,122 @@
      ]
     },
     {
+     "file": "src/assemblies/artcraft-document.tsx",
+     "about": "Preview local Office and PDF files in an isolated ArtCraft worker. Opt into the same-origin editor\nand connect an app-authorised agent to the very document the person is editing.",
+     "components": [
+      {
+       "name": "ArtCraftDocument",
+       "doc": "A local document workspace. Preview uses AttachmentViewer and needs no editor or agent.",
+       "props": [
+        {
+         "name": "file",
+         "type": "File",
+         "required": true,
+         "doc": "A local file. Changing the File object closes the current session, even for the same name."
+        },
+        {
+         "name": "assets",
+         "type": "string",
+         "doc": "Public same-origin directory prepared by sigrid-artcraft. Defaults to /artcraft/."
+        },
+        {
+         "name": "editable",
+         "type": "boolean",
+         "doc": "Show the manual editor for PDF, DOCX, XLSX and PPTX. Defaults to read-only."
+        },
+        {
+         "name": "onAgentChange",
+         "type": "((agent: ArtCraftAgent | null) => void)",
+         "doc": "With editable, offers live agent mode. Receives null on revocation, navigation or close."
+        },
+        {
+         "name": "onSave",
+         "type": "((file: File) => void | Promise<void>)",
+         "doc": "Store the edited copy. By default the browser downloads it. Reject on a storage failure."
+        },
+        {
+         "name": "onAttach",
+         "type": "((file: File) => void | Promise<void>)",
+         "doc": "Offer a separate action to attach a snapshot to a draft."
+        },
+        {
+         "name": "onDirtyChange",
+         "type": "((dirty: boolean) => void)",
+         "doc": "Guard file replacement and navigation while a copy has not been saved."
+        },
+        {
+         "name": "onModeChange",
+         "type": "((mode: ArtCraftMode) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string",
+         "doc": "Height of the document pane. Defaults to the bounded scroll height."
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "artCraftFileName",
+       "call": "({ name, type }: { name: string; type?: string; }) => string | undefined",
+       "doc": "Choose the engine by extension, or by MIME for downloads with no extension."
+      }
+     ],
+     "types": [
+      {
+       "name": "ArtCraftAgent",
+       "fields": [
+        {
+         "name": "tools",
+         "type": "readonly ArtCraftTool[]",
+         "required": true
+        },
+        {
+         "name": "call",
+         "type": "(name: string, args?: Record<string, unknown>) => Promise<unknown>",
+         "required": true,
+         "doc": "Authorise each call in your app. Await one result before starting the next."
+        }
+       ]
+      },
+      {
+       "name": "ArtCraftTool",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "inputSchema",
+         "type": "Record<string, unknown>",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ARTCRAFT_ACCEPT",
+      "ARTCRAFT_MAX_BYTES",
+      "ArtCraftDocumentProps",
+      "ArtCraftMode"
+     ],
+     "alsoDocs": {
+      "ARTCRAFT_ACCEPT": "Accepted file types for FileDrop. Macro-enabled files are preview-only.",
+      "ARTCRAFT_MAX_BYTES": "One document at a time, with the same size limit in preview and edit modes."
+     }
+    },
+    {
      "file": "src/assemblies/Attachments.tsx",
      "about": "«Attachments» (a section of an entry's details): the list of the attachments and the zone to add one. The zone sits\non the raised sheet with l3 corners and a 2px dashed border that turns solid (in the ink, R2) while something is\ndragged over it, two lines of text (no upload icon: the words say it, R6), and each attachment is a raised item with\nl3 corners and the xs shadow (R4: file tiles get a shadow). The control rests on Ark UI's FileUpload\n(`@ark-ui/react/file-upload`).\nArk gives: the button that opens the system picker and the `<input type=\"file\">` behind it (outside the\naccessibility tree and the Tab order, emptied before each choice so the same file can be chosen again), and the\ncheck of every file against the limit (`maxFileSize`): the ones within it are accepted, the others rejected with\ntheir reason. Its list of chosen files is kept empty: a file goes to `onAttach` at once and the list is the caller's\n(`AttachmentView`), with thumbnail, state, «Open» and «Remove» that hand the actions back to `onAction`.\nOurs: the drop (`useDropTarget`: Ark's dropzone takes files only and keeps every other drag for itself, while here a\nlink is an attachment too and dropped text is refused with a message; a dropped file goes through Ark's check like a\nchosen one); the words, in English; the field for a typed link; focus after «Remove»; motion after a batch is added\nor a row is removed. The caller handles previews and uploads.",
      "components": [
@@ -27830,6 +27958,95 @@
      }
     },
     {
+     "file": "src/assemblies/chat-documents.tsx",
+     "about": "",
+     "components": [
+      {
+       "name": "ChatAttachmentButton",
+       "doc": "The same document action in an app card, the composer and either side of the thread.",
+       "props": [
+        {
+         "name": "attachment",
+         "type": "ChatAttachment",
+         "required": true
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "children",
+         "type": "ReactNode"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ChatDocumentOptions",
+       "fields": [
+        {
+         "name": "assets",
+         "type": "string",
+         "doc": "Directory prepared by sigrid-artcraft. Defaults to /artcraft/."
+        },
+        {
+         "name": "editable",
+         "type": "boolean",
+         "doc": "Set false for a read-only chat."
+        },
+        {
+         "name": "agent",
+         "type": "ChatDocumentAgent",
+         "doc": "Enables the live prompt in editable documents."
+        },
+        {
+         "name": "onSave",
+         "type": "((copy: File, original: ChatAttachment) => void | Promise<void>)",
+         "doc": "Store a copy without changing the original. Defaults to a browser download."
+        },
+        {
+         "name": "onAttach",
+         "type": "((copy: File, original: ChatAttachment) => void | Promise<void>)",
+         "doc": "Offer Attach a copy beside Save. Return after adding the snapshot to the composer."
+        },
+        {
+         "name": "sessionKey",
+         "type": "string",
+         "doc": "Change on thread or account switch to revoke the workspace."
+        }
+       ]
+      },
+      {
+       "name": "ChatDocumentStep",
+       "fields": [
+        {
+         "name": "tool",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "args",
+         "type": "Record<string, unknown>",
+         "required": true
+        },
+        {
+         "name": "result",
+         "type": "unknown",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ChatAttachmentButtonProps",
+      "ChatDocumentAgent"
+     ],
+     "alsoDocs": {
+      "ChatDocumentAgent": "Pick one action at a time. Only the live editor executes it. Never send the File or a capability to the model."
+     }
+    },
+    {
      "file": "src/assemblies/chat-model.ts",
      "about": "The model of a `Chat`: what a turn holds, as data, and what can be read from it without drawing. A turn is an\nordered list of parts (`parts`), and the order of the list is the order on the page. The fields a turn had before\n(`reasoning`, `tools`, `permissions`…) are read as parts too, in the order they always had (`partsOf`), so there is\none way to draw. Pure functions: an app can call `pendingRequests` for a count in its menu or in another page.",
      "functions": [
@@ -27850,6 +28067,26 @@
       }
      ],
      "types": [
+      {
+       "name": "ChatAttachment",
+       "doc": "A local file or a lazy attachment held by the app.",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "type",
+         "type": "string"
+        },
+        {
+         "name": "load",
+         "type": "(signal: AbortSignal) => Promise<Blob>",
+         "doc": "Resolve the exact attachment using the app's own authorisation, only when opened."
+        }
+       ]
+      },
       {
        "name": "ChatCardDefinition",
        "doc": "An entry of `Chat.cards`, as `defineChatCard` gives it.",
@@ -28069,6 +28306,11 @@
          "required": true
         },
         {
+         "name": "attachments",
+         "type": "readonly ChatAttachment[]",
+         "doc": "Files shown after the turn. Use attachment parts instead to position them between other parts."
+        },
+        {
          "name": "text",
          "type": "string",
          "required": true,
@@ -28141,7 +28383,7 @@
        "fields": [
         {
          "name": "type",
-         "type": "\"text\" | \"reasoning\" | \"steps\" | \"trail\" | \"tool\" | \"steer\" | \"inquiry\" | \"permission\" | \"card\"",
+         "type": "\"attachment\" | \"text\" | \"reasoning\" | \"steps\" | \"trail\" | \"tool\" | \"steer\" | \"inquiry\" | \"permission\" | \"card\"",
          "required": true
         },
         {
@@ -28149,6 +28391,10 @@
          "type": "string",
          "required": true,
          "doc": "Unique in the conversation."
+        },
+        {
+         "name": "attachment",
+         "type": "ChatAttachment"
         },
         {
          "name": "text",
@@ -28619,6 +28865,16 @@
          "type": "readonly ChatMessage[]",
          "required": true,
          "doc": "The turns, oldest first."
+        },
+        {
+         "name": "attachments",
+         "type": "readonly ChatAttachment[]",
+         "doc": "Files in the composer, before sending. The app owns selection and delivery."
+        },
+        {
+         "name": "documents",
+         "type": "ChatDocumentOptions",
+         "doc": "Self-hosted ArtCraft runtime, live document model and save destination."
         },
         {
          "name": "onSend",
@@ -34541,6 +34797,8 @@
     "AgentHandoffProps",
     "AgentSteeringProps",
     "AgentTrailProps",
+    "ArtCraftDocumentProps",
+    "ArtCraftMode",
     "AttachmentsSectionProps",
     "AttachmentState",
     "AttachmentViewerPresentation",
@@ -34549,8 +34807,10 @@
     "AuthMode",
     "BoardCardProps",
     "BoardProps",
+    "ChatAttachmentButtonProps",
     "ChatCardProps",
     "ChatCards",
+    "ChatDocumentAgent",
     "ChatProps",
     "ColorMatchProps",
     "CommandMenubarProps",

@@ -141,6 +141,11 @@ The [canvas guide](docs/design-canvas.md) covers gestures and keys, pinned comme
 Read [what the file reveals](docs/design-canvas.md#what-the-file-reveals) before sharing a selection.
 [For agents → Canvas](http://127.0.0.1:5180/?view=agents#agents-canvas) has a prompt for reviewing a selection.
 
+[Open ArtCraftDocument](http://127.0.0.1:5180/?view=assemblies#artcraft-document) to try a local PDF or
+Office file in preview, manual editing and live agent mode. The showcase installs the pinned runtimes
+on first use (about 430 MB on disk, Node 22+, tar and unzip). Apps can install only the preview engines.
+See [setup and tool calls](docs/reference.md#artcraft-documents).
+
 [Compare row actions and summaries](http://127.0.0.1:5180/?view=components#adaptive-details) on one editable report.
 Try Base, Ashfall and Meridian, then keep both elements visible with a local override.
 See [theme defaults](docs/reference.md#row-actions-and-summaries) for the corresponding props.

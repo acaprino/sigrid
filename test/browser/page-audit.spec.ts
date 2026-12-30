@@ -93,6 +93,58 @@ test('the example apps pass on a computer', async ({ page }) => {
     await frame.locator('[data-slot="nav-item"]:not([aria-current])').first().hover()
     expect((await found(page, false)).filter((finding) => finding.rule === 'contrast')).toEqual([])
   })
+
+  await test.step('a full-width row keeps space around the title and trailing icon in each state', async () => {
+    await page.setContent(`
+      <style>
+        section { width: 204px; padding: 12px }
+        button { border: 0; padding: 4px 0; background: transparent }
+        .row { display: flex; width: 100%; text-align: start; align-items: center }
+        .row span { flex: 1; min-width: 0 }
+        .row small { display: block }
+        .row:hover, .row:focus-visible, .row:active, .row[aria-pressed=true] { background: #ddd }
+        .padded { padding-inline: 8px }
+      </style>
+      <section>
+        <button data-slot="button" data-size="inline" data-variant="ghost" data-icon-side="end" class="row">
+          <span>Updated booking with a long title<small>Done</small></span><svg width="16" height="16" aria-hidden="true"></svg>
+        </button>
+        <button data-slot="button" data-size="inline" data-variant="ghost">Copy</button>
+        <p>In a sentence <span><button data-slot="button" data-size="inline" data-variant="ghost">Copy</button></span></p>
+        <button data-slot="button" data-size="inline" data-variant="link" class="row">In prose</button>
+        <button data-slot="button" class="row"><span class="padded">Nested padding</span></button>
+        <button data-slot="button" class="row" aria-label="Icon"><svg width="16" height="16"></svg></button>
+        <button class="row" data-slot="media-card" style="background:#ddd"><span>Cover caption</span></button>
+        <button class="row" id="custom">Custom action</button>
+      </section>
+    `)
+    const row = page.getByRole('button', { name: /Updated booking/ })
+    const gaps = async () => (await found(page, false)).filter(f => f.rule === 'row-padding')
+    const failure = { where: expect.stringContaining('Updated booking'), text: 'start 0px, end 0px' }
+    expect(await gaps()).toMatchObject([failure])
+    await row.hover()
+    await expect(row).toHaveCSS('background-color', 'rgb(221, 221, 221)')
+    expect(await gaps()).toMatchObject([failure])
+    const ignored = await page.evaluate(auditPage, { ignore: [{ rule: 'row-padding', selector: '[data-size="inline"]' }] } as const)
+    expect(ignored.findings.some(f => f.rule === 'row-padding')).toBe(false)
+    await row.evaluate(el => { el.setAttribute('dir', 'rtl'); el.style.paddingInlineStart = '8px' })
+    expect(await gaps()).toMatchObject([{ ...failure, text: 'start 8px, end 0px' }])
+    await row.evaluate(el => { el.classList.add('padded'); el.dataset.size = 'sm' })
+    await page.mouse.move(400, 200)
+    await page.keyboard.press('Tab')
+    await expect(row).toBeFocused()
+    expect(await gaps()).toEqual([])
+    await row.hover()
+    await page.mouse.down()
+    expect(await gaps()).toEqual([])
+    await page.mouse.up()
+    await row.evaluate(el => el.setAttribute('aria-pressed', 'true'))
+    await page.locator('#custom').hover()
+    expect(await gaps()).toMatchObject([{ where: expect.stringContaining('Custom action') }])
+    const off = await page.evaluate(auditPage, { rules: { 'row-padding': 'off' } } as const)
+    expect(off.checked).not.toContain('row-padding')
+    expect(off.findings.some(f => f.rule === 'row-padding')).toBe(false)
+  })
 })
 
 test.describe('on a phone', () => {

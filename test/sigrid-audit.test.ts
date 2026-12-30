@@ -19,6 +19,21 @@ const audit = (cwd: string, ...args: string[]) =>
   spawnSync(process.execPath, [`${root}bin/sigrid-audit.mjs`, ...args], { cwd, encoding: 'utf8' })
 
 describe('sigrid-audit', () => {
+  test('reports skipped class checks separately from the full-width button violation', () => {
+    writeFileSync(join(app, 'src', 'Activity.tsx'), '<Button size="inline" className="w-full py-1">History</Button>')
+    const run = audit(app, '--json')
+    expect(run.status).toBe(1)
+    expect(JSON.parse(run.stdout)).toMatchObject({
+      source: { coverage: { disabled: ['own-class'] } },
+      findings: [{ pillar: 'tokens', rule: 'inline-button-row', file: 'Activity.tsx' }],
+    })
+    writeFileSync(join(app, 'src', 'Activity.tsx'), '<ItemRow title="History" onClick={open} />')
+    const clean = audit(app)
+    expect(clean.status).toBe(0)
+    expect(clean.stdout).toContain('Source rules off: own-class')
+    expect(clean.stdout).toContain('keyboard focus')
+  })
+
   test('distinguishes verified starter sources, an empty root and an unavailable requested browser check', () => {
     const empty = audit(app, '--json')
     expect(empty.status).toBe(1)
@@ -52,6 +67,7 @@ describe('sigrid-audit', () => {
     expect(report.scorecard['browser-look'].status).toBe('skipped')
     expect(report.browser).toBeNull()
     expect(report.source.coverage.checked).toContainEqual(expect.stringContaining('own-class'))
+    expect(report.source.coverage.disabled).toEqual([])
     expect(report.scorecard.tokens.status).toBe('pass')
     expect(report.scorecard['theme-color'].status).toBe('pass')
     expect(report.scorecard['layout-scale'].status).toBe('pass')

@@ -142,6 +142,17 @@ Leave completed-action receipts (`ActionReceipt`, host-only), outcomes and Undo 
 `Inquiry` for missing input and `PermissionRequest` for access (both accepting `RequestField` `fields` when the host
 permits edits). Keep both in the conversation.
 
+## Preview and edit office documents
+
+Look up `ArtCraftDocument`, `ARTCRAFT_ACCEPT`, `ArtCraftAgent` and `FileDrop`. Follow “ArtCraft documents”
+in the installed `docs/reference.md` to install the self-hosted runtime with `sigrid-artcraft`.
+Preview PDF, DOCX, XLSX and PPTX locally. Keep XLSM and PPTM read-only. Offer `editable` for a copy,
+guard unsaved changes and connect `onAgentChange` only for requested live editing. Authorise and await
+one tool call at a time. Verify the saved copy by reopening it after both a manual and a live edit.
+For chat, pass files as `Chat.attachments` and `ChatMessage.attachments` for automatic ArtCraft previews.
+Use `ChatAttachmentButton` in cards and `documents.agent` for authorised live editing. See “Chat attachments”
+in the installed `docs/ai-documents.md`. Test a read, a write, stop, undo and reopening a saved copy.
+
 ## Document a system or code path
 
 Run `npm exec --no -- sigrid-catalog Diagram diagramPlugin createDiagramPlugin createGenerativeDiagrams validateDiagram`.
@@ -240,6 +251,10 @@ theme's form, never a loop, beside a still `Dot`, `Count` or `Badge`.
 
 Run the app's build and tests. Follow its generated instructions or the installed `docs/checks.md`.
 Use `sigrid-audit` for one report covering the source and changed pages. Keep `own-class` enabled.
+Report disabled checks under `source.coverage.disabled` when available. Apply “Actions, progress and
+navigation” in `docs/screen-rules.md`. Never stretch `Button size="inline"` into a row. Check changed
+rows at rest, on hover, keyboard focus, active press and selection. Verify the label and trailing icon
+stay clear of both highlight edges. Record any untested states.
 
 Try the changed task at 390px and desktop width, in light and dark. Try a long filename,
 200% text and a changing amount. Recover shortened text by touch and keyboard. Follow one item across the transition.

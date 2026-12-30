@@ -193,6 +193,13 @@ by `sigrid-catalog --packs`. The frame is the app's own: a theme change never mo
 
 ## Choose a part by its job
 
+Use [ArtCraftDocument](docs/reference.md#artcraft-documents) for local PDF and Office files. Start with
+preview, offer edits on a copy when requested and expose only authorised tools in live agent mode.
+Use `AttachmentViewer` for pages the app already renders.
+For chat, pass files as `Chat.attachments` and `ChatMessage.attachments` for automatic ArtCraft previews.
+Use `ChatAttachmentButton` in cards and `documents.agent` for authorised live editing. See “Chat attachments”
+in the installed `docs/ai-documents.md`. Test a read, a write, stop, undo and reopening a saved copy.
+
 Use `SnapshotCard` for a time-stamped reading and `ComparisonList` for offers. For availability, share the
 excluded dates between `Schedule` and the date fields. See [offers and dates](docs/chat-offers-and-ranges.md).
 
@@ -408,6 +415,9 @@ at their source. Keep exceptions narrow and justified.
 - Exercise the changed flow at 390px and 1440px in both schemes. Check keyboard, touch, focus,
   hierarchy and continuity. Use [`auditPage`](docs/checks.md#measure-a-state-after-an-interaction)
   after opening a dialog or later step. Report fixes, findings and unverified states.
+- Follow [the row spacing rule](docs/screen-rules.md#actions-progress-and-navigation). Check the
+  highlight at rest, on hover, keyboard focus, press and selection. Report disabled source rules
+  from `source.coverage.disabled`, especially `own-class`.
 
 ### Read-only reviews
 

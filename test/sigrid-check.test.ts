@@ -104,6 +104,36 @@ describe('command-with-onclick', () => {
   })
 })
 
+describe('inline-button-row', () => {
+  test('finds full rows even with own-class off and keeps inline text, cells and padded actions', () => {
+    write('src/Activity.jsx', [
+      '<Button size="inline" variant="ghost" className="w-full py-1" aria-expanded={open}>Recent activity</Button>',
+      '<Button onClick={() => toggle("a > b")}',
+      '  className={"py-1 sm:w-full"}',
+      "  size={'inline'}>Details</Button>",
+      '<Button size="inline" style={{ inlineSize: "100%" }}>More</Button>',
+      '<Button className="max-w-full" size="inline">Read</Button>',
+      '<Button size="sm" className="w-full">Save</Button>',
+      '<td><Button size="inline" variant="ghost">Copy</Button></td>',
+      '<Button size="inline" title="w-full"><span className="w-full">Name</span></Button>',
+      '{/* <Button size="inline" className="w-full">Example</Button> */}',
+      '<ButtonGroup className="w-full" size="inline" />',
+      '// design-check-ignore-next-line inline-button-row: third-party table supplies its own highlight',
+      '<Button className="w-full" size="inline">Cell action</Button>',
+    ].join('\n'))
+    const run = check('--json')
+    expect(run.status).toBe(1)
+    const report = JSON.parse(run.stdout)
+    expect(report.coverage.disabled).toContain('own-class')
+    expect(report.findings).toMatchObject([1, 3, 5].map(line => ({ line, rule: 'inline-button-row', severity: 'error' })))
+
+    write('sigrid-check.config.json', JSON.stringify({ rules: { 'inline-button-row': 'off' } }))
+    expect(check().status).toBe(0)
+    write('sigrid-check.config.json', JSON.stringify({ rules: { 'inline-button-row': 'warning', 'command-with-onclick': 'off' } }))
+    expect(JSON.parse(check('--json').stdout)).toMatchObject({ warnings: 3, errors: 0 })
+  })
+})
+
 describe('surface-nesting', () => {
   test('on by default: flags Card variant="quiet", nested Card inside Card, and bg-paper-2 inside Card; allows clean Card and bg-paper-2 outside Card', () => {
     write(

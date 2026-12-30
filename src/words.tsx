@@ -474,6 +474,33 @@ export interface Words {
     readonly fileOverLimit: (name: string, limit: string) => string
     readonly filesOverLimit: (count: number, limit: string) => string
   }
+  readonly artCraft: {
+    readonly attach: string
+    readonly attached: string
+    readonly docx: string
+    readonly pdf: string
+    readonly xlsx: string
+    readonly pptx: string
+    readonly instruction: string
+    readonly scope: string
+    readonly discard: string
+    readonly stopped: string
+    readonly thinking: string
+    readonly steps: string
+    readonly tool: string
+    readonly mode: string
+    readonly preview: string
+    readonly editor: string
+    readonly agent: string
+    readonly text: string
+    readonly save: string
+    readonly failed: string
+    readonly unsupported: string
+    readonly readonly: string
+    readonly warnings: string
+    readonly changed: string
+    readonly failure: string
+  }
   readonly htmlFileViewer: {
     readonly document: string
     readonly preview: string
@@ -2196,6 +2223,33 @@ export const DEFAULT_WORDS: Words = {
     overLimit: (limit) => `Over the limit of ${limit}`,
     fileOverLimit: (name, limit) => `“${name}” is over the limit of ${limit}: it was not added.`,
     filesOverLimit: (count, limit) => `${count} files are over the limit of ${limit}: they were not added.`,
+  },
+  artCraft: {
+    attach: 'Attach a copy',
+    attached: 'Copy attached',
+    docx: 'Read text, replace all matches or insert at the cursor.',
+    pdf: 'Check page count and current page or insert a blank page.',
+    xlsx: 'Read or update cells on the active sheet.',
+    pptx: 'Read slide titles and speaker notes or edit the notes.',
+    instruction: 'What should change in this document?',
+    scope: 'The agent can read and edit this copy. Requested content is shared with the model when you send.',
+    discard: 'Discard changes',
+    stopped: 'Stopped. Check the changes already made.',
+    thinking: 'Choosing the next action…',
+    steps: 'Steps completed',
+    tool: 'Running tool',
+    mode: 'Document mode',
+    preview: 'Preview',
+    editor: 'Edit',
+    agent: 'Live agent',
+    text: 'Page text',
+    save: 'Save a copy',
+    failed: 'Could not open this document. Check the file and the ArtCraft installation.',
+    unsupported: 'Choose a PDF, DOCX, XLSX, XLSM, PPTX or PPTM file up to 100 MiB.',
+    readonly: 'Macro-enabled files open in preview only.',
+    warnings: 'Document warnings',
+    changed: 'Unsaved changes',
+    failure: 'Action failed. Check the document before trying again.',
   },
   htmlFileViewer: {
     document: 'HTML document',

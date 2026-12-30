@@ -60,8 +60,17 @@ export type ChatCardPart = {
   readonly waiting?: boolean | undefined
 }
 
+/** A local file or a lazy attachment held by the app. */
+export type ChatAttachment = File | {
+  readonly name: string
+  readonly type?: string
+  /** Resolve the exact attachment using the app's own authorisation, only when opened. */
+  readonly load: (signal: AbortSignal) => Promise<Blob>
+}
+
 /** One part of a turn. Parts are drawn in the order of their list and stay where they are once answered. */
 export type ChatPart =
+  | { readonly type: 'attachment'; readonly id: string; readonly attachment: ChatAttachment }
   | { readonly type: 'text'; readonly id: string; readonly text: string }
   | { readonly type: 'reasoning'; readonly id: string; readonly text: string; readonly seconds?: number | undefined }
   | { readonly type: 'steps'; readonly id: string; readonly steps: readonly ThoughtStep[]; readonly seconds?: number | undefined }
@@ -76,6 +85,8 @@ export type ChatPart =
 export type ChatMessage = {
   id: string
   from: 'user' | 'assistant'
+  /** Files shown after the turn. Use attachment parts instead to position them between other parts. */
+  attachments?: readonly ChatAttachment[]
   /**
    * The text: Markdown in an answer, as written in a user's message. Empty while an answer has not started. With
    * `parts` it is not drawn: it is the turn in words alone, for Copy (empty: the texts of the parts and the cards).
@@ -142,8 +153,10 @@ export function defineChatCard<Data>(card: {
 
 /** The parts of a turn, in the order they are drawn. */
 export function partsOf(message: ChatMessage): readonly ChatPart[] {
-  if (message.parts) return message.parts
-  if (message.from === 'user') return message.text === '' ? [] : [{ type: 'text', id: 'text', text: message.text }]
+  const files = message.attachments?.map((attachment, i): ChatPart => ({ type: 'attachment', id: 'file-' + i, attachment }))
+  if (message.parts) return files?.length ? [...message.parts, ...files] : message.parts
+  const text = message.text === '' ? [] : [{ type: 'text', id: 'text', text: message.text } as const]
+  if (message.from === 'user') return [...text, ...(files ?? [])]
   const permissions = (message.permissions ?? []).map((item): ChatPart => ({ ...item, type: 'permission' }))
   const inquiries = (message.inquiries ?? []).map((item): ChatPart => ({ ...item, type: 'inquiry' }))
   const settled = (part: ChatPart) => (part.type === 'permission' || part.type === 'inquiry') && Boolean(part.decision)
@@ -156,7 +169,8 @@ export function partsOf(message: ChatMessage): readonly ChatPart[] {
     ...permissions.filter(settled),
     ...inquiries.filter(settled),
     ...(message.steers ?? []).map((note) => ({ ...note, type: 'steer' }) as const),
-    ...(message.text === '' ? [] : [{ type: 'text', id: 'text', text: message.text } as const]),
+    ...text,
+    ...(files ?? []),
     ...permissions.filter(open),
     ...inquiries.filter(open),
   ]

@@ -372,6 +372,11 @@ cards, bounce lifts the selected card and pressing a shade pauses a moving hinge
 `Tabs` and `CopyButton` stay in place across preview, source, loading, empty and read error states.
 The source is selectable text. Only the current file can supply the preview or clipboard text.
 
+### ArtCraftDocument
+
+The [document workspace](reference.md#artcraft-documents) uses AttachmentViewer for local preview,
+ToggleGroup for mode selection and one ArtCraft editor for manual and authorised live changes.
+
 ### AttachmentViewer
 
 - A right sheet with a header (title, "Page n of m", zoom − / % / +, rotate left / right in quarter turns since 2026-12-05, download) and a page column; states loading (spinner, F18), error (alert icon, F17), ready. Since 2026-11-24 the error is a `Note` with `tone="error"` (the one look of a failure: its icon is the tone's mark, not a decoration above the sentence), the message as its title and «Open the original» as its action; there is no retry. Pages `shadow-sm` + `ring-1 ring-line` (F03). Ark/Park: Sheet's. **Do**: keep the zoom steps. **Don't**: animate the loading.
@@ -743,7 +748,7 @@ drawn as before, attribute for attribute (`test/layout.test.tsx`).
 | `Input mono`, `Textarea mono` | `<Input mono />` for a path, an id, code | The monospace face at the field's own size (14px, 16px on a phone, so the page does not zoom) | The font roles of DESIGN.md, no other |
 | `Input short` | `<Input short="xs" />`: `xs` 96px, `sm` 160px, `md` 256px | A short field, no wider than what it holds, at the start of its place (in a `FormField` too); narrower when its place is | R7: steps of the 4px grid. Absent: as wide as its place, as before |
 | `Textarea maxRows` | `<Textarea maxRows={10} />` | The field already grows with its text (`field-sizing-content`); it stops at that many lines of its own text and scrolls (`max-height: calc(10lh + 1rem)`, the 16px its padding and border). No script measures it | Absent: it grows as far as its text goes, as before. Where the browser has no `field-sizing`, the field is `rows` tall and scrolls |
-| `Button size="inline"` | `<Button variant="link" size="inline">`, in a sentence or a cell; with `<Text truncate>` in it for a long name | No side padding and no height of a control: the line is as tall as its words, 24px at least (the least target, `test/targets.test.tsx`), 44px with a finger; its words start where the line does; it gives way (`min-w-0 max-w-full shrink`), so a `Text truncate` in it is cut | For `link`; the other variants keep a control's height. R3 is untouched: a link is never the solid action |
+| `Button size="inline"` | `<Button variant="link" size="inline">` in a sentence or a cell, with `<Text truncate>` for a long name | No side padding. The line follows the words with a minimum height of 24px and a 44px touch target. `min-w-0 max-w-full shrink` lets the label truncate. | For full-width actions follow [Actions, progress and navigation](screen-rules.md#actions-progress-and-navigation). |
 | `TableRow` in a `TableHeader` | Nothing | The row of the headings takes no tint under the pointer (it took the share of the selection tint of a row of the body, where the heading was not `sticky`) | R1: the tint under the pointer says «about to be chosen», and a heading row is never chosen. A row of the body is as it was |
 
 Not added: a page wider than 768px is `Page`, which is `content-max` (1152px) wide (768px is `Column width="page"`), and

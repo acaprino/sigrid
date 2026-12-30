@@ -85,6 +85,9 @@ The starter measures Start and Settings. Keep `pages` current as routes are adde
   (default `src`). The config's `rules` covers source checks and `auditRules` covers the extra static checks.
   The browser has its own config and rules.
 - `source` carries the source checker’s file count, coverage, known findings and resolved exceptions.
+  `source.coverage.disabled` lists the Sigrid source rules that are off, including `own-class` when omitted
+  or disabled. The text report prints these under `Source rules off`. This is a coverage gap and leaves
+  the exit code unchanged. Report the gap and enable `own-class` for app work.
   `browser` is `null` when the browser did not run. Otherwise `browser.views` records each URL, width,
   scheme, touch mode, measured element count, HTTP status when available, and rules checked.
   Check every expected combination. Confirm that the intended screen actually loaded.
@@ -142,6 +145,7 @@ Enable the app-specific class rule in `sigrid-check.config.json` alongside `pack
 |---|---|
 | Token and effect rules | Replace literal colours, Tailwind palette classes, arbitrary off-scale sizes, gradients, backdrop blur, emoji and custom CSS fonts with Sigrid parts and tokens. |
 | `command-with-onclick` | Give a `Button` one action. Remove the parallel `onClick` when using `command` or `onAction`. |
+| `inline-button-row` | A `Button size="inline"` has an explicit full width such as `w-full` or a literal 100% width. Choose a [row or padded action](screen-rules.md#actions-progress-and-navigation). On by default, independently of `own-class`. |
 | `surface-nesting` | Remove nested cards, quiet cards and sunken surfaces such as `bg-paper-2` or a quiet `Metric` inside a card. |
 | `screen-first` | Import every screen instead of loading it with `lazy`, and draw a screen's structure while its data load: a `Loading` with `Skeleton` shapes in the region that waits, never `null`, a spinner or an empty `Loading` for the whole component (R15). On by default. |
 | `own-class` | Compose the layout with toolkit parts. This rule flags hand-written classes, class-setting code and app stylesheets. It defaults to off in the CLI. |
@@ -217,6 +221,7 @@ Verify the hierarchy in context and try copying an identifier in the work area a
 | `spacing` | a padding or a gap off the scale of space (2, 4, 8, 12, 16, 24, 32, 48, 64px, and multiples of 8 from 32px): 6, 10, 14 or 20px between elements. A padding may also be the density's (`--pad-*`, `--row-pad`) or the room kept beside a control (its height and a step); inside a control the 2px half step is allowed, as for its height |
 | `radius` | a corner under the theme's smallest radius or over 6px more than its largest, that is not round |
 | `inline-style` | a colour, a size, a space, a radius or a shadow written by hand in a `style` (a `var(--…)` is not; a colour of the data up to 44px is a dot or a swatch) |
+| `row-padding` | visible text or an icon within 1 CSS pixel of either inside edge of a full-width interactive row. Checks Sigrid buttons and rows even at rest and custom controls with a visible fill in the measured state. Inline links and icon-only actions are excluded. |
 | `contrast` | text under 4.5:1 on what is drawn behind it (3:1 from 24px; a label on a fill, 3:1 and APCA 65, as the engine holds it) |
 | `clipped-text` | text cut by a box that hides what overflows it, with no ellipsis or clamp to show the cut, and a label wider or taller than its control (a label on two lines in a 36px segment) |
 | `target-size` | in a phone's view, a control that answers a finger on less than 36px, counting the area the toolkit lays around it |
@@ -271,8 +276,15 @@ expect(elements).toBeGreaterThan(0)
 expect(findings.filter((finding) => !finding.known)).toEqual([])
 ```
 
-Read `checked` and `notChecked` on the returned report for coverage. Verify hover, focus and pressed
-states, accent placement, navigation icons and the screen's hierarchy yourself.
+Read `checked` and `notChecked` on the returned report for coverage. Verify accent placement, navigation
+icons and the screen's hierarchy yourself.
+
+For each changed [interactive row](screen-rules.md#actions-progress-and-navigation), inspect the resting,
+hover, keyboard focus, active (pointer down) and selected states that apply. Use a long title in a narrow
+column. Check both ends of the highlight, including the trailing icon, in light and dark and in both text
+directions. Run `auditPage` while the state is visible. A normal page scan does not move the pointer
+through these states. Record which states you saw and which remain unverified. Use isolated data for
+presses that could change anything.
 
 For R14, compare states in the same viewport. A single `auditPage` call measures one state. In Playwright,
 record each shared control's `boundingBox()` and check that it stays fully in view with the same position

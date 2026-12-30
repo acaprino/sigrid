@@ -62,7 +62,7 @@ test('the published agent catalogue matches the source and finds icons by meanin
   expect(chatPart).toMatchObject({ kind: 'type', from: '@acaprino/sigrid/assemblies' })
   expect(chatPart?.fields?.length ?? 0).toBeGreaterThan(0)
   const chatPartType = chatPart?.fields?.find((field) => field.name === 'type')?.type ?? ''
-  for (const kind of ['text', 'reasoning', 'steps', 'trail', 'tool', 'steer', 'inquiry', 'permission', 'card']) {
+  for (const kind of ['text', 'attachment', 'reasoning', 'steps', 'trail', 'tool', 'steer', 'inquiry', 'permission', 'card']) {
     expect(chatPartType, `ChatPart.type includes ${kind}`).toMatch(new RegExp(`["']${kind}["']`))
   }
   const requestField = unionTypes.find((entry) => entry.name === 'RequestField')

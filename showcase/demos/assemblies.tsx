@@ -18,6 +18,8 @@ import { isOpenDemo } from '../look-state'
 import { ATTACHMENTS, PICTURES, PIXEL } from './shared'
 import { SETUP_STEPS } from './components'
 
+import { ChatDocumentsDemo } from './chat-documents'
+
 const FIRST_TURNS: ChatMessage[] = [
   { id: 'm1', from: 'user', text: 'Audit open Q4 invoices and prepare a collection plan.' },
   {
@@ -797,6 +799,9 @@ export function ChatParts({ animated }: { animated?: boolean | undefined }) {
       <Row label="diagrams (`diagramPlugin`), `Reasoning`, `AgentTrail`, and app cards (`SnapshotCard`, `ComparisonList`, `ArtifactCard`, `ActionReceipt`)">
         <ChatWithDiagramAndCards animated={animated} />
       </Row>
+      <Row label="document attachments, preview, manual changes and a live agent on one copy">
+        <ChatDocumentsDemo />
+      </Row>
       <Row label="a tool's call, its four states">
         <div className="flex w-full max-w-xl flex-col gap-1">
           <ToolCall name="Read the calendar" status="pending" />
@@ -814,6 +819,7 @@ export function ChatParts({ animated }: { animated?: boolean | undefined }) {
           <See view="assemblies" id="match-review">MatchReview (classification and mapping review)</See>
           <See view="components" id="action-checklist">ActionChecklist (editable rollout plan)</See>
           <See view="components" id="artifact-card">ArtifactCard (generated file summary)</See>
+          <See view="assemblies" id="artcraft-document">ArtCraftDocument (preview and edit a file with an agent)</See>
           <See view="components" id="action-receipt">ActionReceipt (host-owned receipt &amp; Undo)</See>
           <See view="components" id="snapshot-card">SnapshotCard (timestamped reading with refresh)</See>
           <See view="components" id="comparison-list">ComparisonList (side-by-side offer comparison)</See>
@@ -1177,6 +1183,7 @@ export function ViewerDemo({ animated }: { animated: boolean }) {
           />
         </div></div>
       </Row>
+      <See view="assemblies" id="artcraft-document">Open and edit a local Office file or PDF</See>
       <AttachmentViewer
         open={viewerKind !== null}
         onOpenChange={(open) => { if (!open) setViewerKind(null) }}

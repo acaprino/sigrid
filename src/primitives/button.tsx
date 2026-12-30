@@ -305,6 +305,7 @@ function iconEdges(content: React.ReactNode): { lead: boolean; trail: boolean } 
 
 export type ButtonProps = React.ComponentProps<"button"> & {
     variant?: ButtonVariant | null | undefined
+    /** Reserve `inline` for text or a table cell. It has no side padding. For a full-width action keep a padded size, or use ItemRow or Disclosure for a row. */
     size?: ButtonSize | null | undefined
     /** Renders the child in place of the `<button>` (for a link that looks like a button). */
     asChild?: boolean
