@@ -475,6 +475,19 @@ export interface Words {
     readonly filesOverLimit: (count: number, limit: string) => string
   }
   readonly artCraft: {
+    readonly attach: string
+    readonly attached: string
+    readonly docx: string
+    readonly pdf: string
+    readonly xlsx: string
+    readonly pptx: string
+    readonly instruction: string
+    readonly scope: string
+    readonly discard: string
+    readonly stopped: string
+    readonly thinking: string
+    readonly steps: string
+    readonly tool: string
     readonly mode: string
     readonly preview: string
     readonly editor: string
@@ -2212,6 +2225,19 @@ export const DEFAULT_WORDS: Words = {
     filesOverLimit: (count, limit) => `${count} files are over the limit of ${limit}: they were not added.`,
   },
   artCraft: {
+    attach: 'Attach a copy',
+    attached: 'Copy attached',
+    docx: 'Read text, replace all matches or insert at the cursor.',
+    pdf: 'Check page count and current page or insert a blank page.',
+    xlsx: 'Read or update cells on the active sheet.',
+    pptx: 'Read slide titles and speaker notes or edit the notes.',
+    instruction: 'What should change in this document?',
+    scope: 'The agent can read and edit this copy. Requested content is shared with the model when you send.',
+    discard: 'Discard changes',
+    stopped: 'Stopped. Check the changes already made.',
+    thinking: 'Choosing the next action…',
+    steps: 'Steps completed',
+    tool: 'Running tool',
     mode: 'Document mode',
     preview: 'Preview',
     editor: 'Edit',

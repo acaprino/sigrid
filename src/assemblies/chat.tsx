@@ -58,6 +58,8 @@ import {
   type ChatPermission,
   type PendingRequest,
 } from './chat-model'
+import { ChatAttachmentButton, ChatDocuments, type ChatDocumentOptions } from './chat-documents'
+import type { ChatAttachment } from './chat-model'
 import { ResponseStreamChips } from './response-stream'
 
 /** What an app can ask of a `Chat` (`ref`). */
@@ -72,6 +74,10 @@ export type ChatHandle = {
 export type ChatProps = {
   /** The turns, oldest first. */
   messages: readonly ChatMessage[]
+  /** Files in the composer, before sending. The app owns selection and delivery. */
+  attachments?: readonly ChatAttachment[]
+  /** Self-hosted ArtCraft runtime, live document model and save destination. */
+  documents?: ChatDocumentOptions
   /** The user sent a message: the app adds it to `messages` and asks its model. */
   onSend: (text: string) => void
   /** An answer is being written: the last message is the one growing, and the field's end button stops it. */
@@ -277,6 +283,8 @@ const Turn = /* @__PURE__ */ React.memo(function Turn({ message, writing, waitin
     // With `parts` only the last one is being written; the fields of before end their thinking when the text starts.
     const live = writing && !waiting && (ordered ? index === parts.length - 1 : message.text === '')
     switch (part.type) {
+      case 'attachment':
+        return <ChatAttachmentButton key={key} attachment={part.attachment} />
       case 'text':
         return <MarkdownBlocks key={key} text={part.text} plugins={plugins} streaming={writing && !failed && (!ordered || live)} animated={animated} />
       case 'reasoning':
@@ -488,6 +496,8 @@ function Chat({
   draft,
   onDraftChange,
   tools,
+  attachments,
+  documents,
   plugins,
   animated,
   ref,
@@ -632,6 +642,7 @@ function Chat({
   }
 
   return (
+    <ChatDocuments options={documents}>
     <div
       ref={rootRef}
       data-slot="chat"
@@ -695,6 +706,7 @@ function Chat({
         ) : null}
         <PromptInput
           ref={field}
+          attachments={attachments?.map((attachment, i) => <ChatAttachmentButton key={i} attachment={attachment} />)}
           value={text}
           onValueChange={setText}
           onSubmit={(msg) => {
@@ -712,6 +724,7 @@ function Chat({
         />
       </div>
     </div>
+    </ChatDocuments>
   )
 }
 

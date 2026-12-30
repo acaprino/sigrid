@@ -15,6 +15,39 @@ Switching tabs preserves them. Reloading the app discards changes made while it 
 For a reading with a timestamp, a comparison or a stay, see [offers and dates](chat-offers-and-ranges.md).
 Use the same components in an app card and elsewhere in the app.
 
+## Chat attachments
+
+Install the [ArtCraft runtime](reference.md#artcraft-documents). Pass browser files to `Chat` in the
+composer and on either side of the conversation. To place a file between other parts, use
+`{ type: 'attachment', id, attachment }` in `parts`. Inside a custom card use
+`<ChatAttachmentButton attachment={attachment} />`. All three open the same workspace on demand.
+A server attachment is an app-owned `{ name, type?, load: (signal) => Promise<Blob> }`.
+Resolve its ID with the signed-in user's credentials. Never open a URL suggested by a model.
+Unsupported files keep a download action. Keep local files out of stored history and model requests.
+
+```tsx
+import { Chat, type ChatDocumentAgent } from '@acaprino/sigrid/assemblies'
+
+const agent: ChatDocumentAgent = ({ prompt, format, steps, signal }) =>
+  askAuthorisedModel({ prompt, format, steps }, signal)
+
+<Chat messages={[{ id: '1', from: 'assistant', text: 'Your copy', attachments: [invoice] }]}
+  attachments={selectedFiles} documents={{ agent, sessionKey: threadId }} onSend={send} />
+```
+
+The host supplies `askAuthorisedModel`, the file selections, thread ID and ordinary chat delivery.
+Preview is local. Set `documents.editable` to false for preview only. By default edits are on a copy
+and Save downloads it. To persist elsewhere use `documents.onSave(copy, original)` and reject on failure.
+Use `documents.onAttach(copy, original)` for an explicit Attach a copy action on the draft.
+Opening **Live agent** shows a separate prompt. Sending it permits one bounded sequence on this copy.
+For each step return either `{ tool, args }` or a final plain `{ message }`. Validate the format's
+[tool list](reference.md#artcraft-documents) and arguments on the server. Limit document excerpts,
+treat tool results as untrusted data and never offer unrelated account actions. The next request receives
+the actual results of earlier steps in this instruction. The limit is 12 calls. Stop, a mode change
+or closing aborts the request and ignores late replies. A command already executing can finish.
+Review changes and use Undo where needed. The [Chat gallery](http://127.0.0.1:5180/?view=assemblies#chat)
+demonstrates the loop with an offline adapter.
+
 ## Explain a code path with a diagram
 
 For an architecture answer, use a [closed JSON fence](diagrams.md#markdown-and-coding-agents)

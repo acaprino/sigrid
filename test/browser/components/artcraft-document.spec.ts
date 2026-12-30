@@ -33,8 +33,9 @@ async function localTransport(page: Page) {
         async save() { return new File([field.value], file.name) },
         async undo() { field.value = previous },
         agent: options.mode === 'agent' ? {
-          tools: [{ name: 'replace_text' }],
+          tools: [{ name: 'read_document' }, { name: 'replace_text' }],
           async call(name, args) {
+            if (name === 'read_document') return { text: field.value }
             previous = field.value
             field.value = previous.replaceAll(args.find, args.replacement)
             return {replaced: 1}
@@ -115,6 +116,39 @@ test.describe('ArtCraft on touch screens', () => {
     }
     assertNoErrors()
   })
+})
+
+test('a chat attachment runs a read and a write on the open copy, then keeps it for manual edits', async ({ page, browserName }) => {
+  const real = process.env.SIGRID_ARTCRAFT_LIVE && browserName === 'chromium'
+  if (real) test.setTimeout(180_000)
+  else await localTransport(page)
+  const { stage, assertNoErrors } = await openBench(page, 'artcraft-document')
+  const attachment = stage.getByRole('button', { name: 'Weekend in Rome.docx' })
+  await attachment.click()
+  const dialog = page.getByRole('dialog', { name: 'Weekend in Rome.docx' })
+  const click = (name: string) => dialog.getByRole('button', { name, exact: true }).click()
+  await expect(dialog.locator('[data-page="0"] img')).toBeVisible({ timeout: 30_000 })
+  await click('Live agent')
+  const prompt = dialog.getByRole('textbox', { name: 'What should change in this document?' })
+  await prompt.waitFor({ timeout: real ? 100_000 : 10_000 })
+  await prompt.fill('Replace 15:00 with 16:00')
+  await prompt.press('Enter')
+  await expect(dialog.getByText('Steps completed 2 · Replacements made: 1')).toBeVisible({ timeout: 30_000 })
+  await click('Edit')
+  await expect(prompt).toHaveCount(0)
+  await click('Close')
+  await expect(dialog.getByText('Discard changes')).toBeVisible()
+  await click('Cancel')
+  await click('Preview')
+  await click('Page text')
+  await expect(dialog.getByText(/16:00/)).toBeVisible()
+  await click('Close')
+  await click('Discard changes')
+  await expect(dialog).toHaveCount(0)
+  await attachment.click()
+  await click('Page text')
+  await expect(dialog.getByText(/15:00/)).toBeVisible()
+  assertNoErrors()
 })
 
 if (process.env.SIGRID_ARTCRAFT_LIVE) {

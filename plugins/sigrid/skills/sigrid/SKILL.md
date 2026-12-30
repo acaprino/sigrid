@@ -149,6 +149,9 @@ in the installed `docs/reference.md` to install the self-hosted runtime with `si
 Preview PDF, DOCX, XLSX and PPTX locally. Keep XLSM and PPTM read-only. Offer `editable` for a copy,
 guard unsaved changes and connect `onAgentChange` only for requested live editing. Authorise and await
 one tool call at a time. Verify the saved copy by reopening it after both a manual and a live edit.
+For chat, pass files as `Chat.attachments` and `ChatMessage.attachments` for automatic ArtCraft previews.
+Use `ChatAttachmentButton` in cards and `documents.agent` for authorised live editing. See “Chat attachments”
+in the installed `docs/ai-documents.md`. Test a read, a write, stop, undo and reopening a saved copy.
 
 ## Document a system or code path
 

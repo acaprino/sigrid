@@ -18,6 +18,8 @@ import { isOpenDemo } from '../look-state'
 import { ATTACHMENTS, PICTURES, PIXEL } from './shared'
 import { SETUP_STEPS } from './components'
 
+import { ChatDocumentsDemo } from './chat-documents'
+
 const FIRST_TURNS: ChatMessage[] = [
   { id: 'm1', from: 'user', text: 'Audit open Q4 invoices and prepare a collection plan.' },
   {
@@ -796,6 +798,9 @@ export function ChatParts({ animated }: { animated?: boolean | undefined }) {
       </Row>
       <Row label="diagrams (`diagramPlugin`), `Reasoning`, `AgentTrail`, and app cards (`SnapshotCard`, `ComparisonList`, `ArtifactCard`, `ActionReceipt`)">
         <ChatWithDiagramAndCards animated={animated} />
+      </Row>
+      <Row label="document attachments, preview, manual changes and a live agent on one copy">
+        <ChatDocumentsDemo />
       </Row>
       <Row label="a tool's call, its four states">
         <div className="flex w-full max-w-xl flex-col gap-1">

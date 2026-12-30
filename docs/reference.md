@@ -63,6 +63,9 @@ See [the table example](../showcase/data.tsx) and [other gestures](patterns.md#d
 
 ## ArtCraft documents
 
+For chat use [Chat attachments](ai-documents.md#chat-attachments) with this same installation.
+`Chat` opens supported attachments in ArtCraft and connects `documents.agent` to the live prompt.
+
 Use `ArtCraftDocument` from `@acaprino/sigrid/assemblies` with a browser `File`. It composes
 `AttachmentViewer` with [artcraft-web](https://github.com/acaprino/artcraft-web). For page images
 your app already renders, use `AttachmentViewer` directly.

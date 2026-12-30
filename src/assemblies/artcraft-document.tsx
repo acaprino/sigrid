@@ -23,6 +23,14 @@ export const ARTCRAFT_ACCEPT = {
 }
 const engines = { pdf: 'pdfcraft', docx: 'wordcraft', xlsx: 'gridcraft', xlsm: 'gridcraft', pptx: 'deckcraft', pptm: 'deckcraft' }
 
+/** Choose the engine by extension, or by MIME for downloads with no extension. */
+export function artCraftFileName({ name, type }: { name: string; type?: string }): string | undefined {
+  if (name.includes('.')) return Object.prototype.hasOwnProperty.call(engines, name.split('.').pop()?.toLowerCase() ?? '') ? name : undefined
+  const mime = type?.split(';')[0]?.toLowerCase()
+  const suffix = Object.entries(ARTCRAFT_ACCEPT).find(([key]) => key.toLowerCase() === mime)?.[1][0]
+  return suffix && name ? name + suffix : undefined
+}
+
 export type ArtCraftMode = 'preview' | 'editor' | 'agent'
 export type ArtCraftTool = { name: string; description: string; inputSchema: Record<string, unknown> }
 export type ArtCraftAgent = {
@@ -41,6 +49,8 @@ export type ArtCraftDocumentProps = {
   onAgentChange?: (agent: ArtCraftAgent | null) => void
   /** Store the edited copy. By default the browser downloads it. Reject on a storage failure. */
   onSave?: (file: File) => void | Promise<void>
+  /** Offer a separate action to attach a snapshot to a draft. */
+  onAttach?: (file: File) => void | Promise<void>
   /** Guard file replacement and navigation while a copy has not been saved. */
   onDirtyChange?: (dirty: boolean) => void
   onModeChange?: (mode: ArtCraftMode) => void
@@ -139,7 +149,7 @@ function Warnings({ warnings }: { warnings: string[] }) {
   </Disclosure> : null
 }
 
-function download(file: File) {
+export function download(file: File) {
   const link = document.createElement('a')
   link.download = file.name
   link.href = URL.createObjectURL(file)
@@ -164,7 +174,7 @@ export function ArtCraftDocument(props: ArtCraftDocumentProps) {
     editable={editable && !macro} onAgentChange={editable && !macro ? onAgentChange : undefined} macro={macro} />
 }
 
-function Workspace({ file, assets, engine, editable, macro, onAgentChange, onModeChange, onSave = download,
+function Workspace({ file, assets, engine, editable, macro, onAgentChange, onModeChange, onSave = download, onAttach,
   onDirtyChange, animated, className }: ArtCraftDocumentProps & { engine: string; assets: string; macro: boolean }) {
   const { artCraft: words, common, loading } = useWords()
   const [mode, setMode] = useState<ArtCraftMode>('preview')
@@ -172,12 +182,14 @@ function Workspace({ file, assets, engine, editable, macro, onAgentChange, onMod
   const saved = useRef(file)
   const editVersion = useRef(0)
   function changed() {
+    setAttached(false)
     editVersion.current++
     setDirty(true)
   }
   const [session, setSession] = useState<Session>()
   const [failed, setFailed] = useState(false)
   const [actionFailed, setActionFailed] = useState(false)
+  const [attached, setAttached] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
   const host = useRef<HTMLDivElement>(null)
@@ -240,7 +252,7 @@ function Workspace({ file, assets, engine, editable, macro, onAgentChange, onMod
       async call(name, args) {
         if (!connected) throw new Error('ArtCraft agent disconnected')
         const result = await agent.call(name, args)
-        if (!name.startsWith('read_')) changed()
+        if (!name.startsWith('read_') && !(name === 'replace_text' && (result as { replaced?: number })?.replaced === 0)) changed()
         if (!connected) throw new Error('ArtCraft agent disconnected')
         return result
       },
@@ -267,11 +279,13 @@ function Workspace({ file, assets, engine, editable, macro, onAgentChange, onMod
       onModeChange?.(next)
     })
   }
-  const save = () => run(async () => {
+  const save = (attach = false) => run(async () => {
     const snapshot = session ? await session.save() : copy
     const revision = editVersion.current
-    await onSave(snapshot)
+    if (attach && onAttach) await onAttach(snapshot)
+    else await onSave(snapshot)
     if (revision !== editVersion.current) return
+    setAttached(attach)
     saved.current = snapshot
     setDirty(false)
   })
@@ -283,7 +297,9 @@ function Workspace({ file, assets, engine, editable, macro, onAgentChange, onMod
         {canConnect && (!session || session.agent) && <ToggleGroupItem value="agent" disabled={busy}>{words.agent}</ToggleGroupItem>}
       </ToggleGroup>
       {session && <Button variant="ghost" size="sm" disabled={busy} onAction={() => run(async () => { await session.undo(); changed() })}>{common.undo}</Button>}
-      {(session || dirty) && <Button variant="outline" size="sm" disabled={busy || (editing && !session)} onAction={save}>{words.save}</Button>}
+      {(session || dirty) && <Button variant="outline" size="sm" disabled={busy || (editing && !session)} onAction={() => save()}>{words.save}</Button>}
+      {onAttach && (session || dirty || attached) && <Button variant="outline" size="sm"
+        disabled={attached || busy || (editing && !session)} onAction={() => save(true)}>{attached ? words.attached : words.attach}</Button>}
       {dirty && <Text variant="caption" role="status">{words.changed}</Text>}
     </Cluster>}
     {macro && <Text variant="caption">{words.readonly}</Text>}

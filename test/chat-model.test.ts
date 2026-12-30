@@ -1,7 +1,7 @@
 // The pure side of `Chat`: the parts of a turn, what waits for the person, the words Copy takes, the time a request
 // has left, and one turn built from three sources. What is drawn is in `test/browser/components/chat-parts.spec.ts`.
 import { describe, expect, expectTypeOf, test } from 'vitest'
-import { defineChatCard, partsOf, pendingRequests, type ChatMessage, type ChatPart, type ChatProps } from '../src/assemblies'
+import { artCraftFileName, defineChatCard, partsOf, pendingRequests, type ChatMessage, type ChatPart, type ChatProps } from '../src/assemblies'
 import { copyTextOf, hasApproval } from '../src/assemblies/chat-model'
 import { timeLeft, warnAt } from '../src/internal/approval-time'
 import type { AnswerHandler } from '../src/components'
@@ -13,6 +13,17 @@ const keys = (message: ChatMessage) => partsOf(message).map((part) => `${part.ty
 const step = (id: string, state: 'waiting' | 'done' | 'running' | 'pending', more = {}) => ({ id, title: id, state, gate: true, ...more }) as const
 
 describe('partsOf', () => {
+  test('files in both directions and inline attachments use the same format detection without loading bytes', () => {
+    const pdf = { name: 'Report', type: 'application/pdf', load: async () => { throw Error('unexpected load') } }
+    expect(artCraftFileName(pdf)).toBe('Report.pdf')
+    for (const ext of ['PDF', 'DOCX', 'xlsx', 'XLSM', 'pptx', 'pptm']) {
+      const file = { name: 'A.' + ext }
+      expect(artCraftFileName(file)).toEqual(file.name)
+    }
+    expect(artCraftFileName({ ...pdf, name: 'a.pdf.html' })).toBeUndefined()
+    expect(keys({ id: '1', from: 'user', text: '', attachments: [pdf] })).toEqual(['attachment:file-0'])
+    expect(keys(turn([{ type: 'attachment', id: 'bill', attachment: pdf }], { attachments: [pdf] }))).toEqual(['attachment:bill', 'attachment:file-0'])
+  })
   test('reads the fields of before in the order they were always drawn', () => {
     const message: ChatMessage = {
       id: 'a', from: 'assistant', text: 'Hello', reasoning: 'Hm', reasoningSeconds: 3,
