@@ -9,6 +9,11 @@ on Motion inside Sigrid's registry and settings (with Motion Primitives adapted 
 draw on Fluent 2. SmoothUI adaptations are listed below. An app's product components (in the app's own package, with its
 own `THIRD_PARTY.md`) are not listed here.
 
+- **[artcraft-web](https://github.com/acaprino/artcraft-web)** supplies the self-hosted preview packages
+  at v0.6.0 and the MIT-licensed editor bridge at `b30c29833ff40b1bc84ff50f94eba4768f0d10fe`.
+  [sigrid-artcraft](bin/sigrid-artcraft.mjs) verifies SHA-256 for each download, including the official
+  Storytold editors PdfCraft v0.23.2, WordCraft v0.22.0, GridCraft v0.20.0 and DeckCraft v0.21.0.
+  Keep the downloaded licences, font attribution and notices when serving these assets.
 - **Stringers** supplies reference metadata for the showcase. The [web style index](https://stringers.io/styles/index.tsv)
   was consulted on 2026-12-14. The [repository](https://github.com/komako-workshop/stringers/tree/00db918e6065574dca19ae48a9d73e42f53c8655)
   and hosted index are separate sources. The lookup contains classification fields and colour values only.

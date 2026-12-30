@@ -142,6 +142,14 @@ Leave completed-action receipts (`ActionReceipt`, host-only), outcomes and Undo 
 `Inquiry` for missing input and `PermissionRequest` for access (both accepting `RequestField` `fields` when the host
 permits edits). Keep both in the conversation.
 
+## Preview and edit office documents
+
+Look up `ArtCraftDocument`, `ARTCRAFT_ACCEPT`, `ArtCraftAgent` and `FileDrop`. Follow “ArtCraft documents”
+in the installed `docs/reference.md` to install the self-hosted runtime with `sigrid-artcraft`.
+Preview PDF, DOCX, XLSX and PPTX locally. Keep XLSM and PPTM read-only. Offer `editable` for a copy,
+guard unsaved changes and connect `onAgentChange` only for requested live editing. Authorise and await
+one tool call at a time. Verify the saved copy by reopening it after both a manual and a live edit.
+
 ## Document a system or code path
 
 Run `npm exec --no -- sigrid-catalog Diagram diagramPlugin createDiagramPlugin createGenerativeDiagrams validateDiagram`.

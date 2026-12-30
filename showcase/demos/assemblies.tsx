@@ -814,6 +814,7 @@ export function ChatParts({ animated }: { animated?: boolean | undefined }) {
           <See view="assemblies" id="match-review">MatchReview (classification and mapping review)</See>
           <See view="components" id="action-checklist">ActionChecklist (editable rollout plan)</See>
           <See view="components" id="artifact-card">ArtifactCard (generated file summary)</See>
+          <See view="assemblies" id="artcraft-document">ArtCraftDocument (preview and edit a file with an agent)</See>
           <See view="components" id="action-receipt">ActionReceipt (host-owned receipt &amp; Undo)</See>
           <See view="components" id="snapshot-card">SnapshotCard (timestamped reading with refresh)</See>
           <See view="components" id="comparison-list">ComparisonList (side-by-side offer comparison)</See>
@@ -1177,6 +1178,7 @@ export function ViewerDemo({ animated }: { animated: boolean }) {
           />
         </div></div>
       </Row>
+      <See view="assemblies" id="artcraft-document">Open and edit a local Office file or PDF</See>
       <AttachmentViewer
         open={viewerKind !== null}
         onOpenChange={(open) => { if (!open) setViewerKind(null) }}

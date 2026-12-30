@@ -22,7 +22,8 @@ export default defineConfig({
     { name: 'webkit', use: { browserName: 'webkit' }, timeout: 60_000 },
   ],
   webServer: {
-    command: `npm run showcase:build && npm exec --no -- vite preview --config showcase/vite.config.mjs --port ${port} --strictPort`,
+    // The isolated bench supplies its own ArtCraft transport. Only the live suite needs the external editor archives.
+    command: `${process.env.SIGRID_ARTCRAFT_LIVE ? 'npm run showcase:build' : 'npm exec --no -- vite build --config showcase/vite.config.mjs'} && npm exec --no -- vite preview --config showcase/vite.config.mjs --port ${port} --strictPort`,
     url: baseURL,
     timeout: 120_000,
   },

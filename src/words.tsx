@@ -474,6 +474,20 @@ export interface Words {
     readonly fileOverLimit: (name: string, limit: string) => string
     readonly filesOverLimit: (count: number, limit: string) => string
   }
+  readonly artCraft: {
+    readonly mode: string
+    readonly preview: string
+    readonly editor: string
+    readonly agent: string
+    readonly text: string
+    readonly save: string
+    readonly failed: string
+    readonly unsupported: string
+    readonly readonly: string
+    readonly warnings: string
+    readonly changed: string
+    readonly failure: string
+  }
   readonly htmlFileViewer: {
     readonly document: string
     readonly preview: string
@@ -2196,6 +2210,20 @@ export const DEFAULT_WORDS: Words = {
     overLimit: (limit) => `Over the limit of ${limit}`,
     fileOverLimit: (name, limit) => `“${name}” is over the limit of ${limit}: it was not added.`,
     filesOverLimit: (count, limit) => `${count} files are over the limit of ${limit}: they were not added.`,
+  },
+  artCraft: {
+    mode: 'Document mode',
+    preview: 'Preview',
+    editor: 'Edit',
+    agent: 'Live agent',
+    text: 'Page text',
+    save: 'Save a copy',
+    failed: 'Could not open this document. Check the file and the ArtCraft installation.',
+    unsupported: 'Choose a PDF, DOCX, XLSX, XLSM, PPTX or PPTM file up to 100 MiB.',
+    readonly: 'Macro-enabled files open in preview only.',
+    warnings: 'Document warnings',
+    changed: 'Unsaved changes',
+    failure: 'Action failed. Check the document before trying again.',
   },
   htmlFileViewer: {
     document: 'HTML document',

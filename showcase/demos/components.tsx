@@ -1371,6 +1371,7 @@ export function HtmlFiles({ animated }: { animated: boolean }) {
           onRefuse={([item]) => setError(item?.reason === 'size' ? 'Choose a file up to 5 MB.' : 'Choose one .html or .htm file.')}
         />
         {file && <Cluster><Button variant="outline" onClick={() => { setFile(null); setError(null) }}>Show sample</Button></Cluster>}
+        <See view="assemblies" id="artcraft-document">Preview and edit Office files and PDFs with ArtCraft</See>
       </Column>
     </Section>
   )

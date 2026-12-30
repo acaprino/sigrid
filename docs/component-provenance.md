@@ -553,6 +553,7 @@ These are integrations. Their UI decisions are recorded against the relevant com
 
 | Upstream library | Integration in Sigrid |
 |---|---|
+| [artcraft-web](https://github.com/acaprino/artcraft-web) | [ArtCraftDocument](../src/assemblies/artcraft-document.tsx) combines the page worker, AttachmentViewer and the optional editor and agent bridge. |
 | [TanStack Table](https://tanstack.com/table) | [`DataTable`](../src/assemblies/DataTable.tsx). Columns, sorting and table state. |
 | [TanStack Virtual](https://tanstack.com/virtual) | [`DataTable`](../src/assemblies/DataTable.tsx) and [`VirtualList`](../src/components/virtual-list.tsx). Virtual rows, including in [`VirtualConversation`](../src/components/virtual-conversation.tsx) via Sigrid's shared hook. |
 | [React `<Activity>`](https://react.dev/reference/react/Activity) (React 19.2 and later, the app's own React) | [`Places`](../src/layout/places.tsx). Keeps the places left mounted out of sight with their effects at rest, and prepares the others at the lowest priority after the first paint. Integrated through the React the app already has; with an older React the places left stay mounted and hidden. |

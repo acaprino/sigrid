@@ -305,6 +305,20 @@ export const assemblyPreviews = {
       </ItemList>
     </Column>
   ),
+  // As with AttachmentViewer, a miniature keeps the gallery free of document engines.
+  'artcraft-document': (
+    <Column gap="sm">
+      <ToggleGroup aria-label="Document mode" value="agent" onValueChange={noAction}>
+        <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
+        <ToggleGroupItem value="editor">Edit</ToggleGroupItem>
+        <ToggleGroupItem value="agent">Live agent</ToggleGroupItem>
+      </ToggleGroup>
+      <Heading size="label">A weekend in Rome</Heading>
+      <Text>Check-in opens on Friday at 16:00.</Text>
+      <Separator decorative />
+      <Split><Text variant="caption">1 replacement</Text><Button size="sm" variant="outline">Save a copy</Button></Split>
+    </Column>
+  ),
   'attachment-viewer': (
     <Column gap="xs">
       <Split>

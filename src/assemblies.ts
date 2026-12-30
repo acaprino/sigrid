@@ -2,6 +2,7 @@
 // An assembly can use the other levels. Some features have dedicated entries to isolate their dependencies.
 export { AgentHandoff, type AgentHandoffProps, type Handoff, type HandoffAgent, type HandoffItem, type HandoffItemKind, type HandoffTask, type HandoffTaskStatus } from './assemblies/agent-handoff'
 export { AgentSteering, type AgentSteeringProps, type SteeringNote, type SteeringStep } from './assemblies/agent-steering'
+export { ArtCraftDocument, ARTCRAFT_ACCEPT, ARTCRAFT_MAX_BYTES, type ArtCraftAgent, type ArtCraftDocumentProps, type ArtCraftMode, type ArtCraftTool } from './assemblies/artcraft-document'
 export { AttachmentsSection, stateText, typedUrl, type AttachmentState, type AttachmentView, type AttachmentsSectionProps } from './assemblies/Attachments'
 export {
   AttachmentViewer,

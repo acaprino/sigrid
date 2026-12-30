@@ -61,6 +61,7 @@ export const BENCH_PARTS = {
   dictation: () => import('./dictation'),
   'code-box': () => import('./code-box'),
   'file-changes-review': () => import('./file-changes-review'),
+  'artcraft-document': () => import('./artcraft-document'),
   'html-file-viewer': () => import('./html-file-viewer'),
   'data-table': () => import('./data-table'),
   'widget-grid': () => import('./widget-grid'),

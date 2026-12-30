@@ -431,6 +431,20 @@ export const ITALIAN_WORDS: Words = {
     filesOverLimit: (count, limit) =>
       count === 1 ? `1 file supera il limite di ${limit}: non è stato aggiunto.` : `${count} file superano il limite di ${limit}: non sono stati aggiunti.`,
   },
+  artCraft: {
+    mode: 'Modalità documento',
+    preview: 'Anteprima',
+    editor: 'Modifica',
+    agent: 'Agente live',
+    text: 'Testo della pagina',
+    save: 'Salva una copia',
+    failed: 'Apertura non riuscita. Controlla il file e l’installazione di ArtCraft.',
+    unsupported: 'Scegli un file PDF, DOCX, XLSX, XLSM, PPTX o PPTM fino a 100 MiB.',
+    readonly: 'I file con macro si aprono solo in anteprima.',
+    warnings: 'Avvisi sul documento',
+    changed: 'Modifiche da salvare',
+    failure: 'Operazione non riuscita. Controlla il documento prima di riprovare.',
+  },
   htmlFileViewer: {
     document: 'Documento HTML',
     preview: 'Anteprima',

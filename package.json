@@ -231,6 +231,7 @@
     "provenance.json"
   ],
   "bin": {
+    "sigrid-artcraft": "./bin/sigrid-artcraft.mjs",
     "sigrid-audit": "./bin/sigrid-audit.mjs",
     "sigrid-canvas-mcp": "./bin/sigrid-canvas-mcp.mjs",
     "sigrid-catalog": "./bin/sigrid-catalog.mjs",
@@ -250,6 +251,9 @@
     "test:browser": "playwright test",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tauri.json --noEmit && tsc -p tsconfig.shell.json --noEmit",
     "lint": "eslint src showcase",
+    "showcase:artcraft": "node bin/sigrid-artcraft.mjs showcase/public/artcraft",
+    "preshowcase": "npm run showcase:artcraft",
+    "preshowcase:build": "npm run showcase:artcraft",
     "showcase": "vite --config showcase/vite.config.mjs",
     "showcase:build": "vite build --config showcase/vite.config.mjs",
     "showcase:desktop": "cargo tauri dev --manifest-path showcase/src-tauri/Cargo.toml",

@@ -144,6 +144,7 @@ export const patterns: Record<DemoId, string> = {
   diagram: 'diagrammi diagramma UML architettura C4 contesto contenitori codice classi oggetti componenti struttura composita pacchetti distribuzione profili casi di uso attività macchina a stati sequenza comunicazione interazioni tempo flusso dati grafo DAG DFD Codex esempio Markdown React checkout ordini',
   graph: 'node editor graph canvas grafo nodi connessioni architecture diagram diagramma architettura flussi colori aree gruppi dettaglio',
   attachments: 'file upload allegati carica file',
+  'artcraft-document': 'webcraft artcraft anteprima documenti allegati foglio di calcolo presentazioni modifica editor modifica live agente strumenti copia file',
   'attachment-viewer': 'preview PDF zoom anteprima documento allegato',
   'rich-text': 'formatted content testo ricco',
   'rich-text-editor': 'WYSIWYG editing scrittura modifica testo',
@@ -222,7 +223,7 @@ export const topics: Readonly<Record<string, Topic>> = {
   'flow-move-ios': ['android iphone device pairing data migration transfer trasferimento dati tra telefoni abbinamento', 'wizard', 'checkbox'],
   'flow-copilot': ['demo onboarding budget planner primo accesso bilancio spese', 'wizard', 'category-bar', 'overview-strip'],
   'flow-stepsapp': ['motion permission step counter fitness consenso permessi contapassi', 'permission-request', 'progress'],
-  'flow-pdfexpert': ['PDF editing paywall subscription free trial firma abbonamento prova gratuita', 'attachment-viewer', 'attachment-marks', 'wizard'],
+  'flow-pdfexpert': ['PDF editing paywall subscription free trial firma abbonamento prova gratuita', 'artcraft-document', 'attachment-viewer', 'attachment-marks', 'wizard'],
   'flow-lovable': ['AI onboarding workspace privacy ruolo team size dimensione squadra configurazione iniziale', 'wizard', 'radio', 'permission-request', 'prompt-template'],
   'flow-task': ['quick add todo list aggiungi attività elenco cose da fare annulla', 'item-rows', 'input', 'toasts'],
   'flow-listen': ['podcast queue resume playback coda ascolto riprendi episodio', 'audio-player', 'slider', 'item-rows'],
@@ -429,7 +430,7 @@ export const interactions: Interaction[] = [
   },
   {
     label: 'Publishing & handoff', terms: 'publish export share preview handoff pubblicazione esportazione condivisione consegna anteprima',
-    studies: ['flow-study-notion', 'flow-study-ia-writer', 'flow-study-figma', 'flow-study-screen-studio'], demos: ['change-summary', 'code-box', 'rich-text-editor'],
+    studies: ['flow-study-notion', 'flow-study-ia-writer', 'flow-study-figma', 'flow-study-screen-studio'], demos: ['change-summary', 'code-box', 'rich-text-editor', 'artcraft-document'],
   },
   {
     label: 'Reading & linking', terms: 'read article related links sources annotation lettura articoli collegamenti fonti annotazioni',

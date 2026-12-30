@@ -91,6 +91,7 @@ import {
 } from './nav-components'
 import { Diagrams } from './diagrams'
 import { DataTables, Graphs, LongLists, Reorders, RichTexts, Tables } from './data'
+import { ArtCraftDemo } from './demos/artcraft'
 import { RichTextEditors } from './rich-text-editor'
 import { AvatarExample, SaveExample } from './editing-examples'
 import { MediaExample } from './demos/media'
@@ -743,6 +744,7 @@ function ShowcaseShellBody({
       case 'tree': return <Trees animated={animated} />
       case 'attachment-marks': return <AttachmentIndicators />
       case 'attachments': return <Files />
+      case 'artcraft-document': return <ArtCraftDemo animated={animated} />
       case 'attachment-viewer': return <ViewerDemo animated={animated} />
       case 'virtual-list': return <LongLists />
       case 'reorder': return <Reorders animated={animated} />
