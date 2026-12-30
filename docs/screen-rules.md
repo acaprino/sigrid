@@ -158,6 +158,11 @@ attempt. The starter's [`App.tsx`](../agents/starter/src/App.tsx) wires up the n
 - **Recognize an action before touching it.** Give a card that opens a destination a title and an `href` or
   `onClick`. Leave a summary without either. Use `ItemRow plain` for information. A row with its own switch
   or button should make the scope of each action clear. Let the component supply the visual cue once.
+- **Keep space inside a row's highlight (R7).** Use `ItemRow` to open an item, `NavItem` for a destination,
+  `Disclosure` for details and a padded `Button` for a full-width action. Reserve `Button size="inline"` for
+  actions within text or a table cell. It has no side padding. Never stretch it into an interactive row.
+  Keep the label and any trailing icon inset from the highlight on both sides, even when the title wraps.
+  Align the content with nearby rows using the layout parts. See [checking row states](checks.md#measure-a-state-after-an-interaction).
 - **Read progress with motion off.** Use `Steps` for named stages and `ProgressRing` for a single task.
   Supply a measured value when available. Use `value={null}` when the amount is unknown. A shape, word or
   value must still distinguish waiting, work in progress, completion and failure in forced colours.

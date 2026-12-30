@@ -408,6 +408,9 @@ at their source. Keep exceptions narrow and justified.
 - Exercise the changed flow at 390px and 1440px in both schemes. Check keyboard, touch, focus,
   hierarchy and continuity. Use [`auditPage`](docs/checks.md#measure-a-state-after-an-interaction)
   after opening a dialog or later step. Report fixes, findings and unverified states.
+- Follow [the row spacing rule](docs/screen-rules.md#actions-progress-and-navigation). Check the
+  highlight at rest, on hover, keyboard focus, press and selection. Report disabled source rules
+  from `source.coverage.disabled`, especially `own-class`.
 
 ### Read-only reviews
 

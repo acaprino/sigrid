@@ -7217,7 +7217,8 @@
         },
         {
          "name": "size",
-         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null"
+         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+         "doc": "Reserve `inline` for text or a table cell. It has no side padding. For a full-width action keep a padded size, or use ItemRow or Disclosure for a row."
         },
         {
          "name": "asChild",
@@ -13652,7 +13653,8 @@
         },
         {
          "name": "size",
-         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null"
+         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+         "doc": "Reserve `inline` for text or a table cell. It has no side padding. For a full-width action keep a padded size, or use ItemRow or Disclosure for a row."
         },
         {
          "name": "loading",
@@ -14125,7 +14127,8 @@
         },
         {
          "name": "size",
-         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null"
+         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+         "doc": "Reserve `inline` for text or a table cell. It has no side padding. For a full-width action keep a padded size, or use ItemRow or Disclosure for a row."
         },
         {
          "name": "variant",

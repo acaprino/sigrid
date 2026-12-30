@@ -240,6 +240,10 @@ theme's form, never a loop, beside a still `Dot`, `Count` or `Badge`.
 
 Run the app's build and tests. Follow its generated instructions or the installed `docs/checks.md`.
 Use `sigrid-audit` for one report covering the source and changed pages. Keep `own-class` enabled.
+Report disabled checks under `source.coverage.disabled` when available. Apply “Actions, progress and
+navigation” in `docs/screen-rules.md`. Never stretch `Button size="inline"` into a row. Check changed
+rows at rest, on hover, keyboard focus, active press and selection. Verify the label and trailing icon
+stay clear of both highlight edges. Record any untested states.
 
 Try the changed task at 390px and desktop width, in light and dark. Try a long filename,
 200% text and a changing amount. Recover shortened text by touch and keyboard. Follow one item across the transition.

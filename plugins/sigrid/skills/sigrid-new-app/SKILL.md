@@ -95,6 +95,8 @@ root (using `@acaprino/sigrid/tauri` hooks and `TAURI_PERMISSIONS` rather than a
 ## Check the result
 
 Follow the generated instructions. Use the installed `docs/checks.md` when available to read the report.
+Verify that `own-class` ran. Inspect interactive rows at rest, on hover, keyboard focus, active press and
+selection where supported. Follow “Measure a state after an interaction” for highlight spacing.
 Verify the first task, navigation and Undo on a phone-sized and wide screen. Try the first action with
 motion off, after enabling it in Settings and with system reduced motion. Report the project path,
 how to run it and what you could and could not verify.

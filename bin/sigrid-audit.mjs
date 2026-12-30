@@ -734,6 +734,7 @@ const scorecard = Object.fromEntries(
 
 const manualChecks = [
   'Visual hierarchy: one protagonist per screen and calm neutral ground (R1, R2)',
+  'Check each changed row at rest, on hover, keyboard focus, press and selection. Its label and icon must stay inside the highlight with space on both sides.',
   'Reference continuity across view transitions and phone detail stacks',
   'Shared controls keep their position and size as content, labels and steps change at the same viewport (R14)',
   'ADHD continuity: auto-saved drafts, return anchors, and visible prior wizard choices',
@@ -769,6 +770,9 @@ if (json) {
   for (const f of findings) {
     const at = f.views ? `${f.file} (${f.views.join(', ')})` : `${f.file}:${f.line}:${f.column}`
     process.stdout.write(`${at} ${f.severity} [${f.pillar}] ${f.rule} ${JSON.stringify(f.text)}: ${f.message}\n`)
+  }
+  if (report.source.coverage.disabled.length) {
+    process.stdout.write(`Source rules off: ${report.source.coverage.disabled.join(', ')} (sigrid-check.config.json)\n`)
   }
   if (report.browser) {
     const { pages, views, known, coverage } = report.browser

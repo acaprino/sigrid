@@ -43,6 +43,13 @@ when startup is safe. For a requested implementation, use a trusted development 
 
 ## Interpret the evidence
 
+Report disabled rules from `source.coverage.disabled`. On older releases check `source.coverage.checked`
+for `own-class`. Identify missing coverage even when the command exits 0. Check `inline-button-row`
+in the sources and `row-padding` in the browser when supported. Inspect each changed row at rest, on
+hover, keyboard focus, active press and selection where applicable. Verify both edges of the highlight
+with a long label and icon. Use “Measure a state after an interaction” in `docs/checks.md` and report
+the states actually observed.
+
 For optional details and contextual actions, report the observed task impact. Verify access to
 prices, consent, error correction and retry with the fold closed. Test keyboard and touch directly.
 Follow “Summaries and secondary actions” in the installed `docs/patterns.md` before recommending a change.

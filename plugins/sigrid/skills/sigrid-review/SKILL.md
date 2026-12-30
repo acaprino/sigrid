@@ -58,6 +58,11 @@ Start at 390px, then try 1440px in light and dark. Open the dialog, error, empty
 that the initial page cannot show. Use `auditPage` from `@acaprino/sigrid/page-audit` in Playwright for
 measurements after an interaction.
 
+Inspect every changed interactive row at rest, on hover, keyboard focus, active press and selection
+where applicable. Check the space around wrapped labels and trailing icons against both edges of the
+highlight. Flag a full-width `Button size="inline"` even when the installed checker predates
+`inline-button-row`. Follow “Measure a state after an interaction” in `docs/checks.md` and report gaps.
+
 - Follow one item from list to detail and back. Verify the reference survives navigation and resizing.
   Try non-persistent filters, sorting, search and scrolling. In isolation, complete a sample item.
   At a fixed viewport, compare the position and size of shared tools, filters and footer buttons (R14).

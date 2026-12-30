@@ -13,6 +13,7 @@ export const RULES = {
   'type-leading': 'A heading wrapping onto three or more lines has line height of at least 1.4 (R7)',
   'type-weight': 'Text uses 400, 500 or 600, or 700 and 800 where the active theme or role declares them (R7)',
   spacing: 'Padding and gaps are steps of the space scale (2, 4, 8, 12, 16, 24, 32, 48, 64px) or, for padding, the density of a control (R7)',
+  'row-padding': 'Full-width interactive rows leave space between their label or icon and both sides of the highlight (R7)',
   radius: "A corner is one of the theme's radii, concentric to one, or round (R7)",
   'inline-style': 'No colour, size, space, radius or shadow written by hand in a style attribute',
   contrast: 'Text is at least 4.5:1 on what is drawn behind it, 3:1 from 24px; a label on a fill, 3:1 and |Lc| 65 (R9)',
@@ -40,7 +41,7 @@ export const RULES = {
  */
 export function auditPage(options) {
   const { rules = {}, ignore = [], touch = false } = options ?? {}
-  const ALL = ['type-size', 'type-leading', 'type-weight', 'spacing', 'radius', 'inline-style', 'contrast', 'clipped-text', 'target-size', 'overlap', 'overflow', 'clipped-content', 'one-primary', 'surface-order', 'group-align', 'reduced-motion']
+  const ALL = ['type-size', 'type-leading', 'type-weight', 'spacing', 'row-padding', 'radius', 'inline-style', 'contrast', 'clipped-text', 'target-size', 'overlap', 'overflow', 'clipped-content', 'one-primary', 'surface-order', 'group-align', 'reduced-motion']
   const on = (rule) => rules[rule] !== 'off'
   const findings = []
   const seen = new Set()
@@ -454,6 +455,40 @@ export function auditPage(options) {
     }
     return box
   }
+  // The generic spacing check skips 0 and optical icon padding. A full-width ghost has a
+  // highlight even if it is transparent at rest. Measure visible content, including padding
+  // supplied by a child, so centred text and icon-only controls do not trigger this rule.
+  const checkRowPadding = (el, style, box) => {
+    if (parseFloat(style.paddingLeft) > 1 && parseFloat(style.paddingRight) > 1) return
+    if (!el.matches('button, a[href], [role="button"], [role="menuitem"], [role="option"], summary') ||
+        el.matches('[data-variant="link"], [data-size^="icon"]') || !el.textContent.trim()) return
+    const parent = el.parentElement
+    // An inline wrapper shrinks to its contents. Matching its width does not make an action a row.
+    if (!parent || !drawn(parent) || getComputedStyle(parent).display === 'inline' || box.width + 1 < sizeOf(contentBox(parent)).w) return
+    if (!el.matches('[data-slot="button"], [data-slot="nav-item"], [data-slot="item-row"], [data-slot="item-row-button"], [data-slot="disclosure-row"]') &&
+        rgba(style.backgroundColor)[3] === 0) return
+    const bounds = paddingBox(el)
+    let left = Infinity
+    let right = Infinity
+    let label = false
+    for (const part of [el, ...el.querySelectorAll('*')]) {
+      if (part !== el && (part.matches('svg *') || !drawn(part))) continue
+      const icon = part.matches('svg, img')
+      if (!icon && part.closest('[aria-hidden="true"]')) continue
+      const rect = icon ? part.getBoundingClientRect() : textBoxOf(part)
+      if (!rect) continue
+      // A truncated label's range extends past its box. Only its visible portion counts.
+      const visible = meet(rect, part.getBoundingClientRect())
+      if (visible.right <= visible.left || visible.bottom <= bounds.top || visible.top >= bounds.bottom) continue
+      label ||= !icon
+      left = Math.min(left, visible.left - bounds.left)
+      right = Math.min(right, bounds.right - visible.right)
+    }
+    if (!label || Math.min(left, right) > 1) return
+    const [start, end] = style.direction === 'rtl' ? [right, left] : [left, right]
+    report('row-padding', el, `start ${round(start)}px, end ${round(end)}px`,
+      'Content touches the row highlight. Use ItemRow, Disclosure or a padded Button. Reserve size="inline" for actions in text or cells.')
+  }
   // A cut that is seen: the line ends in an ellipsis, or the lines in a clamp.
   const ellipsis = (style) => style.textOverflow === 'ellipsis'
   const clamp = (style) => !['', 'none'].includes(style.getPropertyValue('-webkit-line-clamp') || 'none') || !['', 'none'].includes(style.getPropertyValue('line-clamp') || 'none')
@@ -663,6 +698,7 @@ export function auditPage(options) {
 
     const control = el.matches(CONTROLS) && !/^(inline|contents)$/.test(style.display)
     const away = el.closest('[inert], [aria-hidden="true"]')
+    if (control && !away && on('row-padding') && !el.matches(OFF)) checkRowPadding(el, style, box)
     // What says something or answers a press, cut by a box around it that hides what overflows: a control by its
     // box, text by its lines. Once for each box that cuts, by the first thing it cuts (what is inside that is cut
     // with it). Not a box that scrolls (what is past it is reached by scrolling), not the page's own regions (what
