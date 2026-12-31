@@ -82,7 +82,7 @@ beside the field. If that is enough, stop there. Otherwise choose by purpose, du
 |---|---|---|
 | Recognize an icon | Tooltip | `Tooltip` on hover and focus repeats the button's accessible name. Keep essential text visible without hover. |
 | See details or change a local setting | Popover | `Popover` with `PopoverTrigger` and `PopoverContent` opens beside its control on request. For filters, look up `FilterPopover` first. |
-| Know an action finished and keep working | Toast | Use the existing `Toasts` region after success. Set `durationMs` and `onDismiss` for automatic dismissal. Offer [Undo](#commands-and-undo) for a reversible change. Avoid repeating a receipt the control already gives. |
+| Know an action finished and keep working | Toast | Use the existing `Toasts` region after success. Set `durationMs` and `onDismiss` for automatic dismissal. Offer [Undo](#commands-and-undo) for a reversible change. When the limit is kept outside the page, give that notice its `deadline` instead. Avoid repeating a receipt the control already gives. |
 | Recover from a continuing problem | Banner | Place a `Note` near the affected work. Keep it until the cause clears and offer Retry when possible. A transient message can be missed. |
 | Know that work goes on after the action (queued, sending, being checked) | Banner in progress | A `Note` with `tone="progress"` near the work: the clock, its own fill and the word «In progress». Never `tone="info"`, which reads as a remark and leaves waiting, done and stuck looking the same. Change the tone when the work ends (`success`, `warning` or `error`): the change to `success` or `error` is also told to the app's sounds. Stages of the work are a [`Steps`](patterns.md#progress-of-a-task) in its text. |
 | Browse all destinations in one temporary view | [FullscreenMenu](patterns.md#full-screen-navigation) | Keep the opener in a stable place. Use rows for queue counts and tiles for short names. |
@@ -214,6 +214,11 @@ timers or animations by hand:
 - **Undo (R12)**. Attach `undo: { label, run }` to `useCommand` or `Button onAction` for reversible actions. At the app
   or shell root, connect `useInteractionUndo` to `Toasts` with `onOffer`, `onConsumed` and `onFailed`. The hook keeps
   up to ten entries, leaves refused reversals available and binds `Z` outside text fields and `ownKeysIn`.
+  When a server or a backend honours the Undo only until a fixed moment, give the notice that moment as
+  `ToastItem.deadline` (milliseconds, as `Date.now()`), with `onDismiss`. The column's `durationMs` waits while the
+  pointer or focus is on the column and then starts over, so its seconds would outlast the real limit. A `deadline`
+  counts down to the limit itself, neither waits nor starts over, and removes the notice when it comes. Use it only
+  for a limit the page does not own: a time the app chooses stays `durationMs`, which a person can hold.
 - **Distant cues over prop drilling (`<Count cue>` and `useInteractionCue`)**: link an action to a distant counter or
   section by naming a `cue` on `useCommand` or `Button onAction` (or calling `useInteraction().cue(name)`), and pass
   `cue="archive"` directly to `<Count>` (or subscribe with `useInteractionCue(name, …)`). Repeated cues within

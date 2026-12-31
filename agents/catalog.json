@@ -3413,9 +3413,15 @@
         },
         {
          "name": "NoticeCard",
-         "type": "({ y, stack, covered, enter, still, leaving, beyond, ...props }: Omit<HTMLMotionProps<\"div\">, \"initial\" | \"animate\" | \"exit\" | \"transition\"> & { y: number; stack: boolean; covered: boolean; enter: bo…",
+         "type": "({ y, stack, covered, late, enter, still, leaving, beyond, ...props }: Omit<HTMLMotionProps<\"div\">, \"initial\" | \"animate\" | \"exit\" | \"transition\"> & { y: number; stack: boolean; covered: boolean; lat…",
          "required": true,
-         "doc": "A notice of the column: the same `<div>` as without animations, moved by Motion to its place (`y`). `enter` false for a notice that was already there at mount: it does not come in animated (INV-002). `still` while such a notice is being put in its place for the first time (its height and the others' are measured after it mounts): it is simply put there, it does not glide. `beyond` is the place above the last one, where a pushed-out notice goes."
+         "doc": "A notice of the column: the same `<div>` as without animations, moved by Motion to its place (`y`). `enter` false for a notice that was already there at mount: it does not come in animated (INV-002). `still` while such a notice is being put in its place for the first time (its height and the others' are measured after it mounts): it is simply put there, it does not glide. `beyond` is the place above the last one, where a pushed-out notice goes. `late` for a front notice covered by one that arrived on it: it goes only when the new one is in, so the page never shows between."
+        },
+        {
+         "name": "NoticeStackHandle",
+         "type": "({ y, ...props }: Omit<HTMLMotionProps<\"div\">, \"initial\" | \"animate\" | \"exit\" | \"transition\"> & { y: number; }) => JSX.Element",
+         "required": true,
+         "doc": "The count of a pile of notices, above its upper edge (`y`): it goes up and comes down with that edge, in the time and on the curve of the notices that open and close under it. Drawn where it is at first, it never arrives."
         },
         {
          "name": "Notices",
@@ -3553,7 +3559,7 @@
          "name": "pressable",
          "type": "(el: HTMLElement, { hoverScale, tapScale }?: { hoverScale?: number; tapScale?: number; }) => () => void",
          "required": true,
-         "doc": "Press feedback on the existing `<button>`: the scale of `tapScale` while pressed (`MOTION.press`), back when released (`MOTION.release`); the scale of `hoverScale` under the pointer, when an app asks for one. With the default hover nothing listens to the pointer and nothing is written on the element until it is pressed. Returns the cleanup, which also stops a movement still running. A disabled button does not move."
+         "doc": "Press feedback on the existing `<button>`: the scale of `tapScale` while pressed (`MOTION.press`), back when released (`MOTION.release`); the scale of `hoverScale` under the pointer, when an app asks for one. With the default hover nothing listens to the pointer and nothing is written on the element until it is pressed. Returns the cleanup, which also brings back to rest a control left while pressed or coming back. A disabled button does not move."
         },
         {
          "name": "enterTooltip",
@@ -20958,11 +20964,11 @@
     },
     {
      "file": "src/components/Toasts.tsx",
-     "about": "SmoothUI (MIT) toast 4.0.0 — adapted for @acaprino/sigrid (https://smoothui.dev/r/base-nova/toast.json)\n\nFrom SmoothUI the surface of a notice is left: the dark card (the ink, with the paper as its text, as in the approved\npreview), with the text, the action and the close button on one row, the quick choices on a second one, styled on\nSigrid's tokens (l3 corners, lg elevation, 16px side padding, semibold action and outline keys). Everything it does\nrests on Ark UI's Toast (`@ark-ui/react/toast`): a\ntoaster store, the `Toaster` region and one toast machine per notice (its time, its leaving). What Ark gives and what\nstays ours:\n- Ark: the region (Alt+T moves focus to it, Ark's own key; in an `AppShell` F6 reaches it in the round of the frame), the life of a notice (its timer, the \"dismissing\" phase that keeps it in\n  the DOM while it leaves, `removeDelay`), the root and title parts, and the region as a branch of Ark's dismissable\n  layers (a click on a notice is not \"outside\" an Ark popover).\n- Ours: the list is the caller's (`items`); an effect carries it into the store (adds the new ones, closes the removed\n  ones). The column: at most `COLUMN_MAX` notices one above the other, all readable, the newest at the bottom; one\n  more pushes the oldest out from the top (Ark's `max` would keep the new one waiting instead) and the others move\n  up one place. Ark's own layouts are not used (`overlap` off): its places follow its own list, which still holds a\n  notice while it leaves, so the others would wait for it to be gone before closing the gap.\n- the region is `role=\"status\"` and announces added notices and text updates such as a failure on an existing Undo;\n  a notice is not a `status`\n  with `tabIndex=0` of its own: no extra Tab stop per notice;\n- the time is Ark's, but it starts over: while the pointer is on the column or focus is inside it no notice counts\n  down (`duration` Infinity), and when it is left each one is rearmed from the start;\n- Esc does not close a notice on its own: only `durationMs` (which calls `onDismiss`), a notice past `COLUMN_MAX` or the caller.\n- the column floats in the layer of the overlays (`OverlayPortal`), not inside the page: a modal window hides the page\n  from assistive technology and leaves a live region of that layer alone, so a notice told while it is open is read.\nMotion: with `animated` the notices move with the list transition (`NOTICES` in `motion-impl`); without it, or with\nprefers-reduced-motion, the same places are plain styles and nothing moves.",
+     "about": "SmoothUI (MIT) toast 4.0.0 — adapted for @acaprino/sigrid (https://smoothui.dev/r/base-nova/toast.json)\n\nFrom SmoothUI the surface of a notice is left: the dark card (the ink, with the paper as its text, as in the approved\npreview), with the text, the action and the close button on one row, the quick choices on a second one, styled on\nSigrid's tokens (l3 corners, lg elevation, 16px side padding, semibold action and outline keys). Everything it does\nrests on Ark UI's Toast (`@ark-ui/react/toast`): a\ntoaster store, the `Toaster` region and one toast machine per notice (its time, its leaving). What Ark gives and what\nstays ours:\n- Ark: the region (Alt+T moves focus to it, Ark's own key; in an `AppShell` F6 reaches it in the round of the frame), the life of a notice (its timer, the \"dismissing\" phase that keeps it in\n  the DOM while it leaves, `removeDelay`), the root and title parts, and the region as a branch of Ark's dismissable\n  layers (a click on a notice is not \"outside\" an Ark popover).\n- Ours: the list is the caller's (`items`); an effect carries it into the store (adds the new ones, closes the removed\n  ones). The column: at most `COLUMN_MAX` notices one above the other, all readable, the newest at the bottom; one\n  more pushes the oldest out from the top (Ark's `max` would keep the new one waiting instead) and the others move\n  up one place. Ark's own layouts are not used (`overlap` off): its places follow its own list, which still holds a\n  notice while it leaves, so the others would wait for it to be gone before closing the gap.\n- the region is `role=\"status\"` and announces added notices and text updates such as a failure on an existing Undo;\n  a notice is not a `status`\n  with `tabIndex=0` of its own: no extra Tab stop per notice;\n- the time is Ark's, but it starts over: while the pointer is on the column or focus is inside it no notice counts\n  down (`duration` Infinity), and when it is left each one is rearmed from the start; a notice with a `deadline` is the\n  exception: its limit is set outside the page, so its time is the clock's and neither waits nor starts over;\n- a timed notice draws its time as a bar along its foot and, in its last five seconds, as a number beside the close\n  button, whose room is kept from the start; held, the bar waits whole and the number is not drawn;\n- a pile (`stack-*`) opens when the mouse has rested on it for `STACK_REST_MS`, not when it only crosses it, or from\n  its count: a button above the pile's upper edge, out of every notice, so a notice is as tall in front as in the\n  open list. A front notice covered by one that arrives stays drawn until the new one is in;\n- Esc does not close a notice on its own: only `durationMs` (which calls `onDismiss`), a notice past `COLUMN_MAX` or the caller.\n- the column floats in the layer of the overlays (`OverlayPortal`), not inside the page: a modal window hides the page\n  from assistive technology and leaves a live region of that layer alone, so a notice told while it is open is read.\nMotion: with `animated` the notices move with the list transition (`NOTICES` in `motion-impl`); without it, or with\nprefers-reduced-motion, the same places are plain styles and nothing moves.",
      "components": [
       {
        "name": "Toasts",
-       "doc": "The notices: a column at the bottom right (in the middle on the phone), read by screen readers without interrupting. At most `max` (ten by default). The optional stack variants keep the newest in front until hover or disclosure. With `durationMs` and `onDismiss` each timed notice shows the seconds left and a «×» to close it at once.",
+       "doc": "The notices: a column at the bottom right (in the middle on the phone), read by screen readers without interrupting. At most `max` (ten by default). The optional stack variants keep the newest in front until the pointer rests on the pile or its count is pressed. With `durationMs` and `onDismiss` each timed notice shows a bar for its time, the seconds in its last five, and a «×» to close it at once.",
        "props": [
         {
          "name": "items",
@@ -20978,7 +20984,7 @@
         {
          "name": "variant",
          "type": "\"column\" | \"stack-up\" | \"stack-down\" | \"stack-flat\"",
-         "doc": "`column` shows the notices in a list. `stack-up` peeks above, `stack-down` peeks below, and `stack-flat` uses full-width edges. Hover or press the count to show the list."
+         "doc": "`column` shows the notices in a list. `stack-up` peeks above, `stack-down` peeks below, and `stack-flat` uses full-width edges. Rest the pointer on the pile, or press the count above it, to show the list."
         },
         {
          "name": "inline",
@@ -21060,6 +21066,11 @@
          "name": "kind",
          "type": "\"error\"",
          "doc": "`error`: something failed and the user has to know. It never counts down (`durationMs` does not apply to it), it shows no seconds, and newer notices push the others out before it: it stays until it is closed (the «×», with `onDismiss`) or the caller removes it. A mark before the text says what it is (Sigrid's `error` icon, the one look of a failure), and screen readers hear «Error». A failure the page shows until its cause is gone is a `Note` with `tone=\"error\"`, not a toast."
+        },
+        {
+         "name": "deadline",
+         "type": "number",
+         "doc": "The moment the notice ends by itself, in milliseconds as `Date.now()` gives them: for what something outside the page closes at a fixed time, such as an «Undo» that a server honours for five seconds. The seconds shown count down to that moment and `onDismiss` is called when it comes. Unlike `durationMs`, this time is not the column's to give: it does not wait while the pointer or focus holds the column, and it never starts over, because the limit would pass all the same and the number would no longer be true. It needs `onDismiss` and does not apply to an `error`. A notice without it keeps the column's `durationMs`."
         }
        ]
       }

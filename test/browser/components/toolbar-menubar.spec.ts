@@ -77,6 +77,35 @@ test('Toolbar buttons answer a press in place and respect disabled, local and sy
   }
   await expect(pin).toHaveAttribute('aria-pressed', 'true')
   await expect(bold).toHaveAttribute('aria-pressed', 'true')
+
+  // A button its own click turns off is left while it comes back from the press: it ends at its resting size, by
+  // pointer and by both keys, and so does a button held down when motion is turned off.
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await setBenchState(page, { motion: 'premium' })
+  const reply = actions.getByRole('button', { name: 'Reply', exact: true })
+  const replyResting = await width(reply)
+  await stage.getByRole('button', { name: 'Reply takes a moment' }).click()
+  await reply.hover()
+  await page.mouse.down()
+  await page.waitForTimeout(80)
+  await page.mouse.up()
+  await expect(reply).toBeDisabled()
+  await expect(reply).toBeEnabled()
+  await expect.poll(() => width(reply)).toBeCloseTo(replyResting, 2)
+  for (const key of ['Enter', 'Space']) {
+    await reply.focus()
+    await page.keyboard.down(key)
+    await page.waitForTimeout(80)
+    await page.keyboard.up(key)
+    await expect(reply).toBeEnabled()
+    await expect.poll(() => width(reply)).toBeCloseTo(replyResting, 2)
+  }
+  await bold.hover()
+  await page.mouse.down()
+  await expect.poll(() => width(bold)).toBeLessThan(resting - 0.5)
+  await setBenchState(page, { motion: 'off' })
+  await expect.poll(() => width(bold)).toBeCloseTo(resting, 2)
+  await page.mouse.up()
   assertNoErrors()
 })
 
