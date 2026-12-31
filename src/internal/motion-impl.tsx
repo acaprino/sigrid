@@ -656,15 +656,20 @@ export const PRESS_SCALE = { hover: 1, tap: MOTION_SCALE.press } as const
  * Press feedback on the existing `<button>`: the scale of `tapScale` while pressed (`MOTION.press`), back when released
  * (`MOTION.release`); the scale of `hoverScale` under the pointer, when an app asks for one. With the default hover
  * nothing listens to the pointer and nothing is written on the element until it is pressed. Returns the cleanup, which
- * also stops a movement still running. A disabled button does not move.
+ * also brings back to rest a control left while pressed or coming back. A disabled button does not move.
  */
 export function pressable(el: HTMLElement, { hoverScale = PRESS_SCALE.hover, tapScale }: { hoverScale?: number; tapScale?: number } = {}): () => void {
   const idle = (target: Element) => !moves('press') || target.matches(':disabled, [aria-disabled="true"]') || target.closest('[data-no-press-scale]') !== null
   let running: { stop: () => void } | null = null
   let previousStyle: { scale: string; transform: string } | undefined
+  // False from a press until its release has ended: Motion then still holds a scale and draws it on its next frame.
+  let settled = true
   const to = (scale: number, transition: Movement | MotionSpringTransition) => {
     previousStyle ??= { scale: el.style.scale, transform: el.style.transform }
-    running = animate(el, { scale }, transition)
+    const next = animate(el, { scale }, transition)
+    running = next
+    settled = false
+    if (scale === 1) void next.finished.then(() => { if (running === next) settled = true }, () => {})
   }
   const releaseTransition = () => effectPlays('bounce', motionSettings()) ? motionSpring('press', 'press') : tr('release')
   let over = false
@@ -713,6 +718,12 @@ export function pressable(el: HTMLElement, { hoverScale = PRESS_SCALE.hover, tap
     el.removeEventListener('focusout', releaseSpace)
     stopHover()
     stopPress()
+    if (!settled) {
+      // Left while pressed or coming back (a button its own click disables, motion taken away): a style put back here
+      // would be drawn over by the scale Motion holds, and the control would stay small. Motion brings it back.
+      animate(el, { scale: 1 }, moves('press') ? releaseTransition() : { duration: 0 })
+      return
+    }
     running?.stop()
     if (previousStyle) {
       el.style.scale = previousStyle.scale
