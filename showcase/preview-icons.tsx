@@ -85,10 +85,11 @@ const variantOptions = (values: readonly string[]) => values.map(value => ({
   label: value === 'two-tone' ? 'Two-tone' : value.charAt(0).toUpperCase() + value.slice(1),
 }))
 
-const gridOptions = (values: readonly string[]) => values.map(value => ({
+// The first is the pack itself: each glyph takes the drawing and the stroke made for the size it is drawn at.
+const gridOptions = (values: readonly string[]) => values.map((value, index) => ({
   value,
-  label: `${value} px`,
-  description: value === '24' ? 'Master 24px vector grid' : `Pixel-snapped for ${value}px controls`,
+  label: index === 0 ? 'Each size' : `${value} px`,
+  description: index === 0 ? 'The drawing made for each size' : `The ${value}px drawing at every size`,
 }))
 
 const STROKE_OPTIONS = ICON_STROKE_PRESETS.map(value => ({
@@ -96,6 +97,10 @@ const STROKE_OPTIONS = ICON_STROKE_PRESETS.map(value => ({
   label: `${value} px`,
   description: value === ICON_STROKE_LIMITS.default ? 'Toolkit default (scales optically)' : undefined,
 }))
+// A set with a stroke fitted to each of its drawings keeps it until a person chooses another.
+const FITTED_STROKE_OPTIONS = STROKE_OPTIONS.map(option => (option.value === String(ICON_STROKE_LIMITS.default)
+  ? { ...option, label: 'Fitted', description: 'The stroke the set fitted to each size' }
+  : option))
 
 const CAP_OPTIONS = [
   { value: 'pack', label: 'Pack default' },
@@ -186,9 +191,9 @@ export function IconStyleFields({
       )}
       {grids.length > 0 && (
         <Column gap="xs">
-          <Text variant="note">Optical grid</Text>
+          <Text variant="note">Drawing</Text>
           <ToggleGroup
-            aria-label="Optical grid"
+            aria-label="Drawing"
             value={grid}
             onValueChange={next => next && onChange(iconVariant(id, style, corner, next))}
           >
@@ -204,7 +209,7 @@ export function IconStyleFields({
           <Select
             size="sm"
             aria-label="Stroke weight"
-            options={STROKE_OPTIONS}
+            options={ICON_PACK_IMPORTS[id].sizes ? FITTED_STROKE_OPTIONS : STROKE_OPTIONS}
             value={String(settings?.strokeWidth ?? ICON_STROKE_LIMITS.default)}
             onValueChange={next => {
               const parsed = Number(next)

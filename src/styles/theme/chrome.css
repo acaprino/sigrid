@@ -216,6 +216,11 @@ svg[data-glyph=""] {
   stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, var(--icon-cap, round)));
   stroke-linejoin: var(--local-icon-join, var(--icon-join-override, var(--icon-join, round)));
 }
+/* A drawing made for one size keeps the stroke its author fitted to it (`--glyph-fit`, written by the glyph): the
+   theme's general stroke would put its lines between pixels again. A stroke the app or a person chooses still wins. */
+svg[data-glyph=""][data-glyph-fit=""] {
+  stroke-width: var(--local-icon-stroke, var(--font-icon-stroke, var(--glyph-fit)));
+}
 svg[data-glyph=""][data-glyph-sharp=""] {
   stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, butt));
   stroke-linejoin: var(--local-icon-join, var(--icon-join-override, miter));
@@ -240,6 +245,9 @@ svg[data-glyph=""] [data-glyph-slash-cut=""] {
   stroke: #000;
   stroke-width: calc(var(--local-icon-stroke, var(--font-icon-stroke, var(--icon-stroke, 1.75))) + 3);
   stroke-linecap: inherit;
+}
+svg[data-glyph=""][data-glyph-fit=""] [data-glyph-slash-cut=""] {
+  stroke-width: calc(var(--local-icon-stroke, var(--font-icon-stroke, var(--glyph-fit))) + 3);
 }
 svg[data-slot="morph-icon"] {
   stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, var(--icon-cap, round)));
@@ -499,7 +507,7 @@ svg[data-local-sec-tone="muted"] {
         color: var(--color-ink);
         & [data-tab-glyph="filled"] svg[data-glyph=""],
         &:not(:has([data-tab-glyph="filled"])) svg[data-glyph=""] {
-          stroke-width: calc(var(--font-icon-stroke, 1.75) * 1.25);
+          stroke-width: calc(var(--font-icon-stroke, var(--glyph-fit, 1.75)) * 1.25);
           fill: color-mix(in srgb, currentColor 20%, transparent);
         }
         &:not(:has([data-tab-glyph="filled"])) svg[data-glyph="fill"][viewBox="0 0 256 256" i] {

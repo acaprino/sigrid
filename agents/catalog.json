@@ -273,6 +273,7 @@
    "style": "stroke",
    "variants": [],
    "corners": [],
+   "grid": 24,
    "settings": [
     "strokeWidth",
     "cap",
@@ -288,6 +289,7 @@
    "style": "stroke",
    "variants": [],
    "corners": [],
+   "grid": 24,
    "settings": [
     "strokeWidth",
     "cap",
@@ -305,6 +307,7 @@
     "filled"
    ],
    "corners": [],
+   "grid": 24,
    "settings": [
     "strokeWidth",
     "cap",
@@ -326,6 +329,7 @@
     "duotone"
    ],
    "corners": [],
+   "grid": 256,
    "settings": [
     "secondaryOpacity",
     "secondaryTone"
@@ -339,6 +343,7 @@
    "style": "stroke",
    "variants": [],
    "corners": [],
+   "grid": 24,
    "settings": [
     "strokeWidth",
     "cap",
@@ -355,7 +360,8 @@
     "line",
     "filled"
    ],
-   "corners": []
+   "corners": [],
+   "grid": 24
   },
   {
    "id": "carbon",
@@ -367,7 +373,15 @@
     "regular",
     "filled"
    ],
-   "corners": []
+   "corners": [],
+   "grid": 32,
+   "sizes": [
+    16,
+    20,
+    24,
+    32
+   ],
+   "someSizes": true
   },
   {
    "id": "coolicons",
@@ -387,6 +401,7 @@
     "regular",
     "round"
    ],
+   "grid": 24,
    "settings": [
     "strokeWidth",
     "cap",
@@ -411,6 +426,7 @@
     "sharp",
     "round"
    ],
+   "grid": 24,
    "settings": [
     "strokeWidth",
     "cap",
@@ -430,6 +446,7 @@
     "filled"
    ],
    "corners": [],
+   "grid": 24,
    "settings": [
     "strokeWidth",
     "cap",
@@ -446,7 +463,8 @@
     "regular",
     "filled"
    ],
-   "corners": []
+   "corners": [],
+   "grid": 512
   },
   {
    "id": "iconaut",
@@ -461,6 +479,7 @@
     "duotone"
    ],
    "corners": [],
+   "grid": 24,
    "settings": [
     "strokeWidth",
     "cap",
@@ -479,7 +498,17 @@
     "regular",
     "filled"
    ],
-   "corners": []
+   "corners": [],
+   "grid": 24,
+   "sizes": [
+    12,
+    16,
+    20,
+    24,
+    28,
+    32,
+    48
+   ]
   },
   {
    "id": "mingcute",
@@ -491,7 +520,8 @@
     "regular",
     "filled"
    ],
-   "corners": []
+   "corners": [],
+   "grid": 24
   },
   {
    "id": "omakase",
@@ -514,6 +544,12 @@
     "24",
     "20",
     "16"
+   ],
+   "grid": 24,
+   "sizes": [
+    16,
+    20,
+    24
    ],
    "settings": [
     "strokeWidth",
@@ -2116,7 +2152,7 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared SVG glyph factory for Sigrid icon packs.\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Sharp styles mark `data-glyph-sharp=\"\"` (`butt`/`miter`) or `data-glyph-sharp=\"square\"` (`square`/`miter`),\nwhile `Dreamdiver` marks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins.\nMulti-layer secondary shapes (`opacity`, `fillOpacity`, `strokeOpacity`) mark `data-glyph-sec` so `IconProvider` and\n`applyIconSettings` can tune secondary opacity and accent tone across all duotone, two-tone, duocolor and bulk packs.\nFilled-contour glyphs (`Phosphor`, `Remix`, `MingCute`, `Omakase` filled/bold) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
+     "about": "Shared SVG glyph factory for Sigrid icon packs.\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Sharp styles mark `data-glyph-sharp=\"\"` (`butt`/`miter`) or `data-glyph-sharp=\"square\"` (`square`/`miter`),\nwhile `Dreamdiver` marks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins.\nMulti-layer secondary shapes (`opacity`, `fillOpacity`, `strokeOpacity`) mark `data-glyph-sec` so `IconProvider` and\n`applyIconSettings` can tune secondary opacity and accent tone across all duotone, two-tone, duocolor and bulk packs.\nFilled-contour glyphs (`Phosphor`, `Remix`, `MingCute`, `Omakase` filled/bold) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.\nA set that draws an icon once for each size (`fits`) gets the drawing made for the size it is drawn at, with the\nstroke its author fitted to it (`data-glyph-fit`); `src/internal/glyph-fit.ts` reads the size.",
      "also": [
       "Glyph",
       "GlyphProps"
@@ -44476,7 +44512,7 @@
    "files": [
     {
      "file": "src/internal/CarbonIcons/index.tsx",
-     "about": "Carbon icons from @carbon/icons 11.92.0, Copyright IBM Corp., licensed under Apache-2.0.\nGeometry from svg/32 is converted to Sigrid fillGlyph nodes. See THIRD_PARTY.md and docs/icons/carbon.md.",
+     "about": "Carbon icons from @carbon/icons 11.92.0, Copyright IBM Corp., licensed under Apache-2.0.\nGeometry from svg/32 is converted to Sigrid fillGlyph nodes. See THIRD_PARTY.md and docs/icons/carbon.md.\nWhere Carbon drew an icon again for 16, 20 or 24px, the glyph takes that drawing at that size (`./sizes`, generated).",
      "also": [
       "CARBON_ICONS"
      ]

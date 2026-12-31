@@ -890,7 +890,7 @@ function ShowcaseShellBody({
         break
       case 'icons':
         content = (
-          <Page title="Icons" lead={`15 official icon packs and ${ICON_NAMES.length} semantic React icons. Tune native styles, corners, optical grids, stroke weight and secondary layers, or click any icon to copy.`}>
+          <Page title="Icons" lead={`15 official icon packs and ${ICON_NAMES.length} semantic React icons. Tune native styles, corners, drawings, stroke weight and secondary layers, or click any icon to copy.`}>
             <React.Suspense fallback={<Text role="status">Loading icons…</Text>}>
               <IconNavigator />
             </React.Suspense>

@@ -114,7 +114,9 @@ if (searching) {
     const details = []
     if (pack.variants?.length) details.push('styles: ' + pack.variants.join(', '))
     if (pack.corners?.length) details.push('corners: ' + pack.corners.join(', '))
-    if (pack.grids?.length) details.push('grids: ' + pack.grids.map((g) => `${g}px`).join(', '))
+    if (pack.sizes?.length) details.push(`drawn for: ${pack.sizes.join(', ')}px${pack.someSizes ? ' (some icons)' : ''}`)
+    else if (pack.grid) details.push(`one drawing (grid of ${pack.grid}), resized`)
+    if (pack.grids?.length) details.push('one drawing only: ' + pack.grids.slice(1).map((g) => `${g}px`).join(', '))
     if (pack.settings?.length) details.push('settings: ' + pack.settings.join(', '))
     return details.length ? `${entry}\n  ${details.join('   ')}` : entry
   })
