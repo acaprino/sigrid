@@ -33,10 +33,10 @@ export const CHROME_GLYPH_NAMES = [
 
 export type ChromeGlyphName = (typeof CHROME_GLYPH_NAMES)[number]
 
-/** Standard stroke-width presets in CSS pixels on the 24px grid (`vector-effect: non-scaling-stroke`). */
+/** Standard stroke-width presets on the 24px vector grid (scales optically with icon size: 1.75 draws ~1.17px at 16px, ~1.02px at 14px). */
 export const ICON_STROKE_PRESETS = [1, 1.25, 1.5, 1.75, 2, 2.25] as const
-/** Supported numeric range for outline icon stroke widths in CSS pixels. */
-export const ICON_STROKE_LIMITS = { min: 1, max: 2.5, step: 0.25, default: 1.5 } as const
+/** Supported numeric range for outline icon stroke widths in 24px viewBox units. */
+export const ICON_STROKE_LIMITS = { min: 1, max: 2.5, step: 0.25, default: 1.75 } as const
 
 /** Terminal cap choices for stroke-rendered icon packs (`'round'`, `'butt'` or `'square'`). */
 export const ICON_STROKE_CAPS = ['round', 'butt', 'square'] as const
@@ -70,7 +70,7 @@ export function isIconSecondaryTone(value: unknown): value is IconSecondaryTone 
  * `ThemePreset.iconSettings`). Every field is optional; omitted fields preserve each icon pack's native geometry.
  */
 export interface IconSettings {
-  /** Shared outline stroke width in CSS pixels (1 to 2.5; 1.5 by default). Applies to stroke-rendered icon packs. */
+  /** Shared outline stroke width on the 24px grid (1 to 2.5; 1.75 by default, scaling optically to ~1.17px at 16px). Applies to stroke-rendered icon packs. */
   readonly strokeWidth?: number | null | undefined
   /** Terminal line-cap override for stroke-rendered icon packs. Omit to preserve each pack's native cap. */
   readonly cap?: IconStrokeCap | null | undefined

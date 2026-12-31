@@ -402,18 +402,17 @@ versions and licences.
 
 ## Font System
 
-Instrument Sans is the Base interface default. Body text starts at 400, buttons at 500 and titles at 600.
-The [role table](#typographic-roles-and-type-scales) describes how themes change that hierarchy. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
-`styles.css` includes the bundled faces (`BUNDLED_FONT_IDS`): `instrument` (default), `plex` (IBM Plex Sans), `inter`
-(fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `figtree` (Figtree), `archivo` (Archivo), `source` (Source Sans 3), `serif` (Source Serif 4),
-`exo` (Exo 2), `chakra` (Chakra Petch), `mono` (JetBrains Mono), `jakarta` (Plus Jakarta Sans), `geist` (Geist),
-`geist-mono` (Geist Mono) and `plex-mono` (IBM Plex Mono). When compiling Tailwind, import
-`@acaprino/sigrid/fonts.css` alongside the theme stylesheet to load the faces locally; browsers download a `.woff2`
-only when a face is rendered. Inter and the system stack supply missing glyphs.
+The OS-hinted system interface font (`SYSTEM_FONT`: `Segoe UI Variable Text` / `Segoe UI` on Windows, `SF Pro` on macOS/iOS, native UI sans on Linux/Android) is the Base interface default — see [Native-First GUI Craft](../DESIGN.md#native-first-gui-craft-owners-rule-of-2026-12-31). Body text starts at 400 with `0em` tracking (`<= 16px`), buttons at 500 and titles at 600; code uses the native monospace stack (`Cascadia Mono`, `SFMono-Regular`, `Menlo`, `Consolas`).
+The [role table](#typographic-roles-and-type-scales) describes how themes change that hierarchy. `Prose` uses the interface face at 16px with 28px line spacing.
+`styles.css` also includes 17 bundled OFL faces (`BUNDLED_FONT_IDS`): `plex` (IBM Plex Sans, TrueType-hinted), `plex-mono` (IBM Plex Mono, TrueType-hinted), `instrument` (Instrument Sans), `inter`, `lexend`, `atkinson` (Atkinson Hyperlegible Next), `nunito`, `figtree`, `archivo`, `source` (Source Sans 3), `serif` (Source Serif 4),
+`exo` (Exo 2), `chakra` (Chakra Petch), `mono` (JetBrains Mono), `jakarta` (Plus Jakarta Sans), `geist` and
+`geist-mono`. When compiling Tailwind, import
+`@acaprino/sigrid/fonts.css` alongside the theme stylesheet to load optional OFL faces locally; browsers download a `.woff2`
+only when a face is rendered (apps using `SYSTEM_FONT` download zero web-font bytes). For dense 96 DPI desktop apps that need one identical cross-platform font, prefer TrueType-hinted `plex` over unhinted variable faces.
 
-`applyFont(el, 'lexend')` selects bundled Lexend; `applyFont(el, 'system')` uses the platform font.
-`applyFont(el, 'plex', { iconStroke: 1.75 })` pairs the face with a 1.75px stroke on standard interface icons.
-The stroke applies within that scope and survives theme changes. Omit `iconStroke` to inherit it (1.5px by default).
+`applyFont(el, 'system')` selects the OS-hinted platform font (`DEFAULT_FONT`); `applyFont(el, 'plex')` selects bundled TrueType-hinted IBM Plex Sans; `applyFont(el, 'lexend')` selects Lexend.
+`applyFont(el, 'plex', { iconStroke: 2 })` pairs the face with a 2.0 stroke on the 24px icon grid (scaling optically with icon size).
+The stroke applies within that scope and survives theme changes. Omit `iconStroke` to inherit the default (`1.75` on the 24px grid → `~1.02px` at 14px, `~1.17px` at 16px, `~1.46px` at 20px).
 `applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 600)` sets bundled
 Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108%'` for variable-width `archivo`) for that scope. A last argument `{ displayOnly: true }` limits it to `Heading size="display"`.
 `applyNumericFont(el, 'archivo', { stretch: '108%' })` sets a dedicated tabular face for numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`) without affecting prose (`--font-sans`) or code (`--font-mono`). Load any face outside `BUNDLED_FONT_IDS` locally.
@@ -449,7 +448,7 @@ retunes them all with its `typeScale` dial, which only writes variables: `defaul
 `editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (22/19/17/16px page, section, card and small titles,
 with weight 700 for page and section) and `swiss` (titles at 400 from 18px up, card and dialog titles at 500, tracking
 and line height that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
-`swiss` with Geist at 400. Velina uses the same scale with Instrument Sans at 400 and IBM Plex Mono for amounts.
+`swiss` with System body + Geist at 400 for titles. Velina uses the same scale with hinted IBM Plex Sans body, Instrument Sans at 400 for titles and IBM Plex Mono for amounts.
 
 #### Reading and copying text
 
@@ -458,8 +457,7 @@ and line height that tighten as a title grows, 13px buttons, 12px spaced labels,
   Give a long title room to wrap. A filename or ID can break inside the word, except in a table cell,
   where the column keeps its longest word and the table scrolls. At three lines,
   `Heading` uses at least 1.4 line height. One or two lines keep the theme’s compact spacing.
-- The default Instrument Sans has a narrow space, so the toolkit adds `0.04em` of `word-spacing` to its text and
-  titles. Every other face keeps its own.
+- When a theme selects `instrument` (Instrument Sans), which has a narrow 0.2em space, the toolkit adds `0.04em` of `word-spacing` to its text and titles (`[data-font="instrument"]`). Native system and other faces keep their own metrics.
 - Put long passages in `Prose` inside `ReadingLayout` or `Column width="prose"`. Check the rendered
   measure with the chosen face, aiming for about 60–75 characters per line where space permits.
   Use `Text mono` for paths and IDs and `Text numeric` for changing figures. Check equal-length
@@ -534,16 +532,16 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
-| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 12px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
+| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 12px inside, 16px title | System font, `DREAMDIVER_ICONS`, `precision` |
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `COOLICONS` (sharp), `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Sports nutrition and wellness | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 11px buttons, pill chips, 18px cards | 16px inside, 17px title | Nunito text and titles, Figtree figures, `expressive` scale, `PHOSPHOR_ICONS`, `chrono` |
-| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
-| `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, thin dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | Geist at one weight (`swiss` type scale) + Geist Mono figures, `REMIX_ICONS`, `precision` |
-| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Source Sans 3 + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
-| `andante` (Andante) | Daily planner | White page with a warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, fine dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
-| `velina` (Velina) | Daily registers and studio billing | White on warm paper, warm graphite in dark mode | Hairlines, plain keys, one malachite accent | 36px, 4/8/12px | 24px inside, 16px title at 500 | Instrument Sans (`swiss`), IBM Plex Mono figures and code, `LUCIDE_ICONS`, `felt` |
-| `lume` (Lume) | Mobile controls and settings | White groups on cool grey, five levels from black to graphite in dark mode | Flat switches, fine dividers and pill buttons | 44px, 8/12/18px | 16px inside | System font (`expressive`), `LUCIDE_ICONS`, `felt` |
+| `ashfall` (Ashfall) | Crisp native workspace | Pure white canvas / defined cool-gray sidebar (`#eef1f5`); monotonic charcoal ladder in dark | Crisp `~1.45:1` 1px hairlines, bordered panel search, calm R1 selection tint | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | System font, `LUCIDE_ICONS` (scaled 1.75), `felt` |
+| `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, crisp 1.41:1 dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | System body + Geist 400 titles (`swiss`) + Geist Mono figures, `REMIX_ICONS`, `precision` |
+| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | IBM Plex Sans body + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
+| `andante` (Andante) | Daily planner | White page with a defined warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, crisp 1.42:1 dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
+| `velina` (Velina) | Daily registers and studio billing | White on warm paper, warm graphite in dark mode | Crisp 1.43:1 hairlines, plain keys, one malachite accent | 36px, 4/8/12px | 24px inside, 16px title at 500 | IBM Plex Sans body + Instrument Sans titles (`swiss`) + IBM Plex Mono figures and code, `LUCIDE_ICONS`, `felt` |
+| `lume` (Lume) | Mobile controls and settings | White groups on cool grey, five levels from black to graphite in dark mode | Flat switches, crisp 1.34–1.50:1 dividers and pill buttons | 44px, 8/12/18px | 16px inside | System font (`expressive`), `LUCIDE_ICONS`, `felt` |
 
 In [Distinta](../showcase/velina-demo.tsx), the 24px page title and 12px uppercase group label share a family.
 The balance uses the 40px display role and stays still when a payment changes it. `extendTheme('velina', { color: '#304bc2' })`

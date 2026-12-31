@@ -94,8 +94,8 @@ test('bundled fonts exist on disk and applyThemePreset coordinates fonts, densit
 
   applyThemePreset(source, 'brera')
   copyTheme(source, clone)
-  expect(BUNDLED_FONT_IDS).toContain('source')
-  expect(clone.getAttribute('data-font')).toBe('source')
+  expect(BUNDLED_FONT_IDS).toContain('plex')
+  expect(clone.getAttribute('data-font')).toBe('plex')
   expect(clone.getAttribute('data-font-heading')).toBe('serif')
   expect(clone.style.getPropertyValue('--font-figure')).toBe(fontById('serif').stack)
   expect(clone.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe('')
@@ -114,8 +114,8 @@ test('bundled fonts exist on disk and applyThemePreset coordinates fonts, densit
   expect(source.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('')
 
   applyThemePreset(source, 'ashfall')
-  expect(source.getAttribute('data-font')).toBe('inter')
-  expect(source.getAttribute('data-font-heading')).toBe('inter')
+  expect(source.getAttribute('data-font')).toBeNull()
+  expect(source.getAttribute('data-font-heading')).toBe('system')
   expect(source.getAttribute('data-font-numeric')).toBeNull()
   expect(source.style.getPropertyValue(HEADING_STRETCH_VARIABLE)).toBe('')
   expect(source.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe('')

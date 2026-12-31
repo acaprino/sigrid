@@ -15,10 +15,12 @@ For a Sigrid Canvas handoff, use `sigrid-canvas` and see the installed `docs/des
 comments to plan browser coverage. Record the measured routes, widths and states separately. A selection
 snapshot or Antidraw layout alone cannot establish contrast, target size or keyboard behaviour.
 
-Separate measured failures from judgements under “How to apply the rules” in the installed
-`DESIGN.md`. Review the active type scale, heading levels, enlarged text and clipped labels
-against “Typographic roles and type scales” in `docs/reference.md`. A theme may change Base
-weights. Count primary actions by region, with none in menus. Mark unobserved states explicitly.
+Separate measured failures from judgements under “How to apply the rules” and “Native-First GUI Craft” in the installed
+`DESIGN.md`. Review the active type scale, OS-hinted vs unhinted font rendering at 100% (96 DPI), zero negative tracking
+`<= 16px`, 14–16px icon stroke crispness (no `non-scaling-stroke` smear or dimmed button icons), pane/sidebar/hairline
+definition, heading levels, enlarged text and clipped labels against “Typographic roles and type scales” in
+`docs/reference.md`. A theme may change Base weights. Count primary actions by region, with none in menus. Report
+96 DPI / `1dppx` visual inspection separately from HiDPI/Retina runs and mark unobserved states explicitly.
 
 Follow “Reading and copying text” in `docs/reference.md`. Where available, `type-leading` measures
 tight headings spanning at least three lines. Record the viewport, active scale and failing text.

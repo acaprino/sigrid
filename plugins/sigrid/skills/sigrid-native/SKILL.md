@@ -7,8 +7,12 @@ description: Make a React app using @acaprino/sigrid look and behave like a nati
 
 Read the project's instructions and the installed `@acaprino/sigrid/AGENTS.md`, then “An app in a window of its own”
 in `docs/patterns.md` and `docs/mobile.md` under the same package root. The work spans the page (`src/`) and the
-native side (`src-tauri/`) of one app. A native feel comes from behaviour. The look stays the app's theme on every
-system: use `sigrid-theme` for it and `sigrid` for screens, and write no CSS, class or per-system component.
+native side (`src-tauri/`) of one app. A native feel comes from **both** behaviour and 96 DPI visual craft
+(“Native-First GUI Craft” in `DESIGN.md`): OS-hinted `SYSTEM_FONT` (`Segoe UI Variable` on Windows, `SF Pro` on
+macOS/iOS, `0em` UI tracking `<= 16px`), optically scaled icons at full `opacity-100` (or native-contour `FLUENT_ICONS`
+/ `omakase-16`), unmistakable pane separation and integer zoom (avoid multiplying WebView zoom into fractional values
+like `1.1` that smear 1px hairlines and 16px icons). The look stays the app's theme on every system: use
+`sigrid-theme` for it and `sigrid` for screens, and write no CSS, class or per-system component.
 
 Use “How to apply the rules” in the installed `DESIGN.md`. Keep the theme's typographic roles
 and the person's motion settings on every platform. Use `docs/motion.md` for reduced motion.
@@ -101,8 +105,7 @@ drag a slider to both edges and verify its value stays readable. With a bottom p
 compact title clears the safe area, the workspace responds to touch and Back returns to the opener.
 
 Build the page and run the installed `docs/checks.md` commands, or `sigrid-audit` for a combined report. Open the
-app in a browser as well: every native part must do nothing there. On each system the app ships to, check the
-window bar active and inactive, maximized and full screen, the system's menu and shortcuts, the bars and the
+app in a browser as well: every native part must do nothing there. On each system the app ships to, check 100% (96 DPI) desktop rendering crispness (type hinting, 16px icons, pane dividers, bordered search inputs and integer WebView zoom), the window bar active and inactive, maximized and full screen, the system's menu and shortcuts, the bars and the
 keyboard on a phone, Android Back, and the share sheet. Press each place twice, there and back: the next screen
 is drawn in the frame of the press, and a draft, a selection and the scroll are still there on return. Where the
 installed version has them, `sigrid-check` reports `screen-first` and `sigrid-look` measures `place-blank`,

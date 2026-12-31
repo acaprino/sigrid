@@ -17,7 +17,7 @@ import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './interna
 import { INTERACTION_SOUND_PACKS, type InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { InteractionSoundMap } from './internal/interaction-sound'
 import { applyThemeRegionTints, DEFAULT_THEME_TINTS, type ThemeRegionTints } from './internal/tint'
-import { DEFAULT_ROW_ACTIONS, DEFAULT_SUMMARY_WHEN, type ColorHarmony, type FontId, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
+import { DEFAULT_FONT, DEFAULT_ROW_ACTIONS, DEFAULT_SUMMARY_WHEN, type ColorHarmony, type FontId, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
 import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { applyDisplayType, type DisplayType, applyFont, applyHeadingFont, applyNumericFont, applyTheme, type HeadingWeight } from './themes'
 
@@ -151,8 +151,8 @@ export const DREAMDIVER_THEME: ThemePreset = {
   ],
   tone: 'balanced',
   density: densityById('compact'),
-  font: 'instrument',
-  heading: { font: 'instrument', weight: 600 },
+  font: 'system',
+  heading: { font: 'system', weight: 600 },
   numeric: null,
   monoFont: null,
   iconPack: 'dreamdiver',
@@ -304,8 +304,8 @@ export const KINETIC_THEME: ThemePreset = {
     chrome: 'tactile',
     charts: 'minimal',
     surfaces: {
-      // design-check-ignore-next-line color-value: cool near-white light surface ladder for Kinetic
-      light: { paper: '#f4f5f7', sidebar: '#e9ecef', raised: '#ffffff', line: '#e1e4e8', ink: '#212529', mute: '#5c636a', input: '#adb1b7' },
+      // design-check-ignore-next-line color-value: cool near-white light surface ladder with crisp 1.33:1/1.45:1 hairlines for Kinetic
+      light: { paper: '#f4f5f7', sidebar: '#e9ecef', raised: '#ffffff', line: '#d2d7de', ink: '#212529', mute: '#555c63', input: '#adb1b7' },
       // design-check-ignore-next-line color-value: charcoal dark surface ladder for Kinetic
       dark: { paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#262729', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83' },
     },
@@ -346,7 +346,7 @@ export const KINETIC_THEME: ThemePreset = {
 export const ASHFALL_THEME: ThemePreset = {
   id: 'ashfall',
   label: 'Ashfall',
-  description: 'Quiet editorial workspace: pure white/charcoal canvas, hairline cards, soft 6/8/10px corners, Inter',
+  description: 'Crisp native workspace: white/charcoal canvas, defined cool-gray sidebar & 1px hairlines, 6/8/10px corners, system type',
   // design-check-ignore-next-line color-value: default seed colour for the Ashfall theme
   color: '#3b6ef5',
   look: {
@@ -364,10 +364,10 @@ export const ASHFALL_THEME: ThemePreset = {
     navCounts: 'plain',
     rowActions: 'contextual',
     surfaces: {
-      // design-check-ignore-next-line color-value: pure white light surface ladder for Ashfall
-      light: { paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#e4e6ea', ink: '#18191c', mute: '#636873' },
-      // design-check-ignore-next-line color-value: charcoal dark surface ladder for Ashfall
-      dark: { paper: '#111214', sidebar: '#0c0d0f', raised: '#18191d', overlay: '#1b1d20', popover: '#1f2125', line: '#292b30', ink: '#f4f5f7', mute: '#9ca0ab' },
+      // design-check-ignore-next-line color-value: crisp white light surface ladder with defined sidebar and 1.43:1 hairline for Ashfall
+      light: { paper: '#ffffff', sidebar: '#eef1f5', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d4d8df', ink: '#18191c', mute: '#595f6b' },
+      // design-check-ignore-next-line color-value: crisp charcoal dark surface ladder with monotonic pane depth and 1.49:1 hairline for Ashfall
+      dark: { paper: '#131518', sidebar: '#0b0c0f', raised: '#1a1d22', overlay: '#1f2228', popover: '#252930', line: '#31353e', ink: '#f4f5f7', mute: '#b1b7c2' },
     },
   },
   palettes: [
@@ -383,8 +383,8 @@ export const ASHFALL_THEME: ThemePreset = {
   ],
   tone: 'balanced',
   density: densityById(DEFAULT_DENSITY),
-  font: 'inter',
-  heading: { font: 'inter', weight: 600 },
+  font: 'system',
+  heading: { font: 'system', weight: 600 },
   numeric: null,
   monoFont: null,
   iconPack: 'lucide',
@@ -403,7 +403,7 @@ export const ASHFALL_THEME: ThemePreset = {
 export const MERIDIAN_THEME: ThemePreset = {
   id: 'meridian',
   label: 'Meridian',
-  description: 'Cool work surfaces, blue selection, compact tools, one-weight Swiss type and monospaced readings',
+  description: 'Cool work surfaces, blue selection, compact tools, OS-hinted body with one-weight Swiss Geist titles and Geist Mono readings',
   // design-check-ignore-next-line color-value: Meridian's default signal blue
   color: '#086bff',
   look: {
@@ -422,10 +422,10 @@ export const MERIDIAN_THEME: ThemePreset = {
     navCounts: 'plain',
     summaryWhen: 'closed',
     surfaces: {
-      // design-check-ignore-next-line color-value: Meridian's cool porcelain panels and white work surfaces
-      light: { paper: '#fafbfd', sidebar: '#eff2f6', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dfe4eb', ink: '#141c2b', mute: '#5d687a' },
-      // design-check-ignore-next-line color-value: Meridian's graphite panels with cool, high-contrast type
-      dark: { paper: '#161a21', sidebar: '#10141b', raised: '#20252e', overlay: '#252b35', popover: '#2a313c', line: '#303742', ink: '#f5f8ff', mute: '#a4afbf' },
+      // design-check-ignore-next-line color-value: Meridian's cool porcelain panels and white work surfaces with crisp 1.41:1 hairlines
+      light: { paper: '#fafbfd', sidebar: '#eaeef4', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#cfd6e0', ink: '#141c2b', mute: '#556072' },
+      // design-check-ignore-next-line color-value: Meridian's graphite panels with cool, high-contrast type and 1.45:1 raised hairlines
+      dark: { paper: '#161a21', sidebar: '#10141b', raised: '#20252e', overlay: '#252b35', popover: '#2a313c', line: '#373f4d', ink: '#f5f8ff', mute: '#b2bdd0' },
     },
   },
   palettes: [
@@ -440,7 +440,7 @@ export const MERIDIAN_THEME: ThemePreset = {
   ],
   tone: 'balanced',
   density: densityById('normal'),
-  font: 'geist',
+  font: 'system',
   heading: { font: 'geist', weight: 400 },
   numeric: { font: 'geist-mono' },
   monoFont: 'geist-mono',
@@ -452,7 +452,7 @@ export const MERIDIAN_THEME: ThemePreset = {
 export const BRERA_THEME: ThemePreset = {
   id: 'brera',
   label: 'Brera',
-  description: 'Boardroom report console: navy title bar, ivory paper, roomy ruled cards, serif titles and figures, brass spot',
+  description: 'Boardroom report console: navy title bar, ivory paper, ruled cards, hinted IBM Plex Sans UI with Source Serif 4 titles and figures',
   // design-check-ignore-next-line color-value: default seed colour for the Brera theme
   color: '#17386b',
   look: {
@@ -468,10 +468,10 @@ export const BRERA_THEME: ThemePreset = {
     room: 'airy',
     chrome: 'quiet',
     surfaces: {
-      // design-check-ignore-next-line color-value: ivory paper light surface ladder for Brera, the page of a printed report
-      light: { paper: '#f6f2ea', sidebar: '#ece6da', raised: '#fffdf8', overlay: '#fffdf8', popover: '#fffdf8', line: '#d9d0bf', ink: '#161b26', mute: '#5d5a52' },
-      // design-check-ignore-next-line color-value: deep navy dark surface ladder with ivory ink for Brera
-      dark: { paper: '#0c111a', sidebar: '#080b12', raised: '#141925', overlay: '#191f2c', popover: '#1e2533', line: '#2b3342', ink: '#f2ede2', mute: '#a5a9b5' },
+      // design-check-ignore-next-line color-value: ivory paper light surface ladder for Brera, the page of a printed report with crisp 1.50:1 rules
+      light: { paper: '#f6f2ea', sidebar: '#ece6da', raised: '#fffdf8', overlay: '#fffdf8', popover: '#fffdf8', line: '#d1c7b4', ink: '#161b26', mute: '#59564e' },
+      // design-check-ignore-next-line color-value: deep navy dark surface ladder with ivory ink and 1.49:1 raised rules for Brera
+      dark: { paper: '#0c111a', sidebar: '#080b12', raised: '#141925', overlay: '#191f2c', popover: '#1e2533', line: '#2f3848', ink: '#f2ede2', mute: '#aeb4c1' },
     },
   },
   palettes: [
@@ -488,7 +488,7 @@ export const BRERA_THEME: ThemePreset = {
   ],
   tone: 'balanced',
   density: densityById(DEFAULT_DENSITY),
-  font: 'source',
+  font: 'plex',
   heading: { font: 'serif', weight: 600 },
   numeric: { font: 'serif', displayOnly: true },
   monoFont: null,
@@ -509,7 +509,7 @@ export const BRERA_THEME: ThemePreset = {
 export const ANDANTE_THEME: ThemePreset = {
   id: 'andante',
   label: 'Andante',
-  description: 'A steady pace for everyday work, with quiet dividers, round checkboxes and familiar system type',
+  description: 'A steady pace for everyday work, with crisp warm dividers, defined sidebar, round checkboxes and native system type',
   // design-check-ignore-next-line color-value: Andante brand seed
   color: '#dc4c3e',
   look: {
@@ -522,10 +522,10 @@ export const ANDANTE_THEME: ThemePreset = {
     elevation: 'flat',
     charts: 'minimal',
     surfaces: {
-      // design-check-ignore-next-line color-value: white page with warm navigation and light dividers
-      light: { paper: '#ffffff', sidebar: '#fcfaf8', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#eeeeee', input: '#e5e5e5', ink: '#202020', mute: '#666666' },
+      // design-check-ignore-next-line color-value: white page with defined warm navigation (1.12:1) and crisp warm dividers (1.42:1)
+      light: { paper: '#ffffff', sidebar: '#f5f1ec', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dcd8d3', input: '#c6c1ba', ink: '#202020', mute: '#5c5955' },
       // design-check-ignore-next-line color-value: charcoal page with raised graphite panels
-      dark: { paper: '#1f1f1f', sidebar: '#262626', raised: '#282828', overlay: '#333333', popover: '#3d3d3d', line: '#3d3d3d', input: '#3d3d3d', ink: '#ffffff', mute: '#cccccc' },
+      dark: { paper: '#1f1f1f', sidebar: '#262626', raised: '#282828', overlay: '#333333', popover: '#3d3d3d', line: '#3d3d3d', input: '#4a4a4a', ink: '#ffffff', mute: '#cccccc' },
     },
     ownAccent: {
       // design-check-ignore-next-line color-value: default text accent and primary action in light mode
@@ -566,7 +566,7 @@ export const ANDANTE_THEME: ThemePreset = {
 export const VELINA_THEME: ThemePreset = {
   id: 'velina',
   label: 'Velina',
-  description: 'Warm paper, white work surfaces, light Instrument Sans titles and IBM Plex Mono figures',
+  description: 'Warm paper, white work surfaces, hinted IBM Plex Sans UI with light Instrument Sans titles and IBM Plex Mono figures',
   // design-check-ignore-next-line color-value: Velina's malachite action colour
   color: '#006b56',
   look: {
@@ -583,10 +583,10 @@ export const VELINA_THEME: ThemePreset = {
     charts: 'minimal',
     navCounts: 'plain',
     surfaces: {
-      // design-check-ignore-next-line color-value: warm paper separates the white working surfaces
-      light: { paper: '#f6f5f0', sidebar: '#efeee7', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#deddd5', ink: '#1c201c', mute: '#60635c' },
+      // design-check-ignore-next-line color-value: warm paper separates the white working surfaces with 1.43:1 warm hairlines
+      light: { paper: '#f6f5f0', sidebar: '#eae9e0', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d0cfc6', ink: '#1c201c', mute: '#595c55' },
       // design-check-ignore-next-line color-value: warm graphite surfaces retain the same order in the dark
-      dark: { paper: '#181917', sidebar: '#121311', raised: '#232421', overlay: '#2a2b28', popover: '#31322f', line: '#3e3f3b', ink: '#f5f4ec', mute: '#b2b6aa' },
+      dark: { paper: '#181917', sidebar: '#121311', raised: '#232421', overlay: '#2a2b28', popover: '#31322f', line: '#3e3f3b', ink: '#f5f4ec', mute: '#b5b9ad' },
     },
   },
   palettes: [
@@ -601,7 +601,7 @@ export const VELINA_THEME: ThemePreset = {
   ],
   tone: 'balanced',
   density: densityById('normal'),
-  font: 'instrument',
+  font: 'plex',
   heading: { font: 'instrument', weight: 400 },
   numeric: { font: 'plex-mono' },
   monoFont: 'plex-mono',
@@ -631,8 +631,8 @@ export const LUME_THEME: ThemePreset = {
     charts: 'minimal',
     navCounts: 'plain',
     surfaces: {
-      // design-check-ignore-next-line color-value: white groups and sheets on cool grey, with a fine edge
-      light: { sidebar: '#e6e6ec', paper: '#f2f2f7', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#e0e0e7', ink: '#141416', mute: '#63636c' },
+      // design-check-ignore-next-line color-value: white groups and sheets on cool grey, with crisp 1.34:1/1.50:1 edges
+      light: { sidebar: '#e6e6ec', paper: '#f2f2f7', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d2d2dc', ink: '#141416', mute: '#5b5b64' },
       // design-check-ignore-next-line color-value: black ground, near-black page, then increasingly light groups, sheets and menus
       dark: { sidebar: '#000000', paper: '#0c0c0e', raised: '#1c1c1e', overlay: '#262629', popover: '#303034', line: '#343438', ink: '#f7f7fa', mute: '#b3b3bd' },
     },
@@ -984,7 +984,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdI
   if (theme === null) {
     syncLookDialAttributes(el, null)
     applyThemeRegionTints(el, null)
-    applyFont(el, 'instrument', { monoFont: null })
+    applyFont(el, DEFAULT_FONT, { monoFont: null })
     applyIconSettings(el, null)
     applyDisplayType(el, null)
     applyHeadingFont(el, null)

@@ -207,11 +207,13 @@ needed and stops only the server it started. Widths below 600px use touch input.
 `sigrid-look` requests reduced motion in every browser context, including runs through `sigrid-audit --look`.
 To check how a change moves, [exercise the interaction separately](#check-motion-during-an-interaction).
 
-Also check [reading and copying text](reference.md#reading-and-copying-text) manually. A visible
+Also check [reading and copying text](reference.md#reading-and-copying-text) and
+[native-first 96 DPI rendering](../DESIGN.md#native-first-gui-craft-owners-rule-of-2026-12-31) manually. A visible
 ellipsis can pass `clipped-text` while the missing value remains inaccessible. Recover it with
 a tap and with Tab. Press the next action once and check that it fires on the first attempt.
 Switch between two loaded fonts and check that only clipped values gain a Tab stop.
-Verify the hierarchy in context and try copying an identifier in the work area and inspector.
+Verify the hierarchy in context, inspect 12–16px text crispness, 16px icon edges, sidebar/hairline pane separation
+and bordered search fields at 100% desktop scaling (1dppx), and try copying an identifier in the work area and inspector.
 
 | Rule | What it finds on the page |
 |---|---|

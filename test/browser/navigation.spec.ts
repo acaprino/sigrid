@@ -1001,13 +1001,13 @@ test('the chosen scheme survives a section change, a reload and browsing shader 
   })
 })
 
-test('typography uses the bundled face and pairs the navigation label with the standard icon', async ({ page }) => {
+test('typography uses the native-first system face and pairs the navigation label with the optically scaled icon', async ({ page }) => {
   await page.goto('/?view=guidelines#guidelines-form')
   await page.getByRole('link', { name: 'See the icon and label pairing in Typography' }).click()
   const title = page.getByRole('heading', { name: 'Typography', level: 1 })
   const prose = page.getByText(/^Keep the project’s shared plans and decisions/)
-  // First in the stack; WebKit writes a family name without the quotes Chromium puts around it.
-  await expect(title).toHaveCSS('font-family', /^"?Instrument Sans"?,/)
+  // First in the native-first stack; WebKit writes a family name without the quotes Chromium puts around it.
+  await expect(title).toHaveCSS('font-family', /^"?Segoe UI Variable Text"?,|^"?Segoe UI"?,|system-ui/)
   await expect(title).toHaveCSS('font-weight', '600')
   await expect(page.getByRole('heading', { name: 'Interface', level: 2 })).toHaveCSS('font-weight', '600')
   await expect(prose).toHaveCSS('font-weight', '400')
@@ -1071,17 +1071,17 @@ test('typography uses the bundled face and pairs the navigation label with the s
 
   const icon = settings.locator('svg')
   await expect(icon).toHaveCSS('width', '16px')
-  await expect(icon).toHaveCSS('stroke-width', '1.5px')
-  await expect(icon.locator('path').first()).toHaveCSS('vector-effect', 'non-scaling-stroke')
+  await expect(icon).toHaveCSS('stroke-width', '1.75px')
+  await expect(icon.locator('path').first()).toHaveCSS('vector-effect', 'none')
 
   await page.getByRole('button', { name: 'IBM Plex Sans', exact: true }).click()
   await page.getByRole('button', { name: '2 px', exact: true }).click()
   await expect(settings).toHaveCSS('font-family', /^"?IBM Plex Sans"?,/)
   await expect(icon).toHaveCSS('stroke-width', '2px')
-  await expect(title).toHaveCSS('font-family', /^"?Instrument Sans"?,/)
+  await expect(title).toHaveCSS('font-family', /^"?Segoe UI Variable Text"?,|^"?Segoe UI"?,|system-ui/)
   await page.keyboard.press('ControlOrMeta+k')
   await page.getByRole('dialog').getByRole('option', { name: /Dark theme/ }).click()
   await expect(icon).toHaveCSS('stroke-width', '2px')
-  await page.getByRole('button', { name: '1.5 px', exact: true }).click()
-  await expect(icon).toHaveCSS('stroke-width', '1.5px')
+  await page.getByRole('button', { name: '1.75 px', exact: true }).click()
+  await expect(icon).toHaveCSS('stroke-width', '1.75px')
 })

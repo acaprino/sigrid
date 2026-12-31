@@ -107,7 +107,7 @@ function resolveMagneticPx(magnetic: boolean | number | undefined): number {
 }
 
 const BUTTON_BASE = clsx(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:hover:[&:where(:not([data-disabled]))]:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-selected))] aria-pressed:active:[&:where(:not([data-disabled]))]:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-selected))] aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:hover:[&:where(:not([data-disabled]))]:bg-[color-mix(in_srgb,var(--color-ink)_4%,var(--color-selected))] aria-pressed:active:[&:where(:not([data-disabled]))]:bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-selected))] aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
   FOCUS_RING,
 )
 

@@ -22,7 +22,9 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
   Match each choice, amount, filter and rating to “Choose the control by the need” in `docs/screen-rules.md`.
   Use the catalogue's import for each name, including dedicated entries such as `/chart`.
-- Apply the installed `DESIGN.md` section “How to apply the rules”. Use at most one solid primary
+- Apply the installed `DESIGN.md` sections “How to apply the rules” and “Native-First GUI Craft”. Preserve OS-hinted
+  `SYSTEM_FONT` desktop typography (`0em` tracking `<= 16px`), optically scaled `1.75` icons at full contrast, and
+  defined panes/hairlines at 100% (96 DPI) as well as HiDPI. Use at most one solid primary
   per region, none in menus. Keep one page heading. Choose `Heading` size by role and level by outline.
   Use `Text` for prose and `Text numeric` for aligned figures. Follow “Reading and copying text” in
   `docs/reference.md`. Test a long filename at 200% text and recover shortened values by touch and keyboard.

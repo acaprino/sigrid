@@ -4,7 +4,7 @@
 
 <h1 align="center">Sigrid UI</h1>
 
-<p align="center"><strong>Build calm, ADHD-first React interfaces with a shared design system.</strong></p>
+<p align="center"><strong>Build crisp, native-like, ADHD-first React GUIs with a shared design system.</strong></p>
 
 <p align="center">
   <a href="https://github.com/acaprino/sigrid/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/acaprino/sigrid?sort=date&amp;style=flat-square"></a>
@@ -35,7 +35,7 @@ Sigrid provides React 19 components, a responsive app frame, and tools that chec
 - **[Choose a part by its job](AGENTS.md#choose-a-part-by-its-job).** Start with a single control such as `Textarea`, a component such as `PromptInput` or a complete assembly such as `Chat`. Layouts provide the app frame and navigation.
 - **Theme from one brand colour.** Generate light and dark palettes with contrast checks. Choose an icon pack, motion, and interaction sounds, and use built-in English or Italian labels.
 - **Share actions across inputs.** `useCommand` connects buttons, shortcuts, and the palette. Reversible actions can also offer undo through notices and the keyboard.
-- **Use the same parts on the web and in Tauri 2.** `AppShell` adapts to phone layouts. The optional host adapter adds native window controls, dialogs, and back navigation.
+- **Native-first GUI rendering on desktop and mobile.** Defaults to OS-hinted system typography (`Segoe UI Variable`, `SF Pro`, native UI sans) with zero negative UI tracking, optically scaled icons at full contrast, and crisp 96 DPI pane separation. `AppShell` adapts to phone layouts, and `@acaprino/sigrid/tauri` adds native window controls, menus, dialogs and back navigation.
 - **Give coding agents the exact APIs.** The installed release includes a component catalogue, a starter, and design checks alongside the components.
 
 ## Quick start
@@ -163,7 +163,7 @@ The [Brera theme page](http://127.0.0.1:5180/?view=theme-brera) shows a boardroo
 Its [Ritmo planner](http://127.0.0.1:5180/theme-bench.html?theme=andante) lets you add a task, filter by project
 and undo completion. The example resets when you reload it.
 
-[Velina](http://127.0.0.1:5180/?view=theme-velina) pairs Instrument Sans with IBM Plex Mono on warm paper.
+[Velina](http://127.0.0.1:5180/?view=theme-velina) pairs hinted IBM Plex Sans body and IBM Plex Mono figures with light Instrument Sans titles on warm paper.
 Open [Distinta](http://127.0.0.1:5180/theme-bench.html?theme=velina) to record a sample payment, see the balance change and undo it.
 
 [Lume](http://127.0.0.1:5180/?view=theme-lume) uses system type, large controls and grouped surfaces inspired by iOS.

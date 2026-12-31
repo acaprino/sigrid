@@ -49,10 +49,10 @@
   --text-xs--letter-spacing: 0em;
   --text-sm: 0.875rem;
   --text-sm--line-height: calc(1.25 / 0.875);
-  --text-sm--letter-spacing: -0.006em;
+  --text-sm--letter-spacing: 0em;
   --text-base: 1rem;
   --text-base--line-height: 1.5;
-  --text-base--letter-spacing: -0.011em;
+  --text-base--letter-spacing: 0em;
   /* Titles of what is larger than a dialog: a card or a panel (`lg`, 18px/24px), a section (`xl`, 20px/24px), a page
      (`2xl`, 24px/28px). The toolkit's own surfaces stop at 16px; these are for an app's pages, so that every app
      takes its titles from one scale (the owner's decision of 2026-11-22). A title is set a little tighter the larger
@@ -83,9 +83,10 @@
   --text-4xl--letter-spacing: -0.032em;
   --tracking-overline: 0.08em;
 
-  /* Shared type for the interface, headings, prose and code. */
-  --font-sans: "Instrument Sans", "Inter", system-ui, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  /* Native-first interface and code stacks: OS-hinted UI face (`Segoe UI Variable Text` on Windows, `SF Pro` on macOS/iOS,
+     native sans on Linux/Android) with native optical sizing and zero WOFF2 payload; themes may opt into bundled OFL faces. */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;

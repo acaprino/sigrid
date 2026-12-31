@@ -35,13 +35,13 @@ x-zsd:
   intent:
     audience: People who use the owner's apps (to-do, mail and more), many with ADHD.
     primary-task: Find, read and act on items with one clear action at a time.
-    character: ADHD first. Neutral surfaces, one accent, Ark UI controls styled on Sigrid's tokens, optional motion that explains a change.
+    character: Native-first, ADHD-first GUI toolkit (web-based apps that render and behave like native desktop and mobile software at 96 DPI and HiDPI alike). Neutral surfaces with crisp pane definition, one accent, Ark UI controls styled on Sigrid's tokens, optional motion that explains a change.
     density: "compact, normal (default), large"
     theme: light and dark over BASE_THEME; apps derive palettes from one colour
     references:
       - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
       - "Motion 14.6.0 and Motion Primitives inside Sigrid's motion settings (owner's rule of 2026-12-15)."
-      - "Owner rules R1-R14 through 2026-12-07 (BASE_THEME, 600 headings, glass default, hairline borders, 90-340ms motion), R15 on 2026-12-17 (the screen before its data), ActionDisplay on 2026-12-21 (semantic action icons default with Tooltip, user-configurable icons/both/labels, R3 verb protection)."
+      - "Owner rules R1-R14 through 2026-12-07 (BASE_THEME, 600 headings, glass default, hairline borders, 90-340ms motion), R15 on 2026-12-17 (the screen before its data), ActionDisplay on 2026-12-21 (semantic action icons default with Tooltip, user-configurable icons/both/labels, R3 verb protection), Native-First GUI Craft on 2026-12-31 (OS-hinted SYSTEM_FONT baseline, 0em tracking <=16px, optically scaled 1.75 24px-grid icon strokes without non-scaling-stroke bloat, full-contrast button icons, defined 96 DPI panes and quiet chrome states)."
   preferences:
     must-use:
       - "R1: chosen row uses calm selection tint and medium text. Mark the current destination with place-mark. Use one tint per view."
@@ -49,8 +49,8 @@ x-zsd:
       - "R3: at most one solid primary action per region, including a BottomTabs action unless its emphasis is quiet. None in menus. Name destructive actions and use the destructive variant."
       - "R4: monotonic elevation, no nested raised cards. The theme supplies the edge, including any combined finish."
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
-      - "R6: nav rows and menus carry a Sigrid icon or empty slot, weight-matched; iconless group headings omit the slot, and column headers/brands and list search magnifiers share the 0px inline-start edge of the row content below. Action buttons with a semantic `icon` follow `ActionDisplay` (`icons` with Tooltip by default, `both`, or `labels`; destructive/hold keep their verb under inherited `icons` per R3; per-button `actionDisplay` overrides)."
-      - "R7: use typographic roles, theme corners and density. Base UI uses 12–24px, 400/500/600 and 4/6/10px corners. Use three spacing levels from 4/8/12/16/24/32px."
+      - "R6: nav rows and menus carry a Sigrid icon or empty slot, weight-matched at full contrast (opacity-100, optically scaled 1.75 stroke on the 24px grid without non-scaling-stroke bloat); iconless group headings omit the slot, and column headers/brands and list search magnifiers share the 0px inline-start edge of the row content below. Action buttons with a semantic `icon` follow `ActionDisplay` (`icons` with Tooltip by default, `both`, or `labels`; destructive/hold keep their verb under inherited `icons` per R3; per-button `actionDisplay` overrides)."
+      - "R7: use typographic roles, theme corners and density. Native-first OS-hinted system type is the baseline; body/UI text <=16px keeps 0em tracking so 96 DPI ClearType stays crisp. Base UI uses 12–24px, 400/500/600 and 4/6/10px corners. Use three spacing levels from 4/8/12/16/24/32px."
       - "R8: 2px accent focus ring, 2px offset (inside where an edge would clip it), >=3:1 on every control."
       - "R9: accent text >=4.5:1 on page surfaces. Use the engine’s accent-text role."
       - "R10: user data colours appear as 8px dots."
@@ -72,15 +72,16 @@ x-zsd:
       - Idle loops on task controls and animated skeletons. Busy indicators may run only while work is pending.
       - Colour values outside the theme engine.
       - Data colours as filled blocks.
+      - "Unhinted web fonts as default desktop UI chrome, negative letter-spacing on body/UI text <=16px, `vector-effect: non-scaling-stroke` on 14–16px icons, alpha-dimmed button icons (`opacity-80`), or invisible <=1.25:1 structural hairlines and borderless search fields that wash out on 96 DPI screens."
       - Page duplicating sidebar; underlined `link` buttons outside prose.
     preserve:
-      - "Controls: 36px normal (32 compact, 40 large), 14px text; light sidebar, glass default."
+      - "Controls: 36px normal (32 compact, 40 large), 14px text; defined sidebar/pane separation, glass default."
       - "Fields/selects use control-border (1.65:1 hairline; 3:1 strong); checks, radios, switches, sliders use control-edge (3:1)."
       - "Motion follows the registry, preset, pace and individual settings. Reduced motion takes priority."
       - "Colours: engine only (colorPalette neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows/targets, >=36px controls, body-lg text/fields, phone sheets."
       - "R10 exception: colour picker uses 24px swatches; part `color` overrides accent; a diagram that opts in (`GraphCanvas colored`) draws the colour of a kind as a line and a tint, with its key."
-      - "Fonts: Instrument Sans default; 17 OFL families; numeric role."
+      - "Fonts: OS-hinted System font (`SYSTEM_FONT`: Segoe UI Variable / SF Pro / OS sans) default for Base, Ashfall, Dreamdiver, Andante and Lume; 17 bundled OFL families (IBM Plex Sans/Mono TrueType-hinted); numeric role; 0em tracking <=16px."
   implementation:
     token-source: src/styles/theme.css
     component-sources:
@@ -160,7 +161,7 @@ x-zsd:
     size-sm: 14px
     dot: 8px
     dot-sm: 6px
-    stroke: 1.5
+    stroke: 1.75
     cap: round
   layers:
     frame-overlay: 40
@@ -265,67 +266,67 @@ colors:
   backdrop: "#10101066"
 typography:
   reading-title-lg:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 40px
     fontWeight: 600
     lineHeight: 1.1
   reading-title-sm:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 30px
     fontWeight: 600
     lineHeight: 1.2
   title-lg:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 24px
     fontWeight: 600
     lineHeight: 1.17
   title-md:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 20px
     fontWeight: 600
     lineHeight: 1.2
   title-sm:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 18px
     fontWeight: 600
     lineHeight: 1.33
   headline-md:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 16px
     fontWeight: 600
     lineHeight: 1.25
   body-lg:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
   body-md:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
   body-md-plex:
-    fontFamily: "IBM Plex Sans, Lexend, Nunito, Figtree, Archivo, Source Sans 3, Geist, Exo 2, Chakra Petch, sans-serif"
+    fontFamily: "IBM Plex Sans, Inter, Lexend, Nunito, Figtree, Archivo, Source Sans 3, Geist, Exo 2, Chakra Petch, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
   body-sm:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.38
   reading:
-    fontFamily: "Instrument Sans, Atkinson Hyperlegible Next, Source Serif 4"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, Instrument Sans, Atkinson Hyperlegible Next, Source Serif 4"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.75
   label-md:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.43
   label-sm:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: 12px
     fontWeight: 500
     lineHeight: 1.5
@@ -335,7 +336,7 @@ typography:
     fontWeight: 600
     lineHeight: 1.1
   code-sm:
-    fontFamily: "JetBrains Mono, IBM Plex Mono, Geist Mono, ui-monospace, Menlo, Consolas, monospace"
+    fontFamily: "Cascadia Mono, Cascadia Code, JetBrains Mono, IBM Plex Mono, Geist Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.38
@@ -523,7 +524,16 @@ Skills, starter instructions and examples apply these rules. Treat historical in
 ADR figures and external references as background. If a worked example differs, follow the current
 rule and look up the installed API before using it. Report any implementation gap.
 
-Shared design system for the owner's apps: Ark UI behaviour, Motion animations under the registry shell, `BASE_THEME` baseline, rules R1–R15 (`x-zsd.preferences`). Follow [interaction defaults](docs/patterns.md#familiar-interaction-defaults).
+Shared design system for the owner's apps: native-first web-based GUIs with Ark UI behaviour, Motion animations under the registry shell, `BASE_THEME` baseline, rules R1–R15 (`x-zsd.preferences`). Follow [interaction defaults](docs/patterns.md#familiar-interaction-defaults).
+
+### Native-First GUI Craft (owner's rule of 2026-12-31)
+
+Sigrid is designed first for **native-like web-based GUIs** (desktop Tauri windows, productivity workspaces and mobile apps) — never as a Retina-only marketing stylesheet. Every default must read cleanly on **96 DPI / 100% Windows (`1dppx` ClearType)** as well as macOS Retina and phones:
+
+1. **OS-hinted typography by default, hinted body + character headings, zero negative tracking <= 16px.** `BASE_THEME`, `ashfall`, `dreamdiver`, `meridian`, `andante` and `lume` use `SYSTEM_FONT` (`Segoe UI Variable Text` on Windows, `SF Pro` on macOS/iOS, native sans on Linux/Android — full TrueType hinting, native optical sizing `opsz`, zero WOFF2 download) for UI/body text. `margin`, `neotokyo`, `brera` and `velina` use TrueType-hinted `IBM Plex Sans` for 12–14px UI text while keeping their signature character faces on headings and figures (`Chakra Petch`, `Source Serif 4`, `Instrument Sans`, `Geist` on `meridian`). `kinetic` retains `Nunito` for large 44px HiDPI mobile screens. Body and UI text `<= 16px` stays at `0em` tracking so subpixel rasterizers never crowd glyphs; tight tracking starts at titles `>= 18px`.
+2. **Optically scaled icons at full contrast.** Standard 24px-grid stroke packs use a `1.75` default stroke that scales optically with rendered size (`~1.02px` at 14px, `~1.17px` at 16px, `~1.46px` at 20px) with no `vector-effect: non-scaling-stroke` half-pixel bloat. Icons inside buttons render at full `opacity-100`. Apps wanting exact native desktop contours or pixel-snapped 16px geometry can pick `FLUENT_ICONS` or `OMAKASE_ICONS` (`16` grid).
+3. **Defined panes, borders and interactive states at rest.** Panes separate cleanly at `1dppx` (`Ashfall`: cool-gray `#eef1f5` sidebar against `#ffffff` canvas, `~1.43:1` `#d4d8df` hairlines in light; monotonic dark ladder `#0b0c0f → #131518 → #1a1d22 → #1f2228 → #252930` with `~1.49:1` `#31353e` hairlines in dark). Quiet chrome keeps 1px bordered search fields (`--color-input`), legible hover (`>= 5%` ink) and press (`>= 8%` ink) steps, and calm accent-tinted row selection (`--color-selected`, R1).
+4. **Native input and window discipline.** Arrow cursor on controls, no ghost drag of chrome links/images, immediate opaque pressed states, zero blank place transitions (R15), and visual verification at both 100% desktop DPI and phone width.
 
 ### Taxonomy
 
@@ -542,7 +552,7 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 | R2 | Accent + selection | `complementary` | `complementary`, Vivid tone | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` | `complementary` brass spot | `monochromatic` | `monochromatic` | `monochromatic` |
 | R3 | ≤1 solid primary per region | Base | Base | Base | `BottomTabs` action (not `quiet`) / solid | Base | Base | Base | Base | Base | Base |
 | R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation | Flat ruled cards | Flat with fine dividers | White panels on warm paper, hairlines | Hairline groups, lighter layers in dark mode |
-| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, Plex Sans + Chakra Petch + JetBrains Mono | 26px, 0px, Plex Sans + Plex Mono | 44px, 8/11/18, Nunito + Figtree figures, Expressive | 36px, 6/8/10, Inter | 36px, 5/8/12, Geist + Geist Mono | 36px, 2/3/4, Source Sans 3 + Source Serif 4 titles and display figures | 36px, 4/6/10, system font and round checkboxes | 36px, 4/8/12, Instrument Sans + IBM Plex Mono | 44px, 8/12/18, system font, Expressive |
+| R7 | 12–24, 36px, 4/6/10, System | 32px, System | 32px, 0/2/2, Plex Sans + Chakra Petch + JetBrains Mono | 26px, 0px, Plex Sans + Plex Mono | 44px, 8/11/18, Nunito + Figtree figures, Expressive | 36px, 6/8/10, System | 36px, 5/8/12, System + Geist titles + Geist Mono | 36px, 2/3/4, Plex Sans + Source Serif 4 titles and display figures | 36px, 4/6/10, system font and round checkboxes | 36px, 4/8/12, Plex Sans + Instrument Sans titles + IBM Plex Mono | 44px, 8/12/18, system font, Expressive |
 | R13–14 · `rowActions` / `summaryWhen` | `visible` / `always` | Base | Base | Base | Base | `contextual` / `always` | `visible` / `closed` | Base | Base | Base | Base |
 | Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 | `ease-in-out` 0.95 | `ease-out` 0.9 | `ease-out` 1 | `ease-out` 0.9 |
 | Display figures | still | fast | fast | still | normal | faster | faster | normal | fast | still | still |
@@ -571,7 +581,7 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 - `reading-title-lg`, `reading-title-sm`: Article headlines (`ArticleHeader`, `Prose`), hero figures (`Metric`, `ProgressRing`).
 - `title-lg`, `title-md`, `title-sm`, `headline-md`: Page, section, card, dialog titles.
 - `body-lg`: Coarse-pointer body and fields (`pointer-coarse:text-base`).
-- `body-md`, `body-md-plex`: Fine-pointer body in Instrument Sans or bundled OFL faces.
+- `body-md`, `body-md-plex`: Fine-pointer body in the OS-hinted system UI font (`SYSTEM_FONT` default, 0em tracking) or bundled OFL faces (`IBM Plex Sans` TrueType-hinted).
 - `body-sm`, `reading`: Metadata (`body-sm`), long prose (`Column width="prose"`).
 - `label-md`, `label-sm`, `code-sm`: Labels, badges, key hints, inline code (`font-mono`).
 
@@ -709,7 +719,7 @@ Use [Motion Primitives through Sigrid](docs/motion.md) for new effects.
 
 ## Iconography
 
-`DREAMDIVER_ICONS` (R6) or root `IconProvider` pack (no fallback). Size via `x-zsd.icons`. Action buttons declaring a semantic `icon` follow `ActionDisplay` (`icons` default with `Tooltip`, `both`, or `labels`).
+`DREAMDIVER_ICONS` (R6) or root `IconProvider` pack (no fallback). Size via `x-zsd.icons` (`1.75` default stroke on the 24px grid, scaling optically to `~1.02px` at 14px and `~1.17px` at 16px without `non-scaling-stroke`; full `opacity-100` in buttons). Native-contour (`FLUENT_ICONS`) and 16px-grid (`OMAKASE_ICONS` 16px) packs are available for crisp dense desktop chrome. Action buttons declaring a semantic `icon` follow `ActionDisplay` (`icons` default with `Tooltip`, `both`, or `labels`).
 
 ## Imagery
 

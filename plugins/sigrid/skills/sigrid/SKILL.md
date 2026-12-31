@@ -91,8 +91,8 @@ with `summaryWhen="always"`.
    its switch) and draw the screen before its data (R15, “The screen before its data” in `docs/patterns.md`):
    import every screen, never `React.lazy`. Draw the head, toolbar and regions on the first frame and put a
    `Loading` of still `Skeleton` shapes only where a value has not arrived. Keep the old values while they refresh.
-2. Follow `DESIGN.md` and the screen rules in `AGENTS.md` and `docs/screen-rules.md` when present.
-   Use “How to apply the rules” in the installed `DESIGN.md`. Keep at most one solid primary action
+2. Follow `DESIGN.md` (including “How to apply the rules” and “Native-First GUI Craft”) and the screen rules in `AGENTS.md` and `docs/screen-rules.md` when present.
+   Sigrid builds native-like web-based GUIs: preserve the OS-hinted `SYSTEM_FONT` baseline (or TrueType-hinted `IBM Plex Sans` for single-face dense tools), keep `<= 16px` UI text at `0em` tracking, rely on optically scaled `1.75` 24px-grid icons at full `opacity-100` (or native-grid `FLUENT_ICONS` / `omakase-16`), and keep pane dividers, bordered inputs and R1 selection unmistakable at 96 DPI as well as HiDPI. Keep at most one solid primary action
    per region, none in a menu. Keep shared controls stable. Use one page heading. Choose `Heading`
    size by role, level by outline, `Text` for prose and `Text numeric` for aligned values. Let the
    theme set weights and case. Follow “Reading and copying text” in `docs/reference.md`.
@@ -256,7 +256,7 @@ navigation” in `docs/screen-rules.md`. Never stretch `Button size="inline"` in
 rows at rest, on hover, keyboard focus, active press and selection. Verify the label and trailing icon
 stay clear of both highlight edges. Record any untested states.
 
-Try the changed task at 390px and desktop width, in light and dark. Try a long filename,
+Try the changed task at 390px and desktop width (including 100% / 96 DPI crispness for 12–16px text, 16px icons, pane hairlines and bordered fields), in light and dark. Try a long filename,
 200% text and a changing amount. Recover shortened text by touch and keyboard. Follow one item across the transition.
 For motion changes, repeat the action in Rich, Calm, Minimal, off and system reduced motion.
 Check R14 by pressing Next twice without moving the pointer. Compare shared controls' positions and sizes

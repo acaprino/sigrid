@@ -102,7 +102,11 @@ highlight. Flag a full-width `Button size="inline"` even when the installed chec
   the target. See “Navigation rows” in `docs/motion.md`.
 - Check at most one solid primary per region, none in menus, and the order of surfaces. Keep Home free of duplicate navigation,
   counts limited to actionable queues, and extra controls folded away. Keep underlined links in prose.
-- Use “How to apply the rules” in `DESIGN.md` and the role table in `docs/reference.md`. Check the
+- Use “How to apply the rules” and “Native-First GUI Craft” in `DESIGN.md` and the role table in `docs/reference.md`.
+  Check 100% desktop DPI (`1dppx` / 96 DPI Windows) crispness as well as HiDPI: flag unhinted web fonts smudging
+  12–14px desktop chrome, negative letter-spacing `<= 16px`, `vector-effect: non-scaling-stroke` bloat or alpha-dimmed
+  button icons (`opacity-80`), faint `<= 1.25:1` pane hairlines, borderless invisible search fields, flat selection rows
+  and fractional WebView zoom multipliers. Check the
   page heading and nested levels independently of size. Try long labels, larger text, numeric alignment,
   coarse-pointer targets and both schemes. Judge the active theme's roles against its own scale.
   Follow “Reading and copying text” in `docs/reference.md`. Check visual rank within a section,

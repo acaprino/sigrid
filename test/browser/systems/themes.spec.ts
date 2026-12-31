@@ -40,6 +40,8 @@ test('all themes + base apply distinct tokens, preserve live state, and pass des
   await page.mouse.move(0, 0)
   const measuredRadii = new Map<string, string>()
   const measuredFonts = new Map<string, string>()
+  const measuredHeadingFonts = new Map<string, string>()
+  const heading = stage.getByRole('heading', { level: 1 })
 
   for (const theme of ALL_THEMES) {
     await test.step(`theme=${theme} light & dark desktop audit`, async () => {
@@ -71,8 +73,10 @@ test('all themes + base apply distinct tokens, preserve live state, and pass des
 
       const radius = await card.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)
       const font = await stage.evaluate((el) => getComputedStyle(el).fontFamily)
+      const headingFont = await heading.evaluate((el) => getComputedStyle(el).fontFamily)
       measuredRadii.set(theme, radius)
       measuredFonts.set(theme, font)
+      measuredHeadingFonts.set(theme, headingFont)
 
       await expectNoHorizontalOverflow(stage)
       await expectCleanAudit(page)
@@ -84,10 +88,12 @@ test('all themes + base apply distinct tokens, preserve live state, and pass des
     })
   }
 
-  // Contrasting theme identities must actually render distinct radii and font stacks.
+  // Contrasting theme identities must actually render distinct radii and font stacks
+  // (hinted body families across System / IBM Plex Sans / Nunito, plus distinct heading faces).
   expect(measuredRadii.get('margin')).toBe('0px')
   expect(parseFloat(measuredRadii.get('dreamdiver') ?? '0')).toBeGreaterThan(0)
-  expect(new Set(measuredFonts.values()).size).toBeGreaterThanOrEqual(4)
+  expect(new Set(measuredFonts.values()).size).toBeGreaterThanOrEqual(3)
+  expect(new Set(measuredHeadingFonts.values()).size).toBeGreaterThanOrEqual(6)
 
   // RTL check on contrasting themes (standard, HUD, boardroom serif, mobile wellness).
   for (const theme of ['dreamdiver', 'neotokyo', 'brera', 'kinetic', 'lume'] as const) {

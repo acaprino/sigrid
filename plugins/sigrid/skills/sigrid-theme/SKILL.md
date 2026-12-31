@@ -38,9 +38,14 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    monochromatic harmony. Preserve a theme's defaults unless the task calls for a change. Reserve `spot`
    for attention now and user-assigned colours for small `Dot` marks.
 3. Set density and fonts on the theme. A shape override belongs under `look`. To replace a preset's custom
-   radii with the round scale use `look: { shape: 'round', radii: undefined }`. Use the toolkit's type roles
-   and bundled faces. See “How to apply the rules” in `DESIGN.md` and “Typographic roles and type
-   scales” in `docs/reference.md`. Keep the roles for body, headings, numeric values and code separate.
+   radii with the round scale use `look: { shape: 'round', radii: undefined }`. Follow “Native-First GUI Craft” in
+   `DESIGN.md` and “Typographic roles and type scales” in `docs/reference.md`: keep **hinted body, character headings**
+   on desktop themes — use OS-hinted `system` (`SYSTEM_FONT`: Segoe UI Variable / SF Pro / native OS sans, `0em` tracking
+   `<= 16px`) or TrueType-hinted `plex` (`IBM Plex Sans`) for 12–14px UI body text (`ashfall`, `dreamdiver`, `meridian`,
+   `andante`, `lume`, `margin`, `neotokyo`, `brera`, `velina`), and reserve unhinted expressive faces (`serif`,
+   `instrument`, `geist`, `chakra`) for headings (`>= 18px`) and display figures (or large 44px HiDPI mobile themes like
+   `kinetic`). Verify any unhinted body face at 100% Windows 96 DPI before shipping. Keep the roles for body, headings,
+   numeric values and code separate.
    Base sizes and weights are defaults. Preserve the active scale, heading levels and numeric alignment
    when changing faces. Follow “Reading and copying text” in `docs/reference.md`.
    Check that page, section, card and small titles descend visually, including on the expressive
@@ -51,10 +56,12 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    `CommandsProvider`. Let the palette select Light, Dark or System. A theme carries no frame: `ThemeShell`
    takes the app's own `frame`, and changing the theme never changes the structure.
 5. Check the provider import when changing presets. `THEME.iconPack` is an ID. Pass the corresponding pack
-   **object** to `IconProvider` once, along with any pack rendering parameters (`strokeWidth`, `cap`, `join`,
-   `secondaryOpacity`, `secondaryTone`; or `iconSettings` on `extendTheme` / `applyIconSettings`). The starter
-   pairs Ashfall with `LUCIDE_ICONS`. Use `Icon` for every semantic name, with no cross-pack fallback or
-   user-facing pack picker. Use `sigrid-catalog --packs` and `docs/icons/README.md` for native style, corner
+   **object** to `IconProvider` once, along with any pack rendering parameters (`strokeWidth` — default `1.75` on the
+   24px grid, scaling optically to `~1.17px` at 16px and `~1.02px` at 14px without `non-scaling-stroke` bloat — `cap`,
+   `join`, `secondaryOpacity`, `secondaryTone`; or `iconSettings` on `extendTheme` / `applyIconSettings`). The starter
+   pairs Ashfall with `LUCIDE_ICONS`; for Windows-native 16px contours or pixel-snapped small controls, consider
+   `FLUENT_ICONS` or `OMAKASE_ICONS` (`omakase-16-stroke`). Use `Icon` for every semantic name, with no cross-pack
+   fallback or user-facing pack picker. Use `sigrid-catalog --packs` and `docs/icons/README.md` for native style, corner
    and optical-grid entries such as `filled`, `round-filled` or `omakase-sharp-16-two-tone`.
 6. Coordinate the sensory profile with saved preferences. Keep motion and sound opt-in with
    `useKeptMotion`, `MotionProvider`, `MotionChoice` and `useKeptSound`. Use the same
@@ -89,8 +96,8 @@ open editor and verify the draft, focus and open state. Check both directions, k
 forced colours and touch. Keep fold thresholds and content local to the component.
 
 Build the app. Follow the installed `docs/checks.md` or `sigrid-audit` for a combined report.
-Review `themesChecked` for actual seed coverage. Verify rendered text, frame, glyphs, focus and selection
-in both schemes at phone and desktop widths. Compare a linked card with a summary before hover.
+Review `themesChecked` for actual seed coverage. Verify rendered text, frame, glyphs, pane hairlines, bordered inputs, focus and selection
+in both schemes at phone and 100% (96 DPI) desktop widths. Compare a linked card with a summary before hover.
 Check that step symbols and partial progress remain legible with forced colours and motion off.
 Change the theme with a place selected in the sidebar and verify the same place is still current.
 Apply “Feedback and overlays” in `docs/screen-rules.md` across themes. The task determines the component.

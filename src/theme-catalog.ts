@@ -440,9 +440,11 @@ export interface FontDef {
 }
 
 /**
- * Seventeen OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback),
- * Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Sans 3, Source Serif 4, Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist, Geist Mono and IBM Plex Mono.
+ * Seventeen OFL families are bundled in `styles/fonts.css`: IBM Plex Sans and IBM Plex Mono (TrueType-hinted),
+ * Instrument Sans, Inter, Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Sans 3, Source Serif 4,
+ * Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist and Geist Mono.
  * The remaining OFL faces can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks.
+ * Base UI defaults to `SYSTEM_FONT` so desktop and mobile GUIs inherit native OS hinting and optical sizing at 96 DPI and HiDPI alike.
  */
 export const FONTS = [
   { id: 'inter', label: 'Inter', stack: '"Inter", system-ui, sans-serif' },
@@ -471,10 +473,10 @@ export const FONTS = [
 export const BUNDLED_FONT_IDS = ['instrument', 'plex', 'inter', 'lexend', 'atkinson', 'nunito', 'figtree', 'archivo', 'source', 'serif', 'exo', 'chakra', 'mono', 'jakarta', 'geist', 'geist-mono', 'plex-mono'] as const satisfies readonly (typeof FONTS)[number]['id'][]
 
 /**
- * The system's own interface font (Segoe UI on Windows): nothing is shipped or fetched for it, and it has a 700. It is
- * not one of `FONTS`, so no list of fonts an app shows to a person has it: an app sets it by name
- * (`applyFont(el, 'system')`). With it the monospace of keys and code is the system's too (`[data-font="system"]` in
- * styles/theme.css).
+ * The system's own interface font (`Segoe UI Variable Text` / `Segoe UI` on Windows, `SF Pro` on macOS/iOS,
+ * native UI sans on Linux/Android): full OS TrueType/ClearType hinting, native optical sizing (`opsz`), zero WOFF2
+ * payload, and native weights through 700. Default for `BASE_THEME` and native desktop/mobile workspace themes;
+ * paired with the system's monospace stack (`Cascadia Mono`, `SFMono-Regular`, `Menlo`, `Consolas`).
  */
 export const SYSTEM_FONT = { id: 'system', label: 'System', stack: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' } as const satisfies FontDef
 
@@ -487,5 +489,5 @@ export const DISPLAY_FONT = { id: 'fraunces', label: 'Fraunces', stack: '"Fraunc
 /** A font `applyFont` or `applyHeadingFont` can set: one of `FONTS`, the system's own (`SYSTEM_FONT`), or `DISPLAY_FONT`. */
 export type FontId = (typeof FONTS)[number]['id'] | (typeof SYSTEM_FONT)['id'] | (typeof DISPLAY_FONT)['id']
 
-/** The font before any choice (the default). */
-export const DEFAULT_FONT: FontId = 'instrument'
+/** The native-first default font before any theme override. */
+export const DEFAULT_FONT: FontId = 'system'

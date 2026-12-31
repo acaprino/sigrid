@@ -230,7 +230,8 @@
     --type-card-leading: 1.125rem;
   }
   [data-type-scale="editorial"] {
-    /* Leave room for the ascenders and descenders of serif titles on one line. */
+    /* Leave room for the ascenders and descenders of serif titles on one line. Body/UI text stays at 0em tracking so
+       12–16px ClearType and 96 DPI rendering remain crisp; negative tracking applies only to headings >= 18px. */
     --type-title-leading: 2rem;
     --type-heading-default-tracking: -0.02em;
     --type-heading-default-weight: 600;
@@ -239,7 +240,6 @@
     --type-panel-leading: 1.5rem;
     --card-description-size: 0.8125rem;
     --card-description-leading: 1.125rem;
-    letter-spacing: -0.006em;
   }
   [data-type-scale="telemetry"] {
     --type-heading-default-case: uppercase;
