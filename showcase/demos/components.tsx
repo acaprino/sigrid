@@ -1015,7 +1015,7 @@ export function Notices({ animated }: { animated: boolean }) {
   const count = React.useRef(0)
   const remove = React.useCallback((id: string) => setLive((now) => now.filter((item) => item.id !== id)), [])
   return (
-    <Section id="toasts" collapsible title="Toasts" note="The column shows all notices. Choose Up, Down or Flat to preview older notices overlapped behind the newest. Hover over the stack or press its count to see all notices. In the live example, a fourth notice pushes the oldest out. Ordinary notices leave with Undo, with the close button or after six seconds, and wait while the pointer or focus is on the column. A notice with a limit of its own (`deadline`) ends at that moment even then. Errors stay until closed and are pushed out last.">
+    <Section id="toasts" collapsible title="Toasts" note="The column shows all notices. Choose Up, Down or Flat to preview older notices overlapped behind the newest. Rest the pointer on the stack, or press the count above it, to see all notices. In the live example, a fourth notice pushes the oldest out. Ordinary notices leave with Undo, with the close button or after six seconds, shown as a bar and, in the last five, as a number. They wait while the pointer or focus is on the column. A notice with a limit of its own (`deadline`) ends at that moment even then. Errors stay until closed and are pushed out last.">
       {/* The first view holds the column and the live notices with their buttons; the stack and the timer fold. */}
       <Row label="column, and live">
         <div className="w-[26rem]">
@@ -1039,7 +1039,7 @@ export function Notices({ animated }: { animated: boolean }) {
               const n = (count.current += 1)
               setLive((now) => [...now, { id: `live-${n}`, text: 'Message sent', deadline: Date.now() + 5000 }])
             }}>
-            Show a notice with a limit
+            Show a deadline
           </Button>
           <div className="min-h-44 w-full">
             <Toasts

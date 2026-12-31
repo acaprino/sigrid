@@ -184,19 +184,25 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     const errorNotice = bodyNoticePortal.locator('[data-toast-id="error-10"]')
     const progressBar = timedNotice.locator('[data-slot="toast-progress"]')
 
-    // Plain timed notice renders whole-second countdown and running CSS progress animation; error notice has neither.
-    await expect(timedNotice.locator('[data-slot="toast-timer"]')).toBeVisible()
+    // Plain timed notice keeps the room of its seconds and runs a CSS progress animation; error notice has neither.
+    const seconds = timedNotice.locator('[data-slot="toast-timer"]')
+    const barShare = () => progressBar.evaluate((bar) => bar.getBoundingClientRect().width / (bar.parentElement as HTMLElement).getBoundingClientRect().width)
+    await expect(seconds).toHaveCount(1)
     await expect(progressBar).toBeVisible()
     await expect(progressBar).toHaveCSS('animation-name', 'toast-countdown')
     await expect(progressBar).toHaveCSS('animation-play-state', 'running')
     await expect(errorNotice.locator('[data-slot="toast-timer"]')).toHaveCount(0)
     await expect(errorNotice.locator('[data-slot="toast-progress"]')).toHaveCount(0)
 
-    // Pointer hover pauses both the column timer and the CSS progress bar; leaving resumes.
+    // Pointer hover pauses both the column timer and the CSS progress bar; leaving resumes. Held, the time starts
+    // over: the bar waits whole, as the seconds do, and no number is drawn beside a bar that does not run.
+    await expect.poll(barShare).toBeLessThan(0.95)
     await timedNotice.hover()
     await expect(bodyNoticePortal).toHaveAttribute('data-paused', 'true')
     await expect(progressBar).toHaveAttribute('data-paused', 'true')
     await expect(progressBar).toHaveCSS('animation-play-state', 'paused')
+    await expect.poll(barShare).toBeGreaterThan(0.99)
+    await expect(seconds).toHaveText('')
 
     // A notice with a `deadline` keeps the time of its limit: under the held column its seconds and its bar go on while
     // the column's own wait, and it ends at the limit without the column being left.
@@ -218,12 +224,18 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await page.mouse.move(5, 5)
     await expect(bodyNoticePortal).not.toHaveAttribute('data-paused', /.+/)
     await expect(progressBar).toHaveCSS('animation-play-state', 'running')
+    // Of six seconds the first is told by the bar alone; the number comes for the last five, and the buttons beside
+    // its room do not move when it does.
+    const closeTimed = timedNotice.getByRole('button', { name: 'Close the notice: Draft saved 9' })
+    const closeAt = await closeTimed.boundingBox()
+    await expect(seconds).toHaveText(/^[1-5]$/)
+    expect(await closeTimed.boundingBox()).toEqual(closeAt)
 
     // Keyboard focus on a control inside the notice pauses countdown; blurring outside resumes.
-    const closeTimed = timedNotice.getByRole('button', { name: 'Close the notice: Draft saved 9' })
     await closeTimed.focus()
     await expect(bodyNoticePortal).toHaveAttribute('data-paused', 'true')
     await expect(progressBar).toHaveCSS('animation-play-state', 'paused')
+    await expect(seconds).toHaveText('')
 
     await stage.getByRole('button', { name: 'Clear all' }).focus()
     await expect(bodyNoticePortal).not.toHaveAttribute('data-paused', /.+/)
@@ -261,6 +273,12 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await expect(disclosure).toBeVisible()
     await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
     await expect(disclosure).toContainText('+2')
+    // The count stands above the pile, out of every notice: the front one is as tall as it will be in the open list.
+    const front = bodyNoticePortal.locator('[data-part="root"][data-index="0"]')
+    await expect(bodyNoticePortal.locator('[data-part="root"] [data-toast-stack-toggle]')).toHaveCount(0)
+    const frontClosed = (await front.boundingBox())!
+    const countClosed = (await disclosure.boundingBox())!
+    expect(countClosed.y + countClosed.height).toBeLessThanOrEqual(frontClosed.y)
     await expect(olderNotice).toHaveCSS('pointer-events', 'none')
     await expect(olderNotice).toHaveCSS('opacity', '0')
     await expect(olderNotice.locator('[aria-hidden="true"][inert]')).toHaveCount(1)
@@ -274,18 +292,68 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await expect(olderNotice).toHaveCSS('opacity', '1')
     await expect(olderNotice.locator('[inert]')).toHaveCount(0)
     await expect(bodyNoticePortal.getByText('Draft saved 12')).toBeVisible()
+    // Open, the count is above the oldest notice and the front one has kept its place and its size.
+    expect(await front.boundingBox()).toEqual(frontClosed)
+    const oldestOpen = (await olderNotice.boundingBox())!
+    const countOpen = (await disclosure.boundingBox())!
+    expect(countOpen.y + countOpen.height).toBeLessThanOrEqual(oldestOpen.y)
 
     // Pressing Escape collapses the expanded stack without dismissing notices.
     await page.keyboard.press('Escape')
     await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
     await expect(bodyNoticePortal).toHaveAttribute('data-toast-layers', '2')
 
-    // Hovering the region also expands the stack, and clicking disclosure while hovered explicitly collapses it.
+    // A pointer that only crosses the pile (60 ms on it) holds nothing open: the pile opens when the pointer rests.
+    const openedByCrossing = await bodyNoticePortal.evaluate((region) => new Promise<boolean>((done) => {
+      let opened = false
+      const watch = new MutationObserver(() => {
+        if (!region.hasAttribute('data-toast-layers')) opened = true
+      })
+      watch.observe(region, { attributes: true, attributeFilter: ['data-toast-layers'] })
+      region.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }))
+      setTimeout(() => region.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' })), 60)
+      setTimeout(() => {
+        watch.disconnect()
+        done(opened)
+      }, 400)
+    }))
+    expect(openedByCrossing).toBe(false)
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
+
+    // Resting on the region expands the stack, and clicking disclosure while hovered explicitly collapses it.
     await bodyNoticePortal.hover()
     await expect(disclosure).toHaveAttribute('aria-expanded', 'true')
     await disclosure.click()
     await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
     await page.mouse.move(5, 5)
+
+    // With motion, a notice that arrives on the pile covers the front one only once it is in: at every frame one of
+    // the two is fully drawn, and the page never shows through both.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'premium' })
+    await stage.getByRole('button', { name: 'Animated' }).click()
+    await expect(bodyNoticePortal.getByText('Draft saved 14')).toBeVisible()
+    await waitFrames(page, 4)
+    const leastDrawn = bodyNoticePortal.evaluate((region) => new Promise<number>((done) => {
+      let least = 1
+      const from = performance.now()
+      const read = () => {
+        const drawn = [...region.querySelectorAll<HTMLElement>('[data-part="root"]')]
+          .filter((card) => card.dataset.index === '0' || card.dataset.index === '1')
+          .map((card) => Number(getComputedStyle(card).opacity))
+        least = Math.min(least, Math.max(...drawn))
+        if (performance.now() - from < 700) requestAnimationFrame(read)
+        else done(least)
+      }
+      requestAnimationFrame(read)
+    }))
+    await stage.getByRole('button', { name: 'Add plain' }).click()
+    expect(await leastDrawn).toBeGreaterThan(0.9)
+    await expect(disclosure).toContainText('+3')
+    await page.mouse.move(5, 5)
+    await stage.getByRole('button', { name: 'Animated' }).click()
+    await setBenchState(page, { motion: 'off' })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
 
     // `stack-down` and `stack-flat` render cleanly without overflow.
     for (const variant of ['stack-down', 'stack-flat'] as const) {
