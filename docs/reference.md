@@ -2514,7 +2514,9 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
 - `./theme.css` and `./fonts.css`: to `@import` in an app's own Tailwind CSS (with an `@source` on this package's
   `src`, and `@source not` on `src/internal/motion-impl.tsx`).
 - `./styles.css`: the compiled CSS, for a page that does not compile Tailwind itself.
-- DOM hooks an app can rely on: the stack of notices carries `data-toasts` (`TOASTS_ATTR`) and writes the room it takes
+- DOM hooks an app can rely on: the stack of notices carries `data-toasts` (`TOASTS_ATTR`), which keeps it pressable
+  above a modal `Dialog` or `Sheet` (a stack an app draws itself takes the same mark and is a live region, `role="status"`
+  or `aria-live`, so the modal layer does not hide it from assistive technology), and writes the room it takes
   at the bottom of the window to `--toasts-room` on the root (`TOASTS_ROOM_VAR`, only while notices show; sheets keep
   their foot above it with `SHEET_TOASTS_ROOM`, and a centred `Dialog` and the foot of a `Panel` keep their buttons
   above it by themselves); `AppShell` writes what it keeps at its foot (its actions, footer and `bottomBar`) to

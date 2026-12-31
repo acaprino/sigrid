@@ -117,7 +117,9 @@ export function findToasts(owner: Document, portal?: HTMLElement | undefined): H
 /**
  * Keeps the stack of notices pressable under a modal layer, which turns presses off on the whole page: the returned
  * function puts its own value back. `Dialog` asks Ark for it (`persistentElements`); Ark's drawer has no such prop, so
- * `Sheet` calls this. Without it a notice drawn above a sheet let every press through to the sheet under it.
+ * `Sheet` calls this. Without it a notice drawn above a sheet let every press through to the sheet under it. The stack
+ * is the one in the page when the layer opens. An app's own stack is also a live region (`role="status"`, `aria-live`
+ * or `data-live-announcer`): a modal layer hides everything else outside itself from assistive technology.
  */
 export function keepToastsPressable(owner: Document, portal?: HTMLElement | undefined): () => void {
   const stack = findToasts(owner, portal)

@@ -258,10 +258,12 @@ export default function SheetBench() {
         </SheetContent>
       </Sheet>
 
-      {/* An app's own notice in the layer of notices: a modal sheet under it must leave it pressable. */}
+      {/* An app's own notice in the layer of notices: a modal sheet under it must leave it pressable. It is a live
+          region (`role="status"`), as a stack of notices is: a modal layer hides from assistive technology everything
+          outside itself but live regions. */}
       {ownNotice
         ? createPortal(
-            <div {...{ [TOASTS_ATTR]: '' }} data-testid="own-notice" className={cn('fixed end-4 top-4', TOASTS_LAYER)}>
+            <div {...{ [TOASTS_ATTR]: '' }} role="status" data-testid="own-notice" className={cn('fixed end-4 top-4', TOASTS_LAYER)}>
               <Button variant="outline" size="sm" onClick={() => setNoticePresses((n) => n + 1)}>
                 Accept update
               </Button>

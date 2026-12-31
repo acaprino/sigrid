@@ -181,6 +181,8 @@ test('Sheet behavior, SheetBody scrolling, Dialog drawer, origin FLIP, RTL, resi
     await ownNotice.getByRole('button', { name: 'Accept update', exact: true }).click()
     await expect(telemetry).toContainText('notice:1')
     await expect(bottomSheet).toBeVisible()
+    // A live region stays out of what the modal layer hides from assistive technology.
+    await expect(ownNotice).not.toHaveAttribute('aria-hidden', 'true')
     await bottomSheet.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect(bottomSheet).toBeHidden()
     expect(await ownNotice.evaluate((el) => (el as HTMLElement).style.pointerEvents)).toBe('')
