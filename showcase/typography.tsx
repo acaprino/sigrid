@@ -2,18 +2,19 @@
 import * as React from 'react'
 import { useState } from 'react'
 import { FormField, ItemList, ItemRow, Metric, Prose } from '../src/components'
-import { BUNDLED_FONT_IDS, DEFAULT_FONT, THEME_TYPE_SCALES, applyFont, applyNumericFont, fontById, type FontId, type ThemeTypeScale } from '../src/index'
+import { BUNDLED_FONT_IDS, DEFAULT_FONT, SYSTEM_FONT, THEME_TYPE_SCALES, applyFont, applyNumericFont, fontById, type FontId, type ThemeTypeScale } from '../src/index'
 import { NavItem, NavList } from '../src/layout'
 import { Cluster, Column, Grid, Heading, Icon, Input, ProgressRing, Section, Select, Separator, Text, ToggleGroup, ToggleGroupItem, type SelectOption } from '../src/primitives'
 import { Section as ShowcaseSection } from './parts'
 import { cn } from '../src/lib/utils'
 
-const QUICK_FONTS: readonly FontId[] = ['instrument', 'figtree', 'plex', 'lexend', 'nunito']
+const QUICK_FONTS: readonly FontId[] = ['system', 'plex', 'instrument', 'lexend', 'nunito']
 
-const FONT_ROLES: Readonly<Record<(typeof BUNDLED_FONT_IDS)[number], string>> = {
-  instrument: 'Default UI · balanced',
-  plex: 'Technical · trading & ops',
-  inter: 'Neutral fallback sans',
+const FONT_ROLES: Readonly<Record<(typeof BUNDLED_FONT_IDS)[number] | typeof SYSTEM_FONT.id, string>> = {
+  system: 'Default UI · native OS hinted (Segoe UI / SF Pro)',
+  instrument: 'Editorial · Velina titles & prose',
+  plex: 'Hinted technical · trading & ops',
+  inter: 'Neutral geometric sans',
   lexend: 'ADHD · low crowding',
   atkinson: 'High glyph clarity',
   nunito: 'Kinetic text and titles',
@@ -26,13 +27,13 @@ const FONT_ROLES: Readonly<Record<(typeof BUNDLED_FONT_IDS)[number], string>> = 
   mono: 'Code & telemetry mono',
   geist: 'Maps and workspaces',
   'geist-mono': 'Coordinates and time',
-  'plex-mono': 'Prices and positions',
+  'plex-mono': 'Hinted prices and positions',
   jakarta: 'Geometric display figures',
 }
 
-type FontSelectOption = SelectOption & { fontId: (typeof BUNDLED_FONT_IDS)[number] }
+type FontSelectOption = SelectOption & { fontId: (typeof BUNDLED_FONT_IDS)[number] | typeof SYSTEM_FONT.id }
 
-const BUNDLED_OPTIONS: FontSelectOption[] = BUNDLED_FONT_IDS.map((id) => ({
+const BUNDLED_OPTIONS: FontSelectOption[] = [SYSTEM_FONT.id, ...BUNDLED_FONT_IDS].map((id) => ({
   value: id,
   fontId: id,
   label: fontById(id).label,
@@ -106,7 +107,7 @@ export function Typography() {
   const [place, setPlace] = useState<'overview' | 'settings'>('overview')
   const [font, setFont] = useState<FontId>(DEFAULT_FONT)
   const [numericFont, setNumericFont] = useState<'inherit' | FontId>('archivo')
-  const [stroke, setStroke] = useState('1.5')
+  const [stroke, setStroke] = useState('1.75')
   const [typeScale, setTypeScale] = useState<ThemeTypeScale>('default')
   const scale = typeScale === 'default' ? undefined : typeScale
   const [measures, setMeasures] = useState<readonly string[]>([])
@@ -214,8 +215,8 @@ export function Typography() {
             <Column gap="xs" align="start">
               <Text variant="strong">Icon stroke</Text>
               <ToggleGroup aria-label="Icon stroke" value={stroke} onValueChange={setStroke}>
-                <ToggleGroupItem value="1.25">1.25 px</ToggleGroupItem>
                 <ToggleGroupItem value="1.5">1.5 px</ToggleGroupItem>
+                <ToggleGroupItem value="1.75">1.75 px</ToggleGroupItem>
                 <ToggleGroupItem value="2">2 px</ToggleGroupItem>
               </ToggleGroup>
             </Column>

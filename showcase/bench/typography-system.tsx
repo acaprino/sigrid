@@ -38,6 +38,7 @@ import {
 import { FormField, Metric } from '../../src/components'
 
 const BODY_FONT_IDS: readonly FontId[] = [
+  'system',
   'instrument',
   'plex',
   'lexend',
@@ -45,7 +46,6 @@ const BODY_FONT_IDS: readonly FontId[] = [
   'nunito',
   'serif',
   'geist',
-  'system',
 ]
 
 const BODY_FONT_OPTIONS: readonly SelectOption[] = BODY_FONT_IDS.map((id) => ({

@@ -131,7 +131,7 @@ test('useSchemeCommands accepts a complete ThemePreset and applies its fonts, de
     </CommandsProvider>,
   )
   expect(root.getAttribute('data-theme')).toBe('starter')
-  expect(root.getAttribute('data-font')).toBe('inter')
+  expect(root.getAttribute('data-font')).toBeNull()
   expect(root.getAttribute('data-chrome')).toBe('quiet')
   expect(root.getAttribute('data-scheme')).toBe('light')
 })

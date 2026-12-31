@@ -4,6 +4,7 @@
 // internal chrome glyph inheritance (`Select`), `MorphIcon` (`plus` & `menu`) active morphing, RTL mirroring and touch.
 import * as React from 'react'
 import {
+  ICON_STROKE_LIMITS,
   IconProvider,
   useIconPack,
   useIconSettings,
@@ -123,7 +124,7 @@ function ActivePackTelemetry({
   const settings = useIconSettings()
   return (
     <Text variant="muted" data-testid="icons-telemetry">
-      pack:{pack.id} filled:{String(filled)} plus:{String(plusActive)} menu:{String(menuActive)} stroke:{settings.strokeWidth ?? 1.5} cap:{settings.cap ?? 'pack'} duotone:{String(sharpDuotone)}
+      pack:{pack.id} filled:{String(filled)} plus:{String(plusActive)} menu:{String(menuActive)} stroke:{settings.strokeWidth ?? ICON_STROKE_LIMITS.default} cap:{settings.cap ?? 'pack'} duotone:{String(sharpDuotone)}
     </Text>
   )
 }

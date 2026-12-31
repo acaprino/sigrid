@@ -160,7 +160,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   for (const scheme of ['light', 'dark'] as const) {
     const { colors, shape } = tokensFor(andante, scheme)
     expect([colors.paper, colors['sidebar-paper'], colors.line]).toEqual(
-      scheme === 'light' ? ['#ffffff', '#fcfaf8', '#eeeeee'] : ['#1f1f1f', '#262626', '#3d3d3d'],
+      scheme === 'light' ? ['#ffffff', '#f5f1ec', '#dcd8d3'] : ['#1f1f1f', '#262626', '#3d3d3d'],
     )
     expect(shape).toMatchObject({ '--radius-checkbox': '9999px', '--radius-button': '6px', '--radius-sm': '4px' })
     const fill = ANDANTE_THEME.look.ownAccent![scheme]!.fill
@@ -181,7 +181,7 @@ test('every theme preset is pure declarative data over the base engine with zero
 
   expect(themePresetById('velina')).toBe(VELINA_THEME)
   expect(VELINA_THEME).toMatchObject({
-    font: 'instrument', heading: { font: 'instrument', weight: 400 },
+    font: 'plex', heading: { font: 'instrument', weight: 400 },
     numeric: { font: 'plex-mono' }, monoFont: 'plex-mono',
     look: { typeScale: 'swiss', harmony: 'monochromatic', elevation: 'hairline' },
   })
@@ -197,7 +197,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   const ashfall = themeSpec({ theme: 'ashfall' })
   const ashLight = tokensFor(ashfall, 'light').colors as Record<string, string>
   const ashDark = tokensFor(ashfall, 'dark').colors as Record<string, string>
-  expect([ashLight['paper'], ashLight['raised'], ashDark['paper'], ashDark['raised']]).toEqual(['#ffffff', '#ffffff', '#111214', '#18191d'])
+  expect([ashLight['paper'], ashLight['raised'], ashDark['paper'], ashDark['raised']]).toEqual(['#ffffff', '#ffffff', '#131518', '#1a1d22'])
   expect(tokensFor(ashfall, 'light').attributes).toMatchObject({
     'data-elevation': 'hairline',
     'data-room': 'airy',
@@ -213,7 +213,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(nest('kinetic')).toBe('6px')
   expect(tokensFor(ashfall, 'light').shape['--radius-nest']).toBe('6px')
   expect(themePresetById('ashfall').density.control.md).toBe(36)
-  expect(themePresetById('ashfall').font).toBe('inter')
+  expect(themePresetById('ashfall').font).toBe('system')
   expect(themePresetById('ashfall').iconPack).toBe('lucide')
 
   // The form of the passing light is the theme's: Neo-Tokyo asks for the laser, the others keep the sheen.
@@ -234,7 +234,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(dd.room).toBe('snug')
   expect(dd.radii?.chip).toBe(4)
   expect(themePresetById('dreamdiver').density.control.md).toBe(32)
-  expect(themePresetById('dreamdiver').font).toBe('instrument')
+  expect(themePresetById('dreamdiver').font).toBe('system')
   expect(themePresetById('dreamdiver').motion).toEqual({ ease: 'fluent', pace: 0.9, figures: 'fast' })
 
   expect(extendTheme('kinetic', { motion: { pace: 1.2 } }).motion).toEqual({ ease: 'ease-out', pace: 1.2, figures: 'normal' })

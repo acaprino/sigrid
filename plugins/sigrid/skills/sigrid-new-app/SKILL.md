@@ -47,7 +47,9 @@ After installation, locate the toolkit from the new app with
 toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run dev` to try the app.
 
 - Set the theme and brand seed in `src/look.ts`. Preview it with `npm exec --no -- sigrid-colors '#00857a'`.
-  Use “How to apply the rules” in the installed `DESIGN.md`. The app owns the frame.
+  Use “How to apply the rules” and “Native-First GUI Craft” in the installed `DESIGN.md`. The starter uses native-first
+  Ashfall (`SYSTEM_FONT` with OS hinting, `0em` UI tracking `<= 16px`, optically scaled `1.75` Lucide icons at full
+  contrast and defined panes). The app owns the frame.
   Follow `sigrid-theme` for the icon pack and type scale. Choose heading size by role and
   level by outline. Keep one page heading, at most one solid primary per region and none in menus.
   Follow “Reading and copying text” in the installed `docs/reference.md`. Use natural case,
@@ -97,6 +99,6 @@ root (using `@acaprino/sigrid/tauri` hooks and `TAURI_PERMISSIONS` rather than a
 Follow the generated instructions. Use the installed `docs/checks.md` when available to read the report.
 Verify that `own-class` ran. Inspect interactive rows at rest, on hover, keyboard focus, active press and
 selection where supported. Follow “Measure a state after an interaction” for highlight spacing.
-Verify the first task, navigation and Undo on a phone-sized and wide screen. Try the first action with
+Verify the first task, navigation, 100% desktop DPI crispness (text, 16px icons, pane dividers and bordered fields) and Undo on a phone-sized and wide screen. Try the first action with
 motion off, after enabling it in Settings and with system reduced motion. Report the project path,
 how to run it and what you could and could not verify.

@@ -5,6 +5,7 @@ import {
   ICON_SECONDARY_TONES,
   ICON_STROKE_CAPS,
   ICON_STROKE_JOINS,
+  ICON_STROKE_LIMITS,
   ICON_STROKE_PRESETS,
   IconProvider,
   isIconSecondaryTone,
@@ -93,7 +94,7 @@ const gridOptions = (values: readonly string[]) => values.map(value => ({
 const STROKE_OPTIONS = ICON_STROKE_PRESETS.map(value => ({
   value: String(value),
   label: `${value} px`,
-  description: value === 1.5 ? 'Toolkit default' : undefined,
+  description: value === ICON_STROKE_LIMITS.default ? 'Toolkit default (scales optically)' : undefined,
 }))
 
 const CAP_OPTIONS = [
@@ -204,10 +205,10 @@ export function IconStyleFields({
             size="sm"
             aria-label="Stroke weight"
             options={STROKE_OPTIONS}
-            value={String(settings?.strokeWidth ?? 1.5)}
+            value={String(settings?.strokeWidth ?? ICON_STROKE_LIMITS.default)}
             onValueChange={next => {
               const parsed = Number(next)
-              patch({ strokeWidth: parsed === 1.5 ? undefined : parsed })
+              patch({ strokeWidth: parsed === ICON_STROKE_LIMITS.default ? undefined : parsed })
             }}
           />
         </Column>

@@ -11,7 +11,8 @@ export const APP = { id: 'sigrid-app', name: 'Sigrid app' }
  * The complete theme of the app: pick one of Sigrid's built-in themes (`dreamdiver`, `neotokyo`, `margin`,
  * `kinetic`, `ashfall`, `meridian`, `brera`, `andante`, `velina`, `lume`) and override only what is yours — typically `color` (the single brand seed colour from which
  * the OKLCH engine computes light & dark tokens), optional `harmony` (`monochromatic`, `complementary`, `analogous`,
- * `tetradic`), `spot`, `density` or `font`. Preview a seed with `npm exec --no -- sigrid-colors` followed by the quoted colour.
+ * `tetradic`), `spot`, `density` or `font`. Ashfall defaults to native OS-hinted `SYSTEM_FONT`, crisp 1px hairlines and
+ * defined pane separation for 96 DPI and HiDPI GUIs alike. Preview a seed with `npm exec --no -- sigrid-colors` followed by the quoted colour.
  */
 export const THEME = extendTheme('ashfall', {
   id: APP.id,

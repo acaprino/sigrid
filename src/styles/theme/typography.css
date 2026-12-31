@@ -131,11 +131,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The system's font as the interface font (`SYSTEM_FONT`, written by `applyFont` as `data-font`): the monospace of
-   keys and code is the system's own too, Cascadia where it is. Nothing is shipped or fetched. Outside the layers, so
-   it wins over the `@theme` value on the same element. */
+/* Explicit `data-font="system"` scope (e.g. a nested preview inside a web-font parent): restores the native OS UI
+   and monospace stacks with zero fetched font files. Outside the layers so it overrides inherited tokens. */
 [data-font="system"] {
-  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 /* Split paths and identifiers only when a whole word would escape the line. */

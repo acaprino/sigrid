@@ -84,11 +84,20 @@ in every app), the same keys and gestures, the same rules (R1 to R15). Every app
 looks the same: the same surfaces, shadows, spacing, type, icons and motion. From one theme to the next the look
 differs: `margin` is a dense square desktop terminal,
 `kinetic` pairs Nunito text, Figtree figures and Phosphor icons for mobile sports nutrition and wellness,
-`ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
+`ashfall` is a crisp native workspace with defined cool-gray panes, 1px hairlines and OS-hinted system type, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
 `brera` is a boardroom report console with a navy title bar, ivory paper and serif figures,
 `andante` has warm surfaces, round checkboxes and system type, `velina` pairs warm paper and white sheets
 with Instrument Sans titles and IBM Plex Mono figures, and `lume` pairs system type with tactile controls
-and progressively lighter groups, sheets and menus in dark mode. A theme only chooses among the parts
+and progressively lighter groups, sheets and menus in dark mode.
+**Native-first GUI craft (owner's rule of 2026-12-31, defined in [DESIGN.md](DESIGN.md#native-first-gui-craft-owners-rule-of-2026-12-31)):**
+Sigrid is engineered above all for native-like web-based GUIs that render crisply at 96 DPI (100% Windows) as well as
+macOS Retina and phones. `BASE_THEME`, `ashfall`, `dreamdiver`, `meridian`, `andante` and `lume` default to `SYSTEM_FONT`
+(native OS hinting and `opsz`, zero WOFF2 payload, `0em` tracking `<= 16px`), while `margin`, `neotokyo`, `brera` and
+`velina` pair TrueType-hinted `IBM Plex Sans` body text with their signature heading/display faces (`Chakra Petch`,
+`Source Serif 4`, `Instrument Sans`, and `Geist` on `meridian`); 24px-grid icons scale optically at `1.75`
+(`~1.17px` at 16px, no `non-scaling-stroke`, full `opacity-100` in buttons; `FLUENT_ICONS` and `OMAKASE_ICONS` 16px
+provide native desktop grids), and every theme keeps unmistakable `~1.33–1.50:1` hairlines, sidebar separation and
+selection contrast at rest. A theme only chooses among the parts
 and base-engine dials Sigrid already has; it never brings a part or stylesheet of its own. A form a theme needs and
 Sigrid lacks is added to Sigrid, generic, and then chosen. **The frame is the app's, never the theme's (the owner's
 rule of 2026-12-13, which replaces that of 2026-12-10):** the window around an app (the title bar and its height, where
@@ -173,10 +182,13 @@ complete generic preset or `colorPalette` for a standalone palette. Preview a se
 Do not override tokens, classes or styles in the app.
 
 Choose [typographic roles](docs/reference.md#typographic-roles-and-type-scales) before choosing faces.
+Keep the OS-hinted `SYSTEM_FONT` baseline for desktop workspaces (or TrueType-hinted `IBM Plex Sans` when a single
+cross-platform face is required) and leave `<= 16px` UI text at `0em` tracking; treat unhinted OFL web fonts as
+deliberate expressive choices verified at 96 DPI.
 Use `Heading` for the visual role and its level for the outline, `Text` for body and supporting text,
 `Text numeric` for aligned values. Keep code separate. Let the theme set weights, spacing and case.
 Follow [Reading and copying text](docs/reference.md#reading-and-copying-text). Verify hierarchy,
-long names, 200% text and copying across hosts. Recover clipped labels with touch and keyboard in both schemes.
+long names, 200% text, 100% desktop DPI crispness and copying across hosts. Recover clipped labels with touch and keyboard in both schemes.
 
 Pass the same scheme options to `applyKeptScheme` before paint and `useSchemeCommands` inside
 `CommandsProvider`. The command palette offers Light, Dark and System. Keep motion and sounds opt-in.

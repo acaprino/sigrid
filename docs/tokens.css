@@ -329,7 +329,7 @@
   --radius-check: 9999px;
   --radius-chip: 6px;
   --radius-checkbox: 4px;
-  --icon-stroke: 1.5;
+  --icon-stroke: 1.75;
   --icon-cap: round;
   --icon-join: round;
   --border-width: 1px;
@@ -380,10 +380,10 @@
   --text-xs--letter-spacing: 0em;
   --text-sm: 0.875rem;
   --text-sm--line-height: calc(1.25 / 0.875);
-  --text-sm--letter-spacing: -0.006em;
+  --text-sm--letter-spacing: 0em;
   --text-base: 1rem;
   --text-base--line-height: 1.5;
-  --text-base--letter-spacing: -0.011em;
+  --text-base--letter-spacing: 0em;
   --text-lg: 1.125rem;
   --text-lg--line-height: calc(1.5 / 1.125);
   --text-lg--letter-spacing: -0.015em;
@@ -400,8 +400,8 @@
   --text-4xl--line-height: calc(2.75 / 2.5);
   --text-4xl--letter-spacing: -0.032em;
   --tracking-overline: 0.08em;
-  --font-sans: "Instrument Sans", "Inter", system-ui, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;

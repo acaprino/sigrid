@@ -84,9 +84,10 @@
     word-spacing: normal;
   }
   /* The space of Instrument Sans is 0.2em, a fifth narrower than in the other faces, and in a title or a short label two
-     words read as one. The default face alone (it writes no `data-font`) gets the difference back. A field inherits it,
-     so that the text drawn over a field lines up with what is typed. Monospaced text keeps its own columns. */
-  :root:not([data-font]) {
+     words read as one. Apply the difference only when Instrument Sans is selected so native system faces keep their
+     own metrics. A field inherits it so typed text lines up; monospaced and numeric text keep their own columns. */
+  [data-font="instrument"] {
+    &,
     & body,
     & h1,
     & h2,

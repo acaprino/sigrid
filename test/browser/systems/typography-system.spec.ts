@@ -149,7 +149,7 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     await expect(textBody).toHaveAttribute('data-variant', 'body')
     await expect(textMuted).toHaveAttribute('data-variant', 'muted')
     await expect(textKicker).toHaveAttribute('data-variant', 'kicker')
-    expect(sBody.fontFamily).toMatch(/Instrument Sans/)
+    expect(sBody.fontFamily).toMatch(/Segoe UI|system-ui/i)
     // Engines can report "auto" for selection inherited from the work area.
     // Exercise the gesture so that a non-selectable ancestor cannot pass.
     await textBody.dblclick({ position: { x: 12, y: 10 } })
@@ -213,8 +213,12 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     await expect(scope).toHaveAttribute('data-font', 'lexend')
     expect((await readStyle(textBody)).fontFamily).toMatch(/Lexend/)
 
+    await pickSelectOption(page, stage, 'Body font', 'Instrument Sans')
+    await expect(scope).toHaveAttribute('data-font', 'instrument')
+    expect((await readStyle(textBody)).fontFamily).toMatch(/Instrument Sans/)
+
     await pickSelectOption(page, stage, 'Body font', 'System')
-    await expect(scope).toHaveAttribute('data-font', 'system')
+    await expect(scope).not.toHaveAttribute('data-font')
     expect((await readStyle(textBody)).fontFamily).toMatch(/Segoe UI|system-ui/i)
     expect((await readStyle(textMono)).fontFamily).toMatch(/Cascadia|Consolas|monospace/i)
 
@@ -265,9 +269,9 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     expect(inheritedNum.fontFamily).toMatch(/IBM Plex Sans/)
     expect(inheritedNum.fontVariantNumeric).toContain('tabular-nums')
 
-    await pickSelectOption(page, stage, 'Body font', 'Instrument Sans')
+    await pickSelectOption(page, stage, 'Body font', 'System')
     await expect(scope).not.toHaveAttribute('data-font')
-    expect((await readStyle(textBody)).fontFamily).toMatch(/Instrument Sans/)
+    expect((await readStyle(textBody)).fontFamily).toMatch(/Segoe UI|system-ui/i)
   })
 
   await test.step('all exported THEME_TYPE_SCALES (default, dense, editorial, telemetry, expressive, swiss) update computed sizes/weights/case and pass auditPage', async () => {
