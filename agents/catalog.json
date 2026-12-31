@@ -274,6 +274,7 @@
    "variants": [],
    "corners": [],
    "grid": 24,
+   "stroke": "1.35",
    "settings": [
     "strokeWidth",
     "cap",
@@ -290,6 +291,7 @@
    "variants": [],
    "corners": [],
    "grid": 24,
+   "stroke": "2",
    "settings": [
     "strokeWidth",
     "cap",
@@ -308,6 +310,7 @@
    ],
    "corners": [],
    "grid": 24,
+   "stroke": "2",
    "settings": [
     "strokeWidth",
     "cap",
@@ -344,6 +347,7 @@
    "variants": [],
    "corners": [],
    "grid": 24,
+   "stroke": "1.5",
    "settings": [
     "strokeWidth",
     "cap",
@@ -402,6 +406,7 @@
     "round"
    ],
    "grid": 24,
+   "stroke": "2",
    "settings": [
     "strokeWidth",
     "cap",
@@ -427,6 +432,7 @@
     "round"
    ],
    "grid": 24,
+   "stroke": "2",
    "settings": [
     "strokeWidth",
     "cap",
@@ -447,6 +453,7 @@
    ],
    "corners": [],
    "grid": 24,
+   "stroke": "2",
    "settings": [
     "strokeWidth",
     "cap",
@@ -480,6 +487,7 @@
    ],
    "corners": [],
    "grid": 24,
+   "stroke": "1.75",
    "settings": [
     "strokeWidth",
     "cap",
@@ -551,6 +559,7 @@
     20,
     24
    ],
+   "stroke": "2.25 at 16px, 1.8 at 20px, 1.5 at 24px",
    "settings": [
     "strokeWidth",
     "cap",
@@ -2152,7 +2161,7 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared SVG glyph factory for Sigrid icon packs.\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Sharp styles mark `data-glyph-sharp=\"\"` (`butt`/`miter`) or `data-glyph-sharp=\"square\"` (`square`/`miter`),\nwhile `Dreamdiver` marks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins.\nMulti-layer secondary shapes (`opacity`, `fillOpacity`, `strokeOpacity`) mark `data-glyph-sec` so `IconProvider` and\n`applyIconSettings` can tune secondary opacity and accent tone across all duotone, two-tone, duocolor and bulk packs.\nFilled-contour glyphs (`Phosphor`, `Remix`, `MingCute`, `Omakase` filled/bold) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.\nA set that draws an icon once for each size (`fits`) gets the drawing made for the size it is drawn at, with the\nstroke its author fitted to it (`data-glyph-fit`); `src/internal/glyph-fit.ts` reads the size.",
+     "about": "Shared SVG glyph factory for Sigrid icon packs.\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke, at the stroke their set's author drew them\nwith (`--glyph-stroke`: the toolkit sets none of its own, and `--font-icon-stroke` is a stroke the app chose).\nSharp styles mark `data-glyph-sharp=\"\"` (`butt`/`miter`) or `data-glyph-sharp=\"square\"` (`square`/`miter`),\nwhile `Dreamdiver` marks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins.\nMulti-layer secondary shapes (`opacity`, `fillOpacity`, `strokeOpacity`) mark `data-glyph-sec` so `IconProvider` and\n`applyIconSettings` can tune secondary opacity and accent tone across all duotone, two-tone, duocolor and bulk packs.\nFilled-contour glyphs (`Phosphor`, `Remix`, `MingCute`, `Omakase` filled/bold) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.\nA set that draws an icon once for each size (`fits`) gets the drawing made for the size it is drawn at, with the\nstroke its author fitted to it; `src/internal/glyph-fit.ts` reads the size.",
      "also": [
       "Glyph",
       "GlyphProps"
@@ -2183,7 +2192,7 @@
         {
          "name": "strokeWidth",
          "type": "number | null",
-         "doc": "Shared outline stroke width on the 24px grid (1 to 2.5; 1.75 by default, scaling optically to ~1.17px at 16px). Applies to stroke-rendered icon packs."
+         "doc": "One outline stroke width for every stroke-rendered icon, on the 24px grid (1 to 2.5). Omit to keep the stroke each set was drawn with."
         },
         {
          "name": "cap",
@@ -2280,7 +2289,7 @@
         {
          "name": "strokeWidth",
          "type": "number | null",
-         "doc": "Shared outline stroke width on the 24px grid (1 to 2.5; 1.75 by default, scaling optically to ~1.17px at 16px). Applies to stroke-rendered icon packs."
+         "doc": "One outline stroke width for every stroke-rendered icon, on the 24px grid (1 to 2.5). Omit to keep the stroke each set was drawn with."
         },
         {
          "name": "cap",
@@ -2327,8 +2336,8 @@
       "ICON_SETTING_VARIABLES": "CSS custom properties written by `applyIconSettings` (alongside `--font-icon-stroke`).",
       "ICON_STROKE_CAPS": "Terminal cap choices for stroke-rendered icon packs (`'round'`, `'butt'` or `'square'`).",
       "ICON_STROKE_JOINS": "Corner join choices for stroke-rendered icon packs (`'round'`, `'miter'` or `'bevel'`).",
-      "ICON_STROKE_LIMITS": "Supported numeric range for outline icon stroke widths in 24px viewBox units.",
-      "ICON_STROKE_PRESETS": "Standard stroke-width presets on the 24px vector grid (scales optically with icon size: 1.75 draws ~1.17px at 16px, ~1.02px at 14px)."
+      "ICON_STROKE_LIMITS": "Supported numeric range for a chosen outline icon stroke width, in 24px viewBox units. There is no default: with no choice, each set keeps the stroke its author drew it with.",
+      "ICON_STROKE_PRESETS": "Stroke widths an app or a person can choose, on the 24px vector grid (a stroke scales with the icon: 2 draws ~1.33px at 16px)."
      }
     },
     {
@@ -5733,7 +5742,7 @@
         {
          "name": "iconStroke",
          "type": "number",
-         "doc": "Shared standard icon stroke on the 24px grid (scales optically with icon size). Omit to inherit the default (1.75)."
+         "doc": "A stroke for every stroke icon, on the 24px grid (it scales with the icon). Omit to keep the stroke each set was drawn with."
         }
        ]
       },
@@ -9493,7 +9502,7 @@
     },
     {
      "file": "src/primitives/morph-icon.tsx",
-     "about": "A geometric toggle icon that morphs smoothly between its resting and active states (`menu` three horizontal bars to\nan X with the outer bars rotating ±45°, or `plus` rotating 45° into an X). Uses Sigrid's shared icon stroke width\n(`--icon-stroke`) and follows the active icon pack's cap style; motion runs through the registry (`icon-morph`) only\nafter the first paint and respects reduced motion.",
+     "about": "A geometric toggle icon that morphs smoothly between its resting and active states (`menu` three horizontal bars to\nan X with the outer bars rotating ±45°, or `plus` rotating 45° into an X). Follows the active icon pack's stroke at\nthe size it is drawn at and its cap style, so it sits beside that pack's icons; motion runs through the registry\n(`icon-morph`) only after the first paint and respects reduced motion.",
      "components": [
       {
        "name": "MorphIcon",

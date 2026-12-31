@@ -776,7 +776,7 @@ function shapeOf(theme: ThemeDef, scheme: ThemeScheme): Record<string, string> {
     '--radius-nest': `${Math.min(6, lg)}px`,
     '--radius-button': `${own?.button ?? md}px`, '--radius-check': '9999px', '--radius-chip': `${own?.chip ?? md}px`,
     '--radius-checkbox': `${own?.checkbox ?? (theme.chrome === 'tactile' ? 9999 : sm)}px`,
-    '--icon-stroke': '1.75', '--icon-cap': 'round', '--icon-join': 'round',
+    '--icon-cap': 'round', '--icon-join': 'round',
     '--border-width': '1px',
     ...Object.fromEntries(ELEVATIONS.map((level) => [`--elevation-${level}`, `var(--elevation-${scheme}-${level})`])),
   }

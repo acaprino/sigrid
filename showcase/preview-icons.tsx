@@ -5,7 +5,6 @@ import {
   ICON_SECONDARY_TONES,
   ICON_STROKE_CAPS,
   ICON_STROKE_JOINS,
-  ICON_STROKE_LIMITS,
   ICON_STROKE_PRESETS,
   IconProvider,
   isIconSecondaryTone,
@@ -92,15 +91,12 @@ const gridOptions = (values: readonly string[]) => values.map((value, index) => 
   description: index === 0 ? 'The drawing made for each size' : `The ${value}px drawing at every size`,
 }))
 
-const STROKE_OPTIONS = ICON_STROKE_PRESETS.map(value => ({
-  value: String(value),
-  label: `${value} px`,
-  description: value === ICON_STROKE_LIMITS.default ? 'Toolkit default (scales optically)' : undefined,
-}))
-// A set with a stroke fitted to each of its drawings keeps it until a person chooses another.
-const FITTED_STROKE_OPTIONS = STROKE_OPTIONS.map(option => (option.value === String(ICON_STROKE_LIMITS.default)
-  ? { ...option, label: 'Fitted', description: 'The stroke the set fitted to each size' }
-  : option))
+// A set keeps the stroke its author drew it with until a person chooses another.
+const AS_DRAWN = 'drawn'
+const strokeOptions = (drawn: string | undefined) => [
+  { value: AS_DRAWN, label: 'As drawn', description: drawn ? `The set's own stroke: ${drawn}` : "The set's own stroke" },
+  ...ICON_STROKE_PRESETS.map(value => ({ value: String(value), label: `${value} px` })),
+]
 
 const CAP_OPTIONS = [
   { value: 'pack', label: 'Pack default' },
@@ -209,12 +205,9 @@ export function IconStyleFields({
           <Select
             size="sm"
             aria-label="Stroke weight"
-            options={ICON_PACK_IMPORTS[id].sizes ? FITTED_STROKE_OPTIONS : STROKE_OPTIONS}
-            value={String(settings?.strokeWidth ?? ICON_STROKE_LIMITS.default)}
-            onValueChange={next => {
-              const parsed = Number(next)
-              patch({ strokeWidth: parsed === ICON_STROKE_LIMITS.default ? undefined : parsed })
-            }}
+            options={strokeOptions(ICON_PACK_IMPORTS[id].stroke)}
+            value={settings?.strokeWidth != null ? String(settings.strokeWidth) : AS_DRAWN}
+            onValueChange={next => patch({ strokeWidth: next === AS_DRAWN ? undefined : Number(next) })}
           />
         </Column>
       )}

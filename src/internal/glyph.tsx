@@ -1,13 +1,14 @@
 // Shared SVG glyph factory for Sigrid icon packs.
-// Outline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`
-// via `data-glyph=""`. Sharp styles mark `data-glyph-sharp=""` (`butt`/`miter`) or `data-glyph-sharp="square"` (`square`/`miter`),
+// Outline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke, at the stroke their set's author drew them
+// with (`--glyph-stroke`: the toolkit sets none of its own, and `--font-icon-stroke` is a stroke the app chose).
+// Sharp styles mark `data-glyph-sharp=""` (`butt`/`miter`) or `data-glyph-sharp="square"` (`square`/`miter`),
 // while `Dreamdiver` marks `data-glyph-cap="butt"` to preserve crisp `butt` terminals with calm `round` joins.
 // Multi-layer secondary shapes (`opacity`, `fillOpacity`, `strokeOpacity`) mark `data-glyph-sec` so `IconProvider` and
 // `applyIconSettings` can tune secondary opacity and accent tone across all duotone, two-tone, duocolor and bulk packs.
 // Filled-contour glyphs (`Phosphor`, `Remix`, `MingCute`, `Omakase` filled/bold) render with `fill="currentColor"` and
 // `data-glyph="fill"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.
 // A set that draws an icon once for each size (`fits`) gets the drawing made for the size it is drawn at, with the
-// stroke its author fitted to it (`data-glyph-fit`); `src/internal/glyph-fit.ts` reads the size.
+// stroke its author fitted to it; `src/internal/glyph-fit.ts` reads the size.
 import {
   createContext,
   createElement,
@@ -21,7 +22,7 @@ import {
   type RefAttributes,
   type SVGProps,
 } from 'react'
-import { useGlyphFit } from './glyph-fit'
+import { fitIndex, useGlyphFit } from './glyph-fit'
 
 /** SVG attributes for a glyph. The icon set owns its stroke weight unless `IconProvider` or theme settings override it. */
 export type GlyphProps = Omit<SVGProps<SVGSVGElement>, 'ref' | 'strokeWidth'>
@@ -58,8 +59,6 @@ export interface SvgGlyphOptions {
   readonly slash?: readonly string[]
   /** The drawings of this glyph by size, ascending. The glyph takes the one for the size it is drawn at, with its stroke. */
   readonly fits?: readonly GlyphFit[]
-  /** One drawing fitted to its `stroke`: it keeps that stroke where the app sets none, at every size. */
-  readonly fitted?: boolean
 }
 
 /** Internal resolved SVG attributes supplied by `IconProvider` when local icon rendering settings are active. */
@@ -78,12 +77,22 @@ export function useActiveIconStyle(): ActiveIconStyle | null {
 /** Every drawing produced by the toolkit's icon packs, plus pack-aware chrome proxies (`isGlyph`). */
 const DRAWINGS = new WeakSet<object>()
 const GLYPH_CAPS = new WeakMap<object, 'round' | 'butt' | 'square'>()
+const GLYPH_STROKES = new WeakMap<object, (px: number) => number>()
 
-/** Register a glyph component so `Button` recognizes it for optical padding and `MorphIcon` can match its native cap. */
-export function registerGlyph<T extends object>(drawing: T, cap?: 'round' | 'butt' | 'square'): T {
+/**
+ * Register a glyph component so `Button` recognizes it for optical padding and `MorphIcon` can match its native cap
+ * and the stroke its set draws at a size.
+ */
+export function registerGlyph<T extends object>(drawing: T, cap?: 'round' | 'butt' | 'square', strokeAt?: (px: number) => number): T {
   DRAWINGS.add(drawing)
   if (cap) GLYPH_CAPS.set(drawing, cap)
+  if (strokeAt) GLYPH_STROKES.set(drawing, strokeAt)
   return drawing
+}
+
+/** The stroke a registered stroke glyph draws at a size in CSS pixels, on the 24px grid (`undefined` for filled-contour glyphs). */
+export function glyphStroke(type: unknown, px: number): number | undefined {
+  return typeof type === 'object' && type !== null ? GLYPH_STROKES.get(type)?.(px) : undefined
 }
 
 /** Native stroke-linecap of a registered stroke glyph (`undefined` for filled-contour glyphs). */
@@ -139,7 +148,11 @@ interface StrokeDrawing {
   readonly children: ReactNode
   readonly slash: readonly string[] | undefined
   readonly stroke: number
+  /** The stroke for the stylesheet, built once: a glyph with no style of its own allocates nothing when it draws. */
+  readonly style: CSSProperties
 }
+
+const strokeStyle = (stroke: number) => ({ '--glyph-stroke': stroke }) as CSSProperties
 
 /** A stroke glyph from SVG shape nodes (`path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`) on the 24px grid. */
 export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'standard' | 'emphasis' | SvgGlyphOptions = 'standard'): Glyph {
@@ -149,24 +162,28 @@ export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'st
   const sharp = sharpMode !== undefined
   const cap = sharpMode === 'square' ? 'square' : sharpMode === '' ? 'butt' : (opts.cap ?? 'round')
   const solid = opts.solidFillNoStroke === true
+  const ownStroke = weight === 'emphasis' ? 2.5 : (opts.stroke ?? 2)
   const own: StrokeDrawing = {
     children: buildNodes(nodes, solid),
     slash: opts.slash && opts.slash.length > 0 ? opts.slash : undefined,
-    stroke: weight === 'emphasis' ? 2.5 : (opts.stroke ?? 2),
+    stroke: ownStroke,
+    style: strokeStyle(ownStroke),
   }
   const fits = opts.fits && opts.fits.length > 0 ? opts.fits : undefined
   const sizes = fits?.map((fit) => fit.size)
   // An emphasised glyph keeps its own heavier stroke, which no rule replaces.
-  const fitted = weight !== 'emphasis' && (fits !== undefined || opts.fitted === true)
+  const standard = weight !== 'emphasis'
   // A drawing is built when a glyph first takes it: most sizes are never drawn.
   const built: Array<StrokeDrawing | undefined> = []
   const drawingAt = (index: number): StrokeDrawing => {
     const fit = fits?.[index]
     if (!fit) return own
+    const stroke = fit.stroke ?? own.stroke
     return built[index] ??= {
       children: fit.nodes ? buildNodes(fit.nodes, solid) : own.children,
       slash: fit.slash && fit.slash.length > 0 ? fit.slash : own.slash,
-      stroke: fit.stroke ?? own.stroke,
+      stroke,
+      style: stroke === own.stroke ? own.style : strokeStyle(stroke),
     }
   }
   const useFit = sizes ? (className: string | undefined, ref: Ref<SVGSVGElement> | undefined) => useGlyphFit(sizes, className, ref) : noFit
@@ -176,7 +193,7 @@ export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'st
     const props = mergeGlyphProps(rawProps, active)
     const maskId = useMask()
     const [index, ref] = useFit(props.className, forwarded)
-    const { children, slash, stroke } = drawingAt(index)
+    const { children, slash, stroke, style } = drawingAt(index)
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -194,8 +211,7 @@ export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'st
         data-glyph={weight === 'emphasis' ? 'emphasis' : ''}
         data-glyph-sharp={sharpMode}
         data-glyph-cap={!sharp && cap === 'butt' ? 'butt' : undefined}
-        data-glyph-fit={fitted ? '' : undefined}
-        style={fitted ? { '--glyph-fit': stroke, ...props.style } as CSSProperties : props.style}
+        style={!standard ? props.style : props.style ? { ...style, ...props.style } : style}
       >
         {slash && maskId ? (
           <>
@@ -213,7 +229,7 @@ export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'st
     )
   })
   drawing.displayName = name
-  return registerGlyph(drawing, cap)
+  return registerGlyph(drawing, cap, fits && sizes ? (px) => fits[fitIndex(sizes, px)]?.stroke ?? ownStroke : () => ownStroke)
 }
 
 interface FillDrawing {

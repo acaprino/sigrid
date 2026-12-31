@@ -117,6 +117,7 @@ if (searching) {
     if (pack.sizes?.length) details.push(`drawn for: ${pack.sizes.join(', ')}px${pack.someSizes ? ' (some icons)' : ''}`)
     else if (pack.grid) details.push(`one drawing (grid of ${pack.grid}), resized`)
     if (pack.grids?.length) details.push('one drawing only: ' + pack.grids.slice(1).map((g) => `${g}px`).join(', '))
+    if (pack.stroke) details.push(`stroke as drawn: ${pack.stroke}`)
     if (pack.settings?.length) details.push('settings: ' + pack.settings.join(', '))
     return details.length ? `${entry}\n  ${details.join('   ')}` : entry
   })

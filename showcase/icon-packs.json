@@ -1,17 +1,17 @@
 {
-  "dreamdiver": {"label":"Dreamdiver","symbol":"DREAMDIVER_ICONS","style":"stroke","description":"Editorial lines and solid accents","grid":24,"variants":[],"corners":[]},
-  "lucide": {"label":"Lucide","symbol":"LUCIDE_ICONS","style":"stroke","description":"Rounded outlines","grid":24,"variants":[],"corners":[]},
-  "tabler": {"label":"Tabler","symbol":"TABLER_ICONS","style":"stroke","description":"Geometric outlines","grid":24,"variants":["regular","filled"],"corners":[]},
+  "dreamdiver": {"label":"Dreamdiver","symbol":"DREAMDIVER_ICONS","style":"stroke","description":"Editorial lines and solid accents","grid":24,"stroke":"1.35","variants":[],"corners":[]},
+  "lucide": {"label":"Lucide","symbol":"LUCIDE_ICONS","style":"stroke","description":"Rounded outlines","grid":24,"stroke":"2","variants":[],"corners":[]},
+  "tabler": {"label":"Tabler","symbol":"TABLER_ICONS","style":"stroke","description":"Geometric outlines","grid":24,"stroke":"2","variants":["regular","filled"],"corners":[]},
   "phosphor": {"label":"Phosphor","symbol":"PHOSPHOR_ICONS","style":"fill","description":"Six weights and styles","grid":256,"variants":["regular","filled","thin","light","bold","duotone"],"corners":[]},
-  "hugeicons": {"label":"Hugeicons","symbol":"HUGEICONS","style":"stroke","description":"Rounded strokes","grid":24,"variants":[],"corners":[]},
+  "hugeicons": {"label":"Hugeicons","symbol":"HUGEICONS","style":"stroke","description":"Rounded strokes","grid":24,"stroke":"1.5","variants":[],"corners":[]},
   "remix": {"label":"Remix Icon","symbol":"REMIX_ICONS","style":"fill","description":"Line and fill","grid":24,"variants":["line","filled"],"corners":[]},
   "carbon": {"label":"Carbon","symbol":"CARBON_ICONS","style":"fill","description":"Technical diagrams and charts","grid":32,"sizes":[16,20,24,32],"someSizes":true,"variants":["regular","filled"],"corners":[]},
-  "coolicons": {"label":"coolicons","symbol":"COOLICONS","style":"stroke-sharp","description":"Three corner treatments and five styles","grid":24,"variants":["line","filled","duotone","duocolor","bulk"],"corners":["sharp","regular","round"]},
-  "keyline": {"label":"Keyline","symbol":"KEYLINE_ICONS","style":"stroke-sharp","description":"Sharp or rounded corners","grid":24,"variants":["stroke","filled","two-tone","duotone"],"corners":["sharp","round"]},
-  "tdesign": {"label":"TDesign","symbol":"TDESIGN_ICONS","style":"stroke-sharp","description":"Square geometry","grid":24,"variants":["regular","filled"],"corners":[]},
+  "coolicons": {"label":"coolicons","symbol":"COOLICONS","style":"stroke-sharp","description":"Three corner treatments and five styles","grid":24,"stroke":"2","variants":["line","filled","duotone","duocolor","bulk"],"corners":["sharp","regular","round"]},
+  "keyline": {"label":"Keyline","symbol":"KEYLINE_ICONS","style":"stroke-sharp","description":"Sharp or rounded corners","grid":24,"stroke":"2","variants":["stroke","filled","two-tone","duotone"],"corners":["sharp","round"]},
+  "tdesign": {"label":"TDesign","symbol":"TDESIGN_ICONS","style":"stroke-sharp","description":"Square geometry","grid":24,"stroke":"2","variants":["regular","filled"],"corners":[]},
   "siemens-ix": {"label":"Siemens iX","symbol":"SIEMENS_IX_ICONS","style":"fill","description":"Industrial controls","grid":512,"variants":["regular","filled"],"corners":[]},
-  "iconaut": {"label":"Iconaut","symbol":"ICONAUT_ICONS","style":"stroke","description":"Line, fill and two tones","grid":24,"variants":["line","filled","two-tone","duotone"],"corners":[]},
+  "iconaut": {"label":"Iconaut","symbol":"ICONAUT_ICONS","style":"stroke","description":"Line, fill and two tones","grid":24,"stroke":"1.75","variants":["line","filled","two-tone","duotone"],"corners":[]},
   "fluent": {"label":"Fluent UI","symbol":"FLUENT_ICONS","style":"fill","description":"Microsoft system icons, drawn again for each size","grid":24,"sizes":[12,16,20,24,28,32,48],"variants":["regular","filled"],"corners":[]},
   "mingcute": {"label":"MingCute","symbol":"MINGCUTE_ICONS","style":"fill","description":"Regular and filled contours","grid":24,"variants":["regular","filled"],"corners":[]},
-  "omakase": {"label":"Omakase","symbol":"OMAKASE_ICONS","style":"stroke","description":"Five styles, sharp or round corners and a drawing for 16, 20 and 24px","grid":24,"sizes":[16,20,24],"variants":["stroke","filled","bold","two-tone","duotone"],"corners":["round","sharp"],"grids":["24","20","16"]}
+  "omakase": {"label":"Omakase","symbol":"OMAKASE_ICONS","style":"stroke","description":"Five styles, sharp or round corners and a drawing for 16, 20 and 24px","grid":24,"stroke":"2.25 at 16px, 1.8 at 20px, 1.5 at 24px","sizes":[16,20,24],"variants":["stroke","filled","bold","two-tone","duotone"],"corners":["round","sharp"],"grids":["24","20","16"]}
 }

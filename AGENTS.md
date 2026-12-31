@@ -96,8 +96,8 @@ macOS Retina and phones. `BASE_THEME`, `ashfall`, `dreamdiver`, `meridian`, `and
 `velina` pair TrueType-hinted `IBM Plex Sans` body text with their signature heading/display faces (`Chakra Petch`,
 `Source Serif 4`, `Instrument Sans`, and `Geist` on `meridian`); an icon is drawn from the drawing its set
 made for that size (`OMAKASE_ICONS` 16, 20 and 24px with their strokes, `FLUENT_ICONS` 12 to 48px, `CARBON_ICONS` where
-it has one), a set with one 24px-grid drawing scales it optically at `1.75` (`~1.17px` at 16px, no
-`non-scaling-stroke`), icons keep full `opacity-100` in buttons, and every theme keeps unmistakable `~1.33–1.50:1` hairlines, sidebar separation and
+it has one), every set keeps the stroke its author drew it with (Lucide `2`, Hugeicons `1.5`, Dreamdiver `1.35`:
+Sigrid sets none of its own, and only the app or the person chooses another), icons keep full `opacity-100` in buttons, and every theme keeps unmistakable `~1.33–1.50:1` hairlines, sidebar separation and
 selection contrast at rest. A theme only chooses among the parts
 and base-engine dials Sigrid already has; it never brings a part or stylesheet of its own. A form a theme needs and
 Sigrid lacks is added to Sigrid, generic, and then chosen. **The frame is the app's, never the theme's (the owner's

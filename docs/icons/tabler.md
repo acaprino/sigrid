@@ -13,12 +13,12 @@ Optional shadcn/ui-aligned icon pack powered by `@tabler/icons` `3.55.0` (outlin
 | **Glyph Definitions** | `260` definitions covering all `261` `IconName` + `18` `ChromeGlyphName` (zero cross-pack fallback) |
 | **Rendering Model** | Pure outline stroke (`fill="none"`, `stroke="currentColor"`, **zero** filled nodes) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `3..21` (`18×18` primary optical box, rare extremes `2..22`) |
-| **Stroke Weight** | Upstream native `2px` (`strokeWidth={2}` fallback); normalized to `--font-icon-stroke` (`1.5px` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
+| **Stroke Weight** | Upstream native `2` on the 24px grid (`stroke-width="2"` upstream), which Sigrid draws as it is: `~1.33px` at `16px`, scaling with the icon (no `non-scaling-stroke`) |
 | **Cap & Join** | `strokeLinecap="round"`, `strokeLinejoin="round"` |
 | **DOM Markers** | `data-glyph=""` (standard) · `data-glyph="emphasis"` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
 | **Factory Helper** | `svgGlyph(name, nodes, weight?)` from [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx) |
 | **Built Bundle Size** | `62.0 KB` (`dist/icons-tabler.js`) |
-| **Recommended `iconStroke`** | `1.5` (default Sigrid crispness) or `1.75` (slightly firmer dashboard stroke) |
+| **Recommended `iconStroke`** | None: leave it out and Tabler keeps its own `2`. An app that sets one changes every stroke icon |
 
 ## 2. Visual DNA & Graphic Principles
 
@@ -34,7 +34,7 @@ Optional shadcn/ui-aligned icon pack powered by `@tabler/icons` `3.55.0` (outlin
 
 - **Explicit roof overhangs & clean architectural bases (`Home`, `Archive`, `Bed`):** `Home` extends horizontal eaves outside the walls (`M5 12l-2 0l9 -9l9 9l-2 0`), giving Tabler a crisp blueprint quality.
 - **Explicit `l0 ...` / `l... 0` axis strokes:** Tabler encodes many horizontal and vertical segments on integer coordinates (`M12 5l0 14`, `M5 12l14 0`), ensuring rock-solid crispness at `16px` and `24px`.
-- **`h.01` rounded-cap dots:** Punctuation dots (`alert`, `info`, `more`) are drawn as zero-length stroked dots (`h.01`) rather than filled `<circle>` elements, so their apparent diameter scales automatically with `--font-icon-stroke`.
+- **`h.01` rounded-cap dots:** Punctuation dots (`alert`, `info`, `more`) are drawn as zero-length stroked dots (`h.01`) rather than filled `<circle>` elements, so their apparent diameter follows the stroke (Tabler's own `2`, or one the app chooses).
 - **Clean `Filter` / `FilterX` pair:** Identical funnel polygon (`M4 4h16v2.172...`) with `FilterX` carving a clean break at bottom-right for the `5×5` `X`.
 - **Centered symmetrical `Check` (`M5 12l5 5l10 -10`):** Classic 5-unit downstroke + 10-unit upstroke at exact 45° diagonals; `EmphasizedCheck` reuses `CHECK_NODES` with `weight: 'emphasis'`.
 
@@ -94,11 +94,11 @@ const EmphasizedCheck = svgGlyph('TablerEmphasizedCheck', CHECK_NODES, 'emphasis
 |---|---|
 | Extract verbatim from `@tabler/icons` `3.55.0` outline nodes. | Mix Tabler `filled` icons into the outline pack. |
 | Strip Tabler's invisible `M0 0h24v24H0z` bounding-box helper path during extraction. | Leave `M0 0h24v24H0z` inside `svgGlyph` (it would stroke a giant square border around every icon!). |
-| Keep `h.01` stroke dots as-is so dot diameter tracks `--font-icon-stroke`. | Replace `h.01` with filled circles or hardcoded stroke widths. |
+| Keep `h.01` stroke dots as-is so dot diameter tracks the stroke (Tabler's own `2`, or a chosen `--font-icon-stroke`). | Replace `h.01` with filled circles or hardcoded stroke widths. |
 | Keep zero runtime npm dependency on `@tabler/icons-react`. | Add `@tabler/icons` to runtime `dependencies`. |
 
 ## 7. Pre-Ship QA Checklist
 
 - [ ] Extracted verbatim from pinned `@tabler/icons` `3.55.0` outline set with no `M0 0h24v24H0z` path left behind.
-- [ ] Renders cleanly at `14px`, `16px`, `20px`, and `24px` under Sigrid's `1.5px` stroke (light & dark).
+- [ ] Renders cleanly at `14px`, `16px`, `20px`, and `24px` with its own `2` stroke (light & dark).
 - [ ] `npm run typecheck`, `npm run test:unit`, `npm run agents`, and `npm run build` pass with `0` leaks in core bundles.

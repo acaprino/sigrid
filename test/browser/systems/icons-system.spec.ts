@@ -269,6 +269,8 @@ test('IconProvider switches 6 official packs with unique SVG markup, valid boxes
     expect(omakase[0]!.d, 'under the smallest drawing, the smallest').toBe(omakase[1]!.d)
     expect(new Set(omakase.slice(1, 4).map((glyph) => glyph.d)).size, '16, 20 and 24px are three drawings').toBe(3)
     expect(omakase[4]!.d, 'above the largest drawing, the largest').toBe(omakase[3]!.d)
+    // The morphing icon beside them takes the stroke the set draws at its size.
+    await expect(morphMenuIcon).toHaveCSS('stroke-width', '2.25px')
     // Each stroke is a pixel and a half at its own size.
     for (const glyph of omakase.slice(1, 4)) expect(parseFloat(glyph.stroke) * glyph.width / 24).toBeCloseTo(1.5, 5)
 
@@ -287,6 +289,7 @@ test('IconProvider switches 6 official packs with unique SVG markup, valid boxes
     await expect(telemetry).toContainText('stroke:2 cap:square')
     expect((await drawing('fit-16')).stroke).toBe('2px')
     expect((await drawing('fit-24')).stroke).toBe('2px')
+    await expect(morphMenuIcon).toHaveCSS('stroke-width', '2px')
     await stage.getByTestId('toggle-stroke-btn').click()
     await expect.poll(async () => (await drawing('fit-16')).stroke).toBe('2.25px')
 
@@ -296,13 +299,19 @@ test('IconProvider switches 6 official packs with unique SVG markup, valid boxes
     expect((await Promise.all(sizes.map(drawing))).map((glyph) => glyph.viewBox)).toEqual(['0 0 12 12', '0 0 16 16', '0 0 20 20', '0 0 24 24', '0 0 48 48'])
     expect((await drawing('fit-16-filled')).viewBox).toBe('0 0 16 16')
     expect((await drawing('fit-24-filled')).viewBox).toBe('0 0 24 24')
+    // Beside filled contours there is no stroke to follow: the morphing icon keeps its own.
+    await expect(morphMenuIcon).toHaveCSS('stroke-width', '1.75px')
 
-    // A set with one drawing resizes it, on the theme's stroke.
-    await stage.getByTestId('pack-btn-lucide').click()
-    await expect(telemetry).toContainText('pack:lucide')
-    const lucide = await Promise.all(sizes.map(drawing))
-    expect(new Set(lucide.map((glyph) => glyph.d)).size).toBe(1)
-    expect(new Set(lucide.map((glyph) => glyph.stroke))).toEqual(new Set(['1.75px']))
+    // A set with one drawing resizes it, on the stroke its author drew it with: the toolkit sets none of its own.
+    for (const [pack, stroke] of [['lucide', '2px'], ['tabler', '2px'], ['dreamdiver', '1.35px']] as const) {
+      await stage.getByTestId(`pack-btn-${pack}`).click()
+      await expect(telemetry).toContainText(`pack:${pack} `)
+      await expect(telemetry).toContainText('stroke:drawn')
+      const glyphs = await Promise.all(sizes.map(drawing))
+      expect(new Set(glyphs.map((glyph) => glyph.d)).size, pack).toBe(1)
+      expect(new Set(glyphs.map((glyph) => glyph.stroke)), pack).toEqual(new Set([stroke]))
+      await expect(morphMenuIcon).toHaveCSS('stroke-width', stroke)
+    }
 
     await stage.getByTestId('pack-btn-fluent').click()
     await expect(telemetry).toContainText('pack:fluent')

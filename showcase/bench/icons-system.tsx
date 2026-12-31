@@ -5,7 +5,6 @@
 // and the drawing a set made for each size (`home` at 14, 16, 20, 24 and 48px, and one icon that changes size live).
 import * as React from 'react'
 import {
-  ICON_STROKE_LIMITS,
   IconProvider,
   useIconPack,
   useIconSettings,
@@ -125,7 +124,7 @@ function ActivePackTelemetry({
   const settings = useIconSettings()
   return (
     <Text variant="muted" data-testid="icons-telemetry">
-      pack:{pack.id} filled:{String(filled)} plus:{String(plusActive)} menu:{String(menuActive)} stroke:{settings.strokeWidth ?? ICON_STROKE_LIMITS.default} cap:{settings.cap ?? 'pack'} duotone:{String(sharpDuotone)}
+      pack:{pack.id} filled:{String(filled)} plus:{String(plusActive)} menu:{String(menuActive)} stroke:{settings.strokeWidth ?? 'drawn'} cap:{settings.cap ?? 'pack'} duotone:{String(sharpDuotone)}
     </Text>
   )
 }
