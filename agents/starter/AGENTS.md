@@ -59,7 +59,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   a page, keep its title in the column of the messages (“A chat as wide as the page”).
 - Read “Feedback and overlays” in `docs/screen-rules.md`. Start in place. Name icons with `Tooltip`,
   open local options in `Popover`, report results through the starter's `Toasts` and keep problems in
-  `Note`. Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for short phone tasks and `Dialog` for focused work.
+  `Note` (`tone="progress"` while work goes on, never `info`; say a state once). Use `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, a bottom `Sheet` for short phone tasks and `Dialog` for focused work.
   Offer Undo after routine reversible changes and ask once in `ConfirmDialog` before a sensitive or irreversible one.
 - For model-generated interfaces use `@acaprino/sigrid/generative` and the 39 core parts + 7 chart adapters
   (`createGenerativeCharts`) + 1 diagram adapter (`createGenerativeDiagrams`) listed in

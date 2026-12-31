@@ -683,7 +683,8 @@ across themes, reviewed by following the task.
 
 ### Status
 Pair `status-success`, `status-warning`, `status-info` or `destructive` with words; `status-match` marks hits.
-Give intermediate states a recognizable shape or value. Check the compact form with motion off and forced colours.
+Give intermediate states a recognizable shape or value. Work in progress is `status-info` with the clock, never the
+quiet fill of a remark: done, in progress and failed each keep their own mark, fill and word. Check the compact form with motion off and forced colours.
 
 ### Sound and speech
 Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-surface`, live `text-muted`.

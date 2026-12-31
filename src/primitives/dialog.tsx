@@ -13,7 +13,7 @@ import { cn } from "../lib/utils"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { useWords } from "../words"
 import { Button, QUIET_ICON } from "./button"
-import { BACKDROP, TOASTS_ATTR, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, useProxyTabFocus } from "../internal/overlay"
+import { BACKDROP, findToasts, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, useProxyTabFocus } from "../internal/overlay"
 import { OverlayPortal, PresentOverlayPortal } from "../internal/portal"
 import { usePortalContainer } from "../internal/portal-container"
 import { useMotionAllowed } from "../internal/motion"
@@ -173,12 +173,7 @@ function Dialog({ open: openProp, defaultOpen = false, modal = true, onOpenChang
 
   const persistentElements = React.useMemo(() => {
     if (!open || !owner) return undefined
-    const find = () =>
-      (portal
-        ? portal.querySelector<HTMLElement>(`[data-sigrid-portal="notice"] [${TOASTS_ATTR}]`)
-        : owner.body?.querySelector<HTMLElement>(`:scope > [data-sigrid-portal="notice"] [${TOASTS_ATTR}]`))
-      ?? owner.querySelector<HTMLElement>(`[data-sigrid-portal="notice"] [${TOASTS_ATTR}]`)
-      ?? owner.querySelector<HTMLElement>(`[${TOASTS_ATTR}]`)
+    const find = () => findToasts(owner, portal)
     return find() ? [find] : undefined
   }, [open, owner, portal])
 

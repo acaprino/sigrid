@@ -740,11 +740,14 @@ export function Notes() {
   const [shown, setShown] = React.useState(false)
   const [failed, setFailed] = React.useState(false)
   return (
-    <Section id="note" title="Note" note="A message that stays in the page until the app removes it: information, a success, a warning or an error. One look for a failure: an error note (the circle with an X, as in a toast, a progress and a step), never an empty state. Each tone has its icon and its colour, and screen readers hear its word before the title; an error and a warning are announced when they appear (unless announce is false: a fact of the item shown), information and a success are not, and a tone that changes is announced as a new note. A title, its text, a list and the buttons that answer it, outline or ghost (R3); no close button; a long word breaks to fit. A fill, flat in the page: neither a border nor a shadow (R4).">
+    <Section id="note" title="Note" note="A message that stays in the page until the app removes it: information, work in progress, a success, a warning or an error. One look for a failure: an error note (the circle with an X, as in a toast, a progress and a step), never an empty state. Work that goes on after the action is the progress tone (the clock of a running step), never information: waiting, done and stuck must not look alike. Each tone has its icon and its colour, and screen readers hear its word before the title; an error and a warning are announced when they appear (unless announce is false: a fact of the item shown), information, work in progress and a success are not, and a tone that changes is announced as a new note. A title, its text, a list and the buttons that answer it, outline or ghost (R3); no close button; a long word breaks to fit. A fill, flat in the page: neither a border nor a shadow (R4).">
       <Row label="tones">
         <div className="flex w-full max-w-xl flex-col gap-3">
           <Note tone="info" title="Drawn from a sample">
             The map shows the first 500 files. Open a folder to see the rest.
+          </Note>
+          <Note tone="progress" title="Reading the files">
+            You can leave this page: the map fills in as they are read.
           </Note>
           <Note tone="success" title="The map is up to date" />
           <Note tone="warning" title="Three links lead outside the project">
@@ -754,6 +757,22 @@ export function Notes() {
             details={{ label: 'Connection details', summary: 'Timeout', children: 'The server did not respond within 30 seconds.' }}
             actions={<Button variant="outline">Retry</Button>}>
             The map was drawn before these files were read.
+          </Note>
+        </div>
+      </Row>
+      <Row label="work in progress, with its stages">
+        <div className="w-full max-w-xl">
+          <Note tone="progress" title="Guests saved, filings in progress">
+            <Steps
+              aria-label="Filings"
+              size="sm"
+              current={-1}
+              steps={[
+                { label: 'Guests saved', status: 'done' },
+                { label: 'Police report', status: 'running', description: 'Sent, waiting for the receipt' },
+                { label: 'Statistics', status: 'running' },
+              ]}
+            />
           </Note>
         </div>
       </Row>
@@ -798,7 +817,7 @@ export function Notes() {
             {failed ? 'Read the files again' : 'Fail the reading'}
           </Button>
           <Note
-            tone={failed ? 'error' : 'info'}
+            tone={failed ? 'error' : 'progress'}
             title={failed ? 'Could not read the files' : 'Reading the files'}
             actions={failed ? <Button variant="outline" onClick={() => setFailed(false)}>Retry</Button> : undefined}
           >

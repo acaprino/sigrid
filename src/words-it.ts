@@ -356,6 +356,7 @@ export const ITALIAN_WORDS: Words = {
   },
   note: {
     info: 'Informazione',
+    progress: 'In corso',
     success: 'Operazione riuscita',
     warning: 'Attenzione',
   },
