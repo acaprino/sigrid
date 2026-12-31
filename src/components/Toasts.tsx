@@ -926,7 +926,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
     )}>
       {/* Clip the covered cards inside the scroller so its height follows the front card while collapsed. A pile keeps
           room over it for its count. */}
-      <div className={cn('shrink-0 px-4 pb-4', stacked ? 'pt-[calc(1.25rem+var(--control-xs)+var(--safe-area-inset-top,0px))]' : 'pt-[calc(1rem+var(--safe-area-inset-top,0px))]', collapsed && 'overflow-clip')}>
+      <div className={cn('shrink-0 px-4 pb-4', stacked ? 'pt-[calc(1rem+0.25rem+var(--control-xs)+var(--safe-area-inset-top,0px))]' : 'pt-[calc(1rem+var(--safe-area-inset-top,0px))]', collapsed && 'overflow-clip')}>
         {column}
       </div>
     </div>
