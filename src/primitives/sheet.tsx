@@ -14,11 +14,12 @@ import { useMotionAllowed } from "../internal/motion"
 import { useContainerExpand } from "../internal/container-expand"
 import { useInteraction } from "../internal/interaction"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
-import { BACKDROP, coverToastsFoot, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
+import { BACKDROP, coverToastsFoot, inFloatingOverlay, inTitleBar, inToasts, keepToastsPressable, keepWindowOpen, leaveEscape } from "../internal/overlay"
 import { useMergedRef } from "../lib/refs"
 import { watchHeading } from "../internal/typography"
 import { useScrollEdges } from "../internal/scroll-edges"
 import { layerOrder, PresentOverlayPortal } from "../internal/portal"
+import { usePortalContainer } from "../internal/portal-container"
 
 type SheetSide = "top" | "right" | "bottom" | "left"
 
@@ -92,7 +93,8 @@ type SheetProps = Omit<React.ComponentProps<typeof SheetPrimitive.Root>, "onOpen
  * A modal sheet: focus trapped, Esc and a click outside close it, page scrolling is blocked. With `modal={false}` it
  * is a side panel beside the page: no backdrop, the focus is not trapped, the page scrolls and takes clicks, and Esc
  * or a click outside still close it (`disablePointerDismissal` keeps it open on a click outside).
- * A click on the notifications (which sit above, outside the sheet) or on the window's title bar does not close it.
+ * A click on the notifications (which sit above, outside the sheet) or on the window's title bar does not close it,
+ * and the notifications stay pressable while a modal sheet is open.
  */
 function Sheet({
   open: openProp,
@@ -143,6 +145,15 @@ function Sheet({
       doc.removeEventListener("touchend", release, true)
     }
   }, [open])
+
+  // A modal sheet turns presses off on the page under it, the notices drawn above it included: they stay pressable
+  // (Undo, an update to accept), as under a `Dialog`.
+  const portal = usePortalContainer()
+  React.useEffect(() => {
+    if (!open || !modal) return
+    const owner = portal?.ownerDocument ?? document
+    return keepToastsPressable(owner, portal)
+  }, [open, modal, portal])
 
   const handlesEscape = closesOnEscape !== undefined
   // When `closesOnEscape` is given, handle Escape in capture phase on `window` (before Zag's document capture listener)

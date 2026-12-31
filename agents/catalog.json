@@ -6029,7 +6029,7 @@
         },
         {
          "name": "note",
-         "type": "{ readonly info: string; readonly success: string; readonly warning: string; }",
+         "type": "{ readonly info: string; readonly progress: string; readonly success: string; readonly warning: string; }",
          "required": true,
          "doc": "The tone of a `Note`, read by screen readers before its title («Warning: The map is out of date»). An error says `common.error`."
         },
@@ -6541,7 +6541,7 @@
         },
         {
          "name": "note",
-         "type": "Partial<{ readonly info: string; readonly success: string; readonly warning: string; }>",
+         "type": "Partial<{ readonly info: string; readonly progress: string; readonly success: string; readonly warning: string; }>",
          "doc": "The tone of a `Note`, read by screen readers before its title («Warning: The map is out of date»). An error says `common.error`."
         },
         {
@@ -10453,7 +10453,7 @@
      "components": [
       {
        "name": "Sheet",
-       "doc": "A modal sheet: focus trapped, Esc and a click outside close it, page scrolling is blocked. With `modal={false}` it is a side panel beside the page: no backdrop, the focus is not trapped, the page scrolls and takes clicks, and Esc or a click outside still close it (`disablePointerDismissal` keeps it open on a click outside). A click on the notifications (which sit above, outside the sheet) or on the window's title bar does not close it.",
+       "doc": "A modal sheet: focus trapped, Esc and a click outside close it, page scrolling is blocked. With `modal={false}` it is a side panel beside the page: no backdrop, the focus is not trapped, the page scrolls and takes clicks, and Esc or a click outside still close it (`disablePointerDismissal` keeps it open on a click outside). A click on the notifications (which sit above, outside the sheet) or on the window's title bar does not close it, and the notifications stay pressable while a modal sheet is open.",
        "props": [
         {
          "name": "onOpenChange",
@@ -19259,21 +19259,21 @@
     },
     {
      "file": "src/components/note.tsx",
-     "about": "A message that stays in the page until the app removes it: a failure, a warning, a success or a piece of\ninformation, with a title, its text, an optional list and the actions that answer it. It has no close button: it\ngoes when its cause is gone. One need, one look: a failure the page shows is a note with `tone=\"error\"` (with\n«Retry» as its action when it can be tried again), never an `Empty`, which is only for a view with nothing in it; a\npassing event (saved, moved, sent) is a toast (`Toasts`).\nEach tone is said three ways, never by colour alone (DESIGN.md \"Status\"): its icon, from Sigrid's one set (`info`,\n`check`, `alert` for a warning, `error` for a failure: the circle with an X that marks a failure everywhere, in a\ntoast, a progress and a step too), its colour, and a word read first by screen readers («Error: Could not reach the\nserver»: `useWords().common.error`, the word of an error toast, and `useWords().note` for the other three).\nAn error or a warning is announced when it appears (`role=\"alert\"`, read at once), unless the app says `announce`\nfalse: a warning that is a fact of the item shown (read only, out of date) would be read again at each selection.\nInformation and a success are not: they have no live role, so a screen reader meets them in the page's order. A\npolite `role=\"status\"` would not keep them quiet: some screen readers read a status as soon as it is put in the page,\nand again at each change of its text. The root is keyed on its tone: a note whose tone changes in place is drawn\nanew, so an information that becomes an error, or a warning that becomes an error, is announced as it appears.\nA long word (a path, a JSON value, an address) breaks where it must (`overflow-wrap: anywhere`, inherited by the\ntitle, the text and the list), so the note never grows wider than its place; a tool's output, with its line breaks,\ngoes in the text as a `<Text pre>`.\nForm: a flat subtle status banner with the 16px icon at the start and the content beside it (12px apart, 16px of\npadding, l3 corners, 14px text), the title semibold over the text, 4px apart.\nThe fill is the tone's soft colour (the theme engine's `success-soft`, `warning-soft`, `destructive-soft`, as the\nerror box of `FormField`); information has no status colour and is never the accent (R2), so it is the quiet fill\n(the ink at 6%). A fill and no border or shadow: it lies in the page, it is not raised (R4). The icon and the title\ntake the tone's colour, which reads on its soft fill in every theme; the text and the list stay in the ink.\nStatus tokens supply the colours and icons stay 16px (R7), in a single consistent form for every app. The actions are the\napp's buttons, `outline` (the ink) or `ghost` (the soft ink), both at 4.5:1 on the four fills in every theme: a note\nnever holds the solid action unless it is the one of its screen (R3).",
+     "about": "A message that stays in the page until the app removes it: a failure, a warning, a success, work in progress or a\npiece of information, with a title, its text, an optional list and the actions that answer it. It has no close button: it\ngoes when its cause is gone. One need, one look: a failure the page shows is a note with `tone=\"error\"` (with\n«Retry» as its action when it can be tried again), never an `Empty`, which is only for a view with nothing in it; a\npassing event (saved, moved, sent) is a toast (`Toasts`).\nEach tone is said three ways, never by colour alone (DESIGN.md \"Status\"): its icon, from Sigrid's one set (`info`,\n`check`, `clock` for work in progress: the mark of a running step in `Steps`, `alert` for a warning, `error` for a\nfailure: the circle with an X that marks a failure everywhere, in a toast, a progress and a step too), its colour,\nand a word read first by screen readers («Error: Could not reach the server»: `useWords().common.error`, the word of\nan error toast, and `useWords().note` for the other four).\n`progress` is work the app goes on with while the person does something else (a job in a queue, a sending, a\ncheck): what was asked is neither done nor failed yet. It is not information: left as `info` it reads as a remark,\nand the person cannot tell waiting from done or stuck. The app changes the tone when the work ends (`success`,\n`warning` or `error`); the stages of the work, when it has some, are a `Steps` in the note's text. The clock is\nstill: a note never loops. When a note leaves `progress` for `success` or `error` it tells the interaction bridge\n(`commit` or `reject`, from `program`), so the app's sounds say the end of work nobody was pressing a button for,\nas they say the end of a command; a `warning` is announced instead and has no sound of its own. Without a bridge\n(a note outside `CommandsProvider`) nothing is told.\nAn error or a warning is announced when it appears (`role=\"alert\"`, read at once), unless the app says `announce`\nfalse: a warning that is a fact of the item shown (read only, out of date) would be read again at each selection.\nInformation, work in progress and a success are not: they have no live role, so a screen reader meets them in the\npage's order. A\npolite `role=\"status\"` would not keep them quiet: some screen readers read a status as soon as it is put in the page,\nand again at each change of its text. The root is keyed on its tone: a note whose tone changes in place is drawn\nanew, so an information that becomes an error, or a warning that becomes an error, is announced as it appears.\nA long word (a path, a JSON value, an address) breaks where it must (`overflow-wrap: anywhere`, inherited by the\ntitle, the text and the list), so the note never grows wider than its place; a tool's output, with its line breaks,\ngoes in the text as a `<Text pre>`.\nForm: a flat subtle status banner with the 16px icon at the start and the content beside it (12px apart, 16px of\npadding, l3 corners, 14px text), the title semibold over the text, 4px apart.\nThe fill is the tone's soft colour (the theme engine's `success-soft`, `warning-soft`, `destructive-soft`, as the\nerror box of `FormField`, and `info-soft` for work in progress: the pair of the `info` badge, held at 4.5:1 in every\ntheme); information has no status colour and is never the accent (R2), so it is the quiet fill (the ink at 6%). A fill and no border or shadow: it lies in the page, it is not raised (R4). The icon and the title\ntake the tone's colour, which reads on its soft fill in every theme; the text and the list stay in the ink.\nStatus tokens supply the colours and icons stay 16px (R7), in a single consistent form for every app. The actions are the\napp's buttons, `outline` (the ink) or `ghost` (the soft ink), both at 4.5:1 on the five fills in every theme: a note\nnever holds the solid action unless it is the one of its screen (R3).",
      "components": [
       {
        "name": "Note",
-       "doc": "A message that stays in the page, in one of four tones, until the app removes it.",
+       "doc": "A message that stays in the page, in one of five tones, until the app removes it.",
        "props": [
         {
          "name": "tone",
          "type": "NoteTone",
-         "doc": "What kind of message it is: its icon, its colour and the word read before the title. `info` by default. An error or a warning is announced when it appears; a note whose tone changes is drawn anew, and announced if it is now one of them."
+         "doc": "What kind of message it is: its icon, its colour and the word read before the title. `info` by default. `progress` is work the app goes on with (queued, sending, being checked): change it to `success`, `warning` or `error` when the work ends. An error or a warning is announced when it appears; a note whose tone changes is drawn anew, and announced if it is now one of them."
         },
         {
          "name": "announce",
          "type": "boolean",
-         "doc": "An error or a warning is announced when it appears (the default). `false` for one that is a fact of the item shown (a warning «Read only»), which would otherwise be read at each selection. Information and a success are never announced."
+         "doc": "An error or a warning is announced when it appears (the default). `false` for one that is a fact of the item shown (a warning «Read only»), which would otherwise be read at each selection. Information, work in progress and a success are never announced."
         },
         {
          "name": "title",
@@ -19310,7 +19310,7 @@
       "NoteTone"
      ],
      "alsoDocs": {
-      "NoteTone": "What a note says: a piece of information, a success, a warning or an error."
+      "NoteTone": "What a note says: a piece of information, work in progress, a success, a warning or an error."
      }
     },
     {

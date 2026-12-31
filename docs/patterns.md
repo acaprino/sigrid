@@ -1268,6 +1268,10 @@ Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458
   the trace of an agent, use `TraceWaterfall`.
 - For a job of unknown size, `ProgressRing value={null}` shows a clock unless the app supplies its own
   centre. Use a numeric value as soon as the amount is known. Zero means the work has yet to advance.
+- Work that goes on after the person's action and may be left (a queue, a sending, a check by another system): a
+  `Note` with `tone="progress"` where the result will be read, saying that the page may be left, with a `Steps` in its
+  text when the work has named stages (each with its own `status`). When it ends, the same note takes the tone of the
+  result. See [Feedback and overlays](screen-rules.md#feedback-and-overlays): a state is said once, never as `info`.
 - Something asks for a right it does not have yet (a host outside, a command, a write): a `PermissionRequest` for
   each request, one under the other where they wait (the inspector, a drawer, the turn of a `Chat` that asks). When what
   it allows cannot be taken back, `holdToAllow`. What cannot be taken back and is the person's own action stays a

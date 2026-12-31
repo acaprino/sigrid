@@ -45,7 +45,7 @@ import {
 import { MatchReview } from './match-review'
 
 const SPACES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
-const NOTE_TONES = ['info', 'success', 'warning', 'error'] as const
+const NOTE_TONES = ['info', 'progress', 'success', 'warning', 'error'] as const
 const BADGE_TONES = ['success', 'warning', 'danger', 'info', 'spot'] as const
 const BADGE_VARIANTS = ['default', 'secondary', 'outline'] as const
 const TEXT_VARIANTS = ['body', 'soft', 'strong', 'muted', 'note', 'caption', 'kicker'] as const
@@ -566,7 +566,7 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
 
     defineReactPart({
       name: 'Note',
-      description: 'Persistent inline banner for a current condition, with an optional follow-up action. Leave transient receipts to the host.',
+      description: 'Persistent inline banner for a current condition, with an optional follow-up action. tone progress is work still under way, never info. Leave transient receipts to the host.',
       role: 'content',
       positional: ['title', 'body'],
       props: {

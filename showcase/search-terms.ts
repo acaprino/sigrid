@@ -67,7 +67,7 @@ export const patterns: Record<DemoId, string> = {
   'save-status': 'autosave draft bozza salvataggio automatico',
   toasts: 'snackbar notifications undo notifiche annulla azione',
   empty: 'empty state no results stato vuoto nessun risultato',
-  note: 'callout alert error state avviso errore messaggio',
+  note: 'callout alert error state avviso errore messaggio in progress pending waiting queued background job in corso in attesa in elaborazione',
   overlays: 'modal dialog drawer finestra modale sovrapposizione',
   confirm: 'confirmation dialog delete account eliminazione conferma azione distruttiva',
   'permission-request': 'consent privacy permissions approval expiry richiesta permessi consenso autorizzazione approvazione scadenza ricevuta',

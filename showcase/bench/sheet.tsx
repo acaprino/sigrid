@@ -1,6 +1,10 @@
 // Isolated bench for `Sheet*`, `SheetBar`, `SheetBody`, `Dialog drawer`, containing-block isolation,
-// and shared-element `origin` expansion on `Dialog` and bottom `SheetContent`.
+// shared-element `origin` expansion on `Dialog` and bottom `SheetContent`, and an app's own notice (marked with
+// `TOASTS_ATTR`) that stays pressable above a modal sheet.
 import * as React from 'react'
+import { createPortal } from 'react-dom'
+import { TOASTS_ATTR, TOASTS_LAYER } from '../../src'
+import { cn } from '../../src/lib/utils'
 import {
   Button, Checkbox, Cluster, Column, Heading, Input, Select, Separator, Sheet, SheetBar, SheetBody,
   SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Text,
@@ -40,6 +44,9 @@ export default function SheetBench() {
   const [dialogOrigin, setDialogOrigin] = React.useState<HTMLElement | null>(null)
   const [sheetOrigin, setSheetOrigin] = React.useState<HTMLElement | null>(null)
 
+  const [ownNotice, setOwnNotice] = React.useState(false)
+  const [noticePresses, setNoticePresses] = React.useState(0)
+
   const activeSide = rightOpen ? 'right' : leftOpen ? 'left' : bottomOpen ? 'bottom' : 'none'
 
   return (
@@ -47,7 +54,7 @@ export default function SheetBench() {
       <Column gap="xs">
         <Heading level={1}>Sheet bench</Heading>
         <Text variant="muted" data-testid="sheet-telemetry">
-          side:{activeSide} width:{sideWidth} reason:{lastReason} saved:{savedNote} status:{status} warnings:{String(warningsRead)} bodyRef:{String(bodyRefMatched)}
+          side:{activeSide} width:{sideWidth} reason:{lastReason} saved:{savedNote} status:{status} warnings:{String(warningsRead)} bodyRef:{String(bodyRefMatched)} notice:{noticePresses}
         </Text>
       </Column>
 
@@ -63,6 +70,9 @@ export default function SheetBench() {
           </Button>
           <Button variant="outline" onClick={() => setBottomOpen(true)}>
             Open bottom sheet
+          </Button>
+          <Button variant="outline" aria-pressed={ownNotice} onClick={() => setOwnNotice((shown) => !shown)}>
+            Own notice
           </Button>
         </Cluster>
         <Cluster gap="sm" wrap>
@@ -247,6 +257,20 @@ export default function SheetBench() {
           </SheetFooter>
         </SheetContent>
       </Sheet>
+
+      {/* An app's own notice in the layer of notices: a modal sheet under it must leave it pressable. It is a live
+          region (`role="status"`), as a stack of notices is: a modal layer hides from assistive technology everything
+          outside itself but live regions. */}
+      {ownNotice
+        ? createPortal(
+            <div {...{ [TOASTS_ATTR]: '' }} role="status" data-testid="own-notice" className={cn('fixed end-4 top-4', TOASTS_LAYER)}>
+              <Button variant="outline" size="sm" onClick={() => setNoticePresses((n) => n + 1)}>
+                Accept update
+              </Button>
+            </div>,
+            document.body,
+          )
+        : null}
 
       {/* Dialog drawer: single close button inside SheetBar + Heading size="label" */}
       <Dialog

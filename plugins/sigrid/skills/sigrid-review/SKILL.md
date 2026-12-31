@@ -77,6 +77,11 @@ highlight. Flag a full-width `Button size="inline"` even when the installed chec
   identify actionable cards and rows. Compare waiting, partial and finished steps without colour or
   motion. Follow keyboard focus, filter and scroll position across sidebar, rail and drawer. Resize
   again while typing in the page to check that navigation leaves focus alone.
+- After an action whose work goes on by itself (a queue, a sending, a check), read the screen with colour removed:
+  done, in progress and failed must differ by mark and word. Several notices in one tone, a banner that repeats the
+  panel under it, or work in progress shown as an `info` `Note` is a finding (“Feedback and overlays” in
+  `docs/screen-rules.md`). Where the installed `NoteTone` has `progress`, that is the tone. Open a modal `Sheet` under a
+  notice and press the notice: it must answer.
 - In an isolated editor, select text and try **Paste format**. Check Escape, Undo and literal
   source text. For a split view, verify that the menu follows the last focused pane.
 - Check the space: every gap is a step of the scale, a screen keeps three levels (inside a group, between

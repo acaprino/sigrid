@@ -339,7 +339,7 @@ the permissions and the result.
 |---|---|
 | An icon needs a name | The host supplies the accessible name and `Tooltip`. Use visible labels in generated controls. |
 | A reader might want the calculation | Generate `Popover(label, body)`. A press opens plain text beside the button or in a bottom `Sheet` on a phone. It accepts no nested controls, intent or opening flag. |
-| A condition affects the task | Generate an inline `Note` for the reported state. Keep essential consequences visible. The host tracks live problems and removes its banner when the cause clears. |
+| A condition affects the task | Generate an inline `Note` for the reported state. Keep essential consequences visible. Work still under way is `tone=progress`, never `info`. The host tracks live problems and removes its banner when the cause clears. |
 | A write finished | The host updates the item after success. Use `Toasts` or a host-rendered `ActionReceipt` card for a receipt or Undo when useful. Never announce success merely because the stream ended, and never let a model generate `ActionReceipt`. |
 | A task needs navigation or focused input | Use a permitted intent. The app chooses `Drawer` for side navigation or `FullscreenMenu` for a full-window chooser, `Sheet` for a short phone task or `Dialog` for focused work. Keep ordinary inputs in the generated `Form`. |
 | The agent lacks an answer or access | The host adds an inline `Inquiry` for the answer or `PermissionRequest` for the requested scope. Keep the decision with the turn. |

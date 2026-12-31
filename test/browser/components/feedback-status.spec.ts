@@ -4,10 +4,12 @@
 // RTL layout, light/dark contrast audits, and mobile touch targets).
 import { expect, test, type Locator } from 'playwright/test'
 import {
+  clearInteractionEvents,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
   expectTouchTargets,
+  getInteractionEvents,
   openBench,
   setBenchState,
   setStageWidth,
@@ -185,8 +187,9 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await createBtn.click()
     await expect(telemetry).toContainText('empty:1')
 
-    // All 4 exact NoteTone variants (`info`, `success`, `warning`, `error`).
+    // All 5 exact NoteTone variants (`info`, `progress`, `success`, `warning`, `error`).
     const noteInfo = emptyNoteSection.getByTestId('note-info')
+    const noteProgress = emptyNoteSection.getByTestId('note-progress')
     const noteSuccess = emptyNoteSection.getByTestId('note-success')
     const noteWarning = emptyNoteSection.getByTestId('note-warning')
     const noteError = emptyNoteSection.getByTestId('note-error')
@@ -206,6 +209,13 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
     await expect(noteSuccess).not.toHaveAttribute('role', 'alert')
     await expect(noteSuccess.locator('[data-slot="note-title"]')).toContainText('Success:')
 
+    // Work in progress has its own mark, word and fill, and no live role; the same note says the result when it ends.
+    await expect(noteProgress).toHaveAttribute('data-tone', 'progress')
+    await expect(noteProgress).not.toHaveAttribute('role', 'alert')
+    await expect(noteProgress.locator('[data-slot="note-title"]')).toContainText('In progress:')
+    await expect(noteProgress.locator('[data-slot="note-icon"] [data-icon]')).toHaveAttribute('data-icon', 'clock')
+    await expect(noteInfo.locator('[data-slot="note-icon"] [data-icon]')).toHaveAttribute('data-icon', 'info')
+
     // `announce={false}` suppresses `role="alert"` on static warning facts.
     await expect(noteWarning).toHaveAttribute('data-tone', 'warning')
     await expect(noteWarning).not.toHaveAttribute('role', 'alert')
@@ -221,17 +231,34 @@ test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCall
 
     // Distinct status surfaces in light and dark schemes, both passing `auditPage` contrast checks.
     const lightInfoBg = await noteInfo.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const lightProgressBg = await noteProgress.evaluate((el) => getComputedStyle(el).backgroundColor)
     const lightSuccessBg = await noteSuccess.evaluate((el) => getComputedStyle(el).backgroundColor)
     const lightWarningBg = await noteWarning.evaluate((el) => getComputedStyle(el).backgroundColor)
     const lightErrorBg = await noteError.evaluate((el) => getComputedStyle(el).backgroundColor)
-    expect(new Set([lightInfoBg, lightSuccessBg, lightWarningBg, lightErrorBg]).size).toBe(4)
+    expect(new Set([lightInfoBg, lightProgressBg, lightSuccessBg, lightWarningBg, lightErrorBg]).size).toBe(5)
 
     await expectCleanAudit(page)
     await setBenchState(page, { scheme: 'dark' })
     const darkErrorBg = await noteError.evaluate((el) => getComputedStyle(el).backgroundColor)
     expect(darkErrorBg).not.toBe(lightErrorBg)
+    const darkInfoBg = await noteInfo.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const darkProgressBg = await noteProgress.evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(darkProgressBg).not.toBe(darkInfoBg)
     await expectCleanAudit(page)
     await setBenchState(page, { scheme: 'light' })
+
+    // The end of the work is told to the interaction bridge once (the app's sounds answer it); its start is not.
+    const told = async () => (await getInteractionEvents(page)).filter((event) => event.source === 'program').map((event) => `${event.kind}:${event.label}`)
+    await clearInteractionEvents(page)
+    await noteProgress.getByRole('button', { name: 'Finish sending', exact: true }).click()
+    await expect(telemetry).toContainText('job:success')
+    await expect(noteProgress).toHaveAttribute('data-tone', 'success')
+    await expect(noteProgress.locator('[data-slot="note-title"]')).toContainText('Success:')
+    expect(await noteProgress.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(lightSuccessBg)
+    await expect.poll(told).toEqual(['commit:Weekly report sent'])
+    await noteProgress.getByRole('button', { name: 'Send again', exact: true }).click()
+    await expect(noteProgress).toHaveAttribute('data-tone', 'progress')
+    expect(await told()).toEqual(['commit:Weekly report sent'])
   })
 
   await test.step('SaveStatus cycles all states (saved, saving, unsaved, failed, custom offline label) and Retry recovers focus to status live region', async () => {
