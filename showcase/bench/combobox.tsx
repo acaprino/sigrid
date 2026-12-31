@@ -122,7 +122,7 @@ export default function ComboboxBench() {
       <Column gap="sm">
         <Heading level={2}>Nested overlay Escape layering</Heading>
         <Cluster gap="sm" wrap>
-          <Button variant="outline" onClick={() => setDialogOpen(true)}>
+          <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)}>
             Open combobox in dialog
           </Button>
           <DialogRoot
@@ -151,7 +151,7 @@ export default function ComboboxBench() {
             }}
           >
             <PopoverTrigger asChild>
-              <Button variant="outline">Open combobox in popover</Button>
+              <Button variant="outline" size="sm">Open combobox in popover</Button>
             </PopoverTrigger>
             <PopoverContent aria-label="Filter popover">
               <Column gap="sm">

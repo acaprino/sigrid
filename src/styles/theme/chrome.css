@@ -1025,8 +1025,10 @@ svg[data-local-sec-tone="muted"] {
     border-color: var(--color-input);
     box-shadow: none;
     border-radius: var(--radius-md);
-    &:hover:not(:focus) {
-      border-color: color-mix(in srgb, var(--color-ink) 32%, var(--color-raised));
+    @media (hover: hover) {
+      &:hover:not(:focus) {
+        border-color: color-mix(in srgb, var(--color-ink) 32%, var(--color-raised));
+      }
     }
     &:focus {
       background-color: var(--color-raised);
@@ -1042,15 +1044,6 @@ svg[data-local-sec-tone="muted"] {
   }
   & :is([data-slot="nav-item"]:not([data-in-surface]), [data-slot="nav-item-surface"]) {
     border-radius: var(--radius-md);
-    /* NavItem picks its ink for the page or the sidebar, which can be dark even on a light page. */
-    @media (hover: hover) {
-      &:not([aria-current="page"], [data-current]):hover {
-        background-color: color-mix(in srgb, currentColor 5.5%, transparent);
-      }
-    }
-    &:not([aria-current="page"], [data-current]):active {
-      background-color: color-mix(in srgb, currentColor 8.5%, transparent);
-    }
     &:is([aria-current="page"], [data-current]) {
       font-weight: 500;
       box-shadow: none;

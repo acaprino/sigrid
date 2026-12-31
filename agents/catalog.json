@@ -2147,7 +2147,7 @@
         {
          "name": "strokeWidth",
          "type": "number | null",
-         "doc": "Shared outline stroke width in CSS pixels (1 to 2.5; 1.5 by default). Applies to stroke-rendered icon packs."
+         "doc": "Shared outline stroke width on the 24px grid (1 to 2.5; 1.75 by default, scaling optically to ~1.17px at 16px). Applies to stroke-rendered icon packs."
         },
         {
          "name": "cap",
@@ -2244,7 +2244,7 @@
         {
          "name": "strokeWidth",
          "type": "number | null",
-         "doc": "Shared outline stroke width in CSS pixels (1 to 2.5; 1.5 by default). Applies to stroke-rendered icon packs."
+         "doc": "Shared outline stroke width on the 24px grid (1 to 2.5; 1.75 by default, scaling optically to ~1.17px at 16px). Applies to stroke-rendered icon packs."
         },
         {
          "name": "cap",
@@ -2291,8 +2291,8 @@
       "ICON_SETTING_VARIABLES": "CSS custom properties written by `applyIconSettings` (alongside `--font-icon-stroke`).",
       "ICON_STROKE_CAPS": "Terminal cap choices for stroke-rendered icon packs (`'round'`, `'butt'` or `'square'`).",
       "ICON_STROKE_JOINS": "Corner join choices for stroke-rendered icon packs (`'round'`, `'miter'` or `'bevel'`).",
-      "ICON_STROKE_LIMITS": "Supported numeric range for outline icon stroke widths in CSS pixels.",
-      "ICON_STROKE_PRESETS": "Standard stroke-width presets in CSS pixels on the 24px grid (`vector-effect: non-scaling-stroke`)."
+      "ICON_STROKE_LIMITS": "Supported numeric range for outline icon stroke widths in 24px viewBox units.",
+      "ICON_STROKE_PRESETS": "Standard stroke-width presets on the 24px vector grid (scales optically with icon size: 1.75 draws ~1.17px at 16px, ~1.02px at 14px)."
      }
     },
     {
@@ -4711,12 +4711,12 @@
      "alsoDocs": {
       "ColorHarmony": "The four classical colour-wheel harmonies supported by the theme engine. Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected`, `selected-ink`) always keep the brand hue `H` so one view never splits selection and accent onto clashing hues: - `monochromatic` (default): 1 hue (`primary`, `selected`, `spot` and `harmony-1..4` all share `H`); - `complementary`: 2 hues (`primary` and `selected` stay on `H`; `spot` and `harmony-2` take `H + 180°`); - `analogous`: 3 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 30°`, `spot` / `harmony-3` on `H − 30°`); - `tetradic`: 4 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 90°`, `spot` / `harmony-3` on `H + 180°`, `harmony-4` on `H + 270°`).",
       "BUNDLED_FONT_IDS": "Font ids whose WOFF2 files ship bundled in `@acaprino/sigrid/fonts.css` (and `styles.css`).",
-      "DEFAULT_FONT": "The font before any choice (the default).",
+      "DEFAULT_FONT": "The native-first default font before any theme override.",
       "DISPLAY_FONT": "Editorial display serif for titles (`applyHeadingFont(el, 'fraunces')`). An app that wants it loads Fraunces locally (e.g. `@fontsource/fraunces`) and passes `'fraunces'`.",
-      "FONTS": "Seventeen OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback), Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Sans 3, Source Serif 4, Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist, Geist Mono and IBM Plex Mono. The remaining OFL faces can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks.",
+      "FONTS": "Seventeen OFL families are bundled in `styles/fonts.css`: IBM Plex Sans and IBM Plex Mono (TrueType-hinted), Instrument Sans, Inter, Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Sans 3, Source Serif 4, Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist and Geist Mono. The remaining OFL faces can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks. Base UI defaults to `SYSTEM_FONT` so desktop and mobile GUIs inherit native OS hinting and optical sizing at 96 DPI and HiDPI alike.",
       "SHAPE_RADII": "The corner radii of each shape, in px: l1, l2, l3.",
       "SYNTAX_ROLES": "The roles of the colours of code (`MarkdownBlocks`' fenced blocks, `CodeBox`, `CodeView`): what a theme's own syntax colours (`ThemeDef.syntax`) can set. What carries a meaning of its own stays the toolkit's: a line added or removed (success, destructive), what is wrong (destructive), a link, the bold and italic of prose.",
-      "SYSTEM_FONT": "The system's own interface font (Segoe UI on Windows): nothing is shipped or fetched for it, and it has a 700. It is not one of `FONTS`, so no list of fonts an app shows to a person has it: an app sets it by name (`applyFont(el, 'system')`). With it the monospace of keys and code is the system's too (`[data-font=\"system\"]` in styles/theme.css).",
+      "SYSTEM_FONT": "The system's own interface font (`Segoe UI Variable Text` / `Segoe UI` on Windows, `SF Pro` on macOS/iOS, native UI sans on Linux/Android): full OS TrueType/ClearType hinting, native optical sizing (`opsz`), zero WOFF2 payload, and native weights through 700. Default for `BASE_THEME` and native desktop/mobile workspace themes; paired with the system's monospace stack (`Cascadia Mono`, `SFMono-Regular`, `Menlo`, `Consolas`).",
       "ActionDisplay": "How action buttons that declare a clear semantic icon render by default: icon alone with Tooltip (`'icons'`), icon beside label (`'both'`), or label alone (`'labels'`).",
       "DarkDepth": "How deep the dark scheme of a theme is: how dark its page is and how far below it the sidebar sits; the sheets, the lines and the selection follow the page. `standard` is the anthracite every theme had before 2026-11-23; `deep` is a near-black page with a wider step down to the sidebar; `soft` is a lighter charcoal, the page closer to its sheets and its sidebar (the engine's contrast thresholds leave no room for lighter sheets: `DARK_LADDER` in theme-engine.ts).",
       "DarkTint": "The tint of the dark backgrounds: `theme`, the hue of the theme's grays (`ThemeDef.hue`) at a low chroma the engine sets, or `neutral` grays. A theme whose grays have no chroma has no hue to give and stays neutral. `theme` is the default since the owner's choice of 2026-11-26, on a board of both drawn by the engine: a page of pure gray beside a sidebar and a selection in the theme's colour read as two families of neutrals. `neutral`, the default before, is still a theme's to ask for.",
@@ -5691,7 +5691,7 @@
         {
          "name": "iconStroke",
          "type": "number",
-         "doc": "Shared standard icon stroke in CSS pixels. Omit it to inherit the stroke (1.5px by default)."
+         "doc": "Shared standard icon stroke on the 24px grid (scales optically with icon size). Omit to inherit the default (1.75)."
         }
        ]
       },
