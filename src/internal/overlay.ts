@@ -101,6 +101,35 @@ export const BOTTOM_BAR_ROOM_VAR = '--bottom-bar-room'
 export const inToasts = (target: EventTarget | null | undefined): boolean => target instanceof Element && target.closest(`[${TOASTS_ATTR}]`) !== null
 
 /**
+ * The stack of notices a modal window stands under: the one of the host it is portaled in (`portal`), else the one at
+ * the top of `owner`'s body, else any in the document (an app's own stack, marked with `TOASTS_ATTR`). Null without one.
+ */
+export function findToasts(owner: Document, portal?: HTMLElement | undefined): HTMLElement | null {
+  return (
+    (portal
+      ? portal.querySelector<HTMLElement>(`[data-sigrid-portal="notice"] [${TOASTS_ATTR}]`)
+      : owner.body?.querySelector<HTMLElement>(`:scope > [data-sigrid-portal="notice"] [${TOASTS_ATTR}]`))
+    ?? owner.querySelector<HTMLElement>(`[data-sigrid-portal="notice"] [${TOASTS_ATTR}]`)
+    ?? owner.querySelector<HTMLElement>(`[${TOASTS_ATTR}]`)
+  )
+}
+
+/**
+ * Keeps the stack of notices pressable under a modal layer, which turns presses off on the whole page: the returned
+ * function puts its own value back. `Dialog` asks Ark for it (`persistentElements`); Ark's drawer has no such prop, so
+ * `Sheet` calls this. Without it a notice drawn above a sheet let every press through to the sheet under it.
+ */
+export function keepToastsPressable(owner: Document, portal?: HTMLElement | undefined): () => void {
+  const stack = findToasts(owner, portal)
+  if (!stack) return () => {}
+  const before = stack.style.pointerEvents
+  stack.style.pointerEvents = 'auto'
+  return () => {
+    stack.style.pointerEvents = before
+  }
+}
+
+/**
  * True for a press (or focus) inside a portaled floating overlay, including a hoverable tooltip.
  * A dialog, sheet or popover that hears it as «outside» (e.g. before the child layer has finished registering) stays open.
  * The positioners of the pickers count too: on a phone their dim surface closes the picker, not the window under it.

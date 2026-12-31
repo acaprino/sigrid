@@ -383,6 +383,8 @@ export interface Words {
   /** The tone of a `Note`, read by screen readers before its title («Warning: The map is out of date»). An error says `common.error`. */
   readonly note: {
     readonly info: string
+    /** Work the app goes on with (`tone="progress"`): «In progress: Sending the invoices». */
+    readonly progress: string
     readonly success: string
     readonly warning: string
   }
@@ -2150,6 +2152,7 @@ export const DEFAULT_WORDS: Words = {
   },
   note: {
     info: 'Information',
+    progress: 'In progress',
     success: 'Success',
     warning: 'Warning',
   },

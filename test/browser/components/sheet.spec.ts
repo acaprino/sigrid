@@ -168,6 +168,26 @@ test('Sheet behavior, SheetBody scrolling, Dialog drawer, origin FLIP, RTL, resi
     await page.keyboard.press('Escape')
     await expect(bottomSheet).toBeHidden()
     await expect(bottomOpener).toBeFocused()
+
+    // A notice drawn above a modal sheet stays pressable (the sheet turns presses off on the page under it), a press
+    // on it does not close the sheet, and the stack gets its own value back when the sheet closes.
+    await stage.getByRole('button', { name: 'Own notice', exact: true }).click()
+    const ownNotice = page.getByTestId('own-notice')
+    await expect(ownNotice).toBeVisible()
+    await bottomOpener.click()
+    await expect(bottomSheet).toBeVisible()
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).pointerEvents)).toBe('none')
+    await expect.poll(() => ownNotice.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('auto')
+    await ownNotice.getByRole('button', { name: 'Accept update', exact: true }).click()
+    await expect(telemetry).toContainText('notice:1')
+    await expect(bottomSheet).toBeVisible()
+    await bottomSheet.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(bottomSheet).toBeHidden()
+    expect(await ownNotice.evaluate((el) => (el as HTMLElement).style.pointerEvents)).toBe('')
+    await ownNotice.getByRole('button', { name: 'Accept update', exact: true }).click()
+    await expect(telemetry).toContainText('notice:2')
+    await stage.getByRole('button', { name: 'Own notice', exact: true }).click()
+    await expect(ownNotice).toHaveCount(0)
   })
 
   await test.step('Dialog drawer places its single close button in SheetBar with label heading, and Dialog + Checkbox keep relative containing blocks', async () => {

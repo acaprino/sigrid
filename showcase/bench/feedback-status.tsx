@@ -131,6 +131,7 @@ export default function FeedbackStatusBench() {
 
   const [emptyActions, setEmptyActions] = React.useState(0)
   const [noteRetries, setNoteRetries] = React.useState(0)
+  const [noteJob, setNoteJob] = React.useState<'progress' | 'success'>('progress')
   const [changes, setChanges] = React.useState<readonly MetricChange[]>(METRIC_CHANGES)
 
   const [saveMode, setSaveMode] = React.useState<SaveMode>('saved')
@@ -196,11 +197,11 @@ export default function FeedbackStatusBench() {
       <Column gap="xs">
         <Heading level={1}>Feedback and status bench</Heading>
         <Text variant="muted" data-testid="feedback-telemetry">
-          empty:{emptyActions} note:{noteRetries} save:{saveMode} saveRetries:{saveRetries} hStep:{hStep} vStep:{vStep} stepRetries:{stepRetries} permScope:{permScope} perm:{permDecision ? (permDecision.allowed ? 'allowed' : 'denied') : 'asking'} permEvents:{permEvents} toolRetries:{toolRetries} scan:{scanStatus} reasoning:{reasoningBusy ? 'busy' : 'done'} suggestion:{selectedSuggestion}({suggestionCount}) cal:{selectedDate}
+          empty:{emptyActions} note:{noteRetries} job:{noteJob} save:{saveMode} saveRetries:{saveRetries} hStep:{hStep} vStep:{vStep} stepRetries:{stepRetries} permScope:{permScope} perm:{permDecision ? (permDecision.allowed ? 'allowed' : 'denied') : 'asking'} permEvents:{permEvents} toolRetries:{toolRetries} scan:{scanStatus} reasoning:{reasoningBusy ? 'busy' : 'done'} suggestion:{selectedSuggestion}({suggestionCount}) cal:{selectedDate}
         </Text>
       </Column>
 
-      {/* 1. Empty (holds the ONLY solid button on the page, R3) & Note (all 4 tones). */}
+      {/* 1. Empty (holds the ONLY solid button on the page, R3) & Note (all 5 tones). */}
       <Column gap="md" data-testid="empty-note-section">
         <Heading level={2}>Empty and notes</Heading>
         <Empty
@@ -217,6 +218,19 @@ export default function FeedbackStatusBench() {
         <Column gap="sm" data-testid="notes-group">
           <Note data-testid="note-info" tone="info" title="Scheduled maintenance" details={{ label: "Affected services", children: "Full-text search" }}>
             Search indexes rebuild automatically tonight at 02:00 UTC.
+          </Note>
+          {/* Work the app goes on with: the same note changes tone when the work ends. */}
+          <Note
+            data-testid="note-progress"
+            tone={noteJob}
+            title={noteJob === 'progress' ? 'Sending the weekly report' : 'Weekly report sent'}
+            actions={
+              <Button variant="outline" size="sm" onClick={() => setNoteJob((job) => (job === 'progress' ? 'success' : 'progress'))}>
+                {noteJob === 'progress' ? 'Finish sending' : 'Send again'}
+              </Button>
+            }
+          >
+            {noteJob === 'progress' ? 'You can leave this page: the sending goes on by itself.' : 'Delivered to 12 recipients.'}
           </Note>
           <Note data-testid="note-success" tone="success" title="Backup verified">
             All 42 workspace snapshots passed checksum verification.

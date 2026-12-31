@@ -1298,8 +1298,8 @@ For decisions on suggested edits to prose, use [RevisionReview](ai-documents.md)
 
 ## A message that stays in the page
 
-`Note` is a message that stays where it is until the app removes it: a failure, a warning, a success or a piece of
-information (`tone`: `error`, `warning`, `success`, `info`, the default), with a `title`, its text (the children), an
+`Note` is a message that stays where it is until the app removes it: a failure, a warning, a success, work in progress
+or a piece of information (`tone`: `error`, `warning`, `success`, `progress`, `info`, the default), with a `title`, its text (the children), an
 optional list (`items`, one entry each) and the buttons that answer it (`actions`). It has no close button: it goes
 when its cause is gone.
 
@@ -1310,6 +1310,7 @@ One need, one look. Which to use:
 | Something failed: a view, a panel or a file that could not be read, a task that stopped | `Note` with `tone="error"`, with «Retry» as its action when it can be tried again |
 | There is nothing here: an empty list, a search with no result, a view not filled yet | `Empty` |
 | Something passed: saved, moved, sent, with «Undo» | a toast (`Toasts`) |
+| Work goes on after the action: queued, sending, being checked by another system | `Note` with `tone="progress"` (the clock of a running step, the `info` status fill, «In progress» for screen readers), then the tone of the result when it ends. Never `tone="info"`. Named stages are a `Steps` in its text |
 
 A failure has the same mark wherever it is shown: Sigrid's `error` icon, the circle with an X, in a `Note`, in a toast
 with `kind: 'error'`, in a `ProgressRing` and before the «Failed» of a `Progress` or `ProgressSegments` with
@@ -1348,7 +1349,7 @@ information that becomes an error is announced as it appears (a button inside it
 A long word (a path, a JSON value, an address) breaks where it must, in the title, the text and the list, so the note
 never grows wider than its place. A tool's output, with its line breaks, goes in the text as `<Text pre>`. The form is
 flat in the page: a status fill, with neither a border nor a shadow (R4). The actions are `outline` or
-`ghost`, whose labels read at 4.5:1 on the four fills in every theme; a solid button only if it is the one primary
+`ghost`, whose labels read at 4.5:1 on the five fills in every theme; a solid button only if it is the one primary
 action of its screen (R3).
 
 ```tsx
@@ -1359,6 +1360,10 @@ action of its screen (R3).
 
 <Note tone="warning" announce={false} title="Read only">
   It belongs to another project.
+</Note>
+
+<Note tone={sent ? "success" : "progress"} title={sent ? "Report sent" : "Sending the report"}>
+  {sent ? "Delivered to 12 recipients." : "You can leave this page: the sending goes on by itself."}
 </Note>
 
 <Note tone="error" title="The analysis stopped">
