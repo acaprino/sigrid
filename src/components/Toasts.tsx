@@ -18,7 +18,8 @@
 //   a notice is not a `status`
 //   with `tabIndex=0` of its own: no extra Tab stop per notice;
 // - the time is Ark's, but it starts over: while the pointer is on the column or focus is inside it no notice counts
-//   down (`duration` Infinity), and when it is left each one is rearmed from the start;
+//   down (`duration` Infinity), and when it is left each one is rearmed from the start; a notice with a `deadline` is the
+//   exception: its limit is set outside the page, so its time is the clock's and neither waits nor starts over;
 // - Esc does not close a notice on its own: only `durationMs` (which calls `onDismiss`), a notice past `COLUMN_MAX` or the caller.
 // - the column floats in the layer of the overlays (`OverlayPortal`), not inside the page: a modal window hides the page
 //   from assistive technology and leaves a live region of that layer alone, so a notice told while it is open is read.
@@ -58,6 +59,15 @@ export type ToastItem = {
    * with `tone="error"`, not a toast.
    */
   kind?: 'error' | undefined
+  /**
+   * The moment the notice ends by itself, in milliseconds as `Date.now()` gives them: for what something outside the
+   * page closes at a fixed time, such as an «Undo» that a server honours for five seconds. The seconds shown count down
+   * to that moment and `onDismiss` is called when it comes. Unlike `durationMs`, this time is not the column's to
+   * give: it does not wait while the pointer or focus holds the column, and it never starts over, because the limit
+   * would pass all the same and the number would no longer be true. It needs `onDismiss` and does not apply to an
+   * `error`. A notice without it keeps the column's `durationMs`.
+   */
+  deadline?: number | undefined
 }
 
 export type ToastsProps = {
@@ -172,6 +182,10 @@ const NO_ARK_PLACEMENT: CSSProperties = {
   ...({ '--gap': undefined, '--first-height': undefined, '--viewport-offset-left': undefined, '--viewport-offset-right': undefined, '--viewport-offset-top': undefined, '--viewport-offset-bottom': undefined } as CSSProperties),
 }
 
+/** What is left to a `deadline`, never below zero: in milliseconds, and in the whole seconds a notice shows. */
+const msTo = (deadline: number) => Math.max(0, deadline - Date.now())
+const secondsTo = (deadline: number) => Math.ceil(msTo(deadline) / 1000)
+
 /** A notice of the column: Ark's toast root (without its `status` role and Tab stop), in its place. */
 function Notice({ id }: { id: string }) {
   const column = useContext(ColumnContext)!
@@ -206,18 +220,33 @@ function Notice({ id }: { id: string }) {
   // How much is left, in whole seconds: it is shown next to the close button. While the column is held (pointer or focus)
   // it goes back to the full time, like the real timer (which starts over when it is left). A number that counts down,
   // not a moving bar.
-  const total = armed && durationMs && item?.kind !== 'error' ? Math.ceil(durationMs / 1000) : 0
-  const [left, setLeft] = useState(total)
+  // A `deadline` is the notice's own time, kept outside the page: the seconds are read from the clock, so holding the
+  // column neither stops them nor gives them back, and the bar runs from the moment the notice is drawn to that limit.
+  const deadline = column.close && item?.kind !== 'error' ? item?.deadline : undefined
+  const columnSeconds = armed && durationMs && item?.kind !== 'error' ? Math.ceil(durationMs / 1000) : 0
+  const [left, setLeft] = useState(() => (deadline === undefined ? columnSeconds : secondsTo(deadline)))
+  const [deadlineMs, setDeadlineMs] = useState(() => (deadline === undefined ? 0 : msTo(deadline)))
   const [barCycle, setBarCycle] = useState(0)
   const wasPaused = useRef(paused)
   useEffect(() => {
+    if (deadline !== undefined) {
+      setDeadlineMs(msTo(deadline))
+      const read = () => setLeft(secondsTo(deadline))
+      read()
+      // Four readings a second: the number changes within a quarter of a second of the clock, whenever the notice was drawn.
+      const tick = setInterval(read, 250)
+      return () => clearInterval(tick)
+    }
     if (wasPaused.current && !paused) setBarCycle((c) => c + 1)
     wasPaused.current = paused
-    setLeft(total)
-    if (total === 0 || paused) return
+    setLeft(columnSeconds)
+    if (columnSeconds === 0 || paused) return
     const tick = setInterval(() => setLeft((n) => Math.max(0, n - 1)), 1000)
     return () => clearInterval(tick)
-  }, [total, paused])
+  }, [columnSeconds, paused, deadline])
+  // Whether the notice shows a time at all, the column's or its own.
+  const timed = deadline !== undefined || columnSeconds > 0
+  const barMs = deadline === undefined ? durationMs : deadlineMs
 
   // Horizontal swipe-to-dismiss when `onDismiss` is provided: tracks 1:1 to 72px with rubber-band past threshold.
   const [swipeX, setSwipeX] = useState(0)
@@ -337,7 +366,7 @@ function Notice({ id }: { id: string }) {
       'absolute inset-x-0 bottom-0 flex flex-col gap-2 rounded-lg bg-ink py-2 pe-2 ps-4 text-sm text-paper shadow-lg',
       // An exposed notice stays clickable when a modal turns the pointer off on the body.
       covered ? 'pointer-events-none' : 'pointer-events-auto',
-      total > 0 && 'overflow-hidden',
+      timed && 'overflow-hidden',
       canSwipe && 'touch-pan-y touch-pinch-zoom',
     ),
     ...swipeHandlers,
@@ -413,7 +442,7 @@ function Notice({ id }: { id: string }) {
             ) : null}
             {column.close ? (
               <>
-                {total > 0 ? (
+                {timed ? (
                   // For those who can see: how much is left. Screen readers do not hear it count down every second.
                   <span aria-hidden="true" data-slot="toast-timer" className="w-5 text-end text-xs text-paper tabular-nums">
                     {left}
@@ -470,13 +499,14 @@ function Notice({ id }: { id: string }) {
           ))}
         </div>
       ) : null}
-      {total > 0 && durationMs ? (
+      {/* The bar of a `deadline` keeps running under a held column, whose `data-paused` stops the others. */}
+      {timed && barMs ? (
         <span
-          key={barCycle}
+          key={deadline ?? barCycle}
           aria-hidden="true"
           data-slot="toast-progress"
-          data-paused={paused || undefined}
-          style={{ '--toast-duration': `${durationMs}ms` } as CSSProperties}
+          data-paused={(deadline === undefined && paused) || undefined}
+          style={{ '--toast-duration': `${barMs}ms`, ...(deadline === undefined ? {} : { animationPlayState: 'running' }) } as CSSProperties}
           className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-paper/35"
         />
       ) : null}
@@ -681,9 +711,11 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   })
   const later = useRef(new Set<ReturnType<typeof setTimeout>>())
   // An error has no time of its own: it never counts down.
-  const wanted = { ids: shown.map((t) => t.id), errors: shown.filter((t) => t.kind === 'error').map((t) => t.id), duration: armed && !paused && durationMs !== undefined ? durationMs : Infinity, leaveMs }
+  // A `deadline` is a time of the notice's own: the column neither holds it nor gives it back (it needs `onDismiss`, as `durationMs` does).
+  const deadlines = onDismiss ? shown.flatMap((t) => (t.kind !== 'error' && t.deadline !== undefined ? [[t.id, t.deadline] as const] : [])) : []
+  const wanted = { ids: shown.map((t) => t.id), errors: shown.filter((t) => t.kind === 'error').map((t) => t.id), deadlines, duration: armed && !paused && durationMs !== undefined ? durationMs : Infinity, leaveMs }
   const latest = useRef(wanted)
-  const wantedKey = JSON.stringify([wanted.ids, wanted.errors, wanted.duration === Infinity ? null : wanted.duration, wanted.leaveMs])
+  const wantedKey = JSON.stringify([wanted.ids, wanted.errors, wanted.deadlines, wanted.duration === Infinity ? null : wanted.duration, wanted.leaveMs])
   useLayoutEffect(() => {
     latest.current = wanted
     let live = true
@@ -691,6 +723,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
     queueMicrotask(() => {
       if (!live) return
       const { ids, errors, duration: timed, leaveMs } = latest.current
+      const limits = new Map(latest.current.deadlines)
       const want = new Set(ids)
       for (const id of [...made.current.keys()]) {
         if (want.has(id)) continue
@@ -708,8 +741,11 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
         later.current.add(timer)
       }
       for (const id of ids) {
-        const duration = errors.includes(id) ? Infinity : timed
-        const time = `${duration}/${leaveMs}`
+        const limit = limits.get(id)
+        // Ark counts from the moment it is told: a limit is given as what is left to it now, and named by the limit
+        // itself, so the column held or left does not arm it again. Never 0, which would read as no time given.
+        const duration = errors.includes(id) ? Infinity : limit === undefined ? timed : Math.max(1, limit - Date.now())
+        const time = limit === undefined ? `${duration}/${leaveMs}` : `until ${limit}/${leaveMs}`
         if (made.current.get(id) === time) continue
         if (made.current.has(id)) store.update(id, { duration, removeDelay: leaveMs })
         else {

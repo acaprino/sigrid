@@ -1,6 +1,7 @@
 // Per-component Playwright E2E suite for `Toasts` and `PortalContainerProvider` (inline preview, AppShell + outer
 // modal Dialog portal isolation, scoped PortalContainerProvider `--toasts-room` lifecycle, error priority & eviction,
-// undo + key hint, quick-choice actions, timer/progress pause on hover & focus, stacking variants, swipe, RTL & touch).
+// undo + key hint, quick-choice actions, timer/progress pause on hover & focus, a notice's own `deadline`, stacking
+// variants, swipe, RTL & touch).
 import { expect, test, type Locator, type Page } from 'playwright/test'
 import {
   expectCleanAudit,
@@ -195,6 +196,23 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await timedNotice.hover()
     await expect(bodyNoticePortal).toHaveAttribute('data-paused', 'true')
     await expect(progressBar).toHaveAttribute('data-paused', 'true')
+    await expect(progressBar).toHaveCSS('animation-play-state', 'paused')
+
+    // A notice with a `deadline` keeps the time of its limit: under the held column its seconds and its bar go on while
+    // the column's own wait, and it ends at the limit without the column being left.
+    await stage.getByRole('button', { name: 'Add deadline' }).click()
+    const limitedNotice = bodyNoticePortal.locator('[data-toast-id="deadline-1"]')
+    const limitedBar = limitedNotice.locator('[data-slot="toast-progress"]')
+    await timedNotice.hover()
+    await expect(bodyNoticePortal).toHaveAttribute('data-paused', 'true')
+    await expect(limitedNotice.locator('[data-slot="toast-timer"]')).toHaveText(/^[123]$/)
+    await expect(limitedBar).not.toHaveAttribute('data-paused', /.+/)
+    await expect(limitedBar).toHaveCSS('animation-play-state', 'running')
+    await expect(progressBar).toHaveCSS('animation-play-state', 'paused')
+    await expect(limitedNotice).toBeHidden({ timeout: 5000 })
+    await expect(telemetry).toContainText('deadline-1')
+    await expect(timedNotice).toBeVisible()
+    await timedNotice.hover()
     await expect(progressBar).toHaveCSS('animation-play-state', 'paused')
 
     await page.mouse.move(5, 5)
