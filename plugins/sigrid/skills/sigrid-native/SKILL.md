@@ -9,8 +9,8 @@ Read the project's instructions and the installed `@acaprino/sigrid/AGENTS.md`, 
 in `docs/patterns.md` and `docs/mobile.md` under the same package root. The work spans the page (`src/`) and the
 native side (`src-tauri/`) of one app. A native feel comes from **both** behaviour and 96 DPI visual craft
 (“Native-First GUI Craft” in `DESIGN.md`): OS-hinted `SYSTEM_FONT` (`Segoe UI Variable` on Windows, `SF Pro` on
-macOS/iOS, `0em` UI tracking `<= 16px`), optically scaled icons at full `opacity-100` (or native-contour `FLUENT_ICONS`
-/ `omakase-16`), unmistakable pane separation and integer zoom (avoid multiplying WebView zoom into fractional values
+macOS/iOS, `0em` UI tracking `<= 16px`), icons drawn for their size at full `opacity-100` (`OMAKASE_ICONS`,
+`FLUENT_ICONS` and `CARBON_ICONS` have a drawing for 16px; a set with one drawing is resized), unmistakable pane separation and integer zoom (avoid multiplying WebView zoom into fractional values
 like `1.1` that smear 1px hairlines and 16px icons). The look stays the app's theme on every system: use
 `sigrid-theme` for it and `sigrid` for screens, and write no CSS, class or per-system component.
 

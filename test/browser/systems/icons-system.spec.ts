@@ -2,7 +2,8 @@
 // live `IconProvider` switching across 6 official icon packs (Dreamdiver, Lucide, Tabler, Phosphor, Carbon, Fluent UI),
 // verifying unique SVG inner markup for every displayed semantic icon (zero stale cache or cross-pack fallback),
 // valid non-zero SVG bounding boxes, `aria-hidden="true"` on decorative icons, filled heart/star variants,
-// `MorphIcon` (`plus` & `menu`) active morphing, RTL directional mirroring, responsive sweep and mobile touch audit.
+// `MorphIcon` (`plus` & `menu`) active morphing, RTL directional mirroring, responsive sweep and mobile touch audit,
+// and the drawing a set made for each size (Omakase's 16, 20 and 24px with their strokes, Fluent's grids), live.
 import { expect, test, type Locator } from 'playwright/test'
 import {
   arrowsAgainstReading,
@@ -246,6 +247,63 @@ test('IconProvider switches 6 official packs with unique SVG markup, valid boxes
     // Return to Fluent UI so the filled and responsive steps keep their expected state.
     await stage.getByTestId('toggle-stroke-btn').click()
     await stage.getByTestId('toggle-omakase-duotone-btn').click()
+    await stage.getByTestId('pack-btn-fluent').click()
+    await expect(telemetry).toContainText('pack:fluent')
+  })
+
+  await test.step('a set with a drawing for each size draws each size from its own, with its stroke', async () => {
+    const drawing = (testId: string) => stage.getByTestId(testId).locator('svg').first().evaluate((svg) => ({
+      width: svg.getBoundingClientRect().width,
+      stroke: getComputedStyle(svg).strokeWidth,
+      viewBox: svg.getAttribute('viewBox'),
+      d: svg.querySelector('path')?.getAttribute('d') ?? '',
+    }))
+    const sizes = ['fit-14', 'fit-16', 'fit-20', 'fit-24', 'fit-48'] as const
+
+    // Omakase: the 16, 20 and 24px drawings on one grid, each with the stroke its author fitted to it.
+    await stage.getByTestId('pack-btn-omakase').click()
+    await expect(telemetry).toContainText('pack:omakase')
+    const omakase = await Promise.all(sizes.map(drawing))
+    expect(omakase.map((glyph) => glyph.width)).toEqual([14, 16, 20, 24, 48])
+    expect(omakase.map((glyph) => glyph.stroke)).toEqual(['2.25px', '2.25px', '1.8px', '1.5px', '1.25px'])
+    expect(omakase[0]!.d, 'under the smallest drawing, the smallest').toBe(omakase[1]!.d)
+    expect(new Set(omakase.slice(1, 4).map((glyph) => glyph.d)).size, '16, 20 and 24px are three drawings').toBe(3)
+    expect(omakase[4]!.d, 'above the largest drawing, the largest').toBe(omakase[3]!.d)
+    // Each stroke is a pixel and a half at its own size.
+    for (const glyph of omakase.slice(1, 4)) expect(parseFloat(glyph.stroke) * glyph.width / 24).toBeCloseTo(1.5, 5)
+
+    // A glyph that changes size takes the other drawing before it is painted, and comes back.
+    const live = stage.getByTestId('toggle-fit-size-btn')
+    expect(await drawing('toggle-fit-size-btn')).toEqual(omakase[1])
+    await live.click()
+    await waitFrames(page, 1)
+    expect(await drawing('toggle-fit-size-btn')).toEqual(omakase[3])
+    await live.click()
+    await waitFrames(page, 1)
+    expect(await drawing('toggle-fit-size-btn')).toEqual(omakase[1])
+
+    // A stroke the app chooses replaces the fitted one, and gives it back.
+    await stage.getByTestId('toggle-stroke-btn').click()
+    await expect(telemetry).toContainText('stroke:2 cap:square')
+    expect((await drawing('fit-16')).stroke).toBe('2px')
+    expect((await drawing('fit-24')).stroke).toBe('2px')
+    await stage.getByTestId('toggle-stroke-btn').click()
+    await expect.poll(async () => (await drawing('fit-16')).stroke).toBe('2.25px')
+
+    // Fluent: a grid of its own for each size, outline and filled.
+    await stage.getByTestId('pack-btn-fluent').click()
+    await expect(telemetry).toContainText('pack:fluent')
+    expect((await Promise.all(sizes.map(drawing))).map((glyph) => glyph.viewBox)).toEqual(['0 0 12 12', '0 0 16 16', '0 0 20 20', '0 0 24 24', '0 0 48 48'])
+    expect((await drawing('fit-16-filled')).viewBox).toBe('0 0 16 16')
+    expect((await drawing('fit-24-filled')).viewBox).toBe('0 0 24 24')
+
+    // A set with one drawing resizes it, on the theme's stroke.
+    await stage.getByTestId('pack-btn-lucide').click()
+    await expect(telemetry).toContainText('pack:lucide')
+    const lucide = await Promise.all(sizes.map(drawing))
+    expect(new Set(lucide.map((glyph) => glyph.d)).size).toBe(1)
+    expect(new Set(lucide.map((glyph) => glyph.stroke))).toEqual(new Set(['1.75px']))
+
     await stage.getByTestId('pack-btn-fluent').click()
     await expect(telemetry).toContainText('pack:fluent')
   })

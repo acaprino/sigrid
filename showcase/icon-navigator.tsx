@@ -9,7 +9,7 @@ import {
   Progress, Select, ToggleGroup, ToggleGroupItem, type IconCategory, type IconName, type SelectOption,
 } from '../src/primitives'
 
-import { ICON_OPTIONS, effectiveIconSettings, iconImport, iconProviderAttrs, isIconPackId } from './icon-pack-imports'
+import { ICON_OPTIONS, drawnAt, effectiveIconSettings, iconImport, iconPackCapabilities, iconProviderAttrs, isIconPackId } from './icon-pack-imports'
 import { IconStyleFields, PreviewIcons } from './preview-icons'
 
 const index = createIconIndex(ICON_NAMES, [], ICON_CATEGORY_OF, ICON_CATEGORY_META)
@@ -427,6 +427,7 @@ export default function IconNavigator() {
             <ToggleGroupItem value="24">24</ToggleGroupItem>
           </ToggleGroup>
         </div>
+        <p data-icon-drawn-at="" className="basis-full text-xs text-ink-mute">{drawnAt(packId, Number(previewSize), iconPackCapabilities(packId, variant).grid)}</p>
         {hasPackCustomization ? (
           <Button
             variant="ghost"

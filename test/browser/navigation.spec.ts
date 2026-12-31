@@ -620,7 +620,7 @@ test.describe('narrow shell', () => {
     await page.getByRole('option', { name: 'Duotone' }).tap()
     await page.getByRole('group', { name: 'Icon corners' }).getByRole('button', { name: 'Sharp' }).tap()
     await expect(receipt).toHaveAttribute('data-glyph-sharp', 'square')
-    await page.getByRole('group', { name: 'Optical grid' }).getByRole('button', { name: '16 px' }).tap()
+    await page.getByRole('group', { name: 'Drawing' }).getByRole('button', { name: '16 px' }).tap()
     await page.getByRole('button', { name: 'Fine-tune stroke & layers' }).tap()
     await page.getByRole('combobox', { name: 'Secondary tone' }).tap()
     await page.getByRole('option', { name: /Brand accent/ }).tap()

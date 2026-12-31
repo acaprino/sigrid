@@ -2474,7 +2474,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   `DREAMDIVER_ICONS`, `useIconPack`, `useIconSettings` and `applyIconSettings` from `@acaprino/sigrid`, or `iconSettings`
   on `extendTheme` / `applyThemePreset`). The 14 optional packs are
   Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, MingCute, and Omakase.
-  The [icon guide](icons/README.md) lists the available style, corner and pixel-snapped optical-grid (`24` / `20` / `16`) combinations and shows their imports.
+  The [icon guide](icons/README.md) lists the available styles and corners with their imports, and the sizes each family drew its icons for.
   When a filled variant is absent, the regular drawing from the selected family stays in place.
   `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
   Both `<Icon name="…" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds)
@@ -2488,7 +2488,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   All 261 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
   `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with
   `npm exec --no -- sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,
-  and browsable across all 15 packs with live style, corner, optical-grid, stroke, terminal/join and secondary-layer controls in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
+  and browsable across all 15 packs with live style, corner, drawing, stroke, terminal/join and secondary-layer controls in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
   sheets (visual DNA, distinctive signatures, grid/stroke/cutout rules and extension guidelines) live in
   [docs/icons/README.md](icons/README.md). See [icon credits](../THIRD_PARTY.md#icons).
   In app interfaces, give `Icon` a registered meaning such as `<Icon name="archive" />`. `ICON_NAMES` covers the views

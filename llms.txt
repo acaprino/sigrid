@@ -62,7 +62,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [A diagram read at a glance](docs/patterns.md#a-diagram-read-at-a-glance) for an architecture, a map of services or a pipeline on `GraphCanvas`: kinds in colour, areas, coloured lines, flows that run, a card on the chosen thing and its key.
 - [Motion](docs/motion.md) for the **Motion Primitives + Sigrid shell** protocol, `@acaprino/sigrid/motion`, opt-in `MotionProvider`, Rich, Calm, Minimal and system reduced motion
 - [Transitions by component](docs/motion.md#transitions-by-component) for built-in feedback and named movements, including `Button morph`, `Switch bouncy`, shared selection marks, `origin` expansion and one-pass `Attention`
-- [Icons](docs/icons/README.md) for the 15 packs, their native styles, corners and optical grids, and live `IconProvider` rendering parameters (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`). Search meanings in English or Italian with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`. Choose one pack at the root and keep every glyph in it.
+- [Icons](docs/icons/README.md) for the 15 packs, their native styles and corners, the sizes each one drew its icons for, and live `IconProvider` rendering parameters (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`). Search meanings in English or Italian with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`. Choose one pack at the root and keep every glyph in it.
 
 ## Optional
 

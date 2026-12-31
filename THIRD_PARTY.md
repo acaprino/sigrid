@@ -509,7 +509,9 @@ The optional IBM Carbon pack ([`@acaprino/sigrid/icons-carbon`](src/internal/Car
 selected geometry from [Carbon Icons](https://github.com/carbon-design-system/carbon/tree/main/packages/icons),
 [`@carbon/icons` 11.92.0](https://www.npmjs.com/package/@carbon/icons/v/11.92.0). Copyright IBM Corp.
 Licensed under the [Apache License 2.0](src/internal/CarbonIcons/LICENSE). Sigrid converted the 32px SVGs to
-React glyph nodes, mapped the icon names and adjusted the viewBox of the emphasized check. The package has
+React glyph nodes, mapped the icon names and adjusted the viewBox of the emphasized check. Where the same package
+draws an icon again for 16, 20 or 24px (`svg/16`, `svg/20`, `svg/24`), `scripts/icon-packs.mjs` converts those too
+([`sizes.ts`](src/internal/CarbonIcons/sizes.ts)), from the tarball pinned in `scripts/icon-sources.json`. The package has
 no runtime dependency on Carbon.
 
 The optional Remix Icon pack (`@acaprino/sigrid/icons-remix`, [`src/internal/RemixIcons/index.tsx`](src/internal/RemixIcons/index.tsx))
