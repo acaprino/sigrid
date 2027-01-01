@@ -1001,7 +1001,7 @@ test('the chosen scheme survives a section change, a reload and browsing shader 
   })
 })
 
-test('typography uses the native-first system face and pairs the navigation label with the optically scaled icon', async ({ page }) => {
+test('typography uses the native-first system face and pairs the navigation label with the icon at the stroke of its set', async ({ page }) => {
   await page.goto('/?view=guidelines#guidelines-form')
   await page.getByRole('link', { name: 'See the icon and label pairing in Typography' }).click()
   const title = page.getByRole('heading', { name: 'Typography', level: 1 })
@@ -1071,7 +1071,8 @@ test('typography uses the native-first system face and pairs the navigation labe
 
   const icon = settings.locator('svg')
   await expect(icon).toHaveCSS('width', '16px')
-  await expect(icon).toHaveCSS('stroke-width', '1.75px')
+  // With no stroke chosen the icon keeps the one its set was drawn with (Dreamdiver: 1.35).
+  await expect(icon).toHaveCSS('stroke-width', '1.35px')
   await expect(icon.locator('path').first()).toHaveCSS('vector-effect', 'none')
 
   await page.getByRole('button', { name: 'IBM Plex Sans', exact: true }).click()
@@ -1084,4 +1085,6 @@ test('typography uses the native-first system face and pairs the navigation labe
   await expect(icon).toHaveCSS('stroke-width', '2px')
   await page.getByRole('button', { name: '1.75 px', exact: true }).click()
   await expect(icon).toHaveCSS('stroke-width', '1.75px')
+  await page.getByRole('button', { name: 'As drawn', exact: true }).click()
+  await expect(icon).toHaveCSS('stroke-width', '1.35px')
 })

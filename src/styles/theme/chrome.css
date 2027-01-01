@@ -208,18 +208,14 @@
    writes, so before the script sets the choice (and in tests) nothing changes; `test/themes.test.ts` checks that
    each one is used here or in @theme. */
 
-/* The interface outline pairs with the shared text roles. Standard 24px-grid stroke glyphs scale optically with the
-   rendered icon size (no `non-scaling-stroke`): a 1.75 default draws ~1.02px at 14px, ~1.17px at 16px, and ~1.46px at
-   20px, avoiding 1.5px subpixel smudge on 96 DPI desktop displays while staying balanced on HiDPI and touch screens. */
+/* A set stays what it is: a stroke glyph is drawn with the stroke its author gave it (`--glyph-stroke`, written by the
+   glyph: 2 for Lucide and Tabler, 1.5 for Hugeicons, the one Omakase fitted to each size). The toolkit sets no stroke
+   of its own. A stroke the app or a person chooses wins. Strokes are in units of the 24px grid and scale with the icon
+   (no `non-scaling-stroke`). */
 svg[data-glyph=""] {
-  stroke-width: var(--local-icon-stroke, var(--font-icon-stroke, var(--icon-stroke, 1.75)));
+  stroke-width: var(--local-icon-stroke, var(--font-icon-stroke, var(--glyph-stroke)));
   stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, var(--icon-cap, round)));
   stroke-linejoin: var(--local-icon-join, var(--icon-join-override, var(--icon-join, round)));
-}
-/* A drawing made for one size keeps the stroke its author fitted to it (`--glyph-fit`, written by the glyph): the
-   theme's general stroke would put its lines between pixels again. A stroke the app or a person chooses still wins. */
-svg[data-glyph=""][data-glyph-fit=""] {
-  stroke-width: var(--local-icon-stroke, var(--font-icon-stroke, var(--glyph-fit)));
 }
 svg[data-glyph=""][data-glyph-sharp=""] {
   stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, butt));
@@ -243,11 +239,8 @@ svg[data-glyph=""] [data-glyph-slash-base=""] {
 svg[data-glyph=""] [data-glyph-slash-cut=""] {
   fill: none;
   stroke: #000;
-  stroke-width: calc(var(--local-icon-stroke, var(--font-icon-stroke, var(--icon-stroke, 1.75))) + 3);
+  stroke-width: calc(var(--local-icon-stroke, var(--font-icon-stroke, var(--glyph-stroke))) + 3);
   stroke-linecap: inherit;
-}
-svg[data-glyph=""][data-glyph-fit=""] [data-glyph-slash-cut=""] {
-  stroke-width: calc(var(--local-icon-stroke, var(--font-icon-stroke, var(--glyph-fit))) + 3);
 }
 svg[data-slot="morph-icon"] {
   stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, var(--icon-cap, round)));
@@ -507,7 +500,7 @@ svg[data-local-sec-tone="muted"] {
         color: var(--color-ink);
         & [data-tab-glyph="filled"] svg[data-glyph=""],
         &:not(:has([data-tab-glyph="filled"])) svg[data-glyph=""] {
-          stroke-width: calc(var(--font-icon-stroke, var(--glyph-fit, 1.75)) * 1.25);
+          stroke-width: calc(var(--font-icon-stroke, var(--glyph-stroke)) * 1.25);
           fill: color-mix(in srgb, currentColor 20%, transparent);
         }
         &:not(:has([data-tab-glyph="filled"])) svg[data-glyph="fill"][viewBox="0 0 256 256" i] {

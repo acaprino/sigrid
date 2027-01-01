@@ -56,8 +56,8 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    `CommandsProvider`. Let the palette select Light, Dark or System. A theme carries no frame: `ThemeShell`
    takes the app's own `frame`, and changing the theme never changes the structure.
 5. Check the provider import when changing presets. `THEME.iconPack` is an ID. Pass the corresponding pack
-   **object** to `IconProvider` once, along with any pack rendering parameters (`strokeWidth` — default `1.75` on the
-   24px grid, scaling optically to `~1.17px` at 16px and `~1.02px` at 14px without `non-scaling-stroke` bloat — `cap`,
+   **object** to `IconProvider` once, along with any pack rendering parameters (`strokeWidth`, on the 24px grid: leave it out to keep
+   the stroke the set was drawn with, which `sigrid-catalog --packs` lists as “stroke as drawn”, `cap`,
    `join`, `secondaryOpacity`, `secondaryTone`; or `iconSettings` on `extendTheme` / `applyIconSettings`). The starter
    pairs Ashfall with `LUCIDE_ICONS`; for icons drawn for 16 and 20px rather than resized, consider
    `OMAKASE_ICONS` or `FLUENT_ICONS` (each glyph takes the drawing of its size by itself, where the installed version has them). Use `Icon` for every semantic name, with no cross-pack

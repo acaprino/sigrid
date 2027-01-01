@@ -107,7 +107,8 @@ export function Typography() {
   const [place, setPlace] = useState<'overview' | 'settings'>('overview')
   const [font, setFont] = useState<FontId>(DEFAULT_FONT)
   const [numericFont, setNumericFont] = useState<'inherit' | FontId>('archivo')
-  const [stroke, setStroke] = useState('1.75')
+  // '' keeps the stroke the icon set was drawn with.
+  const [stroke, setStroke] = useState('')
   const [typeScale, setTypeScale] = useState<ThemeTypeScale>('default')
   const scale = typeScale === 'default' ? undefined : typeScale
   const [measures, setMeasures] = useState<readonly string[]>([])
@@ -117,7 +118,7 @@ export function Typography() {
   React.useLayoutEffect(() => {
     for (const node of [previewRef.current, scaleRef.current]) {
       if (!node) continue
-      applyFont(node, font, { iconStroke: Number(stroke) })
+      applyFont(node, font, stroke ? { iconStroke: Number(stroke) } : {})
       applyNumericFont(node, numericFont === 'inherit' ? null : numericFont, numericFont === 'archivo' ? { stretch: '108%' } : undefined)
     }
   }, [font, numericFont, stroke])
@@ -215,6 +216,7 @@ export function Typography() {
             <Column gap="xs" align="start">
               <Text variant="strong">Icon stroke</Text>
               <ToggleGroup aria-label="Icon stroke" value={stroke} onValueChange={setStroke}>
+                <ToggleGroupItem value="">As drawn</ToggleGroupItem>
                 <ToggleGroupItem value="1.5">1.5 px</ToggleGroupItem>
                 <ToggleGroupItem value="1.75">1.75 px</ToggleGroupItem>
                 <ToggleGroupItem value="2">2 px</ToggleGroupItem>
@@ -274,7 +276,7 @@ export function Typography() {
           </Column>
           <Text variant="muted">
             Labels use {fontById(font).label}. Figures use {numericFont === 'inherit' ? 'the same font' : fontById(numericFont).label}.
-            {' '}The navigation icons have a {stroke} px stroke.
+            {' '}The navigation icons have {stroke ? `a ${stroke} px stroke` : 'the stroke their set was drawn with'}.
           </Text>
           <ItemList aria-label="Project files">
             <ItemRow title="Release notes" description="Updated today" leading={<Icon name="file" />} />

@@ -212,7 +212,7 @@ export function applyTheme(el: HTMLElement, pick: ThemePick): void {
 export interface FontOptions {
   /** Code font. Omit to keep the current face, pass null to restore the default. */
   readonly monoFont?: FontId | null | undefined
-  /** Shared standard icon stroke on the 24px grid (scales optically with icon size). Omit to inherit the default (1.75). */
+  /** A stroke for every stroke icon, on the 24px grid (it scales with the icon). Omit to keep the stroke each set was drawn with. */
   readonly iconStroke?: number
 }
 

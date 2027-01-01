@@ -12,11 +12,11 @@ Default icon pack of `@acaprino/sigrid`. Sigrid's quiet editorial & poetic focus
 | **Provenance & Licence** | Original Sigrid artwork (`266` unique drawings covering `261` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
 | **Rendering Model** | Pure slender editorial stroke (`fill="none"`, `stroke="currentColor"`) + optional single crisp solid focal dot (`fill="currentColor"`, `stroke="none"`, `r ≤ 1.8`) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live drawing area strictly inside `2..22` (optically matched to Lucide / upstream sets) |
-| **Stroke Weight** | Native `1.35` (`stroke: 1.35` fallback); inherits `--font-icon-stroke` (`1.5` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
+| **Stroke Weight** | Native `1.35` on the 24px grid (`stroke: 1.35`), drawn as it is: `0.9px` at `16px`, scaling with the icon (no `non-scaling-stroke`). To make the set heavier, change its own stroke here and in `OPT`, for every app |
 | **Cap & Join** | `strokeLinecap="butt"`, `strokeLinejoin="round"` *(enforced in `theme.css` via `data-glyph-cap="butt"`)* |
 | **DOM Markers** | `data-glyph=""` + `data-glyph-cap="butt"` (standard) · `data-glyph="emphasis"` + `data-glyph-cap="butt"` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
 | **Factory Helper** | `svgGlyph(name, nodes, { stroke: 1.35, cap: 'butt', solidFillNoStroke: true })` |
-| **Recommended `iconStroke`** | `1.35` (native editorial crispness) or `1.5` (default Instrument Sans pairing) |
+| **Recommended `iconStroke`** | None: leave it out and Dreamdiver keeps its own `1.35`. An app that sets one changes every stroke icon |
 
 ## 2. Visual DNA & Graphic Principles
 

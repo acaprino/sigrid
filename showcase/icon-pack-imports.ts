@@ -13,6 +13,8 @@ export type PackInfo = {
   sizes?: readonly number[]
   /** Only some icons have the smaller drawings (Carbon). */
   someSizes?: boolean
+  /** The stroke the set's author drew it with, on the 24px grid, in words. Absent for a set of filled contours. */
+  stroke?: string
   variants: readonly string[]
   corners: readonly string[]
   grids?: readonly string[]
@@ -23,8 +25,8 @@ export type PackInfo = {
  * one drawing a variant keeps at every size (Omakase's `16` and `20`).
  */
 export function drawnAt(id: IconPackId, px: number, only?: string): string {
-  const { label, grid, sizes, someSizes } = ICON_PACK_IMPORTS[id]
-  if (!sizes) return `${label} has one drawing, on a grid of ${grid}: every size is that drawing resized.`
+  const { label, grid, sizes, someSizes, stroke } = ICON_PACK_IMPORTS[id]
+  if (!sizes) return `${label} has one drawing, on a grid of ${grid}${stroke ? ` with a stroke of ${stroke}` : ''}: every size is that drawing resized.`
   if (only && sizes.includes(Number(only)) && Number(only) !== sizes.at(-1)) {
     return Number(only) === px ? `This is the drawing ${label} made for ${px}px.` : `The ${only}px drawing of ${label}, resized to ${px}px.`
   }

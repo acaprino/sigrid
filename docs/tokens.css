@@ -329,7 +329,6 @@
   --radius-check: 9999px;
   --radius-chip: 6px;
   --radius-checkbox: 4px;
-  --icon-stroke: 1.75;
   --icon-cap: round;
   --icon-join: round;
   --border-width: 1px;
@@ -1109,6 +1108,44 @@
     --text-4xl: 5rem;
     --spacing: 0.5rem;
   }
+}
+[data-slot="run-timeline"] {
+  --rt-side: 3.25rem;
+  --rt-row: var(--row-height);
+  --rt-sub: calc(var(--row-height) - 8px);
+  --rt-chip: 1.625rem;
+}
+[data-slot="run-timeline"][data-wide] {
+  --rt-side: 11.5rem;
+}
+@media (pointer: coarse) {
+  [data-slot="run-timeline"] {
+    --rt-sub: var(--row-height);
+  }
+}
+[data-slot="run-timeline-row"] {
+  --rt-base: var(--color-raised);
+  --rt-ground: var(--rt-base);
+}
+[data-slot="run-timeline-row"][data-level="2"] {
+  --rt-base: var(--color-paper-2);
+}
+@media (hover: hover) {
+  [data-slot="run-timeline-row"]:hover {
+    --rt-ground: color-mix(in oklab, var(--color-ink) 4%, var(--rt-base));
+  }
+}
+[data-slot="run-timeline-row"]:active {
+  --rt-ground: color-mix(in oklab, var(--color-ink) 9%, var(--rt-base));
+}
+[data-slot="run-timeline-bar"] {
+  --rt-tone: var(--color-accent);
+}
+[data-slot="run-timeline-bar"][data-level="2"] {
+  --rt-tone: var(--color-info);
+}
+[data-slot="run-timeline-bar"][data-status="failed"] {
+  --rt-tone: var(--color-destructive);
 }
 [data-slot="button"][data-hold]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) {
   --hold-start: inset(0 0 0 100%);
@@ -2021,8 +2058,20 @@
     --_laser-core: var(--own-light, var(--color-accent)) var(--own-dark, color-mix(in oklab, var(--color-accent) 25%, white));
   }
 }
+@media (forced-colors: active) {
+  [data-color-sample] {
+    --tw-ring-offset-color: Canvas;
+    --tw-ring-color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  [data-color-sample][data-state="checked"], [data-color-sample][aria-checked="true"], [data-color-sample][aria-pressed="true"] {
+    --tw-ring-color: CanvasText;
+  }
+}
 [data-font="system"] {
-  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 /* ———— Motion (src/internal/motion-registry.ts is the one source; only with `animated`, never with prefers-reduced-motion) ————

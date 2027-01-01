@@ -19,7 +19,7 @@ variant separately. The showcase imports each selected entry on demand. An app i
 | Phosphor | 256px contours | Preserve the thin, light, regular, bold, fill and duotone geometry. |
 | Tabler, Remix Icon and Carbon | Original default paths and matching solid variants | Preserve the native grid of each drawing. Retain the default icon when the upstream name has no filled counterpart. Carbon also takes the 16, 20 and 24px glyphs of `@carbon/icons` where it has them. |
 
-Outlines use `svgGlyph` with the theme's non-scaling stroke. Sharp outlines use `data-glyph-sharp`.
+Outlines use `svgGlyph` with the stroke the set was drawn with, which scales with the icon. Sharp outlines use `data-glyph-sharp`.
 Closed contours use `fillGlyph`. Preserve opacity, transforms and winding on layered shapes. Avoid
 simulating a filled icon by setting a CSS fill on an outline. Inspect paired states and directional
 glyphs at small sizes, in both schemes, with the [shared rendering checks](README.md).

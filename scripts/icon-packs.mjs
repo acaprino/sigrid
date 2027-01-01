@@ -241,7 +241,7 @@ function omakaseDrawing(data, key, name, corner, style, grid, emphasis) {
     stroke: single ? OMAKASE_OPTICAL[grid] : 1.5,
     ...(emphasis && { weight: 'emphasis' }),
     ...(own.slash.length > 0 && { slash: own.slash }),
-    ...(single ? !emphasis && { fitted: true } : { fits: [fit(16), fit(20), fit(24), fit(48)] }),
+    ...(!single && { fits: [fit(16), fit(20), fit(24), fit(48)] }),
   }
   return `svgGlyph(${JSON.stringify(name)}, ${JSON.stringify(own.nodes)}, ${JSON.stringify(opts)})`
 }

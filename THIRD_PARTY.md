@@ -372,7 +372,7 @@ The optional Lucide icon pack (`@acaprino/sigrid/icons-lucide`, [`src/internal/L
 extracts 259 24px outline SVG geometries verbatim from **Lucide Icons**
 ([`lucide-static` 1.88.0](https://www.npmjs.com/package/lucide-static/v/1.88.0),
 [upstream repository](https://github.com/lucide-icons/lucide)) with zero runtime dependency. It is rendered with
-Sigrid's shared theme stroke when an app mounts `<IconProvider pack={LUCIDE_ICONS}>`.
+Lucide's own `2` stroke when an app mounts `<IconProvider pack={LUCIDE_ICONS}>`.
 
 **ISC** (with Feather-derived icons under **MIT**, Copyright (c) 2013-present Cole Bemis)
 

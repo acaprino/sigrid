@@ -13,12 +13,12 @@ Optional shadcn/ui-aligned icon pack powered by `@hugeicons/core-free-icons` `4.
 | **Glyph Definitions** | `260` definitions covering all `261` `IconName` + `18` `ChromeGlyphName` (zero cross-pack fallback) |
 | **Rendering Model** | Pure outline stroke (`fill="none"`, `stroke="currentColor"`); `1` icon (`Router`) preserves an upstream tiny `fill="currentColor"` indicator node |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `2..22` (primary containers `3..21`) |
-| **Stroke Weight** | Upstream native `1.5` (`strokeWidth={2}` fallback on `svgGlyph`); normalized to `--font-icon-stroke` (`1.5px` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
+| **Stroke Weight** | Upstream native `1.5` on the 24px grid (`strokeWidth: "1.5"` in every icon of the package), passed to `svgGlyph` as `{ stroke: 1.5 }` and drawn as it is: `1px` at `16px`, scaling with the icon (no `non-scaling-stroke`) |
 | **Cap & Join** | `strokeLinecap="round"`, `strokeLinejoin="round"` |
 | **DOM Markers** | `data-glyph=""` (standard) · `data-glyph="emphasis"` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
-| **Factory Helper** | `svgGlyph(name, nodes, weight?)` from [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx) |
+| **Factory Helper** | `svgGlyph(name, nodes, { stroke: 1.5 })` from [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx) |
 | **Built Bundle Size** | `171.9 KB` (`dist/icons-hugeicons.js` — largest pack due to high-precision cubic Bezier superellipse curves) |
-| **Recommended `iconStroke`** | `1.5` (matches Hugeicons' native `1.5px` design stroke 1:1) |
+| **Recommended `iconStroke`** | None: leave it out and Hugeicons keeps its own `1.5`. An app that sets one changes every stroke icon |
 
 ## 2. Visual DNA & Graphic Principles
 
@@ -26,7 +26,7 @@ Optional shadcn/ui-aligned icon pack powered by `@hugeicons/core-free-icons` `4.
 
 1. **Continuous Superellipse / Squircle Corners:** Rather than circular `a2 2` arcs (Lucide/Tabler), Hugeicons draws corners with continuous cubic Bezier splines (`C20.2426 20.5 18.8284 20.5 16 20.5...`), creating soft curvature acceleration that matches modern Apple/consumer design language.
 2. **Fluid Curved Chevrons & Arrows:** Even chevrons (`ArrowDown01`: `M18 9C18 9 13.58 15 12 15C10.42 15 6 9 6 9`) and `Check` (`Tick02`: `M5 14.5C5 14.5 6.5 14.5 8.5 18C8.5 18 14.06 8.83 19 7`) use graceful S/C Bezier curves instead of rigid straight segments, giving Hugeicons an unmistakable organic fluidity.
-3. **Native `1.5px` Optical Design Density:** Hugeicons Free was authored at `1.5px` on `24×24`, so Sigrid's default `--font-icon-stroke: 1.5` renders every glyph at its exact intended optical weight with zero visual thinning or thickening.
+3. **Native `1.5px` Optical Design Density:** Hugeicons Free was authored at `1.5` on `24×24`, and Sigrid draws every glyph with that stroke: its intended optical weight, with no thinning or thickening by the toolkit.
 4. **Full Rounded Presence (`2..22`):** Generous silhouette footprint ensures icons read comfortably at `16px` and `20px` touch sizes without looking pinched.
 5. **Trade-Off Awareness (Bundle Size):** Because cubic Bezier superellipse paths carry 4-decimal coordinates, `dist/icons-hugeicons.js` is `171.9 KB` for all `261` icons (still zero bytes for apps not importing it, and well-compressed under gzip/brotli).
 
@@ -79,8 +79,8 @@ const EmphasizedCheck = svgGlyph('HugeiconsEmphasizedCheck', CHECK_NODES, 'empha
 | Do | Don't |
 |---|---|
 | Extract verbatim from `@hugeicons/core-free-icons` `4.4.0` (MIT free stroke-rounded set). | Pull assets from Hugeicons Pro or mix non-rounded Hugeicons styles (`sharp`, `solid`, `bulk`, `duotone`). |
-| Strip upstream `stroke`, `strokeWidth`, `strokeLinecap`, `strokeLinejoin`, and `key` attrs on extraction. | Leave hardcoded `strokeWidth: 1.5` on child nodes (breaks `applyFont(..., { iconStroke })`). |
-| Keep `data-glyph=""` so `non-scaling-stroke` and touch step-up work uniformly. | Wrap Hugeicons in `fillGlyph()` or add `@hugeicons/*` as a runtime dependency. |
+| Strip upstream `stroke`, `strokeWidth`, `strokeLinecap`, `strokeLinejoin`, and `key` attrs on extraction. | Leave hardcoded `strokeWidth: 1.5` on child nodes (breaks `applyFont(..., { iconStroke })`): the set's `1.5` goes in the glyph's options (`OPT`). |
+| Keep `data-glyph=""` so a chosen stroke and touch step-up work uniformly. | Wrap Hugeicons in `fillGlyph()` or add `@hugeicons/*` as a runtime dependency. |
 | Watch `14px` legibility on dense icons (choose the cleanest `01`/`02` free variant when multiple exist). | Pick complex decorative variants with overlapping strokes that blur at `14px`. |
 
 ## 7. Pre-Ship QA Checklist
