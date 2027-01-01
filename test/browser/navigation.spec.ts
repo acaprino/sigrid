@@ -142,7 +142,7 @@ test('desktop navigation keeps UX gallery state consistent across studies and br
     await page.getByRole('button', { name: 'All', exact: true }).click()
     const search = page.getByRole('searchbox', { name: 'Search gallery' })
     await page.getByRole('button', { name: 'Scenarios', exact: true }).click()
-    await expect(page.getByRole('status').filter({ hasText: '1–12 of 120' })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: '1–12 of 121' })).toBeVisible()
     await filterBy('Filter by family', 'data console')
     await search.fill('Stripe pagamento fallito')
     await expect(page.getByRole('status').filter({ hasText: /^1 scenario$/ })).toBeVisible()
