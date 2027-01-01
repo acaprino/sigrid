@@ -18,6 +18,7 @@ export default function ToastsBench() {
   const nextId = React.useRef(1)
   // A count of its own: the ids of the other notices stay what the spec names.
   const nextDeadline = React.useRef(1)
+  const nextDetails = React.useRef(1)
   const [scopedHost, setScopedHost] = React.useState<HTMLDivElement | null>(null)
 
   // Overlay-portal parity state (mirrors `test/overlay-portals.test.tsx`).
@@ -170,6 +171,20 @@ export default function ToastsBench() {
     ])
   }
 
+  // One notice for several things: it lists them while the mouse rests on it, or from its arrow.
+  const addDetails = () => {
+    const num = nextDetails.current++
+    setPortaledItems((prev) => [
+      ...prev,
+      {
+        id: `details-${num}`,
+        text: 'Archived: 7 messages',
+        details: ['Quarterly report', 'Lunch on Friday', 'Invoice 2041', 'Re: Travel plan', 'Welcome aboard', 'Minutes of the board', 'Your receipt'],
+        undo: { onClick: () => setUndoCount((n) => n + 1) },
+      },
+    ])
+  }
+
   // An Undo that something outside the page honours for two and a half seconds: the notice ends then, held or not.
   const addDeadline = () => {
     const num = nextDeadline.current++
@@ -286,6 +301,7 @@ export default function ToastsBench() {
           <Button variant="outline" size="sm" onClick={addActions}>Add actions</Button>
           <Button variant="outline" size="sm" onClick={addLong}>Add long</Button>
           <Button variant="outline" size="sm" onClick={addDeadline}>Add deadline</Button>
+          <Button variant="outline" size="sm" onClick={addDetails}>Add details</Button>
           <Button variant="ghost" size="sm" onClick={clearPortaled}>Clear all</Button>
         </Cluster>
         <Cluster gap="md" wrap>

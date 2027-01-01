@@ -260,6 +260,45 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await page.emulateMedia({ reducedMotion: 'reduce' })
   })
 
+  await test.step('a notice that stands for several things lists them at rest and from its arrow', async () => {
+    await stage.getByRole('button', { name: 'Add details' }).click()
+    await page.mouse.move(5, 5)
+    const notice = bodyNoticePortal.locator('[data-toast-id="details-1"]')
+    const arrow = notice.getByRole('button', { name: 'Details of the notice' })
+    const lines = notice.locator('[data-slot="toast-details"] li')
+    await expect(notice).toContainText('Archived: 7 messages')
+    await expect(arrow).toHaveAttribute('aria-expanded', 'false')
+    await expect(lines).toHaveCount(0)
+    const closed = (await notice.boundingBox())!
+
+    // The mouse at rest on the notice lists the first five and counts the others. The notice grows upwards: its foot
+    // and its buttons stay under the pointer.
+    await notice.hover()
+    await expect(arrow).toHaveAttribute('aria-expanded', 'true')
+    await expect(lines).toHaveText(['Quarterly report', 'Lunch on Friday', 'Invoice 2041', 'Re: Travel plan', 'Welcome aboard', 'and 2 more'])
+    const open = (await notice.boundingBox())!
+    expect(open.y + open.height).toBe(closed.y + closed.height)
+    expect(open.height).toBeGreaterThan(closed.height)
+    expect(open.y).toBeGreaterThanOrEqual(0)
+    await expect(notice.getByRole('button', { name: 'Undo' })).toBeVisible()
+
+    // It leaves with the mouse.
+    await page.mouse.move(5, 5)
+    await expect(lines).toHaveCount(0)
+    expect(await notice.boundingBox()).toEqual(closed)
+
+    // From the keyboard the arrow opens and closes the list, with no mouse on the notice.
+    await arrow.focus()
+    await page.keyboard.press('Enter')
+    await expect(arrow).toHaveAttribute('aria-expanded', 'true')
+    await expect(lines).toHaveCount(6)
+    await page.keyboard.press('Enter')
+    await expect(arrow).toHaveAttribute('aria-expanded', 'false')
+    await expect(lines).toHaveCount(0)
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+    await stage.getByRole('button', { name: 'Clear all' }).click()
+  })
+
   await test.step('stack variants collapse older cards with disclosure button, expand on click, and collapse on Escape', async () => {
     await stage.getByRole('button', { name: 'Mode: stack-up' }).click()
     await stage.getByRole('button', { name: 'Add plain' }).click()

@@ -122,6 +122,8 @@ export const ITALIAN_WORDS: Words = {
     undo: 'Annulla',
     notices: 'Notifiche',
     olderNotices: 'Notifiche precedenti',
+    noticeDetails: 'Dettagli della notifica',
+    moreDetails: (count) => (count === 1 ? 'e un altro' : `e altri ${count}`),
     closeNotice: (text) => `Chiudi la notifica: ${text}`,
     error: 'Errore',
     required: 'Obbligatorio',
