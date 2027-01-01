@@ -271,16 +271,31 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await expect(lines).toHaveCount(0)
     const closed = (await notice.boundingBox())!
 
-    // The mouse at rest on the notice lists the first five and counts the others. The notice grows upwards: its foot
+    // The mouse at rest on the notice lists them: five show and the others scroll. The notice grows upwards: its foot
     // and its buttons stay under the pointer.
     await notice.hover()
     await expect(arrow).toHaveAttribute('aria-expanded', 'true')
-    await expect(lines).toHaveText(['Quarterly report', 'Lunch on Friday', 'Invoice 2041', 'Re: Travel plan', 'Welcome aboard', 'and 2 more'])
+    await expect(lines).toHaveCount(7)
+    const list = notice.locator('[data-slot="toast-details"]')
+    const scroll = await list.evaluate((el) => ({ shown: el.clientHeight, all: el.scrollHeight, row: el.querySelector('li')!.getBoundingClientRect().height }))
+    expect(scroll.all).toBeGreaterThan(scroll.shown)
+    expect(Math.floor(scroll.shown / scroll.row)).toBe(5)
     const open = (await notice.boundingBox())!
     expect(open.y + open.height).toBe(closed.y + closed.height)
     expect(open.height).toBeGreaterThan(closed.height)
     expect(open.y).toBeGreaterThanOrEqual(0)
-    await expect(notice.getByRole('button', { name: 'Undo' })).toBeVisible()
+    await expect(notice.getByRole('button', { name: 'Undo', exact: true })).toBeVisible()
+
+    // A line takes back its own thing alone: the others stay listed, under the same pointer, and the time of the
+    // column is not held by the button that was pressed.
+    const undone = Number(/ undo:(\d+)/.exec((await telemetry.textContent()) ?? '')?.[1])
+    await notice.getByRole('button', { name: 'Undo: Lunch on Friday' }).click()
+    await expect(telemetry).toContainText(` undo:${undone + 1} `)
+    await expect(notice).toContainText('Archived: 6 messages')
+    await expect(lines).toHaveCount(6)
+    await expect(notice.getByText('Lunch on Friday')).toHaveCount(0)
+    await expect(notice.getByRole('button', { name: 'Undo: Quarterly report' })).toBeVisible()
+    expect(await page.evaluate(() => document.activeElement?.closest('[data-toast-id]'))).toBeNull()
 
     // It leaves with the mouse.
     await page.mouse.move(5, 5)
@@ -292,6 +307,11 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await page.keyboard.press('Enter')
     await expect(arrow).toHaveAttribute('aria-expanded', 'true')
     await expect(lines).toHaveCount(6)
+    await notice.getByRole('button', { name: 'Undo: Quarterly report' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(lines).toHaveCount(5)
+    await expect(notice).toContainText('Archived: 5 messages')
+    await arrow.focus()
     await page.keyboard.press('Enter')
     await expect(arrow).toHaveAttribute('aria-expanded', 'false')
     await expect(lines).toHaveCount(0)

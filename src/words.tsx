@@ -55,8 +55,6 @@ export interface Words {
     readonly olderNotices?: string
     /** The name of the button that shows or hides the lines a notice stands for (`ToastItem.details`). */
     readonly noticeDetails?: string
-    /** The last line of a notice's details, when it has more than it lists: how many more. */
-    readonly moreDetails?: (count: number) => string
     /** The name of the button that closes a notice, from the notice's text. */
     readonly closeNotice: (text: string) => string
     /** What screen readers hear before the text of an error: a notice that is an error, and a `Note` with `tone="error"` («Error: Could not reach the server»). */
@@ -1925,7 +1923,6 @@ export const DEFAULT_WORDS: Words = {
     notices: 'Notices',
     olderNotices: 'Older notices',
     noticeDetails: 'Details of the notice',
-    moreDetails: (count) => `and ${count} more`,
     closeNotice: (text) => `Close the notice: ${text}`,
     error: 'Error',
     required: 'Required',
