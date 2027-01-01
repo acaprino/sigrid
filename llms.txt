@@ -16,6 +16,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [How to apply the rules](DESIGN.md#how-to-apply-the-rules) for shared decisions, theme defaults and the scope of each guide
 - [Agent instructions](AGENTS.md) for existing apps, new apps and toolkit contributors
 - [Choose a part by its job](AGENTS.md#choose-a-part-by-its-job) for primitives, components, assemblies and layouts. Look up each import in the installed catalogue, including dedicated entries such as `/avatar-picker`, `/chart` and `/generative`.
+- [Paired choices and quick launch](docs/patterns.md#paired-choices-and-quick-launch) for `ActionKeys`, `ActionMatrix`, `ActionLauncher` and contextual `CommandPalette` previews. Try `sigrid-catalog --search "avvio rapido"` or showcase scenario `case-121`.
 - [Offers and dates](docs/chat-offers-and-ranges.md) for readings, comparisons, unavailable dates and stays
 - [Choose the control by the need](docs/screen-rules.md#choose-the-control-by-the-need) for filters, amounts, ratings, days and other choices
 - [Quick start](README.md#quick-start) to scaffold an app with `sigrid-new` from a release

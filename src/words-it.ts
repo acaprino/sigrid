@@ -269,6 +269,7 @@ export const ITALIAN_WORDS: Words = {
     more: (count) => (count === 1 ? 'un altro' : `altri ${count}`),
   },
   palette: {
+    launcher: { layout: 'Vista', focus: 'Dettaglio', matrix: 'Matrice', hold: 'Tieni premuto', presets: 'Accesso rapido' },
     placeholder: 'Digita un comando',
     empty: 'Nessun comando trovato',
     emptyFor: (query) => `Nessun risultato per «${query}»`,

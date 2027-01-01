@@ -6,6 +6,9 @@ Use `npm exec --no --` to run the local tools. The final `--` passes flags such 
 For the optional `sigrid-canvas-mcp` stdio command and its input file, see
 [Agent handoff](design-canvas.md#agent-handoff). Measure the actual app when checking a design request.
 
+For a launcher, exercise both temporary and persistent Matrix, a missing target, and preset recall before activation.
+Use `sigrid-catalog --search "avvio rapido"` and [the paired selection guide](patterns.md#paired-choices-and-quick-launch).
+
 ## Search the showcase
 
 `sigrid-catalog --search QUERY [--json]` searches the installed [showcase index](../agents/discovery.json)

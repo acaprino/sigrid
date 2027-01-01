@@ -37,6 +37,8 @@ import {
   ToolbarButton,
   ToolbarSpacer,
 } from '../src/layout'
+import { KeysExample, MatrixExample, LauncherExample } from './launch-examples'
+import { Section as LaunchSection } from './parts'
 import { CommandPalette, useActionDisplayCommands, useCommandPalette, useKeptSound, useSchemeCommands, type KeptMotion, type SchemeChoice } from '../src/assemblies'
 import {
   DEFAULT_SHOWCASE_SEED,
@@ -259,7 +261,7 @@ const TUTORIAL_STORAGE_KEY = 'sigrid.showcase.tutorial.v1'
 const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
 
 const SOUND_DEMOS = new Set<DemoId>([
-  'adaptive-details',
+  'adaptive-details', 'action-keys', 'action-matrix', 'action-launcher',
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
   'form-field', 'pickers', 'emoji-picker', 'number-field', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
@@ -658,6 +660,8 @@ function ShowcaseShellBody({
       case 'overflow-list': return <OverflowLists />
       case 'markdown': return <Content />
       case 'html-file-viewer': return <HtmlFiles animated={animated} />
+      case 'action-keys': return <LaunchSection id="action-keys" title="ActionKeys" note="Choose one target with stable shortcut hints, arrows and an overflow menu"><KeysExample /></LaunchSection>
+      case 'action-matrix': return <LaunchSection id="action-matrix" title="ActionMatrix" note="Pick an intersection by row and column, then open its details"><MatrixExample /></LaunchSection>
       case 'hub-grid': return <HubGridSample />
       case 'nav-dock': return <PlacesSample id="nav-dock" />
       case 'nav-strip': return <PlacesSample id="nav-strip" />
@@ -688,6 +692,7 @@ function ShowcaseShellBody({
       case 'sheet-pile': return <SheetPileSample animated={animated} />
       case 'on-this-page': return <OnThisPageSample />
       case 'article': return <ArticleSample />
+      case 'action-launcher': return <LaunchSection id="action-launcher" title="ActionLauncher" note="Find a project, choose a build target and run explicitly. Hold Alt in search to see Matrix. Use Ctrl+M to keep it open and F2 to recall a preset."><LauncherExample /></LaunchSection>
       case 'command-palette': return <CommandPaletteSample animated={animated} />
       case 'toolbar-pager': return <ToolbarPagerSample />
       case 'conversation': return <ConversationParts animated={animated} />

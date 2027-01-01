@@ -29,6 +29,8 @@ export { FieldDefaults, FieldGroup, FieldRow, type FieldDefaultsProps, type Fiel
 export { FileDrop, type FileDropProps, type FileDropReason, type FileDropRefusal } from './components/file-drop'
 export { HTML_FILE_MAX_BYTES, HtmlFileViewer, type HtmlFileViewerMode, type HtmlFileViewerProps } from './components/html-file-viewer'
 export { FilterBar, FilterPopover, type FilterBarProps, type FilterBarSearch, type FilterField, type FilterOperator, type FilterPopoverProps, type FilterRule } from './components/filter-bar'
+export { ActionKeys, type ActionKey, type ActionKeysProps } from './components/action-keys'
+export { ActionMatrix, type ActionMatrixProps, type ActionPair, type ActionCell, type ActionRow } from './components/action-matrix'
 export { HubGrid, type HubGridProps, type HubItem } from './components/hub-grid'
 export { FocusCard, type FocusCardAction, type FocusCardProps, type FocusCardTone } from './components/focus-card'
 export { FormField, type FormFieldProps } from './components/form-field'

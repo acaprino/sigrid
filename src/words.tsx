@@ -256,6 +256,8 @@ export interface Words {
     readonly more: (count: number) => string
   }
   readonly palette: {
+    /** Labels for the paired action launcher. */
+    readonly launcher?: { readonly layout: string; readonly focus: string; readonly matrix: string; readonly hold: string; readonly presets: string }
     /** The name of the command palette and the placeholder of its field. */
     readonly placeholder: string
     /** Said when no command holds the text. */
@@ -2065,6 +2067,7 @@ export const DEFAULT_WORDS: Words = {
     more: (count) => `${count} more`,
   },
   palette: {
+    launcher: { layout: 'Layout', focus: 'Focus', matrix: 'Matrix', hold: 'Hold', presets: 'Quick access' },
     placeholder: 'Type a command',
     empty: 'No command found',
     emptyFor: (query) => `No results for “${query}”`,

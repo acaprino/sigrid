@@ -4,6 +4,14 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Paired launch controls
+
+[ActionKeys](../src/components/action-keys.tsx), [ActionMatrix](../src/components/action-matrix.tsx)
+and [ActionLauncher](../src/assemblies/action-launcher.tsx) are original Sigrid controls developed for
+the Mukade quick launch interaction. They use the existing menu, selection tokens, keyboard hints,
+interaction bridge and [command palette](../src/assemblies/command-palette.tsx). Its preview and
+secondary action slots are original extensions. No additional assets or runtime dependencies are required.
+
 ## Returning to a chat
 
 The [return summary](../showcase/demos/return-summary.tsx) uses the idea of showing waiting decisions

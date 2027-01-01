@@ -41,10 +41,10 @@ test('patterns identify actual studies and leave unrelated flows out', () => {
   expect(surveys).not.toContain('StepsApp')
 })
 
-test('all 120 scenarios have a unique route, a pattern and a live demo, with a related study only where applicable', () => {
+test('all 121 scenarios have a unique route, a pattern and a live demo, with a related study only where applicable', () => {
   const { flows } = discovery()
   const cases = flows.filter(({ flow }) => flow.exercise)
-  expect(cases.map(({ flow }) => flow.id)).toEqual(Array.from({ length: 120 }, (_, i) => 'case-' + String(i + 1).padStart(3, '0')))
+  expect(cases.map(({ flow }) => flow.id)).toEqual(Array.from({ length: 121 }, (_, i) => 'case-' + String(i + 1).padStart(3, '0')))
   expect(cases.filter(({ flow }) => flow.exercise?.parent)).toHaveLength(59)
   for (const { flow, labels, keywords, related } of cases) {
     const example = flow.exercise!

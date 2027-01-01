@@ -295,7 +295,8 @@ export const DictationBody = React.memo(function DictationBody({ text, interim, 
           {wave}
         </div>
         {listed ? (
-          <div ref={list} data-slot="dictation-items" data-scroll-shade={page ? '' : undefined} className={cn('flex flex-col gap-4', page && 'min-h-0 flex-1 overflow-y-auto overscroll-held px-1 pb-4')}>
+          <div ref={list} data-slot="dictation-items" data-scroll-shade={page ? '' : undefined} className={cn('flex flex-col gap-4', page && 'min-h-0 flex-1 overflow-y-auto overscroll-held pb-4', page && items.length > 0 && 'px-1')}>
+            {/* The room at the sides is the raised group's: the line shown in its place starts level with the words. */}
             {items.length === 0 ? empty : (
               // On the card, which is raised already, the rows are only divided (R4).
               <ItemGroup title={itemsLabel ?? words.items} count={items.length} prominent={page} variant={page ? 'raised' : 'quiet'} animated={animated}>

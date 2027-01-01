@@ -23,6 +23,9 @@ and `AppWindow` via `sigrid-catalog`.
 Use `sigrid-diagrams` to trace dependencies, document a repository or derive a C4, UML or data flow
 view from source. For displaying a model in an app, look up `Diagram` in the installed catalogue.
 
+Use `ActionKeys` for a numbered choice and `ActionMatrix` for two axes. Compose a searchable `ActionLauncher` for presets and explicit activation. For named commands try the preview and secondary actions of `CommandPalette`.
+See “Paired choices and quick launch” in the installed `docs/patterns.md` when available.
+
 ## Look up the parts
 
 Use the installed `AGENTS.md` section “Choose a part by its job” and `docs/screen-rules.md` when available.
