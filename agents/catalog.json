@@ -5942,7 +5942,7 @@
        "fields": [
         {
          "name": "common",
-         "type": "{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly closeNotice: (text: string) => string; readonly error: str…",
+         "type": "{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly noticeDetails?: string; readonly closeNotice: (text: strin…",
          "required": true
         },
         {
@@ -6479,7 +6479,7 @@
        "fields": [
         {
          "name": "common",
-         "type": "Partial<{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly closeNotice: (text: string) => string; readonly er…"
+         "type": "Partial<{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly noticeDetails?: string; readonly closeNotice: (tex…"
         },
         {
          "name": "colors",
@@ -21212,7 +21212,7 @@
     },
     {
      "file": "src/components/Toasts.tsx",
-     "about": "SmoothUI (MIT) toast 4.0.0 — adapted for @acaprino/sigrid (https://smoothui.dev/r/base-nova/toast.json)\n\nFrom SmoothUI the surface of a notice is left: the dark card (the ink, with the paper as its text, as in the approved\npreview), with the text, the action and the close button on one row, the quick choices on a second one, styled on\nSigrid's tokens (l3 corners, lg elevation, 16px side padding, semibold action and outline keys). Everything it does\nrests on Ark UI's Toast (`@ark-ui/react/toast`): a\ntoaster store, the `Toaster` region and one toast machine per notice (its time, its leaving). What Ark gives and what\nstays ours:\n- Ark: the region (Alt+T moves focus to it, Ark's own key; in an `AppShell` F6 reaches it in the round of the frame), the life of a notice (its timer, the \"dismissing\" phase that keeps it in\n  the DOM while it leaves, `removeDelay`), the root and title parts, and the region as a branch of Ark's dismissable\n  layers (a click on a notice is not \"outside\" an Ark popover).\n- Ours: the list is the caller's (`items`); an effect carries it into the store (adds the new ones, closes the removed\n  ones). The column: at most `COLUMN_MAX` notices one above the other, all readable, the newest at the bottom; one\n  more pushes the oldest out from the top (Ark's `max` would keep the new one waiting instead) and the others move\n  up one place. Ark's own layouts are not used (`overlap` off): its places follow its own list, which still holds a\n  notice while it leaves, so the others would wait for it to be gone before closing the gap.\n- the region is `role=\"status\"` and announces added notices and text updates such as a failure on an existing Undo;\n  a notice is not a `status`\n  with `tabIndex=0` of its own: no extra Tab stop per notice;\n- the time is Ark's, but it starts over: while the pointer is on the column or focus is inside it no notice counts\n  down (`duration` Infinity), and when it is left each one is rearmed from the start; a notice with a `deadline` is the\n  exception: its limit is set outside the page, so its time is the clock's and neither waits nor starts over;\n- a timed notice draws its time as a bar along its foot and, in its last five seconds, as a number beside the close\n  button, whose room is kept from the start; held, the bar waits whole and the number is not drawn;\n- a pile (`stack-*`) opens when the mouse has rested on it for `STACK_REST_MS`, not when it only crosses it, or from\n  its count: a button above the pile's upper edge, out of every notice, so a notice is as tall in front as in the\n  open list. A front notice covered by one that arrives stays drawn until the new one is in;\n- Esc does not close a notice on its own: only `durationMs` (which calls `onDismiss`), a notice past `COLUMN_MAX` or the caller.\n- the column floats in the layer of the overlays (`OverlayPortal`), not inside the page: a modal window hides the page\n  from assistive technology and leaves a live region of that layer alone, so a notice told while it is open is read.\nMotion: with `animated` the notices move with the list transition (`NOTICES` in `motion-impl`); without it, or with\nprefers-reduced-motion, the same places are plain styles and nothing moves.",
+     "about": "SmoothUI (MIT) toast 4.0.0 — adapted for @acaprino/sigrid (https://smoothui.dev/r/base-nova/toast.json)\n\nFrom SmoothUI the surface of a notice is left: the dark card (the ink, with the paper as its text, as in the approved\npreview), with the text, the action and the close button on one row, the quick choices on a second one, styled on\nSigrid's tokens (l3 corners, lg elevation, 16px side padding, semibold action and outline keys). Everything it does\nrests on Ark UI's Toast (`@ark-ui/react/toast`): a\ntoaster store, the `Toaster` region and one toast machine per notice (its time, its leaving). What Ark gives and what\nstays ours:\n- Ark: the region (Alt+T moves focus to it, Ark's own key; in an `AppShell` F6 reaches it in the round of the frame), the life of a notice (its timer, the \"dismissing\" phase that keeps it in\n  the DOM while it leaves, `removeDelay`), the root and title parts, and the region as a branch of Ark's dismissable\n  layers (a click on a notice is not \"outside\" an Ark popover).\n- Ours: the list is the caller's (`items`); an effect carries it into the store (adds the new ones, closes the removed\n  ones). The column: at most `COLUMN_MAX` notices one above the other, all readable, the newest at the bottom; one\n  more pushes the oldest out from the top (Ark's `max` would keep the new one waiting instead) and the others move\n  up one place. Ark's own layouts are not used (`overlap` off): its places follow its own list, which still holds a\n  notice while it leaves, so the others would wait for it to be gone before closing the gap.\n- the region is `role=\"status\"` and announces added notices and text updates such as a failure on an existing Undo;\n  a notice is not a `status`\n  with `tabIndex=0` of its own: no extra Tab stop per notice;\n- the time is Ark's, but it starts over: while the pointer is on the column or focus is inside it no notice counts\n  down (`duration` Infinity), and when it is left each one is rearmed from the start; a notice with a `deadline` is the\n  exception: its limit is set outside the page, so its time is the clock's and neither waits nor starts over;\n- a timed notice draws its time as a bar along its foot and, in its last five seconds, as a number beside the close\n  button, whose room is kept from the start; held, the bar waits whole and the number is not drawn;\n- a notice with `details` lists them under its text while the mouse rests on the column, or from its arrow;\n- a pile (`stack-*`) opens when the mouse has rested on it for `STACK_REST_MS`, not when it only crosses it, or from\n  its count: a button above the pile's upper edge, out of every notice, so a notice is as tall in front as in the\n  open list. A front notice covered by one that arrives stays drawn until the new one is in;\n- Esc does not close a notice on its own: only `durationMs` (which calls `onDismiss`), a notice past `COLUMN_MAX` or the caller.\n- the column floats in the layer of the overlays (`OverlayPortal`), not inside the page: a modal window hides the page\n  from assistive technology and leaves a live region of that layer alone, so a notice told while it is open is read.\nMotion: with `animated` the notices move with the list transition (`NOTICES` in `motion-impl`); without it, or with\nprefers-reduced-motion, the same places are plain styles and nothing moves.",
      "components": [
       {
        "name": "Toasts",
@@ -21288,6 +21288,24 @@
        ]
       },
       {
+       "name": "ToastDetail",
+       "doc": "A line of a notice's `details`: its words, or the words with an «Undo» for that one thing (`id` names it among the others).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "text",
+         "type": "string"
+        },
+        {
+         "name": "undo",
+         "type": "{ label?: string; onClick: () => void; }"
+        }
+       ]
+      },
+      {
        "name": "ToastItem",
        "fields": [
         {
@@ -21319,6 +21337,11 @@
          "name": "deadline",
          "type": "number",
          "doc": "The moment the notice ends by itself, in milliseconds as `Date.now()` gives them: for what something outside the page closes at a fixed time, such as an «Undo» that a server honours for five seconds. The seconds shown count down to that moment and `onDismiss` is called when it comes. Unlike `durationMs`, this time is not the column's to give: it does not wait while the pointer or focus holds the column, and it never starts over, because the limit would pass all the same and the number would no longer be true. It needs `onDismiss` and does not apply to an `error`. A notice without it keeps the column's `durationMs`."
+        },
+        {
+         "name": "details",
+         "type": "readonly ToastDetail[]",
+         "doc": "What the notice stands for, one line each: the subjects of the forty messages one «Archived: 40 messages» speaks of. They are listed under its text while the mouse rests on the notice, or from the arrow beside its buttons (keyboard, touch and screen readers): `DETAILS_ROWS` of them show, the others scroll. The notice is still one, and its «Undo» takes them all back. A line with an `undo` of its own has a button that takes back that one alone: the caller then gives the notice without it."
         }
        ]
       }

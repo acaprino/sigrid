@@ -12,12 +12,15 @@ import { Toasts, type ToastItem, type ToastsProps } from '../../src/components'
 type StackVariant = NonNullable<ToastsProps['variant']>
 type DurationChoice = 'off' | '700' | '6000'
 
+const DETAIL_SUBJECTS = ['Quarterly report', 'Lunch on Friday', 'Invoice 2041', 'Re: Travel plan', 'Welcome aboard', 'Minutes of the board', 'Your receipt']
+
 const VARIANTS: readonly StackVariant[] = ['column', 'stack-up', 'stack-down', 'stack-flat']
 
 export default function ToastsBench() {
   const nextId = React.useRef(1)
   // A count of its own: the ids of the other notices stay what the spec names.
   const nextDeadline = React.useRef(1)
+  const nextDetails = React.useRef(1)
   const [scopedHost, setScopedHost] = React.useState<HTMLDivElement | null>(null)
 
   // Overlay-portal parity state (mirrors `test/overlay-portals.test.tsx`).
@@ -170,6 +173,27 @@ export default function ToastsBench() {
     ])
   }
 
+  // One notice for several things: it lists them while the mouse rests on it, or from its arrow. Each line takes its
+  // own thing back and leaves the notice; the notice's Undo takes back all that are left.
+  const addDetails = () => {
+    const num = nextDetails.current++
+    const id = `details-${num}`
+    const without = (subject: string) => setPortaledItems((prev) => prev.map((item) => {
+      if (item.id !== id) return item
+      const details = (item.details ?? []).filter((line) => typeof line !== 'string' && line.id !== subject)
+      return { ...item, text: `Archived: ${details.length} messages`, details }
+    }))
+    setPortaledItems((prev) => [
+      ...prev,
+      {
+        id,
+        text: `Archived: ${DETAIL_SUBJECTS.length} messages`,
+        details: DETAIL_SUBJECTS.map((subject) => ({ id: subject, text: subject, undo: { onClick: () => { setUndoCount((n) => n + 1); without(subject) } } })),
+        undo: { onClick: () => setUndoCount((n) => n + 1) },
+      },
+    ])
+  }
+
   // An Undo that something outside the page honours for two and a half seconds: the notice ends then, held or not.
   const addDeadline = () => {
     const num = nextDeadline.current++
@@ -286,6 +310,7 @@ export default function ToastsBench() {
           <Button variant="outline" size="sm" onClick={addActions}>Add actions</Button>
           <Button variant="outline" size="sm" onClick={addLong}>Add long</Button>
           <Button variant="outline" size="sm" onClick={addDeadline}>Add deadline</Button>
+          <Button variant="outline" size="sm" onClick={addDetails}>Add details</Button>
           <Button variant="ghost" size="sm" onClick={clearPortaled}>Clear all</Button>
         </Cluster>
         <Cluster gap="md" wrap>

@@ -260,6 +260,65 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await page.emulateMedia({ reducedMotion: 'reduce' })
   })
 
+  await test.step('a notice that stands for several things lists them at rest and from its arrow', async () => {
+    await stage.getByRole('button', { name: 'Add details' }).click()
+    await page.mouse.move(5, 5)
+    const notice = bodyNoticePortal.locator('[data-toast-id="details-1"]')
+    const arrow = notice.getByRole('button', { name: 'Details of the notice' })
+    const lines = notice.locator('[data-slot="toast-details"] li')
+    await expect(notice).toContainText('Archived: 7 messages')
+    await expect(arrow).toHaveAttribute('aria-expanded', 'false')
+    await expect(lines).toHaveCount(0)
+    const closed = (await notice.boundingBox())!
+
+    // The mouse at rest on the notice lists them: five show and the others scroll. The notice grows upwards: its foot
+    // and its buttons stay under the pointer.
+    await notice.hover()
+    await expect(arrow).toHaveAttribute('aria-expanded', 'true')
+    await expect(lines).toHaveCount(7)
+    const list = notice.locator('[data-slot="toast-details"]')
+    const scroll = await list.evaluate((el) => ({ shown: el.clientHeight, all: el.scrollHeight, row: el.querySelector('li')!.getBoundingClientRect().height }))
+    expect(scroll.all).toBeGreaterThan(scroll.shown)
+    expect(Math.floor(scroll.shown / scroll.row)).toBe(5)
+    const open = (await notice.boundingBox())!
+    expect(open.y + open.height).toBe(closed.y + closed.height)
+    expect(open.height).toBeGreaterThan(closed.height)
+    expect(open.y).toBeGreaterThanOrEqual(0)
+    await expect(notice.getByRole('button', { name: 'Undo', exact: true })).toBeVisible()
+
+    // A line takes back its own thing alone: the others stay listed, under the same pointer, and the time of the
+    // column is not held by the button that was pressed.
+    const undone = Number(/ undo:(\d+)/.exec((await telemetry.textContent()) ?? '')?.[1])
+    await notice.getByRole('button', { name: 'Undo: Lunch on Friday' }).click()
+    await expect(telemetry).toContainText(` undo:${undone + 1} `)
+    await expect(notice).toContainText('Archived: 6 messages')
+    await expect(lines).toHaveCount(6)
+    await expect(notice.getByText('Lunch on Friday')).toHaveCount(0)
+    await expect(notice.getByRole('button', { name: 'Undo: Quarterly report' })).toBeVisible()
+    expect(await page.evaluate(() => document.activeElement?.closest('[data-toast-id]'))).toBeNull()
+
+    // It leaves with the mouse.
+    await page.mouse.move(5, 5)
+    await expect(lines).toHaveCount(0)
+    expect(await notice.boundingBox()).toEqual(closed)
+
+    // From the keyboard the arrow opens and closes the list, with no mouse on the notice.
+    await arrow.focus()
+    await page.keyboard.press('Enter')
+    await expect(arrow).toHaveAttribute('aria-expanded', 'true')
+    await expect(lines).toHaveCount(6)
+    await notice.getByRole('button', { name: 'Undo: Quarterly report' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(lines).toHaveCount(5)
+    await expect(notice).toContainText('Archived: 5 messages')
+    await arrow.focus()
+    await page.keyboard.press('Enter')
+    await expect(arrow).toHaveAttribute('aria-expanded', 'false')
+    await expect(lines).toHaveCount(0)
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+    await stage.getByRole('button', { name: 'Clear all' }).click()
+  })
+
   await test.step('stack variants collapse older cards with disclosure button, expand on click, and collapse on Escape', async () => {
     await stage.getByRole('button', { name: 'Mode: stack-up' }).click()
     await stage.getByRole('button', { name: 'Add plain' }).click()

@@ -22,6 +22,7 @@
 //   exception: its limit is set outside the page, so its time is the clock's and neither waits nor starts over;
 // - a timed notice draws its time as a bar along its foot and, in its last five seconds, as a number beside the close
 //   button, whose room is kept from the start; held, the bar waits whole and the number is not drawn;
+// - a notice with `details` lists them under its text while the mouse rests on the column, or from its arrow;
 // - a pile (`stack-*`) opens when the mouse has rested on it for `STACK_REST_MS`, not when it only crosses it, or from
 //   its count: a button above the pile's upper edge, out of every notice, so a notice is as tall in front as in the
 //   open list. A front notice covered by one that arrives stays drawn until the new one is in;
@@ -73,7 +74,18 @@ export type ToastItem = {
    * `error`. A notice without it keeps the column's `durationMs`.
    */
   deadline?: number | undefined
+  /**
+   * What the notice stands for, one line each: the subjects of the forty messages one «Archived: 40 messages» speaks
+   * of. They are listed under its text while the mouse rests on the notice, or from the arrow beside its buttons
+   * (keyboard, touch and screen readers): `DETAILS_ROWS` of them show, the others scroll. The notice is still one, and
+   * its «Undo» takes them all back. A line with an `undo` of its own has a button that takes back that one alone: the
+   * caller then gives the notice without it.
+   */
+  details?: readonly ToastDetail[] | undefined
 }
+
+/** A line of a notice's `details`: its words, or the words with an «Undo» for that one thing (`id` names it among the others). */
+export type ToastDetail = string | { id: string; text: string; undo?: { label?: string; onClick: () => void } | undefined }
 
 export type ToastsProps = {
   /** The notices, oldest first. The column shows the `max` newest: one more pushes the oldest out (and calls `onDismiss`). */
@@ -131,6 +143,8 @@ const STACK_LAYERS = 2
 const STACK_REST_MS = 150
 /** The room between the pile's upper edge and its count, in px. */
 const HANDLE_GAP = 4
+/** The lines of `details` a notice shows at once (five, the most a glance takes in): the others scroll. */
+const DETAILS_ROWS = 'max-h-[calc(5*var(--control-xs)+1rem)]'
 /** The seconds of a notice are shown from this many down: before, its bar alone tells the time. */
 const LAST_SECONDS = 5
 
@@ -147,6 +161,8 @@ type ColumnState = {
   pushed: Set<string>
   /** The pointer is on the column, or focus is inside it: no notice counts down. */
   paused: boolean
+  /** The mouse has rested on the column: a notice lists its `details`. */
+  rested: boolean
   armed: boolean
   durationMs: number | undefined
   motion: Motion
@@ -285,6 +301,10 @@ function Notice({ id }: { id: string }) {
   const [swiping, setSwiping] = useState(false)
   const drag = useRef<{ id: number; startX: number; startY: number; locked: boolean; aborted: boolean; x: number } | null>(null)
   const canSwipe = Boolean(column.close) && leaving === false && !covered
+  // The lines it stands for: listed while the mouse rests on the column, or as its arrow was last pressed.
+  const [detailsPinned, setDetailsPinned] = useState<boolean | undefined>()
+  const details = item?.details ?? []
+  const detailsOpen = details.length > 0 && !covered && leaving === false && (detailsPinned ?? column.rested)
   const watchPinch = usePinchCancel()
   const cancelSwipe = () => {
     drag.current = null
@@ -427,7 +447,7 @@ function Notice({ id }: { id: string }) {
             <span className="min-w-0 wrap-anywhere">{item.text}</span>
           </Toast.Title>
         </div>
-        {item.undo || column.close ? (
+        {item.undo || column.close || details.length > 0 ? (
           <div inert={covered} aria-hidden={covered || undefined} className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-2">
             {item.undo ? (
               <Button
@@ -452,6 +472,24 @@ function Notice({ id }: { id: string }) {
                     {item.undo.hint}
                   </kbd>
                 ) : null}
+              </Button>
+            ) : null}
+            {details.length > 0 ? (
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                data-toast-details-toggle=""
+                aria-label={words.common.noticeDetails ?? words.common.notices}
+                aria-expanded={detailsOpen}
+                className={cn(TOAST_GHOST, ON_TOAST_FOCUS)}
+                disabled={out}
+                onClick={(event) => {
+                  setDetailsPinned(!detailsOpen)
+                  // As the other buttons of a notice: focus left by the pointer would hold the column's time.
+                  if (event.detail > 0) event.currentTarget.blur()
+                }}
+              >
+                <Icon name={detailsOpen ? 'chevronUp' : 'chevronDown'} aria-hidden="true" />
               </Button>
             ) : null}
             {column.close ? (
@@ -482,6 +520,35 @@ function Notice({ id }: { id: string }) {
           </div>
         ) : null}
       </div>
+      {detailsOpen ? (
+        <ul data-slot="toast-details" className={cn('flex flex-col gap-1 overflow-y-auto overscroll-contain pb-1 text-xs text-paper', DETAILS_ROWS)}>
+          {details.map((line, at) => {
+            const text = typeof line === 'string' ? line : line.text
+            const undo = typeof line === 'string' ? undefined : line.undo
+            return (
+              // A line of plain words is named by its place: the caller wrote them in its order, and two may say the same.
+              <li key={typeof line === 'string' ? at : line.id} className="flex min-h-(--control-xs) shrink-0 items-center gap-2">
+                <span className="min-w-0 grow truncate">{text}</span>
+                {undo ? (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    aria-label={`${undo.label ?? words.common.undo}: ${text}`}
+                    className={cn('shrink-0', TOAST_GHOST, ON_TOAST_FOCUS)}
+                    disabled={out}
+                    onClick={out ? undefined : (event) => {
+                      releasePointerFocus(event)
+                      undo.onClick()
+                    }}
+                  >
+                    {undo.label ?? words.common.undo}
+                  </Button>
+                ) : null}
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
       {item.actions?.length ? (
         <div inert={covered} aria-hidden={covered || undefined} data-slot="toast-actions" className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-1">
           {item.actions.map((group) => (
@@ -852,7 +919,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
 
   const byId = useMemo(() => new Map(items.map((t) => [t.id, t])), [items])
   const state: ColumnState = {
-    items: byId, spots, pushed, paused, armed, durationMs, motion, settled, shown: shownOnce,
+    items: byId, spots, pushed, paused, rested: hover && rested, armed, durationMs, motion, settled, shown: shownOnce,
     disclosure: hasOlder ? { older: shown.length - 1, expanded, y: -(tall + HANDLE_GAP), toggle: () => setOpenOverride(!expanded), ref: registerDisclosure } : undefined,
     close: onDismiss ? (id) => dismiss.current?.(id) : undefined,
     measured,
