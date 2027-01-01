@@ -2,6 +2,7 @@
 import { useState, type ComponentType } from 'react'
 import { Badge, Button, Column, ScrollArea, Separator, Split, Text } from '../../src/primitives'
 import type { CaseId, Exercise } from './catalog'
+import { LauncherExample } from '../launch-examples'
 import * as access from './access'
 import * as setup from './setup'
 import * as search from './search'
@@ -136,6 +137,7 @@ export const screens: Record<CaseId, ComponentType> = {
   '118': learning.Case118,
   '119': learning.Case119,
   '120': learning.Case120,
+  '121': LauncherExample,
 }
 
 export function ScenarioPreview({ exercise }: { exercise: Exercise }) {

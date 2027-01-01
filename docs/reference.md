@@ -4,6 +4,13 @@
 
 Paths in code examples start at the repository or installed package root.
 
+## Launch controls
+
+`ActionKeys` and `ActionMatrix` come from `@acaprino/sigrid/components`. Import `ActionLauncher`,
+`ActionPreset` (type only) and `CommandPalette` from `@acaprino/sigrid/assemblies`.
+Use the [paired selection example](patterns.md#paired-choices-and-quick-launch) and look up each name
+in the installed catalogue for its prop contract.
+
 ## Rates and availability
 
 See [offers and dates](chat-offers-and-ranges.md) for `SnapshotCard`, `ComparisonList`, blocked dates,

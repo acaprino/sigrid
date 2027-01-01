@@ -1048,6 +1048,16 @@ const checks: [string, (ui: Actions) => Promise<void>][] = [
       await ui.has('1 of 3 ingredients ready')
     },
   ],
+  [
+    '121',
+    async (ui) => {
+      await ui.toggle('Library on macOS')
+      await ui.has('Library · macOS')
+      await ui.has('Choose a project and target.')
+      await ui.click('Run build')
+      await ui.has('Built Library · macOS')
+    },
+  ],
 ]
 
 for (const [id, check] of checks) {

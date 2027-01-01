@@ -6,6 +6,9 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 
 ## Before editing
 
+- For a keyboard launcher look up `ActionKeys ActionMatrix ActionLauncher CommandPalette` with
+  `npm exec --no -- sigrid-catalog`. Read “Paired choices and quick launch” in the installed
+  `docs/patterns.md`. Keep selection, preset recall and explicit activation separate.
 - For local PDF or Office documents, follow “ArtCraft documents” in the installed `docs/reference.md`.
   Use `ArtCraftDocument` for preview, opt into manual editing or connect authorised live tools.
   For chat, pass files as `Chat.attachments` and `ChatMessage.attachments` for automatic ArtCraft previews.

@@ -100,6 +100,8 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'run-timeline': ['dialog'],
   dictation: ['word-handoff', 'note', 'row-enter', 'row-exit', 'row-close', 'live', 'attention', 'press'],
   voice: ['live', 'press'],
+  'action-keys': ['popup', 'popup-items'],
+  'action-launcher': ['tab-pill', 'palette', 'nav-page', 'popup'],
   'command-palette': ['palette', 'nav-page'],
   wizard: ['nav-page', 'reveal', 'progress', 'busy'],
   'auth-form': ['press', 'popup', 'reject', 'busy'],

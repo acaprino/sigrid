@@ -25,18 +25,66 @@ The [product studies](component-provenance.md#product-documentation) link to the
 behind each simulated task. The controls and sample data belong to the Sigrid example.
 **Screens** searches individual steps and scenarios. **Flows** searches the 100 complete studies.
 
-Choose **Scenarios** for 120 interactive tasks in 12 areas. Try `onboarding Lovable` to change roles in
+Choose **Scenarios** for 121 interactive tasks in 12 areas. Try `onboarding Lovable` to change roles in
 a questionnaire, `case-013` to pause a wizard or `Stripe pagamento fallito` to recover a payment.
 In the last example, select **Pending**, check the status, then select **Failed** and check again.
 **Retry once** appears only after the failure. **Restart** restores the starting state.
 
 Use **Related study** to compare a scenario with its reference and **Related scenarios** to return.
-The 59 linked exercises use the study for context. The other 61 stand alone. All use local sample
+The 59 linked exercises use the study for context. The other 62 stand alone. All use local sample
 data. Payments, permissions, capture and messaging are simulated. The audio previews use generated
 tones or an available local speech voice. Pausing case 013 remembers the selected role and team size
 in this tab until completion or restart when session storage is available.
 
 For terminal and agent use, see [search the showcase](checks.md#search-the-showcase).
+
+## Paired choices and quick launch
+
+Use `ActionKeys` for one decision with stable numbered choices. Use `ActionMatrix` when the intersection
+of a row and a column has its own state. The components take controlled IDs. The keys show the
+selected option and keep extra choices in a menu. Arrows skip disabled keys. A grid cell can receive
+focus to explain why it is unavailable. Space selects, Enter can explicitly activate a cell.
+Give each axis unique stable IDs, every cell a readable label, and each shortcut a distinct digit from 1 to 9.
+
+Use the `ActionLauncher` assembly to combine them. In showcase scenario `case-121`, choose the Library
+preset and check the target before running the build. The host owns filtering, the current pair, history,
+and permission checks. Revalidate the pair and permissions in the execution handler. When a saved
+target disappears, leave activation unavailable until the person picks another one.
+
+```tsx
+import { useState } from 'react'
+import { ActionLauncher } from '@acaprino/sigrid/assemblies'
+import { Button, Text } from '@acaprino/sigrid/primitives'
+
+export function PickBuild() {
+  const [query, search] = useState('')
+  const [value, choose] = useState({ row: 'Editor', column: 'Test' })
+  const [result, record] = useState('')
+  const rows = ['Editor', 'Viewer'].filter(id => id.toLowerCase().includes(query.toLowerCase()))
+    .map(id => ({ id, label: id }))
+  const columns = ['Test', 'Build'].map((id, i) => ({ id, label: id, digit: i + 1 }))
+  const ready = rows.some(item => item.id === value.row)
+  const run = () => { if (ready) record(value.column + ' ' + value.row) }
+  return <ActionLauncher aria-label="Build" rowLabel="Project" columnLabel="Task"
+    rows={rows} columns={columns} cell={() => ({ label: 'Ready' })} value={value}
+    onValueChange={choose} query={query} onQueryChange={search} empty="No project"
+    onActivate={run} preview={<Text>{result}</Text>}
+    primary={<Button onClick={run} disabled={!ready}>Run</Button>} />
+}
+```
+
+With focus in search, Up and Down move between rows. Left and Right change column when the field is empty.
+Alt plus a digit selects a column. Hold Alt for 240 ms to inspect Matrix and release to return.
+Use `peekKey="Shift"` or `peekKey={false}` where the platform reserves Alt.
+Ctrl+M toggles the persistent view. The visible switch works on touch.
+Enter invokes `onActivate(pair, false)` from search. Shift+Enter requests the alternate action.
+An app can supply up to three `presets` on F2–F4. Recall updates the choice and preview only.
+
+Pass scoped `commands` for Ctrl+K inside the launcher. In either the launcher or `CommandPalette`,
+`renderPreview(command, path)` follows the highlighted result, including ancestors of deep matches.
+Keep that preview read-only. Place focusable secondary buttons in `renderActions(command, close, path)`.
+Use Tab to reach them, call `close()` after accepting an action, and keep the primary command separate.
+An empty search result clears both regions. Pending commands suspend secondary actions.
 
 ## Browsing media
 

@@ -1368,6 +1368,16 @@ export const exercises = [
     demo: 'checkbox',
     italian: 'Adattare una ricetta alle porzioni',
   },
+  {
+    id: '121',
+    area: 'Finding content',
+    family: 'tactile-tool',
+    title: 'Recall a workspace without running it',
+    pattern: 'Command search',
+    goal: 'Recall a project and target together, review the pair and run the build.',
+    demo: 'action-launcher',
+    italian: 'Richiamare una configurazione di avvio e verificare la destinazione',
+  },
 ] as const satisfies readonly Exercise[]
 export type CaseId = (typeof exercises)[number]['id']
 

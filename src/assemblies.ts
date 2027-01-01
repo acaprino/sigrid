@@ -42,6 +42,7 @@ export {
   type ChatTool,
   type PendingRequest,
 } from './assemblies/chat-model'
+export { ActionLauncher, type ActionLauncherProps, type ActionPreset } from './assemblies/action-launcher'
 export { CommandPalette, filterCommands, fuzzyMatch, useCommandKey, type Command, type CommandPaletteOpenness, type CommandPaletteProps, type FuzzyMatch } from './assemblies/command-palette'
 export { CommandMenubar, CommandToolbarItems, type CommandMenu, type CommandMenuNode, type CommandMenubarProps, type CommandToolbarItemsProps, type CommandToolbarNode } from './assemblies/command-menus'
 export { CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, UNDO_STACK_MAX, formatKeys, useCommand, useCommandPalette, useCommands, useInteractionUndo, type CommandDeclaration, type CommandsProviderProps, type InteractionUndoOptions, type InteractionUndoState, type KeyHint, type KeyHintsProps, type KeyNames, type UndoEntry } from './assemblies/commands'

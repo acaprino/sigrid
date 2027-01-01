@@ -16,6 +16,9 @@ Leave comments unresolved and the canvas untouched. Distinguish user feedback fr
 For an architecture or dependency review, use `sigrid-diagrams` to check each link against its
 source. Keep generated views in the answer unless the person requested files.
 
+For `ActionLauncher`, inspect the stable shortcut map, keyboard and touch alternatives, unavailable targets, and recovery of focus. In a disposable session check that releasing Alt and recalling a preset leave execution pending.
+See “Paired choices and quick launch” in the installed `docs/patterns.md` when available.
+
 ## Protect the review environment
 
 - Before opening a page, check the target, startup command and backend. A local UI may use live services.

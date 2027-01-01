@@ -34,6 +34,7 @@ Sigrid provides React 19 components, a responsive app frame, and tools that chec
 
 - **[Choose a part by its job](AGENTS.md#choose-a-part-by-its-job).** Start with a single control such as `Textarea`, a component such as `PromptInput` or a complete assembly such as `Chat`. Layouts provide the app frame and navigation.
 - **Theme from one brand colour.** Generate light and dark palettes with contrast checks. Choose an icon pack, motion, and interaction sounds, and use built-in English or Italian labels.
+- **[Quick launch](docs/patterns.md#paired-choices-and-quick-launch).** Try `ActionKeys`, `ActionMatrix` and the `ActionLauncher` assembly. Recall a preset and check its target before running a command in showcase scenario `case-121`.
 - **Share actions across inputs.** `useCommand` connects buttons, shortcuts, and the palette. Reversible actions can also offer undo through notices and the keyboard.
 - **Native-first GUI rendering on desktop and mobile.** Defaults to OS-hinted system typography (`Segoe UI Variable`, `SF Pro`, native UI sans) with zero negative UI tracking, icon sets shown as their authors drew them at full contrast, and crisp 96 DPI pane separation. `AppShell` adapts to phone layouts, and `@acaprino/sigrid/tauri` adds native window controls, menus, dialogs and back navigation.
 - **Give coding agents the exact APIs.** The installed release includes a component catalogue, a starter, and design checks alongside the components.

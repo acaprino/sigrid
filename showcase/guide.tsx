@@ -1191,6 +1191,21 @@ export function PracticesView({
                   <See key="on-this-page" view="components" id="on-this-page">OnThisPage</See>,
                 ],
                 [
+                  'ActionKeys',
+                  'Choose one target with stable shortcut hints, arrows and an overflow menu',
+                  <See key="action-keys" view="components" id="action-keys">ActionKeys</See>,
+                ],
+                [
+                  'ActionMatrix',
+                  'Pick an intersection by row and column, then open its details',
+                  <See key="action-matrix" view="components" id="action-matrix">ActionMatrix</See>,
+                ],
+                [
+                  'ActionLauncher',
+                  'Find a project, choose a build target and run explicitly. Hold Alt in search to see Matrix. Use Ctrl+M to keep it open and F2 to recall a preset.',
+                  <See key="action-launcher" view="assemblies" id="action-launcher">ActionLauncher</See>,
+                ],
+                [
                   'Command palette',
                   'Jump to any place or action by name (Ctrl K) with fuzzy search, nested pages, recents and async row status',
                   <See key="command-palette" view="assemblies" id="command-palette">CommandPalette</See>,

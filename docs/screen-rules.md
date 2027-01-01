@@ -20,6 +20,11 @@ File paths in code spans start at the installed package root.
 
 ## Choosing parts
 
+For a stable shortcut bank choose `ActionKeys`. For a choice identified by a pair of IDs choose
+`ActionMatrix`. Use `DataTable` for row selection. When a search, a target, a preview and a final action
+belong together, use [ActionLauncher](patterns.md#paired-choices-and-quick-launch). A named command
+that needs more context can stay in `CommandPalette` with `renderPreview` and `renderActions`.
+
 Use [the job of each part](../AGENTS.md#choose-a-part-by-its-job) to decide how much of the
 interaction the toolkit should handle. For example, use `PromptInput` in a custom message form.
 When the task also includes the conversation and the reply cycle, use `Chat`.

@@ -1,4 +1,5 @@
 // Compact visual examples for the assemblies in the showcase catalog.
+import { LauncherExample } from '../launch-examples'
 import { edits, fields, original, passages, template } from '../demos/document-data'
 import { avatarSeed, GeneratedAvatar } from '../../src/avatar-picker'
 import { Diagram } from '../../src/graph'
@@ -195,6 +196,7 @@ export const assemblyPreviews = {
       </ItemGroup>
     </Column>
   ),
+  'action-launcher': <LauncherExample />,
   'command-palette': (
     <Column gap="xs">
       <SearchField aria-label="Search commands" placeholder="Type a command" value="" onValueChange={noAction} />

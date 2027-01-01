@@ -131,11 +131,11 @@ test('desktop navigation keeps UX gallery state consistent across studies and br
       await expect(filter).toBeFocused()
     }
     await navigation.getByRole('link', { name: 'UX flow gallery' }).click()
-    await expect(page.getByText(/517 interactive screens across 100 UX flows and 120 scenarios/)).toBeVisible()
+    await expect(page.getByText(/518 interactive screens across 100 UX flows and 121 scenarios/)).toBeVisible()
     await expect(page.getByRole('list', { name: 'Gallery results' }).getByRole('listitem')).toHaveCount(12)
     await expect(page.getByRole('list', { name: 'Gallery results' }).getByText(/Stringers teardown|Sigrid example/).first()).toBeVisible()
     await page.getByRole('button', { name: 'Next page', exact: true }).click()
-    await expect(page.getByRole('status').filter({ hasText: '13–24 of 517' })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: '13–24 of 518' })).toBeVisible()
     // Platform filter switches cleanly to Desktop flows and back to All
     await page.getByRole('button', { name: 'Desktop', exact: true }).click()
     await expect(page.getByRole('list', { name: 'Gallery results' }).getByText(/Desktop/).first()).toBeVisible()

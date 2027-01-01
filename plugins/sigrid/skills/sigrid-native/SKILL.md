@@ -14,6 +14,9 @@ macOS/iOS, `0em` UI tracking `<= 16px`), icons drawn for their size at full `opa
 like `1.1` that smear 1px hairlines and 16px icons). The look stays the app's theme on every system: use
 `sigrid-theme` for it and `sigrid` for screens, and write no CSS, class or per-system component.
 
+Test Alt and function keys against the native menu. When the OS reserves Alt, configure `ActionLauncher.peekKey` and keep the visible Matrix switch. Check focus after window blur.
+See “Paired choices and quick launch” in the installed `docs/patterns.md` when available.
+
 Use “How to apply the rules” in the installed `DESIGN.md`. Keep the theme's typographic roles
 and the person's motion settings on every platform. Use `docs/motion.md` for reduced motion.
 Read frame width for layout. A coarse pointer sets touch targets and text at any width.

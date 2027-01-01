@@ -1,4 +1,5 @@
 // Small, static examples of the Components chapter for its catalogue grid.
+import { KeysExample, MatrixExample } from '../launch-examples'
 import { MediaSample } from '../demos/media'
 import { FIELD_NOTE } from '../demos/html-sample'
 import { PAINT_CARDS } from '../demos/color-fan-data'
@@ -464,6 +465,8 @@ export const componentPreviews = {
   ),
   'html-file-viewer': <HtmlFileViewer html={FIELD_NOTE} fileName="field-note.html" />,
   markdown: <MarkdownBlocks text={'## Release notes\n\n- Added **saved searches**.\n- Improved keyboard navigation.'} />,
+  'action-keys': <KeysExample />,
+  'action-matrix': <MatrixExample />,
   'hub-grid': (
     <HubGrid
       aria-label="Workspace"

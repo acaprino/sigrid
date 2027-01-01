@@ -9,6 +9,9 @@ For a prototype from Antidraw, use `sigrid-canvas` and the workflow in `docs/des
 In Canvas, compare the dimensions of matching example screens, and match components Antidraw names after their files by hand. Treat a published `canvas.json` as
 layout data only. Build the requested screens in the app’s React source using the installed toolkit.
 
+For a launcher prototype start from scenario `case-121`. Look up `ActionLauncher`, `ActionKeys`, `ActionMatrix` and `CommandPalette` before choosing the level of composition.
+See “Paired choices and quick launch” in the installed `docs/patterns.md` when available.
+
 ## Choose the source
 
 Use the project's requested release or existing installation. Check the target folder first.

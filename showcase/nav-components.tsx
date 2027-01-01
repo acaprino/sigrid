@@ -746,6 +746,8 @@ export function CommandPaletteSample({ animated }: { animated: boolean }) {
               open={open}
               onOpenChange={setOpen}
               commands={commands}
+              renderPreview={(command, path) => [...path, command].map(item => item.label).join(' / ')}
+              renderActions={(command, close) => <Button size="sm" variant="outline" onClick={() => { setLastRun('Inspected ' + command.label); close() }}>Inspect command</Button>}
               defaultRecent={['act.copyLink', 'look.dark']}
               animated={animated}
             />

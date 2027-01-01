@@ -56,6 +56,10 @@ export type CommandPaletteProps = CommandPaletteOpenness & {
   label?: string | undefined
   /** Said when no command holds the text. Absent: the toolkit's words (includes the query when text is non-empty). */
   emptyText?: string | undefined
+  /** Read-only preview of the highlighted result and its ancestors. Never invoked while closed or empty. */
+  renderPreview?: (command: Command, path: readonly Command[]) => React.ReactNode
+  /** Secondary controls after the list, reached with Tab. Call close after accepting a secondary action. */
+  renderActions?: (command: Command, close: () => void, path: readonly Command[]) => React.ReactNode
   /** The palette fades in and animates pointer page transitions (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
 }
@@ -162,6 +166,8 @@ function CommandPalette({
   recentLimit = DEFAULT_RECENT_LIMIT,
   label,
   emptyText,
+  renderPreview,
+  renderActions,
   animated,
 }: CommandPaletteProps) {
   const words = useWords()
@@ -571,6 +577,10 @@ function CommandPalette({
 
   const pagePlaceholder = page ? (page.placeholder ?? searchIn(page.label)) : name
   const emptyMessage = emptyText ?? (text.trim() ? emptyFor(text.trim()) : pWords.empty)
+  const highlighted = open && activeRow
+  const path = highlighted && (renderPreview || renderActions) ? [...resolvedStack, ...highlighted.path] : []
+  const preview = highlighted && renderPreview?.(highlighted.item, path)
+  const actions = highlighted && !running && renderActions?.(highlighted.item, () => onOpenChange(false), path)
   let optionCursor = -1
 
   return (
@@ -773,6 +783,12 @@ function CommandPalette({
               })}
             </div>
           </div>
+          {preview || actions ? (
+            <div data-slot="command-palette-context" className="flex max-h-40 shrink-0 flex-col gap-2 overflow-auto border-t border-line px-3 py-2 text-sm">
+              {preview && <div role="status" data-slot="command-palette-preview" className="break-words text-ink-soft">{preview}</div>}
+              {actions && <div data-slot="command-palette-actions" className="flex flex-wrap items-center gap-2">{actions}</div>}
+            </div>
+          ) : null}
           <div
             data-slot="command-palette-footer"
             className={cn(

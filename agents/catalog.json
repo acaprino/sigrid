@@ -6039,7 +6039,7 @@
         },
         {
          "name": "palette",
-         "type": "{ readonly placeholder: string; readonly empty: string; readonly emptyFor?: ((query: string) => string) | undefined; readonly command: string; readonly keys: string; readonly checked?: string; readon…",
+         "type": "{ readonly launcher?: { readonly layout: string; readonly focus: string; readonly matrix: string; readonly hold: string; readonly presets: string; }; readonly placeholder: string; readonly empty: str…",
          "required": true
         },
         {
@@ -6558,7 +6558,7 @@
         },
         {
          "name": "palette",
-         "type": "Partial<{ readonly placeholder: string; readonly empty: string; readonly emptyFor?: ((query: string) => string) | undefined; readonly command: string; readonly keys: string; readonly checked?: string…"
+         "type": "Partial<{ readonly launcher?: { readonly layout: string; readonly focus: string; readonly matrix: string; readonly hold: string; readonly presets: string; }; readonly placeholder: string; readonly em…"
         },
         {
          "name": "scheme",
@@ -11964,6 +11964,209 @@
      ],
      "also": [
       "ActionChecklistProps"
+     ]
+    },
+    {
+     "file": "src/components/action-keys.tsx",
+     "about": "A controlled bank of shortcut keys. Numbering belongs to the item, so hiding or disabling a neighbour\ncannot reassign its shortcut. Selecting a key changes a choice and never submits the surrounding form.",
+     "components": [
+      {
+       "name": "ActionKeys",
+       "doc": "Single choice with key hints, roving focus, arrow selection and a menu for additional choices.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "items",
+         "type": "readonly ActionKey[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string | null",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "limit",
+         "type": "number",
+         "doc": "Maximum number of direct choices. The chosen item always has a place."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ActionKey",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "digit",
+         "type": "number",
+         "doc": "Stable shortcut hint. ActionLauncher binds Alt plus this digit inside its own scope."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ActionKeysProps"
+     ]
+    },
+    {
+     "file": "src/components/action-matrix.tsx",
+     "about": "A controlled two-axis picker. Both coordinates are stable ids. Focus can inspect an unavailable cell\nwithout changing the last valid choice. The app supplies each cell's name, content and availability.",
+     "components": [
+      {
+       "name": "ActionMatrix",
+       "doc": "Choose a row and a column with a pointer or the arrow keys. Keeps both headers in view.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "rowLabel",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "rows",
+         "type": "readonly ActionRow[]",
+         "required": true
+        },
+        {
+         "name": "columns",
+         "type": "readonly ActionKey[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "ActionPair | null",
+         "required": true
+        },
+        {
+         "name": "cell",
+         "type": "(pair: ActionPair) => ActionCell",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(pair: ActionPair) => void",
+         "required": true
+        },
+        {
+         "name": "onActivate",
+         "type": "((pair: ActionPair) => void)",
+         "doc": "Optional explicit keyboard activation, separate from arrow or pointer selection."
+        },
+        {
+         "name": "empty",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ActionCell",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "content",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "ActionPair",
+       "fields": [
+        {
+         "name": "row",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "column",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ActionRow",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "meta",
+         "type": "React.ReactNode"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ActionMatrixProps"
      ]
     },
     {
@@ -21805,6 +22008,8 @@
    ],
    "typeOnly": [
     "ActionChecklistProps",
+    "ActionKeysProps",
+    "ActionMatrixProps",
     "ActionReceiptProps",
     "ActionReceiptStatus",
     "AnswerHandler",
@@ -26500,6 +26705,172 @@
      ]
     },
     {
+     "file": "src/assemblies/action-launcher.tsx",
+     "about": "Search and choose two coordinates, then act on the pair. The app supplies the filtered rows, the\ncolumns, the cell contents, and all actions. The alternative matrix is momentary or latched.",
+     "components": [
+      {
+       "name": "ActionLauncher",
+       "doc": "Two-axis launcher with scoped shortcuts, a temporary matrix, quick presets and a contextual command palette.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "rowLabel",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "columnLabel",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "rows",
+         "type": "readonly ActionRow[]",
+         "required": true
+        },
+        {
+         "name": "columns",
+         "type": "readonly ActionKey[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "ActionPair",
+         "required": true,
+         "doc": "Use an empty id for a missing axis. No selection is inferred on behalf of the app."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: ActionPair, changed: \"row\" | \"column\" | \"cell\") => void",
+         "required": true
+        },
+        {
+         "name": "cell",
+         "type": "(pair: ActionPair) => ActionCell",
+         "required": true
+        },
+        {
+         "name": "query",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onQueryChange",
+         "type": "(text: string) => void",
+         "required": true
+        },
+        {
+         "name": "placeholder",
+         "type": "string"
+        },
+        {
+         "name": "empty",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "filters",
+         "type": "React.ReactNode",
+         "doc": "Controls alongside the search field, for example a scope filter."
+        },
+        {
+         "name": "options",
+         "type": "React.ReactNode",
+         "doc": "Under the keys in Focus."
+        },
+        {
+         "name": "detail",
+         "type": "React.ReactNode",
+         "doc": "The current selection and any secondary action, visible in both layouts."
+        },
+        {
+         "name": "preview",
+         "type": "React.ReactNode",
+         "doc": "The command preview and the explicit primary button, owned by the app."
+        },
+        {
+         "name": "primary",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "onActivate",
+         "type": "((pair: ActionPair, alternate: boolean) => void)"
+        },
+        {
+         "name": "commands",
+         "type": "readonly Command[]"
+        },
+        {
+         "name": "renderPreview",
+         "type": "((command: Command, path: readonly Command[]) => React.ReactNode)"
+        },
+        {
+         "name": "renderActions",
+         "type": "((command: Command, close: () => void, path: readonly Command[]) => React.ReactNode)"
+        },
+        {
+         "name": "presets",
+         "type": "readonly ActionPreset[]"
+        },
+        {
+         "name": "peekKey",
+         "type": "false | \"Alt\" | \"Shift\"",
+         "doc": "Hold to see the matrix, release to return. False leaves the switch and Ctrl+M available."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "autoFocus",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ActionPreset",
+       "fields": [
+        {
+         "name": "key",
+         "type": "\"F2\" | \"F3\" | \"F4\"",
+         "required": true,
+         "doc": "Function key scoped to this launcher. Recalling a preset should only change the choice."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "onSelect",
+         "type": "() => void",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ActionLauncherProps"
+     ]
+    },
+    {
      "file": "src/assemblies/agent-handoff.tsx",
      "about": "A task passed from agent to agent like a relay: agents arranged in sequence with each agent's active or up-next\ntask, and handoff cards sitting between consecutive agents showing what transferred along, what got left behind\n(expandable to see why, with «Add back» when `onRestore` is supplied) and an optional copyable resume command.\nSupports both pointer drag-and-drop and full keyboard / tap-to-assign forward-only transfers (`onAssign`), adapts\nvia container queries (icon-only status below 760px, single-column vertical relay below 620px), and uses Sigrid's\nown tokens, icons across all packs, `CopyButton`, `Button`, `Badge`, `Dot`, forced-colors borders and EN/IT words.",
      "components": [
@@ -29484,6 +29855,16 @@
          "name": "emptyText",
          "type": "string",
          "doc": "Said when no command holds the text. Absent: the toolkit's words (includes the query when text is non-empty)."
+        },
+        {
+         "name": "renderPreview",
+         "type": "((command: Command, path: readonly Command[]) => React.ReactNode)",
+         "doc": "Read-only preview of the highlighted result and its ancestors. Never invoked while closed or empty."
+        },
+        {
+         "name": "renderActions",
+         "type": "((command: Command, close: () => void, path: readonly Command[]) => React.ReactNode)",
+         "doc": "Secondary controls after the list, reached with Tab. Call close after accepting a secondary action."
         },
         {
          "name": "animated",
@@ -34850,6 +35231,7 @@
     }
    ],
    "typeOnly": [
+    "ActionLauncherProps",
     "AgentHandoffProps",
     "AgentSteeringProps",
     "AgentTrailProps",
