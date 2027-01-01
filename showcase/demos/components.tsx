@@ -1044,7 +1044,7 @@ export function Notices({ animated }: { animated: boolean }) {
           {/* One notice for several things: it lists them while the mouse rests on it, or from its arrow. */}
           <Button variant="outline" data-sample="toast-details-add" onClick={() => {
               const n = (count.current += 1)
-              setLive((now) => [...now, { id: `live-${n}`, text: 'Archived: 7 messages', details: ['Quarterly report', 'Lunch on Friday', 'Invoice 2041', 'Re: Travel plan', 'Welcome aboard', 'Minutes of the board', 'Your receipt'] }])
+              setLive((now) => [...now, { id: `live-${n}`, text: 'Archived: 7 messages', details: ['Quarterly report', 'Lunch on Friday', 'Invoice 2041', 'Re: Travel plan', 'Welcome aboard', 'Minutes of the board', 'Your receipt'].map((text) => ({ id: text, text, undo: { onClick: () => {} } })) }])
             }}>
             Show details
           </Button>

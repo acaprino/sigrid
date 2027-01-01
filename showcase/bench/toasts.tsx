@@ -12,6 +12,8 @@ import { Toasts, type ToastItem, type ToastsProps } from '../../src/components'
 type StackVariant = NonNullable<ToastsProps['variant']>
 type DurationChoice = 'off' | '700' | '6000'
 
+const DETAIL_SUBJECTS = ['Quarterly report', 'Lunch on Friday', 'Invoice 2041', 'Re: Travel plan', 'Welcome aboard', 'Minutes of the board', 'Your receipt']
+
 const VARIANTS: readonly StackVariant[] = ['column', 'stack-up', 'stack-down', 'stack-flat']
 
 export default function ToastsBench() {
@@ -171,15 +173,22 @@ export default function ToastsBench() {
     ])
   }
 
-  // One notice for several things: it lists them while the mouse rests on it, or from its arrow.
+  // One notice for several things: it lists them while the mouse rests on it, or from its arrow. Each line takes its
+  // own thing back and leaves the notice; the notice's Undo takes back all that are left.
   const addDetails = () => {
     const num = nextDetails.current++
+    const id = `details-${num}`
+    const without = (subject: string) => setPortaledItems((prev) => prev.map((item) => {
+      if (item.id !== id) return item
+      const details = (item.details ?? []).filter((line) => typeof line !== 'string' && line.id !== subject)
+      return { ...item, text: `Archived: ${details.length} messages`, details }
+    }))
     setPortaledItems((prev) => [
       ...prev,
       {
-        id: `details-${num}`,
-        text: 'Archived: 7 messages',
-        details: ['Quarterly report', 'Lunch on Friday', 'Invoice 2041', 'Re: Travel plan', 'Welcome aboard', 'Minutes of the board', 'Your receipt'],
+        id,
+        text: `Archived: ${DETAIL_SUBJECTS.length} messages`,
+        details: DETAIL_SUBJECTS.map((subject) => ({ id: subject, text: subject, undo: { onClick: () => { setUndoCount((n) => n + 1); without(subject) } } })),
         undo: { onClick: () => setUndoCount((n) => n + 1) },
       },
     ])

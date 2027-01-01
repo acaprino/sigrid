@@ -77,11 +77,15 @@ export type ToastItem = {
   /**
    * What the notice stands for, one line each: the subjects of the forty messages one «Archived: 40 messages» speaks
    * of. They are listed under its text while the mouse rests on the notice, or from the arrow beside its buttons
-   * (keyboard, touch and screen readers): the first `DETAILS_MAX`, then how many more. The notice is still one, with
-   * one «Undo» for all of them.
+   * (keyboard, touch and screen readers): `DETAILS_ROWS` of them show, the others scroll. The notice is still one, and
+   * its «Undo» takes them all back. A line with an `undo` of its own has a button that takes back that one alone: the
+   * caller then gives the notice without it.
    */
-  details?: readonly string[] | undefined
+  details?: readonly ToastDetail[] | undefined
 }
+
+/** A line of a notice's `details`: its words, or the words with an «Undo» for that one thing (`id` names it among the others). */
+export type ToastDetail = string | { id: string; text: string; undo?: { label?: string; onClick: () => void } | undefined }
 
 export type ToastsProps = {
   /** The notices, oldest first. The column shows the `max` newest: one more pushes the oldest out (and calls `onDismiss`). */
@@ -139,8 +143,8 @@ const STACK_LAYERS = 2
 const STACK_REST_MS = 150
 /** The room between the pile's upper edge and its count, in px. */
 const HANDLE_GAP = 4
-/** The most lines of `details` a notice lists (five, the most a glance takes in): the rest is a count. */
-const DETAILS_MAX = 5
+/** The lines of `details` a notice shows at once (five, the most a glance takes in): the others scroll. */
+const DETAILS_ROWS = 'max-h-[calc(5*var(--control-xs)+1rem)]'
 /** The seconds of a notice are shown from this many down: before, its bar alone tells the time. */
 const LAST_SECONDS = 5
 
@@ -517,12 +521,32 @@ function Notice({ id }: { id: string }) {
         ) : null}
       </div>
       {detailsOpen ? (
-        <ul data-slot="toast-details" className="flex flex-col gap-1 pe-2 pb-1 text-xs text-paper">
-          {details.slice(0, DETAILS_MAX).map((line, at) => (
-            // The lines are what the caller wrote, in its order, and two may say the same: their place names them.
-            <li key={at} className="truncate">{line}</li>
-          ))}
-          {details.length > DETAILS_MAX ? <li>{(words.common.moreDetails ?? ((count: number) => `+${count}`))(details.length - DETAILS_MAX)}</li> : null}
+        <ul data-slot="toast-details" className={cn('flex flex-col gap-1 overflow-y-auto overscroll-contain pb-1 text-xs text-paper', DETAILS_ROWS)}>
+          {details.map((line, at) => {
+            const text = typeof line === 'string' ? line : line.text
+            const undo = typeof line === 'string' ? undefined : line.undo
+            return (
+              // A line of plain words is named by its place: the caller wrote them in its order, and two may say the same.
+              <li key={typeof line === 'string' ? at : line.id} className="flex min-h-(--control-xs) shrink-0 items-center gap-2">
+                <span className="min-w-0 grow truncate">{text}</span>
+                {undo ? (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    aria-label={`${undo.label ?? words.common.undo}: ${text}`}
+                    className={cn('shrink-0', TOAST_GHOST, ON_TOAST_FOCUS)}
+                    disabled={out}
+                    onClick={out ? undefined : (event) => {
+                      releasePointerFocus(event)
+                      undo.onClick()
+                    }}
+                  >
+                    {undo.label ?? words.common.undo}
+                  </Button>
+                ) : null}
+              </li>
+            )
+          })}
         </ul>
       ) : null}
       {item.actions?.length ? (

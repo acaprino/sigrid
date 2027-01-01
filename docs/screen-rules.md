@@ -225,8 +225,9 @@ timers or animations by hand:
   counts down to the limit itself, neither waits nor starts over, and removes the notice when it comes. Use it only
   for a limit the page does not own: a time the app chooses stays `durationMs`, which a person can hold.
   When one action touches several things, say it in one notice with one Undo («Archived: 7 messages») and give their
-  names as `ToastItem.details`. The notice lists the first five and counts the rest while the mouse rests on it, or from
-  its arrow. Do not raise one notice for each thing.
+  names as `ToastItem.details`. The notice lists them while the mouse rests on it, or from its arrow: five show and the
+  others scroll. Give a line its own `undo` when one thing can be taken back alone: the notice's Undo still takes them
+  all back. Do not raise one notice for each thing.
 - **Distant cues over prop drilling (`<Count cue>` and `useInteractionCue`)**: link an action to a distant counter or
   section by naming a `cue` on `useCommand` or `Button onAction` (or calling `useInteraction().cue(name)`), and pass
   `cue="archive"` directly to `<Count>` (or subscribe with `useInteractionCue(name, …)`). Repeated cues within

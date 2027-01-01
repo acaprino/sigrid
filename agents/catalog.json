@@ -5942,7 +5942,7 @@
        "fields": [
         {
          "name": "common",
-         "type": "{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly noticeDetails?: string; readonly moreDetails?: (count: num…",
+         "type": "{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly noticeDetails?: string; readonly closeNotice: (text: strin…",
          "required": true
         },
         {
@@ -6479,7 +6479,7 @@
        "fields": [
         {
          "name": "common",
-         "type": "Partial<{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly noticeDetails?: string; readonly moreDetails?: (co…"
+         "type": "Partial<{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly noticeDetails?: string; readonly closeNotice: (tex…"
         },
         {
          "name": "colors",
@@ -21288,6 +21288,24 @@
        ]
       },
       {
+       "name": "ToastDetail",
+       "doc": "A line of a notice's `details`: its words, or the words with an «Undo» for that one thing (`id` names it among the others).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "text",
+         "type": "string"
+        },
+        {
+         "name": "undo",
+         "type": "{ label?: string; onClick: () => void; }"
+        }
+       ]
+      },
+      {
        "name": "ToastItem",
        "fields": [
         {
@@ -21322,8 +21340,8 @@
         },
         {
          "name": "details",
-         "type": "readonly string[]",
-         "doc": "What the notice stands for, one line each: the subjects of the forty messages one «Archived: 40 messages» speaks of. They are listed under its text while the mouse rests on the notice, or from the arrow beside its buttons (keyboard, touch and screen readers): the first `DETAILS_MAX`, then how many more. The notice is still one, with one «Undo» for all of them."
+         "type": "readonly ToastDetail[]",
+         "doc": "What the notice stands for, one line each: the subjects of the forty messages one «Archived: 40 messages» speaks of. They are listed under its text while the mouse rests on the notice, or from the arrow beside its buttons (keyboard, touch and screen readers): `DETAILS_ROWS` of them show, the others scroll. The notice is still one, and its «Undo» takes them all back. A line with an `undo` of its own has a button that takes back that one alone: the caller then gives the notice without it."
         }
        ]
       }
