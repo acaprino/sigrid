@@ -412,7 +412,7 @@ only when a face is rendered (apps using `SYSTEM_FONT` download zero web-font by
 
 `applyFont(el, 'system')` selects the OS-hinted platform font (`DEFAULT_FONT`); `applyFont(el, 'plex')` selects bundled TrueType-hinted IBM Plex Sans; `applyFont(el, 'lexend')` selects Lexend.
 `applyFont(el, 'plex', { iconStroke: 2 })` pairs the face with a 2.0 stroke on the 24px icon grid (scaling optically with icon size).
-The stroke applies within that scope and survives theme changes. Omit `iconStroke` to inherit the default (`1.75` on the 24px grid → `~1.02px` at 14px, `~1.17px` at 16px, `~1.46px` at 20px).
+The stroke applies within that scope and survives theme changes. Omit `iconStroke` to keep the stroke each icon set was drawn with ([Icons as their set drew them](../DESIGN.md#icons-drawn-for-their-size)): Sigrid has no default stroke of its own.
 `applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 600)` sets bundled
 Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108%'` for variable-width `archivo`) for that scope. A last argument `{ displayOnly: true }` limits it to `Heading size="display"`.
 `applyNumericFont(el, 'archivo', { stretch: '108%' })` sets a dedicated tabular face for numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`) without affecting prose (`--font-sans`) or code (`--font-mono`). Load any face outside `BUNDLED_FONT_IDS` locally.
@@ -536,7 +536,7 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `COOLICONS` (sharp), `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Sports nutrition and wellness | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 11px buttons, pill chips, 18px cards | 16px inside, 17px title | Nunito text and titles, Figtree figures, `expressive` scale, `PHOSPHOR_ICONS`, `chrono` |
-| `ashfall` (Ashfall) | Crisp native workspace | Pure white canvas / defined cool-gray sidebar (`#eef1f5`); monotonic charcoal ladder in dark | Crisp `~1.45:1` 1px hairlines, bordered panel search, calm R1 selection tint | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | System font, `LUCIDE_ICONS` (scaled 1.75), `felt` |
+| `ashfall` (Ashfall) | Crisp native workspace | Pure white canvas / defined cool-gray sidebar (`#eef1f5`); monotonic charcoal ladder in dark | Crisp `~1.45:1` 1px hairlines, bordered panel search, calm R1 selection tint | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | System font, `LUCIDE_ICONS` (its own `2` stroke), `felt` |
 | `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, crisp 1.41:1 dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | System body + Geist 400 titles (`swiss`) + Geist Mono figures, `REMIX_ICONS`, `precision` |
 | `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | IBM Plex Sans body + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
 | `andante` (Andante) | Daily planner | White page with a defined warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, crisp 1.42:1 dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
@@ -2474,7 +2474,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   `DREAMDIVER_ICONS`, `useIconPack`, `useIconSettings` and `applyIconSettings` from `@acaprino/sigrid`, or `iconSettings`
   on `extendTheme` / `applyThemePreset`). The 14 optional packs are
   Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, MingCute, and Omakase.
-  The [icon guide](icons/README.md) lists the available style, corner and pixel-snapped optical-grid (`24` / `20` / `16`) combinations and shows their imports.
+  The [icon guide](icons/README.md) lists the available styles and corners with their imports, and the sizes each family drew its icons for.
   When a filled variant is absent, the regular drawing from the selected family stays in place.
   `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
   Both `<Icon name="…" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds)
@@ -2488,7 +2488,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   All 261 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
   `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with
   `npm exec --no -- sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,
-  and browsable across all 15 packs with live style, corner, optical-grid, stroke, terminal/join and secondary-layer controls in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
+  and browsable across all 15 packs with live style, corner, drawing, stroke, terminal/join and secondary-layer controls in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
   sheets (visual DNA, distinctive signatures, grid/stroke/cutout rules and extension guidelines) live in
   [docs/icons/README.md](icons/README.md). See [icon credits](../THIRD_PARTY.md#icons).
   In app interfaces, give `Icon` a registered meaning such as `<Icon name="archive" />`. `ICON_NAMES` covers the views

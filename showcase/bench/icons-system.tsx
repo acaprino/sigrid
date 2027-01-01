@@ -1,10 +1,10 @@
 // Isolated bench for Sigrid's semantic Icons system (`IconProvider`, `useIconPack`, `<Icon />`, `<MorphIcon />`):
 // exercises live switching across 6 official icon packs (Dreamdiver, Lucide, Tabler, Phosphor, Carbon, Fluent UI),
 // representative semantic icon categories (navigation, actions, status, directional arrows, filled heart/star),
-// internal chrome glyph inheritance (`Select`), `MorphIcon` (`plus` & `menu`) active morphing, RTL mirroring and touch.
+// internal chrome glyph inheritance (`Select`), `MorphIcon` (`plus` & `menu`) active morphing, RTL mirroring and touch,
+// and the drawing a set made for each size (`home` at 14, 16, 20, 24 and 48px, and one icon that changes size live).
 import * as React from 'react'
 import {
-  ICON_STROKE_LIMITS,
   IconProvider,
   useIconPack,
   useIconSettings,
@@ -124,7 +124,7 @@ function ActivePackTelemetry({
   const settings = useIconSettings()
   return (
     <Text variant="muted" data-testid="icons-telemetry">
-      pack:{pack.id} filled:{String(filled)} plus:{String(plusActive)} menu:{String(menuActive)} stroke:{settings.strokeWidth ?? ICON_STROKE_LIMITS.default} cap:{settings.cap ?? 'pack'} duotone:{String(sharpDuotone)}
+      pack:{pack.id} filled:{String(filled)} plus:{String(plusActive)} menu:{String(menuActive)} stroke:{settings.strokeWidth ?? 'drawn'} cap:{settings.cap ?? 'pack'} duotone:{String(sharpDuotone)}
     </Text>
   )
 }
@@ -138,6 +138,7 @@ export default function IconsSystemBench() {
   const [cap, setCap] = React.useState<IconStrokeCap | undefined>(undefined)
   const [secondaryTone, setSecondaryTone] = React.useState<IconSecondaryTone | undefined>(undefined)
   const [sharpDuotone, setSharpDuotone] = React.useState(false)
+  const [large, setLarge] = React.useState(false)
 
   const activePack = packId === 'omakase' && sharpDuotone ? OMAKASE_SHARP_DUOTONE : PACK_BY_ID[packId]
 
@@ -150,6 +151,7 @@ export default function IconsSystemBench() {
     setCap(undefined)
     setSecondaryTone(undefined)
     setSharpDuotone(false)
+    setLarge(false)
   }
 
   return (
@@ -273,6 +275,26 @@ export default function IconsSystemBench() {
               )
             })}
           </Grid>
+        </Column>
+
+        <Separator decorative />
+
+        {/* One icon at each size: a set with a drawing per size gives each its own, the others resize their one */}
+        <Column gap="sm">
+          <Heading level={2}>Sizes</Heading>
+          <Cluster gap="md" wrap align="center" data-testid="fit-sizes">
+            <span data-testid="fit-14"><Icon name="home" className="size-3.5" /></span>
+            <span data-testid="fit-16"><Icon name="home" /></span>
+            <span data-testid="fit-20"><Icon name="home" className="size-5" /></span>
+            <span data-testid="fit-24"><Icon name="home" className="size-6" /></span>
+            <span data-testid="fit-48"><Icon name="home" className="size-12" /></span>
+            <span data-testid="fit-16-filled"><Icon name="favorite" filled /></span>
+            <span data-testid="fit-24-filled"><Icon name="favorite" filled className="size-6" /></span>
+            <Button variant="outline" aria-pressed={large} onClick={() => setLarge((value) => !value)} data-testid="toggle-fit-size-btn">
+              <Icon name="home" className={large ? 'size-6' : 'size-4'} />
+              {large ? '24px' : '16px'}
+            </Button>
+          </Cluster>
         </Column>
 
         <Separator decorative />

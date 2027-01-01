@@ -63,7 +63,12 @@
     "key": "carbon",
     "version": "1.2.30",
     "integrity": "sha512-54GoLfi17qzhbdwOAbYvzpRBz2QNYAekghLyEHv1GpQN/Jmd3c/la8T71109n8lfmyWknPcLi/+OTAIT1VL0IA==",
-    "dir": "Carbon"
+    "dir": "Carbon",
+    "glyphs": {
+      "package": "@carbon/icons",
+      "version": "11.92.0",
+      "integrity": "sha512-Xtb4IH/huGjbk25Un6ugDuBC4CtbbNndUGZoc4qjv2cyPAy75VwKQ802gskur/R1+ZOs+aWFK+Vqve6LntIEfg=="
+    }
   },
   "omakase": {
     "package": "@uv-foundry/icons-core",

@@ -1,13 +1,17 @@
 // A geometric toggle icon that morphs smoothly between its resting and active states (`menu` three horizontal bars to
-// an X with the outer bars rotating ±45°, or `plus` rotating 45° into an X). Uses Sigrid's shared icon stroke width
-// (`--icon-stroke`) and follows the active icon pack's cap style; motion runs through the registry (`icon-morph`) only
-// after the first paint and respects reduced motion.
+// an X with the outer bars rotating ±45°, or `plus` rotating 45° into an X). Follows the active icon pack's stroke at
+// the size it is drawn at and its cap style, so it sits beside that pack's icons; motion runs through the registry
+// (`icon-morph`) only after the first paint and respects reduced motion.
 import * as React from "react"
 import { cn } from "../lib/utils"
-import { glyphCap, useActiveIconStyle } from "../internal/glyph"
-import { useActiveIconPack } from "../internal/icon-pack"
+import { glyphCap, glyphStroke, useActiveIconStyle } from "../internal/glyph"
+import { classSize } from "../internal/glyph-fit"
+import { useIconPack } from "../icons"
 import { useMotionAllowed, useMotionSettings } from "../internal/motion"
 import { movementPlays } from "../internal/motion-registry"
+
+// Beside a pack of filled contours there is no stroke to follow: these bars are then the toolkit's own drawing.
+const OWN_STROKE = 1.75
 
 /** The shape a `MorphIcon` draws at rest before turning into an X when `active`. */
 export type MorphIconName = "menu" | "plus"
@@ -26,8 +30,10 @@ function MorphIcon({ name = "menu", active, animated, className, style, ...props
   const allowed = useMotionAllowed(animated)
   const settings = useMotionSettings()
   const activeIconStyle = useActiveIconStyle()
-  const activePack = useActiveIconPack()
-  const packCap = activePack ? (glyphCap(activePack.chrome.check) ?? "round") : "butt"
+  const check = useIconPack().chrome.check
+  const packCap = glyphCap(check) ?? "round"
+  // shortcut: the size is read from the `size-N` class, not measured; measure it if a morph icon is sized another way.
+  const packStroke = glyphStroke(check, classSize(className)) ?? OWN_STROKE
   const [touched, setTouched] = React.useState(false)
   const previous = React.useRef(active)
   if (previous.current !== active) {
@@ -45,7 +51,7 @@ function MorphIcon({ name = "menu", active, animated, className, style, ...props
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="var(--local-icon-stroke, var(--font-icon-stroke, var(--icon-stroke, 1.75)))"
+      strokeWidth={`var(--local-icon-stroke, var(--font-icon-stroke, ${packStroke}))`}
       strokeLinecap={packCap}
       strokeLinejoin="round"
       aria-hidden="true"

@@ -13,13 +13,13 @@ variant separately. The showcase imports each selected entry on demand. An app i
 | TDesign | 24px, square terminals | Keep stroke edges sharp and render solid shapes without added strokes. |
 | Siemens iX | 512-unit industrial symbols | Keep filled path contours and counters. For subjects outside the industrial set, use the closest native silhouette. |
 | Iconaut | 24px outlines and layered paths | Use line by default. Map solid to filled and duo to two-tone. |
-| Fluent UI | System icon contours | Use the native size in each viewBox and pair regular with filled at the same size. |
+| Fluent UI | System icon contours drawn again for 12, 16, 20, 24, 28, 32 and 48px | Import every size the map's icon has (`home-24-regular` brings `home-16-regular` and the others) as `fits` of one glyph, each in its own viewBox, and pair regular with filled at the same size. |
 | MingCute | 24px contours | Preserve the line and fill paths, winding rules and cutouts. |
-| Omakase | 24px master vectors with 20px and 16px pixel-snapped stroke grids, rounded and sharp geometries, 1.5 and 2.0 solid contours, and negative-space slash cutouts | Use rounded stroke by default. Map `filled` to 1.5 solid and `bold` to 2.0 solid, preserve `square`/`miter` terminals on `sharp`, keep `two-tone` (`0.6`) and `duotone` (`0.3`) layers tunable via `IconProvider`, and cut slash gaps with React `useId()` masks. |
+| Omakase | 24px master vectors with 20px and 16px pixel-snapped drawings and the stroke fitted to each (`2.25`, `1.8`, `1.5`; `1.25` from 48px), rounded and sharp geometries, 1.5 and 2.0 solid contours, and negative-space slash cutouts | Use rounded stroke by default. Give every stroke glyph its three drawings and their strokes as `fits`; an icon without a snapped drawing keeps its master at the fitted stroke. Map `filled` to 1.5 solid (2.0 at 16px, as upstream does) and `bold` to 2.0 solid, preserve `square`/`miter` terminals on `sharp`, keep `two-tone` (`0.6`) and `duotone` (`0.3`) layers tunable via `IconProvider`, and cut slash gaps with React `useId()` masks. |
 | Phosphor | 256px contours | Preserve the thin, light, regular, bold, fill and duotone geometry. |
-| Tabler, Remix Icon and Carbon | Original default paths and matching solid variants | Preserve the native grid of each drawing. Retain the default icon when the upstream name has no filled counterpart. |
+| Tabler, Remix Icon and Carbon | Original default paths and matching solid variants | Preserve the native grid of each drawing. Retain the default icon when the upstream name has no filled counterpart. Carbon also takes the 16, 20 and 24px glyphs of `@carbon/icons` where it has them. |
 
-Outlines use `svgGlyph` with the theme's non-scaling stroke. Sharp outlines use `data-glyph-sharp`.
+Outlines use `svgGlyph` with the stroke the set was drawn with, which scales with the icon. Sharp outlines use `data-glyph-sharp`.
 Closed contours use `fillGlyph`. Preserve opacity, transforms and winding on layered shapes. Avoid
 simulating a filled icon by setting a CSS fill on an outline. Inspect paired states and directional
 glyphs at small sizes, in both schemes, with the [shared rendering checks](README.md).

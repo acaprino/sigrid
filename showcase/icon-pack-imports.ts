@@ -7,9 +7,33 @@ export type PackInfo = {
   symbol: string
   style: string
   description: string
+  /** The units of the grid the set is drawn on. */
+  grid: number
+  /** The sizes, in pixels, the set drew its icons again for. Without them one drawing is resized to every size. */
+  sizes?: readonly number[]
+  /** Only some icons have the smaller drawings (Carbon). */
+  someSizes?: boolean
+  /** The stroke the set's author drew it with, on the 24px grid, in words. Absent for a set of filled contours. */
+  stroke?: string
   variants: readonly string[]
   corners: readonly string[]
   grids?: readonly string[]
+}
+
+/**
+ * Whether the pack draws `px` from a drawing made for that size, in words for a person choosing a size. `only` is the
+ * one drawing a variant keeps at every size (Omakase's `16` and `20`).
+ */
+export function drawnAt(id: IconPackId, px: number, only?: string): string {
+  const { label, grid, sizes, someSizes, stroke } = ICON_PACK_IMPORTS[id]
+  if (!sizes) return `${label} has one drawing, on a grid of ${grid}${stroke ? ` with a stroke of ${stroke}` : ''}: every size is that drawing resized.`
+  if (only && sizes.includes(Number(only)) && Number(only) !== sizes.at(-1)) {
+    return Number(only) === px ? `This is the drawing ${label} made for ${px}px.` : `The ${only}px drawing of ${label}, resized to ${px}px.`
+  }
+  if (someSizes) return `${label} draws on a grid of ${grid} and again at ${sizes.join(', ')}px for some icons: the others are resized.`
+  if (sizes.includes(px)) return `${label} drew its icons for ${px}px: this is that drawing.`
+  const nearest = sizes.filter(size => size <= px).at(-1) ?? sizes[0]
+  return `${label} drew its icons for ${sizes.join(', ')}px: ${px}px is its ${nearest}px drawing, resized.`
 }
 
 export const ICON_PACK_IMPORTS: Readonly<Record<IconPackId, PackInfo>> = packs
@@ -22,7 +46,7 @@ export const ICON_OPTIONS = Object.keys(packs).filter(isIconPackId).map(value =>
   value, label: packs[value].label, description: packs[value].description,
 }))
 
-// The first style, corner and optical grid use the standard pack entry.
+// The first style, corner and drawing use the standard pack entry: for Omakase, the one that takes the drawing of each size.
 export function iconVariant(id: IconPackId, style: string, corner?: string, grid?: string): string {
   const { variants, corners, grids = [] } = ICON_PACK_IMPORTS[id]
   if (!variants.includes(style)) return ''

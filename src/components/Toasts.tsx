@@ -18,7 +18,13 @@
 //   a notice is not a `status`
 //   with `tabIndex=0` of its own: no extra Tab stop per notice;
 // - the time is Ark's, but it starts over: while the pointer is on the column or focus is inside it no notice counts
-//   down (`duration` Infinity), and when it is left each one is rearmed from the start;
+//   down (`duration` Infinity), and when it is left each one is rearmed from the start; a notice with a `deadline` is the
+//   exception: its limit is set outside the page, so its time is the clock's and neither waits nor starts over;
+// - a timed notice draws its time as a bar along its foot and, in its last five seconds, as a number beside the close
+//   button, whose room is kept from the start; held, the bar waits whole and the number is not drawn;
+// - a pile (`stack-*`) opens when the mouse has rested on it for `STACK_REST_MS`, not when it only crosses it, or from
+//   its count: a button above the pile's upper edge, out of every notice, so a notice is as tall in front as in the
+//   open list. A front notice covered by one that arrives stays drawn until the new one is in;
 // - Esc does not close a notice on its own: only `durationMs` (which calls `onDismiss`), a notice past `COLUMN_MAX` or the caller.
 // - the column floats in the layer of the overlays (`OverlayPortal`), not inside the page: a modal window hides the page
 //   from assistive technology and leaves a live region of that layer alone, so a notice told while it is open is read.
@@ -58,6 +64,15 @@ export type ToastItem = {
    * with `tone="error"`, not a toast.
    */
   kind?: 'error' | undefined
+  /**
+   * The moment the notice ends by itself, in milliseconds as `Date.now()` gives them: for what something outside the
+   * page closes at a fixed time, such as an «Undo» that a server honours for five seconds. The seconds shown count down
+   * to that moment and `onDismiss` is called when it comes. Unlike `durationMs`, this time is not the column's to
+   * give: it does not wait while the pointer or focus holds the column, and it never starts over, because the limit
+   * would pass all the same and the number would no longer be true. It needs `onDismiss` and does not apply to an
+   * `error`. A notice without it keeps the column's `durationMs`.
+   */
+  deadline?: number | undefined
 }
 
 export type ToastsProps = {
@@ -65,7 +80,7 @@ export type ToastsProps = {
   items: ToastItem[]
   /** How many the column holds, up to `COLUMN_MAX` (ten, R12 of the toolkit's rules, 2026-11-20). */
   max?: number | undefined
-  /** `column` shows the notices in a list. `stack-up` peeks above, `stack-down` peeks below, and `stack-flat` uses full-width edges. Hover or press the count to show the list. */
+  /** `column` shows the notices in a list. `stack-up` peeks above, `stack-down` peeks below, and `stack-flat` uses full-width edges. Rest the pointer on the pile, or press the count above it, to show the list. */
   variant?: 'column' | 'stack-up' | 'stack-down' | 'stack-flat' | undefined
   /** In the page flow instead of fixed at the bottom: for documentation and previews. */
   inline?: boolean
@@ -91,10 +106,20 @@ type Variant = NonNullable<ToastsProps['variant']>
 const ON_TOAST_FOCUS = 'focus-visible:outline-paper'
 const TOAST_GHOST = 'text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper'
 const TOAST_ACTION_LABEL = 'h-auto min-h-(--control-xs) max-w-full whitespace-normal wrap-anywhere'
+/**
+ * The count of a pile, above its upper edge at the end side: the notice's own surface and shadow, solid under the
+ * pointer as well (it stands over the page, not on a notice). The strip under it joins it to the pile, so the pointer
+ * going from one to the other never leaves the pile.
+ */
+const STACK_HANDLE = "pointer-events-auto absolute end-0 bottom-0 flex after:absolute after:inset-x-0 after:top-full after:h-1 after:content-['']"
+const STACK_TOGGLE = 'bg-ink text-paper shadow-lg hover:bg-[color-mix(in_oklab,var(--color-ink)_85%,var(--color-paper))] hover:text-paper active:bg-[color-mix(in_oklab,var(--color-ink)_75%,var(--color-paper))] active:text-paper aria-expanded:bg-ink aria-expanded:text-paper'
 
 /** Horizontal travel (px) before a toast swipe commits dismissal. */
 const TOAST_SWIPE_THRESHOLD_PX = 72
 const TOAST_SWIPE_SLOP_PX = 8
+
+/** Over every notice of the column, whose own layers go up to `COLUMN_MAX`. */
+const STACK_HANDLE_STYLE = { zIndex: 11 } as const
 
 /** The most notices the column holds (R12 of the toolkit's rules, 2026-11-20: ten): one more pushes the oldest out from the top. */
 const COLUMN_MAX = 10
@@ -102,9 +127,18 @@ const COLUMN_MAX = 10
 const GAP = 8
 /** The two visible edges represent the older notices while the stack is collapsed. */
 const STACK_LAYERS = 2
+/** How long a mouse rests on a pile before it opens, in ms: a pointer that only crosses it on its way never opens it. */
+const STACK_REST_MS = 150
+/** The room between the pile's upper edge and its count, in px. */
+const HANDLE_GAP = 4
+/** The seconds of a notice are shown from this many down: before, its bar alone tells the time. */
+const LAST_SECONDS = 5
 
 /** The place of a notice in the column: 0 is the newest, at the bottom; `y` is how far up it sits, in px (negative). */
 type Spot = { index: number; y: number; covered: boolean }
+
+/** The count of a pile's older notices, the button that opens and closes it: above the pile's upper edge, `y` px up. */
+type Disclosure = { older: number; expanded: boolean; y: number; toggle: () => void; ref: RefCallback<HTMLButtonElement> }
 
 type ColumnState = {
   items: Map<string, ToastItem>
@@ -116,7 +150,7 @@ type ColumnState = {
   armed: boolean
   durationMs: number | undefined
   motion: Motion
-  disclosure: { older: number; expanded: boolean; toggle: () => void; ref: RefCallback<HTMLButtonElement> } | undefined
+  disclosure: Disclosure | undefined
   /** True once the notices that were there at mount are in: from then on a new one enters animated. */
   settled: { current: boolean }
   /** The notices already shown: one of them drawn again (the column redrawn when Motion arrives) does not enter again. */
@@ -172,6 +206,10 @@ const NO_ARK_PLACEMENT: CSSProperties = {
   ...({ '--gap': undefined, '--first-height': undefined, '--viewport-offset-left': undefined, '--viewport-offset-right': undefined, '--viewport-offset-top': undefined, '--viewport-offset-bottom': undefined } as CSSProperties),
 }
 
+/** What is left to a `deadline`, never below zero: in milliseconds, and in the whole seconds a notice shows. */
+const msTo = (deadline: number) => Math.max(0, deadline - Date.now())
+const secondsTo = (deadline: number) => Math.ceil(msTo(deadline) / 1000)
+
 /** A notice of the column: Ark's toast root (without its `status` role and Tab stop), in its place. */
 function Notice({ id }: { id: string }) {
   const column = useContext(ColumnContext)!
@@ -184,7 +222,13 @@ function Notice({ id }: { id: string }) {
   const item = kept.current
   const spot = column.spots.get(id)
   const last = useRef<Spot>(spot ?? { index: 0, y: 0, covered: false })
-  if (spot) last.current = spot
+  // Covered by a notice that arrived on it, not by the pile closing: it stays drawn until the new one is in, so the
+  // two never fade through each other and let the page show.
+  const late = useRef(false)
+  if (spot) {
+    if (spot.covered !== last.current.covered) late.current = spot.covered && last.current.index === 0 && spot.index > 0
+    last.current = spot
+  }
   const [enter] = useState(() => column.settled.current && !column.shown.current.has(id))
   // Until the column knows the height of its notices, one that does not enter is put in its place, it does not glide
   // there: the heights are measured after the notices mount (later still if the styles arrive late), and what was
@@ -203,21 +247,38 @@ function Notice({ id }: { id: string }) {
   const { index, y, covered } = last.current
 
   const { armed, durationMs, paused, motion, measured } = column
-  // How much is left, in whole seconds: it is shown next to the close button. While the column is held (pointer or focus)
-  // it goes back to the full time, like the real timer (which starts over when it is left). A number that counts down,
-  // not a moving bar.
-  const total = armed && durationMs && item?.kind !== 'error' ? Math.ceil(durationMs / 1000) : 0
-  const [left, setLeft] = useState(total)
+  // How much is left, in whole seconds: it is shown next to the close button in the last `LAST_SECONDS`, while the
+  // time runs. Before, the bar alone tells it. While the column is held (pointer or focus) the time goes back to the
+  // whole, like the real timer (which starts over when it is left): the bar is drawn whole and still, with no number.
+  // A `deadline` is the notice's own time, kept outside the page: the seconds are read from the clock, so holding the
+  // column neither stops them nor gives them back, and the bar runs from the moment the notice is drawn to that limit.
+  const deadline = column.close && item?.kind !== 'error' ? item?.deadline : undefined
+  const columnSeconds = armed && durationMs && item?.kind !== 'error' ? Math.ceil(durationMs / 1000) : 0
+  const [left, setLeft] = useState(() => (deadline === undefined ? columnSeconds : secondsTo(deadline)))
+  const [deadlineMs, setDeadlineMs] = useState(() => (deadline === undefined ? 0 : msTo(deadline)))
   const [barCycle, setBarCycle] = useState(0)
   const wasPaused = useRef(paused)
   useEffect(() => {
-    if (wasPaused.current && !paused) setBarCycle((c) => c + 1)
+    if (deadline !== undefined) {
+      setDeadlineMs(msTo(deadline))
+      const read = () => setLeft(secondsTo(deadline))
+      read()
+      // Four readings a second: the number changes within a quarter of a second of the clock, whenever the notice was drawn.
+      const tick = setInterval(read, 250)
+      return () => clearInterval(tick)
+    }
+    // Held, the bar starts over and waits whole; left, it runs from there.
+    if (!wasPaused.current && paused) setBarCycle((c) => c + 1)
     wasPaused.current = paused
-    setLeft(total)
-    if (total === 0 || paused) return
+    setLeft(columnSeconds)
+    if (columnSeconds === 0 || paused) return
     const tick = setInterval(() => setLeft((n) => Math.max(0, n - 1)), 1000)
     return () => clearInterval(tick)
-  }, [total, paused])
+  }, [columnSeconds, paused, deadline])
+  // Whether the notice shows a time at all, the column's or its own.
+  const timed = deadline !== undefined || columnSeconds > 0
+  const barMs = deadline === undefined ? durationMs : deadlineMs
+  const counting = timed && left > 0 && left <= LAST_SECONDS && (deadline !== undefined || !paused)
 
   // Horizontal swipe-to-dismiss when `onDismiss` is provided: tracks 1:1 to 72px with rubber-band past threshold.
   const [swipeX, setSwipeX] = useState(0)
@@ -337,7 +398,7 @@ function Notice({ id }: { id: string }) {
       'absolute inset-x-0 bottom-0 flex flex-col gap-2 rounded-lg bg-ink py-2 pe-2 ps-4 text-sm text-paper shadow-lg',
       // An exposed notice stays clickable when a modal turns the pointer off on the body.
       covered ? 'pointer-events-none' : 'pointer-events-auto',
-      total > 0 && 'overflow-hidden',
+      timed && 'overflow-hidden',
       canSwipe && 'touch-pan-y touch-pinch-zoom',
     ),
     ...swipeHandlers,
@@ -366,26 +427,8 @@ function Notice({ id }: { id: string }) {
             <span className="min-w-0 wrap-anywhere">{item.text}</span>
           </Toast.Title>
         </div>
-        {item.undo || column.close || disclosure ? (
+        {item.undo || column.close ? (
           <div inert={covered} aria-hidden={covered || undefined} className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-2">
-            {disclosure ? (
-              <Button
-                ref={disclosure.ref}
-                variant="ghost"
-                size="xs"
-                data-toast-stack-toggle=""
-                aria-label={`${words.common.olderNotices ?? words.common.notices} (${disclosure.older})`}
-                aria-expanded={disclosure.expanded}
-                className={cn(TOAST_GHOST, ON_TOAST_FOCUS)}
-                onClick={(event) => {
-                  disclosure.toggle()
-                  if (disclosure.expanded) releasePointerFocus(event)
-                }}
-              >
-                <Icon name="layers" />
-                <span aria-hidden="true">+{disclosure.older}</span>
-              </Button>
-            ) : null}
             {item.undo ? (
               <Button
                 variant="ghost"
@@ -413,10 +456,11 @@ function Notice({ id }: { id: string }) {
             ) : null}
             {column.close ? (
               <>
-                {total > 0 ? (
-                  // For those who can see: how much is left. Screen readers do not hear it count down every second.
+                {timed ? (
+                  // For those who can see: how much is left, in the last seconds. Its room is kept from the start, so
+                  // the buttons beside it never move. Screen readers do not hear it count down every second.
                   <span aria-hidden="true" data-slot="toast-timer" className="w-5 text-end text-xs text-paper tabular-nums">
-                    {left}
+                    {counting ? left : null}
                   </span>
                 ) : null}
                 <Button
@@ -470,32 +514,64 @@ function Notice({ id }: { id: string }) {
           ))}
         </div>
       ) : null}
-      {total > 0 && durationMs ? (
+      {/* The bar of a `deadline` keeps running under a held column, whose `data-paused` stops the others. */}
+      {timed && barMs ? (
         <span
-          key={barCycle}
+          key={deadline ?? barCycle}
           aria-hidden="true"
           data-slot="toast-progress"
-          data-paused={paused || undefined}
-          style={{ '--toast-duration': `${durationMs}ms` } as CSSProperties}
+          data-paused={(deadline === undefined && paused) || undefined}
+          style={{ '--toast-duration': `${barMs}ms`, ...(deadline === undefined ? {} : { animationPlayState: 'running' }) } as CSSProperties}
           className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-paper/35"
         />
       ) : null}
     </>
   )
+  // The count of the older notices, the button that opens and closes the pile: above the pile's upper edge, out of
+  // every notice, so a notice is as tall in front as in the open list and its buttons never give way to it. Written
+  // before the front notice: Tab reaches it first, as the eye does.
+  const toggle = disclosure ? (
+    <Button
+      ref={disclosure.ref}
+      variant="ghost"
+      size="xs"
+      data-toast-stack-toggle=""
+      aria-label={`${words.common.olderNotices ?? words.common.notices} (${disclosure.older})`}
+      aria-expanded={disclosure.expanded}
+      className={STACK_TOGGLE}
+      onClick={(event) => {
+        disclosure.toggle()
+        if (disclosure.expanded) releasePointerFocus(event)
+      }}
+    >
+      {disclosure.expanded ? <Icon name="chevronDown" /> : (
+        <>
+          <Icon name="layers" />
+          <span aria-hidden="true">+{disclosure.older}</span>
+        </>
+      )}
+    </Button>
+  ) : null
   if (motion) {
     // The place above this one: where a pushed-out notice goes.
     const beyond = y - ((card.current?.offsetHeight ?? 0) + GAP)
     return (
-      <motion.NoticeCard {...root} ref={card} style={style} y={y} stack={column.disclosure !== undefined} covered={covered} enter={enter} still={!enter && !placed} leaving={leaving} beyond={beyond}>
-        {body}
-      </motion.NoticeCard>
+      <>
+        {disclosure ? <motion.NoticeStackHandle y={disclosure.y} style={STACK_HANDLE_STYLE} className={STACK_HANDLE}>{toggle}</motion.NoticeStackHandle> : null}
+        <motion.NoticeCard {...root} ref={card} style={style} y={y} stack={column.disclosure !== undefined} covered={covered} late={late.current} enter={enter} still={!enter && !placed} leaving={leaving} beyond={beyond}>
+          {body}
+        </motion.NoticeCard>
+      </>
     )
   }
   // Without animations a notice that leaves is gone at once, and the others are simply in their places.
   return (
-    <div {...root} ref={card} hidden={out} style={{ ...style, transform: y === 0 ? undefined : `translateY(${y}px)`, opacity: covered ? 0 : style.opacity }}>
-      {body}
-    </div>
+    <>
+      {disclosure ? <div style={{ ...STACK_HANDLE_STYLE, transform: `translateY(${disclosure.y}px)` }} className={STACK_HANDLE}>{toggle}</div> : null}
+      <div {...root} ref={card} hidden={out} style={{ ...style, transform: y === 0 ? undefined : `translateY(${y}px)`, opacity: covered ? 0 : style.opacity }}>
+        {body}
+      </div>
+    </>
   )
 }
 
@@ -555,6 +631,18 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   // would hold the column until the next tap elsewhere).
   const region = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState(false)
+  // The mouse has rested on the pile: only then it opens. The time is held from the first moment, as before.
+  const [rested, setRested] = useState(false)
+  useEffect(() => {
+    if (!hover) {
+      setRested(false)
+      return
+    }
+    const timer = setTimeout(() => setRested(true), STACK_REST_MS)
+    return () => clearTimeout(timer)
+  }, [hover])
+  // The height of the pile's count and the room under it: the pile asks the page for that much more.
+  const [handleRoom, setHandleRoom] = useState(0)
   const [focusedNotice, setFocusedNotice] = useState<string | null>(null)
   const [openOverride, setOpenOverride] = useState<boolean | undefined>()
   const disclosureButton = useRef<HTMLButtonElement>(null)
@@ -562,6 +650,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   const registerDisclosure = useCallback<RefCallback<HTMLButtonElement>>((button) => {
     if (!button) return
     disclosureButton.current = button
+    setHandleRoom(button.offsetHeight + HANDLE_GAP)
     if (restoreDisclosureFocus.current && button.ownerDocument.activeElement === button.ownerDocument.body) {
       button.focus({ preventScroll: true })
     }
@@ -588,7 +677,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   const hasOlder = stacked && shown.length > 1
   const focusedNoticeIsShown = shown.some((t) => t.id === focusedNotice)
   const focusInOlder = focusedNoticeIsShown && focusedNotice !== frontId
-  const expanded = hasOlder && (focusInOlder || (openOverride ?? hover))
+  const expanded = hasOlder && (focusInOlder || (openOverride ?? (hover && rested)))
   const paused = hover || focusedNotice !== null || hidden || expanded
   useEffect(() => {
     if (!hasOlder) setOpenOverride(undefined)
@@ -681,9 +770,11 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   })
   const later = useRef(new Set<ReturnType<typeof setTimeout>>())
   // An error has no time of its own: it never counts down.
-  const wanted = { ids: shown.map((t) => t.id), errors: shown.filter((t) => t.kind === 'error').map((t) => t.id), duration: armed && !paused && durationMs !== undefined ? durationMs : Infinity, leaveMs }
+  // A `deadline` is a time of the notice's own: the column neither holds it nor gives it back (it needs `onDismiss`, as `durationMs` does).
+  const deadlines = onDismiss ? shown.flatMap((t) => (t.kind !== 'error' && t.deadline !== undefined ? [[t.id, t.deadline] as const] : [])) : []
+  const wanted = { ids: shown.map((t) => t.id), errors: shown.filter((t) => t.kind === 'error').map((t) => t.id), deadlines, duration: armed && !paused && durationMs !== undefined ? durationMs : Infinity, leaveMs }
   const latest = useRef(wanted)
-  const wantedKey = JSON.stringify([wanted.ids, wanted.errors, wanted.duration === Infinity ? null : wanted.duration, wanted.leaveMs])
+  const wantedKey = JSON.stringify([wanted.ids, wanted.errors, wanted.deadlines, wanted.duration === Infinity ? null : wanted.duration, wanted.leaveMs])
   useLayoutEffect(() => {
     latest.current = wanted
     let live = true
@@ -691,6 +782,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
     queueMicrotask(() => {
       if (!live) return
       const { ids, errors, duration: timed, leaveMs } = latest.current
+      const limits = new Map(latest.current.deadlines)
       const want = new Set(ids)
       for (const id of [...made.current.keys()]) {
         if (want.has(id)) continue
@@ -708,8 +800,11 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
         later.current.add(timer)
       }
       for (const id of ids) {
-        const duration = errors.includes(id) ? Infinity : timed
-        const time = `${duration}/${leaveMs}`
+        const limit = limits.get(id)
+        // Ark counts from the moment it is told: a limit is given as what is left to it now, and named by the limit
+        // itself, so the column held or left does not arm it again. Never 0, which would read as no time given.
+        const duration = errors.includes(id) ? Infinity : limit === undefined ? timed : Math.max(1, limit - Date.now())
+        const time = limit === undefined ? `${duration}/${leaveMs}` : `until ${limit}/${leaveMs}`
         if (made.current.get(id) === time) continue
         if (made.current.has(id)) store.update(id, { duration, removeDelay: leaveMs })
         else {
@@ -745,7 +840,8 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   // Sheets reserve the stack's resting footprint on the notice container (or page root), never leaking out of portals.
   const noticeContainer = useNoticePortalContainer()
   const [roomToken] = useState(() => Symbol('toasts-room'))
-  const room = compactHeight > 0 ? Math.ceil(compactHeight) + 16 : 0
+  const handle = hasOlder ? handleRoom : 0
+  const room = compactHeight > 0 ? Math.ceil(compactHeight + handle) + 16 : 0
   useLayoutEffect(() => {
     if (inline) return
     const target = noticeContainer ?? region.current?.ownerDocument.documentElement ?? (typeof document === 'undefined' ? null : document.documentElement)
@@ -757,7 +853,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   const byId = useMemo(() => new Map(items.map((t) => [t.id, t])), [items])
   const state: ColumnState = {
     items: byId, spots, pushed, paused, armed, durationMs, motion, settled, shown: shownOnce,
-    disclosure: hasOlder ? { older: shown.length - 1, expanded, toggle: () => setOpenOverride(!expanded), ref: registerDisclosure } : undefined,
+    disclosure: hasOlder ? { older: shown.length - 1, expanded, y: -(tall + HANDLE_GAP), toggle: () => setOpenOverride(!expanded), ref: registerDisclosure } : undefined,
     close: onDismiss ? (id) => dismiss.current?.(id) : undefined,
     measured,
     sized: shown.every((t) => (heights.get(t.id) ?? 0) > 0),
@@ -786,7 +882,8 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
       onFocus={(e) => {
         // Focus on a control of a notice holds the time. Focus on the region itself does not: a click on the text of a
         // notice lands there (the region can take focus, for Alt+T and F6), and the column would stay held after the pointer left.
-        if (e.target !== e.currentTarget) setFocusedNotice(e.target.closest('[data-toast-id]')?.getAttribute('data-toast-id') ?? null)
+        // The pile's count stands for the front notice: focus on it holds the time and opens nothing.
+        if (e.target !== e.currentTarget) setFocusedNotice(e.target.closest('[data-toast-id]')?.getAttribute('data-toast-id') ?? (e.target.closest('[data-toast-stack-toggle]') ? frontId ?? null : null))
         // Ark remembers what had focus before the region, to give focus back to it when the region is left. It takes
         // for it whatever focus came from, a button of another notice included, and then pulls focus back into the
         // column from wherever the user went. Its handler runs after this one, on the same event: without a
@@ -817,7 +914,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   // notice told while a dialog is open is still read. In flow (`inline`) it stays where it is written.
   const inPage = inlineFrame ? (
     // Previews reserve the expanded height so hovering never moves the front notice away from the pointer.
-    <div className="relative my-4 w-full" style={{ height: Math.max(tall, fullHeight) }}>{column}</div>
+    <div className="relative my-4 w-full" style={{ height: Math.max(tall, fullHeight) + handle }}>{column}</div>
   ) : column
   const floating = inline ? null : (
     // Centred above the bottom bar on narrow screens, at the bottom right from md up. Reverse flow anchors the newest
@@ -827,8 +924,9 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
       !collapsed && 'overscroll-contain',
       TOASTS_LAYER,
     )}>
-      {/* Clip the covered cards inside the scroller so its height follows the front card while collapsed. */}
-      <div className={cn('shrink-0 px-4 pt-[calc(1rem+var(--safe-area-inset-top,0px))] pb-4', collapsed && 'overflow-clip')}>
+      {/* Clip the covered cards inside the scroller so its height follows the front card while collapsed. A pile keeps
+          room over it for its count. */}
+      <div className={cn('shrink-0 px-4 pb-4', stacked ? 'pt-[calc(1rem+0.25rem+var(--control-xs)+var(--safe-area-inset-top,0px))]' : 'pt-[calc(1rem+var(--safe-area-inset-top,0px))]', collapsed && 'overflow-clip')}>
         {column}
       </div>
     </div>
@@ -839,8 +937,10 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
 
 /**
  * The notices: a column at the bottom right (in the middle on the phone), read by screen readers without interrupting.
- * At most `max` (ten by default). The optional stack variants keep the newest in front until hover or disclosure.
- * With `durationMs` and `onDismiss` each timed notice shows the seconds left and a «×» to close it at once.
+ * At most `max` (ten by default). The optional stack variants keep the newest in front until the pointer rests on the
+ * pile or its count is pressed.
+ * With `durationMs` and `onDismiss` each timed notice shows a bar for its time, the seconds in its last five, and a «×»
+ * to close it at once.
  */
 export function Toasts({ items, max = COLUMN_MAX, variant = 'column', inline = false, durationMs, onDismiss, animated }: ToastsProps) {
   const motion = useMotion(animated)

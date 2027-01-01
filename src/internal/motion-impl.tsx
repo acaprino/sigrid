@@ -183,9 +183,10 @@ export type NoticeLeaving = false | 'closed' | 'pushed'
  * A notice of the column: the same `<div>` as without animations, moved by Motion to its place (`y`). `enter` false
  * for a notice that was already there at mount: it does not come in animated (INV-002). `still` while such a notice is
  * being put in its place for the first time (its height and the others' are measured after it mounts): it is simply
- * put there, it does not glide. `beyond` is the place above the last one, where a pushed-out notice goes.
+ * put there, it does not glide. `beyond` is the place above the last one, where a pushed-out notice goes. `late` for a
+ * front notice covered by one that arrived on it: it goes only when the new one is in, so the page never shows between.
  */
-export function NoticeCard({ y, stack, covered, enter, still = false, leaving, beyond, ...props }: Omit<HTMLMotionProps<'div'>, 'initial' | 'animate' | 'exit' | 'transition'> & { y: number; stack: boolean; covered: boolean; enter: boolean; still?: boolean; leaving: NoticeLeaving; beyond: number }) {
+export function NoticeCard({ y, stack, covered, late = false, enter, still = false, leaving, beyond, ...props }: Omit<HTMLMotionProps<'div'>, 'initial' | 'animate' | 'exit' | 'transition'> & { y: number; stack: boolean; covered: boolean; late?: boolean; enter: boolean; still?: boolean; leaving: NoticeLeaving; beyond: number }) {
   const to = leaving === 'closed' ? { opacity: 0, y: y + NOTICES.close.y } : leaving === 'pushed' ? { opacity: 0, y: beyond + NOTICES.pushed.y } : { opacity: covered ? 0 : 1, y }
   // Entering until its entrance has ended; from then on it only moves with the column, or leaves.
   const [arrived, setArrived] = useState(!enter)
@@ -193,11 +194,19 @@ export function NoticeCard({ y, stack, covered, enter, still = false, leaving, b
   const [a, b, c, d] = motionCurve(covered ? 'leave' : 'enter')
   const disclosure = {
     y: { duration: s(stackMs), ease: calmEase },
-    opacity: { duration: s(Math.min(stackMs, motionMs(MOTION_TIMES.faster))), ease: [a, b, c, d] as [number, number, number, number] },
+    opacity: { duration: s(Math.min(stackMs, motionMs(MOTION_TIMES.faster))), ease: [a, b, c, d] as [number, number, number, number], delay: late && covered ? tr('enter', 'toast').duration : 0 },
   }
   const arrival = { ...tr('enter', 'toast'), y: motionSpring('toast', 'surface') }
   const transition = still ? AT_ONCE : leaving ? tr('leave', 'toast') : !arrived ? arrival : stack ? disclosure : tr('list', 'toast')
   return <m.div {...props} initial={enter && moves('toast') ? NOTICES.enter : false} animate={to} transition={transition} onAnimationComplete={() => setArrived(true)} />
+}
+
+/**
+ * The count of a pile of notices, above its upper edge (`y`): it goes up and comes down with that edge, in the time and
+ * on the curve of the notices that open and close under it. Drawn where it is at first, it never arrives.
+ */
+export function NoticeStackHandle({ y, ...props }: Omit<HTMLMotionProps<'div'>, 'initial' | 'animate' | 'exit' | 'transition'> & { y: number }) {
+  return <m.div {...props} initial={false} animate={{ y }} transition={{ duration: s(moveMs('toast')), ease: calmEase }} />
 }
 
 /** Motion's features for `NoticeCard`: the column is rendered by Ark's `Toaster`, so the provider goes around it. */
@@ -656,15 +665,20 @@ export const PRESS_SCALE = { hover: 1, tap: MOTION_SCALE.press } as const
  * Press feedback on the existing `<button>`: the scale of `tapScale` while pressed (`MOTION.press`), back when released
  * (`MOTION.release`); the scale of `hoverScale` under the pointer, when an app asks for one. With the default hover
  * nothing listens to the pointer and nothing is written on the element until it is pressed. Returns the cleanup, which
- * also stops a movement still running. A disabled button does not move.
+ * also brings back to rest a control left while pressed or coming back. A disabled button does not move.
  */
 export function pressable(el: HTMLElement, { hoverScale = PRESS_SCALE.hover, tapScale }: { hoverScale?: number; tapScale?: number } = {}): () => void {
   const idle = (target: Element) => !moves('press') || target.matches(':disabled, [aria-disabled="true"]') || target.closest('[data-no-press-scale]') !== null
   let running: { stop: () => void } | null = null
   let previousStyle: { scale: string; transform: string } | undefined
+  // False from a press until its release has ended: Motion then still holds a scale and draws it on its next frame.
+  let settled = true
   const to = (scale: number, transition: Movement | MotionSpringTransition) => {
     previousStyle ??= { scale: el.style.scale, transform: el.style.transform }
-    running = animate(el, { scale }, transition)
+    const next = animate(el, { scale }, transition)
+    running = next
+    settled = false
+    if (scale === 1) void next.finished.then(() => { if (running === next) settled = true }, () => {})
   }
   const releaseTransition = () => effectPlays('bounce', motionSettings()) ? motionSpring('press', 'press') : tr('release')
   let over = false
@@ -713,6 +727,12 @@ export function pressable(el: HTMLElement, { hoverScale = PRESS_SCALE.hover, tap
     el.removeEventListener('focusout', releaseSpace)
     stopHover()
     stopPress()
+    if (!settled) {
+      // Left while pressed or coming back (a button its own click disables, motion taken away): a style put back here
+      // would be drawn over by the scale Motion holds, and the control would stay small. Motion brings it back.
+      animate(el, { scale: 1 }, moves('press') ? releaseTransition() : { duration: 0 })
+      return
+    }
     running?.stop()
     if (previousStyle) {
       el.style.scale = previousStyle.scale

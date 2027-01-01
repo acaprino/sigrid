@@ -13,12 +13,12 @@ Optional shadcn/ui-aligned icon pack powered by `lucide-static` `1.88.0`. Delive
 | **Glyph Definitions** | `259` definitions covering all `261` `IconName` + `18` `ChromeGlyphName` (zero cross-pack fallback) |
 | **Rendering Model** | Pure outline stroke (`fill="none"`, `stroke="currentColor"`); `3` icons (`KeyRound`, `Tag`, `Tags`) retain upstream `fill="currentColor"` pinhole circles (`r = 0.5`) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `2..22` (full 20×20 keyline with `2px` outer margin) |
-| **Stroke Weight** | Upstream native `2px` (`strokeWidth={2}` fallback); normalized to `--font-icon-stroke` (`1.5px` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
+| **Stroke Weight** | Upstream native `2` on the 24px grid (`stroke-width="2"` in every `lucide-static` SVG), which Sigrid draws as it is: `~1.33px` at `16px`, scaling with the icon (no `non-scaling-stroke`) |
 | **Cap & Join** | `strokeLinecap="round"`, `strokeLinejoin="round"` |
 | **DOM Markers** | `data-glyph=""` (standard) · `data-glyph="emphasis"` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
 | **Factory Helper** | `svgGlyph(name, nodes, weight?)` from [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx) |
 | **Built Bundle Size** | `63.8 KB` (`dist/icons-lucide.js`) |
-| **Recommended `iconStroke`** | `1.5` (calm Sigrid default) or `1.75`–`2` (closer to stock shadcn/ui weight) |
+| **Recommended `iconStroke`** | None: leave it out and Lucide keeps its own `2`. An app that sets one changes every stroke icon |
 
 ## 2. Visual DNA & Graphic Principles
 
@@ -93,12 +93,12 @@ const EmphasizedCheck = svgGlyph('LucideEmphasizedCheck', CHECK_NODES, 'emphasis
 | Do | Don't |
 |---|---|
 | Pull geometry verbatim from the pinned `lucide-static` `1.88.0` release. | Mix icons from different Lucide major versions or hand-restyle Lucide curves. |
-| Let `theme.css` (`--font-icon-stroke`) govern rendered stroke weight via `data-glyph=""`. | Hardcode per-node `strokeWidth` inside `GlyphNode` attributes. |
+| Let the glyph's own stroke (`svgGlyph`'s default `2`) and a chosen `--font-icon-stroke` govern rendered weight via `data-glyph=""`. | Hardcode per-node `strokeWidth` inside `GlyphNode` attributes. |
 | Keep zero runtime dependency on `lucide-react` or `lucide-static` in `package.json`. | Import `lucide-react` at runtime. |
 | Update [`docs/component-provenance.md`](../component-provenance.md) and [`THIRD_PARTY.md`](../../THIRD_PARTY.md) if bumping the pinned upstream version. | Silently mix upgraded icons without recording the version pin. |
 
 ## 7. Pre-Ship QA Checklist
 
 - [ ] Geometry extracted verbatim from pinned `lucide-static` `1.88.0` with no wrapper attributes or transforms.
-- [ ] Renders crisply at `14px`, `16px`, `20px`, and `24px` under Sigrid's default `1.5px` stroke (light & dark).
+- [ ] Renders crisply at `14px`, `16px`, `20px`, and `24px` with its own `2` stroke (light & dark).
 - [ ] `npm run typecheck`, `npm run test:unit`, `npm run agents`, and `npm run build` pass with `0` leaks in core bundles.

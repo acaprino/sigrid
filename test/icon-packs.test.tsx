@@ -1,7 +1,7 @@
 // Multi-icon pack & theme-area contract: Dreamdiver is the built-in default. Fourteen upstream sets
 // are optional packs selected at the app root via `IconProvider`. Every pack maps all semantic `IconName`s and
 // 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`),
-// exposes its native styles, corners, optical grids and live `IconProvider` rendering parameters (`strokeWidth`, `cap`,
+// exposes its native styles, corners, the drawings made for each size and live `IconProvider` rendering parameters (`strokeWidth`, `cap`,
 // `join`, `secondaryOpacity`, `secondaryTone`), and shares the 11-area theme taxonomy and bilingual semantic search.
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -334,6 +334,58 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     expect(host.hasAttribute('data-icon-sec-opacity')).toBe(false)
     expect(host.hasAttribute('data-icon-sec-tone')).toBe(false)
   })
+})
+
+test('a set with a drawing for each size gives a glyph the one for its size, and its stroke', async () => {
+  const drawn = (pack: IconPack, name: 'home' | 'search', className?: string) => {
+    const { container, unmount } = render(<IconProvider pack={pack}><Icon name={name} className={className} /></IconProvider>)
+    const svg = container.querySelector('svg')!
+    const read = { viewBox: svg.getAttribute('viewBox'), fit: svg.style.getPropertyValue('--glyph-stroke'), d: svg.querySelector('path')!.getAttribute('d') }
+    unmount()
+    return read
+  }
+  // Omakase: one grid, three drawings, each with the stroke its author fitted to it.
+  const [o16, o20, o24, o48] = [undefined, 'size-5', 'size-6', 'size-12'].map((size) => drawn(OMAKASE_ICONS, 'home', size))
+  expect([o16!.fit, o20!.fit, o24!.fit, o48!.fit]).toEqual(['2.25', '1.8', '1.5', '1.25'])
+  expect(new Set([o16!.d, o20!.d, o24!.d]).size).toBe(3)
+  expect(o48!.d).toBe(o24!.d)
+  expect(drawn(OMAKASE_ICONS, 'home', 'size-3.5')).toEqual(o16)
+  // One drawing of Omakase at every size keeps the stroke of that drawing.
+  const only16 = (await loadIcons('omakase', '16-stroke'))!
+  expect(drawn(only16, 'home', 'size-6')).toEqual(o16)
+  // Fluent and Carbon: a grid for each size.
+  expect([undefined, 'size-5', 'size-6', 'size-12'].map((size) => drawn(FLUENT_ICONS, 'home', size).viewBox)).toEqual(['0 0 16 16', '0 0 20 20', '0 0 24 24', '0 0 48 48'])
+  expect([undefined, 'size-5', 'size-8'].map((size) => drawn(CARBON_ICONS, 'search', size).viewBox)).toEqual(['0 0 16 16', '0 0 32 32', '0 0 32 32'])
+  // A set with one drawing resizes it, on the stroke its author drew it with.
+  const [l16, l24] = [undefined, 'size-6'].map((size) => drawn(LUCIDE_ICONS, 'home', size))
+  expect(l16).toEqual(l24)
+  expect(l16!.fit).toBe('2')
+})
+
+test('a set keeps the stroke its author drew it with until the app chooses one', async () => {
+  const stroke = (pack: IconPack, strokeWidth?: number) => {
+    const { container, unmount } = render(<IconProvider pack={pack} strokeWidth={strokeWidth}><Icon name="home" /></IconProvider>)
+    const svg = container.querySelector('svg')!
+    const read = { own: svg.style.getPropertyValue('--glyph-stroke'), chosen: svg.style.getPropertyValue('--local-icon-stroke') }
+    unmount()
+    return read
+  }
+  // What the icon view says of each set (`stroke` in `showcase/icon-packs.json`) is what its glyphs draw.
+  const single = Object.entries(ICON_PACK_IMPORTS).filter(([, info]) => info.stroke && !info.sizes)
+  expect(single.map(([id]) => id)).toEqual(['dreamdiver', 'lucide', 'tabler', 'hugeicons', 'coolicons', 'keyline', 'tdesign', 'iconaut'])
+  for (const [id, info] of single) {
+    if (!isIconPackId(id)) throw new Error('Unlisted pack ' + id)
+    expect(stroke((await loadIcons(id, ''))!), id).toEqual({ own: info.stroke, chosen: '' })
+  }
+  // The app's stroke rides beside the set's own, which the stylesheet then passes over.
+  expect(stroke(LUCIDE_ICONS, 1.5)).toEqual({ own: '2', chosen: '1.5' })
+  // 1.75 is a stroke like any other: once the toolkit's own, it was read as no choice.
+  expect(readIconSettings({ strokeWidth: 1.75 })).toEqual({ strokeWidth: 1.75 })
+  expect(readIconSettings({})).toBeUndefined()
+  // The emphasised check keeps its heavier stroke in the attribute, which no rule replaces.
+  const { container } = render(<LUCIDE_ICONS.chrome.emphasizedCheck />)
+  const check = container.querySelector('svg')!
+  expect([check.getAttribute('stroke-width'), check.style.getPropertyValue('--glyph-stroke')]).toEqual(['2.5', ''])
 })
 
 test('no icon that the theme mirrors in right to left has a flip of its own', () => {

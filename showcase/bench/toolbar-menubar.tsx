@@ -67,6 +67,14 @@ export default function ToolbarMenubarBench() {
   const [bold, setBold] = React.useState(false)
   const [pinned, setPinned] = React.useState(false)
   const [toolbarAction, setToolbarAction] = React.useState('none')
+  // A reply that takes a moment turns its own button off while it works, as an app does while a write is under way.
+  const [slowReply, setSlowReply] = React.useState(false)
+  const [replying, setReplying] = React.useState(false)
+  React.useEffect(() => {
+    if (!replying) return
+    const timer = window.setTimeout(() => setReplying(false), 300)
+    return () => window.clearTimeout(timer)
+  }, [replying])
 
   // 3. Menubar
   const [menuAction, setMenuAction] = React.useState('none')
@@ -299,7 +307,11 @@ export default function ToolbarMenubarBench() {
             <ToolbarButton
               label="Reply"
               icon={<Icon name="reply" />}
-              onClick={() => setToolbarAction('reply')}
+              disabled={replying}
+              onClick={() => {
+                setToolbarAction('reply')
+                if (slowReply) setReplying(true)
+              }}
             >
               Reply
             </ToolbarButton>
@@ -329,6 +341,11 @@ export default function ToolbarMenubarBench() {
             onNext={() => setPageNum((p) => Math.min(TOTAL_PAGES, p + 1))}
           />
         </Toolbar>
+        <Cluster gap="md" wrap>
+          <Button variant="outline" size="sm" aria-pressed={slowReply} onClick={() => setSlowReply((prev) => !prev)}>
+            Reply takes a moment
+          </Button>
+        </Cluster>
       </Column>
 
       <Separator decorative />

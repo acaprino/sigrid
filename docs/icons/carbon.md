@@ -11,6 +11,11 @@ The filled contours use `currentColor` with `stroke="none"` and `data-glyph="fil
 cuts, winding, squared ends and clear space around the drawing. Omit the invisible artboard.
 The dedicated `emphasizedCheck` uses the checkmark with a `2 2 28 28` viewBox for optical emphasis.
 
+Carbon drew 35 of the mapped icons again for 16px, and a few for 20 and 24px (`svg/16`, `svg/20`, `svg/24`). The glyph
+takes that drawing at that size and the 32px master elsewhere, which halves exactly onto 16px. `scripts/icon-packs.mjs`
+writes them to [`sizes.ts`](../../src/internal/CarbonIcons/sizes.ts) from the pinned package: after adding a glyph to the
+hand-kept file, run it and pass `sizes.Carbon<Name>` to `fillGlyph` when the file gained that name.
+
 ## Mapping and review
 
 Use the same Carbon set for all 261 meanings and all 18 control glyphs. Prefer a literal match. For meanings

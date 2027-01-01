@@ -16,6 +16,8 @@ const VARIANTS: readonly StackVariant[] = ['column', 'stack-up', 'stack-down', '
 
 export default function ToastsBench() {
   const nextId = React.useRef(1)
+  // A count of its own: the ids of the other notices stay what the spec names.
+  const nextDeadline = React.useRef(1)
   const [scopedHost, setScopedHost] = React.useState<HTMLDivElement | null>(null)
 
   // Overlay-portal parity state (mirrors `test/overlay-portals.test.tsx`).
@@ -168,6 +170,23 @@ export default function ToastsBench() {
     ])
   }
 
+  // An Undo that something outside the page honours for two and a half seconds: the notice ends then, held or not.
+  const addDeadline = () => {
+    const num = nextDeadline.current++
+    setPortaledItems((prev) => [
+      ...prev,
+      {
+        id: `deadline-${num}`,
+        text: `Message archived ${num}`,
+        deadline: Date.now() + 2500,
+        undo: {
+          label: 'Undo archive',
+          onClick: () => setUndoCount((n) => n + 1),
+        },
+      },
+    ])
+  }
+
   const clearPortaled = () => {
     setPortaledItems([])
     setDismissedIds([])
@@ -266,6 +285,7 @@ export default function ToastsBench() {
           <Button variant="outline" size="sm" onClick={addError}>Add error</Button>
           <Button variant="outline" size="sm" onClick={addActions}>Add actions</Button>
           <Button variant="outline" size="sm" onClick={addLong}>Add long</Button>
+          <Button variant="outline" size="sm" onClick={addDeadline}>Add deadline</Button>
           <Button variant="ghost" size="sm" onClick={clearPortaled}>Clear all</Button>
         </Cluster>
         <Cluster gap="md" wrap>

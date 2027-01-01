@@ -48,7 +48,7 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
 
 - Set the theme and brand seed in `src/look.ts`. Preview it with `npm exec --no -- sigrid-colors '#00857a'`.
   Use “How to apply the rules” and “Native-First GUI Craft” in the installed `DESIGN.md`. The starter uses native-first
-  Ashfall (`SYSTEM_FONT` with OS hinting, `0em` UI tracking `<= 16px`, optically scaled `1.75` Lucide icons at full
+  Ashfall (`SYSTEM_FONT` with OS hinting, `0em` UI tracking `<= 16px`, Lucide icons with their own `2` stroke at full
   contrast and defined panes). The app owns the frame.
   Follow `sigrid-theme` for the icon pack and type scale. Choose heading size by role and
   level by outline. Keep one page heading, at most one solid primary per region and none in menus.
