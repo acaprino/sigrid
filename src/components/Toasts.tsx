@@ -920,14 +920,17 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
     // Centred above the bottom bar on narrow screens, at the bottom right from md up. Reverse flow anchors the newest
     // notice at the foot and lets a column or a stack taller than the window scroll toward the older ones.
     <div className={cn(
-      'pointer-events-none fixed bottom-[var(--toasts-foot,var(--bottom-bar-room,0px))] left-1/2 flex max-h-[calc(100%-var(--toasts-foot,var(--bottom-bar-room,0px)))] w-full max-w-[26rem] -translate-x-1/2 flex-col-reverse overflow-x-hidden overflow-y-auto md:right-0 md:left-auto md:translate-x-0',
-      !collapsed && 'overscroll-contain',
+      'pointer-events-none fixed bottom-[var(--toasts-foot,var(--bottom-bar-room,0px))] left-1/2 @container/notices flex max-h-[calc(100%-var(--toasts-foot,var(--bottom-bar-room,0px)))] w-full max-w-[26rem] -translate-x-1/2 flex-col md:right-0 md:left-auto md:translate-x-0',
       TOASTS_LAYER,
     )}>
-      {/* Clip the covered cards inside the scroller so its height follows the front card while collapsed. A pile keeps
-          room over it for its count. */}
-      <div className={cn('shrink-0 px-4 pb-4', stacked ? 'pt-[calc(1rem+0.25rem+var(--control-xs)+var(--safe-area-inset-top,0px))]' : 'pt-[calc(1rem+var(--safe-area-inset-top,0px))]', collapsed && 'overflow-clip')}>
-        {column}
+      <div className={cn('flex min-h-0 flex-col-reverse overflow-x-hidden overflow-y-auto', !collapsed && 'overscroll-contain')}>
+        {/* As wide as the frame (`cqw`), never as the scroller, which a classic scrollbar makes narrower: a text that
+            wrapped for the bar would change the heights, the heights would take the bar away, and so on without an end.
+            The bar takes the padding at the end. Clip the covered cards inside the scroller so its height follows the
+            front card while collapsed. A pile keeps room over it for its count. */}
+        <div className={cn('w-[100cqw] shrink-0 px-4 pb-4', stacked ? 'pt-[calc(1rem+0.25rem+var(--control-xs)+var(--safe-area-inset-top,0px))]' : 'pt-[calc(1rem+var(--safe-area-inset-top,0px))]', collapsed && 'overflow-clip')}>
+          {column}
+        </div>
       </div>
     </div>
   )

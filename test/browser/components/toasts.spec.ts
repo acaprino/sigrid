@@ -14,6 +14,9 @@ import {
   waitFrames,
 } from '../helpers/component-contract'
 
+// The bars of Windows take room from what they scroll, and Playwright hides them: here they show, as in the program.
+test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } })
+
 test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL and adaptivity', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'toasts')
   const telemetry = stage.getByTestId('toasts-telemetry')
@@ -417,8 +420,28 @@ test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL
     await stage.getByRole('button', { name: 'Clear all' }).click()
 
     // A column taller than the window scrolls to its oldest notice. Closing one from the keyboard keeps the focus in it.
-    for (let i = 0; i < 10; i++) await stage.getByRole('button', { name: 'Add error' }).click()
-    await page.setViewportSize({ width: 390, height: 400 })
+    // The bar that comes with it takes the padding at the end and leaves the notices as wide as they were. When it made
+    // them narrower, a text that then wrapped changed the heights, the bar went, the text unwrapped and the bar came
+    // back, without an end: the page froze until React stopped it with an error.
+    const place = () => bodyNoticePortal.evaluate((region) => {
+      const frames: HTMLElement[] = []
+      for (let el = region.parentElement!; el !== document.body; el = el.parentElement!) frames.push(el)
+      const scroller = frames.find((el) => getComputedStyle(el).overflowY === 'auto')!
+      const frame = frames.find((el) => getComputedStyle(el).position === 'fixed')!.getBoundingClientRect()
+      const notices = region.getBoundingClientRect()
+      return { scrolls: scroller.scrollHeight > scroller.clientHeight, before: notices.left - frame.left, after: frame.right - notices.right }
+    })
+    for (const [width, dir] of [[1440, 'ltr'], [390, 'rtl'], [390, 'ltr']] as const) {
+      await stage.getByRole('button', { name: 'Clear all' }).click()
+      await setBenchState(page, { dir })
+      await page.setViewportSize({ width, height: 900 })
+      for (let i = 0; i < 2; i++) await stage.getByRole('button', { name: 'Add error' }).click()
+      await page.setViewportSize({ width, height: 400 })
+      await expect.poll(place).toEqual({ scrolls: false, before: 16, after: 16 })
+      for (let i = 0; i < 8; i++) await stage.getByRole('button', { name: 'Add error' }).evaluate((button: HTMLElement) => button.click())
+      await expect.poll(async () => (await place()).scrolls).toBe(true)
+      expect(await place()).toEqual({ scrolls: true, before: 16, after: 16 })
+    }
     const closers = bodyNoticePortal.getByRole('button', { name: /^Close the notice/ })
     await expect(closers).toHaveCount(10)
     await closers.last().scrollIntoViewIfNeeded()
