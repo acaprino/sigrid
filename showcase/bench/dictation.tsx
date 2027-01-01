@@ -113,6 +113,7 @@ export default function DictationBench() {
             levels={voice}
             elapsed={12}
             placeholder="Dimmi…"
+            empty={<p data-testid="nothing-yet">Quello che dici appare qui.</p>}
             summary={state === 'done' ? '2 cose fuori dalla testa' : undefined}
             onRemove={(id) => setItems((now) => now.filter((item) => item.id !== id))}
             actions={<Button variant="outline" size={form === 'page' ? 'lg' : 'sm'} onClick={() => setItems([])}>Scarta</Button>}

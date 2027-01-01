@@ -18,6 +18,9 @@ test('Dictation shows what is heard, lists what is understood, corrects it in pl
   await test.step('the words come first, with what was recognized in them, and the newest line keeps its height', async () => {
     await expect(heard).toHaveText('Dimmi…')
     await expect(heard).not.toHaveAttribute('tabindex', '0')
+    // The line in place of the empty list starts at the edge of its column, as the words do in theirs.
+    const indent = await section.getByTestId('nothing-yet').evaluate((line) => Math.round(line.getBoundingClientRect().left - line.closest('[data-slot="dictation-items"]')!.getBoundingClientRect().left))
+    expect(indent).toBe(0)
     await press(page, 'say-first')
     await expect(heard).toHaveText('Allora, domani alle nove devo chiamare il dentista')
     await expect(heard.locator('[data-slot="dictation-recognized"]')).toHaveText('domani alle nove')
