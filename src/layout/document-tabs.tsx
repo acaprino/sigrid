@@ -32,7 +32,7 @@ import { FOCUS_RING_INSET } from "../lib/focus"
 import { cn } from "../lib/utils"
 import { Button } from "../primitives/button"
 import { Dot, type DotProps } from "../primitives/dot"
-import { Tabs, TabsList, TabsTrigger, type TabsProps } from "../primitives/tabs"
+import { Tabs, TabsList, TabsTrigger, type TabsListProps, type TabsProps } from "../primitives/tabs"
 import { Tooltip } from "../primitives/tooltip"
 import { useWords } from "../words"
 
@@ -90,6 +90,8 @@ export type DocumentTabsProps = {
   ids?: TabsProps<string>["ids"]
   /** `auto` (the default): `attached` inside `AppShell frame="sheet" top="unified"`, `pill` elsewhere. */
   appearance?: "auto" | "attached" | "pill" | undefined
+  /** Scroll the document strip with permanent arrow buttons (default) or use fading edges when space is limited. */
+  overflow?: TabsListProps["overflow"]
   /**
    * Attached, the edge of the strip its sheet lies on: `bottom` (the default) for a strip over its sheet, `top` for a
    * strip under what it opens (at the foot of a window, the chosen tab hangs from the panel above it).
@@ -122,6 +124,7 @@ function DocumentTabs({
   activation,
   ids,
   appearance = "auto",
+  overflow = "buttons",
   edge = "bottom",
   surface = "paper",
   flush: flushGiven,
@@ -203,7 +206,8 @@ function DocumentTabs({
               start corner (the strip does not start at the sheet's start edge). */}
           <TabsList
             aria-label={label ?? words.tabs}
-            overflow="buttons"
+            scroll
+            overflow={overflow}
             // Between two tabs lies the room of a corner: the chosen tab's curve into the sheet's line never covers the
             // cross of the tab beside it.
             className={look === "attached" ? cn("gap-(--radius-lg)", top ? "mt-0 pt-px" : "mb-0 pb-px", "pe-(--radius-lg)", flush !== "first" && "ps-(--radius-lg)") : undefined}

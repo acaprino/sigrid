@@ -22,7 +22,7 @@ import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type 
 import { applyDisplayType, type DisplayType, applyFont, applyHeadingFont, applyNumericFont, applyTheme, type HeadingWeight } from './themes'
 
 /** The built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante', 'velina', 'lume'] as const
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante', 'velina', 'lume', 'office-pro'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
 type PresetIdInput = ThemePresetId | 'corallo'
 
@@ -360,6 +360,7 @@ export const ASHFALL_THEME: ThemePreset = {
     elevation: 'hairline',
     room: 'airy',
     typeScale: 'editorial',
+    textSmoothing: 'grayscale',
     chrome: 'quiet',
     navCounts: 'plain',
     rowActions: 'contextual',
@@ -509,7 +510,7 @@ export const BRERA_THEME: ThemePreset = {
 export const ANDANTE_THEME: ThemePreset = {
   id: 'andante',
   label: 'Andante',
-  description: 'A steady pace for everyday work, with crisp warm dividers, defined sidebar, round checkboxes and native system type',
+  description: 'A steady pace for everyday work, with a near-white sidebar, fine dividers, round checkboxes and native system type',
   // design-check-ignore-next-line color-value: Andante brand seed
   color: '#dc4c3e',
   look: {
@@ -521,9 +522,10 @@ export const ANDANTE_THEME: ThemePreset = {
     radii: { sm: 4, md: 6, lg: 10, xl: 12, button: 6, chip: 8, checkbox: 9999 },
     elevation: 'flat',
     charts: 'minimal',
+    textSmoothing: 'grayscale',
     surfaces: {
-      // design-check-ignore-next-line color-value: white page with defined warm navigation (1.12:1) and crisp warm dividers (1.42:1)
-      light: { paper: '#ffffff', sidebar: '#f5f1ec', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dcd8d3', input: '#c6c1ba', ink: '#202020', mute: '#5c5955' },
+      // design-check-ignore-next-line color-value: near-white navigation, white paper and a fine neutral divider (1.35:1)
+      light: { paper: '#ffffff', sidebar: '#fafbfd', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dcdde4', input: '#b6bac4', ink: '#202020', mute: '#5d606b' },
       // design-check-ignore-next-line color-value: charcoal page with raised graphite panels
       dark: { paper: '#1f1f1f', sidebar: '#262626', raised: '#282828', overlay: '#333333', popover: '#3d3d3d', line: '#3d3d3d', input: '#4a4a4a', ink: '#ffffff', mute: '#cccccc' },
     },
@@ -658,6 +660,57 @@ export const LUME_THEME: ThemePreset = {
   motion: { ease: 'ease-out', pace: 0.9, figures: 'still' },
 }
 
+/** A compact, low-chroma working surface for document tools and editors. */
+export const OFFICE_PRO_THEME: ThemePreset = {
+  id: 'office-pro',
+  label: 'Office Pro',
+  description: 'Compact desktop controls, pale neutral panes, fine dividers and one indigo action',
+  // design-check-ignore-next-line color-value: Office Pro indigo seed, the engine derives the readable action and ink
+  color: '#5c5ce6',
+  look: {
+    harmony: 'monochromatic',
+    sidebar: 'tenue',
+    material: 'solid',
+    controls: 'divider',
+    keys: 'boxed',
+    radii: { sm: 4, md: 6, lg: 8, xl: 12, button: 7, chip: 5 },
+    elevation: 'hairline',
+    room: 'snug',
+    typeScale: 'desktop',
+    textSmoothing: 'grayscale',
+    chrome: 'minimal',
+    navMark: 'edge',
+    navCounts: 'plain',
+    rowActions: 'contextual',
+    summaryWhen: 'closed',
+    surfaces: {
+      // design-check-ignore-next-line color-value: near-white navigation and a crisp edge against the working surface
+      light: { sidebar: '#f7f7f9', paper: '#ffffff', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dcdce4', ink: '#21212b', mute: '#646473' },
+      // design-check-ignore-next-line color-value: dark steps keep the editor above the navigation and below overlays
+      dark: { sidebar: '#15151b', paper: '#1b1b22', raised: '#22222b', overlay: '#292933', popover: '#30303b', line: '#3a3b47', ink: '#f4f4fa', mute: '#b2b3c2' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Office Pro indigo
+    { id: 'indigo', label: 'Iris', color: '#5c5ce6' },
+    // design-check-ignore-next-line color-value: Office Pro ink blue
+    { id: 'ink', label: 'Ink Blue', color: '#3368c6' },
+    // design-check-ignore-next-line color-value: Office Pro pine
+    { id: 'pine', label: 'Pine', color: '#007568' },
+    // design-check-ignore-next-line color-value: Office Pro plum
+    { id: 'plum', label: 'Plum', color: '#92548a' },
+  ],
+  tone: 'balanced',
+  density: densityWith('compact', { row: { height: 28, pad: 6 } }),
+  font: 'inter',
+  heading: { font: 'inter', weight: 600 },
+  numeric: null,
+  monoFont: null,
+  iconPack: 'omakase',
+  soundPack: 'precision',
+  motion: { ease: 'ease-out', pace: 0.9, figures: 'still' },
+}
+
 /** @deprecated Use ANDANTE_THEME. */
 export const CORALLO_THEME = ANDANTE_THEME
 
@@ -676,6 +729,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   ANDANTE_THEME,
   VELINA_THEME,
   LUME_THEME,
+  OFFICE_PRO_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */
@@ -952,13 +1006,14 @@ export interface ApplyThemePresetOptions extends Omit<ThemeSpecPick, 'theme'> {
   readonly iconSettings?: IconSettings | null | undefined
 }
 
-const LOOK_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-nav-mark', 'data-nav-counts', 'data-row-actions', 'data-summary-when'] as const
+const LOOK_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-text-smoothing', 'data-chrome', 'data-charts', 'data-nav-mark', 'data-nav-counts', 'data-row-actions', 'data-summary-when'] as const
 
 function syncLookDialAttributes(el: HTMLElement, look: ThemeLook | null): void {
   const pairs: readonly (readonly [typeof LOOK_DIAL_ATTRIBUTES[number], string | undefined, string])[] = [
     ['data-elevation', look?.elevation, 'layered'],
     ['data-room', look?.room, 'regular'],
     ['data-type-scale', look?.typeScale, 'default'],
+    ['data-text-smoothing', look?.textSmoothing, 'auto'],
     ['data-chrome', look?.chrome, 'standard'],
     ['data-charts', look?.charts, 'grid'],
     ['data-nav-mark', look?.navMark, 'bar'],

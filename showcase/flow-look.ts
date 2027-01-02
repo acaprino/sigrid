@@ -111,6 +111,7 @@ export const THEME_LABELS: Readonly<Record<ThemePresetId, string>> = {
   andante: 'Andante',
   velina: 'Velina',
   lume: 'Lume',
+  'office-pro': 'Office Pro',
 }
 
 export const SOUND_PACK_LABELS: Readonly<Record<InteractionSoundPackId, string>> = {

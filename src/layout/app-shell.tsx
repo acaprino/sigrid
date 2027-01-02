@@ -45,6 +45,7 @@
 //   of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there
 //   (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.
 //   The line frame has no such row: there `unified` is `bar`.
+// - `inset` on a line frame: the sidebar runs beside the title bar. The footer spans both columns.
 // The `Sidebar` and the `Inspector` read the step from the frame (`useAppShell`), so the app passes them as they are.
 // F6 moves the focus to the next region (title bar, sidebar, content, inspector, the notices) and Shift+F6 to the one
 // before, round again, skipping a region that is absent, closed or has nothing to focus: always, with nothing for the
@@ -220,12 +221,13 @@ export type AppShellProps = {
    */
   frame?: "line" | "sheet" | undefined
   /**
-   * The top of the sheet frame. `bar` (the default): the `titleBar` across the window and the `tabs` under it.
+   * `bar` (the default): the `titleBar` across the window and the `tabs` under it.
+   * `inset` on a line frame keeps the bar and tabs beside the sidebar and the footer under the whole window.
    * `unified`: one row shared by the sidebar's head (its button, a hairline, `sidebarHead`) and the work area (`tabs`,
    * or the `status` when there are none, room that moves the window, `topActions`, `windowControls`), flush above the sheet; it is the window's title bar and
    * `titleBar` is not drawn. Only with `frame="sheet"`: the line frame keeps its bar.
    */
-  top?: "bar" | "unified" | undefined
+  top?: "bar" | "unified" | "inset" | undefined
   /** With `top="unified"`: the app (a `ToolbarBrand`), beside the sidebar's button over the sidebar. Not on the rail. */
   sidebarHead?: React.ReactNode
   /** With `top="unified"`: the sidebar is shrunk to its rail. The frame's button and the `Sidebar` follow it alike. */
@@ -522,6 +524,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   regionOrder.current = inspectorFirst ? REGIONS_INSPECTOR_FIRST : REGIONS
   // The one top row, in the sheet frame only: the line frame has no ground for it to sit on, and keeps its bar.
   const unified = sheet && top === "unified"
+  const inset = !sheet && top === "inset"
   const collapsed = Boolean(sidebarCollapsed)
   // The sidebar's form as the row draws it, read in the same render as the `Sidebar` reads it: the rail where the user
   // shrank it or where the width forces it.
@@ -653,15 +656,19 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </TitleBarDragContext.Provider>
     </header>
   ) : null
-  // Everything under the title bar, so the overlays of a window start there.
+  const viewTabs = tabs && !unified ? (
+    <nav data-slot="app-shell-tabs" aria-label={words.shell.views} className={cn("flex min-h-(--control-md) shrink-0 items-stretch px-2 select-none", !sheet && "border-b border-line")}>
+      <ShellTabsContext.Provider value={true}>{tabs}</ShellTabsContext.Provider>
+    </nav>
+  ) : null
+  const foot = footer ? (
+    <footer ref={footerBox} data-slot="app-shell-footer" {...tintAttrs(frameTints?.statusBar, { region: "statusBar" })} className={cn(STRIP, "border-t border-line", inset ? "min-h-7 bg-paper-2" : "min-h-(--control-xs)", STRIP_BODY_TEXT)}>
+      {footer}
+    </footer>
+  ) : null
   const below = (
     <>
-      {tabs && !unified ? (
-        // The views of the app are where one goes: a navigation landmark, so that every part of the window is in one.
-        <nav data-slot="app-shell-tabs" aria-label={words.shell.views} className={cn("flex min-h-(--control-md) shrink-0 items-stretch px-2 select-none", !sheet && "border-b border-line")}>
-          <ShellTabsContext.Provider value={true}>{tabs}</ShellTabsContext.Provider>
-        </nav>
-      ) : null}
+      {!inset && viewTabs}
       <div data-slot="app-shell-body" className="flex min-h-0 flex-1">
         <UnifiedShellContext.Provider value={shared}>{sidebar}</UnifiedShellContext.Provider>
         <div
@@ -672,6 +679,8 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           // strip, whichever tab is chosen or scrolled into view.
           className={cn("flex min-w-0 flex-1 flex-col", sheet && "overflow-hidden border-t border-line bg-paper", sheet && beside && "border-s", sheet && beside && !(unified && tabs) && "rounded-ss-lg")}
         >
+          {inset && titleBar}
+          {inset && viewTabs}
           {status && !(unified && !tabs) ? (
             <div data-slot="app-shell-status" role="status" className={cn(STRIP, "min-h-(--control-sm)", STATUS_TALL, STRIP_BODY_TEXT, !sheet && "border-b border-line")}>
               {status}
@@ -693,13 +702,10 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
               {actions}
             </div>
           ) : null}
-          {footer ? (
-            <footer ref={footerBox} data-slot="app-shell-footer" {...tintAttrs(frameTints?.statusBar, { region: "statusBar" })} className={cn(STRIP, "min-h-(--control-xs) border-t border-line", STRIP_BODY_TEXT)}>
-              {footer}
-            </footer>
-          ) : null}
+          {!inset && foot}
         </div>
       </div>
+      {inset && foot}
       {bottomBar ? (
         <div ref={bar} data-slot="app-shell-bottom" className="relative z-10 flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
           <ShellBottomBarContext.Provider value>{bottomBar}</ShellBottomBarContext.Provider>
@@ -709,10 +715,10 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   )
   const regions = (
     <>
-      {unified ? band : titleBar}
+      {unified ? band : !inset && titleBar}
       <div data-slot="app-shell-below" className="relative flex min-h-0 flex-1 flex-col">
         {below}
-        {desktop ? <div ref={setOverlays} data-slot="app-shell-overlays" className="pointer-events-none absolute inset-0" /> : null}
+        {desktop ? <div ref={setOverlays} data-slot="app-shell-overlays" className={cn("pointer-events-none absolute inset-0", inset && titleBar && "top-(--titlebar-height)")} /> : null}
       </div>
     </>
   )
@@ -778,7 +784,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           })
         }}
         data-frame={frame}
-        data-top={unified ? "unified" : "bar"}
+        data-top={inset ? "inset" : unified ? "unified" : "bar"}
         data-desktop={desktop ? "" : undefined}
         data-sidebar={layout.sidebar}
         data-inspector={layout.inspector}

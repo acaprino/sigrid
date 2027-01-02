@@ -60,7 +60,7 @@ Select every frame need the focus on the canvas. Tab always moves the focus on. 
    way, the frames it would cover move aside. **Arrange** puts all frames in rows.
 3. Choose a **Theme** and **Scheme** for the frame to compare looks side by side. **Default** follows the
    source: the base theme for examples and test apps, the app's own theme for a theme app and the flow's
-   look for a flow. A flow offers the ten themes only. With several frames selected, a size or a look goes to all
+   look for a flow. A flow offers only the built-in themes. With several frames selected, a size or a look goes to all
    of them as one change.
 4. Double-click a frame or select **Interact** to use the screen. Escape closes an open menu, list or dialog in
    the screen first, then ends Interact. The screen keeps its state when you leave it. **Refresh**, another

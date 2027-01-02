@@ -229,6 +229,29 @@
     --type-card-size: 0.8125rem;
     --type-card-leading: 1.125rem;
   }
+  @media (pointer: fine) {
+    [data-type-scale="desktop"]:not([data-touch-text]) {
+      /* When only the text grows, keep a full line inside pixel-based desktop controls. */
+      --control-xs: max(1.25rem, var(--density-control-xs, 28px));
+      --control-sm: max(1.375rem, var(--density-control-sm, 32px));
+      --control-md: max(1.5rem, var(--density-control-md, 36px));
+      --row-height: max(1.25rem, var(--density-row-height, 40px));
+      --text-sm: 0.8125rem;
+      --text-sm--line-height: calc(1.125 / 0.8125);
+      --text-xs: 0.75rem;
+      --text-xs--line-height: 1.5;
+      --type-card-size: 0.875rem;
+      --type-card-leading: 1.25rem;
+      --type-headline-size: 0.875rem;
+      --type-headline-weight: 500;
+      --type-button-size: var(--text-sm);
+      --type-button-leading: var(--text-sm--line-height);
+      & [data-slot="app-shell"] {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+      }
+    }
+  }
   [data-type-scale="editorial"] {
     /* Leave room for the ascenders and descenders of serif titles on one line. Body/UI text stays at 0em tracking so
        12–16px ClearType and 96 DPI rendering remain crisp; negative tracking applies only to headings >= 18px. */

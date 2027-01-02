@@ -77,6 +77,7 @@ export function isThemeRoom(value: unknown): value is ThemeRoom {
  * figure of the toolkit reads (`display`, `title`, `heading`, `subheading`, `headline`, `card`, `figure`, `label`,
  * `button`: size, interlinea, tracking, weight and case, as `--type-<role>-*` variables in styles/theme.css):
  * - `default`: Sigrid standard 7-step UI scale (12–24px, weights 400–600).
+ * - `desktop`: 13px controls and 12px labels at a fine pointer. Touch and larger text keep their own scale.
  * - `dense`: compact 13px card titles for dense analytical panes.
  * - `editorial`: tight `-0.02em` heading tracking, crisp 18px panel titles and muted table headers.
  * - `telemetry`: tracked uppercase geometric headings and controls, 14px card titles, 12px uppercase labels and monospaced badges/keys/status bars.
@@ -84,8 +85,8 @@ export function isThemeRoom(value: unknown): value is ThemeRoom {
  * - `swiss`: one voice at one weight, the hierarchy carried by scale alone: every title at 400 (500 under 18px), tight
  *   tracking and interlinea that grow with the size, 13px quiet buttons, 12px spaced capital labels, figures at 400.
  */
-export type ThemeTypeScale = 'default' | 'dense' | 'editorial' | 'telemetry' | 'expressive' | 'swiss'
-export const THEME_TYPE_SCALES = ['default', 'dense', 'editorial', 'telemetry', 'expressive', 'swiss'] as const satisfies readonly ThemeTypeScale[]
+export type ThemeTypeScale = 'default' | 'desktop' | 'dense' | 'editorial' | 'telemetry' | 'expressive' | 'swiss'
+export const THEME_TYPE_SCALES = ['default', 'desktop', 'dense', 'editorial', 'telemetry', 'expressive', 'swiss'] as const satisfies readonly ThemeTypeScale[]
 export const DEFAULT_TYPE_SCALE: ThemeTypeScale = 'default'
 export function isThemeTypeScale(value: unknown): value is ThemeTypeScale {
   return (THEME_TYPE_SCALES as readonly unknown[]).includes(value)
@@ -94,12 +95,13 @@ export function isThemeTypeScale(value: unknown): value is ThemeTypeScale {
 /**
  * Interactive control and selection chrome (`ThemeDef.chrome`):
  * - `standard` (default): accent bar on nav/list rows, standard checkboxes, switches, progress bars and bottom tabs.
- * - `quiet`: frameless workspace chrome without side bars, translucent neutral selection pills, borderless panel inputs, raised segment thumb and quiet badges/table headers.
+ * - `minimal`: neutral document pills, underlined tabs, soft fields with a fine edge and tinted selection rows.
+ * - `quiet`: quiet selection pills, outlined panel inputs, raised segment thumb and quiet badges/table headers.
  * - `instrument`: unified chassis chrome bars, etched badges/outline buttons, luminous active rail/progress/focus states in dark, compact telemetry switches (38×20px) and razor-thin square progress tracks.
  * - `tactile`: consumer mobile chrome with muted nav pills, graphite chips/toggles/round checkboxes, stretching switches (flat with hairline elevation, plush otherwise), pill icon buttons, frosted bottom bars with pill tabs and protruding FAB, disc day strips, dot-tip progress rings and ink row marks.
  */
-export type ThemeChrome = 'standard' | 'quiet' | 'instrument' | 'tactile'
-export const THEME_CHROMES = ['standard', 'quiet', 'instrument', 'tactile'] as const satisfies readonly ThemeChrome[]
+export type ThemeChrome = 'standard' | 'minimal' | 'quiet' | 'instrument' | 'tactile'
+export const THEME_CHROMES = ['standard', 'minimal', 'quiet', 'instrument', 'tactile'] as const satisfies readonly ThemeChrome[]
 export const DEFAULT_CHROME: ThemeChrome = 'standard'
 export function isThemeChrome(value: unknown): value is ThemeChrome {
   return (THEME_CHROMES as readonly unknown[]).includes(value)
@@ -296,6 +298,8 @@ export interface ThemeDef {
   readonly room?: ThemeRoom | undefined
   /** Typographic hierarchy preset (`data-type-scale`). Absent or `'default'`: Sigrid standard R7 scale. */
   readonly typeScale?: ThemeTypeScale | undefined
+  /** Prefer grayscale text in desktop panes at low pixel densities. The browser controls the final rasterization. */
+  readonly textSmoothing?: 'auto' | 'grayscale' | undefined
   /** Interactive control and selection chrome family (`data-chrome`). Absent or `'standard'`: default Sigrid controls. */
   readonly chrome?: ThemeChrome | undefined
   /** Default chart chrome (`data-charts`). Absent or `'grid'`: axis and grid lines on; `'minimal'`: gridless gradient bars. */

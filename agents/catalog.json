@@ -1179,12 +1179,17 @@
         {
          "name": "typeScale",
          "type": "ThemeTypeScale",
-         "doc": "Optional typographic hierarchy preset (`default`, `dense`, `editorial`, `telemetry`, `expressive`)."
+         "doc": "Optional typographic hierarchy preset."
+        },
+        {
+         "name": "textSmoothing",
+         "type": "\"auto\" | \"grayscale\"",
+         "doc": "Prefer grayscale text in desktop panes at low pixel densities."
         },
         {
          "name": "chrome",
          "type": "ThemeChrome",
-         "doc": "Optional interactive control & selection chrome family (`standard`, `quiet`, `instrument`, `tactile`)."
+         "doc": "Optional interactive control and selection chrome family."
         },
         {
          "name": "charts",
@@ -1483,7 +1488,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\"",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | \"workbench\"",
          "required": true
         },
         {
@@ -1548,7 +1553,7 @@
         },
         {
          "name": "searchBar",
-         "type": "\"icon\" | \"inset\"",
+         "type": "\"inset\" | \"icon\"",
          "doc": "How `ThemeShell`'s `search` sits in wide title bars: `'inset'` (centered expanding inset search bar) or `'icon'` (default compact button)."
         }
        ]
@@ -1577,7 +1582,7 @@
       "FrameMeasure": "Horizontal content measure, matching `Column`'s widths (`'page'`, `'prose'`) or full width (`'full'`).",
       "FrameNav": "Where primary destinations sit on wide frames (`sidebar !== 'drawer'`). `'rail-sidebar'` pairs a compact icon rail for top-level spaces or places with a docked resizable sidebar beside it. `'keys'`: a row of labelled keys under the title bar (an icon over its word), with no sidebar, so the whole width is the work area's. `'dock'` centres up to five places at the foot, `'switcher'` uses a single title-bar menu, and `'strip'` draws a scrollable section index with descriptions below the title bar.",
       "FrameShell": "Outer `AppShell` form: hairlines on paper (`'line'`) or a work sheet on the window ground (`'sheet'`).",
-      "FrameTop": "Top bar form: standard `TitleBar` (`'bar'`), single top row on a sheet frame (`'unified'`), frameless full-height columns (`'none'`), or the low bar of a classic desktop program with the app's menus flush in it (`'menu'`). `'app-menu'` puts the same menu groups behind one button beside the brand.",
+      "FrameTop": "Top bar form: standard `TitleBar` (`'bar'`), single top row on a sheet frame (`'unified'`), frameless full-height columns (`'none'`), or the low bar of a classic desktop program with the app's menus flush in it (`'menu'`). `'app-menu'` puts the same menu groups behind one button beside the brand. `'inset'` starts the document bar at the work area beside a full-height rail and collection on a line frame.",
       "FrameWindow": "The corners of the window the frame fills: `'square'` 0px, `'soft'` 8px or `'round'` 14px, never rounder than the theme's own corners allow (under a square theme the window is square). Only a host that clips the page to the window shows them.",
       "IconPackId": "Official Sigrid icon pack id paired with a theme (kept as data so core imports no optional packs)."
      }
@@ -4576,6 +4581,11 @@
          "doc": "Typographic hierarchy preset (`data-type-scale`). Absent or `'default'`: Sigrid standard R7 scale."
         },
         {
+         "name": "textSmoothing",
+         "type": "\"auto\" | \"grayscale\"",
+         "doc": "Prefer grayscale text in desktop panes at low pixel densities. The browser controls the final rasterization."
+        },
+        {
          "name": "chrome",
          "type": "ThemeChrome",
          "doc": "Interactive control and selection chrome family (`data-chrome`). Absent or `'standard'`: default Sigrid controls."
@@ -4775,7 +4785,7 @@
       "PaletteProfile": "How the 18 free colors (marks and their icons) adapt to the theme's character.",
       "SyntaxColors": "A theme's own colours of code in one scheme, as `#rrggbb`, each one optional: a role left out keeps the toolkit's.",
       "ThemeCharts": "Default chart chrome (`ThemeDef.charts`): `grid` (default: value axis and horizontal grid lines visible) or `minimal` (grid lines and value axis hidden by default, bars rendered with a subtle accent gradient).",
-      "ThemeChrome": "Interactive control and selection chrome (`ThemeDef.chrome`): - `standard` (default): accent bar on nav/list rows, standard checkboxes, switches, progress bars and bottom tabs. - `quiet`: frameless workspace chrome without side bars, translucent neutral selection pills, borderless panel inputs, raised segment thumb and quiet badges/table headers. - `instrument`: unified chassis chrome bars, etched badges/outline buttons, luminous active rail/progress/focus states in dark, compact telemetry switches (38×20px) and razor-thin square progress tracks. - `tactile`: consumer mobile chrome with muted nav pills, graphite chips/toggles/round checkboxes, stretching switches (flat with hairline elevation, plush otherwise), pill icon buttons, frosted bottom bars with pill tabs and protruding FAB, disc day strips, dot-tip progress rings and ink row marks.",
+      "ThemeChrome": "Interactive control and selection chrome (`ThemeDef.chrome`): - `standard` (default): accent bar on nav/list rows, standard checkboxes, switches, progress bars and bottom tabs. - `minimal`: neutral document pills, underlined tabs, soft fields with a fine edge and tinted selection rows. - `quiet`: quiet selection pills, outlined panel inputs, raised segment thumb and quiet badges/table headers. - `instrument`: unified chassis chrome bars, etched badges/outline buttons, luminous active rail/progress/focus states in dark, compact telemetry switches (38×20px) and razor-thin square progress tracks. - `tactile`: consumer mobile chrome with muted nav pills, graphite chips/toggles/round checkboxes, stretching switches (flat with hairline elevation, plush otherwise), pill icon buttons, frosted bottom bars with pill tabs and protruding FAB, disc day strips, dot-tip progress rings and ink row marks.",
       "ThemeElevation": "How raised surfaces, edges and control surfaces are drawn (`ThemeDef.elevation`): - `layered` (default): machined control bevels and layered contact + ambient shadows. - `hairline`: crisp 1px `--color-line` edges with soft diffused light elevation and subtle top button highlight. - `soft`: top specular hairline with soft diffused card drop, flat solid buttons and inset outline hairlines. - `anodized`: inset 1px `--color-line` edges with anodized top rim, 45° machined card chamfers and phosphor dark primary edge. - `flat`: hard 1px `--color-line` edges everywhere with flat controls and compact float shadows.",
       "ThemeNavCounts": "Navigation queue count presentation (`ThemeDef.navCounts`): - `pill` (default): rounded badge pill (accent-filled on the current row). - `plain`: unboxed tabular numerals in muted ink (strengthening to row ink on the current row).",
       "ThemeNavMark": "Active navigation row indicator (`ThemeDef.navMark`): - `bar` (default): slim inner accent bar at the start of the active row (R1 classic). - `edge`: accent bar docked flush against the sidebar's outer start edge with an accent-tinted active icon. - `none`: clean selection pill with no side bar.",
@@ -4783,7 +4793,7 @@
       "ThemeSummaryWhen": "When to display an optional disclosure or tool summary.",
       "ThemeRoom": "Inner room of pages, cards and panels (`ThemeDef.room`): `tight` (8px), `snug` (12px cards / 16px pages), `compact` (16px cards and pages), `regular` (default: 16px cards / 24px pages), or `airy` (24px cards / 32px wide pages).",
       "ThemeShape": "How round the corners of a theme are. The three nested levels (what sits inside a control, a control, what holds controls) move together, so a preset is a choice of character, not three free numbers: `square` 0/0/0px (no corner anywhere: a terminal, a trading desk), `sharp` 2/4/6px, `soft` 4/6/10px (the default), `round` 6/10/14px. A theme chooses its own with `ThemeDef.shape`.",
-      "ThemeTypeScale": "Typographic hierarchy preset (`ThemeDef.typeScale`): it tunes the typographic roles every title, label, button and figure of the toolkit reads (`display`, `title`, `heading`, `subheading`, `headline`, `card`, `figure`, `label`, `button`: size, interlinea, tracking, weight and case, as `--type-<role>-*` variables in styles/theme.css): - `default`: Sigrid standard 7-step UI scale (12–24px, weights 400–600). - `dense`: compact 13px card titles for dense analytical panes. - `editorial`: tight `-0.02em` heading tracking, crisp 18px panel titles and muted table headers. - `telemetry`: tracked uppercase geometric headings and controls, 14px card titles, 12px uppercase labels and monospaced badges/keys/status bars. - `expressive`: mobile display hierarchy with weight 700 page/section/figure titles and uppercase labels. - `swiss`: one voice at one weight, the hierarchy carried by scale alone: every title at 400 (500 under 18px), tight tracking and interlinea that grow with the size, 13px quiet buttons, 12px spaced capital labels, figures at 400."
+      "ThemeTypeScale": "Typographic hierarchy preset (`ThemeDef.typeScale`): it tunes the typographic roles every title, label, button and figure of the toolkit reads (`display`, `title`, `heading`, `subheading`, `headline`, `card`, `figure`, `label`, `button`: size, interlinea, tracking, weight and case, as `--type-<role>-*` variables in styles/theme.css): - `default`: Sigrid standard 7-step UI scale (12–24px, weights 400–600). - `desktop`: 13px controls and 12px labels at a fine pointer. Touch and larger text keep their own scale. - `dense`: compact 13px card titles for dense analytical panes. - `editorial`: tight `-0.02em` heading tracking, crisp 18px panel titles and muted table headers. - `telemetry`: tracked uppercase geometric headings and controls, 14px card titles, 12px uppercase labels and monospaced badges/keys/status bars. - `expressive`: mobile display hierarchy with weight 700 page/section/figure titles and uppercase labels. - `swiss`: one voice at one weight, the hierarchy carried by scale alone: every title at 400 (500 under 18px), tight tracking and interlinea that grow with the size, 13px quiet buttons, 12px spaced capital labels, figures at 400."
      }
     },
     {
@@ -5305,12 +5315,17 @@
         {
          "name": "typeScale",
          "type": "ThemeTypeScale",
-         "doc": "Optional typographic hierarchy preset (`default`, `dense`, `editorial`, `telemetry`, `expressive`)."
+         "doc": "Optional typographic hierarchy preset."
+        },
+        {
+         "name": "textSmoothing",
+         "type": "\"auto\" | \"grayscale\"",
+         "doc": "Prefer grayscale text in desktop panes at low pixel densities."
         },
         {
          "name": "chrome",
          "type": "ThemeChrome",
-         "doc": "Optional interactive control & selection chrome family (`standard`, `quiet`, `instrument`, `tactile`)."
+         "doc": "Optional interactive control and selection chrome family."
         },
         {
          "name": "charts",
@@ -5645,12 +5660,14 @@
       "MARGIN_THEME",
       "MERIDIAN_THEME",
       "NEOTOKYO_THEME",
+      "OFFICE_PRO_THEME",
       "THEME_PRESET_IDS",
       "THEME_PRESETS",
       "ThemePresetId",
       "VELINA_THEME"
      ],
      "alsoDocs": {
+      "OFFICE_PRO_THEME": "A compact, low-chroma working surface for document tools and editors.",
       "THEME_PRESETS": "The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials — any app can pick one, customize its palette with `extendTheme`, or author a new theme with `defineTheme` without touching CSS or core components.",
       "THEME_PRESET_IDS": "The built-in complete generic themes offered by Sigrid."
      }
@@ -20616,7 +20633,7 @@
         },
         {
          "name": "variant",
-         "type": "\"quiet\" | \"inset\" | \"outline\"",
+         "type": "\"inset\" | \"quiet\" | \"outline\"",
          "doc": "`outline` (the default): the field of every form, with its border. `quiet`: for a search in a bar, a well with round ends, a quiet fill and no border at rest, so it does not stand out from the bar; the border shows under the pointer. `inset`: the same recessed toolbar well keeping the theme's `rounded-md` corners."
         }
        ],
@@ -22412,7 +22429,7 @@
     },
     {
      "file": "src/layout/app-shell.tsx",
-     "about": "The frame of an app: one layout with seven regions, after Imago's `im-shell`, so every app of the suite is laid out\nalike and an app fills in only the regions it needs.\n\n  ┌ title bar: app · views · toolbar · window buttons ───────┐\n  ├ tabs: the views, when they are not in the bar ───────────┤\n  ├ status: the last result · a summary ────────────────────┤\n  │ sidebar │ content                    │ inspector         │\n  │         ├ actions: the primary one at the end ───────────┤\n  ├─────────┴ footer: service · counts · keys ───────────────┤\n  └ bottom bar: the views, when they are at the foot ────────┘\n\nThe frame measures its own width, not the screen's, so a window half-snapped on a wide screen is laid out as the\nnarrow window it is. Three steps, Imago's:\n- 1000px or more: the inspector is docked at the end and pushes the content (or, with `inspectorAt=\"sidebar\"`, beside\n  the sidebar, before the content); under it, it covers the end of the content as a panel with no backdrop (the page\n  beside it keeps working); under 620px, with the sidebar a drawer, it is a page that covers the frame, with the way\n  back at the start of its head, and the buttons at the foot of the frame share its width (a phone);\n- 850px or more: the sidebar is whole, or a rail if the user shrank it; from 620px to 850px it is the rail, whatever\n  the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.\nThe steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own\n(`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).\nContent and inspector text stay selectable across hosts. Controls and draggable chrome keep the arrow.\nWith `desktop`, the frame is the window of a native program:\n- what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over\n  it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount\n  into a layer that starts under the bar.\nThe keys and menus of the browser engine are a separate switch, `useDesktopGuard`, since a page in a tab keeps them.\nTwo forms, chosen with `frame`, with the same regions and steps:\n- `line` (the default): one surface, the page, with a line between the regions;\n- `sheet` (Xiox's frame, Imago's Smooth look; its glass is a theme's `material`): the title bar and the sidebar sit on the window's\n  ground with no line and no fill of their own, and the work area (status, content, inspector, actions, footer) is\n  one sheet of the page's surface with a line at its top and, where a sidebar lies beside it, at its start, with the\n  large corner there. The ground is the sidebar's surface, so a light sidebar and the ground are one; a theme with a\n  sidebar of its own colours (`data-sidebar=\"own\"`, a dark or solid column) keeps its column on the lanes' surface.\n  Where the sidebar is a drawer (under 620px) the sheet reaches the window's edge and has no corner.\nThe top of the sheet frame has two forms, chosen with `top`:\n- `bar` (the default): the title bar across the window, the tabs under it, as in the line frame;\n- `unified`: one row, flush above the sheet. At its start, over the sidebar and as wide, the button that shrinks and\n  widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline\n  and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.\n  Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no\n  corner under them), the `status` in one line when there are no tabs, room that moves the window, the app's tools and the window's buttons.\n  Short of room the tabs give way first, then the tools (`Toolbar`'s own steps); the window's buttons never leave the window, at any text size. The row is the title bar\n  of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer\n  of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there\n  (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.\n  The line frame has no such row: there `unified` is `bar`.\nThe `Sidebar` and the `Inspector` read the step from the frame (`useAppShell`), so the app passes them as they are.\nF6 moves the focus to the next region (title bar, sidebar, content, inspector, the notices) and Shift+F6 to the one\nbefore, round again, skipping a region that is absent, closed or has nothing to focus: always, with nothing for the\napp to write (after Imago's `regions`). The frame answers F6 before anything else does (the notices' own F6 among\nthem), so the round is one. In a region the focus goes to the place the user is in (`aria-current`), else to the first\nthing that takes it; the content takes it itself when it holds nothing that does.\nThe inspector leaves the rest of the window working, docked and as a panel: a press outside it does not close it (a\nrow, a node of a canvas, the search field are still the person's), opening it does not move the focus, and closing it\ngives the focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.\nAs a page that covers the frame (a phone) nothing else is in sight: the frame under it is inert while it is open, and\nopening it puts the focus on its way back (or its title), which closing gives back to what opened it.\nIts button closes it, and so does Escape with the focus in it, in both forms (not on a field that holds text or on\nan open list or menu, whose key it is); as a drawer a swipe towards its edge does too. Escape with the focus\nelsewhere is not the inspector's: it goes to what has the focus and to the app's commands.\nWithout a way to measure (a server, a test) the frame is the wide one.\nIts height is the host's, never a guess (docs/mobile.md, «Heights and orientation»):\n- it is as tall as what the person sees (`--app-height`, which it keeps up to date itself with `useAppHeight`: the\n  browser's bars, the keyboard, a rotation), and never taller than the box it is put in, so a frame in a box of the\n  app's keeps to the box (in a box taller than the window, `className=\"h-full\"` makes it fill the box); the app adds\n  no `h-dvh`;\n- where it is the whole screen (as tall as what is seen: `data-screen`), it keeps clear of the device's edges (the\n  notch, the status bar, the gesture bar: `env(safe-area-inset-*)`, the foot with its maximum, which does not change\n  while the page scrolls), and it writes how much it keeps at its foot (the actions, the footer, the bottom bar) to\n  `--bottom-bar-room` on the root, so the notices sit above it;\n- under 500px of height (`short:`, a phone lying down) the bottom bar is 44px and its views put the word beside the\n  icon, so the bar does not eat the screen.",
+     "about": "The frame of an app: one layout with seven regions, after Imago's `im-shell`, so every app of the suite is laid out\nalike and an app fills in only the regions it needs.\n\n  ┌ title bar: app · views · toolbar · window buttons ───────┐\n  ├ tabs: the views, when they are not in the bar ───────────┤\n  ├ status: the last result · a summary ────────────────────┤\n  │ sidebar │ content                    │ inspector         │\n  │         ├ actions: the primary one at the end ───────────┤\n  ├─────────┴ footer: service · counts · keys ───────────────┤\n  └ bottom bar: the views, when they are at the foot ────────┘\n\nThe frame measures its own width, not the screen's, so a window half-snapped on a wide screen is laid out as the\nnarrow window it is. Three steps, Imago's:\n- 1000px or more: the inspector is docked at the end and pushes the content (or, with `inspectorAt=\"sidebar\"`, beside\n  the sidebar, before the content); under it, it covers the end of the content as a panel with no backdrop (the page\n  beside it keeps working); under 620px, with the sidebar a drawer, it is a page that covers the frame, with the way\n  back at the start of its head, and the buttons at the foot of the frame share its width (a phone);\n- 850px or more: the sidebar is whole, or a rail if the user shrank it; from 620px to 850px it is the rail, whatever\n  the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.\nThe steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own\n(`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).\nContent and inspector text stay selectable across hosts. Controls and draggable chrome keep the arrow.\nWith `desktop`, the frame is the window of a native program:\n- what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over\n  it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount\n  into a layer that starts under the bar.\nThe keys and menus of the browser engine are a separate switch, `useDesktopGuard`, since a page in a tab keeps them.\nTwo forms, chosen with `frame`, with the same regions and steps:\n- `line` (the default): one surface, the page, with a line between the regions;\n- `sheet` (Xiox's frame, Imago's Smooth look; its glass is a theme's `material`): the title bar and the sidebar sit on the window's\n  ground with no line and no fill of their own, and the work area (status, content, inspector, actions, footer) is\n  one sheet of the page's surface with a line at its top and, where a sidebar lies beside it, at its start, with the\n  large corner there. The ground is the sidebar's surface, so a light sidebar and the ground are one; a theme with a\n  sidebar of its own colours (`data-sidebar=\"own\"`, a dark or solid column) keeps its column on the lanes' surface.\n  Where the sidebar is a drawer (under 620px) the sheet reaches the window's edge and has no corner.\nThe top of the sheet frame has two forms, chosen with `top`:\n- `bar` (the default): the title bar across the window, the tabs under it, as in the line frame;\n- `unified`: one row, flush above the sheet. At its start, over the sidebar and as wide, the button that shrinks and\n  widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline\n  and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.\n  Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no\n  corner under them), the `status` in one line when there are no tabs, room that moves the window, the app's tools and the window's buttons.\n  Short of room the tabs give way first, then the tools (`Toolbar`'s own steps); the window's buttons never leave the window, at any text size. The row is the title bar\n  of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer\n  of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there\n  (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.\n  The line frame has no such row: there `unified` is `bar`.\n- `inset` on a line frame: the sidebar runs beside the title bar. The footer spans both columns.\nThe `Sidebar` and the `Inspector` read the step from the frame (`useAppShell`), so the app passes them as they are.\nF6 moves the focus to the next region (title bar, sidebar, content, inspector, the notices) and Shift+F6 to the one\nbefore, round again, skipping a region that is absent, closed or has nothing to focus: always, with nothing for the\napp to write (after Imago's `regions`). The frame answers F6 before anything else does (the notices' own F6 among\nthem), so the round is one. In a region the focus goes to the place the user is in (`aria-current`), else to the first\nthing that takes it; the content takes it itself when it holds nothing that does.\nThe inspector leaves the rest of the window working, docked and as a panel: a press outside it does not close it (a\nrow, a node of a canvas, the search field are still the person's), opening it does not move the focus, and closing it\ngives the focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.\nAs a page that covers the frame (a phone) nothing else is in sight: the frame under it is inert while it is open, and\nopening it puts the focus on its way back (or its title), which closing gives back to what opened it.\nIts button closes it, and so does Escape with the focus in it, in both forms (not on a field that holds text or on\nan open list or menu, whose key it is); as a drawer a swipe towards its edge does too. Escape with the focus\nelsewhere is not the inspector's: it goes to what has the focus and to the app's commands.\nWithout a way to measure (a server, a test) the frame is the wide one.\nIts height is the host's, never a guess (docs/mobile.md, «Heights and orientation»):\n- it is as tall as what the person sees (`--app-height`, which it keeps up to date itself with `useAppHeight`: the\n  browser's bars, the keyboard, a rotation), and never taller than the box it is put in, so a frame in a box of the\n  app's keeps to the box (in a box taller than the window, `className=\"h-full\"` makes it fill the box); the app adds\n  no `h-dvh`;\n- where it is the whole screen (as tall as what is seen: `data-screen`), it keeps clear of the device's edges (the\n  notch, the status bar, the gesture bar: `env(safe-area-inset-*)`, the foot with its maximum, which does not change\n  while the page scrolls), and it writes how much it keeps at its foot (the actions, the footer, the bottom bar) to\n  `--bottom-bar-room` on the root, so the notices sit above it;\n- under 500px of height (`short:`, a phone lying down) the bottom bar is 44px and its views put the word beside the\n  icon, so the bar does not eat the screen.",
      "components": [
       {
        "name": "AppShell",
@@ -22474,8 +22491,8 @@
         },
         {
          "name": "top",
-         "type": "\"bar\" | \"unified\"",
-         "doc": "The top of the sheet frame. `bar` (the default): the `titleBar` across the window and the `tabs` under it. `unified`: one row shared by the sidebar's head (its button, a hairline, `sidebarHead`) and the work area (`tabs`, or the `status` when there are none, room that moves the window, `topActions`, `windowControls`), flush above the sheet; it is the window's title bar and `titleBar` is not drawn. Only with `frame=\"sheet\"`: the line frame keeps its bar."
+         "type": "\"bar\" | \"unified\" | \"inset\"",
+         "doc": "`bar` (the default): the `titleBar` across the window and the `tabs` under it. `inset` on a line frame keeps the bar and tabs beside the sidebar and the footer under the whole window. `unified`: one row shared by the sidebar's head (its button, a hairline, `sidebarHead`) and the work area (`tabs`, or the `status` when there are none, room that moves the window, `topActions`, `windowControls`), flush above the sheet; it is the window's title bar and `titleBar` is not drawn. Only with `frame=\"sheet\"`: the line frame keeps its bar."
         },
         {
          "name": "sidebarHead",
@@ -23118,8 +23135,13 @@
         },
         {
          "name": "appearance",
-         "type": "\"pill\" | \"auto\" | \"attached\"",
+         "type": "\"auto\" | \"pill\" | \"attached\"",
          "doc": "`auto` (the default): `attached` inside `AppShell frame=\"sheet\" top=\"unified\"`, `pill` elsewhere."
+        },
+        {
+         "name": "overflow",
+         "type": "\"shade\" | \"buttons\"",
+         "doc": "Scroll the document strip with permanent arrow buttons (default) or use fading edges when space is limited."
         },
         {
          "name": "edge",
@@ -25023,12 +25045,17 @@
     },
     {
      "file": "src/layout/split-pane.tsx",
-     "about": "Two panes side by side with a divider the person moves: the list and the thing read beside it, where each wants the\nwidth the person gives it (a session list and its transcript, a file tree and a file). `ContentSplit` is the fixed\ncolumn; this is the one whose column moves.\n- The divider is a window splitter: one tab stop, `role=\"separator\"` with its value in px between the two minimums.\n  A pointer drags it (the pane follows while it moves, and the size is kept when the pointer is let go). The arrows\n  move it 16px (Shift, 64px; the end the arrow points to), Home takes the first pane to its minimum and End to its\n  largest, a double press puts it back to the size it started with. In a language written from the right the arrows\n  and the drag follow the panes.\n- Each pane keeps `minStart` and `minEnd` px. A split narrower than the two minimums and the divider shows one pane\n  at a time, the one `show` names, as `ContentSplit` does; the other stays in the page, hidden, and the app is told of\n  the form (`onPanesChange`) to put its way back in the bar.\n- The size is the person's, and the app can keep it: `size` and `onSizeChange` (null: put back to the default), or\n  just a `storageKey`, under which the size is kept in the browser's storage (a store that fails keeps nothing, and\n  the split works the same).\n- It measures its own width, as the frame does, never the screen's. Without a way to measure (a server, a test) it\n  has its two panes and keeps the size as it is.\nA hairline at the divider (R4: a line, not a box); the divider is wider where a finger is the pointer.",
+     "about": "A resizable list beside a document, or an editor above its results.\n- The divider is a window splitter: one tab stop, `role=\"separator\"` with its value in px between the two minimums.\n  A pointer drags it (the pane follows while it moves, and the size is kept when the pointer is let go). The arrows\n  move it 16px (Shift, 64px; the end the arrow points to), Home takes the first pane to its minimum and End to its\n  largest, a double press puts it back to the size it started with. In a language written from the right the arrows\n  and the drag follow the panes.\n- Each pane keeps `minStart` and `minEnd` px. A split smaller than the two minimums and the divider shows one pane\n  at a time, the one `show` names, as `ContentSplit` does; the other stays in the page, hidden, and the app is told of\n  the form (`onPanesChange`) to put its way back in the bar.\n- The size is the person's, and the app can keep it: `size` and `onSizeChange` (null: put back to the default), or\n  just a `storageKey`, under which the size is kept in the browser's storage (a store that fails keeps nothing, and\n  the split works the same).\n- It measures its own width or height, as the frame does, never the screen's. Without a way to measure (a server, a test) it\n  has its two panes and keeps the size as it is.\nA hairline at the divider (R4: a line, not a box); the divider is wider where a finger is the pointer.",
      "components": [
       {
        "name": "SplitPane",
        "doc": "Two panes with a divider that moves with the pointer and the keys, the size kept where the app says.",
        "props": [
+        {
+         "name": "direction",
+         "type": "\"row\" | \"column\"",
+         "doc": "Side by side (`row`, the default) or top to bottom (`column`). Sizes follow that axis."
+        },
         {
          "name": "start",
          "type": "React.ReactNode",
@@ -25056,12 +25083,12 @@
         {
          "name": "size",
          "type": "number | null",
-         "doc": "The width of the start pane, in px, when the app keeps it; `null` is the default width. With it, the size is the app's: pass what `onSizeChange` gives."
+         "doc": "The size of the start pane, in px, when the app keeps it; `null` is the default size. With it, the size is the app's: pass what `onSizeChange` gives."
         },
         {
          "name": "defaultSize",
          "type": "number",
-         "doc": "The width at first, and the one a double press puts back, in px. Default 320."
+         "doc": "The size at first, and the one a double press puts back, in px. Default 320."
         },
         {
          "name": "onSizeChange",
@@ -25076,12 +25103,12 @@
         {
          "name": "minStart",
          "type": "number",
-         "doc": "The least width of the start pane, in px. Default 180."
+         "doc": "The least size of the start pane, in px. Default 180."
         },
         {
          "name": "minEnd",
          "type": "number",
-         "doc": "The least width of the end pane, in px. Default 240."
+         "doc": "The least size of the end pane, in px. Default 240."
         },
         {
          "name": "show",
@@ -25091,7 +25118,7 @@
         {
          "name": "onPanesChange",
          "type": "((panes: 1 | 2) => void)",
-         "doc": "The form changed: 2 panes side by side, or 1 at a time. Told once at first, when the split has measured itself."
+         "doc": "The form changed: 2 panes together, or 1 at a time. Told once at first, when the split has measured itself."
         },
         {
          "name": "children",
@@ -25149,7 +25176,7 @@
     },
     {
      "file": "src/layout/theme-shell.tsx",
-     "about": "A frame-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to the app's own `frame` (a `FrameId` preset or a `FrameDef`). The frame is a part\nof the app like any other, never of its theme: the same app keeps its frame under every theme. Every part is composed from Sigrid's\nexisting layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,\n`Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar`, `unified`, `none`, `menu`, `app-menu`), primary navigation (see `FrameNav`),\n  whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or\n  `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) whenever the sidebar is absent.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all frames converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
+     "about": "A frame-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to the app's own `frame` (a `FrameId` preset or a `FrameDef`). The frame is a part\nof the app like any other, never of its theme: the same app keeps its frame under every theme. Every part is composed from Sigrid's\nexisting layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,\n`Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar`, `unified`, `inset`, `none`, `menu`, `app-menu`), primary navigation (see `FrameNav`),\n  whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or\n  `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) whenever the sidebar is absent.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all frames converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
      "components": [
       {
        "name": "FrameShell",
@@ -25282,7 +25309,7 @@
         {
          "name": "tabs",
          "type": "React.ReactNode",
-         "doc": "Optional `DocumentTabs` (in `top=\"unified\"`) or view tabs strip under the title bar."
+         "doc": "Optional `DocumentTabs` in the unified or inset bar. The inset frame keeps the strip below the phone header."
         },
         {
          "name": "sidebarHeader",
@@ -25385,7 +25412,7 @@
         },
         {
          "name": "frame",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | \"workbench\" | FrameDef",
          "required": true,
          "doc": "The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one."
         }
@@ -25522,7 +25549,7 @@
         {
          "name": "tabs",
          "type": "React.ReactNode",
-         "doc": "Optional `DocumentTabs` (in `top=\"unified\"`) or view tabs strip under the title bar."
+         "doc": "Optional `DocumentTabs` in the unified or inset bar. The inset frame keeps the strip below the phone header."
         },
         {
          "name": "sidebarHeader",
@@ -25625,7 +25652,7 @@
         },
         {
          "name": "frame",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | \"workbench\" | FrameDef",
          "required": true,
          "doc": "The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one."
         }
@@ -48627,7 +48654,7 @@
         },
         {
          "name": "preset",
-         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\" | \"office-pro\"",
          "doc": "A Sigrid preset applied inside the shell frame. Omit for the default system font and slate ground."
         },
         {
@@ -48690,7 +48717,7 @@
         },
         {
          "name": "preset",
-         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\" | \"office-pro\"",
          "doc": "A Sigrid preset applied inside the shell frame. Omit for the default system font and slate ground."
         },
         {
@@ -48836,7 +48863,7 @@
        "fields": [
         {
          "name": "preset",
-         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"andante\" | \"velina\" | \"lume\" | \"office-pro\"",
          "required": true,
          "doc": "The Sigrid preset in use, or undefined for the shell's default."
         },

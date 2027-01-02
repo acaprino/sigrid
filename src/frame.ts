@@ -4,7 +4,7 @@
 import { warnDevOnce } from './internal/dev-warn'
 
 /** Named structural frame patterns for `FrameShell` / `ThemeShell`. */
-export const FRAME_IDS = ['workspace', 'suite', 'workstation', 'hud', 'feed', 'spaces', 'focus', 'reading', 'scoreboard', 'canvas', 'studio', 'sections'] as const
+export const FRAME_IDS = ['workspace', 'suite', 'workstation', 'hud', 'feed', 'spaces', 'focus', 'reading', 'scoreboard', 'canvas', 'studio', 'sections', 'workbench'] as const
 export type FrameId = (typeof FRAME_IDS)[number]
 
 /** True when `value` is one of Sigrid's named frame ids. */
@@ -18,8 +18,9 @@ export type FrameShell = 'line' | 'sheet'
  * Top bar form: standard `TitleBar` (`'bar'`), single top row on a sheet frame (`'unified'`), frameless full-height
  * columns (`'none'`), or the low bar of a classic desktop program with the app's menus flush in it (`'menu'`).
  * `'app-menu'` puts the same menu groups behind one button beside the brand.
+ * `'inset'` starts the document bar at the work area beside a full-height rail and collection on a line frame.
  */
-export type FrameTop = 'bar' | 'unified' | 'none' | 'menu' | 'app-menu'
+export type FrameTop = 'bar' | 'unified' | 'none' | 'menu' | 'app-menu' | 'inset'
 /**
  * Where primary destinations sit on wide frames (`sidebar !== 'drawer'`). `'rail-sidebar'` pairs a compact icon rail
  * for top-level spaces or places with a docked resizable sidebar beside it. `'keys'`: a row of labelled keys under the
@@ -198,6 +199,15 @@ export const FRAME_PRESETS: readonly FrameDef[] = [
     statusBar: false,
     ground: 'paper',
     measure: 'page',
+  },
+  {
+    id: 'workbench',
+    shell: 'line',
+    top: 'inset',
+    nav: 'rail-sidebar',
+    statusBar: false,
+    ground: 'paper',
+    measure: 'full',
   },
 ]
 

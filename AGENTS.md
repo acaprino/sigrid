@@ -87,9 +87,10 @@ differs: `margin` is a dense square desktop terminal,
 `kinetic` pairs Nunito text, Figtree figures and Phosphor icons for mobile sports nutrition and wellness,
 `ashfall` is a crisp native workspace with defined cool-gray panes, 1px hairlines and OS-hinted system type, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
 `brera` is a boardroom report console with a navy title bar, ivory paper and serif figures,
-`andante` has warm surfaces, round checkboxes and system type, `velina` pairs warm paper and white sheets
-with Instrument Sans titles and IBM Plex Mono figures, and `lume` pairs system type with tactile controls
-and progressively lighter groups, sheets and menus in dark mode.
+`andante` has near-white navigation and fine neutral dividers, round checkboxes and system type, `velina` pairs warm paper and white sheets
+with Instrument Sans titles and IBM Plex Mono figures, `lume` pairs system type with tactile controls
+and progressively lighter groups, sheets and menus in dark mode, and [Office Pro](docs/reference.md#office-pro)
+uses compact Inter text, neutral panes and indigo actions.
 **Native-first GUI craft (owner's rule of 2026-12-31, defined in [DESIGN.md](DESIGN.md#native-first-gui-craft-owners-rule-of-2026-12-31)):**
 Sigrid is engineered above all for native-like web-based GUIs that render crisply at 96 DPI (100% Windows) as well as
 macOS Retina and phones. `BASE_THEME`, `ashfall`, `dreamdiver`, `meridian`, `andante` and `lume` default to `SYSTEM_FONT`
@@ -178,7 +179,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 ## The look of an app
 
 Read [the theme and provider guide](docs/screen-rules.md#the-look-of-an-app) before changing appearance.
-Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante`, `velina` or `lume` with `extendTheme`. Use `defineTheme` for a
+Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante`, `velina`, `lume` or `office-pro` with `extendTheme`. Use `defineTheme` for a
 complete generic preset or `colorPalette` for a standalone palette. Preview a seed in both schemes with
 `npm exec --no -- sigrid-colors '#00857a'`. Keep the palette, density, typography and shape in the theme.
 Do not override tokens, classes or styles in the app.
@@ -187,6 +188,8 @@ Choose [typographic roles](docs/reference.md#typographic-roles-and-type-scales) 
 Keep the OS-hinted `SYSTEM_FONT` baseline for desktop workspaces (or TrueType-hinted `IBM Plex Sans` when a single
 cross-platform face is required) and leave `<= 16px` UI text at `0em` tracking; treat unhinted OFL web fonts as
 deliberate expressive choices verified at 96 DPI.
+Office Pro pairs the `desktop` scale with Inter and `OMAKASE_ICONS`. Follow [text rendering](docs/reference.md#desktop-text-rendering)
+to compare at 100% and 200% when changing the type or smoothing.
 Use `Heading` for the visual role and its level for the outline, `Text` for body and supporting text,
 `Text numeric` for aligned values. Keep code separate. Let the theme set weights, spacing and case.
 Follow [Reading and copying text](docs/reference.md#reading-and-copying-text). Verify hierarchy,
@@ -272,12 +275,14 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    frame measures its own width and gives way by itself: do not write breakpoints for the sidebar or the inspector.
    It has two forms: with lines (the default) or `frame="sheet"` (Xiox's: the work area one sheet on the window's
    ground). Lay a region out inside with `Panel`.
+   For an editor with a collection beside open documents, see [Workbench](docs/patterns.md#workbench).
+   Use `ThemeShell frame="workbench"`, `DocumentTabs` in `tabs` and `SplitPane direction="column"` for results below the editor.
    Choose [summaries and secondary actions](docs/patterns.md#summaries-and-secondary-actions) per component.
    Look up `Disclosure`, `FieldGroup` and the host in the installed catalogue. Use `details` for secondary
    information, `collapseBelow` for a measured pane and `contextualActions` for optional commands. Keep
    recovery and consent visible. Check focus across widths, a field error inside the fold and a touch device.
    Check [theme defaults](docs/reference.md#row-actions-and-summaries) before adding local overrides.
-   Ashfall uses contextual row actions. Meridian shows disclosure and tool call summaries only while closed. Pin essential commands with
+   Ashfall and Office Pro use contextual row actions. Meridian and Office Pro show disclosure and tool call summaries only while closed. Pin essential commands with
    `contextualActions={false}` and keep a needed summary with `summaryWhen="always"`. Never branch on a preset name.
    Check **Components → Row actions and summaries** with inherited and explicit values.
    Keep inherited props unset when saving or generating an app.

@@ -171,6 +171,11 @@ Open [Distinta](http://127.0.0.1:5180/theme-bench.html?theme=velina) to record a
 Try [Faro in dark mode](http://127.0.0.1:5180/theme-bench.html?theme=lume&device=phone&scheme=dark). Adjust a room’s brightness,
 then open **Spegnimento** and **Ripeti** to see a menu above the time picker. The demo keeps changes in memory and controls no devices.
 
+[Office Pro](http://127.0.0.1:5180/?view=theme-office-pro) uses compact Inter text, fine dividers and one indigo action.
+In [Relay](http://127.0.0.1:5180/theme-bench.html?theme=office-pro&app=office-pro&device=desktop), open a request,
+edit a binding key and press Ctrl+Enter to inspect local samples. Change the theme with the request open.
+The [Workbench frame](docs/patterns.md#workbench) keeps the collection, document tabs and results in place.
+
 Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a sidebar, a dock, a section strip and a compact place switcher.
 
 ## Technologies and design influences

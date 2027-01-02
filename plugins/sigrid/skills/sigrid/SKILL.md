@@ -89,7 +89,9 @@ with `summaryWhen="always"`.
 
 1. Keep the existing frame. For explicit regions use `AppShell`, for a named frame use
    `ThemeShell frame`. The frame is the app's own and stays the same under every theme. Keep the same places and reference content across widths. Use `docs/mobile.md` for
-   narrow layouts. Give each new route an address and add it to `sigrid-look.config.json`.
+   narrow layouts. For a collection beside open documents, see “Workbench” in `docs/patterns.md`.
+   Pass `DocumentTabs` in `ThemeShell`’s `tabs` and use `SplitPane direction="column"` for results below an editor.
+   Give each new route an address and add it to `sigrid-look.config.json`.
    Hold the screens of the places in `Places` (look it up with `sigrid-catalog Places`; a version without it keeps
    its switch) and draw the screen before its data (R15, “The screen before its data” in `docs/patterns.md`):
    import every screen, never `React.lazy`. Draw the head, toolbar and regions on the first frame and put a

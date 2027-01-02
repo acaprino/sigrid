@@ -53,6 +53,11 @@ installed `docs/patterns.md`. A visible secondary action is a supported default.
 Compare the active theme's `rowActions` and `summaryWhen` with explicit component props. Test that
 changing themes leaves the draft and open state intact.
 
+For a Workbench, reopen the collection from the rail, then narrow the window while editing a
+document. Confirm the same tab, draft and result survive the drawer and a change of theme.
+For a stacked `SplitPane`, check Up and Down on the divider and the way back in a short window.
+Compare text and icons at native size, especially on 96 DPI Windows, before evaluating a scaled image.
+
 Follow the `sigrid-audit` skill and the installed `docs/checks.md` for one report. Reuse an existing report for the same revision and
 scope. Verify `own-class` and the actual pages covered. For a trusted running preview, use
 `--no-serve` if supported. Start a preview only after confirming its script and data are safe for review.

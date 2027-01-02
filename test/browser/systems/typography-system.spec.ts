@@ -274,7 +274,7 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     expect((await readStyle(textBody)).fontFamily).toMatch(/Segoe UI|system-ui/i)
   })
 
-  await test.step('all exported THEME_TYPE_SCALES (default, dense, editorial, telemetry, expressive, swiss) update computed sizes/weights/case and pass auditPage', async () => {
+  await test.step('all exported THEME_TYPE_SCALES (default, desktop, dense, editorial, telemetry, expressive, swiss) update computed sizes/weights/case and pass auditPage', async () => {
     const expectHierarchy = async () => {
       const sizes = await Promise.all([h1, h2, h3, h4].map(async h => (await readStyle(h)).fontSize))
       for (let i = 1; i < sizes.length; i++) expect(sizes[i - 1]!).toBeGreaterThan(sizes[i]!)
@@ -290,6 +290,12 @@ test('Typography system live fonts, type scales, headings, text variants, lists,
     expect(defaultH2.fontSize).toBe(20)
     expect(defaultCard.fontSize).toBe(16)
     expect(defaultBtn.fontSize).toBe(14)
+
+    await pickSelectOption(page, stage, 'Type scale', 'Desktop')
+    await expect(scope).toHaveAttribute('data-type-scale', 'desktop')
+    await expectHierarchy()
+    expect((await readStyle(primaryBtn)).fontSize).toBe(13)
+    await expectCleanAudit(page)
 
     await pickSelectOption(page, stage, 'Type scale', 'Dense')
     await expect(scope).toHaveAttribute('data-type-scale', 'dense')

@@ -276,6 +276,13 @@ export default function SplitPaneBench() {
 
       <Separator decorative />
 
+      <div className="h-72" data-testid="split-stack">
+        <SplitPane direction="column" startLabel="Editor" endLabel="Results" label="Resize editor"
+          defaultSize={144} minStart={80} minEnd={80} start={<Text>Draft query</Text>}>
+          <Text>Query results</Text>
+        </SplitPane>
+      </div>
+
       {/* 2. ContentSplit: fixed list column + fluid detail pane adapting to 1 pane on narrow widths while keeping state. */}
       <Column as="section" gap="md" data-testid="content-split-section">
         <Heading level={2}>Content split</Heading>

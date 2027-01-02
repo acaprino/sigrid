@@ -1116,7 +1116,7 @@ export const FOCUS_PLACES = [
 const TRIAGE_CARDS = [
   { id: 'c1', title: 'Approve travel reimbursement for Porto workshop', from: 'Marta Riva · € 340', detail: 'Receipts attached for rail and two nights near São Bento.' },
   { id: 'c2', title: 'Confirm print run quantity for winter catalogue', from: 'Edizioni Levante · 1,500 copies', detail: 'Paper stock reserved until Friday 18:00.' },
-  { id: 'c3', title: 'Assign reviewer for accessibility audit', from: 'Core UI · Release 0.52', detail: 'Check RTL keyboard round across all twelve frame presets.' },
+  { id: 'c3', title: 'Assign reviewer for accessibility audit', from: 'Core UI · Release 0.52', detail: 'Check RTL keyboard round across all frame presets.' },
 ] as const
 
 function TriageFocusInner({ scheme, onToggleScheme, desktop = true, place: controlled, onPlaceChange, animated = true }: BenchAppProps) {

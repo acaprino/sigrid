@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { FRAME_IDS, extendFrame, frameById, type FrameDef } from '../src/index'
-import { FrameShell, NavItem, SidebarGroup, ThemeShell, type FramePlace, type ThemePlace } from '../src/layout'
+import { DocumentTab, DocumentTabs, FrameShell, NavItem, SidebarGroup, ThemeShell, type FramePlace, type ThemePlace } from '../src/layout'
 import { Button, Card, Icon, ScrollArea } from '../src/primitives'
 import { primaryConflicts } from '../src/internal/primary-actions'
 
@@ -40,6 +40,34 @@ afterEach(() => {
 })
 
 describe('ThemeShell', () => {
+  test('workbench keeps the rail, active document and draft while opening and closing its collection', () => {
+    const { container, getByRole, getByText } = render(
+      <FrameShell
+        frame="workbench" brand="Studio" places={FOUR_PLACES} place="today" onPlaceChange={() => {}}
+        sidebarExtra={<SidebarGroup label="Files"><NavItem icon={<Icon name="file" />}>Runs</NavItem></SidebarGroup>}
+        tabs={<DocumentTabs value="a" onValueChange={() => {}}><DocumentTab value="a">Orders</DocumentTab></DocumentTabs>}
+        footer={<span>Local data</span>}
+      >
+        <input aria-label="Draft" defaultValue="open" />
+      </FrameShell>,
+    )
+    const shell = container.querySelector('[data-slot="app-shell"]')!
+    const rail = shell.querySelector('[data-slot="rail"]')
+    expect(rail).toBeTruthy()
+    const draft = getByRole('textbox', { name: 'Draft' })
+    fireEvent.change(draft, { target: { value: 'ready' } })
+    expect(getByRole('tab', { name: 'Orders' }).closest('[data-slot="title-bar"]')).toBeTruthy()
+    expect(getByText('Local data').closest('[data-slot="app-shell-work"]')).toBeNull()
+    const toggle = getByRole('button', { name: /collapse the sidebar/i })
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(shell.querySelector('[data-slot="rail"]')).toBe(rail)
+    fireEvent.click(getByRole('button', { name: /expand the sidebar/i }))
+    expect(getByText('Runs')).toBeTruthy()
+    expect(getByRole('textbox', { name: 'Draft' })).toBe(draft)
+    expect((draft as HTMLInputElement).value).toBe('ready')
+  })
+
   test('app frames and custom drawer frames keep the same primary places, honor overrides and >5-place fallback, and keep sidebarExtra reachable', async () => {
     const extra = (onPick: (id: string) => void) => (
       <SidebarGroup label="Projects" icon={<Icon name="folder" />}>
