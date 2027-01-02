@@ -1,3 +1,20 @@
+/* Chromium can leave coloured LCD edges on low-DPI desktops. Composite the
+   transparent workspace without making it a containing block for fixed content.
+   The opaque bars need an identity filter to get the same grayscale coverage.
+   Keep glass, custom tints and the separate overlay host out of these groups. */
+@media (pointer: fine) and (resolution < 1.5dppx) and (forced-colors: none) {
+  [data-text-smoothing="grayscale"]:not([data-touch-text], [data-material="glass"], [data-material="clear"]) {
+    & [data-slot="app-shell-columns"] { will-change: opacity; }
+    &:not([data-region-tints]) {
+      & [data-slot="sidebar"]:not([data-tint]),
+      & [data-slot="title-bar"]:not([data-tint]),
+      & [data-slot="app-shell-footer"]:not([data-tint]) {
+        filter: opacity(1);
+      }
+    }
+  }
+}
+
 /* The typographic roles (`data-type-scale`, in the theme layer above): one utility a role, each reading its own
    variables and falling back to the Sigrid scale, so a theme retunes every title, label, button and figure of the
    toolkit by writing variables. Titles take the titles' font (`applyHeadingFont`); the overline and the button keep

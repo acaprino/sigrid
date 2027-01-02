@@ -30,6 +30,7 @@ import {
   TOUCH_TARGET,
   VELINA_THEME,
   LUME_THEME,
+  OFFICE_PRO_THEME,
   WritingDirectionProvider,
   apca,
   applyDensity,
@@ -82,6 +83,32 @@ function readCssTree(file: string): string {
 
 const css = readCssTree(`${root}src/styles/theme.css`)
 
+test('Office Pro keeps compact document controls and legible surfaces across schemes and brand overrides', () => {
+  expect(themePresetById('office-pro')).toBe(OFFICE_PRO_THEME)
+  expect(OFFICE_PRO_THEME).toMatchObject({
+    label: 'Office Pro', font: 'inter', iconPack: 'omakase',
+    density: { control: { md: 32, sm: 28, xs: 24 }, row: { height: 28 } },
+    look: { keys: 'boxed', room: 'snug', rowActions: 'contextual', elevation: 'hairline' },
+  })
+  expect(OFFICE_PRO_THEME).not.toHaveProperty('frame')
+  for (const scheme of ['light', 'dark'] as const) {
+    const { colors, attributes } = tokensFor(themeSpec('office-pro'), scheme)
+    expect(attributes).toMatchObject({
+      'data-chrome': 'minimal',
+      'data-type-scale': 'desktop',
+      'data-text-smoothing': 'grayscale',
+    })
+    expect(tokensFor(themeSpec(extendTheme('office-pro', { look: { textSmoothing: 'auto' } })), scheme).attributes)
+      .not.toHaveProperty('data-text-smoothing')
+    const branded = tokensFor(themeSpec(extendTheme('office-pro', { color: '#007568' })), scheme)
+    expect(branded.colors.primary).not.toBe(colors.primary)
+    expect(branded.colors.paper).toBe(colors.paper)
+    expect(colors['sidebar-paper']).not.toBe(colors.paper)
+    expect(contrast(colors.ink!, colors.paper!)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(colors.line!, colors.paper!)).toBeGreaterThanOrEqual(1.33)
+  }
+})
+
 test('Lume keeps its depth across tones and brand colours while the accent follows the app', () => {
   expect(themePresetById('lume')).toBe(LUME_THEME)
   expect(LUME_THEME).toMatchObject({
@@ -124,10 +151,10 @@ test('every theme preset is pure declarative data over the base engine with zero
   // Axiom 1: zero archetype/ambient/theme-name selectors in theme.css — every visual trait comes from generic base-engine dials.
   expect(css).not.toMatch(/\[data-archetype=/)
   expect(css).not.toMatch(/\[data-ambient=/)
-  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|lume|clean)"\]/)
+  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|lume|office-pro|clean)"\]/)
 
   // Axiom 2: zero theme-name branches inside base components or helpers (`src/` outside preset tables).
-  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|lume|clean)['"]/
+  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|lume|office-pro|clean)['"]/
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))
@@ -160,8 +187,10 @@ test('every theme preset is pure declarative data over the base engine with zero
   for (const scheme of ['light', 'dark'] as const) {
     const { colors, shape } = tokensFor(andante, scheme)
     expect([colors.paper, colors['sidebar-paper'], colors.line]).toEqual(
-      scheme === 'light' ? ['#ffffff', '#f5f1ec', '#dcd8d3'] : ['#1f1f1f', '#262626', '#3d3d3d'],
+      scheme === 'light' ? ['#ffffff', '#fafbfd', '#dcdde4'] : ['#1f1f1f', '#262626', '#3d3d3d'],
     )
+    expect(colors['paper-2']).toBe(colors['sidebar-paper'])
+    expect(contrast(colors['ink-mute']!, colors['sidebar-paper']!)).toBeGreaterThanOrEqual(4.5)
     expect(shape).toMatchObject({ '--radius-checkbox': '9999px', '--radius-button': '6px', '--radius-sm': '4px' })
     const fill = ANDANTE_THEME.look.ownAccent![scheme]!.fill
     expect(colors.primary).toBe(fill)
@@ -214,6 +243,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(tokensFor(ashfall, 'light').shape['--radius-nest']).toBe('6px')
   expect(themePresetById('ashfall').density.control.md).toBe(36)
   expect(themePresetById('ashfall').font).toBe('system')
+  expect(tokensFor(ashfall, 'light').attributes['data-text-smoothing']).toBe('grayscale')
   expect(themePresetById('ashfall').iconPack).toBe('lucide')
 
   // The form of the passing light is the theme's: Neo-Tokyo asks for the laser, the others keep the sheen.

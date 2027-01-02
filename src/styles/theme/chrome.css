@@ -1015,12 +1015,102 @@ svg[data-local-sec-tone="muted"] {
   & [data-slot="nav-item"][aria-current="page"] {
     font-weight: 600;
   }
+}
+
+/* Minimal chrome separates the active document, the current section within it
+   and the selection in a collection. The primary action keeps the solid accent. */
+[data-chrome="minimal"] {
+  & [data-slot="rail-nav"] > ul { gap: 0.25rem; }
+  & [data-slot="rail-nav"] [data-slot="nav-item"]:not(:where([data-touch-text] *)) {
+    @media (pointer: fine) { min-height: max(2.25rem, var(--control-md)); }
+    border-radius: var(--radius-lg);
+  }
+  & [data-slot="tree-row"][aria-selected="true"] {
+    background-color: color-mix(in srgb, var(--color-accent) 15%, var(--color-paper));
+    color: var(--color-ink);
+    @media (forced-colors: none) {
+      &::before { display: none; }
+    }
+    & [data-slot="tree-name"] { font-weight: 500; }
+  }
+  & [data-tint-region="sidebar"] [data-slot="tree-row"][aria-selected="true"] {
+    background-color: color-mix(in srgb, var(--color-sidebar-accent) 15%, var(--color-sidebar-paper));
+    color: var(--color-sidebar-ink);
+  }
+  & [data-slot="rail"] [data-slot="nav-item"][aria-current="page"] {
+    background-color: color-mix(in srgb, var(--color-sidebar-ink) 8%, transparent);
+  }
+  & [data-slot="breadcrumbs"] [data-slot="button"]:not(:hover) {
+    color: var(--color-ink-mute);
+    font-weight: 400;
+  }
+  & [data-slot="field"] { gap: 0.25rem; }
+  & [data-slot="field-label"] { font-size: var(--text-xs); }
+  & [data-slot="empty-description"] { font-size: var(--text-xs); }
+  & [data-slot="toggle-group"] [data-slot="toggle-group-item"] { font-size: var(--text-xs); }
+  & [data-slot="sidebar-group-heading"] {
+    font-size: var(--text-xs);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  & :is([data-slot="input"], [data-slot="input-group"], [data-slot="textarea"], [data-slot="select-trigger"])[data-variant="soft"]:not([aria-invalid="true"], :has([aria-invalid="true"])) {
+    background-color: color-mix(in srgb, var(--color-ink) 5%, var(--color-paper));
+    border-color: var(--color-line);
+    &:focus-within { background-color: var(--color-raised); }
+    @media (hover: hover) {
+      &:hover:not(:disabled) { border-color: var(--color-input); }
+    }
+  }
+  & [data-slot="search-field"] [data-slot="input"]:not([aria-invalid="true"], :focus) {
+    background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-paper));
+    border-color: var(--color-line);
+    box-shadow: none;
+  }
+  & [data-slot="document-tabs"][data-appearance="pill"] {
+    & [data-slot="tabs-trigger"][data-selected] {
+      color: var(--color-ink);
+      background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
+      &:has([data-slot="highlight"]) { background-color: transparent; }
+      & [data-slot="highlight"] { background-color: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+    }
+    & [data-slot="document-tabs-add"] { color: var(--color-place-mark); }
+  }
+  & [data-slot="tabs-list"]:not([data-slot="document-tabs"] *) {
+    & [data-slot="tabs-trigger"] {
+      padding-inline: var(--pad-sm);
+      font-weight: 400;
+      &[data-selected] {
+        color: var(--color-ink);
+        background-color: transparent;
+        font-weight: 500;
+      }
+      &[data-selected]:not(:has([data-slot="highlight"]))::after,
+      & [data-slot="highlight"] {
+        content: "";
+        position: absolute;
+        inset: auto var(--pad-sm) 0;
+        height: 2px;
+        background-color: var(--color-ink);
+        border-radius: var(--radius-sm);
+      }
+    }
+  }
+  & [data-slot="split-pane-start"] > [data-slot="tabs"] > [data-slot="tabs-list"][data-scroll-shade] {
+    margin: 0 0 -0.5rem;
+    padding-inline: 0.5rem;
+    border-bottom: 1px solid var(--color-line);
+    & [data-slot="tabs-trigger"][data-selected]::after,
+    & [data-slot="tabs-trigger"] [data-slot="highlight"] { bottom: -0.25rem; }
+  }
+  @media (pointer: fine) {
+    &:not([data-touch-text]) [data-slot="sidebar"] [data-slot="search-field"] [data-slot="input"] { height: var(--control-sm); }
+  }
+}
 
 /* Editorial typography (`data-type-scale="editorial"`), airy panel room (`data-room="airy"`) and quiet workspace
    chrome (`data-chrome="quiet"`): crisp 1px bordered panel inputs, calm brand-tinted selection rows (R1), legible
    hover/press steps at 96 DPI, quiet sidebar counts, rounded-square checkboxes and subtle table headers. */
-}
-[data-chrome="quiet"] {
+:is([data-chrome="quiet"], [data-chrome="minimal"]) {
   & [data-slot="panel-tools"] [data-slot="input"] {
     background-color: var(--color-raised);
     border-color: var(--color-input);

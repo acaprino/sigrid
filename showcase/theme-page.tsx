@@ -68,6 +68,8 @@ import {
 import { CopyButton, DescriptionList, Metric } from '../src/components'
 import {
   APP_SHELL_STEPS,
+  DocumentTab,
+  DocumentTabs,
   FrameShell,
   NavItem,
   SidebarGroup,
@@ -86,6 +88,7 @@ import { usePreviewMotion } from './hosts'
 import { MotionScope } from '../src/internal/motion'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
 import { ANDANTE_PLACES, AndanteDemo } from './andante-demo'
+import { OFFICE_PRO_PLACES, OfficeProDemo } from './office-pro-demo'
 import { LUME_PLACES, LumeDemo } from './lume-demo'
 import { VELINA_PLACES, VelinaDemo } from './velina-demo'
 import { BreraDemo, type BreraPlaceId } from './brera-demo'
@@ -145,6 +148,7 @@ const HARMONY_DOT_COUNT: Readonly<Record<ColorHarmony, number>> = {
 const HARMONY_KEYS = ['--color-harmony-1', '--color-harmony-2', '--color-harmony-3', '--color-harmony-4'] as const
 
 const FRAME_META: Readonly<Record<FrameId, { readonly label: string; readonly description: string }>> = {
+  workbench: { label: 'Workbench', description: 'Full-height rail + collection beside document tabs' },
   workspace: { label: 'Workspace', description: 'Sidebar + search' },
   suite: { label: 'Suite', description: 'Top tabs on sheet' },
   workstation: { label: 'Workstation', description: 'Menu bar + tabs' },
@@ -284,12 +288,23 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     tags: ['Calm', 'Steady'],
     audience: 'Personal planners, reminders, shared lists and lightweight project trackers',
     originApp: 'Ritmo · daily planner',
-    surfacesSummary: 'White paper and a warm off-white sidebar in light mode, charcoal and graphite in dark mode',
+    surfacesSummary: 'White paper and a near-white sidebar in light mode, charcoal and graphite in dark mode',
     physicsSummary: 'Flat surfaces, fine dividers, system type and a centred column with room for task details',
     cornersSummary: '4 / 6 / 10 / 12 px corners, 6 px buttons, 8 px chips and round checkboxes',
     selectionSummary: 'The palette sets the accent for actions and selection. Lava Red is the default.',
     defaultDevice: 'desktop',
     places: ANDANTE_PLACES,
+  },
+  'office-pro': {
+    tags: ['Compact', 'Inter'],
+    audience: 'Document editors, operations tools and multi-pane workspaces',
+    originApp: 'Relay · event inspector',
+    surfacesSummary: 'Pale navigation surrounds a white work area. In dark mode the editor sits a shade above the navigation.',
+    physicsSummary: 'Inter, 28 px rows, 32 px controls and fine dividers',
+    cornersSummary: '4 / 6 / 8 px corners with 7 px buttons',
+    selectionSummary: 'Indigo marks the main action. A soft tint keeps the selected document in view.',
+    defaultDevice: 'desktop',
+    places: OFFICE_PRO_PLACES,
   },
   lume: {
     lang: 'it',
@@ -346,6 +361,7 @@ const THEME_TAGS: Readonly<Record<ThemePresetId, readonly [string, string]>> = {
   brera: THEME_META.brera.tags,
   andante: THEME_META.andante.tags,
   velina: THEME_META.velina.tags,
+  'office-pro': THEME_META['office-pro'].tags,
   lume: THEME_META.lume.tags,
 }
 
@@ -635,6 +651,11 @@ function FrameAnatomyShell({
       places={places}
       place={current.id}
       onPlaceChange={onPlaceChange}
+      tabs={frame.top === 'inset' ? (
+        <DocumentTabs value={current.id} onValueChange={onPlaceChange} overflow="shade">
+          <DocumentTab value={current.id} icon={<Icon name="file" />}>{current.label}</DocumentTab>
+        </DocumentTabs>
+      ) : undefined}
       sidebarSearch={frame.nav === 'rail-sidebar'}
       sidebarExtra={
         frame.nav === 'rail-sidebar' ? (
@@ -817,6 +838,8 @@ export function ExampleAppRenderer({
       )
     case 'andante':
       return <AndanteDemo scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'office-pro':
+      return <OfficeProDemo scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'lume':
       return <LumeDemo scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'velina':

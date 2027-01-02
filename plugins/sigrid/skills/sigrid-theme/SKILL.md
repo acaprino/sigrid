@@ -28,7 +28,7 @@ the component for editing a colour or the assembly for the matching task. Take e
 catalogue. Keep the layout and the selected controls stable across theme changes.
 
 1. Preserve the current preset unless asked to change it. Use `extendTheme` to customize `dreamdiver`,
-   `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante`, `velina` or `lume`. Use `defineTheme` for a complete generic preset.
+   `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante`, `velina`, `lume` or `office-pro`. Use `defineTheme` for a complete generic preset.
    For a standalone palette, use `colorPalette`. Keep appearance in Sigrid's settings without app CSS.
 2. Start from one six-digit brand seed. Keep the starter's reasoned `color-value` annotation.
    Use `palette` for a preset palette. Explicit `color` overrides its seed. In a Tauri app that offers
@@ -46,6 +46,10 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    `instrument`, `geist`, `chakra`) for headings (`>= 18px`) and display figures (or large 44px HiDPI mobile themes like
    `kinetic`). Verify any unhinted body face at 100% Windows 96 DPI before shipping. Keep the roles for body, headings,
    numeric values and code separate.
+   Office Pro pairs Inter with the `desktop` scale and `OMAKASE_ICONS` from `/icons-omakase`.
+   Compare the same labels at 100% and 200% in both schemes. For low-DPI colour fringes in Office Pro,
+   Ashfall or Andante, compare `look.textSmoothing` with `'auto'` as described in “Desktop text rendering”
+   in `docs/reference.md`. Keep rendering choices in the theme.
    Base sizes and weights are defaults. Preserve the active scale, heading levels and numeric alignment
    when changing faces. Follow “Reading and copying text” in `docs/reference.md`.
    Check that page, section, card and small titles descend visually, including on the expressive
@@ -55,6 +59,8 @@ catalogue. Keep the layout and the selected controls stable across theme changes
 4. Apply the same options through `applyKeptScheme` before paint and `useSchemeCommands` inside
    `CommandsProvider`. Let the palette select Light, Dark or System. A theme carries no frame: `ThemeShell`
    takes the app's own `frame`, and changing the theme never changes the structure.
+   Choose `frame="workbench"` independently for a collection beside open documents. See “Workbench”
+   in `docs/patterns.md`.
 5. Check the provider import when changing presets. `THEME.iconPack` is an ID. Pass the corresponding pack
    **object** to `IconProvider` once, along with any pack rendering parameters (`strokeWidth`, on the 24px grid: leave it out to keep
    the stroke the set was drawn with, which `sigrid-catalog --packs` lists as “stroke as drawn”, `cap`,

@@ -142,6 +142,30 @@ test('SplitPane, ContentSplit, MultiPane, CoverLayout and ReadingLayout behavior
     await expect(splitEnd).toBeVisible()
   })
 
+  await test.step('a stacked editor resizes vertically in either reading direction and resets on double press', async () => {
+    const stack = stage.getByTestId('split-stack')
+    const handle = stack.getByRole('separator', { name: 'Resize editor' })
+    const editor = stack.getByRole('region', { name: 'Editor' })
+    await expect(handle).toHaveAttribute('aria-orientation', 'horizontal')
+    for (const dir of ['rtl', 'ltr'] as const) {
+      await setBenchState(page, { dir })
+      await handle.press('ArrowDown')
+      await expect(editor).toHaveCSS('height', '160px')
+      await handle.press('Shift+ArrowUp')
+      await expect(editor).toHaveCSS('height', '96px')
+      await handle.press('End')
+      await expect(stack.getByRole('region', { name: 'Results' })).toHaveCSS('height', '80px')
+      await handle.dblclick()
+      await expect(editor).toHaveCSS('height', '144px')
+    }
+    const box = (await handle.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 36)
+    await page.mouse.up()
+    await expect(editor).toHaveCSS('height', '180px')
+  })
+
   await test.step('ContentSplit pairs list and detail on desktop and preserves selection across narrow single-pane mode', async () => {
     await expect(contentSplit).toHaveAttribute('data-panes', '2')
     await expect(contentAside).toBeVisible()
@@ -486,7 +510,7 @@ test.describe('SplitPane and layouts on touch mobile', () => {
     const { stage, assertNoErrors } = await openBench(page, 'split-pane')
     const telemetry = stage.getByTestId('split-pane-telemetry')
 
-    const splitPane = stage.locator('[data-slot="split-pane"]')
+    const splitPane = stage.getByTestId('split-pane-section').locator('[data-slot="split-pane"]')
     const contentSplit = stage.locator('[data-slot="content-split"]')
     const multiPane = stage.locator('[data-slot="multi-pane"]')
     const readingLayout = stage.locator('[data-slot="reading-layout"]')

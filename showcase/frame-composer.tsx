@@ -47,7 +47,7 @@ import { MultiPaneSample } from './demos/layouts'
 import { touchDensity } from './phone'
 
 type Device = 'computer' | 'phone'
-type Form = 'line' | 'frameless' | 'sheet' | 'unified'
+type Form = 'line' | 'inset' | 'frameless' | 'sheet' | 'unified'
 type Nav = 'sidebar' | 'rail' | 'rail-sidebar' | 'tabs-bar' | 'tabs-under' | 'keys' | 'switcher' | 'fullscreen' | 'strip' | 'dock' | 'drawer' | 'none'
 type PhoneNav = 'dock' | 'strip' | 'switcher' | 'fullscreen' | 'bottom' | 'pill' | 'drawer'
 type Content = 'list' | 'details' | 'board' | 'page' | 'focus' | 'triage' | 'feed' | 'figure' | 'reading' | 'columns' | 'panels' | 'stage'
@@ -56,6 +56,7 @@ type Spec = { device: Device; form: Form; nav: Nav; phoneNav: PhoneNav; content:
 
 const FORMS: Record<Form, { name: string; use: string }> = {
   line: { name: 'Lines', use: 'One surface, a line between the regions' },
+  inset: { name: 'Lines, inset tabs', use: 'The collection stands beside the document bar' },
   frameless: { name: 'Lines, no top bar', use: 'Columns as tall as the window (feed, spaces)' },
   sheet: { name: 'Sheet', use: 'The work area is one sheet on the window’s ground' },
   unified: { name: 'Sheet, one top row', use: 'No bar of its own: the row over the sheet is the bar' },
@@ -116,11 +117,13 @@ const STEPS = { inspector: 800, sidebar: 640, rail: 480 }
 
 /** Valid computer navigation per frame form: unified top shares the sidebar head; frameless columns hold a sidebar or rail. */
 const navAllowed = (form: Form, nav: Nav) => {
+  if (form === 'inset') return nav === 'rail-sidebar'
   if (form === 'unified') return nav === 'sidebar' || nav === 'rail'
   if (form === 'frameless') return nav === 'sidebar' || nav === 'rail' || nav === 'rail-sidebar'
   return true
 }
 
+const validNav = (form: Form, nav: Nav): Nav => navAllowed(form, nav) ? nav : form === 'inset' ? 'rail-sidebar' : 'sidebar'
 const menubarAllowed = (spec: Pick<Spec, 'device' | 'form'>) => spec.device === 'computer' && (spec.form === 'line' || spec.form === 'sheet')
 const appMenuAllowed = (spec: Pick<Spec, 'device' | 'form'>) => spec.device === 'phone' || spec.form !== 'frameless'
 
@@ -187,7 +190,7 @@ function FrameMini({ spec }: { spec: Spec }) {
   const tabs = <span className="flex items-center gap-0.5"><span className="h-1 w-3 rounded-sm bg-accent-mark" /><span className="h-1 w-2 rounded-sm bg-ink/25" /><span className="h-1 w-2 rounded-sm bg-ink/25" /></span>
   return (
     <div className={cn('flex h-16 w-full flex-col overflow-hidden rounded-md outline-1 -outline-offset-1 outline-(--image-outline)', sheet ? 'bg-paper-2' : 'bg-paper')}>
-      {spec.form !== 'frameless' ? (
+      {spec.form !== 'frameless' && spec.form !== 'inset' ? (
         <div className={cn('flex h-3 shrink-0 items-center gap-1 px-2', !sheet && 'border-b border-line')}>
           {spec.nav === 'drawer' || spec.nav === 'fullscreen' ? <span className="size-1.5 rounded-sm bg-ink/40" /> : null}
           <span className="size-1.5 rounded-sm bg-primary" />
@@ -222,6 +225,7 @@ function FrameMini({ spec }: { spec: Spec }) {
           </div>
         ) : null}
         <div className={cn('flex min-w-0 flex-1 flex-col bg-paper', sheet && 'rounded-ss-sm')}>
+          {spec.form === 'inset' && <div className="flex h-3 shrink-0 border-b border-line bg-paper-2 px-1">{tabs}</div>}
           {status}
           <div className="flex min-h-0 flex-1">{content}</div>
           {foot}
@@ -401,7 +405,7 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
     />
   ) : null
   const tool = <ToolbarButton label="New task" icon={<Icon name="plus" />} variant="outline" onClick={noop}>New</ToolbarButton>
-  const contract = !phone && spec.form === 'unified' && doc === 'contract'
+  const contract = !phone && (spec.form === 'unified' || spec.form === 'inset') && doc === 'contract'
   const quietGround = spec.content === 'feed' || spec.content === 'stage'
   const around = {
     contentLabel: contract ? 'Electricity contract' : current.label,
@@ -446,13 +450,13 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
       </AppShell>
     )
   }
-  const framelessHead = spec.form === 'frameless' ? <ToolbarBrand name="Workspace" /> : undefined
+  const sidebarBrand = spec.form === 'frameless' || spec.form === 'inset' ? <ToolbarBrand name="Workspace" /> : undefined
   const sidebar =
     spec.nav === 'rail-sidebar'
       ? (
         <div className="flex h-full shrink-0">
           <Rail aria-label="Spaces" animated={animated} className="border-e border-sidebar-ink/12">{rows}</Rail>
-          <Sidebar aria-label="Projects" search="adaptive" header={framelessHead} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}>
+          <Sidebar aria-label="Projects" search="adaptive" header={sidebarBrand} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}>
             <SidebarGroup label="Projects" collapsible rail="menu">
               <NavItem current icon={<Icon name="folder" />} onClick={noop}>Electricity contract</NavItem>
               <NavItem icon={<Icon name="folder" />} onClick={noop}>Kitchen renovation</NavItem>
@@ -461,25 +465,29 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
         </div>
       )
       : spec.nav === 'sidebar' || spec.nav === 'rail'
-        ? <Sidebar aria-label="Places" header={spec.nav === 'sidebar' ? framelessHead : undefined} collapsed={spec.nav === 'rail'} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}><SidebarGroup>{rows}</SidebarGroup></Sidebar>
+        ? <Sidebar aria-label="Places" header={spec.nav === 'sidebar' ? sidebarBrand : undefined} collapsed={spec.nav === 'rail'} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}><SidebarGroup>{rows}</SidebarGroup></Sidebar>
         : undefined
-  if (spec.form === 'unified') {
+  if (spec.form === 'unified' || spec.form === 'inset') {
+    const documents = (
+      <DocumentTabs aria-label="Open documents" value={doc} onValueChange={setDoc} animated={animated} overflow={spec.form === 'inset' ? 'shade' : 'buttons'}>
+        <DocumentTab value="tasks" closable={false}>{current.label}</DocumentTab>
+        <DocumentTab value="contract" closable={false}>Contract</DocumentTab>
+      </DocumentTabs>
+    )
+    const tools = <Toolbar aria-label="Tools">{menu}{tool}</Toolbar>
+    const unified = spec.form === 'unified'
     return (
       <AppShell
         {...around}
         steps={STEPS}
         sidebar={sidebar}
-        frame="sheet"
-        top="unified"
+        frame={unified ? 'sheet' : 'line'}
+        top={spec.form}
         sidebarCollapsed={spec.nav === 'rail'}
-        sidebarHead={<ToolbarBrand name="Workspace" />}
-        tabs={
-          <DocumentTabs aria-label="Open documents" value={doc} onValueChange={setDoc} animated={animated}>
-            <DocumentTab value="tasks" closable={false}>{current.label}</DocumentTab>
-            <DocumentTab value="contract" closable={false}>Contract</DocumentTab>
-          </DocumentTabs>
-        }
-        topActions={<Toolbar aria-label="Tools">{menu}{tool}</Toolbar>}
+        sidebarHead={unified ? <ToolbarBrand name="Workspace" /> : undefined}
+        tabs={unified ? documents : undefined}
+        topActions={unified ? tools : undefined}
+        titleBar={unified ? undefined : <TitleBar>{documents}<ToolbarSpacer />{tools}</TitleBar>}
       >
         {doc === 'tasks' ? body : <Column gap="md" pad="lg" width="prose"><Heading level={3}>Electricity contract</Heading><Text>Compare fixed and market prices before Friday.</Text></Column>}
       </AppShell>
@@ -542,8 +550,8 @@ const CONTENT_CODE: Record<Content, string> = {
 
 /** The combination as an app writes it: the regions it fills, and nothing of the ones it leaves out. */
 function codeOf(spec: Spec): string {
-  const unified = spec.device === 'computer' && spec.form === 'unified'
-  const props: string[] = [unified ? "contentLabel={doc === 'tasks' ? place.label : 'Electricity contract'}" : 'contentLabel={place.label}']
+  const withDocuments = spec.device === 'computer' && (spec.form === 'unified' || spec.form === 'inset')
+  const props: string[] = [withDocuments ? "contentLabel={doc === 'tasks' ? place.label : 'Electricity contract'}" : 'contentLabel={place.label}']
   const nav = 'aria-label="Places" places={places} value={place.id} onValueChange={go}'
   const menu = spec.appMenu && appMenuAllowed(spec) ? '<AppMenu label="Workspace menu" menus={menus} />' : ''
   const menubar = spec.menubar && menubarAllowed(spec) ? '<Menubar aria-label="Workspace" menus={menus} />' : ''
@@ -557,6 +565,7 @@ function codeOf(spec: Spec): string {
   } else {
     if (spec.form === 'sheet' || spec.form === 'unified') props.push('frame="sheet"')
     if (spec.form === 'unified') props.push('top="unified"', 'tabs={<DocumentTabs aria-label="Open documents" value={doc} onValueChange={setDoc}>{documents}</DocumentTabs>}', 'sidebarHead={<ToolbarBrand name="Workspace" />}', `topActions={<Toolbar aria-label="Tools">${menu}{tools}</Toolbar>}`)
+    else if (spec.form === 'inset') props.push('top="inset"', `titleBar={<TitleBar><DocumentTabs aria-label="Open documents" value={doc} onValueChange={setDoc} overflow="shade">{documents}</DocumentTabs><ToolbarSpacer /><Toolbar aria-label="Tools">${menu}{tools}</Toolbar></TitleBar>}`)
     else if (spec.form !== 'frameless') {
       const drawerTrigger = spec.nav === 'fullscreen' ? `<FullscreenMenu ${nav} />` : spec.nav === 'drawer' ? '<DrawerButton always onOpen={openDrawer} />' : ''
       props.push(`titleBar={<TitleBar><Toolbar aria-label="Workspace">${drawerTrigger}${menu}<ToolbarBrand name="Workspace" />${menubar}${spec.nav === 'switcher' ? `<PlaceSwitcher ${nav} />` : ''}${spec.nav === 'tabs-bar' ? '{tabs}' : ''}<ToolbarSpacer />{tools}</Toolbar></TitleBar>}`)
@@ -568,7 +577,7 @@ function codeOf(spec: Spec): string {
     if (spec.nav === 'rail-sidebar') props.push(`sidebar={
     <div className="flex h-full shrink-0">
       <Rail aria-label="Spaces">{spaces}</Rail>
-      <Sidebar aria-label="Projects" search="adaptive" resizable={false} open={drawer} onOpenChange={setDrawer}>
+      <Sidebar aria-label="Projects" search="adaptive"${spec.form === 'frameless' || spec.form === 'inset' ? ' header={<ToolbarBrand name="Workspace" />}' : ''} resizable={false} open={drawer} onOpenChange={setDrawer}>
         <SidebarGroup label="Projects" collapsible rail="menu">
           {projects}
         </SidebarGroup>
@@ -578,14 +587,14 @@ function codeOf(spec: Spec): string {
     if (spec.nav === 'rail') props.push(spec.form === 'unified' ? 'sidebarCollapsed' : '', 'sidebar={<Sidebar aria-label="Places" collapsed>{places}</Sidebar>}')
   }
   if (spec.status) props.push('status={<Text variant="note">{summary}</Text>}')
-  if (spec.content === 'details') props.push(`inspector={${unified ? "doc === 'tasks' && " : ''}<Inspector title="Details" open={open} onOpenChange={setOpen}>{details}</Inspector>}`)
+  if (spec.content === 'details') props.push(`inspector={${withDocuments ? "doc === 'tasks' && " : ''}<Inspector title="Details" open={open} onOpenChange={setOpen}>{details}</Inspector>}`)
   if (spec.content === 'feed' || spec.content === 'stage') props.push('ground="quiet"')
   if (spec.actions) props.push('actions={<Cluster justify="end"><Button variant="outline">Postpone</Button><Button>Done</Button></Cluster>}')
   if (spec.footer) props.push('footer={<StatusBar><StatusCell>{state}</StatusCell></StatusBar>}')
   const pill = spec.device === 'phone' && spec.phoneNav === 'pill' ? '\n  <PillBar aria-label="Places" items={steps} value={place.id} onValueChange={go} />' : ''
   const drawerNode = spec.device === 'computer' && spec.nav === 'drawer' ? '\n  <Drawer aria-label="Places" open={drawer} onOpenChange={setDrawer}>{places}</Drawer>' : ''
   const content = CONTENT_CODE[spec.content]
-  const body = unified
+  const body = withDocuments
     ? `{doc === 'tasks' ? (\n    ${content}\n  ) : (\n    <Column gap="md" pad="lg" width="prose">\n      <Heading level={3}>Electricity contract</Heading>\n      <Text>Compare fixed and market prices before Friday.</Text>\n    </Column>\n  )}`
     : content
   return `<AppShell\n${props.filter(Boolean).map((prop) => `  ${prop}`).join('\n')}\n>\n  ${body}${pill}${drawerNode}\n</AppShell>`
@@ -619,7 +628,7 @@ export function FrameComposer({ animated, density }: { animated: boolean; densit
     if (next.menubar) merged.appMenu = false
     if (!menubarAllowed(merged)) merged.menubar = false
     if (!appMenuAllowed(merged)) merged.appMenu = false
-    return navAllowed(merged.form, merged.nav) ? merged : { ...merged, nav: 'sidebar' }
+    return { ...merged, nav: validNav(merged.form, merged.nav) }
   })
   React.useLayoutEffect(() => {
     const el = stage.current
@@ -684,7 +693,7 @@ export function FrameComposer({ animated, density }: { animated: boolean; densit
           ) : (
             <>
               <Step n={2} title="The form of the frame" hint={FORMS[spec.form].use}>
-                <ChoiceGallery<Form> label="Form of the frame" value={spec.form} onValueChange={(form) => set({ form })} options={options(FORMS, (form) => ({ form, nav: navAllowed(form, spec.nav) ? spec.nav : 'sidebar' }))} />
+                <ChoiceGallery<Form> label="Form of the frame" value={spec.form} onValueChange={(form) => set({ form })} options={options(FORMS, (form) => ({ form, nav: validNav(form, spec.nav) }))} />
               </Step>
               <Step n={3} title="Where the places are" hint={spec.form === 'unified' ? 'The one top row holds the sidebar’s head: tabs go with the other forms.' : spec.form === 'frameless' ? 'With no top bar, the places live in a sidebar or rail column.' : NAVS[spec.nav].use}>
                 <ChoiceGallery<Nav> label="Navigation" value={spec.nav} onValueChange={(nav) => set({ nav })} options={options(NAVS, (nav) => ({ nav }), (nav) => !navAllowed(spec.form, nav))} />

@@ -7,7 +7,7 @@ import { focusContent, focusCurrent, type FrameId } from '../../src/index'
 import { Button, Card, Cluster, Column, Count, Heading, Icon, Input, Text } from '../../src/primitives'
 import { FormField, ItemList, ItemRow } from '../../src/components'
 import {
-  AppShell, Inspector, NavItem, Sidebar, SidebarAccount, SidebarGroup, SidebarRow, ThemeShell, Toolbar, ToolbarBrand,
+  AppShell, DocumentTab, DocumentTabs, Inspector, NavItem, Sidebar, SidebarAccount, SidebarGroup, SidebarRow, ThemeShell, Toolbar, ToolbarBrand,
   ToolbarButton, ToolbarSearch, WindowControls, type ThemePlace,
 } from '../../src/layout'
 
@@ -24,7 +24,7 @@ const SIX_PLACES: readonly ThemePlace[] = [
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ]
 
-const FRAMES: readonly FrameId[] = ['workspace', 'suite', 'hud', 'workstation', 'feed', 'focus', 'spaces']
+const FRAMES: readonly FrameId[] = ['workspace', 'suite', 'hud', 'workstation', 'feed', 'focus', 'spaces', 'workbench']
 
 /** A desktop window: the sheet frame's one top row with the app, the page's tools and the window's own buttons. */
 function DesktopWindow({ onLeave }: { onLeave: () => void }) {
@@ -110,6 +110,7 @@ function DesktopWindow({ onLeave }: { onLeave: () => void }) {
 export default function AppShellBench() {
   const [mode, setMode] = React.useState<'theme-shell' | 'app-shell' | 'window'>('theme-shell')
   const [frame, setFrame] = React.useState<FrameId>('workspace')
+  const [doc, setDoc] = React.useState('brief')
   const [sixPlaces, setSixPlaces] = React.useState(false)
   const [place, setPlace] = React.useState('today')
   const [extraPicked, setExtraPicked] = React.useState('none')
@@ -177,6 +178,13 @@ export default function AppShellBench() {
     <ThemeShell
       frame={frame}
       brand="Workspace"
+      tabs={frame === 'workbench' ? (
+        <DocumentTabs value={doc} onValueChange={setDoc} overflow="shade">
+          <DocumentTab value="brief">Project brief</DocumentTab>
+          <DocumentTab value="notes">Field notes</DocumentTab>
+        </DocumentTabs>
+      ) : undefined}
+      footer={frame === 'workbench' ? 'Saved locally' : undefined}
       places={places}
       place={place}
       onPlaceChange={setPlace}

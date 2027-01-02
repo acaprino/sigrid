@@ -77,9 +77,11 @@ export interface ColorPalettePick {
   readonly elevation?: ThemeDef['elevation'] | undefined
   /** Optional inner room of pages, cards and panels (`tight`, `snug`, `compact`, `regular`, `airy`). */
   readonly room?: ThemeDef['room'] | undefined
-  /** Optional typographic hierarchy preset (`default`, `dense`, `editorial`, `telemetry`, `expressive`). */
+  /** Optional typographic hierarchy preset. */
   readonly typeScale?: ThemeDef['typeScale'] | undefined
-  /** Optional interactive control & selection chrome family (`standard`, `quiet`, `instrument`, `tactile`). */
+  /** Prefer grayscale text in desktop panes at low pixel densities. */
+  readonly textSmoothing?: ThemeDef['textSmoothing'] | undefined
+  /** Optional interactive control and selection chrome family. */
   readonly chrome?: ThemeDef['chrome'] | undefined
   /** Optional default chart chrome (`grid` or `minimal`). */
   readonly charts?: ThemeDef['charts'] | undefined
@@ -249,6 +251,7 @@ export function colorPalette(pick: ColorPalettePick): ThemeDef {
     ...(isThemeElevation(pick.elevation) ? { elevation: pick.elevation } : {}),
     ...(isThemeRoom(pick.room) ? { room: pick.room } : {}),
     ...(isThemeTypeScale(pick.typeScale) ? { typeScale: pick.typeScale } : {}),
+    ...(pick.textSmoothing === 'grayscale' ? { textSmoothing: pick.textSmoothing } : {}),
     ...(isThemeChrome(pick.chrome) ? { chrome: pick.chrome } : {}),
     ...(isThemeCharts(pick.charts) ? { charts: pick.charts } : {}),
     ...(isThemeNavMark(pick.navMark) ? { navMark: pick.navMark } : {}),

@@ -32,6 +32,7 @@ import { SAMPLE_PICTURE, useSampleTaskRows } from './shared'
 
 
 const FRAME_META: Readonly<Record<FrameId, { label: string; description: string }>> = {
+  workbench: { label: 'Workbench', description: 'Line · full-height rail and collection beside document tabs' },
   workspace: { label: 'Workspace', description: 'Line · menu + sidebar + inset search' },
   suite: { label: 'Suite', description: 'Sheet · top bar tabs + status' },
   workstation: { label: 'Workstation', description: 'Sheet · low menu + tabs + status' },
@@ -74,7 +75,7 @@ function FrameMiniPreview({ frameId, scheme, vars }: { frameId: FrameId; scheme:
       )}
     >
       {/* Top bar / unified row */}
-      {frame.top !== 'none' ? (
+      {frame.top !== 'none' && frame.top !== 'inset' ? (
         <div className={cn('flex h-3.5 shrink-0 items-center gap-1 px-2', !isSheet && 'border-b border-line')}>
           {frame.nav === 'drawer' || frame.top === 'app-menu' ? <span className="size-1.5 rounded-sm bg-ink/35" /> : null}
           <span className="size-2 rounded-sm bg-primary" />
@@ -129,6 +130,11 @@ function FrameMiniPreview({ frameId, scheme, vars }: { frameId: FrameId; scheme:
             frame.ground === 'quiet' && 'bg-paper-2',
           )}
         >
+          {frame.top === 'inset' && (
+            <div className="flex h-3.5 items-center gap-1 border-b border-line bg-paper-2 px-1">
+              <span className="h-2 w-5 rounded-sm bg-ink/10" /><span className="size-1 rounded-full bg-ink/30" />
+            </div>
+          )}
           {frame.statusBar ? <div className="h-1.5 shrink-0 border-b border-line bg-paper-2/60" /> : null}
           <div className={cn('flex min-h-0 flex-1 items-stretch gap-1 p-2', frame.measure !== 'full' && 'justify-center')}>
             {frame.id === 'hud' ? (
@@ -396,6 +402,13 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
             <PreviewIcons id={themeChoice === 'base' ? 'dreamdiver' : themePresetById(themeChoice).iconPack}>
               <FrameShell
                 frame={frameId}
+                tabs={frame.top === 'inset' ? (
+                  <DocumentTabs value={selected.id} onValueChange={setSelectedId} overflow="shade">
+                    {AMBIENT_SAMPLE_ROWS.map((row) => (
+                      <DocumentTab key={row.id} value={row.id} icon={<Icon name="file" />}>{row.title}</DocumentTab>
+                    ))}
+                  </DocumentTabs>
+                ) : undefined}
                 brand={frame.nav === 'rail-sidebar' ? { name: 'Workspace', mark: <Icon name="layers" /> } : 'Workspace'}
                 search={frame.searchBar === 'inset' ? { label: 'Search tasks', value: query, onValueChange: setQuery } : undefined}
                 sidebarSearch={frame.nav === 'rail-sidebar' || frame.nav === 'sidebar' ? 'adaptive' : false}
@@ -1668,7 +1681,7 @@ export function CompositionPanes({ animated }: { animated: boolean }) {
     <Section
       id="composition-panes"
       title="ContentSplit, SplitPane and MultiPane"
-      note="Keep a list beside its detail, or compose N vertical columns that resize by pointer or keyboard and tuck away in priority order when space runs short."
+      note="Keep a list beside a detail or above its results. Drag a divider or use the arrow keys to give each pane room."
     >
       <Row label="two panes">
         <div data-sample="content-split" className="h-72 w-full max-w-3xl overflow-hidden rounded-lg border border-line">
@@ -1702,6 +1715,17 @@ export function CompositionPanes({ animated }: { animated: boolean }) {
               <Text as="p" variant="soft">
                 Drag the line, or press an arrow key on it; a double press puts it back.
               </Text>
+            </Column>
+          </SplitPane>
+        </div>
+      </Row>
+      <Row label="stacked panes">
+        <div data-sample="split-stack" className="h-64 w-full max-w-3xl overflow-hidden rounded-lg border border-line">
+          <SplitPane direction="column" start={<Column pad="sm">{rows}</Column>} startLabel="Tasks" endLabel="Selected task"
+            label="Resize the task pane" defaultSize={144} minStart={64} minEnd={64}>
+            <Column pad="md">
+              <Heading size="card" level={3}>{task?.title ?? 'Choose a task'}</Heading>
+              <Text variant="note">Use the up and down arrows on the divider. Double-click to reset.</Text>
             </Column>
           </SplitPane>
         </div>

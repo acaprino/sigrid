@@ -207,7 +207,7 @@ export function ThemePresetGallery({
       role="radiogroup"
       aria-label="Theme"
       onKeyDown={handleKeyDown}
-      className="-m-1 flex snap-x gap-2 overflow-x-auto p-1 @2xl/showcase:grid @2xl/showcase:grid-cols-5 @6xl/showcase:grid-cols-none @6xl/showcase:grid-flow-col @6xl/showcase:auto-cols-[minmax(0,1fr)]"
+      className="-m-1 flex snap-x gap-2 overflow-x-auto p-1 @2xl/showcase:grid @2xl/showcase:grid-cols-6 @6xl/showcase:grid-cols-none @6xl/showcase:grid-flow-col @6xl/showcase:auto-cols-[minmax(0,1fr)]"
     >
       {THEME_PRESETS.map((preset) => {
         const id = preset.id as ThemePresetId

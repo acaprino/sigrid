@@ -22,6 +22,7 @@ const ALL_THEMES = [
   'andante',
   'velina',
   'lume',
+  'office-pro',
 ] as const
 
 test('all themes + base apply distinct tokens, preserve live state, and pass desktop light/dark/RTL audit', async ({ page }) => {
@@ -49,18 +50,20 @@ test('all themes + base apply distinct tokens, preserve live state, and pass des
       await waitFrames(page, 2)
 
       // A theme changes the presentation while the row stays open. Explicit props win.
-      await expect(inherited).toHaveCSS('opacity', theme === 'ashfall' ? '0' : '1')
+      const contextual = theme === 'ashfall' || theme === 'office-pro'
+      const summaryWhenClosed = theme === 'meridian' || theme === 'office-pro'
+      await expect(inherited).toHaveCSS('opacity', contextual ? '0' : '1')
       await expect(visible).toHaveCSS('opacity', '1')
       await expect(delivery).toHaveAttribute('aria-expanded', 'true')
-      await expect(delivery).toHaveAccessibleName(theme === 'meridian' ? 'Delivery' : 'Delivery Daily')
+      await expect(delivery).toHaveAccessibleName(summaryWhenClosed ? 'Delivery' : 'Delivery Daily')
       await expect(stage.getByRole('button', { name: 'Archive 30 days' })).toBeVisible()
-      if (theme === 'ashfall') {
+      if (contextual) {
         await stage.getByRole('button', { name: 'Inbox', exact: true }).focus()
         await expect(inherited).toHaveCSS('opacity', '1')
         await titleInput.focus()
         await expect(inherited).toHaveCSS('opacity', '0')
       }
-      if (theme === 'meridian') {
+      if (summaryWhenClosed) {
         await delivery.press('Enter')
         await expect(delivery).toHaveAccessibleName('Delivery Daily')
         await delivery.press('Space')
@@ -96,7 +99,7 @@ test('all themes + base apply distinct tokens, preserve live state, and pass des
   expect(new Set(measuredHeadingFonts.values()).size).toBeGreaterThanOrEqual(6)
 
   // RTL check on contrasting themes (standard, HUD, boardroom serif, mobile wellness).
-  for (const theme of ['dreamdiver', 'neotokyo', 'brera', 'kinetic', 'lume'] as const) {
+  for (const theme of ['dreamdiver', 'neotokyo', 'brera', 'kinetic', 'lume', 'office-pro'] as const) {
     await setBenchState(page, { theme, scheme: 'light', dir: 'rtl' })
     await waitFrames(page, 2)
     await expectNoHorizontalOverflow(stage)

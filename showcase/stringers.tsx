@@ -12,13 +12,14 @@ export const optionsOf = (values: readonly string[], all: string) => [
   { label: all, value: 'all' }, ...values.map(value => ({ value, label: value.replace(/-/g, ' ') })),
 ]
 
-const themeTags: Record<string, [string, string]> = {
+const themeTags: Record<ThemePresetId, [string, string]> = {
   margin: ['flat', 'mono'], kinetic: ['illustrated', 'rounded'], neotokyo: ['neon', 'display'],
   ashfall: ['flat', 'sans'], dreamdiver: ['tactile', 'sans'], meridian: ['flat', 'sans'],
   brera: ['paper', 'serif'], andante: ['paper', 'sans'], velina: ['paper', 'sans'], lume: ['tactile', 'sans'],
+  'office-pro': ['flat', 'sans'],
 }
 export function defaultTags(theme: ThemePresetId): [string, string] {
-  return themeTags[theme] ?? ['flat', 'sans']
+  return themeTags[theme]
 }
 
 export type Design = {
