@@ -1575,6 +1575,16 @@
 }
 
 /* Empty: optional editorial illustration above the title. */
+[data-slot="split-pane"][data-direction="column"] [data-slot="empty"][data-fill] {
+  padding-block: var(--pad-xs);
+}
+[data-slot="empty"][data-fill] > [data-slot="empty-art"] {
+  min-height: 0;
+  flex-shrink: 1;
+}
+[data-slot="empty"][data-fill] > [data-slot="empty-art"] svg {
+  max-height: 100%;
+}
 [data-slot="empty-art"] svg {
   display: block;
   width: 13.75rem;

@@ -4,7 +4,7 @@
 // existing layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,
 // `Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.
 // - On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),
-//   top row (`bar`, `unified`, `none`, `menu`, `app-menu`), primary navigation (see `FrameNav`),
+//   top row (`bar`, `unified`, `inset`, `none`, `menu`, `app-menu`), primary navigation (see `FrameNav`),
 //   whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or
 //   `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).
 // - Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on
@@ -150,7 +150,7 @@ type ThemeShellBaseProps = {
   inspectorAt?: "end" | "sidebar" | undefined
   /** Optional foot action bar forwarded to `AppShell actions`. */
   actions?: React.ReactNode | undefined
-  /** Optional `DocumentTabs` (in `top="unified"`) or view tabs strip under the title bar. */
+  /** Optional `DocumentTabs` in the unified or inset bar. The inset frame keeps the strip below the phone header. */
   tabs?: React.ReactNode | undefined
   /**
    * Optional header placed above primary places in `Sidebar` when docked and in `Drawer` on other frames (a `SidebarRow`,
@@ -322,7 +322,10 @@ function ThemeShell({
   const hasFooter = sidebarFooter !== undefined && sidebarFooter !== null && sidebarFooter !== false
   const hasRailPlaces = railPlaces !== undefined && railPlaces.length > 0
   const isRailSidebar = effectiveNav === "rail-sidebar"
-  const railSidebarDual = isRailSidebar && (hasRailPlaces || hasExtra)
+  const documents = resolved.top === "inset" && resolved.shell === "line" && isRailSidebar
+  const inset = documents && !narrow
+  const railSidebarDual = isRailSidebar && (hasRailPlaces || hasExtra || (documents && (hasHeader || hasFooter)))
+  const railStyle = inset && "min-w-13 py-3"
   const railSidebarSplit = !narrow && !medium && railSidebarDual
   const hasSecondary = hasHeader || hasExtra || (hasFooter && (narrow || effectiveNav !== "rail"))
   const resolvedContentLabel = contentLabel ?? activePlace?.label ?? brandName
@@ -368,6 +371,11 @@ function ThemeShell({
     if (!hasDrawer && isDrawerOpen) setDrawerOpen(false)
   }, [hasDrawer, isDrawerOpen, setDrawerOpen])
 
+  function revealPlace() {
+    if (isDrawerOpen) setDrawerOpen(false)
+    if (inset && railSidebarSplit && collapsed) setCollapsed(false)
+  }
+
   const placeNavItems = places.map((item) => (
     <NavItem
       key={item.id}
@@ -378,7 +386,7 @@ function ThemeShell({
       railIndicator={item.railIndicator}
       end={item.count !== undefined ? <Count value={item.count} label={item.countLabel} reserve /> : undefined}
       onClick={() => {
-        if (isDrawerOpen) setDrawerOpen(false)
+        revealPlace()
         onPlaceChange(item.id)
       }}
     >
@@ -395,7 +403,7 @@ function ThemeShell({
       railIndicator={item.railIndicator}
       end={item.count !== undefined ? <Count value={item.count} label={item.countLabel} reserve /> : undefined}
       onClick={() => {
-        if (isDrawerOpen) setDrawerOpen(false)
+        revealPlace()
         onRailPlaceChange?.(item.id)
       }}
     >
@@ -519,7 +527,23 @@ function ThemeShell({
     </>
   )
 
-  const wideTitleBar = useUnifiedTop || useFramelessTop ? undefined : (
+  const wideTitleBar = useUnifiedTop || useFramelessTop ? undefined : inset ? (
+    <TitleBar dragProps={dragProps} windowControls={windowControls} tint={tints?.titleBar} className="gap-1 bg-paper-2 pt-px">
+      {wideDrawerTrigger}
+      {railSidebarSplit ? (
+        <ToolbarButton
+          label={collapsed ? words.sidebar.expand : words.sidebar.collapse}
+          aria-expanded={!collapsed}
+          icon={<Icon name={collapsed ? "sidebarOpen" : "sidebarClose"} />}
+          onClick={() => setCollapsed(!collapsed)}
+        />
+      ) : null}
+      {tabs ?? <ToolbarBrand name={brandName} mark={brandMark} page={brandPage} />}
+      <ToolbarSpacer />
+      {searchControl}
+      {tools}
+    </TitleBar>
+  ) : (
     <TitleBar size={barSize} dragProps={dragProps} windowControls={windowControls} tint={tints?.titleBar}>
       <Toolbar aria-label={brandName}>
         {insetSearch ? (
@@ -601,10 +625,19 @@ function ThemeShell({
     </div>
   ) : undefined
 
+  const collectionHead = inset ? (
+    <div
+      data-slot="collection-bar"
+      {...dragProps}
+      className="flex min-h-(--titlebar-height) items-center border-b border-line px-(--sidebar-pad) pt-px -mx-(--sidebar-pad) -mt-(--sidebar-pad)"
+    >
+      {sidebarHeader ?? <ToolbarBrand name={brandName} mark={brandMark} className="px-(--row-pad)" />}
+    </div>
+  ) : sidebarHeader ?? framelessHeader
   const wideSidebar =
     narrow
       ? undefined
-      : effectiveNav === "sidebar" || (isRailSidebar && !railSidebarDual)
+      : effectiveNav === "sidebar" || (isRailSidebar && !railSidebarDual && !inset)
         ? (
           <Sidebar
             aria-label={navAriaLabel}
@@ -637,7 +670,7 @@ function ThemeShell({
                 footer={railFooter}
                 animated={animated}
                 tint={tints?.sidebar}
-                className="border-e border-sidebar-ink/12"
+                className={cn("border-e border-sidebar-ink/12", railStyle)}
               >
                 {hasRailPlaces ? railPlaceNavItems : placeNavItems}
               </Rail>
@@ -646,16 +679,16 @@ function ThemeShell({
                 search={sidebarSearch}
                 animated={animated}
                 tint={tints?.sidebar}
-                header={sidebarHeader ?? framelessHeader}
+                header={collectionHead}
                 footer={sidebarFooter}
-                className={lineBorder}
+                className={cn(lineBorder, inset && collapsed && "hidden")}
               >
                 {hasRailPlaces ? <SidebarGroup>{placeNavItems}</SidebarGroup> : null}
                 {sidebarExtra}
               </Sidebar>
             </div>
           )
-        : isRailSidebar && medium && railSidebarDual
+        : isRailSidebar && (medium || inset)
           ? (
             <Rail
               aria-label={hasRailPlaces ? railAriaLabel : navAriaLabel}
@@ -663,7 +696,7 @@ function ThemeShell({
               footer={railFooter ?? sidebarFooter}
               animated={animated}
               tint={tints?.sidebar}
-              className={lineBorder}
+              className={cn(lineBorder, railStyle)}
             >
               {hasRailPlaces ? railPlaceNavItems : placeNavItems}
             </Rail>
@@ -747,7 +780,8 @@ function ThemeShell({
   const shell = (
     <AppShell
       frame={resolved.shell}
-      top={useUnifiedTop ? "unified" : "bar"}
+      top={inset ? "inset" : useUnifiedTop ? "unified" : "bar"}
+      defaultSidebarWidth={inset ? 280 : undefined}
       ground={effectiveGround}
       desktop={desktop}
       contentLabel={resolvedContentLabel}
@@ -763,7 +797,7 @@ function ThemeShell({
       dragProps={useUnifiedTop ? dragProps : undefined}
       windowControls={useUnifiedTop ? windowControls : undefined}
       topActions={useUnifiedTop && (tools || searchControl) ? <Toolbar aria-label={brandName}>{searchControl}{tools}</Toolbar> : undefined}
-      tabs={narrow ? undefined : effectiveNav === "strip" ? (
+      tabs={documents ? (narrow ? tabs : undefined) : narrow ? undefined : effectiveNav === "strip" ? (
         <>
           <NavStrip {...navigation} tint={tints?.toolbar} />
           {tabs}

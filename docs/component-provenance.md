@@ -4,6 +4,14 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Workbench and Office Pro
+
+The layout reference was a local Kurlo 3.4.1 window at 1280 × 820. It informed the proportion of the
+rail and collection, the position of the document tabs and the split between an editor and its results.
+[Workbench](../src/layout/theme-shell.tsx) composes Sigrid's navigation and tabs. [Office Pro](../src/theme-presets.ts)
+selects Sigrid's own theme settings, bundled Inter and Omakase icons. [Relay](../showcase/office-pro-demo.tsx)
+uses an original mark and local samples. No Kurlo code, assets or records are included.
+
 ## Paired launch controls
 
 [ActionKeys](../src/components/action-keys.tsx), [ActionMatrix](../src/components/action-matrix.tsx)

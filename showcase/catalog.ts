@@ -2,7 +2,7 @@
 // - Base (the same in every theme): Rules (R1–R15 & ADHD flows), Parts (Primitives, Components, Assemblies, Layouts),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall, Meridian, Brera, Andante, Velina, Lume) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+//   Kinetic, Ashfall, Meridian, Brera, Andante, Velina, Lume, Office Pro) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import { PALETTE_PRESETS, type ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
@@ -275,6 +275,15 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     origin: 'Home lighting controls',
     icon: 'lightbulb',
     description: 'Adjust the lights in each room. In this iOS-inspired theme, white groups sit on cool grey by day and lighter surfaces show depth at night.',
+  },
+  {
+    id: 'theme-office-pro',
+    theme: 'office-pro',
+    label: 'Office Pro',
+    appName: 'Relay',
+    origin: 'Event inspector',
+    icon: 'layers',
+    description: 'Inspect local events in Relay. Compact controls, neutral panes and a single indigo action keep the editor in focus.',
   },
 ] as const
 
@@ -618,12 +627,12 @@ const GROUPS = {
   ],
   layouts: [
     { label: 'Frame and regions', icon: 'layout', items: [
-      { id: 'theme-shell', title: 'FrameShell', description: 'Structural shell preset (Workspace, Suite, Workstation, HUD, Feed, Focus, Reading, Scoreboard, Canvas, Studio, Sections) orthogonal to any theme', importSnippet: "import { FrameShell } from '@acaprino/sigrid/layout'", keywords: 'FrameShell ThemeShell FRAME_PRESETS frame layout suite hud workstation workspace feed focus reading scoreboard canvas studio sections responsive AppShell' },
+      { id: 'theme-shell', title: 'FrameShell', description: 'Structural shell preset (Workspace, Suite, Workstation, HUD, Feed, Spaces, Focus, Reading, Scoreboard, Canvas, Studio, Sections, Workbench) orthogonal to any theme', importSnippet: "import { FrameShell } from '@acaprino/sigrid/layout'", keywords: 'FrameShell ThemeShell FRAME_PRESETS frame layout suite hud workstation workspace feed focus reading scoreboard canvas studio sections spaces workbench collection document tabs responsive AppShell' },
       { id: 'places', title: 'Places', description: 'Each place kept as it was left and ready before its first visit, so a change of place has no blank frame (R15)', importSnippet: "import { Places } from '@acaprino/sigrid/layout'", keywords: 'screens routes pages kept activity prepare skeleton loading native page change lazy R15 screen before data' },
       { id: 'cover-layout', title: 'CoverLayout', description: 'Full-bleed first screen with focal photo, headline, and bottom action sheet', importSnippet: "import { CoverLayout } from '@acaprino/sigrid/layout'", keywords: 'cover welcome splash onboarding hero photo first screen mobile' },
       { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'Brand, breadcrumbs, actions, and window buttons', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
       { id: 'menubar', title: 'Menubar', description: 'Desktop File/Edit/View strip with arrow keys', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
-      { id: 'composition-panes', title: 'ContentSplit, SplitPane and MultiPane', description: 'Resize columns or open a tucked pane at different heights over the workspace', importSnippet: "import { ContentSplit, MultiPane, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width multi-pane columns n-columns snapPoints Atlante' },
+      { id: 'composition-panes', title: 'ContentSplit, SplitPane and MultiPane', description: 'Resize rows or columns, or open a tucked pane at different heights over the workspace', importSnippet: "import { ContentSplit, MultiPane, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width height vertical stacked multi-pane columns n-columns snapPoints Atlante' },
       { id: 'sidebar', title: 'Sidebar', description: 'Optional rail search, count indicators, current place and workspace switcher', importSnippet: "import { Sidebar, SidebarGroup, NavItem, WorkspaceSwitcher } from '@acaprino/sigrid/layout'", keywords: 'SidebarGroup SidebarRow SidebarAccount WorkspaceSwitcher account rail drawer filter focus' },
       { id: 'sidebar-controls', title: 'SidebarRow, SidebarAccount and DrawerButton', description: 'Workspace choice, account footer and drawer controls', importSnippet: "import { SidebarRow, SidebarAccount, DrawerButton, WorkspaceSwitcher } from '@acaprino/sigrid/layout'", keywords: 'sidebar header footer navigation trigger' },
       { id: 'rail', title: 'Rail', description: 'Compact vertical icon strip with tooltips', importSnippet: "import { Rail } from '@acaprino/sigrid/layout'", keywords: 'icon rail vertical navigation compact sidebar' },

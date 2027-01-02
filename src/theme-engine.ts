@@ -1365,6 +1365,7 @@ function computeTokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   if (isThemeElevation(theme.elevation) && theme.elevation !== 'layered') attributes['data-elevation'] = theme.elevation
   if (isThemeRoom(theme.room) && theme.room !== 'regular') attributes['data-room'] = theme.room
   if (isThemeTypeScale(theme.typeScale) && theme.typeScale !== 'default') attributes['data-type-scale'] = theme.typeScale
+  if (theme.textSmoothing === 'grayscale') attributes['data-text-smoothing'] = theme.textSmoothing
   if (isThemeChrome(theme.chrome) && theme.chrome !== 'standard') attributes['data-chrome'] = theme.chrome
   if (isThemeCharts(theme.charts) && theme.charts !== 'grid') attributes['data-charts'] = theme.charts
   if (isThemeNavMark(theme.navMark) && theme.navMark !== 'bar') attributes['data-nav-mark'] = theme.navMark

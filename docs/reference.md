@@ -451,11 +451,24 @@ The theme can set size, line height, tracking, weight and case through its type 
 | Table head | `type-table-head` | `TableHead`, the heading of a column | 12px, 500 |
 
 Unset, a role falls back to the Sigrid scale (`--text-*`) and the titles' weight (`applyHeadingFont`). A theme
-retunes them all with its `typeScale` dial, which only writes variables: `default`, `dense` (13px card titles),
+retunes them with `typeScale`. Choose `default`, [`desktop`](#desktop-text-rendering) (compact controls for a fine pointer),
+`dense` (13px card titles),
 `editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (22/19/17/16px page, section, card and small titles,
 with weight 700 for page and section) and `swiss` (titles at 400 from 18px up, card and dialog titles at 500, tracking
 and line height that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
 `swiss` with System body + Geist at 400 for titles. Velina uses the same scale with hinted IBM Plex Sans body, Instrument Sans at 400 for titles and IBM Plex Mono for amounts.
+
+#### Desktop text rendering
+
+The `desktop` scale uses 13px text on an 18px line, 12px supporting labels and 14px card titles at
+the default root size with a fine pointer. The sizes are relative to the root. When text grows, the
+controls keep room for a line. Touch keeps the regular touch scale.
+
+Office Pro, Ashfall and Andante request `look.textSmoothing: 'grayscale'` to reduce coloured edges
+on low-density desktops. It is a rendering hint for workspace panes and solid bars with a fine pointer
+below 1.5dppx. The browser and OS determine the pixels. Forced colours and touch retain the host's
+rendering. To keep the host default throughout, set `look: { textSmoothing: 'auto' }` in `extendTheme`.
+Compare at native size, 100% and 200% text, with the same font and icon pack in both schemes.
 
 #### Reading and copying text
 
@@ -546,8 +559,9 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | `ashfall` (Ashfall) | Crisp native workspace | Pure white canvas / defined cool-gray sidebar (`#eef1f5`); monotonic charcoal ladder in dark | Crisp `~1.45:1` 1px hairlines, bordered panel search, calm R1 selection tint | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | System font, `LUCIDE_ICONS` (its own `2` stroke), `felt` |
 | `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, crisp 1.41:1 dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | System body + Geist 400 titles (`swiss`) + Geist Mono figures, `REMIX_ICONS`, `precision` |
 | `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | IBM Plex Sans body + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
-| `andante` (Andante) | Daily planner | White page with a defined warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, crisp 1.42:1 dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
+| `andante` (Andante) | Daily planner | White page and near-white navigation in light mode, charcoal and graphite in dark mode | Flat controls, fine 1.35:1 dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
 | `velina` (Velina) | Daily registers and studio billing | White on warm paper, warm graphite in dark mode | Crisp 1.43:1 hairlines, plain keys, one malachite accent | 36px, 4/8/12px | 24px inside, 16px title at 500 | IBM Plex Sans body + Instrument Sans titles (`swiss`) + IBM Plex Mono figures and code, `LUCIDE_ICONS`, `felt` |
+| `office-pro` (Office Pro) | Document and operations tools | Pale neutral navigation, white editor, graphite layers in dark mode | Hairlines, soft fields and underlined sections | 32px, 28px rows, 4/6/8px | 12px inside, 14px title | Inter, `OMAKASE_ICONS`, `precision` |
 | `lume` (Lume) | Mobile controls and settings | White groups on cool grey, five levels from black to graphite in dark mode | Flat switches, crisp 1.34–1.50:1 dividers and pill buttons | 44px, 8/12/18px | 16px inside | System font (`expressive`), `LUCIDE_ICONS`, `felt` |
 
 In [Distinta](../showcase/velina-demo.tsx), the 24px page title and 12px uppercase group label share a family.
@@ -652,8 +666,8 @@ See [Summaries and secondary actions](patterns.md#summaries-and-secondary-action
 
 | Theme setting | Base and other presets | Built-in override | Local / user choice |
 | --- | --- | --- | --- |
-| `look.rowActions` | `'visible'` | Ashfall uses `'contextual'` | `contextualActions={true}` or `contextualActions={false}` |
-| `look.summaryWhen` | `'always'` | Meridian uses `'closed'` | `summaryWhen="closed"` or `summaryWhen="always"` |
+| `look.rowActions` | `'visible'` | Ashfall and Office Pro use `'contextual'` | `contextualActions={true}` or `contextualActions={false}` |
+| `look.summaryWhen` | `'always'` | Meridian and Office Pro use `'closed'` | `summaryWhen="closed"` or `summaryWhen="always"` |
 | `look.actionDisplay` | `'icons'` | — | `ActionDisplayChoice` / `useKeptActionDisplay` / `ActionDisplayProvider`, or per-button `actionDisplay="icons" \| "both" \| "labels"` |
 
 The first setting applies to custom actions in `NavItem`, `SidebarGroup`, `ItemRow`, `ItemGroup`,
@@ -716,13 +730,32 @@ With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPa
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
 its own geometry. Preview all built-in themes and switch live examples across themes in **Themes**
-(`?view=theme-ashfall`, `?view=theme-meridian`, `?view=theme-andante`, `?view=theme-velina` or `?view=theme-lume`). **Compare** keeps the example, its data and the current
+(`?view=theme-ashfall`, `?view=theme-meridian`, `?view=theme-andante`, `?view=theme-velina`, `?view=theme-lume` or `?view=theme-office-pro`). **Compare** keeps the example, its data and the current
 page in sync. Each theme uses its own colours until you choose a shared override in **Customize**.
 **Open full window** carries the palette or brand colour, harmony, tone and regional tints into the bench.
 
 In [Atlante](../showcase/meridian-demo.tsx), `applyThemePreset(document.documentElement, 'meridian', { scheme: 'light' })`
 sets the workspace. Calling `applyThemePreset(report, 'meridian', { scheme: 'dark' })` on the report sets its local
 scheme. The same choice works on other workspaces with `extendTheme('meridian', { color: '#007f82' })`.
+
+### Office Pro
+
+Use Office Pro for a dense desktop tool. `chrome: 'minimal'` distinguishes an open document with a
+neutral pill, the current section with an underline and the selected tree row with a tint. Iris is the
+default accent. Ink Blue, Pine and Plum change the action colour while the surrounding panes stay neutral.
+
+```tsx
+import { extendTheme } from '@acaprino/sigrid'
+import { OMAKASE_ICONS } from '@acaprino/sigrid/icons-omakase'
+
+export const THEME = extendTheme('office-pro')
+export const ICONS = OMAKASE_ICONS
+```
+
+Use these with the [starter](../agents/starter/src/look.ts) scheme setup and its root `IconProvider`.
+For a different accent use `extendTheme('office-pro', { palette: 'pine' })`. For the complete default
+preset use `OFFICE_PRO_THEME`. The [Workbench](patterns.md#workbench) frame is a separate choice.
+Try [Relay](../showcase/office-pro-demo.tsx) with Office Pro and Andante on the same request.
 
 ### Lume
 

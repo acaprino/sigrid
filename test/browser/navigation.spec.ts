@@ -25,7 +25,7 @@ test('desktop navigation connects sidebar, browser Back, keyboard search and rel
 
   await test.step('the live app changes theme in place and opens its chapter where it was left', async () => {
     const themes = page.getByRole('group', { name: 'Theme of the live app' })
-    await expect(themes.getByRole('button')).toHaveCount(10)
+    await expect(themes.getByRole('button')).toHaveCount(11)
     const brera = page.getByRole('group', { name: 'Brera Console live app' })
     await expect(brera.getByRole('heading', { name: 'Andamento del trimestre' })).toBeVisible()
     const frame = (await brera.locator('[data-stage-id="overview"]').boundingBox())!

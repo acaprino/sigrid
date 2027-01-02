@@ -55,10 +55,10 @@ test('the example apps pass on a computer', async ({ page }) => {
     await board.click()
     const gallery = page.getByRole('radiogroup', { name: 'Theme', exact: true })
     const tiles = gallery.getByRole('radio')
-    await expect(tiles).toHaveCount(10)
+    await expect(tiles).toHaveCount(11)
+    await expect(gallery.getByRole('radio', { name: /Office Pro/ })).toBeVisible()
     await expect(gallery.getByRole('radio', { name: /Lume/ })).toBeVisible()
-    // One row of ten. A scroll bar that takes room (WebKit's; headless Chromium hides its own) leaves the showcase just
-    // under its widest size, and there the ten stand in two rows of five.
+    // A scroll bar that takes room leaves the showcase just below its one-row breakpoint.
     const rows = await gallery.evaluate((el) => new Set(Array.from(el.children, (tile) => tile.getBoundingClientRect().top)).size)
     const bar = await gallery.evaluate((el) => { const pane = el.closest('main')!; return pane.offsetWidth - pane.clientWidth })
     expect(rows).toBe(bar > 0 ? 2 : 1)

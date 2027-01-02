@@ -377,6 +377,7 @@ the `+` when none is left. A tab closes with its cross, a middle press or Delete
 - Where the row of tabs is longer than its room, it scrolls and its arrow forward appears at the end. After the tabs
   stand, always in this order and never moving: the arrow (disabled while nothing overflows), a hairline and the `+`.
   The same arrows are `TabsList overflow="buttons"` of the plain `Tabs`.
+  Use `DocumentTabs overflow="shade"` for scrollable tabs with edge fades and no permanent arrow buttons.
 - Inside `top="unified"` the tab shown is cut from the sheet below it, with its top corners rounded and two small
   curves into the sheet's top line; the other tabs are quiet text on the ground. Anywhere else the strip takes the
   tint of a selection, as `Tabs`; `appearance` chooses either by hand.
@@ -430,6 +431,7 @@ Pass a preset id to `FrameShell` from `@acaprino/sigrid/layout`. The app holds `
 
 | Frame | When it fits | Wide navigation and commands |
 |---|---|---|
+| `workbench` | A collection of documents and a live result | Full-height rail and collection, open documents in the title bar and a footer across the window |
 | `canvas` | Artwork, maps or a board that needs the full width | `NavDock` at the foot and one `AppMenu` for the supplied `menus` |
 | `studio` | A workspace where the user stays in one section for a while | `PlaceSwitcher` beside the brand, inset `search` when supplied and a status row |
 | `sections` | Queues with short descriptions or counts | `NavStrip` below the title bar and a page-width column |
@@ -473,6 +475,7 @@ changes any field. The showcase's example apps use these (Atlante composes `AppS
 | Venti Workspace / Specimen / Front Desk | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 | Brera Console | `suite` on lines, tall bar, inset search | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
 | [Distinta](../showcase/velina-demo.tsx) | `suite` on lines with a centred register | `line` | `bar` | `tabs` | `false` | `paper` | `page` |
+| [Relay](../showcase/office-pro-demo.tsx) | `workbench` | `line` | `inset` | `rail-sidebar` | `false` | `paper` | `full` |
 | [Faro](../showcase/lume-demo.tsx) | `suite` on lines with room tabs and icons | `line` | `bar` | `tabs` | `false` | `paper` | `page` |
 | [Orbit Spaces](../showcase/theme-layout-apps.tsx) | `spaces` | `line` | `none` | `rail-sidebar` | `false` | `paper` | `full` |
 | [Folio](../showcase/theme-layout-apps.tsx) | `workspace` on sheet with unified top & `DocumentTabs` | `sheet` | `unified` | `sidebar` | `false` | `paper` | `full` |
@@ -486,7 +489,7 @@ changes any field. The showcase's example apps use these (Atlante composes `AppS
 
 The showcase shows these structures apart from the apps, with neutral content, under «Layout patterns» in the Layouts
 chapter: Explorer (Atlante's four columns on `AppShell`), Suite, Workstation, Report console, Monitor (`hud`), Dashboard
-(`WidgetGrid` in `workspace`), Panels (`Dock` in `workstation`), Feed, Spaces, Canvas, Studio, Sections, Scoreboard,
+(`WidgetGrid` in `workspace`), Panels (`Dock` in `workstation`), Feed, Spaces, Workbench, Canvas, Studio, Sections, Scoreboard,
 Reading and Directory.
 
 - **No hidden default.** `frame` is required: a `FrameId` or a complete `FrameDef`. No theme supplies one.
@@ -502,6 +505,31 @@ Reading and Directory.
   bottom tabs, clears it so the new place is visible on return. A standalone `Drawer` starts with an
   empty search each time it opens. The shell remembers the list's scroll position for this session.
 - **Narrow frames (`useAppShell().sidebar === 'drawer'`).** Every frame converges to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
+
+### Workbench
+
+Use `workbench` when people keep documents open while moving between collections. The app owns the
+places, open documents and drafts. [Relay](../showcase/office-pro-demo.tsx) keeps each draft and the
+last result under the same request ID, so a filter or a change of theme leaves the editor intact.
+
+```tsx
+import { DocumentTabs, ThemeShell } from '@acaprino/sigrid/layout'
+
+<ThemeShell frame="workbench" brand="Studio" places={places} place={place} onPlaceChange={setPlace}
+  sidebarHeader={project} sidebarExtra={collection} sidebarExtraLabel="Browse files"
+  tabs={<DocumentTabs value={activeId} onValueChange={openFile} overflow="shade">{tabs}</DocumentTabs>}
+  tools={tools} footer={status}>
+  {editor}
+</ThemeShell>
+```
+
+At desktop width, the rail holds the places. The adjacent collection starts at 280px and can be
+collapsed. Choosing a place brings it back. Without a collection, only the rail remains. At intermediate
+widths the collection opens in a drawer. On a phone the documents stay below `PageHead` and the places
+move to the usual bottom tabs or drawer. Keep essential footer actions reachable from the page too.
+For a custom line frame, `AppShell top="inset"` puts the title bar beside the sidebar and the footer
+across the window. Place `DocumentTabs` inside its `titleBar` to share that row. The `tabs` prop on
+`AppShell` itself draws a separate row below the title bar.
 
 ## The title bar and its toolbar
 
@@ -613,7 +641,7 @@ keyboard hints footer (`↑↓`, `↵`, `Backspace`, `Esc`) hides automatically 
 | Drawer | A narrow window, a phone, or hidden desktop navigation | `Drawer` (standalone, always a drawer) with `DrawerButton always`, or `Sidebar` with `open`; the frame does it under 620px |
 | Tabs: in the bar, under it, or in a status bar | Up to five views of the same weight | `ToolbarTabs` (see above) |
 | Tabs at the foot | Two to five primary places on a narrow window or phone | `BottomTabs`, `BottomTab` (standalone or in `AppShell bottomBar`) |
-| Document tabs | Things the person opens, closes and moves between (notes, files, pages) | `DocumentTabs`, in the sheet frame's one top row (see above) |
+| Document tabs | Things the person opens, closes and moves between (notes, files, pages) | `DocumentTabs`, in the unified sheet row or the [Workbench](#workbench) title bar |
 
 Recommended: every row has an icon (R6) so the rail needs no second design; the rows used most are the first group; a
 count is a pill at the end of the row (R5).
@@ -704,8 +732,8 @@ commands on hover or keyboard focus. Open menus, pressed toggles, busy controls 
 or destructive buttons keep their slot visible. Touch, mixed input and forced colours show all
 commands at rest. Test Tab, Escape, touch and long translated labels in both directions.
 
-Ashfall opts navigation, list and board rows into contextual actions. Set `contextualActions={false}`
-on a row whose commands must always be visible. Meridian shows supplied disclosure and tool summaries
+Ashfall and Office Pro opt navigation, list and board rows into contextual actions. Set `contextualActions={false}`
+on a row whose commands must always be visible. Meridian and Office Pro show supplied disclosure and tool summaries
 only while folded. Use `summaryWhen="always"` for a summary that should stay visible.
 [Theme defaults](reference.md#row-actions-and-summaries) apply only to the hosts listed there.
 The `details` slot shows its summary only while closed unless overridden. The app chooses which
@@ -728,6 +756,12 @@ the thing chosen in the room that is left. The split measures itself as the fram
 shows one at a time (`show`). The app puts a way back to the list in the bar. With `SplitPane` the person can move
 the divider between the two panes using the pointer or the arrow keys. The app can keep the width itself or
 supply a `storageKey`. The inspector stays for the details.
+
+For an editor above its output use `SplitPane direction="column"`. The default `row` measures width.
+A column measures height, including `size`, `defaultSize`, `minStart` and `minEnd`. Drag the horizontal divider
+or use Up and Down. Shift takes a larger step, Home and End reach the limits and a double click resets.
+When the two panes no longer fit, use `onPanesChange` to offer a switch and `show` to choose `start` or `end`.
+A run can reveal the result while the editor keeps its draft.
 
 For a workspace with a changing number of columns, use `MultiPane` from `@acaprino/sigrid/layout`. Give each
 column a stable `id`, a `label` and its `children`. For example, put places first, a live queue with search
